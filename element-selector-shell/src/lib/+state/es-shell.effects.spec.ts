@@ -6,12 +6,11 @@ import { ESEffects } from './es-shell.effects';
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import * as actions from '../+state/es-shell.actions';
-import { categories, MeasureUnit } from '@contentselectorworkspacenew/es/util';
+import { categories, MeasureUnit, UtilsService } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
@@ -78,7 +77,15 @@ describe('ESEfects', () => {
   };
 
   const loadManufacturersResult = {
-    manufacturers: [{ id: 'id_test', name: 'test', productLineList: [] }],
+    manufacturers: [
+      {
+        id: 'id_test',
+        name: 'test',
+        productLineList: [],
+        categories: undefined,
+        disabled: false
+      }
+    ],
     noContent: false
   };
 
@@ -126,7 +133,15 @@ describe('ESEfects', () => {
       ],
       [
         actions.changeFitting({ newFitting: 'test' }),
-        [{ id: 'id_test', name: 'test', productLineList: [] }],
+        [
+          {
+            id: 'id_test',
+            name: 'test',
+            productLineList: [],
+            categories: undefined,
+            disabled: false
+          }
+        ],
         actions.loadManufacturersSuccess(loadManufacturersResult)
       ]
     )

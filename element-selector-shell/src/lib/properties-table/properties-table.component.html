@@ -62,29 +62,21 @@
         showScrollbar="always"
         [focusStateEnabled]="!noPropertiesContent(prop.propertyName)"
       >
-        <div
-          *dxTemplate="let data of 'item'"
-          [ngClass]="{
-            ' soft-selection ': data.softSelected === true
-          }"
-          class="padding-left-6"
-        >
-          <div>{{ data.displayValue }}</div>
-        </div>
-      </dx-list>
-      <dx-tooltip
-        target="#diameterSign{{ i }}"
-        showEvent="dxhoverstart"
-        hideEvent="dxhoverend"
-      >
-        <div class="tooltip-style">
-          {{ t(diameter) }}
-        </div>
-      </dx-tooltip>
-      <contentselectorworkspacenew-loading-screen
-        *ngIf="showLoadingScreenOnSelectableProperties"
-        class="loading-selectable-properties"
-      ></contentselectorworkspacenew-loading-screen>
-    </div>
+        <div>{{ data.displayValue }}</div>
+      </div>
+    </dx-list>
+    <dx-tooltip
+      target="#diameterSign{{ i }}"
+      showEvent="dxhoverstart"
+      hideEvent="dxhoverend"
+    >
+      <div class="tooltip-style">
+        {{ t(diameter) }}
+      </div>
+    </dx-tooltip>
+    <contentselectorworkspacenew-list-loading-screen
+      *ngIf="showLoadingScreenOnSelectableProperties"
+      class="loading-selectable-properties"
+    ></contentselectorworkspacenew-list-loading-screen>
   </div>
 </ng-container>

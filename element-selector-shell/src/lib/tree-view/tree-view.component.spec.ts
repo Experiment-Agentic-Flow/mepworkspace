@@ -23,11 +23,11 @@ import { TreeViewComponent } from './tree-view.component';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-
-import { keyEvent } from '@contentselectorworkspacenew/es/util';
-
+import {
+  keyEvent,
+  TreeViewDirective,
+  UtilsService
+} from '@contentselectorworkspacenew/es/util';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
