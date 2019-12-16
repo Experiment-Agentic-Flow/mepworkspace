@@ -34,11 +34,6 @@ describe('PicklisteditComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  describe('OnContentReady', () => {
-   
-  
-  });
-
   it('it should fire changed', () => {
     const foo : PickListSetupViewModel = {
       id: 'a',

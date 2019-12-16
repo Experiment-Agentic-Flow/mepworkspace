@@ -37,28 +37,21 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute, private itemsService: ItemService, 
+  constructor(private route: ActivatedRoute, 
+    private itemsService: ItemService, 
     private contentDataStateService: StateService, 
     private translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
-
-   
-    
    }
 
   ngOnInit() {
     this.initUomOptions();
     
-    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x=>{
+    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
     }));
-    
-   //cold service so don't need to destroy
-   //these are the NUD created systems context = 4/Tenant_Publish
-  
- 
   }
 
   initUomOptions() {
