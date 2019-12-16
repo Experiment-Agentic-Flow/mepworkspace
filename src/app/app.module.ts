@@ -37,7 +37,8 @@ import { httpLoader } from './transloco.loader';
     [
       ErrorHandlerService,
       { provide: ErrorHandler, useClass: ErrorHandlerService },
-      { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
+      { provide: 'msdsApiUrlHttp', useValue: environment.msdsApiUrlHttp },
+      { provide: 'msdsApiUrlWS', useValue: environment.msdsApiUrlWS },
       { provide: 'nsApiUrl', useValue: environment.nsApiUrl }, httpLoader,
       {
         provide: TRANSLOCO_CONFIG,
