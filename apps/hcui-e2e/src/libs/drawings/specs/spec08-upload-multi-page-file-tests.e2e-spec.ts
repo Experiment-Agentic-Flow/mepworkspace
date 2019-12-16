@@ -1,10 +1,11 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec08 - Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -13,7 +14,7 @@ describe('Spec08 - Upload multi page file tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile('4PagePDF.pdf', 4, 0);
         done();
     })
