@@ -267,7 +267,7 @@ it("should be focused out", () => {
     component.hierarchyAdd();
     component.hierarchyLevels[0].name.setInitialValue('');
     component.hierarchyLevels[0].name.validateBlur();
-    component.hierarchyLevelFocusOut();
+    component.hierarchyLevelFocusOut( component.hierarchyLevels[0]);
     fixture.detectChanges();
     expect(component.validateHierarchyLevel).toBeTruthy();
   })

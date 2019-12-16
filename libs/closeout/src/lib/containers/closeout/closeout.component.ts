@@ -50,10 +50,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
 
-
-
-
-
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel){
@@ -61,6 +57,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this._finalPricingPayloadModel = value;
     }
     else {
+      this._finalPricingPayloadModel.id = value.id;
       this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
     }
   }
@@ -478,7 +475,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
             bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
           }
           else {
-            if (this.laborState.crewItemList[this.index].burden === 0) {
+            if (this.laborState.crewItemList[this.index].fringe === 0) {
               changed = false;
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
