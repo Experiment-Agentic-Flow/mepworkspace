@@ -171,22 +171,12 @@ describe('PSEfects', () => {
   });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        }),
-        null
-      ]
-      // TODO ICS
-      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      // [
-      //   actions.changeManufacturers({
-      //     newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
-      //   }),
-      //   'VALVE'
-      // ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      }),
+      null
+    ])
     .it('loadDiameters', (actionDispatched, selectedCategory) => {
       store.setState({
         ...initialState,
@@ -236,22 +226,12 @@ describe('PSEfects', () => {
     });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        }),
-        null
-      ]
-      // TODO ICS
-      // [actions.changeCategory({ newCategory: 'VALVE' }), null],
-      // [
-      //   actions.changeDiameter({
-      //     newDiameter: 12
-      //   }),
-      //   'VALVE'
-      // ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      }),
+      null
+    ])
     .it('loadManufacturers', (actionDispatched, selectedCategory) => {
       store.setState({
         ...initialState,
@@ -334,6 +314,24 @@ describe('PSEfects', () => {
       });
     });
 
+  it('setDisableMPropertyOnManufacturersSuccess', () => {
+    actions$ = hot('-a', {
+      a: actions.changeCategory({ newCategory: 'VALVE' })
+    });
+    spyOn(
+      (psEffects as any).filtersService,
+      'setDisableManufacturers'
+    ).and.returnValue(of([StateMocks.manufacturer]));
+
+    expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
+      hot('-a', {
+        a: actions.setDisablePropertyOnManufacturersSuccess({
+          manufacturers: [StateMocks.manufacturer]
+        })
+      })
+    );
+  });
+
   using
     .cases(
       [actions.initializeFilters()],
@@ -355,6 +353,7 @@ describe('PSEfects', () => {
         })
       );
     });
+
   using
     .cases(
       [
@@ -398,6 +397,75 @@ describe('PSEfects', () => {
     );
   });
 
+  it('setDisablePropertyOnManufacturersSuccess - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.changeCategory({ newCategory: 'VALVE' })
+    });
+    spyOn(
+      (psEffects as any).filtersService,
+      'setDisableManufacturers'
+    ).and.throwError('Error');
+
+    psEffects.setDisablePropertyOnManufacturersSuccess$.subscribe(
+      expectedResult => {
+        expect((expectedResult as any).newError.message).toEqual('Error');
+      }
+    );
+  });
+
+  using
+    .cases(
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeManufacturers({
+          newManufacturers: ['Belimo']
+        })
+      ]
+    )
+    .it('setDisablePropertyOnDiametersSuccess', actionDispatched => {
+      actions$ = hot('-a', {
+        a: actionDispatched
+      });
+      spyOn(
+        (psEffects as any).filtersService,
+        'setDisableDiameters'
+      ).and.returnValue(of(StateMocks.diameters));
+
+      expect(psEffects.setDisablePropertyOnDiametersSuccess$).toBeObservable(
+        hot('-a', {
+          a: actions.setDisablePropertyOnDiametersSuccess({
+            diameters: StateMocks.diameters
+          })
+        })
+      );
+    });
+  using
+    .cases(
+      [actions.changeCategory({ newCategory: 'VALVE' })],
+      [
+        actions.changeManufacturers({
+          newManufacturers: ['Belimo']
+        })
+      ]
+    )
+    .it(
+      'setDisablePropertyOnDiametersSuccess - throw error',
+      actionDispatched => {
+        actions$ = hot('-a', {
+          a: actionDispatched
+        });
+        spyOn(
+          (psEffects as any).filtersService,
+          'setDisableDiameters'
+        ).and.throwError('Error');
+
+        psEffects.setDisablePropertyOnDiametersSuccess$.subscribe(
+          expectedResult => {
+            expect((expectedResult as any).newError.message).toEqual('Error');
+          }
+        );
+      }
+    );
   it('categoriesHideLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.loadCategoriesSuccess({ categories: [] })
