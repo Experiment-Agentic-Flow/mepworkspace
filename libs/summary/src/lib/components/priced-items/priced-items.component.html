@@ -16,6 +16,7 @@
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
+        (onCellPrepared)="onCellPrepared($event)"
         (onEditorPreparing)="onEditorPreparing($event)" (onSelectionChanged)="onSelectionChanged($event)"
         [selectedRowKeys]="selectedPricedItems$ | async" (onToolbarPreparing)="onToolbarPreparing($event)">
 
@@ -46,7 +47,9 @@
           [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
 
-          <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
+          <dxi-group-item column="vendor" summaryType="custom" displayFormat=""
+            [showInGroupFooter]="false" [alignByColumn]="true">
+          </dxi-group-item>
 
         </dxo-summary>
 
@@ -90,8 +93,8 @@
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
+        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="vendorGroupHeaderCell"
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
@@ -219,6 +222,10 @@
           &nbsp; {{cell.text}}
         </div>
 
+        <div *dxTemplate="let data of 'vendorQuoteGroupHeaderCell'">
+          <span class="vendor-group-header">VENDOR GROUP HEADER</span>
+        </div>
+        
         <div *dxTemplate="let data of 'groupPicker'">
           <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)"
             [availableColumns]="groupPickerOptions">
