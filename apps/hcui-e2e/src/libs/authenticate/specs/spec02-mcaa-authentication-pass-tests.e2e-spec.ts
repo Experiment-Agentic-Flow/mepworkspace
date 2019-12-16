@@ -6,7 +6,7 @@ import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { McaaAuthenticationFailPage } from "../pages/mcaa-authentication-fail.page";
 import { clickCreateEstimateOrCreateFirstEstimateButton, editEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
-import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 
@@ -64,7 +64,7 @@ describe('Spec02 - MCAA Authentication Pass Tests', () => {
   });
 
   it('Test05 ensure that new estimate with mcaa labor is saved successfully', async () => {
-    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickBackToEstimatesLink(estimateName);
     await editEstimate(estimateName);
     expect(await createEstimatePopUpPage.getSelectedLaborUnit()).toEqual('MCAA Labor');

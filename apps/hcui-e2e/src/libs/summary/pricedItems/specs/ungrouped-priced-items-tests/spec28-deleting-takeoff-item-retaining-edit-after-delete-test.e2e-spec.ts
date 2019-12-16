@@ -10,7 +10,7 @@ import { addSystems } from "../../../../../../../../apps/hcui-e2e/src/libs/syste
 import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/takeoff/utils/set-drawing-scale-helper.util";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summary page test - Retaining edit after delete test', () => {
     const estimateName = generateUniqueName('PricedItemsRetainingEditAfterDeleteTests');
@@ -43,7 +43,7 @@ describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summ
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)','Heating Hot Water (Return)']);

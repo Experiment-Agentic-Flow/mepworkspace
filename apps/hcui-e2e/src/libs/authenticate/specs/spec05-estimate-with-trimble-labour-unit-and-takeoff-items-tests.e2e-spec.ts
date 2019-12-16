@@ -5,7 +5,7 @@ import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
-import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../summary/pricedItems/pages/priced-items.page";
 import { McaaAuthenticationFailPage } from "../pages/mcaa-authentication-fail.page";
@@ -40,7 +40,7 @@ describe('Spec05 - Estimates with Trimble labor unit and MCAA authentication tes
     await enterMcaaTokenPopUpPage.saveMcaaAuthentication();
     await mcaaAuthenticationPassPage.clickBackToEstimating();
 
-    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await drawingsPage.clickSelectSystemButton();
     await addSystems(['Chilled Water (Return)']);

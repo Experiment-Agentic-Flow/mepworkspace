@@ -5,7 +5,7 @@ import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
-import { EstimateLaborUnits, MeasurementUnits } from '../pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
 describe('Spec02 - RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimatesPage = new EstimatesPage();
@@ -14,7 +14,7 @@ describe('Spec02 - RedirectToTakeoffPage-BasicTests:', ()=>{
     
     beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         done();
     })
 

@@ -3,7 +3,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
-import { EstimateLaborUnits, MeasurementUnits } from '../pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
 describe('Spec01 - Filtering estimates tests', () => {
     const estimatesPage = new EstimatesPage();
@@ -18,7 +18,7 @@ describe('Spec01 - Filtering estimates tests', () => {
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         await deleteAllEstimates(); 
-        await createNewEstimates([estimateName1, estimateName2, estimateName3, estimateName4, estimateName5], EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
+        await createNewEstimates([estimateName1, estimateName2, estimateName3, estimateName4, estimateName5], EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.clickBackToEstimatesLink(estimateName5);
         done();
     })

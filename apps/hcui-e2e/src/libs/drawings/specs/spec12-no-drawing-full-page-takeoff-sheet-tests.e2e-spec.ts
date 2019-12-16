@@ -9,7 +9,7 @@ import { DrawingsPage } from '../pages/drawings.page';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { navigateToDrawingsPage, navigateToSystemsPage } from '../../common/utils/navigation-helper.util';
-import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
@@ -22,7 +22,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
 
     beforeAll(async () => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     });
 
     afterAll(async(done) => {

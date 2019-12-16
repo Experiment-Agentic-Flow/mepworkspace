@@ -3,7 +3,7 @@ import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
-import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../summary/pricedItems/pages/priced-items.page";
@@ -41,7 +41,7 @@ describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit
   })
 
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {   
-    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await drawingsPage.clickSelectSystemButton();
     await addSystems(['Chilled Water (Return)','Heating Hot Water (Return)']);

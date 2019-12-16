@@ -8,7 +8,7 @@ import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { browser } from 'protractor';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
 import { navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
-import { MeasurementUnits, EstimateLaborUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec01 - Delete drawing tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -20,7 +20,7 @@ describe('Spec01 - Delete drawing tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf')
         done();

@@ -10,7 +10,7 @@ import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
-import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGridTests');
@@ -22,7 +22,7 @@ describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
  
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)'])

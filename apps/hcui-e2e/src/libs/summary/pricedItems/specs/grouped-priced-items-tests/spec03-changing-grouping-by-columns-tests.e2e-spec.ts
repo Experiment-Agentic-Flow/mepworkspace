@@ -11,7 +11,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { TicksheetPage } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/pages/ticksheet.page";
-import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGroupingExtensionTests');
@@ -25,7 +25,7 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawing1);
         await drawingsPage.uploadSingleFile(drawing2);
         await drawingsPage.clickSelectSystemButton();

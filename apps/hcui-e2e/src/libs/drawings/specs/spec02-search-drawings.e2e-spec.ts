@@ -4,7 +4,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-
 import { protractor } from 'protractor/built/ptor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
-import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec02 - Search drawings tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -12,7 +12,7 @@ describe('Spec02 - Search drawings tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
 
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO');

@@ -5,7 +5,7 @@ import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browser } from 'protractor';
-import { EstimateLaborUnits, MeasurementUnits } from '../pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../pages/create-estimate-pop-up.page';
 
 describe('Spec04 - TileThumbnailTests:', ()=>{
     const estimatesPage = new EstimatesPage();
@@ -15,7 +15,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
     
     beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })
 

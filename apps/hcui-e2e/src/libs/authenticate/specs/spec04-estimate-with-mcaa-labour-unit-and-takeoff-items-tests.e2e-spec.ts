@@ -6,7 +6,7 @@ import { EnterMcaaTokenPopUpPage } from "../pages/enter-MCAA-token.page";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
-import { CreateEstimatePopUpPage, EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { CreateEstimatePopUpPage, EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { SeedDataUtils } from "../../summary/pricedItems/utils/seed-data.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
@@ -53,7 +53,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   })
 
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
-    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await drawingsPage.clickSelectSystemButton();
     await addSystems(['Chilled Water (Return)']);

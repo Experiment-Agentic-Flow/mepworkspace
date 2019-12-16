@@ -10,7 +10,7 @@ import { addTakeoffItem } from "../../../../ticksheet/utils/upload-takeoff-item-
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
-import { EstimateLaborUnits, MeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec23 - Ungrouped Priced Items - Updating priced item quantity from takeoff tests', () => {
     const estimateName = generateUniqueName('PricedItemsUpdatingItemFromTakeOffTests');
@@ -43,7 +43,7 @@ describe('Spec23 - Ungrouped Priced Items - Updating priced item quantity from t
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.MetricUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);
