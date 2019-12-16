@@ -477,8 +477,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
-    
-      //can sendgrid nuget handle sending one email out with private To recipients; other recipients don't see the list of to recipients?
       let summarySelected = new TakeoffSummaryModel();
       this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
         summarySelected = x;
