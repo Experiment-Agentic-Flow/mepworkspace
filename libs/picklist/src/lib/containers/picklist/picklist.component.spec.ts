@@ -57,7 +57,8 @@ describe('PicklistComponent', () => {
   const routes: Routes = [
     { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
     { path: 'scheduleitems', component: FakeComponent },
-    { path: 'drawings', component: FakeComponent }
+    { path: 'drawings', component: FakeComponent },
+    { path: 'takeoff-link', component: FakeComponent }
   ];
 
   beforeEach(async(() => {

@@ -195,35 +195,134 @@ describe('SystemUpdateComponent', () => {
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });
 
-  it('should emit on SaveSystem', () => {
-    const spy = spyOn(component.saveChanges, 'emit');
-    component.onSaveSystem({
-      validationGroup: {
-        validate(){
-          return {
-            isValid: Boolean
+  describe('onSaveSystem ', () => {
+    
+    it('should emit if validation passes', () => {
+      const spy = spyOn(component.saveChanges, 'emit');
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
           }
         }
-      }
+      });
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
     });
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+
+    it('should not emit if validation fails', () => {
+      component.systemForEstimate.jobItem = true;
+      const spy = spyOn(component.saveChanges, 'emit');
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: false
+            }
+          }
+        }
+      });
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
+    });
+  
+    it('should set the estimate picklist items jobitem to true if the estimate has a jobitem and validation passed', () => {
+      component.systemForEstimate.jobItem = true;
+      component.systemForEstimate.pickLists = <any>[
+        { id: "PL1", jobItem: false },
+        { id: "PL2", jobItem: false }
+      ]
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.systemForEstimate.pickLists).toEqual(<any>[
+        { id: "PL1", jobItem: true },
+        { id: "PL2", jobItem: true }
+      ]);
+    });
+
+    it('should set the estimate picklist  to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+      component.systemForEstimate.pickLists = undefined;
+      
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.systemForEstimate.pickLists).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
+    });
+
+    it('should set the trackPickListSelects array to empty if validation passed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+           
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.trackPicklistSelects).toEqual(<any>[ ]);
+    });
+
+    it('should not set the trackPickListSelects array to empty if validation failed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+           
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: false
+            }
+          }
+        }
+      });      
+      expect(component.trackPicklistSelects).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
+    });
   });
 
-  it('should emit on SaveSystem job item', () => {
-    component.systemForEstimate.jobItem = true;
-    const spy = spyOn(component.saveChanges, 'emit');
-    component.onSaveSystem({
-      validationGroup: {
-        validate(){
-          return {
-            isValid: Boolean
-          }
-        }
-      }
-    });
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+
+ it('materialCount should return the estimate picklists length', () => {
+    component.systemForEstimate.pickLists = <any>[
+    { id: "PL1", jobItem: false },
+    { id: "PL2", jobItem: false }
+  ];
+
+  expect(component.materialsCount()).toEqual(2);
+
   });
 
   it('should emit on remove system', () => {
