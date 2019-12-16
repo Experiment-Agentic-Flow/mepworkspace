@@ -17,7 +17,10 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
- 
+import Lookup from "devextreme/ui/lookup";
+ // Jquery import to call $ selector for DevExtreme hack
+import * as $ from 'jquery';
+
 interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
@@ -268,6 +271,29 @@ export class PricedItemsComponent implements OnDestroy {
 
   onSelectionChanged(e) {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
+  }
+
+  onCellPrepared(e) {
+    if(e.rowType === "group"){
+      if(e.column && !e.column.command && e.column.dataField == "vendor") {
+        let button = $("<div>", { "class": "raa"});
+        $(e.cellElement).append(button);
+        button.dxLookup({
+          dataSource: this.vendorList,
+          displayExpr: "vendor",
+          valueExpr: "vendor",
+          onValueChanged: function(e) {
+            console.log("value changed homie");
+          }
+        });
+        // button.dxButton({ 
+        //     text: "grIndex" + e.row.rowIndex, 
+        //     elementAttr: { 
+        //         style: "float: right" 
+        //     } 
+        // });    
+      }
+    }  
   }
 
   formatPriceSummaryTotal = (e) => {
