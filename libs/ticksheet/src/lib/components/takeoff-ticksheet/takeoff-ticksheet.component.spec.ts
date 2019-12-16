@@ -125,8 +125,7 @@ contentDataFacade = <any>{
   loadGridColumns() {},
   clearContentData() {},
   setIsSearchingStatus() {},
-  fetchPriceForLuckinsItems() {},
-  clearFetchedPriceForLuckinsItems() {}
+  fetchPriceForLuckinsItems() {}
 };
 
 class Stub {
@@ -970,7 +969,6 @@ describe('TakeoffTicksheetComponent', () => {
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
-    const spyOnClearFetchedPrice = spyOn(contentDataFacade, 'clearFetchedPriceForLuckinsItems');
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const licenseFacade = TestBed.get(LicenseFacade);
@@ -990,7 +988,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(event.fittingEntryId);
     expect(spyOnStartSpinnerForGettingPricing).toHaveBeenCalledTimes(1);
     expect(spyOnFetchPrice).toHaveBeenCalledWith(event.fittingEntryId);
-    expect(spyOnClearFetchedPrice).toHaveBeenCalledTimes(1);
   });
 
   it('should call picklistFacade.selectItemSize on itemSizeChanged when is US license', () => {
@@ -1019,7 +1016,6 @@ describe('TakeoffTicksheetComponent', () => {
 
     const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
-    const spyOnClearFetchedPrice = spyOn(contentDataFacade, 'clearFetchedPriceForLuckinsItems');
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
     const licenseFacade = TestBed.get(LicenseFacade);
@@ -1038,7 +1034,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(event.fittingEntryId);
     expect(spyOnStartSpinnerForGettingPricing).toHaveBeenCalledTimes(1);
     expect(spyOnFetchPrice).toHaveBeenCalledWith(event.fittingEntryId);
-    expect(spyOnClearFetchedPrice).toHaveBeenCalledTimes(1);
   });
 
   it('should call picklistFacade.selectItemSize on takeoffItemChanged when is US license', () => {
