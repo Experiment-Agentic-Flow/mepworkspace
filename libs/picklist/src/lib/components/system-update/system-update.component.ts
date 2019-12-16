@@ -1,14 +1,13 @@
-
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { custom } from 'devextreme/ui/dialog';
 
 @Component({
   selector: 'mep-system-update',
   templateUrl: './system-update.component.html',
   styleUrls: ['./system-update.component.scss']
 })
-export class SystemUpdateComponent implements OnInit {
+export class SystemUpdateComponent implements OnInit{
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
@@ -19,23 +18,20 @@ export class SystemUpdateComponent implements OnInit {
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
   systemUsed = false;
-  isUpdatingSystem = false;
   trackPicklistSelects: PickListSetupViewModel[];
-
+  
   constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
-    this.onFormSubmit = this.onFormSubmit.bind(this);
   }
 
   ngOnInit() {
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     this.determineSystemUsed();
   }
-
-
+ 
   determineSystemUsed() {
     // if any of the materials are used then the system is used
     const found = this.systemForEstimate.pickLists.find(x => x.used);
@@ -49,7 +45,9 @@ export class SystemUpdateComponent implements OnInit {
     if (picklistRec) {
       this.trackPicklistSelects[index] = e;
     }
-    else {this.trackPicklistSelects.push(e); }
+    else {
+      this.trackPicklistSelects.push(e);
+    }
   }
 
   onRemovePicklistSelected(e, index) {
@@ -57,32 +55,38 @@ export class SystemUpdateComponent implements OnInit {
     this.trackPicklistSelects.splice(index, 1);
   }
 
+  onSaveSystem(e) {
+    const systemNameValidator = e.validationGroup.validate();
 
-  onFormSubmit(e) {
-    if (this.systemForEstimate.jobItem) {
-      this.systemForEstimate.pickLists.forEach(x =>
-        x.jobItem = true
-      );
+    if (systemNameValidator.isValid) {
+
+
+      if (this.systemForEstimate.jobItem) {
+        this.systemForEstimate.pickLists.forEach(x =>
+          x.jobItem = true
+        );
+      }
+
+      if (!this.systemForEstimate.jobItem) {
+        this.systemForEstimate.pickLists = this.trackPicklistSelects;
+      }
+
+      this.saveChanges.emit(this.systemForEstimate);
+      this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     }
-
-    if (!this.systemForEstimate.jobItem) {
-      this.systemForEstimate.pickLists = this.trackPicklistSelects;
-    }
-
-    this.saveChanges.emit(this.systemForEstimate);
-    this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
+
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
     this.cancelUpdate.emit(null);
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
   }
 
-  addPicklist(event) {
+  addMaterial(event) {
     //dev note...the values would be gathered through a form in a popup
     this.systemForEstimate.pickLists.push({
       id: null,
@@ -99,7 +103,6 @@ export class SystemUpdateComponent implements OnInit {
     });
     return false;
   }
-
 
   onColorChange(color: string) {
     this.systemForEstimate.color = color;
@@ -120,7 +123,7 @@ export class SystemUpdateComponent implements OnInit {
         onClick: (e) => {
           return true;
         }
-      } ],
+      }],
       showTitle: true
     }).show();
 
@@ -142,7 +145,6 @@ export class SystemUpdateComponent implements OnInit {
   }
 
   isPicklistNameValid(picklistId: string): boolean {
-
     const picklistRecsCollection: PickListSetupViewModel[] = new Array<PickListSetupViewModel>();
     this.trackPicklistSelects.forEach(x => {
       if (x.id === picklistId) {
@@ -156,7 +158,9 @@ export class SystemUpdateComponent implements OnInit {
     else {
       return true;
     }
-
   }
 
+  materialsCount(): number {
+    return this.systemForEstimate.pickLists.length;
+  }
 }
