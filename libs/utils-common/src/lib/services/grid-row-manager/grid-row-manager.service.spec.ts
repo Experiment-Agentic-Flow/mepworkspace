@@ -8,7 +8,7 @@ describe('Grid Data Source Service', () => {
   beforeEach(() => {
     newRowOptionsStub = {
       newRowPosition: 'top',
-      newRowItemTemplate: { id: undefined }
+      newRowData: { id: undefined }
     };
     dataGridStub = <any>{ 
       dataSource: undefined, 
@@ -47,7 +47,7 @@ describe('Grid Data Source Service', () => {
     dataGridStub.instance.addColumn = jasmine.createSpy('addColumn');
     dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ validationRules: [{ type: 'required' }] });
     const newRowOptions = new NewRowConfig();
-    newRowOptions.newRowItemTemplate = { id : '1', description: null };
+    newRowOptions.newRowData = { id : '1', description: null };
     expect(() => subject.initialize(dataGridStub, newRowOptions)).toThrow();
     expect(dataGridStub.instance.columnOption).toHaveBeenCalledWith('description');
   });
@@ -102,7 +102,7 @@ describe('Grid Data Source Service', () => {
    * the cell in question has left edit mode so you only see the cell highlight red but the message is not displayed. This test is for a 
    * specific workaround that has been implemented to force the cell that has failed validation to be put into edit mode. 
    * */
-  it('should force edit of cells that fail validation so that error messages are always visible', () => {
+  it('should force edit of cells that have failed validation so that error messages are always visible', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
     dataGridStub.instance.on = (name: string, event) => {
       if (name === 'rowValidating') dataGridStub.instance.onRowValidating = event; // event should be hooked up.
@@ -124,7 +124,7 @@ describe('Grid Data Source Service', () => {
   describe('Add New Row', () => {
     it('should add a new row using the values from the provided row templateand return the id that was generated for the item', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: null, quantity: 0 };
+      newRowOptionsStub.newRowData = { id: null, description: null, quantity: 0 };
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       // Act
@@ -151,7 +151,7 @@ describe('Grid Data Source Service', () => {
       dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
         return dataField === 'description' ? { validationRules: [descriptionValidationRuleFake] } : undefined;
       });
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: null, quantity: 0 };
+      newRowOptionsStub.newRowData = { id: null, description: null, quantity: 0 };
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       // Act
@@ -174,7 +174,7 @@ describe('Grid Data Source Service', () => {
       dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
         return dataField === 'description' ? { validationRules: [descriptionValidationRule] } : undefined;
       })
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: null }
+      newRowOptionsStub.newRowData = { id: null, description: null }
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       // Act
@@ -200,7 +200,7 @@ describe('Grid Data Source Service', () => {
         if (name === 'rowValidating') dataGridStub.instance.onRowValidating = event; // event should be hooked up.
       };
 
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: 'item a', quantity: 0 }
+      newRowOptionsStub.newRowData = { id: null, description: 'item a', quantity: 0 }
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       subject.addRow();
@@ -220,7 +220,7 @@ describe('Grid Data Source Service', () => {
       dataGridStub.instance.on = (name: string, callback) => {
         if (name === 'rowValidating') rowValidatingCallback = callback; // Grid rowValidating should be hooked up.
       };
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: null, quantity: 0 }
+      newRowOptionsStub.newRowData = { id: null, description: null, quantity: 0 }
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       subject.addRow();
@@ -270,7 +270,7 @@ describe('Grid Data Source Service', () => {
       dataGridStub.instance.focus=jasmine.createSpy('focus');
       dataGridStub.instance.editCell= jasmine.createSpy('editCell');
       
-      newRowOptionsStub.newRowItemTemplate = { description: null };
+      newRowOptionsStub.newRowData = { description: null };
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       // Act
@@ -303,7 +303,7 @@ describe('Grid Data Source Service', () => {
       dataGridStub.instance.on = (name: string, event) => {
         if (name === 'cellPrepared') dataGridStub.instance.onCellPrepared = event;
       }
-      newRowOptionsStub.newRowItemTemplate = { description: null };
+      newRowOptionsStub.newRowData = { description: null };
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       // Act
@@ -416,7 +416,7 @@ describe('Grid Data Source Service', () => {
         else if (name === 'editorPreparing') dataGridStub.instance.onEditorPreparing = event;
       }
       dataGridStub.instance.refresh = jasmine.createSpy('refresh');
-      newRowOptionsStub.newRowItemTemplate = { id: null, description: null }
+      newRowOptionsStub.newRowData = { id: null, description: null }
       subject.initialize(dataGridStub, newRowOptionsStub, []);
 
       subject.addRow();

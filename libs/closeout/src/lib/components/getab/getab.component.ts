@@ -63,7 +63,7 @@ export class GetabComponent {
 
     const config = new NewRowConfig<GeneralExpenseViewModel>();
     config.newRowPosition = 'top';
-    config.newRowItemTemplate = {
+    config.newRowData = {
       generalExpense: null,
       quantity: 0,
       cost: 0,
@@ -109,7 +109,7 @@ export class GetabComponent {
     this.gridService.deleteRow(e.row.key.id);
   }
 
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }

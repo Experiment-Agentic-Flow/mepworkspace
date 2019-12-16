@@ -25,7 +25,7 @@
         [editorOptions]="{maxLength: 20, placeholder: t('symbolPlaceholder') }">
         <dxi-validation-rule
           type="custom" message="{{ t('symbolRequiredValidation') }}"
-          [validationCallback]="validateSymbol">
+          [validationCallback]="validateNotEmpty">
         </dxi-validation-rule>
       </dxi-column>
 
@@ -34,7 +34,7 @@
         [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
         <dxi-validation-rule
           type="custom" message="{{ t('descriptionRequiredValidation') }}"
-          [validationCallback]="validateDescription">
+          [validationCallback]="validateNotEmpty">
         </dxi-validation-rule>
       </dxi-column>
 

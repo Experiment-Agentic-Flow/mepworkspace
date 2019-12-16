@@ -55,9 +55,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   ngAfterViewInit() {
     this.gridService.initialize(this.dataGrid, {
       newRowPosition: "bottom",
-      autoAddNewRow: true,
-      newRowTemplate: {
-        id: null,
+      newRowData: {
         symbol: null,
         description: null,
         labor: 0.000,
@@ -66,11 +64,9 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
         quantityType: QuantityType.countBased
       }
     },
-      this.dataSource);
+    this.dataSource);
 
-    if (this.dataGrid) {
-      this.gridService.addRow();
-    }
+    this.gridService.addRow();
   }
 
   getQuantityTypes(): LocalizedQuantityType[] {
@@ -87,13 +83,6 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   addNewRow = (e) => {
-    const newItem = {
-      id: Guid.create().toString(),
-      symbol: null,
-      labor: 0.000,
-      price: 0.00,
-      quantityType: QuantityType.countBased
-    }
     this.gridService.addRow();
   }
 
@@ -101,12 +90,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     console.log("Delete not yet implemented");
   }
 
-  validateSymbol = (e) => {
-    const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
-    return isValid;
-  }
-
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }

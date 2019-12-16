@@ -21,22 +21,18 @@
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
         <dxi-validation-rule 
           type="custom"  
-          message="Description is a required value" [validationCallback]="validateDescription">
+          message="Description is a required value" [validationCallback]="validateNotEmpty">
         </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
         [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-        <dxi-validation-rule 
-          type="custom"  
-          message="Description is a required value" [validationCallback]="validateDescription">
-        </dxi-validation-rule>
 
-        <!-- <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
+        <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule> -->
+        <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="rentalLength" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
