@@ -340,7 +340,12 @@ export class WbsRowComponent {
             patch.add("workBreakDownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
             //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
         } else {
-            patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            let replaceWithEmptyInsteadOfRemove = true;
+
+            if (replaceWithEmptyInsteadOfRemove)
+              patch.replace("workBreakDownIds/" + bottomwbs.wbsType.code, ""); // this is a hack to deal with remove not working
+            else
+              patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
         }
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
