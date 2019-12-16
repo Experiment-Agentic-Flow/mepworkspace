@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { CreateEstimatePopUpPage, MeasurementUnits, EstimateLaborUnits } from '../pages/create-estimate-pop-up.page';
+import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { navigateToEstimatesPage } from '../../common/utils/navigation-helper.util';
@@ -18,13 +18,13 @@ export async function clickCreateEstimateOrCreateFirstEstimateButton() {
     await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 12000);
 }
 
-export async function createNewEstimates(estimateNames: string[], laborUnit: EstimateLaborUnits, measurmentUnit: MeasurementUnits) {
+export async function createNewEstimates(estimateNames: string[], laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
     for (let i = 0; i < estimateNames.length; i++) {
         await createNewEstimate(estimateNames[i], laborUnit, measurmentUnit);
     }
 }
 
-export async function createNewEstimate(estimateName: string, laborUnit: EstimateLaborUnits, measurmentUnit: MeasurementUnits) {
+export async function createNewEstimate(estimateName: string, laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
     const estimatesPage = new EstimatesPage();
 
     const currentUrl = await browser.getCurrentUrl();
@@ -45,7 +45,7 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
         await createEstimatePage.selectLaborUnit(laborUnit)
     }
 
-    if (measurmentUnit !== MeasurementUnits.NoMeasurementUnitRequired) {
+    if (measurmentUnit !== EstimateMeasurementUnits.NoMeasurementUnitRequired) {
         await createEstimatePage.selectMeasurementUnit(measurmentUnit);
     }
 

@@ -4,7 +4,7 @@ import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../est
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec03 - Next select system button tests', ()=>{
     
@@ -14,7 +14,7 @@ describe('Spec03 - Next select system button tests', ()=>{
     
     beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })
 

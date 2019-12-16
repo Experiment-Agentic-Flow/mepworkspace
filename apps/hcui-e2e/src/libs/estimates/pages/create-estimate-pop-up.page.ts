@@ -8,7 +8,7 @@ export enum EstimateLaborUnits {
     NoLaborUnitRequired = "No Labor Unit Required"
 };
 
-export enum MeasurementUnits {
+export enum EstimateMeasurementUnits {
     USCustomaryUnit = "US customary units (feet, inches)",
     MetricUnit = "Metric (centimeters, meters)",
     NoMeasurementUnitRequired = "No Measurement Unit Required"
@@ -48,7 +48,7 @@ export class CreateEstimatePopUpPage {
         await browserWaitUntilInvisibilityOf(this.getAllLaborUnitsOptions().last(), 120000);
     }
 
-    async selectMeasurementUnit(measurementUnit: MeasurementUnits): Promise<void> {
+    async selectMeasurementUnit(measurementUnit: EstimateMeasurementUnits): Promise<void> {
         await this.measurementUnitsText.click();
         await this.getAllMeasurementUnitsOptions().filter(async (measurementUnitOptions) => {
             const measurementUnitOption = await measurementUnitOptions.getText();

@@ -5,7 +5,7 @@ import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
-import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec08 - Upload multi page file tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -14,7 +14,7 @@ describe('Spec08 - Upload multi page file tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile('4PagePDF.pdf', 4, 0);
         done();
     })

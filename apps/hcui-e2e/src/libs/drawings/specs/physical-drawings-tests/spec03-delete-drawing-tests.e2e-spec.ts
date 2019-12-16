@@ -11,7 +11,7 @@ import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { deleteDrawing } from "../../../../../../../common_e2e_files/utils/delete-drawings.util";
 import { ManageDrawingListPage } from "../../../ticksheet/pages/manageDrawingList.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
-import { MeasurementUnits, EstimateLaborUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec03 - Delete physical drawing tests', () => {
   const estimateName = generateUniqueName('DeletePhysicalDrawingTests');
@@ -23,7 +23,7 @@ describe('Spec03 - Delete physical drawing tests', () => {
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();

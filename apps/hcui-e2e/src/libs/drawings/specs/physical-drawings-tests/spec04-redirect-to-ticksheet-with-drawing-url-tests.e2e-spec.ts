@@ -6,7 +6,7 @@ import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addPhysicalDrawings } from "../../utils/physical-drawing-helper.util"
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
-import { EstimateLaborUnits, MeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Sepc04 - Redirect to ticksheet page from drawing page test', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
@@ -15,7 +15,7 @@ describe('Sepc04 - Redirect to ticksheet page from drawing page test', () => {
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     done();
   });
 

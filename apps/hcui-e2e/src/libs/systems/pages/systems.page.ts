@@ -1,6 +1,5 @@
 import { browser, by, ElementFinder } from "protractor";
-import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
-import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
 
 export class SystemsPage {
     takeoffButton = browser.element(by.id('btnBeginTakeoff'));
@@ -43,7 +42,7 @@ export class SystemsPage {
         await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
     }
 
-    async saveSelectedSystem(systemName): Promise<void> {
+    async saveSelectedSystem(): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", this.saveSystemButton);
         await this.saveSystemButton.click();
         await browser.executeScript("arguments[0].scrollIntoView()", this.addSystemButton);

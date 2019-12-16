@@ -6,7 +6,7 @@ import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../utils/name-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
-import { EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec01 - Navigation header displays selected estimate name tests', () => {
     const estimateName = generateUniqueName('Nav Header Estimate');
@@ -18,7 +18,7 @@ describe('Spec01 - Navigation header displays selected estimate name tests', () 
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })
 

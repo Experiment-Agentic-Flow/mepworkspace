@@ -6,10 +6,9 @@ import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { EstimateSetUp } from "../Pages/estimate-setup.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
-import { EstimateLaborUnits, MeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
-
-describe('Navigation changes - Hightlight the last chosen tab', () => {
+describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
   const estimateName = generateUniqueName('Test for last chosen link');
   const estimateSetUp = new EstimateSetUp();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -17,7 +16,7 @@ describe('Navigation changes - Hightlight the last chosen tab', () => {
   beforeAll(async (done) => {
     await browser.waitForAngularEnabled();
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, MeasurementUnits.USCustomaryUnit);
+    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await estimateSetUp.clickEstimateSetUpLink();
     done();
 

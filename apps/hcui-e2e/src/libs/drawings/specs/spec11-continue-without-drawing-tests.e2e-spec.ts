@@ -6,7 +6,7 @@ import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { DeleteDrawingPopUpPage } from '../pages/delete-drawing-pop-up.page';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { browserWaitUntilElementIsClickable, browserWaitUntilUrlIs, browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { EstimateLaborUnits, MeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec11 -Continue without drawings tests', () => {
     const drawingsPage = new DrawingsPage();
@@ -17,7 +17,7 @@ describe('Spec11 -Continue without drawings tests', () => {
 
     beforeAll(async () => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,MeasurementUnits.USCustomaryUnit);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     });
 
     afterAll(async(done) => {

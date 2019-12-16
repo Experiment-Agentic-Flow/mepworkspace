@@ -80,7 +80,7 @@ exports.config = {
     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 
     // // Rich
