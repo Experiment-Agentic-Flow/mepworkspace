@@ -43,41 +43,88 @@ describe('EquipmenttabComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
+  it('should provide the grid service with the instance of the grid after the view has initalised', async() => {
 
-    const gridStub = <any>{ instance: { columnOption: ()=> {} }};
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ equipmentList: [{ id: '1'}] };
-    subject.dataGrid = gridStub;
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    subject.payloadModel = <any>{ equipmentList: [] };
+
+    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
     
-    // Act
-    fixture.detectChanges(); // Calls afterViewChanges on first call
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize).toHaveBeenCalledWith(gridStub, [{ id: '1'}]);
-
+    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
 
-    const gridStub = <any>{ instance: { columnOption: ()=> {} }};
     const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = gridStub;
-    subject.payloadModel = <any>{ equipmentList: [{ id: '1'}]}
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
+    subject.payloadModel = <any>{ equipmentList: [] };
     
     //Act
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.newRowPosition).toEqual("top");
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({newRowPosition: 'top'}));
+  });
 
+  it('should provide the grid service with the default data that is to be populated for a new row.', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: []}
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    //Act
+    fixture.detectChanges();
+    
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+      newRowData: {
+        equipment: null,
+        quantity: 0,
+        rentalLength: 0,
+        rateType: RateType.Hourly,
+        rentalRate: 0,
+        initialTotal: 0,
+        tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+        overhead: 0,
+        markup: 0,
+        adjustedTotal: 0,
+        delete: false
+      }
+    }));
+  });
+
+  it('should provide the grid service with the data to populate the grid', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(EquipmenttabComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ equipmentList: [ { id: '1'}] };
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
+    
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1'}]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async()=> {
@@ -193,39 +240,16 @@ describe('EquipmenttabComponent', () => {
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
   });
 
-  it('should provide an item with default values and an Id when adding a new row', ()=> {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.addRow = jasmine.createSpy('addRow');
-
-    const fixture = TestBed.createComponent(EquipmenttabComponent);
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
-    subject.payloadModel = <any>{ equipmentList: [] };
-    fixture.detectChanges();
-
-    // Act
-    subject.addEquipment();
-
-    // Assert
-    expect(gridServiceStub.addRow).toHaveBeenCalledWith(jasmine.objectContaining(
-      {
-        equipment: null, quantity: 0, rentalLength: 0, rateType: RateType.Hourly, rentalRate: 0,
-        initialTotal: 0, tax: 0, overhead: 0, markup: 0, adjustedTotal: 0, delete: false
-      }));
-
-      expect(gridServiceStub.addRow.calls.first().args[0].id).toBeDefined();
-  });
-
   it('should validate that a description has been specified', () => {
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;
 
-    expect(subject.validateDescription({ value: null})).toBeFalsy();
-    expect(subject.validateDescription({ value: undefined})).toBeFalsy();
-    expect(subject.validateDescription({ value: ''})).toBeFalsy();
-    expect(subject.validateDescription({ value: ' '})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: null})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: undefined})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: ''})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: ' '})).toBeFalsy();
 
-    expect(subject.validateDescription({ value: 'item'})).toBeTruthy();
+    expect(subject.validateNotEmpty({ value: 'item'})).toBeTruthy();
   });
   
   describe('Licensing', () => {

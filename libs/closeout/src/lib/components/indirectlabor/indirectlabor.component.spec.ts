@@ -49,9 +49,8 @@ describe('IndirectlaborComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should initalise the grid service with the instance of the grid and inital source of items after the view has initalised', async() => {
+  it('should provide the grid service with the instance of the grid after the view has initalised', async() => {
 
-    
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -60,28 +59,76 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [ { id: '1'}] };
     subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
-    // Act
-    fixture.detectChanges(); // Calls afterViewChanges on first call
+    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
+    
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize).toHaveBeenCalledWith(subject.dataGrid, [{ id: '1'}]);
-
+    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
+    //[{ id: '1'}]
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
 
     const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     //Act
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.newRowPosition).toEqual("top");
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({newRowPosition: 'top'}));
+  });
+
+  it('should provide the grid service with the default data that is to be populated for a new row.', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    //Act
+    fixture.detectChanges();
+    
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+      newRowData: {
+        description: null,
+        hours: 0,
+        cost: 0,
+        burden: 0,
+        fringe: 0,
+        hourlyCost: 0,
+        total: 0,
+        delete: false
+      }
+    }));
+  });
+
+  it('should provide the grid service with the data to populate the grid', async() => {
+
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+
+    const fixture = TestBed.createComponent(IndirectlaborComponent);
+    const subject = fixture.componentInstance;
+    subject.payloadModel = <any>{ indirectLaborCrewItemList: [ { id: '1'}] };
+    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
+    
+    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
+    
+    fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
+
+    // Assert
+    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1'}]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async()=> {
@@ -197,44 +244,16 @@ describe('IndirectlaborComponent', () => {
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
   });
 
-  it('should provide an item with default values and an Id when adding a new row', ()=> {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.addRow = jasmine.createSpy('addRow');
-
-    const fixture = TestBed.createComponent(IndirectlaborComponent);
-    const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
-    fixture.detectChanges();
-
-    // Act
-    subject.addLabor();
-
-    // Assert
-    expect(gridServiceStub.addRow).toHaveBeenCalledWith(jasmine.objectContaining(
-      {
-        hours: 0,
-        cost: 0,
-        burden: 0,
-        fringe: 0,
-        hourlyCost: 0,
-        total: 0,
-        delete: false
-      }));
-
-      expect(gridServiceStub.addRow.calls.first().args[0].id).toBeDefined();
-  });
-
   it('should validate that a description has been specified', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
 
-    expect(subject.validateDescription({ value: null})).toBeFalsy();
-    expect(subject.validateDescription({ value: undefined})).toBeFalsy();
-    expect(subject.validateDescription({ value: ''})).toBeFalsy();
-    expect(subject.validateDescription({ value: ' '})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: null})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: undefined})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: ''})).toBeFalsy();
+    expect(subject.validateNotEmpty({ value: ' '})).toBeFalsy();
 
-    expect(subject.validateDescription({ value: 'item'})).toBeTruthy();
+    expect(subject.validateNotEmpty({ value: 'item'})).toBeTruthy();
   });
 
   it('should preventDefault only on delete kepress when caught with onKeyPress', () => {

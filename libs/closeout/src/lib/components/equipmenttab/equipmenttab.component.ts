@@ -14,10 +14,8 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService]
 })
-export class EquipmenttabComponent implements OnDestroy {
-  ngOnDestroy(): void {
-    console.log("component destroyed");
-  }
+export class EquipmenttabComponent {
+
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: EquipmentPayloadModel;
@@ -67,7 +65,7 @@ export class EquipmenttabComponent implements OnDestroy {
 
     const config = new NewRowConfig<EquipmentViewModel>();
     config.newRowPosition = 'top';
-    config.newRowItemTemplate = {
+    config.newRowData = {
       equipment: null,
       quantity: 0,
       rentalLength: 0,
@@ -107,7 +105,7 @@ export class EquipmenttabComponent implements OnDestroy {
     this.gridService.deleteRow(e.row.key.id);
   }
 
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }

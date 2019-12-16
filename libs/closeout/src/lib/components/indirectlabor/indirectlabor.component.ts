@@ -80,7 +80,7 @@ export class IndirectlaborComponent implements OnChanges {
 
       const config = new NewRowConfig<IndirectLaborCrewItemModel>();
       config.newRowPosition = 'top';
-      config.newRowItemTemplate = {
+      config.newRowData = {
         description: null,
         hours: 0,
         cost: 0,
@@ -108,7 +108,7 @@ export class IndirectlaborComponent implements OnChanges {
     this.gridService.deleteRow(e.row.key.id);
   }
 
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }

@@ -1,29 +1,30 @@
 import { DxDataGridComponent } from "devextreme-angular";
-import { Observable, timer, of, ReplaySubject, interval } from "rxjs";
+import { Observable, timer, of, ReplaySubject } from "rxjs";
 import * as _ from 'lodash';
-import { tap, filter, map, switchMap, mapTo, throttleTime, takeWhile } from "rxjs/operators";
-import { Injectable, OnDestroy } from "@angular/core";
+import { filter, map, switchMap, mapTo, throttleTime, takeWhile } from "rxjs/operators";
+import { Injectable } from "@angular/core";
 import { Guid } from 'guid-typescript';
 
 export class NewRowConfig<T> {
-  newRowPosition: "top" | "bottom" = "top"
-  newRowItemTemplate: Omit<T, 'id'>
+  newRowPosition: 'top' | 'bottom' = 'top'
+  newRowData: Omit<T, 'id'>
 }
 class NewRowModel<T extends { id: string}> {
-  constructor(template: T) {
-    this.reset();
-    this.template = template;
-  }
   key: string;
   isValid: boolean;
   isEditing: boolean;
   hasBeenEdited: boolean;
-  template: T;
+  defaultData: T;
+
+  constructor(defaultData: T) {
+    this.reset();
+    this.defaultData = defaultData;
+  }
 
   createNewRowItem(): T {
     this.reset();
 
-    const item = _.cloneDeep(this.template);
+    const item = _.cloneDeep(this.defaultData);
     item.id = Guid.create().toString();
     item['inserted'] = true;
 
@@ -31,19 +32,23 @@ class NewRowModel<T extends { id: string}> {
 
     return item;
   }
-  reset() { this.key = null, this.isValid = false, this.isEditing = false, this.hasBeenEdited = false }
+
+  reset() { 
+    this.key = null, this.isValid = false, this.isEditing = false, this.hasBeenEdited = false; 
+  }
 }
+
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }>  {
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
-  private cellEditIndex$ = new ReplaySubject();
+  private cellEditSubject = new ReplaySubject(1);
   private updateSubject = new ReplaySubject<T>(1);
   private deleteSubject = new ReplaySubject<T>(1);
   private config: NewRowConfig<T>;
-  dataGrid: DxDataGridComponent;
-
+  private _dataGrid: DxDataGridComponent;
+  
   /**
    * Emits row data that has been modified and is valid.
    * 
@@ -51,6 +56,8 @@ export class GridRowManagerService<T extends { id: string }>  {
    * */
   rowUpdated$ = new Observable<T>();
   rowDeleted$ = new Observable<T>();
+  get newRowPosition() { return this.config.newRowPosition };
+  get dataGrid() { return this._dataGrid }
 
   constructor() {
     this.rowDeleted$ = this.deleteSubject.asObservable().pipe(
@@ -61,19 +68,29 @@ export class GridRowManagerService<T extends { id: string }>  {
       map((item) => _.cloneDeep(item))
     );
 
-    // Wait for short period after no longer editing to make sure the user hasn't gone back into edit mode before removing the "inserted" flag
-    // i.e the user is tabbing between cells or quickly clicking between them. 
-    this.cellEditIndex$.pipe(
+    const cellEditingIndex$ = this.cellEditSubject.pipe(
       takeWhile(() => this.isAlive),
-      throttleTime(30), // Filter out phantom cell editing event that incorrectly reports cell as editing. Normal grid cell focus events take at least 100ms. 
+      throttleTime(30) // Filtering out phantom cell editing events that incorrectly reports cell as editing. Normal user actioned grid cell focus events take at least 100ms. 
+    );
+
+    // Identify when a newly added row has been edited for first time.
+    cellEditingIndex$.pipe(
+      filter((editIndex) => this.newRowModel.key && editIndex === -1 && !this.newRowModel.hasBeenEdited),
+    )
+    .subscribe(()=> this.newRowModel.hasBeenEdited = true);
+
+    // Identify when a newly added row has finished editing. As we don't have a specific action for this we are assuming
+    // that if the user stops editing and does not edit again within 1 second that they are finished. This will then remove
+    // the "inserted" flag so that it sorts as per existing items in the grid.
+    cellEditingIndex$.pipe(
       switchMap(editingIndex => editingIndex === -1 ? timer(1000).pipe(mapTo(true)) : of(false)),
       filter(finishedEdit => finishedEdit && this.newRowModel.isValid)
     )
-      .subscribe(() => {
-        this.gridItems.forEach(i => delete i['inserted']);
-        this.newRowModel.reset();
-        this.dataGrid.instance.refresh();
-      });
+    .subscribe(() => {
+      this.gridItems.forEach(i => delete i['inserted']);
+      this.newRowModel.reset();
+      this.dataGrid.instance.refresh();
+    });
   }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, dataSource: T[] = []) {
@@ -81,7 +98,7 @@ export class GridRowManagerService<T extends { id: string }>  {
       throw ('Grid instance not defined. Check grid has been initalised');
     }
 
-    this.dataGrid = dataGrid;
+    this._dataGrid = dataGrid;
     this.config = <NewRowConfig<T>>config;
 
     // Hook up necessary events, we may need to wrap these instead at a later date.
@@ -98,16 +115,16 @@ export class GridRowManagerService<T extends { id: string }>  {
     // Check for "required" vaidation rules for those columns that have no default value specified in the template object provided.
     // We need to to be able to bypass "required" validation when the row is first added to the grid as it will be invalid.
     // We can only do this if a "custom" validation rule has been specified as we will have a callback that we can wrap.
-    for (const property in config.newRowItemTemplate) {
+    for (const property in config.newRowData) {
       const columnOptions = this.dataGrid.instance.columnOption(property);
 
       // Only interested in properties that have a value of null or undefined and have validation rules specified.
-      if (property !== 'id' && (config.newRowItemTemplate[property] === undefined || config.newRowItemTemplate[property] === null)
+      if (property !== 'id' && (config.newRowData[property] === undefined || config.newRowData[property] === null)
         && columnOptions.validationRules) {
 
         // Make sure no "required" validation rules have been specified
         if (columnOptions.validationRules.some(x => x.type === 'required')) {
-          throw (`Validator rule of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
+          throw (`Validator rules of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
         }
 
         columnOptions.validationRules.filter((rule) => rule.type === 'custom').forEach(rule => {
@@ -120,11 +137,10 @@ export class GridRowManagerService<T extends { id: string }>  {
       }
     }
 
-    this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowItemTemplate));
+    this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData));
 
-    // This should stop the grids built in spinner from showing, however it doesn't work when declared here.
-    // It appears that if the grid has been initalised and this option which seems to be true by default 
-    // then it remains true and is never re-evaluated.
+    // This should stop the grids built in spinner from showing, however it doesn't work when declared at this point.
+    // If the grid has already been initalised then this option which is true by default is never re-evaluated.
     // Setting the equivalent markup will work but means it has to be done on a per grid basis.
     //this.dataGrid.loadPanel.enabled = false;
 
@@ -259,15 +275,10 @@ export class GridRowManagerService<T extends { id: string }>  {
     if (e.parentType === "dataRow") {
       e.editorOptions.onFocusIn = (args) => {
         args.element.querySelector('.dx-texteditor-input').select();
-        if (e.row.data.inserted) {
-          this.cellEditIndex$.next(e.index);
-        }
+        this.cellEditSubject.next(e.index);
       }
       e.editorOptions.onFocusOut = (args) => {
-        if (e.row.data.inserted) {
-          this.cellEditIndex$.next(-1);
-          this.newRowModel.hasBeenEdited = true;
-        }
+        this.cellEditSubject.next(-1);
       }
     }
   }
