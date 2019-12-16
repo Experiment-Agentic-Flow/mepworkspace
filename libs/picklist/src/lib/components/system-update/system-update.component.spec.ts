@@ -197,7 +197,15 @@ describe('SystemUpdateComponent', () => {
 
   it('should emit on SaveSystem', () => {
     const spy = spyOn(component.saveChanges, 'emit');
-    component.onSaveSystem({});
+    component.onSaveSystem({
+      validationGroup: {
+        validate(){
+          return {
+            isValid: Boolean
+          }
+        }
+      }
+    });
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
@@ -205,7 +213,15 @@ describe('SystemUpdateComponent', () => {
   it('should emit on SaveSystem job item', () => {
     component.systemForEstimate.jobItem = true;
     const spy = spyOn(component.saveChanges, 'emit');
-    component.onSaveSystem({});
+    component.onSaveSystem({
+      validationGroup: {
+        validate(){
+          return {
+            isValid: Boolean
+          }
+        }
+      }
+    });
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });

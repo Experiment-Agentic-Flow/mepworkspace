@@ -129,11 +129,18 @@ describe('SystemhostComponent', () => {
   });
 
   it('should emit on save', () => {
-    let called = false;
-    const emissions = [];
-    component.saveSystem.subscribe(v => emissions.push(v));
-    component.onSaveSystem({});
-    expect(emissions).toEqual([true]);
+    const spy = spyOn(component.saveSystem, 'emit');
+    component.onSaveSystem({
+      validationGroup: {
+        validate(){
+          return {
+            isValid: Boolean
+          }
+        }
+      }
+    });
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should validate name', () => {
@@ -159,7 +166,12 @@ describe('SystemhostComponent', () => {
       pickLists: null,
       discriminator: Discriminator.US
     };
+
+    component.nextAvailableColor = () => {
+      return "blue";
+    }
     component.onSystemSelected(system);
+    
     component.addMaterial();
 
     expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
