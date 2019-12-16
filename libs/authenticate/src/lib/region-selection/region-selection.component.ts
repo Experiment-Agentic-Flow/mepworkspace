@@ -32,12 +32,22 @@ export class RegionSelectionComponent implements OnInit {
     return { key: regionKey, value: regionValue };
   });
 
+  selectBoxOptions: any = {
+    items: this.regions,
+    displayExpr: 'value',
+    valueExpr: 'key',
+    placeholder: this.translocoService.translate('region.selectBoxText'),
+    readOnly: false
+  };
+
   constructor(
     private customerFacade: CustomerFacade,
     private logsFacade: LogsFacade,
     private router: Router,
     private translocoService: TranslocoService
-  ) {
+  ) {}
+
+  ngOnInit() {
     this.customerFacade.selectedCustomer$
       .pipe(
         take(1),
@@ -48,9 +58,18 @@ export class RegionSelectionComponent implements OnInit {
         })
       )
       .subscribe();
+    this.customerFacade.region$
+      .pipe(
+        take(1),
+        map((region: string) => {
+          if (region && region.length > 0) {
+            this.selectBoxOptions.readOnly = true;
+            this.selectBoxOptions.placeholder = this.translocoService.translate('region.selectBoxTextReadOnly');
+          }
+        })
+      )
+      .subscribe();
   }
-
-  ngOnInit() {}
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
@@ -60,16 +79,22 @@ export class RegionSelectionComponent implements OnInit {
     this.companySettings.region = this.regionModel.region;
 
     this.customerFacade.addCustomerSettings(this.companySettings);
-    this.customerFacade.region$.pipe(      
-      filter(region => region && region.length > 0),
-      map(region => {
-        if (region) {
-          this.logsFacade.saveLog(
-            'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
-          );
-          this.router.navigate(['estimates']);
-        }
-      })
-    ).subscribe();
+    this.customerFacade.region$
+      .pipe(
+        filter(region => region && region.length > 0),
+        map(region => {
+          if (region) {
+            this.logsFacade.saveLog(
+              'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
+            );
+            this.goToEstimates();
+          }
+        })
+      )
+      .subscribe();
+  }
+
+  goToEstimates() {
+    this.router.navigate(['estimates']);
   }
 }
