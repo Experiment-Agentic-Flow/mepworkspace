@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router, Routes } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
+import { compileComponentFromMetadata } from '@angular/compiler';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -162,5 +163,44 @@ describe('PicklistComponent', () => {
       
       expect(stub.navigatedTo).toEqual(['/takeoff-link']);
     });
+  });
+
+  describe('getUsedColors', () => {
+
+    it('should return a list of system colors already used ', () => {
+      const component = TestBed.createComponent(PicklistComponent).componentInstance;
+  
+      component.systemSetupViewModelsForEstimateCopy = <any>[
+        {color: "red"},
+        {color: "blue"},
+        {color: "green"},
+        {color: "black"},
+        {color: "orange"},
+      ];
+      
+      expect(component.getUsedColors()).toEqual(<any>["red","blue","green","black","orange"]);
+    });
+    
+  });
+
+  describe('getNextAvailableColor', () => {
+
+    it('should call colorSelectorService.getNextAvailableColor and return the next available color ', () => {
+      let colorSelectorService = TestBed.get(ColorSelectorService);
+      colorSelectorService.getNextAvailableColor = () => {        
+          return 'indigo';
+      }
+      
+      const fixture = TestBed.createComponent(PicklistComponent);
+      fixture.detectChanges();
+      const component = TestBed.createComponent(PicklistComponent).componentInstance;
+  
+      component.systemSetupViewModelsForEstimateCopy = <any>[
+        {color: "red"},
+      ];
+      
+      expect(component.getNextAvailableColor()).toEqual('indigo');
+    });
+    
   });
 });
