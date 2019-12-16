@@ -249,9 +249,11 @@ export class WbsRowComponent {
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
         let wbsType = this._wbstypes[level];
 
+        let removing = false;
         //unassigned or assigned wbs
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
+            removing = true;
         } else {
             wbs = wbsType.wbses.find( w => w.code + " " + w.name == codeandname);
         }
@@ -261,7 +263,6 @@ export class WbsRowComponent {
             return;
 
         tempWbses[level] = wbs;
-        let fillLevel = level;
 
         let popwbs = wbs;
 
@@ -342,15 +343,14 @@ export class WbsRowComponent {
         } else {
             let replaceWithEmptyInsteadOfRemove = true;
 
-            if (replaceWithEmptyInsteadOfRemove)
-              patch.replace("workBreakDownIds/" + bottomwbs.wbsType.code, ""); // this is a hack to deal with remove not working
-            else
-              patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            if (replaceWithEmptyInsteadOfRemove) {
+                patch.replace("workBreakDownIds/" + bottomwbs.wbsType.code, ""); // this is a hack to deal with remove not working
+            } else {
+                patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            }
         }
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
-            let item = data;
-
             //success, so update the local wbs and view model
             
             //the assigned wbs
@@ -371,6 +371,10 @@ export class WbsRowComponent {
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
                 this.wbses[wix] = popwbs;
+            }
+            if (removing) {
+                // Also clear it
+                this.item.wbses = {};
             }
         },
         error => {
@@ -486,6 +490,7 @@ export class WbsRowComponent {
             //get item wbses
             this._wbses = [];
             let bottomType = this._wbstypes.last(); // the bottom level of the hierarchy
+            console.log("getWbses", bottomType.code, Object.keys(this.item.wbses).length, this.item.wbses)
             if (Object.keys(this.item.wbses).find( c => c == bottomType.code)) {
                 let itemWbs = this.item.wbses[bottomType.code];  // items are only attached to the bottom level of a hierarchy
                 while (itemWbs) {
