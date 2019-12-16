@@ -57,17 +57,8 @@ export class CostVM {
         if (dto.costTypeId && systemCostTypes) {
           //@ts-ignore
             vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
-
             if ( ! vm.costType) {
-                  // TODO remove this hack when we can count on some fresh db's being created
-                  //@ts-ignore
-                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
-                }
-
-            if ( ! vm.costType) {
-                // TODO remove this hack when we can count on some fresh db's being created
-                //@ts-ignore
-                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
+                console.log("Failed to find  costType with id '" + dto.costTypeId);
             }
         }
 
