@@ -446,7 +446,7 @@ export class PricedItemsComponent implements OnDestroy {
 
       //testing w/dummay vendor and textcontent payload for now
       sendQuoteModel.subject = "vq12-"+  Guid.create().toString();//has to be unique
-      sendQuoteModel.textContent = "hi there!!"
+      sendQuoteModel.htmlContent = "hi there!!"
       sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
       sendQuoteModel.vendors[0].vendorName =  "karen";
       sendQuoteModel.summaryView = summarySelected;
