@@ -154,8 +154,8 @@
     "systemRequired": "System is required",
     "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",     
-    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+    "removeSystemTitle": "Remove System",
+    "removeSystemQuestion": "Are you sure you want to remove this system?"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -296,5 +296,11 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Submitted",
+    "won": "Won"
   }
 }

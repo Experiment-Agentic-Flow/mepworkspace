@@ -43,6 +43,7 @@ describe('NewestimateComponent', () => {
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
       getActiveLang() {return ""},
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -937,7 +938,7 @@ describe('NewestimateComponent', () => {
 
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(component.statusTypeRecord.Draft).toEqual(component.estimateViewModel.status);
+        expect("Draft").toEqual(component.estimateViewModel.status);
         expect(newEstimateSpy).toHaveBeenCalled();
 
         component.estimateViewModel = new EstimateViewModel('smokey');
@@ -1004,7 +1005,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(component.statusTypeRecord.Draft).toEqual(component.estimateViewModel.status);
+        expect("Draft").toEqual(component.estimateViewModel.status);
         expect(newEstimateSpy).toHaveBeenCalled();
         expect(logSpy).toHaveBeenCalled();
       });
