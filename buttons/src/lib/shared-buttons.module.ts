@@ -5,18 +5,17 @@ import { HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular/ui/button';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons/ok-cancel-buttons.component';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @NgModule({
-  imports: [DxButtonModule,
-    HttpClientModule],
-  declarations:
-    [
-      OkCancelButtonsComponent
-    ],
+  imports: [
+    DxButtonModule,
+    HttpClientModule,
+    TranslocoModule
+  ],
+  declarations: [OkCancelButtonsComponent],
   providers: [UserConfig],
-  exports: [
-    OkCancelButtonsComponent
-  ]
+  exports: [OkCancelButtonsComponent]
 })
 export class SharedButtonsModule { }
