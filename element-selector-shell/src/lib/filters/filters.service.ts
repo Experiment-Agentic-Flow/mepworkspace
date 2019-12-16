@@ -17,7 +17,6 @@ import {
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import Query from 'devextreme/data/query';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable({
   providedIn: 'root'
