@@ -137,7 +137,7 @@ export class PSEffects {
   /**
    * Set disable property on manufacturers$ of pseffects
    */
-  setDisableMPropertyOnManufacturersSuccess$ = createEffect(() =>
+  setDisablePropertyOnManufacturersSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeCategory),
       withLatestFrom(this.store$.select(store => store.Filters)),
@@ -162,7 +162,7 @@ export class PSEffects {
   /**
    * Set disable property on diameters$ of pseffects
    */
-  setDisableMPropertyOnDiametersSuccess$ = createEffect(() =>
+  setDisablePropertyOnDiametersSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.changeCategory, actions.changeManufacturers),
       withLatestFrom(this.store$.select(store => store.Filters)),
