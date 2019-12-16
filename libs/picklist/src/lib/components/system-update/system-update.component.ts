@@ -1,5 +1,5 @@
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 
 @Component({
@@ -19,8 +19,7 @@ export class SystemUpdateComponent implements OnInit{
   isHovering: boolean;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
-  scrolledCancelBtn: boolean;
-
+  
   constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -62,8 +61,6 @@ export class SystemUpdateComponent implements OnInit{
     if (systemNameValidator.isValid) {
 
 
-      this.scrolledCancelBtn = false;
-
       if (this.systemForEstimate.jobItem) {
         this.systemForEstimate.pickLists.forEach(x =>
           x.jobItem = true
@@ -82,7 +79,6 @@ export class SystemUpdateComponent implements OnInit{
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
-    this.scrolledCancelBtn = false;
 
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
