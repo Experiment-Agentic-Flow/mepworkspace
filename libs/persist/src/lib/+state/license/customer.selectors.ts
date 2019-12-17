@@ -74,7 +74,7 @@ const getCustomer = createSelector(
 const getCustomerRegion = createSelector(
   customerSelected,
   getCustomerState,
-  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.region: undefined
+  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.region: null
 )
 
 const getCustomerSettingsPending = createSelector(
