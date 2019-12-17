@@ -14,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule
 } from 'devextreme-angular';
 import { SummaryService } from './services/summary.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -57,6 +57,7 @@ export const summaryRoutes: Route[] =
     DxValidatorModule,
     DxValidationGroupModule,
     DxDropDownBoxModule,
+    DxLookupModule,
     NgSelectModule,
     DxListModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
