@@ -11,7 +11,7 @@ export class PropertyPipe implements PipeTransform {
   private unknown = 'unknown';
 
   constructor(private readonly translateService: TranslocoService) {
-    this.translateService.selectTranslate(this.unknown).subscribe((translation) => {
+    this.translateService.selectTranslateObject(this.unknown).subscribe((translation) => {
       this.unknown = translation;
     });
   }
