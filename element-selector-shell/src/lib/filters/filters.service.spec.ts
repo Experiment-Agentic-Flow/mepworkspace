@@ -65,7 +65,7 @@ describe('FiltersService', () => {
         .it(
             'translate categories',
             (translateResult, categoriesKey, translateCategoriesResult) => {
-                spyOn((service as any).translateService, 'selectTranslate').and.returnValue(
+                spyOn((service as any).translateService, 'selectTranslateObject').and.returnValue(
                     of(translateResult)
                 );
 

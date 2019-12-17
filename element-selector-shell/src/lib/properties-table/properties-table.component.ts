@@ -115,7 +115,7 @@ export class PropertiesTableComponent implements OnInit {
     if (message === util.emptyString) {
       return message;
     }
-    this.translate.selectTranslate(message).subscribe((translatedMessage) => {
+    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
       message = translatedMessage;
     });
 
@@ -600,7 +600,7 @@ export class PropertiesTableComponent implements OnInit {
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
     let noResultsMessage: string;
-    this.translate.selectTranslate(util.noResults).subscribe((translatedText) => {
+    this.translate.selectTranslateObject(util.noResults).subscribe((translatedText) => {
       noResultsMessage = translatedText;
     });
 
