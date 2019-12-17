@@ -219,11 +219,14 @@ describe('PropertiesTableComponent', () => {
         component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
         component.selectedProductLineId = selectedProductLineId;
         component.dataExist = dataExist;
-        spyOn(component, 'setPlaceholder').and.callThrough();
+
+        spyOn((component as any).translate, 'selectTranslateObject').and.returnValue(
+          of(expectedResult)
+        );
 
         const result = component.setPlaceholder();
 
-        expect(component.setPlaceholder).toHaveBeenCalled();
+        expect((component as any).translate.selectTranslateObject).toHaveBeenCalledTimes(1);
         expect(result).toEqual(expectedResult);
       }
     );
@@ -367,7 +370,7 @@ describe('PropertiesTableComponent', () => {
         listComponent
       );
       spyOn(component, 'noResultsDisplayed').and.callThrough();
-      spyOn((component as any).translate, 'selectTranslate').and.returnValue(
+      spyOn((component as any).translate, 'selectTranslateObject').and.returnValue(
         of('No results')
       );
 
