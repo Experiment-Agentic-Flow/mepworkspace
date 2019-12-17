@@ -41,6 +41,7 @@ class MepJobItemTestDoubleComponent {
 class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
   @Input() sizeLov;
+  @Input() currencySymbol$;
 }
 
 @Component({ selector: 'mep-new-item', template: '' })
@@ -672,7 +673,32 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should execute item size changed', () => {
+   it('should execute item size changed without event.value', () => {
+      class Stub {
+        dummy() {}
+      }
+      const mkc = new Stub();
+      spyOn(mkc, 'dummy');
+      const pick = TestBed.get(PicklistsFacade);
+      const selectItemSpy = spyOn(pick, 'selectItemSize');
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const spy = spyOn(component.loadingEvent, 'emit');
+
+      const event = '4';
+      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false }, value: '1/2' };
+      component.itemSizeChanged(event, ekp, mkc.dummy);
+
+      expect(ekp.data.isValid).toBeTruthy();
+      expect(component.currentSizeOnEdit).toEqual(event);
+      expect(component.currentRowIndexOnEdit).toEqual(ekp.row.rowIndex);
+      expect(spy).toHaveBeenCalled();
+      expect(selectItemSpy).toHaveBeenCalled();
+    });
+
+    it('should execute item size changed with event.value', () => {
       class Stub {
         dummy(p1) {}
       }
@@ -689,7 +715,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
-      const event = { tag: 'a' };
+      const event = { tag: 'a', value: '1/2' };
       const ekp = { row: { rowIndex: 3 }, data: { quantity: 0 }, value: '1/2' };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(component.currentSizeOnEdit).toEqual('1/2');
