@@ -22,10 +22,13 @@
       [minSearchLength]="minSearchLengthOption"
       [searchEnabled]="true"
       (onItemClick)="selectDiscipline($event)"
-      (onInput)="inputValueChangeforDisciplines($event)"
+      (onInput)="inputValueChange($event, disciplines)"
       noDataText="(noResults | translate)"
       showClearButton="true"
-      (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
+      (onFocusOut)="
+        resetSearchTextOnCloseDropdown(discipline, currentDiscipline)
+      "
+      (onClosed)="resetSearchTextOnCloseDropdown(discipline, currentDiscipline)"
       (onKeyUp)="openList($event)"
     ></dx-select-box>
   </div>
@@ -55,9 +58,10 @@
       [minSearchLength]="minSearchLengthOption"
       [searchEnabled]="true"
       (onItemClick)="selectFitting($event)"
-      (onInput)="inputValueChangeforFittings($event)"
+      (onInput)="inputValueChange($event, categories)"
       showClearButton="true"
-      (onClosed)="resetSearchTextOnCloseDropdownFitting()"
+      (onFocusOut)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
+      (onClosed)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
       (onKeyUp)="openList($event)"
     >
     </dx-select-box>

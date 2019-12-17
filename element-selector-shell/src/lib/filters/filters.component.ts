@@ -35,10 +35,8 @@ export class FiltersComponent implements OnInit {
   currentDiscipline: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
-  currentFittingEvent: DOMTokenList;
-  currentDisciplineEvent: DOMTokenList;
-  dropdownContentDiscipline: DOMTokenList;
-  dropdownContentFitting: DOMTokenList;
+  currentEvent: DOMTokenList;
+  dropdownContent: DOMTokenList;
   errorData: HttpErrorResponse;
   noResults = 'noResults';
   disciplineLabel = 'filters.discipline';
@@ -123,28 +121,28 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Inputs value changefor disciplines
+   * Input value change
    */
-  inputValueChangeforDisciplines(event: any) {
-    this.currentDisciplineEvent = event.element.classList;
+  inputValueChange(event: any, items: FilterItem[]) {
+    this.currentEvent = event.element.classList;
 
-    this.dropdownContentDiscipline = document.querySelector(
+    this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
 
-    const startsWith = this.disciplines.some(a =>
+    const startsWith = items.some(a =>
       a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
     );
 
     if (startsWith) {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
+      this.currentEvent.remove(util.redMarginDropdown);
+      this.dropdownContent.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     } else {
-      this.currentDisciplineEvent.add(util.redMarginDropdown);
-      this.dropdownContentDiscipline.add(
+      this.currentEvent.add(util.redMarginDropdown);
+      this.dropdownContent.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
@@ -152,76 +150,34 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Inputs value changefor fittings
+   * Resets search text on closing the dropdown
    */
-  inputValueChangeforFittings(event: any) {
-    this.currentFittingEvent = event.element.classList;
-
-    this.dropdownContentFitting = document.querySelector(
-      util.dropdownContent
-    ).classList;
-
-    const startsWith = this.categories.some(a =>
-      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
-    );
-
-    if (startsWith) {
-      this.currentFittingEvent.remove(util.redMarginDropdown);
-      this.dropdownContentFitting.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    } else {
-      this.currentFittingEvent.add(util.redMarginDropdown);
-      this.dropdownContentFitting.add(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
+  resetSearchTextOnCloseDropdown(
+    selectBox: DxSelectBoxComponent,
+    selectedItem: FilterItem
+  ) {
+    const element = selectBox.instance.element().classList;
+    if (selectBox.value !== selectedItem.id) {
+      selectBox.instance.reset();
+      selectBox.value = selectedItem.id;
+      selectBox.selectedItem = selectedItem;
+    }
+    if (element) {
+      this.dropdownContent.remove(util.redMarginDropdown);
+      element.remove(util.redMarginDropdown, util.noTopMarginDropdown);
+    }
+    if (selectBox.opened) {
+      selectBox.instance.close();
     }
   }
 
-  /**
-   * Resets search text on close dropdown discipline
-   */
-  resetSearchTextOnCloseDropdownDiscipline() {
-    if (this.disciplineDropdown.value !== this.currentDiscipline.id) {
-      this.disciplineDropdown.instance.reset();
-      this.disciplineDropdown.value = this.currentDiscipline.id;
-      this.disciplineDropdown.selectedItem = this.currentDiscipline;
-    }
-    if (this.currentDisciplineEvent) {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    }
-  }
-
-  /**
-   * Resets search text on close dropdown fitting
-   */
-  resetSearchTextOnCloseDropdownFitting() {
-    if (this.fittingDropdown.value !== this.currentFitting.id) {
-      this.fittingDropdown.instance.reset();
-      this.fittingDropdown.value = this.currentFitting.id;
-      this.fittingDropdown.selectedItem = this.currentFitting;
-    }
-    if (this.currentFittingEvent) {
-      this.currentFittingEvent.remove(util.redMarginDropdown);
-      this.dropdownContentFitting.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    }
-  }
   /**
    * Opens list
    */
   openList(event: any) {
     if (event.event.keyCode === util.keyCodes.Tab) {
       if (!event.component.opened) {
-        event.component.open();
+        event.component.field().click();
       }
     }
   }
