@@ -166,7 +166,7 @@
     "symbol": "Symbol",
     "description": "Description",
     "itemType": "Item Type",
-    "labor": "Labour",
+    "labor": "Labor",
     "price": "Price",
     "quantityIs": "Quantity is",
     "deleteItem": "Delete Item",
@@ -333,9 +333,9 @@
       "totalSystemHours": "Total System Hours"
     },
     "footer": {
-      "unfactoredLaborHours": "Unfactored Labour Hours",
-      "totalLaborFactor": "Total Labour Factor",
-      "totalLaborHours": "Total Labour Hours"
+      "unfactoredLaborHours": "Unfactored Labor Hours",
+      "totalLaborFactor": "Total Labor Factor",
+      "totalLaborHours": "Total Labor Hours"
     }
   }
 }
