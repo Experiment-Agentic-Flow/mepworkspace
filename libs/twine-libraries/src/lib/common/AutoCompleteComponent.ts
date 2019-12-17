@@ -26,7 +26,9 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
     
-    @Input() inputDivHeight: string;
+    // Event
+    @Input() escapeKeyReverts: boolean = false;
+
     // Width of dropdown; use 100% to match width of the box
     @Input() menuWidth: string;
     @Input() menuHeight: string;
@@ -37,16 +39,16 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() width: string;
     @Input() height = '2.5em';
 
-    get divHeight(): string {
-        if (this._divHeight !== undefined) {
-            return this._divHeight;
+    get inputDivHeight(): string {
+        if (this._inputDivHeight !== undefined) {
+            return this._inputDivHeight;
         }
         return this.overrideCss ? '37px' : '48px';
     }
-    @Input() set divHeight(height: string) {
-        this._divHeight = height;
+    @Input() set inputDivHeight(height: string) {
+        this._inputDivHeight = height;
     }
-    private _divHeight: string;
+    private _inputDivHeight: string;
 
     @Input() iconSize: string;
     // Custom class for the box
@@ -89,7 +91,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private enterSuggestion() {
-        // TODO: Error handling
         this.suggestionEntered.emit(this.id);
     }
 
@@ -167,7 +168,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     onKeyUp(event: KeyboardEvent) {
         //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
-        if(this.textInput.hasError) {
+        // TODO: Revisit
+        if(this.textInput.hasError && this.textInput.errorCode != "FieldDataError_NoMatchesFound") {
             this.visible = false;
             return;
         }
@@ -176,10 +178,19 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.enterSuggestion();
             this.hideDropdown();
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
+            // Ditto
+            this.textInput.errorCode = "";
+
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
-            if (this.searchProvider.suggest(this.textInput.value, this.id) > -1) {
-                this.gotSuggestions();
+            if (this.textInput.hasValue) {
+                // TODO: Make it a validator to be chained w/ others in DEL
+                const ret = this.searchProvider.suggest(this.textInput.value, this.id);
+                if (ret > 0) {
+                    this.gotSuggestions();
+                } else {
+                    this.textInput.errorCode = "FieldDataError_NoMatchesFound"
+                }
             }
         }
     }
@@ -198,8 +209,19 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private hideDropdown() {
-        // Can't open again once closed
-        // TODO: Fix it
+        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key 
+        // May show "No unit found"; may treat clicking arrow differently than clicking input where the former shows whole list
+        // but the latter shows matching ones
+        // If it can't open again once closed, try these
+        // import * as $ from 'jquery'
+        /*const id =`#${this.id}Button`;
+        const btn = $(id);
+        btn.attr('aria-expanded', 'false')
+        btn.dropdown('toggle');
+        btn.trigger('click.bs.dropdown');
+        e.stopPropagation();
+        e.preventDefault();*/
+
         let dropdownListElements = document.getElementsByClassName('dropdown-menu dropdown-list show');
         let dropdownElements = document.getElementsByClassName('dropdown show');
         if (dropdownListElements && dropdownListElements.length > 0) {

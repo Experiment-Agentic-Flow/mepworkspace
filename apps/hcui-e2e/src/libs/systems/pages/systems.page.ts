@@ -1,5 +1,5 @@
-import { browser, by } from "protractor";
-import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
+import { browser, by, ElementFinder } from "protractor";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
 
 export class SystemsPage {
     takeoffButton = browser.element(by.id('btnBeginTakeoff'));
@@ -13,6 +13,14 @@ export class SystemsPage {
     savedHotWaterUKSystem = browser.element(by.cssContainingText('.static-estimate-name', ' Hot water - Uk'));
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
 
+    getRequiredSystem(systemName): ElementFinder {
+        return browser.element(by.cssContainingText('.system-select-name', '' + systemName))
+    }
+
+    getRequiredSavedSystem(systemName): ElementFinder {
+        return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName));
+    }
+
     async clickBeginTakeoffButton(): Promise<void> {
         await this.beginTakeoffButton.click();
         const ec = browser.ExpectedConditions;
@@ -21,22 +29,27 @@ export class SystemsPage {
             ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
     }
 
-    async clickAddSystemButton(): Promise<void> {
+    async clickAddSystemButton(systemName): Promise<void> {
+        await browser.actions().mouseMove(this.addSystemButton).perform();
+        await browserWaitUntilElementIsClickable(this.addSystemButton,120000);
         await this.addSystemButton.click();
-        await browserWaitUntilElementIsClickable(this.cancelSystemButton, 120000);
+        await browserWaitUntilElementIsClickable(this.getRequiredSystem(systemName), 120000);
     }
 
-    async selectChilledWaterSupplySystem(): Promise<void> {
-        await this.chilledWaterSupplySystem.click();
+    async selectSystem(systemName: string): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.getRequiredSystem(systemName));
+        await this.getRequiredSystem(systemName).click();
         await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
-    };
+    }
 
     async saveSelectedSystem(): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.saveSystemButton);
         await this.saveSystemButton.click();
-        await browserWaitUntilVisibilityOf(this.savedChilledWaterSupplySystem, 120000);
+        await browser.executeScript("arguments[0].scrollIntoView()", this.addSystemButton);
+        await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
     }
 
-    async isUSDefaultSystemsDisplayed() {
+    async isUSDefaultSystemsDisplayed(): Promise<boolean> {
         return await this.defaultUSSysyems.isDisplayed().then(() => {
             return true;
         }, () => {
@@ -44,12 +57,7 @@ export class SystemsPage {
         })
     }
 
-    async selectSystem(systemName): Promise<void> {
-        await systemName.click();
-        await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
-    };
-
-    async saveSystemAfterSelection(savedSystemName : any): Promise<void> {
+    async saveSystemAfterSelection(savedSystemName: any): Promise<void> {
         await this.saveSystemButton.click();
         await browserWaitUntilVisibilityOf(savedSystemName, 120000);
     }

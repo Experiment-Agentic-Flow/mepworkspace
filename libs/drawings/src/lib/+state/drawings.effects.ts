@@ -31,6 +31,7 @@ import {
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
 import { StateService } from '../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class DrawingsEffects {
@@ -40,7 +41,8 @@ export class DrawingsEffects {
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
-    private stateService: StateService
+    private stateService: StateService,
+    private translocoService: TranslocoService
   ) {}
 
   @Effect()
@@ -48,20 +50,20 @@ export class DrawingsEffects {
     run: (action: LoadDrawings, state: DrawingsState) => {
       return this.stateService.selectedEstimateId$.pipe(
         take(1),
-        concatMap(estimateId => this.drawingService.getDrawingsForEstimate(estimateId).pipe(map(data => { 
+        concatMap(estimateId => this.drawingService.getDrawingsForEstimate(estimateId).pipe(map(data => {
           data = data.map(d => {
             d.isDigitalDrawing = true;
             return d;
           });
-          
+
           data.push(<any>{
             id: estimateId,
             estimateId,
-            name: 'No drawing',
+            name: this.translocoService.translate('ticksheet.noDrawing'),
             imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
             isDigitalDrawing: false,
             order: 1000000 });
-            
+
           return new DrawingsLoaded(data);
         })))
       );

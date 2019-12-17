@@ -6,6 +6,7 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -195,4 +196,6 @@ export class WbsComponent implements OnInit, OnDestroy {
     // TwineCommon.hideDropdownOnScroll();
     // event.stopPropagation();
   }
+
+
 }
