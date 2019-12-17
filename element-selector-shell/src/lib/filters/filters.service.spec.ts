@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -20,7 +20,8 @@ describe('FiltersService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule]
+            imports: [TranslocoTestingModule],
+            providers: [TranslocoService]
         });
 
         service = TestBed.get(FiltersService);
@@ -52,7 +53,7 @@ describe('FiltersService', () => {
     using
         .cases(
             [
-                { bend: 'Bend', connection: 'Connection piece' },
+                ['Bend', 'Connection piece'],
                 ['bend', 'connection'],
                 [
                     { id: 'bend', name: 'Bend' },

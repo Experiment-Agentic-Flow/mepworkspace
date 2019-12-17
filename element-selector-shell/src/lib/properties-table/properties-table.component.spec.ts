@@ -203,10 +203,10 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [true, false, false, emptyString],
-      [false, false, false, noProductLinesMessage],
-      [false, true, true, noResults],
-      [false, true, false, noDataToDisplay]
+      [true, false, false, emptyString, 0],
+      [false, false, false, noProductLinesMessage, 1],
+      [false, true, true, noResults, 1],
+      [false, true, false, noDataToDisplay, 1]
     )
     .it(
       'set placeholder',
@@ -214,7 +214,8 @@ describe('PropertiesTableComponent', () => {
         showLoadingScreenOnSelectableProperties,
         selectedProductLineId,
         dataExist,
-        expectedResult
+        expectedResult,
+        noOfCalls
       ) => {
         component.showLoadingScreenOnSelectableProperties = showLoadingScreenOnSelectableProperties;
         component.selectedProductLineId = selectedProductLineId;
@@ -226,7 +227,7 @@ describe('PropertiesTableComponent', () => {
 
         const result = component.setPlaceholder();
 
-        expect((component as any).translate.selectTranslateObject).toHaveBeenCalledTimes(1);
+        expect((component as any).translate.selectTranslateObject).toHaveBeenCalledTimes(noOfCalls);
         expect(result).toEqual(expectedResult);
       }
     );
