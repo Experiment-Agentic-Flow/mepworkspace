@@ -1,143 +1,141 @@
-<ng-container *transloco="let t">
-  <div class="filters-container">
-    <div class="dx-field">
-      <div class="filter-label">
-        {{ t(isPumpSelector ? 'searchPumps' : 'searchValves') }}
-      </div>
-      <div class="search-container">
-        <dx-autocomplete
-          placeholder="{{ t('search') }}"
-          [dataSource]="suggestionsList"
-          (onValueChanged)="onSearch($event)"
-          showClearButton="true"
-        >
-          <div *dxTemplate="let data of 'item'">
-            <div [innerHTML]="data | markText: searchInput"></div>
-          </div>
-          <dxi-button name="clear"></dxi-button>
-          <dxi-button
-            name="searchIcon"
-            location="after"
-            [options]="searchButton"
-          ></dxi-button>
-        </dx-autocomplete>
-        <!-- <dx-text-box
+<div class="filters-container" *transloco="let t">
+  <div class="dx-field">
+    <div class="filter-label">
+      {{ t(isPumpSelector ? 'searchPumps' : 'searchValves') }}
+    </div>
+    <div class="search-container">
+      <dx-autocomplete
+        placeholder="{{ t('search') }}"
+        [dataSource]="suggestionsList"
+        (onValueChanged)="onSearch($event)"
+        showClearButton="true"
+      >
+        <div *dxTemplate="let data of 'item'">
+          <div [innerHTML]="data | markText: searchInput"></div>
+        </div>
+        <dxi-button name="clear"></dxi-button>
+        <dxi-button
+          name="searchIcon"
+          location="after"
+          [options]="searchButton"
+        ></dxi-button>
+      </dx-autocomplete>
+      <!-- <dx-text-box
       placeholder="{{ t('search') }}"
       valueChangeEvent="keyup"
       (onValueChanged)="onSearch($event)"
       showClearButton="true"
     ></dx-text-box> -->
-      </div>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ t('category') }}</div>
-    <div>
-      <dx-select-box
-        *ngIf="!showCategoriesLoadingScreen"
-        #category
-        class="input"
-        id="categoriesClearButton"
-        [dataSource]="categories"
-        valueExpr="id"
-        displayExpr="name"
-        placeholder="{{ t('search/select') }}"
-        (onInput)="inputValueChangeForDropwdowns($event, categories)"
-        noDataText="{{ t('noResults') }}"
-        showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event)"
-        [searchEnabled]="true"
-        [searchMode]="searchModeOption"
-        [searchExpr]="searchExprOption"
-        [searchTimeout]="searchTimeoutOption"
-        [minSearchLength]="minSearchLengthOption"
-        [value]="currentCategory"
-        (onValueChanged)="selectCategory($event)"
+</div>
+<div class="dx-field" *transloco="let t">
+  <div class="filter-label">{{ t('category') }}</div>
+  <div>
+    <dx-select-box
+      *ngIf="!showCategoriesLoadingScreen"
+      #category
+      class="input"
+      id="categoriesClearButton"
+      [dataSource]="categories"
+      valueExpr="id"
+      displayExpr="name"
+      placeholder="{{ t('search/select') }}"
+      (onInput)="inputValueChangeForDropwdowns($event, categories)"
+      noDataText="{{ t('noResults') }}"
+      showClearButton="true"
+      (onClosed)="resetSearchTextOnCloseDropdown()"
+      (onKeyUp)="openList($event)"
+      [searchEnabled]="true"
+      [searchMode]="searchModeOption"
+      [searchExpr]="searchExprOption"
+      [searchTimeout]="searchTimeoutOption"
+      [minSearchLength]="minSearchLengthOption"
+      [value]="currentCategory"
+      (onValueChanged)="selectCategory($event)"
+    >
+    </dx-select-box>
+    <div
+      *ngIf="showCategoriesLoadingScreen"
+      class="filter-loading-screen-container"
+    >
+      <contentselectorworkspacenew-dropdown-loading-screen
+        loadingPhrase="Loading"
+        class="filter-loading-screen"
       >
-      </dx-select-box>
-      <div
-        *ngIf="showCategoriesLoadingScreen"
-        class="filter-loading-screen-container"
-      >
-        <contentselectorworkspacenew-dropdown-loading-screen
-          loadingPhrase="Loading"
-          class="filter-loading-screen"
-        >
-        </contentselectorworkspacenew-dropdown-loading-screen>
-      </div>
+      </contentselectorworkspacenew-dropdown-loading-screen>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ t('manufacturers') }}</div>
-    <div>
-      <dx-tag-box
-        *ngIf="!showManufacturersLoadingScreen"
-        #manufacturer
-        [dataSource]="manufacturers"
-        displayExpr="name"
-        valueExpr="id"
-        placeholder="{{ t('search/select') }}"
-        (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
-        noDataText="{{ t('noResults') }}"
-        showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event)"
-        [searchEnabled]="true"
-        [searchMode]="searchModeOption"
-        [searchExpr]="searchExprOption"
-        [searchTimeout]="searchTimeoutOption"
-        [minSearchLength]="minSearchLengthOption"
-        [multiline]="true"
-        [showSelectionControls]="true"
-        [showDropDownButton]="true"
-        [value]="currentManufacturers"
-        (onValueChanged)="selectManufacturers($event)"
-      ></dx-tag-box>
-      <div
-        *ngIf="showManufacturersLoadingScreen"
-        class="filter-loading-screen-container"
+</div>
+<div class="dx-field" *transloco="let t">
+  <div class="filter-label">{{ t('manufacturers') }}</div>
+  <div>
+    <dx-tag-box
+      *ngIf="!showManufacturersLoadingScreen"
+      #manufacturer
+      [dataSource]="manufacturers"
+      displayExpr="name"
+      valueExpr="id"
+      placeholder="{{ t('search/select') }}"
+      (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
+      noDataText="{{ t('noResults') }}"
+      showClearButton="true"
+      (onClosed)="resetSearchTextOnCloseDropdown()"
+      (onKeyUp)="openList($event)"
+      [searchEnabled]="true"
+      [searchMode]="searchModeOption"
+      [searchExpr]="searchExprOption"
+      [searchTimeout]="searchTimeoutOption"
+      [minSearchLength]="minSearchLengthOption"
+      [multiline]="true"
+      [showSelectionControls]="true"
+      [showDropDownButton]="true"
+      [value]="currentManufacturers"
+      (onValueChanged)="selectManufacturers($event)"
+    ></dx-tag-box>
+    <div
+      *ngIf="showManufacturersLoadingScreen"
+      class="filter-loading-screen-container"
+    >
+      <contentselectorworkspacenew-dropdown-loading-screen
+        loadingPhrase="Loading"
+        class="filter-loading-screen"
       >
-        <contentselectorworkspacenew-dropdown-loading-screen
-          loadingPhrase="Loading"
-          class="filter-loading-screen"
-        >
-        </contentselectorworkspacenew-dropdown-loading-screen>
-      </div>
+      </contentselectorworkspacenew-dropdown-loading-screen>
     </div>
   </div>
-  <div class="dx-field">
-    <div class="filter-label">{{ t('diameter') }}</div>
-    <div>
-      <dx-select-box
-        *ngIf="!showDiametersLoadingScreen"
-        #diameter
-        [dataSource]="groupedDiameters"
-        placeholder="{{ t('search/select') }}"
-        (onInput)="inputValueChangeForDiameters($event)"
-        noDataText="{{ t('noResults') }}"
-        showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
-        (onKeyUp)="openList($event)"
-        [searchEnabled]="true"
-        [searchMode]="searchModeOption"
-        [searchTimeout]="searchTimeoutOption"
-        [minSearchLength]="minSearchLengthOption"
-        [value]="currentDiameter"
-        (onValueChanged)="selectDiameter($event)"
-        [grouped]="true"
-        displayExpr="value"
-      ></dx-select-box>
-      <div
-        *ngIf="showDiametersLoadingScreen"
-        class="filter-loading-screen-container"
+</div>
+<div class="dx-field" *transloco="let t">
+  <div class="filter-label">{{ t('diameter') }}</div>
+  <div>
+    <dx-select-box
+      *ngIf="!showDiametersLoadingScreen"
+      #diameter
+      [dataSource]="groupedDiameters"
+      placeholder="{{ t('search/select') }}"
+      (onInput)="inputValueChangeForDiameters($event)"
+      noDataText="{{ t('noResults') }}"
+      showClearButton="true"
+      (onClosed)="resetSearchTextOnCloseDropdown()"
+      (onKeyUp)="openList($event)"
+      [searchEnabled]="true"
+      [searchMode]="searchModeOption"
+      [searchTimeout]="searchTimeoutOption"
+      [minSearchLength]="minSearchLengthOption"
+      [value]="currentDiameter"
+      (onValueChanged)="selectDiameter($event)"
+      [grouped]="true"
+      displayExpr="value"
+    ></dx-select-box>
+    <div
+      *ngIf="showDiametersLoadingScreen"
+      class="filter-loading-screen-container"
+    >
+      <contentselectorworkspacenew-dropdown-loading-screen
+        loadingPhrase="Loading"
+        class="filter-loading-screen"
       >
-        <contentselectorworkspacenew-dropdown-loading-screen
-          loadingPhrase="Loading"
-          class="filter-loading-screen"
-        >
-        </contentselectorworkspacenew-dropdown-loading-screen>
-      </div>
+      </contentselectorworkspacenew-dropdown-loading-screen>
     </div>
   </div>
-</ng-container>
+</div>

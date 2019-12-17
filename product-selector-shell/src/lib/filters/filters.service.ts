@@ -59,11 +59,11 @@ export class FiltersService {
         case selectedCategory &&
           selectedManufacturers &&
           selectedManufacturers.length === 0: {
-          diameter.disabled =
-            diameter.dictionary.filter(d => d.category === selectedCategory)
-              .length === 0;
-          break;
-        }
+            diameter.disabled =
+              diameter.dictionary.filter(d => d.category === selectedCategory)
+                .length === 0;
+            break;
+          }
         case !selectedCategory && selectedManufacturers.length > 0: {
           diameter.disabled =
             diameter.dictionary.filter(d =>
@@ -94,7 +94,7 @@ export class FiltersService {
       return;
     }
 
-    this.translateService.selectTranslate(rawCategories).subscribe((translatedCategories: Array<string>) => {
+    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
       const mergedLists = translatedCategories.reduce((result, field, index) => {
         result[rawCategories[index]] = field;
         return result;
