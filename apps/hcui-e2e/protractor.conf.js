@@ -69,7 +69,8 @@ exports.config = {
     // './src/**/spec5-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
     //   './src/**/spec-01-new-menu-items-test.e2e-spec.ts',
     //  './src/**/Navigation-changes-last-chosen-tab.spec.ts'
-    './src/**/spec02-new-menu-items-test.e2e-spec.ts'
+    //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
+   './src/**/add-system-tests.e2e-spec.ts'
   ],
 
   suites: {
