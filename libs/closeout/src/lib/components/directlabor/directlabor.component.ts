@@ -69,7 +69,7 @@ export class DirectlaborComponent implements OnInit {
   }
 
   isBlendedFilledIn(): boolean {
-    if (this.laborModel.blended.burden === 0 && this.laborModel.blended.cost === 0 && this.laborModel.blended.fringe === 0 && this.laborModel.blended.total === 0) {
+    if (this.laborModel.blended.burden === 0 && this.laborModel.blended.cost === 0 && this.laborModel.blended.fringe === 0 ) {
       return false;
     }
     else {
@@ -80,7 +80,7 @@ export class DirectlaborComponent implements OnInit {
   isCalculatedFilledIn() : boolean {
     let filledIn = false;
     this.laborModel.crewItemList.forEach(x => {
-      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0 || x.total !== 0) {
+      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0 ) {
         filledIn = true;
       }
     });

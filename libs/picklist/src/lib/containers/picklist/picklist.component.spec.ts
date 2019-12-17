@@ -8,6 +8,8 @@ import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -42,25 +44,47 @@ class BusyStubDirective {
   @Input() mepBusySize;
 }
 
+@Component({ template: '' })
+class FakeComponent { }
+
 describe('PicklistComponent', () => {
+
+  let router: Router;
+
+  const routes: Routes = [
+    { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
+    { path: 'scheduleitems', component: FakeComponent },
+    { path: 'drawings', component: FakeComponent },
+    { path: 'takeoff-link', component: FakeComponent }
+  ];
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule
+        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+      ],     
+      providers: [      
+        {   
+          provide: PicklistsFacade, 
+          useValue: {
+            allPicklists$: of([]),
+            allPicklistsForTenant$: of([]),
+            createSystem() {}
+          } 
+        },
+        { 
+          provide: PicklistNavigationService, 
+          useValue: {
+            menuItems$: of([])
+          } 
+        }
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub],
-      providers: [
-        { provide: PicklistsFacade, useValue: {
-          allPicklists$: of([]),
-          allPicklistsForTenant$: of([]),
-          createSystem() {}
-        } },
-        { provide: PicklistNavigationService, useValue: {
-          menuItems$: of([])
-        } }
-      ]
-    })
-    .compileComponents();
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+    }).compileComponents();
+
+    router = TestBed.get(Router);
+    router.initialNavigation();
+
   }));
 
   it('should set buttons on add system', () => {

@@ -27,7 +27,6 @@ export class TicksheetPage {
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
-  creareNewItem = browser.element(by.id('createNewItemDiv'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
