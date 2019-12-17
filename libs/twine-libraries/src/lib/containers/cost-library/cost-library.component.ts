@@ -136,6 +136,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);*/
     this.setFilterSource();
+    document.getElementById("add-itemButton").focus();
   }
 
   navigateTo(url: string) {
