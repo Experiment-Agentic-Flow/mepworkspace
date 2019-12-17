@@ -18,7 +18,6 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { NonCostTypesDeletedPipe, EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { CostTypeTemplates, CostTypeTemplate } from '../../components/cost-types/cost-type-row/cost-type-templates';
 import { Router } from '@angular/router';
 
 describe('CostTypeTableComponent', () => {
@@ -91,6 +90,36 @@ describe('CostTypeTableComponent', () => {
     costType.displayNameGrossTotal = "Gross Total",
     allCostTypeDtos.push(costType);
 
+    costType = new CostTypeDto();
+    costType.id = '3',
+      costType.code = "",
+      costType.name = "Material",
+      costType.order = 1,
+      costType.iconName = "material_cost",
+      costType.lastModified = undefined,
+      costType.quantityAdjustmentMethod = 1,
+      costType.costAdjustmentMethod = 1,
+      costType.conversionFlags = 1 | 2,
+      costType.displayNameCode = "Price Link",
+      costType.displayNameConversion = "Conversion",
+      costType.displayNameConversionAdjusted = "Conversion - Adjusted",
+      costType.displayNameQuantity = "Quantity",
+      costType.displayNameQuantityAdjustment = "Waste",
+      costType.displayNameQuantityAdjustmentMethod = "",
+      costType.displayNameQuantityAdjusted = "Quantity - Adjusted",
+      costType.displayNameUnit = "Unit",
+      costType.displayNameRate = "Price",
+      costType.displayNameCostAdjustment = "Adjustment",
+      costType.displayNameCostAdjustmentMethod = "",
+      costType.displayNameRateAdjusted = "Price - Adjusted",
+      costType.displayNameUnitCost = "Unit Cost",
+      costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted",
+      costType.displayNameTotal = "Total",
+      costType.displayNameTotalAdjusted = "Total - Adjusted",
+      costType.displayNameGrossUnitCost = "Gross Unit Cost",
+      costType.displayNameGrossTotal = "Gross Total",
+      allCostTypeDtos.push(costType);
+
   allCostTypes = allCostTypeDtos.map(costTypeDto => {
     let costTypeVM = new CostTypeVM();
     costTypeVM.pendingDelete = false;
@@ -99,7 +128,7 @@ describe('CostTypeTableComponent', () => {
     costTypeVM.loadFromDto(costTypeDto);
     return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
   });
-  
+
   let newCostType = new EditingCostTypeRow();
   newCostType.costType = new CostTypeVM();
   newCostType.costType.id = '3';
@@ -135,12 +164,13 @@ describe('CostTypeTableComponent', () => {
       deleteCostType: (id: string) => { },
       duplicateCostType: (costType: CostTypeDto) => { },
       restoreCostType: () => { },
-      clearDuplicatedCostType: () => {},
-      clearCreatedCostType: () => {}
+      clearDuplicatedCostType: () => { },
+      clearCreatedCostType: () => { }
     };
 
     const snackBarServiceStub = <any>{
-      show() { }
+      show() { },
+      clearEntry() { }
     };
 
     TestBed.configureTestingModule({
@@ -153,7 +183,7 @@ describe('CostTypeTableComponent', () => {
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
       { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
       { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-      { provide: CosttypesettingsFacade}]
+      { provide: CosttypesettingsFacade }]
     }).compileComponents();
   }));
 
@@ -171,18 +201,6 @@ describe('CostTypeTableComponent', () => {
       ct = editingCostTypeObj;
     });
 
-    let costTypesTemplates: CostTypeTemplate[] = [];
-    costTypesTemplates = CostTypeTemplates.getTemplates();
-
-    let editingCostType = new EditingCostTypeRow();
-    editingCostType.costType = new CostTypeVM();
-    let template = costTypesTemplates.find(x => x.id === '1');
-    editingCostType.costTypeTemplate = template;
-    editingCostType.costType.id = '3';
-    editingCostType.costType.name = 'Material';
-    editingCostType.isCreateSave = false;
-    editingCostType.pendingRestore = false;
-    allCostTypes.push(newCostType);
 
     fixture.detectChanges();
   });
@@ -204,7 +222,7 @@ describe('CostTypeTableComponent', () => {
 
   it('disableRowsExceptEditRow', () => {
     component.allCostTypes = allCostTypes;
-    let newData = allCostTypes.find(ct=> ct.costType.id === '2')
+    let newData = allCostTypes.find(ct => ct.costType.id === '2')
     component.disableRowsExceptEditRow(newData.costType);
     fixture.detectChanges();
     expect(newData).toBeTruthy();
@@ -212,7 +230,7 @@ describe('CostTypeTableComponent', () => {
 
   it('should restore cost type row on undo in the snackbar', () => {
     component.allCostTypes = allCostTypes;
-    let newData = allCostTypes.find(ct=> ct.costType.id === '3');
+    let newData = allCostTypes.find(ct => ct.costType.id === '3');
 
     const costTypeFacade = TestBed.get(CosttypesFacade);
     const spy = spyOn(costTypeFacade, 'restoreCostType');
@@ -255,5 +273,13 @@ describe('CostTypeTableComponent', () => {
     component.setUpCostTypes(allCostTypeDtos);
     fixture.detectChanges();
     expect(component.allCostTypes).toBeTruthy();
+  });
+
+  it('should check setUp cost types', () => {
+    component.setUpCostTypes([]);
+    expect(component.allCostTypes.length).toBe(0);
+    component.allCostTypes = [allCostTypes[0]];
+    component.setUpCostTypes([allCostTypeDtos[1]]);
+    expect(component.allCostTypes.length).toBe(1);
   });
 });

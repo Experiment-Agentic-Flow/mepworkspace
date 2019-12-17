@@ -44,14 +44,15 @@
                   (onButton)="importTestData()">
                 </icon-button>
                 -->
+                <!-- #filter is required for ViewChild -->
                 <icon-button
-                  id="filter"
+                  id="filter" #filter
                   fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
                   i18n-title="Filter@@Filter" title="Filter"
                   (onButton)="toggleFilter()">
                 </icon-button>
                 <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em" style="margin-left: 10px;"
-                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
+                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item" [disabled]="!library"
                               (onButton)="addItem()">
                 </primary-button>
               </div>

@@ -1,4 +1,4 @@
-import { createNewEstimates, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
 import { SecondaryNavigationPage } from "../pages/secondary-navigation.page";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
@@ -6,50 +6,46 @@ import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { generateUniqueName } from "../utils/name-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
-import { browser } from "protractor";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
-describe('Navigation header displays selected estimate name tests', () => {
+describe('Spec01 - Navigation header displays selected estimate name tests', () => {
     const estimateName = generateUniqueName('Nav Header Estimate');
-    const estimatesPage= new EstimatesPage();
+    const estimatesPage = new EstimatesPage();
     const indexPage = new HoneycombIndexPage();
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const takeoffPage = new TakeoffPage();
 
     beforeAll(async (done) => {
-        await browser.waitForAngularEnabled(false);
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })
 
-    afterAll(async(done) => {
+    afterAll(async (done) => {
         await deleteEstimate(estimateName);
         done();
     });
 
-    it('Test 1 - Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
+    it('Test01 Should display the selected estimate name in the central navigation header when the systems/picklist route is active', async () => {
         await secondaryNavigationPage.clickSystemsLink();
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
+        expect(await indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('Test 2 - Should display the selected estimate name in the central navigation header when the drawings route is active', async () => {
+    it('Test02 Should display the selected estimate name in the central navigation header when the drawings route is active', async () => {
         await secondaryNavigationPage.clickDrawingsLink();
-        
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
-    });    
-
-    it('Test 3 - Should display the selected estimate name in the central navigation header when the takeoff route is active', async () => {
-        await secondaryNavigationPage.clickTakeoffLink();
-        
-        expect(indexPage.getSelectedEstimateName()).toEqual(estimateName);
+        expect(await indexPage.getSelectedEstimateName()).toEqual(estimateName);
     });
 
-    it('Test 4 - Should NOT display the selected estimate name in the central navigation header when the estimates route is active', async () => {
-        await takeoffPage.clickMenuButton();
-        await takeoffPage.clickDrawingsLink();
+    it('FAILING !!! - Test03 Should display the selected estimate name in the central navigation header when the takeoff route is active - *HON-2459*', async () => {
+        await secondaryNavigationPage.clickTakeoffLink();
+        expect(await indexPage.isEstimateNameDisplayed()).toBeTruthy();
+    });
 
-        await drawingsPage.clickBackToEstimatesLink(estimateName);
-        expect(estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
-    });    
+    it('Test04 Should NOT display the selected estimate name in the central navigation header when the estimates route is active', async () => {
+        await takeoffPage.clickMenuButton();
+        await takeoffPage.clickBackToEstimateLink(estimateName);
+
+        expect(await estimatesPage.isSelectedEstimateNameDisplayed()).toBeFalsy();
+    });
 });
