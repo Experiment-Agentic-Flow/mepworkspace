@@ -26,8 +26,8 @@ export class SummaryFacade {
     this.store.dispatch(new LoadSummary());
   }
 
-  saveSummary(summary: TakeoffSummary) {
-    this.store.dispatch(new SaveSummary(summary));
+  saveSummary() {
+    this.store.dispatch(new SaveSummary());
   }
 
   updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
