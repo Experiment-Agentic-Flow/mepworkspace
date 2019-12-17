@@ -16,7 +16,7 @@ import { LoadCustomer, CustomerSelected,
   CustomerSelectedError,
   LoadCustomerSettings as LoadCustomerSettings,
   AddCustomerSettings as AddCustomerSettings} from './customer.actions';
-import { CompanySettings } from '../../license/models/CompanySettings';
+import { CompanySettings } from '../../license/models/company-settings.model';
 import { map, take } from 'rxjs/operators';
 
   @Injectable({
