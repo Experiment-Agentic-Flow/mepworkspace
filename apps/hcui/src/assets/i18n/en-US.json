@@ -98,6 +98,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
+      "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"
@@ -130,7 +131,7 @@
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
-    "picklistManagement": "Picklist Management",
+    "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
@@ -144,17 +145,42 @@
     "removeSystem": "Remove this system",
     "createSystem": "Create New System",
     "saveSystem": "Save System",
-    "addPicklist": "+ Add picklist",
+    "addPicklist": "+ Add item list",
     "addCategory": "+ Add category",
-    "picklist": "Picklist",
+    "picklist": "Item list",
     "category": "Category",
-    "systemInUseValidation": "This System is in use.  Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use.  Enter a unique Picklist.",
+    "systemInUseValidation": "This System is in use. Select a unique System.",
+    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.",
     "systemRequired": "System is required",
-    "picklistRequired": " Picklist is required",
+    "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
+  },
+  "scheduleitems": {
+    "addScheduleItem": "Add a Schedule Item",
+    "noItems": "No Items",
+    "title": "Add items from schedules",
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item",
+    "countBased": "Count based",
+    "lengthBased": "Length based",
+    "symbolRequiredValidation": "Symbol is required",
+    "descriptionRequiredValidation": "Description is required",
+    "itemTypeRequiredValidation": "Item type is required",
+    "quantityTypeRequiredValidation": "Quantity type is required",
+    "laborRangeValidation": "Labor must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -180,7 +206,7 @@
       "burden": "Burden",
       "fringe": "Fringe",
       "description": "Description",
-      "averageRate":"Average rate per man hour",
+      "averageRate": "Average rate per man hour",
       "totalHours": "Total Hours",
       "totalLaborCost": "Total Labor Cost",
       "burdenMessage": "Burden must be a number between 0.000 and 100.000",
@@ -196,6 +222,98 @@
       "totalLaborCost": "Total Labor Cost",
       "totalLaborHours": "Total Labor Hours",
       "projectTotal": "Project Total"
+    }
+  },
+  "ticksheet": {
+    "projectDrawings": "Project drawings",
+    "noDrawing": "No drawing",
+    "startTakeoff": "Start Takeoff",
+    "endTakeoff": "End Takeoff",
+    "searchTakeoff": "Search takeoff...",
+    "createNewSize": "Create New Size",
+    "enterItem": "Enter Item",
+    "searchAndCreateItem": "Search and Create Item",
+    "select": "Select...",
+    "search": "Search",
+    "grid": {
+      "picklist": "Takeoff List",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "labor": "Labor",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor"
+    },
+    "footer": {
+      "takeoffLabor": "Takeoff Labor",
+      "takeoffMaterial": "Takeoff Material",
+      "nextSummary": "Next: Summary",
+      "hrs": "hrs"
+    },
+    "customItem": {
+      "createNewItem": "Create new item",
+      "enterName": "Enter name",
+      "choosePicklist": "Choose Picklist",
+      "jobItemRequired": "Job Item is required",
+      "itemName": "Item name",
+      "itemNameRequired": "Item name is required",
+      "sizeOne": "Size One",
+      "sizeTwo": "Size Two",
+      "sizeThree": "Size Three",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "labor": "Labor (Hours)",
+      "enterLaborHours": "Enter labor hours",
+      "itemLengthBased": "Item is length based",
+      "createNewSize": "Create New Size",
+      "createSize": "Create Size",
+      "sizeRequired": "Size is required"
+    }
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "manageDrawingList": "Manage drawing list",
+    "addTakeoffText": "Click the canvas to add item quantity or type at the right.",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "toBeginTakeoff": " to begin taking off items.",
+    "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
+    "grid": {
+      "qty": "Qty"
+    },
+    "footer": {
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "fullscreen": "Fullscreen",
+      "scale": "Scale",
+      "edit": "Edit",
+      "rotate": "Rotate",
+      "annotate": "Annotate",
+      "nextSummary": "Next: Summary",
+      "unableToRotate": "Unable to rotate after annotations added",
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "arrow": "Arrow",
+      "note": "Note",
+      "highlighter": "Highlighter"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unit of Measurement",
+      "meters": "Meter",
+      "feet": "Feet",
+      "drawNotificationMessage": "Click to draw two points of a known distance."
     }
   }
 }

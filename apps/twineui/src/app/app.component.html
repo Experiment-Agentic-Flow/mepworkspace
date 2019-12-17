@@ -25,8 +25,7 @@
       <div class="col">
         <div class="float-right">
           <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <!--<i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out" (click)="signOut()"></i>-->
+            <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
@@ -34,7 +33,14 @@
                 <a class="dropdown-item" href="#">Action</a>
                 <a class="dropdown-item" href="#">Another action</a>
                 <a class="dropdown-item" href="#">Something else here</a>-->
-                <button class="sign-out-button" type="button" (click)="signOut()">SIGN OUT</button>
+                <!--<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>-->
+                <div style="font-size: 16px; font-weight: 600; width: 100%; text-align: center;">{{userName}}</div>
+                <div style="padding-top: 16px; font-size: 12px; width: 100%;">
+                  <ui-version-banner></ui-version-banner>
+                </div>
+                <div style="margin-top: 24px; position: absolute; left: 70px;">
+                    <primary-button id="sign-out" width="160px" height="40px" text="SIGN OUT" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+                </div>
             </div>
           </div>
         </div>
@@ -64,6 +70,5 @@
     </div>
   </div>
 </div>
-<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>
-<twine-loc></twine-loc>
 <!-- TODO: app-loc when needed -->
+<twine-loc></twine-loc>

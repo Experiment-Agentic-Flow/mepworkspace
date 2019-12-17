@@ -1,14 +1,16 @@
 <input-label *ngIf="includeMagicLabel" [inputId]="id" [hasValue]="textInput.hasValue" [label]="label" [isCssMedium]="overrideCss" [alwaysShowLabel]="alwaysShowLabel"></input-label>
 <div id="{{id}}Bar" class="dropdown"
     [ngClass]="[overrideCss?'text-input-div-medium':'text-input-div', isCssNoBorder?'text-input-div-noborder':'text-input-div-flat-border']"
-    [style.width]="width" [style.height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color">
+    [style.width]="width" [style.min-height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color">
     <!-- data-toggle is required -->
     <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" attr.data-toggle="{{disabled? '' : 'dropdown'}}">
         <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
             [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder" [title]="title" 
             [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
-            [includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"
+            [escapeKeyReverts]="escapeKeyReverts"
             (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)">
+            <!-- Don't use TI's label-->
+            <!--[includeMagicLabel]="includeMagicLabel" [label]="label" [alwaysShowLabel]="alwaysShowLabel"-->
         </text-input>
     </div>
     
@@ -18,7 +20,8 @@
             class="dropdown-item dropdown-Row useEllipses" style="height: 100% !important; color: #363545;"
             [title]="suggestion.toString()" [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
             (click)="selectSuggestion(suggestion)" (keyup)="onTabSelectItem($event, suggestion)">
-                <span [style.font-weight]="suggestion.fontWeight">{{suggestion.toString()}}</span>
+            {{suggestion.toString()}}
         </li>
     </ul>
 </div>
+<text-input-error id="{{id}}Error" [textInput]="textInput"></text-input-error>

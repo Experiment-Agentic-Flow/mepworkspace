@@ -2,8 +2,8 @@
   <div class="col d-flex flex-column">
     <!--Title-->
     <div id="library-title" class="row">
-      <combo-title title="Cost Libraries and System-Level Tables"
-        i18n-title="Cost Libraries and System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
+      <combo-title title="Cost Libraries"
+        i18n-title="Cost Libraries@@Libraries_CostLibraries"
         isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
@@ -14,33 +14,65 @@
         <!-- Header -->
         <div class="row p-3 library-header">
           <div class="col">
-            <section-header>
-              <!-- Title -->
+            <!-- For some reason, section-header wrapps buttons when library name is long. Have to inline its content here -->
+            <div class="row crumb-bar centerVertical">
+              <!-- Breadcrumb -->
+              <div class="col-auto crumb-title pl-1" id="bcrumb0">
+                <a style="cursor: pointer;" tabindex="0"
+                  (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')"
+                  i18n="@@Generic_CostLibraries">
+                  COST LIBRARIES
+                </a>
+                &nbsp;&gt;&nbsp;
+              </div>
+              <div class="col crumb-title pl-1 useEllipses" style="font-weight: 500;" [title]="library?.name" id="bcrumb1">
+                {{library?.name | uppercase}}
+              </div>
+              <!-- Buttons -->
+              <div class="col-auto centerVertical" style="margin-left: 10px;">
+                <icon-button
+                  id="settings"
+                  fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
+                  i18n-title="Settings@@Settings" title="Settings"
+                  (onButton)="settingsPanel.show()">
+                </icon-button>
+                <!-- TODO: Uncomment when needed
+                <icon-button
+                  id="gridon"
+                  fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon"
+                  i18n-title="View Grid@@View_Grid" title="View Grid"
+                  (onButton)="importTestData()">
+                </icon-button>
+                -->
+                <!-- #filter is required for ViewChild -->
+                <icon-button
+                  id="filter" #filter
+                  fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
+                  i18n-title="Filter@@Filter" title="Filter"
+                  (onButton)="toggleFilter()">
+                </icon-button>
+                <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em" style="margin-left: 10px;"
+                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item" [disabled]="!library"
+                              (onButton)="addItem()">
+                </primary-button>
+              </div>
+            </div>
+            <!--<section-header>
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
-              <!-- font buttons -->
-              <icon-button 
+              <icon-button
                 id="settings"
-                fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"  
+                fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
                 i18n-title="Settings@@Settings" title="Settings"
                 (onButton)="settingsPanel.show()">
               </icon-button>
-              <!--
-              <icon-button 
-                id="gridon" 
-                fontIcon="true" shouldShowCircle="false" icon="model_grid" class="library-icon" 
-                i18n-title="View Grid@@View_Grid" title="View Grid"
-                (onButton)="importTestData()">
-              </icon-button>
-              -->
               <icon-button fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" id="filter" #filter i18n-title="Filter@@Filter" title="Filter"
-                pressedColor="#009AD9" (onButton)="toggleFilter()"></icon-button>
-    
-              <!-- Action buttons -->
+                pressedColor="#009AD9" (onButton)="toggleFilter()">
+              </icon-button>
               <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em" style="margin-left: 10px;"
                               i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item"
                               (onButton)="addItem()">
               </primary-button>
-            </section-header>
+            </section-header>-->
             <div class="row chip-panels" style="margin-top: 20px">
               <div class="col-6 pr-3">
                 <chip-panel #panelWbsTypes id="panelWbsTypes"
@@ -53,7 +85,7 @@
                 </chip-panel>
                 <div style="width: 200px">
                   <simple-text-input-with-auto-suggest-options #panelWbsTypesEditor id="panelWbsTypes-editor"
-                    *ngIf="panelWbsTypes.isAdding" 
+                    *ngIf="panelWbsTypes.isAdding"
                     (init)="panelWbsTypesEditor.focus()"
                     [getSuggestions]="getAddWbsTypeSuggestions.bind(this)"
                     [formatter]="wbsTypeToStringFormatter"
@@ -64,15 +96,15 @@
               </div>
               <div class="col-6 pl-3" *ngIf="hasCostCenters">
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
-                <chip-panel #panelCostCenters id="panelCostCenters" 
+                <chip-panel #panelCostCenters id="panelCostCenters"
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
                   panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
                   addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
                   [itemsSource]="getChipCostCenters()"
                   (onSelect)="onSelectCostCenter($event)">
                   <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
-                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'" 
-                    *ngIf="panelCostCenters.isAdding" 
+                  <text-input #panelCostCentersEditor [id]="'panelCostCenters-editor'"
+                    *ngIf="panelCostCenters.isAdding"
                     style="max-width: 150px; margin: 2px"
                     [maxLength]="maxCostCenterNameLength + 1"
                     [textInput]="costCenterInput" placeHolder="" [divHeight]="'30px'" [isCssMedium]="true" [restoreFocusOnError]="false"
@@ -89,16 +121,15 @@
             </div>
           </div>
         </div>
-        <div class="row flex-grow-1 overflow-hidden">  
+        <div class="row flex-grow-1 overflow-hidden">
           <div class="col overflow-auto">
-            <!-- [useOptimize]="library.id === '12345'"-->
             <items-container [library]="library" [selectedChipWbsTypes]="selectedChipWbsTypes"
               (fieldChanged)="onItemFieldChanged($event)" (itemDeleted)="onItemDeleted($event)">
             </items-container>
-          </div> 
+          </div>
         </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
-          (close)="clSettings.onPanelClose()">
+          (close)="clSettings.onPanelClose()" [focusOutHide]="true">
           <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
             (wbsTypeRemoved)="onRemoveWbsType($event)"></cost-library-settings>
         </side-panel>
@@ -109,7 +140,7 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
-<span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>
+<!--<span hidden id="Generic_CostLibraries" i18n="@@Generic_CostLibraries">COST LIBRARIES</span>-->
 <span hidden id="Filter_Item_Code" i18n="Library filter item code column name@@CostLibraryComponent_Filter_Item_Code">Item Code</span>
 <span hidden id="Filter_Cost_Category" i18n="Library filter cost category column name@@CostLibraryComponent_Filter_Cost_Category">Cost Category</span>
 <span hidden id="CostType_Name_Blanks" i18n="Cost type name Blanks@@CostLibraryComponent_CostType_Name_Blanks">(Blanks)</span>

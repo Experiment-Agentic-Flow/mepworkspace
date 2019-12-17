@@ -107,7 +107,7 @@ export class CosttypesEffects {
   @Effect()
   restoreCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.RestoreCostType, {
     run: (action: RestoreCostType) => {
-      return this.costTypesService.restore<CostTypeDto>(action.payload.id).pipe(mergeMap(data => [new CostTypeRestored(data)]));
+      return this.costTypesService.restore<CostTypeDto>(action.payload).pipe(mergeMap(data => [new CostTypeRestored(data)]));
     },
     onError: (action: RestoreCostType, error) => {
       console.error('Error', error);
