@@ -31,8 +31,8 @@ export class SystemsPage {
     }
 
     async clickAddSystemButton(systemName): Promise<void> {
-        await browser.actions().mouseMove(this.addSystemButton).perform();
-        await browserWaitUntilElementIsClickable(this.addSystemButton,120000);
+        // await browser.actions().mouseMove(this.addSystemButton).perform();
+        // await browserWaitUntilElementIsClickable(this.addSystemButton,120000);
         await this.addSystemButton.click();
         await browserWaitUntilElementIsClickable(this.getRequiredSystem(systemName), 120000);
     }
