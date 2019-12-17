@@ -37,6 +37,8 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
           }
         }
       }
+      this._equipmentPayloadModel.equipmentTotalCost = value.equipmentTotalCost;
+      this._equipmentPayloadModel.equipmentInitialCost = value.equipmentInitialCost;
     }
   }
   get equipmentPayloadModel() {
