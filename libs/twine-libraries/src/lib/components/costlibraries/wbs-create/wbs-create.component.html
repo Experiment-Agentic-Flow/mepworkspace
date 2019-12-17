@@ -12,7 +12,7 @@
     style="width:689px !important">
 
     <!-- Title -->
-    <div class="centerVertical">
+    <div class="centerVertical" style="cursor: default;">
       <div *ngIf="showingCreateFromOptions" id="wizard1-title" class="create-new-wbs center-item" i18n="WbsCreate Page 1 Title@@WbsCreateComponent_Page_1_Title">CREATE NEW WORK BREAKDOWN STRUCTURE TABLE</div>
       <div *ngIf="showingDefineWbsHierarchy" id="wizard2-title" class="create-new-wbs center-item" i18n="WbsCreate Page 2 Title@@WbsCreateComponent_Page_2_Title">DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY</div>
       <!-- These are for future 3-panel wizard -->
@@ -130,7 +130,7 @@
               <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
                 [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
-                (focusout)="hierarchyLevelFocusOut($event)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+                (focusout)="hierarchyLevelFocusOut(hierarchyLevel)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
               </text-input>
             </div>
           </div>

@@ -46,7 +46,10 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.createdId$.subscribe(createdId => {
       if (createdId) {
-        this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        let unit = this.allUnits.find(unit => unit.unit.id === createdId);
+        if (unit) {
+          this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+        }
       }
       this.unitsFacade.clearCreatedUnit();
     });
@@ -164,26 +167,29 @@ export class UnitComponent implements OnInit, OnDestroy {
       this.allUnits.forEach(units => (units.isExpanded = false));
       var unit = new UnitVM();
       unit.unit = '';
-      let countUnit = this.allUnits.find(u => !u.unit.definition);
-      if (countUnit) unit.definition = '1*' + countUnit.unit.unit;
-      else unit.definition = '';
-
+      unit.definition = '';
       unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
+      let targetUnits = this.allUnits.filter(unit => unit.unitTypeId === unit.unitTypeId)
+
+      if (targetUnits && targetUnits.length > 0) {
+        unitRow.targetUnitID = targetUnits[0].unit.id;
+        unitRow.unit.definition = `1*${targetUnits[0].unit.unit}/1`;
+      }
+
       unitRow.isExpanded = true;
       unitRow.isRowSelected = true;
       unitRow.showCantDeleteModal = this.showCantDeleteModal.bind(this);
       this.allUnits = [...this.allUnits, unitRow];
 
       setTimeout(() => {
-        if (unitRow.unitInput) {
-          unitRow.unitInput.input.nativeElement.focus();
+        if (unitRow.divUnitRow) {
+          unitRow.divUnitRow.scrollIntoView();
         }
 
-        let divUnitRow = unitRow.divUnitRow;
-        if (divUnitRow) {
-          divUnitRow.scrollIntoView();
+        if (unitRow.unitInput) {
+          unitRow.unitInput.input.nativeElement.focus();
         }
       }, 0);
     }
@@ -228,14 +234,14 @@ export class UnitComponent implements OnInit, OnDestroy {
                 } else {
                   unit.isRowSelected = true;
                   setTimeout(() => {
-                    unit.unitInput.input.nativeElement.focus();
+                    if (unit.unitInput) {
+                      unit.unitInput.input.nativeElement.focus();
+                    }
                   }, 0);
                 }
               }, 0);
               unit.unit.loadFromDto(u);
-              if (!unit.unitHasError) {
-                unit.applyVMChanges(cloneUnits);
-              }
+              unit.applyVMChanges(cloneUnits);
             } else {
               let unitVM = new UnitVM();
               unitVM.loadFromDto(u);

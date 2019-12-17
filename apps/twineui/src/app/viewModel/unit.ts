@@ -81,14 +81,14 @@ export class EditingUnitRow {
 
   get unitText(): string {
     if (this.unitLogic.hasValue) {
-      return this.unitLogic.value.trim().replace(/ +/g, " ");
+      return this.unitLogic.value.trim();
     }
     return '';
   }
 
   get name(): string {
     if (this.nameLogic.hasValue) {
-      return this.nameLogic.value.trim().replace(/ +/g, " ");
+      return this.nameLogic.value.trim();
     }
     return '';
   }
@@ -142,9 +142,10 @@ export class EditingUnitRow {
 
   toUnitVM(): UnitVM {
     let unit = new UnitVM();
-    unit = this.unit;
+    unit.id = this.unit.id;
     unit.unit = this.unitText;
     unit.name = this.name;
+    unit.definition = this.unit.definition;
     unit.abbreviations = this.aliases;
     unit.defaultConversionUnitID = this.defaultConversionUnitID;
     unit.unitTypeId = this.unitTypeId;
