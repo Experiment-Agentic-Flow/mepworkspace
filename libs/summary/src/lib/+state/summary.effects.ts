@@ -10,6 +10,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { StateService } from '../application-services/state.service';
 import { of } from 'rxjs';
+import {  TakeoffSummaryModel } from '../models/takeoff-summary.model';
 
 @Injectable()
 export class SummaryEffects {
@@ -43,9 +44,19 @@ export class SummaryEffects {
     run: (action: SaveSummary, state: any) => {
       //devnote: ation dispatched on logout from summary page
       //thus authenticated check to avoid toast
+     let takeoffSummary: TakeoffSummaryModel  = new TakeoffSummaryModel();
+     takeoffSummary.id = state.summary.summary.id;
+     takeoffSummary.pricedItems = state.summary.summary.pricedItems;
       if (state.auth.authenticated) {
-        return this.summaryService.putSummary(action.payload).pipe(
-          mapTo(new SummarySaved())
+        return this.summaryService.putSummary(takeoffSummary).pipe(
+          map(data => {
+            if (data) {
+              return new SummarySaved(data)
+            }
+            else {
+              console.log("update summary failed for estimate id: " + takeoffSummary.id);
+            }
+          })
         );
       }
     },
