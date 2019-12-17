@@ -67,12 +67,8 @@
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.category | productproperty) === 'Unknown'
-                    }"
                   >
-                    {{ entity.category | productproperty }}
+                    {{ t(entity.category) }}
                   </div>
                 </div>
                 <div class="property-row-container">
