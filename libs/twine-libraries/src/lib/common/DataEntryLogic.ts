@@ -171,7 +171,7 @@ export class DataEntryLogic {
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
 
-        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete) {
+        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete && this.textInputLogic.hasValue) {
             const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
             if (ret == 0) {
                 this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound";
