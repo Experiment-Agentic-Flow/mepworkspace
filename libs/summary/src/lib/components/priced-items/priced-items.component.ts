@@ -97,8 +97,8 @@ export class PricedItemsComponent implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) {
 
-    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
-      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+    // this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
+    //   skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -223,8 +223,9 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        } 
+        }        
     }
+    this.summaryFacade.saveSummary();
   }
 
   lookupColumnOptions = {
