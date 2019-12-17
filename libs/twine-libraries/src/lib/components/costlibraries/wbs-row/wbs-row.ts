@@ -40,6 +40,7 @@ export class WbsRowComponent {
 
     //the selected index of the current dropdown list
     private droplistselectedindex: number = 0;
+    private focusIsInList = false;
 
     private itemUpdateSub: Subscription;
 
@@ -93,6 +94,7 @@ export class WbsRowComponent {
             if (this.droplistselectedindex < nitems - 1) {
                 ++this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
             }
         }
         else if (key.indexOf("up") >= 0) {
@@ -100,15 +102,23 @@ export class WbsRowComponent {
             if (this.droplistselectedindex > 0) {
                 --this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
+            }
+            else {
+                this.focusIsInList = false;
             }
         }
-        else if (key.indexOf("enter") >= 0) {
+        else if (key.indexOf("enter") >= 0 || (this.focusIsInList && key == " ")) {
             e.preventDefault();
             if (this.droplistselectedindex >= 0 &&
                 this.droplistselectedindex < nitems) {
 
+                this.focusIsInList = false;
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
             }
+        }
+        else {
+            this.focusIsInList = false;
         }
 
         if (updown) {
