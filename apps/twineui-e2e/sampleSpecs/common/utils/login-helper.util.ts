@@ -7,13 +7,10 @@ const logInPage = new LogInPage();
 export async function loginIfUserIsNotAlreadyLoggedIn(): Promise<void> {
 
   try {
-
     await librariesPage.addCostLibraryButton.isDisplayed();
-
-  } catch {
-
+  } 
+  catch {
     await logInPage.logIn();
-
   };
 
 };

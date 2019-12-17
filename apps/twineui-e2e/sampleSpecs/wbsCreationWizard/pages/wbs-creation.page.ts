@@ -8,7 +8,6 @@ import { WBSGlobals } from "../../globals/wbs-global";
 const wbsItemsPage = new WBSItemsPage();
 
 export class WBSCreationPage {
-
   static timeout = 30000;
 
   wbsName = element(by.id("name"));
@@ -19,61 +18,38 @@ export class WBSCreationPage {
   createButton = element(by.id("createButton"));
 
   public async clickCreateButton() {
-
     await this.createButton.click();
-
     await browserWaitUntilVisibilityOf(wbsItemsPage.breadcrumb, WBSCreationPage.timeout);
-
   };
 
   public async enterNewWBSName(newName: string = generateUniqueName()) {
-
     await this.wbsName.clear();
-
     await this.wbsName.sendKeys(newName);
-
   };
 
   public async getWBSName(): Promise<string> {
-
-    WBSGlobals.wbsName = await this.wbsName.getAttribute("ng-reflect-model");
-
-    return WBSGlobals.wbsName;
-  
+    return WBSGlobals.wbsName = await this.wbsName.getAttribute("ng-reflect-model");
   };
 
   public async editWBSName() {
-    
     await this.enterNewWBSName();
-
     await this.getWBSName();
-
   };
 
   public async enterWBSLevelCount(value: number) {
-
     await this.wbsHierarchyLevelsInput.clear();
-
     await this.wbsHierarchyLevelsInput.sendKeys(value, protractor.Key.TAB);
-
   };
 
   public async getWBSLevelsCount(): Promise<number> {
-
     let result = await this.wbsHierarchyLevelsInput.getAttribute("ng-reflect-model");
 
-    WBSGlobals.appliedWBSLevels = await Number.parseInt(result);
-
-    return WBSGlobals.appliedWBSLevels;
-  
+    return WBSGlobals.appliedWBSLevels = await Number.parseInt(result);
   };
 
   public async editWBSLevels(value: number) {
-
     await this.enterWBSLevelCount(value);
-
     await this.getWBSLevelsCount();
-
   };
 
 }
