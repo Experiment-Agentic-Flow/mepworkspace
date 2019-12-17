@@ -1007,13 +1007,13 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnFetchPriceForLuckinsItems = spyOn(component, 'fetchPriceForLuckinsItems').and.callThrough();
 
     const mkc = new Stub();
-    const event = { tag: false, value: 10, fittingEntryId: '123' };
-    const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
+    const event = { tag: false, value: 10 };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123' }, row: { rowIndex: {} } };
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
-    expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(event.fittingEntryId);
+    expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(ekp.data.fittingEntryId);
     expect(spyOnStartSpinnerForGettingPricing).toHaveBeenCalledTimes(1);
-    expect(spyOnFetchPrice).toHaveBeenCalledWith(event.fittingEntryId);
+    expect(spyOnFetchPrice).toHaveBeenCalledWith(ekp.data.fittingEntryId);
   });
 
   it('should call picklistFacade.selectItemSize on itemSizeChanged when is US license', () => {

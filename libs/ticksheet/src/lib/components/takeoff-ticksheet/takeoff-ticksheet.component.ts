@@ -902,7 +902,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
       setValueMethod(value);
 
-      this.loadPriceBasedOnSize(value, ekp.row.rowIndex, event.fittingEntryId);
+      this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
     }
     if (ekp.data.quantity === 0) {
       //start a new run if quantity is 0 and size has been changed
