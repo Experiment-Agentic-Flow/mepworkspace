@@ -7,19 +7,14 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const jsonCLCreationData = require('../../costLibraryCreationWizard/testData/data.json');
 
 export class LibrariesPage {
-
   static timeout = 60000;
 
   addCostLibraryButton = element(by.id("new-library-button"));
   costLibrariesMoreMenuButton = element.all(by.id("cost-library-more-menuButton"));
 
   public async clickAddCostLibraryButton(): Promise<void> {
-
     await browserWaitUntilVisibilityOf(this.addCostLibraryButton, LibrariesPage.timeout);
-
     await this.addCostLibraryButton.click();
-
     await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCLCreationData.titles.pageTitle);
-
   };
 }

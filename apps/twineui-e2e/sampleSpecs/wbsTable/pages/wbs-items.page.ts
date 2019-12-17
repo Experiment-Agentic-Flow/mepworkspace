@@ -4,7 +4,6 @@ import { waitForElementNotToBeClickable } from "../../common/utils/browser-wait-
 const jsonCommon = require('../../common/testData/data.json');
 
 export class WBSItemsPage {
-
   static timeout = 30000;
 
   breadcrumb = element(by.id("bcrumb0"));
@@ -26,217 +25,151 @@ export class WBSItemsPage {
   addChildLevelbutton = element.all(by.id("wbs-child-level-add"));
 
   public async getBreadcrumbText(): Promise<string> {
-
-    let result = await this.breadcrumb.getText();
-
-    return result;
-
+    return await this.breadcrumb.getText();
   };
 
   public async isGearIconDisplayed(): Promise<boolean> {
-
-    let result = await this.gearIcon.isDisplayed();
-
-    return result;
-
+    return await this.gearIcon.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isAddLevelButtonDisabled(): Promise<boolean> {
-
-    let result = await this.addLevelButton.isEnabled();
-
-    return result;
-
+    return await this.addLevelButton.isEnabled().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   }
 
   public async isAddChildLevelButtonDisabled(): Promise<boolean> {
-
-    let result = await this.addChildLevelButton.isEnabled();
-
-    return result;
-
+    return await this.addChildLevelButton.isEnabled().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   }
 
   public async isAddLevelButtonDisplayed(): Promise<boolean> {
-
-    let result = await this.addLevelButton.isDisplayed();
-
-    return result;
-
+    return await this.addLevelButton.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async getAddLevelButtonText(): Promise<string> {
-
-    let result = await this.addLevelButtonText.getText();
-
-    return result;
-
+    return await this.addLevelButtonText.getText();
   };
 
   public async getCodeColumnHeaderText(): Promise<string> {
-
-    let result = await this.codeColumnHeader.getText();
-
-    return result;
-
+    return await this.codeColumnHeader.getText();
   };
 
   public async getDescriptionColumnHeaderText(): Promise<string> {
-
-    let result = await this.descriptionColumnHeader.getText();
-
-    return result;
-
+    return await this.descriptionColumnHeader.getText();
   };
 
   public async getLevelRowBackgroundColor(rowIndex: number): Promise<string> {
-
-    let result = await this.levelRows.get(rowIndex).getCssValue("background-color");
-
-    return result;
-
+    return await this.levelRows.get(rowIndex).getCssValue("background-color");
   };
 
   public async getDescriptionErrorString(): Promise<string> {
-
-    let result = await this.descError.getText();
-
-    return result;
-
+    return await this.descError.getText();
   };
 
   public async getCodeErrorString(): Promise<string> {
-
-    let result = await this.codeError.getText();
-
-    return result;
-
+    return await this.codeError.getText();
   };
 
   public async getWBSTableNameFromTheBreadcrumb(): Promise<string> {
-
-    let result = await this.bcrumbWBSTableName.getText();
-
-    return result;
-
+    return await this.bcrumbWBSTableName.getText();
   };
 
   public async getHierarchyLevelsApplied(): Promise<number> {
-
     let retrievedString = await this.levelsApplied.getText();
-
-    let splittedString = retrievedString.split(": ");
-
-    let result = Number.parseInt(splittedString[1]);
-
-    return result;
-
+    let splittedString = await retrievedString.split(": ");
+    return await Number.parseInt(splittedString[1]);
   }
 
   public async isExpandCollapseIconDisplayed(indexNumber: number): Promise<boolean> {
-
-    let result = await this.expandCollapseIcon.get(indexNumber).isDisplayed();
-
-    return result;
-
+    return await this.expandCollapseIcon.get(indexNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   }
 
   public async isBlueBorderBottomDisplayedForCodeField(): Promise<boolean> {
-
     let result = await this.codeField.getCssValue("border-bottom-color");
 
     if(result === jsonCommon.borderBottomRgb.blueBorderBottom) {
-
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
-      
+    } 
+    
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
-
-    } else {
-
-      return false;
-
     }
-
+    
+    else {
+      return false;
+    }
   };
 
   public async isRedBorderBottomDisplayedForDescriptionField(): Promise<boolean> {
-
     let result = await this.descField.getCssValue("border-bottom-color");
 
     if(result === jsonCommon.borderBottomRgb.redBorderBottom) {
-
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
-      
-      return true;
-
-    } else {
-
-      return false;
-
-    }
+    } 
     
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {   
+      return true;
+    } 
+    
+    else {
+      return false;
+    }
   };
 
   public async isRedBorderBottomDisplayedForCodeField(): Promise<boolean> {
-
     let result = await this.codeField.getCssValue("border-bottom-color");
 
     if(result === jsonCommon.borderBottomRgb.redBorderBottom) {
-
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
-      
-      return true;
-
-    } else {
-
-      return false;
-
-    }
+    } 
     
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {    
+      return true;
+    } 
+    
+    else {
+      return false;
+    }
   };
 
   public async enterCode(code: string): Promise<void> {
-
     await this.codeInput.sendKeys(code);
-
   };
 
   public async editCode(newCode: string): Promise<void> {
-
     await this.codeInput.clear();
-
     await this.codeInput.sendKeys(newCode);
-
   };
 
   public async getCode(): Promise<string> {
-
-    let result = await this.codeInput.getAttribute('title');
-
-    return result;
-
+    return await this.codeInput.getAttribute('title');
   };
 
   public async getCodeLength(): Promise<number> {
-
     let result = await this.getCode();
-
-    let len = result.length;
-
-    return len;
-
+    return await result.length;
   };
 
   public async clickOnBreadCrumb(): Promise<void> {
-
     await this.breadcrumb.click();
-    
-  }
+  };
 
 };

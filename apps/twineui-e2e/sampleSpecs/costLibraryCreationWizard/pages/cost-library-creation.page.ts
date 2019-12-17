@@ -7,7 +7,7 @@ const jsonCommon = require('../../common/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
-  
+
   static timeout = 60000;
 
   wizardTitle = element(by.id("wizard1-title"));
@@ -25,175 +25,122 @@ export class CostLibraryCreationPage {
   multiPricingHintText = element(by.id("enable-multi-pricing"));
 
   public async isCreateButtonEnabled(): Promise<boolean> {
-
-    let result = await this.createButton.isEnabled();
-
-    return result;
-
+    return await this.createButton.isEnabled().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isEscButtonDisplayed(): Promise<boolean> {
-
-    let result = await this.escIcon.isDisplayed();
-
-    return result;
-
+    return await this.escIcon.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async isMultiPricingToggleDisplayed(): Promise<boolean> {
-
-    let result = await this.multiPricingToggleButton.isDisplayed();
-
-    return result;
-
+    return await this.multiPricingToggleButton.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async getExcButtonText(): Promise<string> {
-
-    let result = await this.escText.getText();
-
-    return result;
-
+    return await this.escText.getText();
   };
 
   public async getCreateButtonText(): Promise<string> {
-
-    let result = await this.createButtonText.getText();
-
-    return result;
-
+    return await this.createButtonText.getText();
   };
 
   public async getNameLabelText(): Promise<string> {
-
-    let result = await this.nameLabel.getText();
-
-    return result;
-
+    return await this.nameLabel.getText();
   };
 
   public async getWBSLabelText(): Promise<string> {
-
-    let result = await this.wbsLabel.getText();
-
-    return result;
-
+    return await this.wbsLabel.getText();
   };
 
   public async getMultiPricingLabelText(): Promise<string> {
-
-    let result = await this.multiPricingLabel.getText();
-
-    return result;
-
+    return await this.multiPricingLabel.getText();
   };
 
   public async getMultiPricingHintText(): Promise<string> {
-
-    let result = await this.multiPricingHintText.getText();
-
-    return result;
-
+    return await this.multiPricingHintText.getText();
   };
 
   public async getCostLibraryName(): Promise<string> {
-
-    let result = await this.costLibraryName.getAttribute('ng-reflect-model');
-
-    return result;
-
+    return await this.costLibraryName.getAttribute('ng-reflect-model');
   };
 
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
-
     let result = await this.namebar.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.blueBorderBottom) {
-
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
-      
+    } 
+    
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
-
-    } else {
-
+    } 
+    
+    else {
       return false;
-
     }
-
   };
 
   public async isNameFieldBorderBottomRed(): Promise<boolean> {
-
     let result = await this.namebar.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.redBorderBottom) {
-
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
-      
+    } 
+    
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
       return true;
-
-    } else {
-
+    } 
+    
+    else {
       return false;
-
     }
-
   };
 
   public async isNameFieldBorderBottomWhite(): Promise<boolean> {
-
     let result = await this.namebar.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
-
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
       return true;
-
-    } else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
-      
+    } 
+    
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
       return true;
-
-    } else {
-
+    } 
+    
+    else {
       return false;
-
     }
-
   };
 
-  public async enterCostLibraryname(name:string): Promise<void> {
-
+  public async enterCostLibraryname(name: string): Promise<void> {
     await this.costLibraryName.clear();
-
     await this.costLibraryName.sendKeys(name);
-
   };
 
   public async getNameErrorString(): Promise<string> {
-
-    let result = await this.nameError.getText();
-
-    return result;
-
+    return await this.nameError.getText();
   };
 
   public async clickOnNameField(): Promise<void> {
-
-   await this.costLibraryName.click();
-
+    await this.costLibraryName.click();
   };
 
   public async clickOnEscButton(): Promise<void> {
-
     await this.escIcon.click();
-
     await pageScrollBottom();
-
     await browserWaitUntilVisibilityOf(systemLevelTablePage.newTablebutton, CostLibraryCreationPage.timeout);
-
   };
 
 }

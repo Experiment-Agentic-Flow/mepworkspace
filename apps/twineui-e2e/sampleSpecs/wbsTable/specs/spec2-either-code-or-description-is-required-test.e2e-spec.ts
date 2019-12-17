@@ -18,45 +18,30 @@ const wbsItemsPage = new WBSItemsPage();
 describe("Either code or description is required", () => {
 
   beforeAll(async () => {
-
     await loginIfUserIsNotAlreadyLoggedIn();
-
     await systemLevelTablePage.selectWBSFromNewTable();
-
     await createNewWBSUtil.createNewWBS(7);
-
   });
 
   afterAll(async () => {
-
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
-
   });
 
-  it("Test 01 - User should not be allowed to tab out of the description field without entering either code or description", async () => {
-
+  it("Test01 - User should not be allowed to tab out of the description field without entering either code or description", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB);
-
-    expect(wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
-
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
   });
 
-  it("Test 02 - Verify the error string", async () => {
-
-    expect(wbsItemsPage.getDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.requiredField);
-
+  it("Test02 - Verify the error string", async () => {
+    expect(await wbsItemsPage.getDescriptionErrorString()).toBe(jsonWBSItemsData.errorString.requiredField);
   });
 
-  it("Test 03 - Add level 1 button should not be accessible when there is an error in either code or description field", async () => {
-
-    expect(wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
-
+  it("Test03 - Add level 1 button should not be accessible when there is an error in either code or description field", async () => {
+    expect(await wbsItemsPage.isAddLevelButtonDisabled()).toBe(true);
   });
 
-  it("Test 04 - Add child level button should be in the disabled state until the user defines either code or description", async () => {
-
-    expect(wbsItemsPage.isAddChildLevelButtonDisabled()).toBe(true);
-
+  it("Test04 - Add child level button should be in the disabled state until the user defines either code or description", async () => {
+    expect(await wbsItemsPage.isAddChildLevelButtonDisabled()).toBe(true);
   });
 
 });
