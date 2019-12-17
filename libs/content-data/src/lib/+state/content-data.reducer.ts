@@ -107,6 +107,7 @@ export function contentDataReducer(
       };
       break;
     }
+    case ContentDataActionTypes.UnloadPricing:
     case ContentDataActionTypes.FetchPriceForLuckinsItems: {
       state = {
         ...state,

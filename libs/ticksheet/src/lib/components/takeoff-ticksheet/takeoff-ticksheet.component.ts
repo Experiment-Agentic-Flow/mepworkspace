@@ -1050,6 +1050,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
+    if(this.isUKLicense) {
+      this.contentDataFacade.unloadPricing();
+    }
+
     this.picklistFacade.unloadPricing();
     this.alive = false;
   }

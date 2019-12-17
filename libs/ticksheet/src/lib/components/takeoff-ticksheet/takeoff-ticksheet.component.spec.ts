@@ -126,7 +126,8 @@ contentDataFacade = <any>{
   loadGridColumns() {},
   clearContentData() {},
   setIsSearchingStatus() {},
-  fetchPriceForLuckinsItems() {}
+  fetchPriceForLuckinsItems() {},
+  unloadPricing() {},
 };
 
 class Stub {
@@ -688,7 +689,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.loadingEvent, 'emit');
 
       const event = '4';
-      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false }, value: '1/2' };
+      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false, fittingEntryId: '123' }, value: '1/2' };
       component.itemSizeChanged(event, ekp, mkc.dummy);
 
       expect(ekp.data.isValid).toBeTruthy();
@@ -1104,4 +1105,20 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('');
 
   });
+
+  it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK license', () =>{
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnUnloadPricing = spyOn(contentDataFacade, 'unloadPricing');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(spyOnUnloadPricing).toHaveBeenCalled();
+  })
 });
