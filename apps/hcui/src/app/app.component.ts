@@ -37,7 +37,7 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.menuItems$ = navigationService.menuItems$;    
-    this.hideMenu = !(this.router.url === '/region');
+       this.hideMenu = !(this.router.url === '/region');
   }
 
   ngOnInit() {
@@ -78,7 +78,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
+    this.hideMenu = !(route === '/takeoff' || route === '/ticksheet' || route !== '/region');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || 
     route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
