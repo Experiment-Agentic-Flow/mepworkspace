@@ -17,7 +17,7 @@
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
 </div>
-<div *ngIf="isAutoComplete" [style.width]="logic.widthInPx" class="data-ctrl">
+<div *ngIf="isAutoComplete" [style.width]="logic.width" class="data-ctrl">
     <div [ngClass]="'combo-box-no-border'">
         <auto-complete id="{{id}}"
             [textInput]="logic.textInputLogic"

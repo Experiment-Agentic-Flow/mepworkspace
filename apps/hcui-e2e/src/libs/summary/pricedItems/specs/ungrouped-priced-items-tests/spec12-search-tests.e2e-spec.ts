@@ -174,7 +174,7 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
     })
 
-    it('FAILING !! Test06 - correct number of rows are displayed when searching on "Item Description" column', async () => {
+    it('FAILING !! Test06 - correct number of rows are displayed when searching on "Item Description" column *HON-1113*', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('1')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(1);
@@ -192,14 +192,14 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(2);
     })    
 
-    it('FAILING !! Test09 - ensure that no data is displayed when searched on "Quantity" column', async () => {
+    it('FAILING !! Test09 - ensure that no data is displayed when searched on "Quantity" column  *HON-1113*', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('163')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
         await pricedItemsPage.clearTextInSearchBox();
     })
 
-    it('FAILING !! Test10 - ensure that no data is displayed when searched on "Discount Multiplier" column', async () => {
+    it('FAILING !! Test10 - ensure that no data is displayed when searched on "Discount Multiplier" column  *HON-1113*', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 45.000);
         await pricedItemsPage.enterTextInSearchBox('45.00');
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
@@ -207,19 +207,19 @@ describe('Spec12 - Ungrouped Priced Items - Search Tests', () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, 1.000);
     })
 
-    it('FAILING !! Test11 - ensure that no data is displayed when searched on "Price" column', async () => {
+    it('FAILING !! Test11 - ensure that no data is displayed when searched on "Price" column  *HON-1113*', async () => {
         await pricedItemsPage.enterTextInSearchBox('49.99');
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
         await pricedItemsPage.clearTextInSearchBox();
     })
 
-    it('FAILING !! Test12 - ensure that no data is displayed when searched on "Net price" column', async () => {
+    it('FAILING !! Test12 - ensure that no data is displayed when searched on "Net price" column  *HON-1113*', async () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, 89.99);
         await pricedItemsPage.enterTextInSearchBox('89.99');
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);
     })
 
-    it('FAILING !! Test13 - ensure that no data is displayed when searched on "Labor" column', async () => {
+    it('FAILING !! Test13 - ensure that no data is displayed when searched on "Labor" column  *HON-1113*', async () => {
         await pricedItemsPage.clearTextInSearchBox();
         await pricedItemsPage.enterTextInSearchBox('0.333')
         expect(await pricedItemsPage.getNumberOfDisplayedRowsInDataTable()).toEqual(0);

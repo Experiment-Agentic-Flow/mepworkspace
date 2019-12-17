@@ -26,7 +26,7 @@
           </div>
         </div>
       </div>
-      <div class="col-4 pl-2 text-left">
+      <div class="col-4 pl-2 text-left"  style= "cursor: text;">
         <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowCode">
           <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code'" bind-placeHolder="'Specify code...'"
             [disabled]="isDisabled"
@@ -41,7 +41,7 @@
           <span class="wbs-row-label"> {{ wbs?.code }} </span>
         </ng-template>
       </div>
-      <div class="col-6 pl-2 text-left">
+      <div class="col-6 pl-2 text-left"  style= "cursor: text;">
         <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowDescription">
           <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc'"
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"
