@@ -230,9 +230,6 @@ export class CostLibrarySettingsComponent {
     }
 
     validateCenterNameBlur(logic: any): boolean {
-        if (!logic.hasChanges) {
-            return true;
-        }
         if (!logic.hasValue) {
             logic.errorCode = 'FieldDataError_FieldIsRequired';
             return false;
