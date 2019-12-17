@@ -41,7 +41,6 @@ export class SummaryLoaded implements Action {
 
 export class SaveSummary implements Action {
   readonly type = SummaryActionTypes.SaveSummary;
-  constructor(public payload: TakeoffSummary) {}
 }
 
 export class SummarySaveError implements Action {
@@ -51,7 +50,7 @@ export class SummarySaveError implements Action {
 
 export class SummarySaved implements Action {
   readonly type = SummaryActionTypes.SummarySaved;
-  constructor() {}
+  constructor(public payload: TakeoffSummary) {}
 }
 
 export class UpdatePricedItemDiscountMultiplier implements Action {
