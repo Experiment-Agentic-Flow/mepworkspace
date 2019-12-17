@@ -20,6 +20,8 @@ import { SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType } from
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostTypeTemplates, CostTypeTemplate } from '../../components/cost-types/cost-type-row/cost-type-templates';
 import { Router } from '@angular/router';
+import { TextInputComponent } from '../../common/textinput/TextInputComponent';
+import { ChangeDetectorRef } from '@angular/core';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
@@ -256,5 +258,13 @@ describe('CostTypeTableComponent', () => {
     component.setUpCostTypes(allCostTypeDtos);
     fixture.detectChanges();
     expect(component.allCostTypes).toBeTruthy();
+  });
+
+  it('should check setUp cost types', () => {
+    component.setUpCostTypes([]);
+    expect(component.allCostTypes.length).toBe(0);
+    component.allCostTypes = [allCostTypes[0]];
+    component.setUpCostTypes([allCostTypeDtos[1]]);
+    expect(component.allCostTypes.length).toBe(1);
   });
 });
