@@ -18,10 +18,10 @@ export class RegionGuardService implements CanActivate {
       this.customerFacade.isCustomerSettingsPending$
     ).pipe(
       filter(([customer, _]) => customer != null && customer.accountId != null),
-      switchMap(([customer, region, isCustomerSettingsPending]) => {        
+      switchMap(([customer, region, isCustomerSettingsPending]) => {
         if (region && region.length > 0) {
           return of(true);
-        } else {       
+        } else {
           if (!isCustomerSettingsPending) {
             this.customerFacade.loadCustomerSettings(customer.accountId);
           }

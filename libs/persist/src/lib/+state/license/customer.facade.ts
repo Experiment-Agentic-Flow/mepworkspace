@@ -50,7 +50,8 @@ export class CustomerFacade {
       take(1),
       map(region => { 
         if (region == null) {
-          this.store.dispatch(new LoadCustomerSettings(accountId)); //customer settings pending
+          //load settings from service only when state value is null
+          this.store.dispatch(new LoadCustomerSettings(accountId));
         }
       })
     ).subscribe();

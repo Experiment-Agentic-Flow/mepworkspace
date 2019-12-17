@@ -14,8 +14,11 @@ import { TranslocoService } from '@ngneat/transloco';
 export class RegionSelectionComponent implements OnInit {
   @ViewChild(DxFormComponent, { static: true }) regionForm: DxFormComponent;
   regionModel = <any>{ region: '' };
-  companySettings: CompanySettings = <any>{};
-  accountId: string;
+  companySettings: CompanySettings = <any>{
+    //TODO: change this with the identifier for the current customer
+    luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD559'
+  };
+
   buttonOptions: any = {
     text: this.translocoService.translate('continue'),
     type: 'default',
@@ -23,6 +26,7 @@ export class RegionSelectionComponent implements OnInit {
     elementAttr: { id: 'btnSelectRegion' },
     width: '150px'
   };
+
   regionsRecord: RegionRecord = {
     UK: 'United Kingdom',
     US: 'United States',
@@ -53,7 +57,7 @@ export class RegionSelectionComponent implements OnInit {
         take(1),
         map((customer: Customer) => {
           if (customer && customer.accountId) {
-            this.accountId = customer.accountId;
+            this.companySettings.tenant = customer.accountId;
           }
         })
       )
@@ -73,22 +77,15 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-    //TODO: change this with the identifier for the current customer
-    this.companySettings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
-    this.companySettings.tenant = this.accountId;
     this.companySettings.region = this.regionModel.region;
 
     this.customerFacade.addCustomerSettings(this.companySettings);
     this.customerFacade.region$
       .pipe(
         filter(region => region && region.length > 0),
-        map(region => {
-          if (region) {
-            this.logsFacade.saveLog(
-              'Region ' + this.companySettings.region + '  was added for the current customer ' + this.accountId
-            );
-            this.goToEstimates();
-          }
+        map(() => {
+          this.logsFacade.saveLog('Region ' + this.companySettings.region + '  was added for the current customer ' + this.regionModel.tenant);
+          this.goToEstimates();
         })
       )
       .subscribe();

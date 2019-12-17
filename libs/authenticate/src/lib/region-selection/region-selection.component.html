@@ -16,16 +16,28 @@
                     dataField="region"
                     cssClass="form-row"
                     editorType="dxSelectBox"
-                    [editorOptions]="selectBoxOptions">
+                    [editorOptions]="selectBoxOptions"
+                  >
                     <dxo-label [visible]="false"></dxo-label>
                     <dxi-validation-rule type="required" message="{{ t('validationMessage') }}"></dxi-validation-rule>
                   </dxi-item>
-                  <dxi-item *ngIf="!selectBoxOptions.readOnly" itemType="button" [buttonOptions]="buttonOptions" horizontalAlignment="center"></dxi-item>               
+                  <dxi-item
+                    *ngIf="!selectBoxOptions.readOnly"
+                    itemType="button"
+                    [buttonOptions]="buttonOptions"
+                    horizontalAlignment="center"
+                  ></dxi-item>
                   <dx-validation-summary [elementAttr]="{ id: 'summaryRegionSelection' }"></dx-validation-summary>
                 </dx-form>
               </form>
-              <dx-button *ngIf="selectBoxOptions.readOnly" id="btnContinue" type="default" text="{{'continue' | transloco}}" (onClick)="goToEstimates($event)">
-              </dx-button>             
+              <dx-button
+                *ngIf="selectBoxOptions.readOnly"
+                id="btnContinue"
+                type="default"
+                text="{{ 'continue' | transloco }}"
+                (onClick)="goToEstimates($event)"
+              >
+              </dx-button>
             </div>
             <div class="col-2"></div>
           </div>
