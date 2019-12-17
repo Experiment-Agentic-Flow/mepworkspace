@@ -16,7 +16,7 @@
 </div>
 <!-- Details row -->
 <div class="row m-0 p-0">
-  <div *ngIf="wbsType" class="col">
+  <div *ngIf="wbsType" class="col" style="cursor: default">
     <attribute-list-panel id="{{wbsType.id}}-attribute-list" class="attribute-list-panel">
       <input type="hidden" attribute attribute-name="Last Modified"
         [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime"
@@ -38,7 +38,7 @@
             WBS Table Sharing
           </h1>
 
-          <div class="d-flex flex-row justify-content-between">
+          <div class="d-flex flex-row justify-content-between cursor-style">
             <div>Allow sharing of Wbs Table</div>
             <div class="custom-control custom-switch align-self-end" style="height: 20px !important"
               [ngClass]="{ 'toggle-focused' : onlineFocused }">
@@ -51,7 +51,7 @@
             </div>
           </div>
           <!-- But put label here -->
-          <div style="text-align: right; padding-top: 3px">
+          <div style="text-align: right; padding-top: 3px; cursor: default;">
             <span style="margin-right: 5px" *ngIf="wbsType.isOnline" i18n="Online@@WbsSettingsComponent_SharingText1"
               id="online-text">Online</span>
             <span style="margin-right: 5px" *ngIf="!wbsType.isOnline" i18n="Offline@@WbsSettingsComponent_SharingText2"
