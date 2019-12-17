@@ -9,11 +9,12 @@ import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import {
-  DxListModule,
-  DxTextBoxModule,
-  DxTooltipModule,
+  // DxListModule,
+  // DxTextBoxModule,
+  // DxTooltipModule,
   DxListComponent
 } from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { using } from 'jasmine-test-cases';
 import { TranslateService } from '@ngx-translate/core';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
@@ -31,6 +32,13 @@ import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 import { PropertiesTableComponentMocks } from './properties-tabel.component.mocks';
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-child',
+  template: ''
+})
+export class ChildStubComponent {}
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
@@ -51,9 +59,10 @@ describe('PropertiesTableComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslateModule.forRoot(),
-        DxListModule,
-        DxTextBoxModule,
-        DxTooltipModule,
+        // DxListModule,
+        // DxTextBoxModule,
+        // DxTooltipModule,
+        SharedDevextremeTestDoublesModule,
         SharedLoadingScreenModule,
         HttpClientTestingModule
       ],
