@@ -678,6 +678,10 @@ describe('TakeoffTicksheetComponent', () => {
       class Stub {
         dummy() {}
       }
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
       const mkc = new Stub();
       spyOn(mkc, 'dummy');
       const pick = TestBed.get(PicklistsFacade);
