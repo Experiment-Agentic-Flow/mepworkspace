@@ -1,6 +1,7 @@
 import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -10,6 +11,7 @@ export class TakeoffPage {
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
+    backToEstimateLink = browser.element(by.className('vertical-menu-popover')).element(by.css('a[href="/"]'))
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
     setScaleButton = browser.element(by.id('btnSetScale2'));
     setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
@@ -67,6 +69,13 @@ export class TakeoffPage {
     async clickSummaryLink() {
         await this.summaryDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 20000);
+    }
+
+    async clickBackToEstimateLink(estimateName): Promise<void> {
+        await this.backToEstimateLink.click();
+        //await browserWaitUntilUrlIs(browser.baseUrl+'/estimates',120000); //bug
+        const estimatesPage = new EstimatesPage();
+        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
     async clickSystmesLink() {
