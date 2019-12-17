@@ -12,37 +12,57 @@ import { TranslateService } from '@ngx-translate/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import {
-  DxTreeViewModule,
-  DxTooltipModule,
-  DxTextBoxModule
-} from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 import { keyEvent } from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
+import {
+  Directive,
+  ContentChild,
+  CUSTOM_ELEMENTS_SCHEMA,
+  Input
+} from '@angular/core';
+import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
 
-describe('TreeViewComponent', () => {
+@Directive({
+  selector: '[appTreeViewDirective]',
+  exportAs: 'appTreeViewDirective'
+})
+export class TreeViewStubDirective {
+  constructor() {}
+  //  @ContentChild(DxTreeViewTestDoubleComponent, { static: false })
+  //treeView = jasmine.createSpy('treeView').and.returnValue(null);
+  // selectedItemId: string;
+  // selectLast(): void {}
+  // deselectElement(): void {}
+
+  @Input() treeView;
+  @Input() selectedItem;
+  @Input() selectedItemId;
+  private isSelection = false;
+}
+
+fdescribe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
   let spyUse: jasmine.Spy;
   let translate: TranslateService;
+  let directive: any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TreeViewComponent, TreeViewDirective],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      declarations: [TreeViewComponent, TreeViewStubDirective],
       imports: [
-        DxTreeViewModule,
         SharedLoadingScreenModule,
         HttpClientTestingModule,
-        DxTooltipModule,
-        DxTextBoxModule,
+        SharedDevextremeTestDoublesModule,
         TranslateModule.forRoot()
       ],
       providers: [
@@ -56,6 +76,7 @@ describe('TreeViewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
+
     service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
     translate = TestBed.get(TranslateService);
@@ -70,7 +91,7 @@ describe('TreeViewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize', () => {
+  fit('should initialize', () => {
     expect(component.treeViewDirective).toBeTruthy();
   });
 
@@ -116,11 +137,6 @@ describe('TreeViewComponent', () => {
 
   using
     .cases(
-      // try to select on enter with no searchValue and 1 productLine in list
-      [
-        TreeViewComponentMocks.noSearchValueNoFocus,
-        TreeViewComponentMocks.noSearchValueNoFocusExpected
-      ],
       // try to select with no searchValue on losing focus with 1 productline in list
       [
         TreeViewComponentMocks.noSearchValueFocus,
@@ -131,6 +147,11 @@ describe('TreeViewComponent', () => {
         TreeViewComponentMocks.searchValueOneResult,
         TreeViewComponentMocks.searchValueOneResultExpected
       ],
+      // try to select on enter with no searchValue and 1 productLine in list
+      [
+        TreeViewComponentMocks.noSearchValueNoFocus,
+        TreeViewComponentMocks.noSearchValueNoFocusExpected
+      ],
 
       // try to select with no matching productLines
       [
@@ -139,8 +160,8 @@ describe('TreeViewComponent', () => {
       ]
     )
     .it('test if selection is made', (input, expectedResult) => {
-      spyOn(component.treeViewDirective, 'selectLast');
-      spyOn(component, 'selectItem');
+      spyOn(component.treeViewDirective, 'selectLast').and.callThrough();
+      spyOn(component, 'selectItem').and.callThrough();
       component.manufacturers = input.manufacturers;
       component.searchValue = input.searchValue;
 
@@ -214,14 +235,33 @@ describe('TreeViewComponent', () => {
     });
 
   it('test if focus is passed', fakeAsync(() => {
-    spyOn(component, 'passFocus').and.callThrough();
     spyOn(window, 'setTimeout').and.callThrough();
+    const dummyElement = document.createElement('input');
+    const dummyHTMLCollection: HTMLCollectionOf<Element> = {
+      item(index: number) {
+        return dummyElement;
+      },
+      namedItem(name: string) {
+        return dummyElement;
+      },
+
+      length: 1
+    };
+
+    spyOn(document, 'getElementById').and.returnValue(dummyElement);
+    spyOn(dummyElement, 'getElementsByClassName').and.returnValue(
+      dummyHTMLCollection
+    );
+    spyOn(dummyElement, 'focus').and.callFake(() => {});
 
     component.passFocus();
     tick(11);
     fixture.detectChanges();
 
-    expect(window.setTimeout).toHaveBeenCalled();
+    expect(window.setTimeout).toHaveBeenCalledTimes(1);
+    expect(document.getElementById).toHaveBeenCalledTimes(1);
+    expect(dummyElement.getElementsByClassName).toHaveBeenCalledTimes(1);
+    expect(dummyElement.focus).toHaveBeenCalledTimes(1);
   }));
 
   it('test if selected ProductLine is emptied when list values change', () => {
@@ -286,7 +326,7 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() { }
+        dispatch() {}
       };
 
       component.ngOnInit();
