@@ -11,7 +11,8 @@ import {
   PicklistsFacade,
   TakeoffFacade,
   TakeoffService,
-  TakeoffPartView
+  TakeoffPartView,
+  FlatSystemsView
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -92,7 +93,7 @@ class ToolsStub {
   buildAddTakeoffCommand() {
     return { commandArgs: { takeoffId: 'takeoffId' } };
   }
-  newGuid() { }
+  newGuid() {}
 }
 
 let contentDataFacade: ContentDataFacade;
@@ -141,17 +142,23 @@ describe('TakeoffTicksheetComponent', () => {
     activeDrawingScale$: of(),
     selectedDrawing$: of(),
     allDrawings$: of(),
-    isDigitalDrawing$: of(),
+    isDigitalDrawing$: of()
   };
 
   const takeoffFacadeStub: TakeoffFacade = <any>{
-    get loaded$() {return of (false);},
-    get allTakeoff$() {return of(<any> []);},
-    get auditTrail$() {return of(<any> []) ;},
+    get loaded$() {
+      return of(false);
+    },
+    get allTakeoff$() {
+      return of(<any>[]);
+    },
+    get auditTrail$() {
+      return of(<any>[]);
+    },
     loadTickSheetBusy$: of([]),
     takeoffSaving$: of([]),
     takeoffDeleting$: of([]),
-    collapseTicksheetPanel(x: boolean) { },
+    collapseTicksheetPanel(x: boolean) {},
     isTicksheetCollapsed$: of(false)
   };
 
@@ -161,7 +168,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   takeoffServiceStub = <any>{
     getAllTakeoffRecordsByDrawingId: () => of([]),
-    getAllTakeoffByDrawingId: () => of([]),
+    getAllTakeoffByDrawingId: () => of([])
   };
 
   contentDataServiceStub = <any>{
@@ -169,9 +176,11 @@ describe('TakeoffTicksheetComponent', () => {
     setSearchItemStatus: () => {},
     setItemEntryId: () => {},
     showGridSpinner: () => {},
-    fittingId$: of("123"),
+    fittingId$: of('123'),
     tsiItemCode$: of(),
-    get searchItemStatus$() {return of (false);},
+    get searchItemStatus$() {
+      return of(false);
+    },
     setIsSearchingStatus() {}
   };
 
@@ -188,15 +197,40 @@ describe('TakeoffTicksheetComponent', () => {
       materialId: 'materialId',
       itemId: 'itemId',
       fittingEntryId: 'fittingEntryId',
+      flatId: 'flatId',
+      jobItem: false,
       sizeId: 'sizeId',
       quantity: 1,
       unitPrice: 1,
       unitLabor: 1,
       priceTotal: 1,
       laborTotal: 1,
-      picklistId: '1',
+      picklistId: 'picklistId',
       estimateId: '2',
       manufacturerName: 'manufacturer'
+    }
+  ];
+
+  const mockSystems: FlatSystemsView[] = [
+    {
+      systemName: 'systemName',
+      color: 'color',
+      systemId: 'systemId',
+      picklistId: 'picklistId',
+      picklistName: 'picklistName',
+      icon: 'icon',
+      jobItem: false,
+      id: 'mocksysId'
+    },
+    {
+      systemName: 'systemName2',
+      color: 'color2',
+      systemId: 'systemId2',
+      picklistId: 'picklistId2',
+      picklistName: 'picklistName2',
+      icon: 'icon2',
+      jobItem: true,
+      id: 'mocksysId2'
     }
   ];
 
@@ -205,24 +239,30 @@ describe('TakeoffTicksheetComponent', () => {
     allPicklistParts$: of([]),
     allPicklists$: of([]),
     takeoffPicklistId$: of({}),
-    autoAssignedSize$: of([]),
+    autoAssignedSize$: of('autoSize1'),
     unloadPricing() {},
     loadPickListParts() {},
     selectTakeoffPicklist() {},
     resetSelectedPicklist() {},
     loadedFlatSystems$: of([]),
-    allFlatSystems$: of([]),
+    allFlatSystems$: of(mockSystems),
     takeoffItemPricing$: of([]),
     addCustomSize() {},
     selectItemSize(val, idx) {},
-    createNewBDItem(id){},
+    createNewBDItem(id) {},
     selectTakeoffItem(id) {},
     createNewJobItem(item) {}
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [
+        HttpClientTestingModule,
+        FormsModule,
+        DevextremeTestDoublesModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
       declarations: [
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
@@ -247,9 +287,9 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: DrawingsConfig, useValue: {} },
-        { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
+        { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-        { provide: TakeoffService, useValue: takeoffServiceStub},
+        { provide: TakeoffService, useValue: takeoffServiceStub },
         { provide: ContentDataFacade, useFactory: () => contentDataFacade }
       ]
     }).compileComponents();
@@ -437,8 +477,8 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('should search for both product and item description', () => {
     var itemMock = {
-      product: "Pipe",
-      itemName: "This is actually an elbow"
+      product: 'Pipe',
+      itemName: 'This is actually an elbow'
     };
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
 
@@ -559,11 +599,11 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should select a takeoff item when a custom item becomes available', async () => {
-    const part: TakeoffPartView = <any> {
+    const part: TakeoffPartView = <any>{
       fittingEntryId: 'abc'
-    }
+    };
 
-    const picklistFacade: PicklistsFacade  = TestBed.get(PicklistsFacade);
+    const picklistFacade: PicklistsFacade = TestBed.get(PicklistsFacade);
     picklistFacade.customItem$ = of(part);
 
     const spy = spyOn(picklistFacade, 'selectTakeoffItem');
@@ -577,7 +617,6 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('Scale instructions', () => {
     it('should display scale instructions for physical drawings that have no scale in graphical takeoff', async () => {
-
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.showScaleInstructions = true;
       testFixture.detectChanges();
@@ -853,7 +892,7 @@ describe('TakeoffTicksheetComponent', () => {
     it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
 
-      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue( hot ( 'p', {p: []} ) );
+      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('p', { p: [] }));
 
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       // takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
@@ -885,7 +924,7 @@ describe('TakeoffTicksheetComponent', () => {
       const takeoffFacade = TestBed.get(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
-      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue( hot ( 'pk', {p: true, k: true} ) );
+      spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('pk', { p: true, k: true }));
 
       // takeoffFacade.auditTrail$ = new BehaviorSubject(<any>[]);
 
@@ -913,7 +952,6 @@ describe('TakeoffTicksheetComponent', () => {
 
       // expect(emits[1]).toBeFalsy();
       // expect(emits.length).toBe(2)
-
     });
   });
 
@@ -922,11 +960,10 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
-    let result = component.formatTotalValue(3,3,2);
+    let result = component.formatTotalValue(3, 3, 2);
 
     expect(spy).toHaveBeenCalled();
     expect(result).toEqual('9.00');
-
   });
 
   it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
@@ -934,15 +971,11 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
 
-    let result = component.formatTotalValue(undefined,0,2);
+    let result = component.formatTotalValue(undefined, 0, 2);
 
     expect(spy).toHaveBeenCalled();
     expect(result).toEqual('');
-
   });
-
-
-
 
   describe('add new takeoff', () => {
     it('should have a default blank newTakeoff object', () => {
@@ -950,20 +983,95 @@ describe('TakeoffTicksheetComponent', () => {
       subject.enableOST = true;
       subject.ngOnInit();
       expect(subject.newTakeoff).toBeTruthy();
+      expect(subject.newTakeoff.id).toBe('');
       expect(subject.newTakeoff.takeoffId).toBe('');
     });
 
-    it('should have a collection of grouped systems', ()=>{
+    it('should have a collection of grouped systems', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.ngOnInit();
-
-
       expect(subject.groupedSystems).toBeTruthy();
-    })
+    });
 
+    describe('start takeoff button', () => {
+      it('should have a method to start new takeoff that shows the new inputs and populates the newTakeoff object', () => {
+        const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+        subject.enableOST = true;
+        subject.activeAuditTrail = <any>mockAuditTrail;
+        subject.ngOnInit();
+        expect(subject.addNewTakeoff).toBeDefined();
+        expect(subject.addNewTakeoff).toBeFalsy();
+        expect(subject.newTakeoff.id).toBe('');
+        expect(subject.newTakeoff.takeoffId).toBe('');
 
+        subject.startNewTakeoff();
+        expect(subject.addNewTakeoff).toBeTruthy();
+        expect(subject.newTakeoff.takeoffId).not.toBe('');
+        expect(subject.newTakeoff.id).not.toBe('');
+        expect(subject.newTakeoff.version).toBe(1);
+        expect(subject.newTakeoff.quantity).toBe(0);
+
+        //if auditTrail > 0 the following should be auto populated
+        expect(subject.newTakeoff.systemId).toBe('systemId');
+        expect(subject.newTakeoff.systemName).toBe('systemName');
+        expect(subject.newTakeoff.systemColor).toBe('systemColor');
+        expect(subject.newTakeoff.picklistId).toBe('picklistId');
+        expect(subject.newTakeoff.flatId).toBe('flatId');
+        expect(subject.newTakeoff.jobItem).toBe(false);
+        expect(subject.newTakeoff.type).toBe(null);
+        expect(subject.newTakeoff.sizeId).toBe(null);
+        expect(subject.newTakeoff.picklistName).toBe('picklistName');
+      });
+    });
+
+    it('should update the newTakeoff object if the addNewTakeoffSystemSelect is changed', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.ngOnInit();
+      expect(subject.addNewTakeoff).toBeDefined();
+      expect(subject.addNewTakeoff).toBeFalsy();
+      expect(subject.newTakeoff.id).toBe('');
+      expect(subject.newTakeoff.takeoffId).toBe('');
+
+      subject.startNewTakeoff();
+
+      expect(subject.newTakeoff.systemId).toBe('systemId');
+      expect(subject.newTakeoff.systemName).toBe('systemName');
+      expect(subject.newTakeoff.systemColor).toBe('systemColor');
+      expect(subject.newTakeoff.picklistId).toBe('picklistId');
+      expect(subject.newTakeoff.picklistName).toBe('picklistName');
+      expect(subject.newTakeoff.jobItem).toBe(false);
+      expect(subject.newTakeoff.fittingEntryId).toBe('');
+
+      subject.addNewTakeoffSystemChanged({ value: 'picklistId2|systemId2' });
+
+      expect(subject.newTakeoff.systemId).toBe('systemId2');
+      expect(subject.newTakeoff.systemName).toBe('systemName2');
+      expect(subject.newTakeoff.systemColor).toBe('color2');
+      expect(subject.newTakeoff.picklistId).toBe('picklistId2');
+      expect(subject.newTakeoff.picklistName).toBe('picklistName2');
+      expect(subject.newTakeoff.jobItem).toBe(true);
+    });
+
+    it('should cancel an in progress run, reset quantity and update the newTakeoff object if the addNewTakeoffItemChanged is changed and start a new run', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.activeRun = [{ type: 'count', quantity: 5 }];
+      subject.ngOnInit();
+      const spyCancelRun = spyOn(subject, 'cancelRun');
+
+      subject.addNewTakeoffItemChanged({ name: 'item1', fittingEntryId: 'fittingEntryId', type: 'length' });
+
+      expect(spyCancelRun).toHaveBeenCalled();
+
+      expect(subject.newTakeoff.quantity).toBe(0);
+      expect(subject.newTakeoff.type).toBe('length');
+      expect(subject.newTakeoff.fittingEntryId).toBe('fittingEntryId');
+      expect(subject.newTakeoff.customItem).toBe(false);
+      expect(subject.newTakeoff.sizeId).toBe('autoSize1');
+    });
   });
-
-
 });
