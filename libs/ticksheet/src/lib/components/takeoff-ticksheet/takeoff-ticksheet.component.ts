@@ -915,39 +915,46 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.loadingEvent.emit(true);
         }
       }
+    } else {
+      ekp.data.isValid = false;
     }
-
-    // this.startNewRun(ekp.data, ekp.row);
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
-    this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
-    this.currentRowIndexOnEdit = ekp.row.rowIndex;
-    if (event && event.tag) {
-      this.customSizeItem = new CustomSizeViewModel();
-      //this.customSizeItem.size = event.name;
-      this.addCustomSizeVisible = true;
-    } else {
-      let value;
-      if (event && event.value) {
-        value = event.value;
-        ekp.data.isValid = true;
-      } else if (event === 'No Size') {
-        value = event;
-        ekp.data.isValid = true;
+    if (event) {
+      this.currentSizeOnEdit = event.value == null ? event : event.value;
+      this.currentRowIndexOnEdit = ekp.row.rowIndex;
+      if (event.tag) {
+        this.customSizeItem = new CustomSizeViewModel();
+        //this.customSizeItem.size = event.name;
+        this.addCustomSizeVisible = true;
       } else {
-        ekp.data.isValid = false;
-        // if no event.value they didn't select a valid size, reject
-        return;
+        let value;
+        if (event.value) {
+          value = event.value;
+          ekp.data.isValid = true;
+        } else if (event) {
+          //when there is a custom item the size is selected based on ng-select which return the value selected on event (not on event.value)
+          value = event;
+          ekp.data.isValid = true;
+        } else {
+          ekp.data.isValid = false;
+          // if no event.value they didn't select a valid size, reject
+          return;
+        }
+        setValueMethod(value);
+        this.picklistFacade.selectItemSize(value, ekp.row.rowIndex);
       }
-      setValueMethod(value);
-      this.picklistFacade.selectItemSize(value, ekp.row.rowIndex);
+      if (ekp.data.quantity === 0) {
+        //start a new run if quantity is 0 and size has been changed
+        this.initNewRun = true;
+        this.newRunInfo = ekp;
+        this.loadingEvent.emit(true);
+      }
     }
-    if (ekp.data.quantity === 0) {
-      //start a new run if quantity is 0 and size has been changed
-      this.initNewRun = true;
-      this.newRunInfo = ekp;
-      this.loadingEvent.emit(true);
+    else{
+      ekp.data.isValid = false;
+      return;
     }
   }
 

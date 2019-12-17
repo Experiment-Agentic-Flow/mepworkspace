@@ -742,7 +742,7 @@
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
-    <div class="popup-center-title">Create new item</div>
+    <div class="popup-center-title"> {{ 'ticksheet.customItem.createNewItem' | transloco }}</div>
   </div>
 </dx-popup>
 
@@ -764,9 +764,10 @@
       (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)"
       [sizeLov]="sizeLov"
+      [currencySymbol$]="currencySymbol$"
     ></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">
-    <div class="popup-center-title">Create Size</div>
+    <div class="popup-center-title">{{ 'ticksheet.customItem.createSize' | transloco }}</div>
   </div>
 </dx-popup>

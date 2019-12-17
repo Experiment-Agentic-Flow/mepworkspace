@@ -1,9 +1,10 @@
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { createNewEstimate, deleteAllEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { browser, ExpectedConditions } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { browserWaitUntilVisibilityOf, browserWaitUntilExpression } from '../../common/utils/browser-wait-helper.util';
+import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 const dateFormat = require('dateformat');
 
 describe('Spec10 - Upload single file tests', () => {
@@ -14,7 +15,7 @@ describe('Spec10 - Upload single file tests', () => {
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
         await deleteAllEstimates();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         done();
     });
 
