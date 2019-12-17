@@ -20,8 +20,7 @@ describe('FiltersService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslocoTestingModule],
-            providers: [TranslocoService]
+            imports: [TranslocoTestingModule]
         });
 
         service = TestBed.get(FiltersService);
