@@ -43,6 +43,8 @@ describe('FiltersComponent', () => {
     dispatch() {}
   };
 
+  const fieldMock = { click: () => {} };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -235,13 +237,11 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeforDisciplines(event);
+        component.inputValueChange(event, component.disciplines);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContentDiscipline.length).toEqual(
-          expectedLength
-        );
+        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.dropdownContent.length).toEqual(expectedLength);
       }
     );
 
@@ -278,11 +278,11 @@ describe('FiltersComponent', () => {
         return inputElement;
       });
 
-      component.inputValueChangeforFittings(event);
+      component.inputValueChange(event, component.categories);
 
       const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentFittingEvent.length).toEqual(expectedLength);
-      expect(component.dropdownContentFitting.length).toEqual(expectedLength);
+      expect(component.currentEvent.length).toEqual(expectedLength);
+      expect(component.dropdownContent.length).toEqual(expectedLength);
     });
 
   using
@@ -301,7 +301,7 @@ describe('FiltersComponent', () => {
 
         // Set the input data
         (component as any).currentDisciplineEvent = inputElement.classList;
-        (component as any).dropdownContentDiscipline = inputElement.classList;
+        (component as any).dropdownContent = inputElement.classList;
         spyOn(
           (component as any).currentDisciplineEvent,
           'remove'
@@ -313,7 +313,10 @@ describe('FiltersComponent', () => {
         }
 
         // Call method
-        component.resetSearchTextOnCloseDropdownDiscipline();
+        component.resetSearchTextOnCloseDropdown(
+          component.disciplineDropdown,
+          component.currentDiscipline
+        );
 
         // Validate
         expect(component.disciplineDropdown.value).toEqual(
@@ -327,9 +330,7 @@ describe('FiltersComponent', () => {
           expect(
             (component as any).currentDisciplineEvent.remove
           ).toHaveBeenCalled();
-          expect(
-            (component as any).dropdownContentDiscipline.remove
-          ).toHaveBeenCalled();
+          expect((component as any).dropdownContent.remove).toHaveBeenCalled();
         }
         const callTimes = dropdownValue === disciplineName ? 0 : 1;
         expect(
@@ -357,7 +358,7 @@ describe('FiltersComponent', () => {
 
         // Set the input data
         (component as any).currentFittingEvent = inputElement.classList;
-        (component as any).dropdownContentFitting = inputElement.classList;
+        (component as any).dropdownContent = inputElement.classList;
 
         spyOn(
           (component as any).currentFittingEvent,
@@ -370,7 +371,10 @@ describe('FiltersComponent', () => {
         }
 
         // Call method
-        component.resetSearchTextOnCloseDropdownFitting();
+        component.resetSearchTextOnCloseDropdown(
+          component.fittingDropdown,
+          component.currentFitting
+        );
 
         // Validate
         expect(component.fittingDropdown.value).toEqual(
@@ -384,9 +388,7 @@ describe('FiltersComponent', () => {
           expect(
             (component as any).currentFittingEvent.remove
           ).toHaveBeenCalled();
-          expect(
-            (component as any).dropdownContentFitting.remove
-          ).toHaveBeenCalled();
+          expect((component as any).dropdownContent.remove).toHaveBeenCalled();
         }
       }
     );
@@ -398,7 +400,12 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opene: false, open: () => {} }
+          component: {
+            opened: false,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         1
       ],
@@ -407,23 +414,35 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: true, open: () => {} }
+          component: {
+            opened: true,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, open: () => {} }
+          component: {
+            opened: false,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         0
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
-      spyOn(event.component, 'open');
+      spyOn(event.component.field(), 'click');
       component.openList(event);
       fixture.detectChanges();
 
-      expect(event.component.open).toHaveBeenCalledTimes(expectedNumberOfCalls);
+      expect(event.component.field().click).toHaveBeenCalledTimes(
+        expectedNumberOfCalls
+      );
     });
 });
