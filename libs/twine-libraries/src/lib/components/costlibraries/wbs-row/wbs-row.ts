@@ -374,6 +374,7 @@ export class WbsRowComponent {
             }
             if (removing) {
                 // Also clear it
+                // Rich: Please double check
                 this.item.wbses = {};
             }
         },
