@@ -13,13 +13,14 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class RegionSelectionComponent implements OnInit {
   @ViewChild(DxFormComponent, { static: true }) regionForm: DxFormComponent;
-  regionModel = <any>{ region: '' };
-  companySettings: CompanySettings = <any>{
+  companySettingsModel: CompanySettings = {
     //TODO: change this with the identifier for the current customer
-    luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD559'
+    luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD559',
+    region: null,
+    tenant: null
   };
 
-  buttonOptions: any = {
+  buttonOptions = {
     text: this.translocoService.translate('continue'),
     type: 'default',
     useSubmitBehavior: true,
@@ -36,7 +37,7 @@ export class RegionSelectionComponent implements OnInit {
     return { key: regionKey, value: regionValue };
   });
 
-  selectBoxOptions: any = {
+  selectBoxOptions = {
     items: this.regions,
     displayExpr: 'value',
     valueExpr: 'key',
@@ -57,7 +58,7 @@ export class RegionSelectionComponent implements OnInit {
         take(1),
         map((customer: Customer) => {
           if (customer && customer.accountId) {
-            this.companySettings.tenant = customer.accountId;
+            this.companySettingsModel.tenant = customer.accountId;
           }
         })
       )
@@ -77,14 +78,13 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-    this.companySettings.region = this.regionModel.region;
 
-    this.customerFacade.addCustomerSettings(this.companySettings);
+    this.customerFacade.addCustomerSettings(this.companySettingsModel);
     this.customerFacade.region$
       .pipe(
         filter(region => region && region.length > 0),
         map(() => {
-          this.logsFacade.saveLog('Region ' + this.companySettings.region + '  was added for the current customer ' + this.regionModel.tenant);
+          this.logsFacade.saveLog('Region ' + this.companySettingsModel.region + '  was added for the current customer ' +  this.companySettingsModel.tenant);
           this.goToEstimates();
         })
       )

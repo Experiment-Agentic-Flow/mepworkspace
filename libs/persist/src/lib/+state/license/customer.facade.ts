@@ -45,17 +45,14 @@ export class CustomerFacade {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
-  loadCustomerSettings(accountId:string) {
-    this.region$.pipe(
-      take(1),
-      map(region => { 
-        if (region == null) {
-          //load settings from service only when state value is null
-          this.store.dispatch(new LoadCustomerSettings(accountId));
-        }
-      })
-    ).subscribe();
-  } 
+  loadCustomerSettings(accountId: string) {
+    this.region$.pipe(take(1)).subscribe(region => {
+      if (region == null) {
+        //load settings from service only when state value is null
+        this.store.dispatch(new LoadCustomerSettings(accountId));
+      }
+    });
+  }
 
   addCustomerSettings(regionSettings: CompanySettings) {
     this.store.dispatch(new AddCustomerSettings(regionSettings));

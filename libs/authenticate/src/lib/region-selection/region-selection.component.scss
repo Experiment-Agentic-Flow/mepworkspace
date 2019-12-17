@@ -1,4 +1,5 @@
 @import '../../../../../apps/hcui/src/styles/variables.scss';
+
 #region {
   padding-top: 60px;
   h1 {
@@ -7,10 +8,10 @@
   }
   h5 {
     font-size: 14px;
-    color: #363545;
+    color: $trimble_gray;
     line-height: 24px;
   }
-  #btnContinue{
+  #btnContinue {
     background-color: $trimble_blue_default;
     width: 150px;
   }
