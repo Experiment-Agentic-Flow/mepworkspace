@@ -40,6 +40,7 @@ export class WbsRowComponent {
 
     //the selected index of the current dropdown list
     private droplistselectedindex: number = 0;
+    private focusIsInList = false;
 
     private itemUpdateSub: Subscription;
 
@@ -93,6 +94,7 @@ export class WbsRowComponent {
             if (this.droplistselectedindex < nitems - 1) {
                 ++this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
             }
         }
         else if (key.indexOf("up") >= 0) {
@@ -100,15 +102,23 @@ export class WbsRowComponent {
             if (this.droplistselectedindex > 0) {
                 --this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
+            }
+            else {
+                this.focusIsInList = false;
             }
         }
-        else if (key.indexOf("enter") >= 0) {
+        else if (key.indexOf("enter") >= 0 || (this.focusIsInList && key == " ")) {
             e.preventDefault();
             if (this.droplistselectedindex >= 0 &&
                 this.droplistselectedindex < nitems) {
 
+                this.focusIsInList = false;
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
             }
+        }
+        else {
+            this.focusIsInList = false;
         }
 
         if (updown) {
@@ -249,9 +259,11 @@ export class WbsRowComponent {
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
         let wbsType = this._wbstypes[level];
 
+        let removing = false;
         //unassigned or assigned wbs
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
+            removing = true;
         } else {
             wbs = wbsType.wbses.find( w => w.code + " " + w.name == codeandname);
         }
@@ -261,7 +273,6 @@ export class WbsRowComponent {
             return;
 
         tempWbses[level] = wbs;
-        let fillLevel = level;
 
         let popwbs = wbs;
 
@@ -340,12 +351,16 @@ export class WbsRowComponent {
             patch.add("workBreakDownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
             //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
         } else {
-            patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            let replaceWithEmptyInsteadOfRemove = true;
+
+            if (replaceWithEmptyInsteadOfRemove) {
+                patch.replace("workBreakDownIds/" + bottomwbs.wbsType.code, ""); // this is a hack to deal with remove not working
+            } else {
+                patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            }
         }
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
-            let item = data;
-
             //success, so update the local wbs and view model
             
             //the assigned wbs
@@ -366,6 +381,11 @@ export class WbsRowComponent {
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
                 this.wbses[wix] = popwbs;
+            }
+            if (removing) {
+                // Also clear it
+                // Rich: Please double check
+                this.item.wbses = {};
             }
         },
         error => {

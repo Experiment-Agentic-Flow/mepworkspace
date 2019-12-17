@@ -99,7 +99,7 @@ describe('CostTypeTableComponent', () => {
     costTypeVM.loadFromDto(costTypeDto);
     return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
   });
-  
+
   let newCostType = new EditingCostTypeRow();
   newCostType.costType = new CostTypeVM();
   newCostType.costType.id = '3';
@@ -135,12 +135,13 @@ describe('CostTypeTableComponent', () => {
       deleteCostType: (id: string) => { },
       duplicateCostType: (costType: CostTypeDto) => { },
       restoreCostType: () => { },
-      clearDuplicatedCostType: () => {},
-      clearCreatedCostType: () => {}
+      clearDuplicatedCostType: () => { },
+      clearCreatedCostType: () => { }
     };
 
     const snackBarServiceStub = <any>{
-      show() { }
+      show() { },
+      clearEntry() { }
     };
 
     TestBed.configureTestingModule({
@@ -153,7 +154,7 @@ describe('CostTypeTableComponent', () => {
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
       { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
       { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-      { provide: CosttypesettingsFacade}]
+      { provide: CosttypesettingsFacade }]
     }).compileComponents();
   }));
 
@@ -204,7 +205,7 @@ describe('CostTypeTableComponent', () => {
 
   it('disableRowsExceptEditRow', () => {
     component.allCostTypes = allCostTypes;
-    let newData = allCostTypes.find(ct=> ct.costType.id === '2')
+    let newData = allCostTypes.find(ct => ct.costType.id === '2')
     component.disableRowsExceptEditRow(newData.costType);
     fixture.detectChanges();
     expect(newData).toBeTruthy();
@@ -212,7 +213,7 @@ describe('CostTypeTableComponent', () => {
 
   it('should restore cost type row on undo in the snackbar', () => {
     component.allCostTypes = allCostTypes;
-    let newData = allCostTypes.find(ct=> ct.costType.id === '3');
+    let newData = allCostTypes.find(ct => ct.costType.id === '3');
 
     const costTypeFacade = TestBed.get(CosttypesFacade);
     const spy = spyOn(costTypeFacade, 'restoreCostType');
