@@ -99,7 +99,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
-      "quantity":"Quantity",
+      "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"
@@ -155,8 +155,8 @@
     "systemRequired": "System is required",
     "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",     
-    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+    "removeSystemTitle": "Remove System",
+    "removeSystemQuestion": "Are you sure you want to remove this system?"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -251,6 +251,25 @@
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
+    },
+    "customItem": {
+      "createNewItem": "Create new item",
+      "enterName": "Enter name",
+      "choosePicklist": "Choose Picklist",
+      "jobItemRequired": "Job Item is required",
+      "itemName": "Item name",
+      "itemNameRequired": "Item name is required",
+      "sizeOne": "Size One",
+      "sizeTwo": "Size Two",
+      "sizeThree": "Size Three",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "labor": "Labour (Hours)",
+      "enterLaborHours": "Enter labour hours",
+      "itemLengthBased": "Item is length based",
+      "createNewSize": "Create New Size",
+      "createSize": "Create Size",
+      "sizeRequired": "Size is required"
     }
   },  
   "takeoff": {
@@ -275,7 +294,7 @@
       "edit": "Edit",
       "rotate": "Rotate",
       "annotate": "Annotate",
-      "nextSummary":"Next: Summary",
+      "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
       "rectangle": "Rectangle",
       "circle": "Circle",
