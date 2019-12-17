@@ -374,6 +374,7 @@ export class WbsRowComponent {
             }
             if (removing) {
                 // Also clear it
+                // Rich: Please double check
                 this.item.wbses = {};
             }
         },
@@ -490,7 +491,6 @@ export class WbsRowComponent {
             //get item wbses
             this._wbses = [];
             let bottomType = this._wbstypes.last(); // the bottom level of the hierarchy
-            console.log("getWbses", bottomType.code, Object.keys(this.item.wbses).length, this.item.wbses)
             if (Object.keys(this.item.wbses).find( c => c == bottomType.code)) {
                 let itemWbs = this.item.wbses[bottomType.code];  // items are only attached to the bottom level of a hierarchy
                 while (itemWbs) {
