@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Customer } from './customer.reducer';
-import { CompanySettings } from '../../license/models/CompanySettings';
+import { CompanySettings } from '../../license/models/company-settings.model';
 
 export enum CustomerActionTypes {
   LoadCustomer = '[Customer] Load Customer',
