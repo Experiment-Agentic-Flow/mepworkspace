@@ -92,7 +92,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      status: 'string'
     };
 
     const allEstimates = [est];
@@ -132,7 +133,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      status: 'string'
     };
 
     const allEstimates = [est];
@@ -179,7 +181,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      status: 'string'
 
     };
     const allEstimates = [est];
@@ -225,7 +228,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      status: 'string'
     };
 
     const allEstimates = [est];
@@ -276,7 +280,8 @@ describe('NewestimateComponent', () => {
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
       currency: Currency.USD,
-      mcaaLaborChosen: false
+      mcaaLaborChosen: false,
+      status: 'string'
     };
 
     const allEstimates = [est];
