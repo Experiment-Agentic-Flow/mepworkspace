@@ -17,7 +17,7 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
-import Lookup from "devextreme/ui/lookup";
+import Lookup  from "devextreme/ui/lookup";
  // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 
@@ -276,22 +276,36 @@ export class PricedItemsComponent implements OnDestroy {
   onCellPrepared(e) {
     if(e.rowType === "group"){
       if(e.column && !e.column.command && e.column.dataField == "vendor") {
+        
         let button = $("<div>", { "class": "raa"});
-        $(e.cellElement).append(button);
-        button.dxLookup({
-          dataSource: this.vendorList,
-          displayExpr: "vendor",
-          valueExpr: "vendor",
-          onValueChanged: function(e) {
-            console.log("value changed homie");
+        var test = new Lookup(button, {
+            dataSource: this.vendorList,
+            displayExpr: "vendor",
+            valueExpr: "vendor",
+            onValueChanged: function(e) {
+              console.log("value changed homie");
+            }
           }
-        });
+        );
+
+        //let lookup = $("<select><>", { "class": "raa"});
+        //$(e.cellElement).append(lookup);
         // button.dxButton({ 
         //     text: "grIndex" + e.row.rowIndex, 
         //     elementAttr: { 
         //         style: "float: right" 
         //     } 
-        // });    
+        // });  
+        // button.dxLookup({
+        //   dataSource: this.vendorList,
+        //   displayExpr: "vendor",
+        //   valueExpr: "vendor",
+        //   onValueChanged: function(e) {
+        //     console.log("value changed homie");
+        //   }
+        // });
+        $(e.cellElement).append(button);
+          
       }
     }  
   }
