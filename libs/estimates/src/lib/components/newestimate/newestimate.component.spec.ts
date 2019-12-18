@@ -938,7 +938,7 @@ describe('NewestimateComponent', () => {
 
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect("Draft").toEqual(component.estimateViewModel.status);
+        expect(component.estimateViewModel.status).toEqual("Draft");
         expect(newEstimateSpy).toHaveBeenCalled();
 
         component.estimateViewModel = new EstimateViewModel('smokey');
@@ -1005,7 +1005,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect("Draft").toEqual(component.estimateViewModel.status);
+        expect(component.estimateViewModel.status).toEqual("Draft");
         expect(newEstimateSpy).toHaveBeenCalled();
         expect(logSpy).toHaveBeenCalled();
       });
