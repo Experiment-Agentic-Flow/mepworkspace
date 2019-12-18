@@ -199,6 +199,7 @@ export class FiltersComponent implements OnInit {
    * Input value change for dropdowns (categories and manufacturers)
    */
   inputValueChangeForDropdowns(event: any, items: any[]) {
+    event.component.open();
     this.currentEvent = event.element.classList;
     this.dropdownContent = document.querySelector(
       util.dropdownContent
@@ -244,7 +245,7 @@ export class FiltersComponent implements OnInit {
   openList(event: any) {
     if (event.event.keyCode === util.keyCodes.Tab) {
       if (!event.component.opened) {
-        event.component.open();
+        event.component.field().click();
       }
     }
   }
