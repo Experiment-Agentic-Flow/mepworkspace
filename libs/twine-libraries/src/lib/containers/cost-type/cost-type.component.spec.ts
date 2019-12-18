@@ -274,13 +274,4 @@ describe('CostTypeTableComponent', () => {
     fixture.detectChanges();
     expect(component.allCostTypes).toBeTruthy();
   });
-
-  // TODO: Fix it
-  xit('should check setUp cost types', () => {
-    component.setUpCostTypes([]);
-    expect(component.allCostTypes.length).toBe(0);
-    component.allCostTypes = [allCostTypes[0]];
-    component.setUpCostTypes([allCostTypeDtos[1]]);
-    expect(component.allCostTypes.length).toBe(1);
-  });
 });
