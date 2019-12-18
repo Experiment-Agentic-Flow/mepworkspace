@@ -124,14 +124,16 @@ export class TreeViewComponent implements OnInit {
 
       // find Unspecified manufacturer index
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
-        manufacturer => manufacturer.name === this.unspecifiedManufacturerName
+        manufacturer =>
+          manufacturer.name === this.unspecifiedManufacturerName ||
+          manufacturer.name === this.genericManufacturerName
       );
 
-      // Remove Unspecified manufacurer from list and retain it
-      const unspecifiedManufacturer = manufacturers.splice(
-        unspecifiedManufacturerIndex,
-        1
-      )[0];
+      // Remove Unspecified or Generic manufacurer from list and retain it
+      const unspecifiedManufacturer =
+        unspecifiedManufacturerIndex > 0
+          ? manufacturers.splice(unspecifiedManufacturerIndex, 1)[0]
+          : undefined;
 
       // Sort manufacurer list
       manufacturers = sortObjectsArrayByProperties(
@@ -139,9 +141,11 @@ export class TreeViewComponent implements OnInit {
         nameof<Manufacturer>('name')
       );
 
-      // Put Unspecified manufacturer on the first position in list
-      manufacturers.unshift(unspecifiedManufacturer);
-
+      // Put Unspecified or Generic manufacturer on the first position in list
+      if (unspecifiedManufacturer) {
+        manufacturers.unshift(unspecifiedManufacturer);
+      }
+      // Rename Unspecified manufacturer
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
       }
