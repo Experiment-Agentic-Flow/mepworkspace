@@ -21,44 +21,19 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import { keyEvent } from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
-import {
-  Directive,
-  ContentChild,
-  CUSTOM_ELEMENTS_SCHEMA,
-  Input
-} from '@angular/core';
-import { TreeViewDirective } from 'libs/es/util/src/lib/app-tree-view.directive';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-@Directive({
-  selector: '[appTreeViewDirective]',
-  exportAs: 'appTreeViewDirective'
-})
-export class TreeViewStubDirective {
-  constructor() {}
-  //  @ContentChild(DxTreeViewTestDoubleComponent, { static: false })
-  //treeView = jasmine.createSpy('treeView').and.returnValue(null);
-  // selectedItemId: string;
-  // selectLast(): void {}
-  // deselectElement(): void {}
-
-  @Input() treeView;
-  @Input() selectedItem;
-  @Input() selectedItemId;
-  private isSelection = false;
-}
-
-fdescribe('TreeViewComponent', () => {
+describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
   let spyUse: jasmine.Spy;
   let translate: TranslateService;
-  let directive: any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      declarations: [TreeViewComponent, TreeViewStubDirective],
+      declarations: [TreeViewComponent],
       imports: [
         SharedLoadingScreenModule,
         HttpClientTestingModule,
@@ -89,10 +64,6 @@ fdescribe('TreeViewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  fit('should initialize', () => {
-    expect(component.treeViewDirective).toBeTruthy();
   });
 
   using
@@ -160,8 +131,10 @@ fdescribe('TreeViewComponent', () => {
       ]
     )
     .it('test if selection is made', (input, expectedResult) => {
-      spyOn(component.treeViewDirective, 'selectLast').and.callThrough();
-      spyOn(component, 'selectItem').and.callThrough();
+      spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
+        TreeViewComponentMocks.treeViewDirectiveMock
+      );
+      spyOn(component, 'selectItem').and.callFake(() => {});
       component.manufacturers = input.manufacturers;
       component.searchValue = input.searchValue;
 
@@ -171,14 +144,8 @@ fdescribe('TreeViewComponent', () => {
         component.tryToSelect();
       }
 
-      expect(component.treeViewDirective.selectLast).toHaveBeenCalledTimes(
-        expectedResult.selectLastCall
-      );
       expect(component.selectItem).toHaveBeenCalledTimes(
         expectedResult.selectItemCall
-      );
-      expect(component.treeViewDirective.selectedItemId).toEqual(
-        expectedResult.selectedId
       );
     });
 
@@ -220,13 +187,16 @@ fdescribe('TreeViewComponent', () => {
       ]
     )
     .it('text on remove event', (input, expectedResult) => {
-      spyOn(component.treeViewDirective, 'deselectElement');
+      spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
+        TreeViewComponentMocks.treeViewDirectiveMock
+      );
+      spyOn(component.TreeViewDirective, 'deselectElement');
       spyOn(component, 'passFocus');
 
       component.onRemove(input);
 
       expect(component.searchValue).toEqual(expectedResult.searchValue);
-      expect(component.treeViewDirective.deselectElement).toHaveBeenCalledTimes(
+      expect(component.TreeViewDirective.deselectElement).toHaveBeenCalledTimes(
         expectedResult.deselectionCalls
       );
       expect(component.passFocus).toHaveBeenCalledTimes(
