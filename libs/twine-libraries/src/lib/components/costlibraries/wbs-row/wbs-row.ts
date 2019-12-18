@@ -19,7 +19,7 @@ import { LocalizationManager } from "../../../common/localization/LocalizationMa
 })
 export class WbsRowComponent {
 
-    @Input() library: LibraryDataVM;
+    //@Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
     @Output() collapseLists = new EventEmitter<any>();
@@ -40,6 +40,7 @@ export class WbsRowComponent {
 
     //the selected index of the current dropdown list
     private droplistselectedindex: number = 0;
+    private focusIsInList = false;
 
     private itemUpdateSub: Subscription;
 
@@ -93,6 +94,7 @@ export class WbsRowComponent {
             if (this.droplistselectedindex < nitems - 1) {
                 ++this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
             }
         }
         else if (key.indexOf("up") >= 0) {
@@ -100,15 +102,23 @@ export class WbsRowComponent {
             if (this.droplistselectedindex > 0) {
                 --this.droplistselectedindex;
                 updown = true;
+                this.focusIsInList = true;
+            }
+            else {
+                this.focusIsInList = false;
             }
         }
-        else if (key.indexOf("enter") >= 0) {
+        else if (key.indexOf("enter") >= 0 || (this.focusIsInList && key == " ")) {
             e.preventDefault();
             if (this.droplistselectedindex >= 0 &&
                 this.droplistselectedindex < nitems) {
 
+                this.focusIsInList = false;
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
             }
+        }
+        else {
+            this.focusIsInList = false;
         }
 
         if (updown) {
@@ -165,7 +175,8 @@ export class WbsRowComponent {
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
-        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );        
+        const wbsType = this._wbstypes[level];
 
         //start with nothing
         this.list = null;
@@ -175,12 +186,12 @@ export class WbsRowComponent {
             let parentWbs = this.wbses[level - 1];
             let parentId = parentWbs.id;
             if (parentId)
-                this.list = this.library.systemWbses.filter( w => w.wbsType && w.wbsType.id == wbsTypeId && w.parent.id == parentId );
+                this.list = wbsType.wbses.filter(w => w.parent.id == parentId && this.wbsHasCompletePath(w)); 
         }
 
         if (!this.list) {
             //get all wbs items for this type
-            this.list = this.library.systemWbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId );
+            this.list = wbsType.wbses.filter( w =>w.wbsType &&  w.wbsType.id == wbsTypeId && this.wbsHasCompletePath(w));
         }
 
         //sort the wbs by code, then by name
@@ -243,15 +254,18 @@ export class WbsRowComponent {
             this.droplists[ix] = null;
         }
 
-        let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
+        //let wbsType = this.library.systemWbsTypes.find( w => w.id == wbsTypeId );
         let wbs: WbsVM;
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId );
+        let wbsType = this._wbstypes[level];
 
+        let removing = false;
         //unassigned or assigned wbs
         if (codeandname == this.unassignText) {
             wbs = this.createPlaceHolder(wbsType);
+            removing = true;
         } else {
-            wbs = this.library.systemWbses.find( w => w.code + " " + w.name == codeandname && w.wbsType && w.wbsType.id == wbsTypeId );
+            wbs = wbsType.wbses.find( w => w.code + " " + w.name == codeandname);
         }
 
         //if no change, we're done
@@ -259,7 +273,6 @@ export class WbsRowComponent {
             return;
 
         tempWbses[level] = wbs;
-        let fillLevel = level;
 
         let popwbs = wbs;
 
@@ -281,24 +294,34 @@ export class WbsRowComponent {
         }
 
         popwbs = wbs;
-        //find the bottom level wbs to assign on the item
-        for (let wix = level + 1; wix < this.wbses.length; wix++) {
-            let wt = this._wbstypes[wix];
 
-            if (popwbs.id) {
-                //find the first child (as sorted by code and name)
-                let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
+        let pathToBottom = this.findFirstCompletePath(popwbs);
+        if (pathToBottom) {
+            tempWbses = pathToBottom;
+            popwbs = pathToBottom.last();
+        } else {
+            //find the bottom level wbs to assign on the item
+            for (let wix = level + 1; wix < this.wbses.length; wix++) {
+                let wt = this._wbstypes[wix];
 
-                //if no child wbses exist
-                if (wbses.length == 0)
+                if (popwbs.id) {
+                    //find the first child (as sorted by code and name)
+                    //let wbses = this.library.systemWbses.filter( w => w.parent && w.parent.id == popwbs.id ).sort(this.compareWbs);
+                    let wbses: WbsVM[] = [];
+                    if (wt && wt.wbses)
+                        wbses = wt.wbses.filter(w => w.parent && w.parent.id == popwbs.id).sort(this.compareWbs);
+
+                    //if no child wbses exist
+                    if (wbses.length == 0)
+                        popwbs = this.createPlaceHolder(wt);
+                    else
+                        popwbs = wbses[0];
+                } else {
                     popwbs = this.createPlaceHolder(wt);
-                else
-                    popwbs = wbses[0];
-            } else {
-                popwbs = this.createPlaceHolder(wt);
-            }
+                }
 
-            tempWbses[wix] = popwbs;
+                tempWbses[wix] = popwbs;
+            }
         }
 
         //popwbs now contains the bottom level wbs, which is the one attached to the item that we save
@@ -328,12 +351,16 @@ export class WbsRowComponent {
             patch.add("workBreakDownIds/" + bottomwbs.wbsType.code, bottomwbs.id); //add or update
             //patch.replace("workBreakdownIds", { [bottomwbs.wbsType.code] : bottomwbs.id }); //add or update
         } else {
-            patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            let replaceWithEmptyInsteadOfRemove = true;
+
+            if (replaceWithEmptyInsteadOfRemove) {
+                patch.replace("workBreakDownIds/" + bottomwbs.wbsType.code, ""); // this is a hack to deal with remove not working
+            } else {
+                patch.remove("workBreakDownIds/" + bottomwbs.wbsType.code);
+            }
         }
 
         this.itemUpdateSub = this.itemService.update(this.item.id, patch).subscribe(data => {
-            let item = data;
-
             //success, so update the local wbs and view model
             
             //the assigned wbs
@@ -354,6 +381,11 @@ export class WbsRowComponent {
 
                 this.item.wbses[popwbs.wbsType.code] = popwbs;
                 this.wbses[wix] = popwbs;
+            }
+            if (removing) {
+                // Also clear it
+                // Rich: Please double check
+                this.item.wbses = {};
             }
         },
         error => {
@@ -438,8 +470,17 @@ export class WbsRowComponent {
         }
     }
 
+    /*
     private findWbsTypeChild(wbsTypeCode: string) : WbsTypeVM {
         return this.library.systemWbsTypes.find( w => w.parent && w.parent.code == wbsTypeCode);
+    }
+    */
+
+    private setUpWbsTypes() {
+        if (this.wbsType.wbsHierarchy)
+            this._wbstypes = this.wbsType.wbsHierarchy.wbsTypes;
+        else
+            this._wbstypes = [this.wbsType];
     }
 
     //get the wbstypes and wbses for this.wbsType
@@ -447,12 +488,15 @@ export class WbsRowComponent {
     private getWbses() : WbsVM[] {
         if (! this._wbses && this.wbsType) {
             //get wbstype hierarchy
+            /*
             this._wbstypes = [];
             let wbsType = this.wbsType;  //start with the one we were given, which is the top level of the hierarchy, such as "CSI"
             while (wbsType) {
                 this._wbstypes.push(wbsType);
                 wbsType = this.findWbsTypeChild(wbsType.code);
             }
+            */
+           this.setUpWbsTypes();
 
             //get item wbses
             this._wbses = [];
@@ -463,8 +507,11 @@ export class WbsRowComponent {
                     this._wbses.push(itemWbs);
                     itemWbs = itemWbs.parent;
                 }
+
+                this._wbses.reverse();
             } else {
                 //create placeholders for unassigned wbs
+                /*
                 let itemWbsType = bottomType;
                 while (itemWbsType) {
                     let placeholder = this.createPlaceHolder(itemWbsType);
@@ -473,13 +520,17 @@ export class WbsRowComponent {
                     if (this._wbstypes.length > 1 && itemWbsType && ! itemWbsType.parent) //don't output the top type of hierarchical wbstypes e.g. "CSI"
                         break;
                 }
+                */
+                this._wbstypes.forEach(wt => this._wbses.push(this.createPlaceHolder(wt)));
             }
 
+            /*
             this._wbses = this._wbses.reverse();
             //for hierarchical wbs, remove the top level e.g. "CSI"
             if (this._wbstypes.length > 1) {
                 this._wbstypes.splice(0, 1);
             }
+            */
         }
 
         return this._wbses;
@@ -492,5 +543,43 @@ export class WbsRowComponent {
     ngOnDestroy() {
         if (this.itemUpdateSub)
           this.itemUpdateSub.unsubscribe();
+    }
+
+    wbsHasCompletePath(wbs: WbsVM): boolean {
+      return this.findFirstCompletePath(wbs) != undefined;
+    }
+
+    findFirstCompletePath(wbsStart: WbsVM): WbsVM[] {
+        let results: WbsVM[] = [];
+     
+        if (this.findFirstLower(wbsStart, results)) {
+            results.reverse();
+            return results;
+        }
+    
+        return undefined;
+    }
+    
+    private findFirstLower(wbs: WbsVM, results: WbsVM[]): boolean {
+      let index = this._wbstypes.indexOf(wbs.wbsType);  
+      // is this the bottom?
+      if (index+1 === this._wbstypes.length) {
+          results.push(wbs);
+          return true;
+      }
+      
+      let wbses = this._wbstypes[index+1].wbses.filter(w => w.parent && w.parent.id == wbs.id).sort(this.compareWbs);
+      if (wbses.length === 0)
+          return false;
+
+      for (let ix = 0; ix < wbses.length; ++ix) {
+          let found = this.findFirstLower(wbses[ix], results);
+          if (found) {
+              results.push(wbs);
+              return true;
+          }
+      }
+
+      return false;
     }
 }

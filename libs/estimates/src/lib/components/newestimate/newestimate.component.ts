@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, Region, CustomerFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, Region, CustomerFacade} from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -44,6 +44,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
+
+  statusTypeRecord: statusRecord = {
+    'Draft': 'Draft',
+    'Lost': 'Lost',
+    'Pending': 'Pending',
+    'Won': 'Won'
+  }
 
   region: Region;
 
@@ -101,6 +108,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
             } else {
               this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
@@ -143,6 +151,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
@@ -218,6 +227,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
@@ -291,6 +301,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngAfterViewInit() {
     if (this.isUkLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
+      this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
     }
   }
 }

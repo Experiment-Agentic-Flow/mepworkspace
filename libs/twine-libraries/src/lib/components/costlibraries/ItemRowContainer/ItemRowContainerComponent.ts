@@ -51,7 +51,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     collapseChildWbsLists: Subject<any> = new Subject();
 
     public menuItems: DropdownItem[] = [];
-    public unitSearchProvider; // TODO
     private _updatedSubscription: Subscription;
 
     private _flatWbses: WbsTypeVM[] = [];
@@ -124,6 +123,10 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             menuItem.key = MoreKeys.Delete;
             menuItem.disabled = this.itemRow.item.pendingDelete;
             this.menuItems.push(menuItem);
+
+            if (this.isExpanded){
+                setTimeout(() => this.setTabsHeights(), 350);
+            }
         }
     }
  
@@ -196,7 +199,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
-        const expanding =  ! this.expanded.itemRow
+        const expanding =  ! this.expanded.itemRow;
         if (expanding) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
@@ -419,7 +422,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
-        itemRow.costItemUpdated(costItem);
+        itemRow.costItemUpdated(costItem, values);
 
 
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});

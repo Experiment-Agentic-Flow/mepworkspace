@@ -333,7 +333,7 @@
                 </dxi-column>
                 <dxi-column
                   dataField="quantity"
-                  [caption]="enableOST ? 'Qty' :  t('grid.quantity')"
+                  [caption]="enableOST ? ('takeoff.grid.qty' | transloco) :  t('grid.quantity')"
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"
@@ -471,11 +471,11 @@
 
                 <!-- Column Header Templates -->
                 <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.price')}} ({{ currencyCode$ | async }})
+                  {{t('grid.price')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalPrice')}} ({{ currencyCode$ | async }})
+                    {{t('grid.totalPrice')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
@@ -597,10 +597,11 @@
       (createItem)="onCreateJobItem($event)"
       (cancelItem)="onCancelJobItem($event)"
       [sizeLov]="sizeLov"
+      [currencySymbol$]="currencySymbol$"
     ></mep-job-item>
   </div>
   <div *dxTemplate="let data of 'titleTemp'">
-    <div class="popup-center-title">Create new item</div>
+    <div class="popup-center-title"> {{ 'ticksheet.customItem.createNewItem' | transloco }}</div>
   </div>
 </dx-popup>
 
@@ -622,9 +623,10 @@
       (createCustomSize)="onCreateCustomSize($event)"
       (cancelItem)="onCancelCustomSize($event)"
       [sizeLov]="sizeLov"
+      [currencySymbol$]="currencySymbol$"
     ></mep-new-size>
   </div>
   <div *dxTemplate="let data of 'titleTemp2'">
-    <div class="popup-center-title">Create Size</div>
+    <div class="popup-center-title">{{ 'ticksheet.customItem.createSize' | transloco }}</div>
   </div>
 </dx-popup>

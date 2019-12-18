@@ -14,6 +14,7 @@ export class DxFormTestDoubleComponent {
 @Component({ selector: 'dxo-label', template: '' })
 export class DxoLabelTestDoubleComponent {
     @Input() visible;
+    @Input() text;
 }
 
 @Component({ selector: 'dxi-item', template: '' })

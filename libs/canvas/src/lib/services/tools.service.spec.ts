@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('ToolsService', () => {
   const logsFacade: LogsFacade = <any> {
@@ -13,13 +14,18 @@ describe('ToolsService', () => {
     saveLog(op, msg) {}
   }
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {}
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports:[],
+      imports:[TranslocoTestingModule],
       providers: [
         ToolsService,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade}
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     });
   });
@@ -27,4 +33,24 @@ describe('ToolsService', () => {
   it('should be created', inject([ToolsService], (service: ToolsService) => {
     expect(service).toBeTruthy();
   }));
+
+  it('should translate takeoff command', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    const toolsService: ToolsService = TestBed.get(ToolsService);
+    toolsService.buildAddTakeoffCommand(<any>{});
+
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should translate tools name', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    const toolsService: ToolsService = TestBed.get(ToolsService);
+    toolsService.getTools(<any>{}, <any>{});
+
+    expect(translationSpy).toHaveBeenCalledTimes(5);
+  });
 });
