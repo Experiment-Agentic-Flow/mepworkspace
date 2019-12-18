@@ -5,7 +5,7 @@
 import { Component, Input, EventEmitter, Output } from '@angular/core';
 
 @Component({
-  selector: 'dxi-button',
+  selector: 'dx-button',
   template: '',
   host: { '(click)': 'clicked()' }
 })
@@ -15,6 +15,7 @@ export class DxButtonTestDoubleComponent {
   @Input() disabled;
   @Output() onClick = new EventEmitter<any>();
   @Input() options;
+  @Input() focusStateEnabled;
 
   clicked() {
     this.onClick.emit();
