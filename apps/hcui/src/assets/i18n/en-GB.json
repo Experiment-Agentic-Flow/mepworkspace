@@ -133,7 +133,8 @@
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "amp": "Account Management"
   },
   "systems": {
     "title": "Define your systems",
