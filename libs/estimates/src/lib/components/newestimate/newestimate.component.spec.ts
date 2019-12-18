@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, draft } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -94,7 +94,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      status: draft
     };
 
     const allEstimates = [est];
@@ -135,7 +135,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      status: draft
     };
 
     const allEstimates = [est];
@@ -183,7 +183,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      status: draft
 
     };
     const allEstimates = [est];
@@ -230,7 +230,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      status: draft
     };
 
     const allEstimates = [est];
@@ -282,7 +282,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      status: draft
     };
 
     const allEstimates = [est];
