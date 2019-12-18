@@ -315,5 +315,46 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
+  },
+  "breakdownFactoring": {
+    "definingBreakdowns": "Defining Breakdowns",
+    "addABreakdown": "Add a breakdown",
+    "setFactorToLabor": "Set a factor to the total labour. Or add a breakdown to adjust factors on a detailed level.",
+    "alwaysRemove": "You can always remove your breakdown.",
+    "deleteBreakdown": "Delete your added breakdown to only use a global factor.",
+    "breakdown": "Breakdown",
+    "system": "System",
+    "drawing": "Drawing",
+    "removeSystemBreakdown": "Remove System Breakdown?",
+    "switchToDrawing": "Switch to Drawing Breakdown?",
+    "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "switchToSystem": "Switch to System Breakdown?",
+    "removeBreakdown": "Remove Breakdown",
+    "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "switchBreakdownBtn": "Switch Breakdown",
+    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "factorGrids": {
+      "initialHours": "Initial Hours",
+      "globalFactor": "Global Factor",
+      "globalHours": "Global Adj. Hours",
+      "totalGlobalHours": "Total Global Hours",
+      "validationMessage": "Factor must be a number between 0.000 and 10000.000",
+      "requiredMessage": "Factor is a required value",
+      "drawingBreakdown": "Drawing Breakdown",
+      "drawingFactor": "Drawing Factor",
+      "drawingHours": "Drawing Adj. Hours",
+      "totalDrawingHours": "Total Drawing Hours",
+      "systemBreakdown": "System Breakdown",
+      "systemFactor": "System Factor",
+      "systemHours": "System Adj. Hours",
+      "totalSystemHours": "Total System Hours"
+    },
+    "footer": {
+      "unfactoredLaborHours": "Unfactored Labour Hours",
+      "totalLaborFactor": "Total Labour Factor",
+      "totalLaborHours": "Total Labour Hours"
+    }
   }
 }
