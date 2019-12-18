@@ -1,8 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
-import { CloseoutFacade, BreakdownType } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { BreakglobalComponent } from './breakglobal.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -23,14 +25,14 @@ describe('BreakglobalComponent', () => {
           totalLaborFactor: 0,
           totalLaborHours: 0
         });
-      } 
+      }
     };
 
 
 
     TestBed.configureTestingModule({
       declarations: [ BreakglobalComponent ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
@@ -54,11 +56,11 @@ describe('BreakglobalComponent', () => {
       parentType : "dataRow",
       editorOptions: { onFocusIn : null }
     };
-    
+
     expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
- 
+
     component.onEditorPreparing(fakePrepare);
- 
+
     // Should be truthy instead of null
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
   });
@@ -68,7 +70,7 @@ describe('BreakglobalComponent', () => {
       preventDefault : function() {},
       keyCode : 46
     };
- 
+
     spyOn(fakeEvent, 'preventDefault');
     component.onKeyPress({event : fakeEvent});
     expect(fakeEvent.preventDefault).toHaveBeenCalled();
