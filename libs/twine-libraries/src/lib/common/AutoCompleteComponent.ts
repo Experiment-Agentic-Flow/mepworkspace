@@ -179,7 +179,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.enterSuggestion();
             this.hideDropdown();
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
-            // Ditto
             this.textInput.errorCode = "";
 
             // Ignore Tab since it can be fired from previous element!
