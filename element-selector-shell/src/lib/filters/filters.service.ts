@@ -15,8 +15,8 @@ import {
   Property
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
-import Query from 'devextreme/data/query';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 
 @Injectable({
   providedIn: 'root'
@@ -59,9 +59,10 @@ export class FiltersService {
         categoriesList.push(category);
       });
 
-      categoriesList = Query(categoriesList)
-        .sortBy(nameof<FilterItem>('name'))
-        .toArray();
+      categoriesList = sortObjectsArrayByProperties(
+        categoriesList,
+        nameof<FilterItem>('name')
+      );
       subject.next(categoriesList);
     });
     return subject.asObservable();
