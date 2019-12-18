@@ -168,7 +168,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
 
     onKeyUp(event: KeyboardEvent) {
         //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
-        if(this.textInput.hasError) {
+        // TODO: Revisit
+        if(this.textInput.hasError && this.textInput.errorCode != "FieldDataError_NoMatchesFound") {
             this.visible = false;
             return;
         }
@@ -177,17 +178,19 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.enterSuggestion();
             this.hideDropdown();
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
+            // Ditto
+            this.textInput.errorCode = "";
+
             // Ignore Tab since it can be fired from previous element!
             // Get and show suggestions if any
             if (this.textInput.hasValue) {
+                // TODO: Make it a validator to be chained w/ others in DEL
                 const ret = this.searchProvider.suggest(this.textInput.value, this.id);
                 if (ret > 0) {
                     this.gotSuggestions();
                 } else {
                     this.textInput.errorCode = "FieldDataError_NoMatchesFound"
                 }
-            } else {
-                this.textInput.errorCode = "";
             }
         }
     }

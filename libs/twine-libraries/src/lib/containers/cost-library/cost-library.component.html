@@ -44,8 +44,9 @@
                   (onButton)="importTestData()">
                 </icon-button>
                 -->
+                <!-- #filter is required for ViewChild -->
                 <icon-button
-                  id="filter"
+                  id="filter" #filter
                   fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
                   i18n-title="Filter@@Filter" title="Filter"
                   (onButton)="toggleFilter()">
