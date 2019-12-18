@@ -266,7 +266,7 @@ describe('FiltersComponent', () => {
         }
       };
 
-      component.diametersSet = testDiameters;
+      component.diametersList = testDiameters;
 
       spyOn(document, 'querySelector').and.callFake(() => {
         return inputElement;

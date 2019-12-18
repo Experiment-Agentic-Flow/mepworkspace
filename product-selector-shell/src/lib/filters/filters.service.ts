@@ -17,7 +17,11 @@ import {
   valvesCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { findArrayInAnotherArray } from '@contentselectorworkspacenew/shared/utils/helpers';
+import {
+  findArrayInAnotherArray,
+  sortObjectsArrayByProperties
+} from '@contentselectorworkspacenew/shared/utils/helpers';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Injectable({
   providedIn: 'root'
@@ -72,13 +76,14 @@ export class FiltersService {
           break;
         }
         case selectedCategory && selectedManufacturers.length > 0: {
-          const ar = [];
-          selectedManufacturers.forEach(man => {
-            ar.push({ category: selectedCategory, manufacturer: man });
+          const propertiesArray = [];
+          selectedManufacturers.forEach(manufacturer => {
+            propertiesArray.push({ category: selectedCategory, manufacturer });
           });
 
           diameter.disabled =
-            findArrayInAnotherArray(diameter.dictionary, ar).length === 0;
+            findArrayInAnotherArray(diameter.dictionary, propertiesArray)
+              .length === 0;
           break;
         }
         default:
@@ -102,13 +107,7 @@ export class FiltersService {
         };
         categories.push(category);
       });
-      categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
-      });
+      sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
     });
 
     return categories;
