@@ -26,14 +26,19 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
     }
     else {
       for (let i = 0; i < this._equipmentPayloadModel.equipmentList.length; i++) {
-        if (this._equipmentPayloadModel.equipmentList[i].adjustedTotal !== value.equipmentList[i].adjustedTotal) {
-          this._equipmentPayloadModel.equipmentList[i].adjustedTotal = value.equipmentList[i].adjustedTotal;
+        if (this._equipmentPayloadModel.equipmentList[i] && value.equipmentList[i]) {
+          this._equipmentPayloadModel.equipmentList[i].id = value.equipmentList[i].id;
+
+          if (this._equipmentPayloadModel.equipmentList[i].adjustedTotal !== value.equipmentList[i].adjustedTotal) {
+            this._equipmentPayloadModel.equipmentList[i].adjustedTotal = value.equipmentList[i].adjustedTotal;
+          }
+          if (this._equipmentPayloadModel.equipmentList[i].initialTotal !== value.equipmentList[i].initialTotal) {
+            this._equipmentPayloadModel.equipmentList[i].initialTotal = value.equipmentList[i].initialTotal;
+          }
         }
-        if (this._equipmentPayloadModel.equipmentList[i].initialTotal !== value.equipmentList[i].initialTotal) {
-          this._equipmentPayloadModel.equipmentList[i].initialTotal = value.equipmentList[i].initialTotal;
-        }
-        this._equipmentPayloadModel.equipmentList[i].id = value.equipmentList[i].id;
       }
+      this._equipmentPayloadModel.equipmentTotalCost = value.equipmentTotalCost;
+      this._equipmentPayloadModel.equipmentInitialCost = value.equipmentInitialCost;
     }
   }
   get equipmentPayloadModel() {

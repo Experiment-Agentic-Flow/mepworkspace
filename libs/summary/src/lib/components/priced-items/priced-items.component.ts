@@ -1,3 +1,4 @@
+import { VendorQuoteView } from './../../models/priced-item.model';
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
 import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
@@ -17,7 +18,7 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
- 
+import { Guid } from 'guid-typescript';
 interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
@@ -96,8 +97,8 @@ export class PricedItemsComponent implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) {
 
-    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
-      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+    // this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
+    //   skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -106,7 +107,7 @@ export class PricedItemsComponent implements OnDestroy {
     );
 
     this.sendQuoteModel = {
-      subject: "Quote Request",
+      subject: "Vendor Quote",
       fromName: null,
       fromAddress: null,
       vendors: [
@@ -119,7 +120,7 @@ export class PricedItemsComponent implements OnDestroy {
       htmlContent: null,
       estimateName: null,
       tenantName:null,
-      summary: null,
+      summaryView: null,
       attachments: [],
       id: null,
       estimateId: null,//this is the loosely defined value that end user can provided
@@ -201,6 +202,7 @@ export class PricedItemsComponent implements OnDestroy {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
+
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -221,8 +223,9 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        }
+        }        
     }
+    this.summaryFacade.saveSummary();
   }
 
   lookupColumnOptions = {

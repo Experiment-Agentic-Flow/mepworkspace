@@ -73,8 +73,19 @@ describe(AutoCompleteComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Bar`, `${component.id}Button`, `${component.id}DropDown`, `${component.id}Input`]);
+    helper.cantHaveIds([`${component.id}Error`]);
 
     let input = helper.getById<HTMLInputElement>(`${component.id}Input`);
     expect(input.placeholder).toBe(component.placeHolder);
+  });
+
+  it('should show error when no matches found', () => {
+    component.textInput.value = "a" ;
+    component.onKeyUp({code: 'a'} as KeyboardEvent);
+    fixture.detectChanges();
+
+    expect(component.textInput.errorCode).toBe('FieldDataError_NoMatchesFound')
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds([`${component.id}Error`]);
   });
 });

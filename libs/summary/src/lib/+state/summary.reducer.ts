@@ -67,7 +67,14 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       };
       break;
     }
-
+    case SummaryActionTypes.SummarySaved: {
+      state = {
+        ...state,
+        summary: action.payload,
+        summaryLoaded: true
+      };
+      break;
+    }
     case SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier: {
 
       const items = state.summary.pricedItems.filter(item => {

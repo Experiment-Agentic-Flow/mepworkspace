@@ -14,6 +14,8 @@ import { BsConfirmModalComponent, ConfirmModalData } from '../../../common/modal
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'wbs-item-row',
@@ -22,6 +24,8 @@ import { BaseModalData } from '../../../common/modals/bs-base-modal';
 })
 export class WbsItemRowComponent implements OnInit {
   @Input() wbsHierarchies: any;
+  private unsubscribe = new Subject<void>();
+
   // wbs type
   wbs: EditingWbsRow;
   @Input('wbs') set setWbs(value: EditingWbsRow) {
@@ -113,9 +117,23 @@ export class WbsItemRowComponent implements OnInit {
       }
     });
 
+    this.wbsItemsFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
+      if (createdId) {
+        this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+      }
+      this.wbsItemsFacade.clearCreatedWbsItem();
+    });
+
     var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+    this.wbsItemsFacade.clearCreatedWbsItem();
+    this._snackbarService.clearEntry();
   }
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
@@ -375,6 +393,14 @@ export class WbsItemRowComponent implements OnInit {
     if (!this.isDisabled) {
       if (EditingWbsRow.errorId === '' || !this.childrenHasError(this.wbs)) {
         this.wbs.isExpanded = !this.wbs.isExpanded;
+        if(this.wbs.isExpanded){
+          setTimeout(() => {
+            let divWbsRow = this.wbsRowItem.nativeElement as HTMLElement;
+            if (divWbsRow) {
+              divWbsRow.scrollIntoView();
+            }
+          }, 0);
+        }
       }
     }
   }
