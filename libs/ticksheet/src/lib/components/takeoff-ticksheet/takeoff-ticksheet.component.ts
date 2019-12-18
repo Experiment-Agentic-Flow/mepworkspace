@@ -725,7 +725,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       //don't count it as a bonafinde change if it's changing value during a new row create
       //which is handled in parent by evaluating event.sortDate != to our dummy 5/1/1970
       if (event.oldData && event.newData) {
-        if(!event.oldData.fittingEntryId && event.oldData.itemId){
+        if (!event.oldData.fittingEntryId && event.oldData.itemId) {
           event.oldData.fittingEntryId = event.oldData.itemId; //fix for edge case if item desc is cleared out
         }
         this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
@@ -797,7 +797,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isValidRecord(record) {
     if (record) {
       let isValid = true;
-      if (!record.fittingEntryId || !record.systemId || !record.picklistId || !record.itemId || (!record.sizeId && !record.jobItem))
+      if (
+        !record.fittingEntryId ||
+        !record.systemId ||
+        !record.picklistId ||
+        !record.itemId ||
+        (!record.sizeId && !record.jobItem)
+      )
         isValid = false;
 
       return isValid;
@@ -872,43 +878,42 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
         }
       }
-    }
-    else{
+    } else {
       ekp.data.isValid = false;
     }
   }
 
   itemSizeChanged(event, ekp, setValueMethod) {
-    this.currentSizeOnEdit = event.value == null ? event : event.value;
-    this.currentRowIndexOnEdit = ekp.row.rowIndex;
-    if (event && event.tag) {
-      this.customSizeItem = new CustomSizeViewModel();
-      //this.customSizeItem.size = event.name;
-      this.addCustomSizeVisible = true;
-    } else {
-      let value;
-      if (event && event.value) {
-        value = event.value;
-        ekp.data.isValid = true;
+    if (event) {
+      this.currentSizeOnEdit = event.value == null ? event : event.value;
+      this.currentRowIndexOnEdit = ekp.row.rowIndex;
+      if (event.tag) {
+        this.customSizeItem = new CustomSizeViewModel();
+        //this.customSizeItem.size = event.name;
+        this.addCustomSizeVisible = true;
+      } else {
+        let value;
+        if (event.value) {
+          value = event.value;
+          ekp.data.isValid = true;
+        } else if (event) {
+          //when there is a custom item the size is selected based on ng-select which return the value selected on event (not on event.value)
+          value = event;
+          ekp.data.isValid = true;
+        } else {
+          ekp.data.isValid = false;
+          // if no event.value they didn't select a valid size, reject
+          return;
+        }
+        setValueMethod(value);
+        this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
       }
-      else if (event){ //when there is a custom item the size is selected based on ng-select which return the value selected on event (not on event.value)
-        value = event;
-        ekp.data.isValid = true;
+      if (ekp.data.quantity === 0) {
+        //start a new run if quantity is 0 and size has been changed
+        this.initNewRun = true;
+        this.newRunInfo = ekp;
+        this.loadingEvent.emit(true);
       }
-      else {
-        ekp.data.isValid = false;
-        // if no event.value they didn't select a valid size, reject
-        return;
-      }
-      setValueMethod(value);
-
-      this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
-    }
-    if (ekp.data.quantity === 0) {
-      //start a new run if quantity is 0 and size has been changed
-      this.initNewRun = true;
-      this.newRunInfo = ekp;
-      this.loadingEvent.emit(true);
     }
   }
 
@@ -1020,19 +1025,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-     let createItemDiv = document.getElementById('createNewItemDiv');
-     if(createItemDiv){
-       createItemDiv.click();
-     }
+      let createItemDiv = document.getElementById('createNewItemDiv');
+      if (createItemDiv) {
+        createItemDiv.click();
+      }
     }
   }
 
   sizeSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length == 0) {
-     let newSizeDiv = document.getElementById('createNewSizeDiv');
-     if(newSizeDiv){
-       newSizeDiv.click();
-     }
+      let newSizeDiv = document.getElementById('createNewSizeDiv');
+      if (newSizeDiv) {
+        newSizeDiv.click();
+      }
     }
   }
 
