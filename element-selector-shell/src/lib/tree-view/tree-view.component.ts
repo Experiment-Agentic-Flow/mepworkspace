@@ -124,9 +124,7 @@ export class TreeViewComponent implements OnInit {
 
       // find Unspecified manufacturer index
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
-        manufacturer =>
-          manufacturer.name === this.unspecifiedManufacturerName ||
-          manufacturer.name === this.genericManufacturerName
+        manufacturer => manufacturer.name === this.unspecifiedManufacturerName
       );
 
       // Remove Unspecified or Generic manufacurer from list and retain it
