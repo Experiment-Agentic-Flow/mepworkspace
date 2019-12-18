@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord} from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, draft } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -47,9 +47,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   statusTypeRecord: statusRecord = {
     Draft: this.translocoService.translate("status.draft"),
-    Lost: this.translocoService.translate("status.lost"),
     Pending: this.translocoService.translate("status.pending"),
-    Won: this.translocoService.translate("status.won")
+    Won: this.translocoService.translate("status.won"),
+    Lost: this.translocoService.translate("status.lost")
   };
 
   statusList = Object.entries(this.statusTypeRecord).map(([statusKey, statusValue]) => {
@@ -232,7 +232,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
 
-
     // UPDATE
     if (result) {
       //eliminate leading/trailing spaces
@@ -251,7 +250,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //devnote: keep this console log as we're using it to determine why
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
-        this.estimateViewModel.status = Object.keys(this.statusTypeRecord).filter(key => key === 'Draft')[0];
+        this.estimateViewModel.status = draft;
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }
