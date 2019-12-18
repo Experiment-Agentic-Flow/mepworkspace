@@ -29,7 +29,7 @@ import {
   DxoSortingTestDoubleComponent,
   DxoStateStoringTestDoubleComponent
 } from './doubles/dx-data-grid.test-double';
-import { DxButtonTestDoubleComponent } from './doubles/dx-button.test-double';
+import { DxiButtonTestDoubleComponent } from './doubles/dxi-button.test-double';
 import { DxCheckBoxTestDoubleComponent } from './doubles/dx-check-box.test-double';
 import { DxListTestDoubleComponent } from './doubles/dx-list.test-double';
 import { DxScrollViewTestDoubleComponent } from './doubles/dx-scroll-view.test-double';
@@ -42,6 +42,7 @@ import { DxTabPanelTestDoubleComponent } from './doubles/dx-tab-panel.test-doubl
 import { DxTagBoxTestDoubleComponent } from './doubles/dx-tag-box.test-double';
 import { DxToastTestDoubleComponent } from './doubles/dx-toast.test-double';
 import { DxTreeViewTestDoubleComponent } from './doubles/dx-tree-view.test-double';
+import { DxButtonTestDoubleComponent } from './doubles/dx-button.test-double';
 
 const exported = [
   DxDataGridTestDoubleComponent,
@@ -67,6 +68,7 @@ const exported = [
   DxoScrollingTestDoubleComponent,
   DxoSortingTestDoubleComponent,
   DxoStateStoringTestDoubleComponent,
+  DxiButtonTestDoubleComponent,
   DxButtonTestDoubleComponent,
   DxTemplateTestDoubleDirective,
   DxTextBoxTestDoubleComponent,
