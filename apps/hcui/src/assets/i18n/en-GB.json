@@ -319,7 +319,7 @@
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
-    "setFactorToLabor": "Set a factor to the total labor. Or add a breakdown to adjust factors on a detailed level.",
+    "setFactorToLabor": "Set a factor to the total labour. Or add a breakdown to adjust factors on a detailed level.",
     "alwaysRemove": "You can always remove your breakdown.",
     "deleteBreakdown": "Delete your added breakdown to only use a global factor.",
     "breakdown": "Breakdown",
