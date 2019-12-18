@@ -896,14 +896,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (event.value) {
           value = event.value;
           ekp.data.isValid = true;
-        } else if (event) {
+        } else {
           //when there is a custom item the size is selected based on ng-select which return the value selected on event (not on event.value)
           value = event;
           ekp.data.isValid = true;
-        } else {
-          ekp.data.isValid = false;
-          // if no event.value they didn't select a valid size, reject
-          return;
         }
         setValueMethod(value);
         this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
@@ -914,6 +910,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.newRunInfo = ekp;
         this.loadingEvent.emit(true);
       }
+    } else {
+      ekp.data.isValid = false;
+      return;
     }
   }
 
