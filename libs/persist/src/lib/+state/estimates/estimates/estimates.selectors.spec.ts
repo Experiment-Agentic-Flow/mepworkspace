@@ -29,7 +29,8 @@ describe('Estimates Selectors', () => {
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
           mcaaLaborChosen: false,
-          region: Region.US
+          status: 'string',
+          region: Region.US,
         });
 
     storeState = {
@@ -37,10 +38,10 @@ describe('Estimates Selectors', () => {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
           createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(),
-          <any>[
-            {id: 'drawing1', name: 'name-drawing1'},
-            {id: 'drawing2', name: 'name-drawing2' }
-          ]),
+            <any>[
+              { id: 'drawing1', name: 'name-drawing1' },
+              { id: 'drawing2', name: 'name-drawing2' }
+            ]),
           createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
@@ -65,44 +66,93 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getEstimateSetupNavigationList() should return the list of estimate set up navigation urls, for each estimate', () => {
-      const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
-      expect(result).toEqual({
-        estimate1: 'estimate1-id',
-        estimate2: 'estimate2-id'
+    describe('getEstimateSetupNavigationList()', () => {
+
+      it('should return the list of estimate set up navigation urls, for each estimate', () => {
+        const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
+        expect(result).toEqual({
+          estimate1: 'estimate1-id',
+          estimate2: 'estimate2-id'
+        });
       });
+
+      it('should return an empty list of the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false,
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
+        expect(result).toEqual({ });
+      });
+
+      it('should return an empty list if the navigation list is empty and an estimate is loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
+        expect(result).toEqual({ });
+      });
+
     });
 
 
     describe('getEstimateSetupNavigationUrl()', () => {
-      it(' should return the url for the selected estimate', () => {
+      it('should return the url for the selected estimate', () => {
         const updatedState = {
-            estimates: {
-              loaded: true,
-              selectedId: 'estimate2',
-              estimatesNavigationList: {
-                estimate1: 'estimate1-id',
-                estimate2: '/urlforselectedestimate'
-              }
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate2',
+            estimatesNavigationList: {
+              estimate1: 'estimate1-id',
+              estimate2: '/urlforselectedestimate'
             }
+          }
         };
-        
+
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
         expect(result).toEqual('/urlforselectedestimate');
       });
 
+      it('should return the default nav url when an estimate is selected and estimatesNavigationList does not exist', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate1'
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
+
+      it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
+
       it('should return /estimate-setup/drawings if not url has been saved', () => {
         const updatedState = {
-            estimates: {
-              loaded: true,
-              selectedId: 'estimate1-id',
-              estimatesNavigationList: {
-                estimate1: 'estimate1-id',
-                estimate2: ''
-              }
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate1-id',
+            estimatesNavigationList: {
+              estimate1: 'estimate1-id',
+              estimate2: ''
             }
+          }
         };
-        
+
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
         expect(result).toEqual('/estimate-setup/drawings');
       });
@@ -112,7 +162,7 @@ describe('Estimates Selectors', () => {
       storeState.estimates.selectedId = "PRODUCT-BBB";
       storeState.selectedPhysicalDrawingId = "drawing2";
       const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
-      expect(result).toEqual(<any>{id: 'drawing2', name: 'name-drawing2'});
+      expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
     });
 
     it('getSelectedPhysicalDrawingId() should return the selected physical drawing id', () => {
@@ -130,8 +180,8 @@ describe('Estimates Selectors', () => {
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
       expect(result).toEqual(<any>[
-        {id: 'drawing1', name: 'name-drawing1'},
-        {id: 'drawing2', name: 'name-drawing2' }
+        { id: 'drawing1', name: 'name-drawing1' },
+        { id: 'drawing2', name: 'name-drawing2' }
       ]);
     });
 

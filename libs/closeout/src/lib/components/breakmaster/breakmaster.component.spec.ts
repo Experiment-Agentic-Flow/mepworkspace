@@ -10,6 +10,7 @@ import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
@@ -30,11 +31,21 @@ describe('BreakmasterComponent', () => {
     updateSystemBreakdowns: function() {},
     updateDrawingBreakdowns: function() {},
     saveBreakdown: function() {}
-  }
+  };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
-      declarations: [ BreakmasterComponent,  
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
+      declarations: [ BreakmasterComponent,
                     MockComponent(BreakpanelComponent),
                     MockComponent(BreaksystemComponent),
                     MockComponent(BreakdrawingComponent),
@@ -42,7 +53,8 @@ describe('BreakmasterComponent', () => {
                     MockComponent(BreakremoveComponent),
                     MockComponent(BreakswitchComponent)],
                     providers: [
-                      {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+                      { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+                      { provide: TranslocoService, useFactory: () => translocoServiceStub }
                     ],
     })
     .compileComponents();
@@ -112,7 +124,7 @@ describe('BreakmasterComponent', () => {
 
     component.onHideBreakdownType('doesnt matter');
     expect(component.removeBreakdDownPopupVisible).toBeTruthy();
-    
+
     component.onCancelBreakdownRemove('doesnt matter');
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
   });
@@ -142,9 +154,55 @@ describe('BreakmasterComponent', () => {
     component.removeBreakdDownPopupVisible = true;
 
     component.onRemoveBreakdownType(true);
-    
+
     expect(closeoutFacadeStub.saveBreakdown).toHaveBeenCalled();
     expect(component.breakdownPayloadModelCopy.selectedBreakdown).toBeFalsy();
     expect(component.removeBreakdDownPopupVisible).toBeFalsy();
+  });
+
+  it('should translate modal title and button text on init for System', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    component.breakdownPayloadModelCopy.selectedBreakdown = '0' as BreakdownType;
+
+    const spy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('should translate modal title and button text on init for Drawing', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    component.breakdownPayloadModelCopy.selectedBreakdown = '1' as BreakdownType;
+
+    const spy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('should translate modal title and button text on change breakdown for Drawing', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    component.switchBreakdownType = BreakdownType.Drawing;
+
+    const spy = spyOn(translocoService, 'translate');
+
+    component.onSwitchBreakdownType(true);
+
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it('should translate modal title and button text on change breakdown for System', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    component.switchBreakdownType = BreakdownType.System;
+
+    const spy = spyOn(translocoService, 'translate');
+
+    component.onSwitchBreakdownType(true);
+
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 });

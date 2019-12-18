@@ -9,7 +9,18 @@ export class SecondaryNavigationPage {
     takeoffLink = browser.element(by.id('Takeoff'));
     summaryLink = browser.element(by.id('Summary'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
+    closeoutLink = browser.element(by.id('Closeout'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
+    estimateSetUpLink = browser.element(by.id('Estimate Setup'));
+
+    async isEstimateSetUpLinkDisplayed() {
+        return await this.estimateSetUpLink.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+
+    }
 
     async clickSummaryLink() {
         await this.summaryLink.click();
@@ -19,7 +30,7 @@ export class SecondaryNavigationPage {
     async clickEstimateLink(estimateName: string) {
         const estimatesPage = new EstimatesPage();
         await this.estimateLink.click();
-        return await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
+        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
     }
 
     async clickDrawingsLink() {
@@ -29,7 +40,7 @@ export class SecondaryNavigationPage {
 
     async clickSystemsLink() {
         await this.systemsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 120000);
     }
 
     async clickTicksheetLink() {
@@ -43,5 +54,10 @@ export class SecondaryNavigationPage {
         const takeoffUrl = ExpectedConditions.urlIs(browser.baseUrl + '/takeoff');
         const ticksheetUrl = ExpectedConditions.urlIs(browser.baseUrl + '/ticksheet');
         await browser.wait(ExpectedConditions.or(takeoffUrl, ticksheetUrl), 120000);
+    }
+
+    async clickCloseoutLink() {
+        await this.closeoutLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/closeout', 120000);
     }
 }

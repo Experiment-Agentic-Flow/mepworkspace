@@ -57,7 +57,8 @@ describe('EstimatesFacade', () => {
       physicalDrawings: [],
           currency: null,
       mcaaLaborChosen: false,
-      region: Region.US
+      status: 'Draft',
+      region: Region.US,
     });
   });
 

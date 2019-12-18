@@ -16,6 +16,9 @@ export enum Currency {
    GBP = "GBP"
 }
 
+type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
+export type statusRecord = Record<estimateStatus,string>;
+
 export interface PhysicalDrawing {
   id: string;
   name: string;
@@ -40,6 +43,7 @@ export interface Estimate {
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
   mcaaLaborChosen: boolean;
+  status: string;
   region: Region;
 }
 
@@ -67,6 +71,7 @@ export class EstimateViewModel implements Estimate {
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
   mcaaLaborChosen: boolean = false;
+  status: string;
   region: Region;
 }
 

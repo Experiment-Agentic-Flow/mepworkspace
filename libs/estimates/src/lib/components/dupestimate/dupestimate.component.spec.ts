@@ -99,7 +99,8 @@ describe('DupestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
-      region: Region.US
+      region: Region.US,
+      status: 'string'
     };
 
     const allEstimates = [est];
@@ -136,7 +137,8 @@ describe('DupestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
-      region: Region.US
+      region: Region.US,
+      status: 'string'
     };
 
     const allEstimates = [est];

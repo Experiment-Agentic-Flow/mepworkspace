@@ -1,6 +1,7 @@
-import { browser, by, promise, protractor } from 'protractor';
+import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
@@ -10,6 +11,7 @@ export class TakeoffPage {
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
+    backToEstimateLink = browser.element(by.className('vertical-menu-popover')).element(by.css('a[href="/"]'))
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
     setScaleButton = browser.element(by.id('btnSetScale2'));
     setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
@@ -17,6 +19,7 @@ export class TakeoffPage {
     fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
     startTakeoffButton = browser.element(by.id('btnAddItem'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    takeoffMaterial = browser.element.all(by.css('.total-value')).last();
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -68,6 +71,13 @@ export class TakeoffPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 20000);
     }
 
+    async clickBackToEstimateLink(estimateName): Promise<void> {
+        await this.backToEstimateLink.click();
+        //await browserWaitUntilUrlIs(browser.baseUrl+'/estimates',120000); //bug
+        const estimatesPage = new EstimatesPage();
+        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
+    }
+
     async clickSystmesLink() {
         await this.systemsDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
@@ -82,5 +92,9 @@ export class TakeoffPage {
         await this.clickMenuButton();
         await this.clickDrawingsLink();
     }
+
+    async getTakeoffMaterial(): Promise<string> {
+        return await this.takeoffMaterial.getText();
+      }
 }
 

@@ -98,7 +98,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
-      "quantity":"Quantity",
+      "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"
@@ -131,7 +131,7 @@
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
-    "picklistManagement": "Picklist Management",
+    "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out"
   },
@@ -145,9 +145,9 @@
     "removeSystem": "Remove this system",
     "createSystem": "Create New System",
     "saveSystem": "Save System",
-    "addPicklist": "+ Add picklist",
+    "addPicklist": "+ Add item list",
     "addCategory": "+ Add category",
-    "picklist": "Picklist",
+    "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
     "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.",
@@ -156,6 +156,31 @@
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?"
+  },
+  "scheduleitems": {
+    "addScheduleItem": "Add a Schedule Item",
+    "noItems": "No Items",
+    "title": "Add items from schedules",
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item",
+    "countBased": "Count based",
+    "lengthBased": "Length based",
+    "symbolRequiredValidation": "Symbol is required",
+    "descriptionRequiredValidation": "Description is required",
+    "itemTypeRequiredValidation": "Item type is required",
+    "quantityTypeRequiredValidation": "Quantity type is required",
+    "laborRangeValidation": "Labour must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -211,7 +236,7 @@
     "select": "Select...",
     "search": "Search",
     "grid": {
-      "picklist": "Picklist",
+      "picklist": "Takeoff List",
       "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
@@ -225,6 +250,111 @@
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
+    },
+    "customItem": {
+      "createNewItem": "Create new item",
+      "enterName": "Enter name",
+      "choosePicklist": "Choose Picklist",
+      "jobItemRequired": "Job Item is required",
+      "itemName": "Item name",
+      "itemNameRequired": "Item name is required",
+      "sizeOne": "Size One",
+      "sizeTwo": "Size Two",
+      "sizeThree": "Size Three",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "labor": "Labour (Hours)",
+      "enterLaborHours": "Enter labour hours",
+      "itemLengthBased": "Item is length based",
+      "createNewSize": "Create New Size",
+      "createSize": "Create Size",
+      "sizeRequired": "Size is required"
+    }
+  },
+  "takeoff": {
+    "uploadNewDrawing": "Upload new drawing",
+    "manageDrawingList": "Manage drawing list",
+    "addTakeoffText": "Click the canvas to add item quantity or type at the right.",
+    "drawingScaleMessage": "You must set your drawing scale before you ",
+    "canBeginTakeoff": "can begin takeoff",
+    "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
+    "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
+    "clickYellowButton": "Click the yellow \"Start Takeoff\" button",
+    "toBeginTakeoff": " to begin taking off items.",
+    "clickSummaryToReview": "After you are done with takeoff, click Summary to review a full bill of material.",
+    "grid": {
+      "qty": "Qty"
+    },
+    "footer": {
+      "collapse": "Collapse",
+      "expand": "Expand",
+      "fullscreen": "Fullscreen",
+      "scale": "Scale",
+      "edit": "Edit",
+      "rotate": "Rotate",
+      "annotate": "Annotate",
+      "nextSummary": "Next: Summary",
+      "unableToRotate": "Unable to rotate after annotations added",
+      "rectangle": "Rectangle",
+      "circle": "Circle",
+      "arrow": "Arrow",
+      "note": "Note",
+      "highlighter": "Highlighter"
+    },
+    "drawingPopup": {
+      "uploadYourDrawings": "Upload your drawings"
+    },
+    "drawingScale": {
+      "chooseAScale": "Choose a Scale",
+      "setScale": "Set Scale",
+      "or": "- OR -",
+      "drawScale": "Draw Scale",
+      "dimension": "Dimension",
+      "unitOfMeasurement": "Unit of Measurement",
+      "meters": "Metre",
+      "feet": "Feet",
+      "drawNotificationMessage": "Click to draw two points of a known distance."
+    }
+  },
+  "breakdownFactoring": {
+    "definingBreakdowns": "Defining Breakdowns",
+    "addABreakdown": "Add a breakdown",
+    "setFactorToLabor": "Set a factor to the total labour. Or add a breakdown to adjust factors on a detailed level.",
+    "alwaysRemove": "You can always remove your breakdown.",
+    "deleteBreakdown": "Delete your added breakdown to only use a global factor.",
+    "breakdown": "Breakdown",
+    "system": "System",
+    "drawing": "Drawing",
+    "removeSystemBreakdown": "Remove System Breakdown?",
+    "switchToDrawing": "Switch to Drawing Breakdown?",
+    "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "switchToSystem": "Switch to System Breakdown?",
+    "removeBreakdown": "Remove Breakdown",
+    "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "switchBreakdownBtn": "Switch Breakdown",
+    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "factorGrids": {
+      "initialHours": "Initial Hours",
+      "globalFactor": "Global Factor",
+      "globalHours": "Global Adj. Hours",
+      "totalGlobalHours": "Total Global Hours",
+      "validationMessage": "Factor must be a number between 0.000 and 10000.000",
+      "requiredMessage": "Factor is a required value",
+      "drawingBreakdown": "Drawing Breakdown",
+      "drawingFactor": "Drawing Factor",
+      "drawingHours": "Drawing Adj. Hours",
+      "totalDrawingHours": "Total Drawing Hours",
+      "systemBreakdown": "System Breakdown",
+      "systemFactor": "System Factor",
+      "systemHours": "System Adj. Hours",
+      "totalSystemHours": "Total System Hours"
+    },
+    "footer": {
+      "unfactoredLaborHours": "Unfactored Labour Hours",
+      "totalLaborFactor": "Total Labour Factor",
+      "totalLaborHours": "Total Labour Hours"
     }
   }
 }

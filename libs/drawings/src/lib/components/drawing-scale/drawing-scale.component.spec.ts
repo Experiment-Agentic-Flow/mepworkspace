@@ -9,6 +9,7 @@ import { PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -68,17 +69,29 @@ describe('DrawingScaleComponent', () => {
       saveLog(op, msg) {}
     }
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      getActiveLang() {},
+      langChanges$: of()
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
-      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule],
+      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
         { provide: DrawingsConfig, useValue: {}},
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useFactory: () => logsFacade}
+        { provide: LogsFacade, useFactory: () => logsFacade},
+        {provide: TranslocoService, useFactory: () => translocoServiceStub}
 
       ]
     })
@@ -205,6 +218,15 @@ describe('DrawingScaleComponent', () => {
     expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
     expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
     expect(component.cancelCalibrate).toHaveBeenCalled();
-  })
+  });
+
+  it('should translate units of measurement', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+
+    expect(translationSpy).toHaveBeenCalledTimes(2);
+  });
 
 });

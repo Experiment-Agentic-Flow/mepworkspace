@@ -11,4 +11,13 @@ export class HoneycombIndexPage {
     async clickUserSettingsButton(): Promise<void> {
         await this.userSettings.click();
     }
+
+    async isEstimateNameDisplayed(): Promise<boolean> {
+        return this.selectedEstimateName.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+
+    }
 }
