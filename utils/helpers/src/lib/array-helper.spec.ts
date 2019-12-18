@@ -86,13 +86,14 @@ const sortedArrayTwoPropAsc = [
   { diameter: 5, category: 'globale Valve' }
 ];
 
-const sortedArrayTwoPropDesc = [
-  { diameter: 5, category: 'globale Valve' },
-  { diameter: 5, category: 'Ball valve' },
-  { diameter: 5, category: 'Ball valve' },
-  { diameter: 2, category: 'valve' },
+const sortedDescArrayWithTwoElem = [
   { diameter: 2, category: 'Test valve' },
-  { diameter: 1, category: 'Test valve ' }
+  { diameter: 2, category: 'ball valve' }
+];
+
+const sortedAscArrayWithTwoElem = [
+  { diameter: 2, category: 'ball valve' },
+  { diameter: 2, category: 'Test valve' }
 ];
 
 describe('Array helper', () => {
@@ -171,24 +172,18 @@ describe('Array helper', () => {
         sortedArrayTwoPropAsc
       ],
       [
-        arrayToSortWithTwoProp,
+        sortedDescArrayWithTwoElem,
         'diameter',
         'category',
         true,
-        sortedArrayTwoPropDesc
+        sortedDescArrayWithTwoElem
       ],
       [
-        [
-          { diameter: 2, category: 'ball valve' },
-          { diameter: 2, category: 'Test valve' }
-        ],
+        sortedAscArrayWithTwoElem,
         'diameter',
         'category',
         true,
-        [
-          { diameter: 2, category: 'Test valve' },
-          { diameter: 2, category: 'ball valve' }
-        ]
+        sortedDescArrayWithTwoElem
       ],
       [
         [
@@ -209,7 +204,7 @@ describe('Array helper', () => {
       (
         inputArray,
         inputFirstSortProperty,
-        secondFirstSortProperty,
+        inputSecondSortProperty,
         descSort,
         expectedArray
       ) => {
@@ -217,7 +212,7 @@ describe('Array helper', () => {
           sortObjectsArrayByProperties(
             inputArray,
             inputFirstSortProperty,
-            secondFirstSortProperty,
+            inputSecondSortProperty,
             descSort
           )
         ).toEqual(expectedArray);
