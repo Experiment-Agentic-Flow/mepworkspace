@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord} from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -44,6 +44,13 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
   translationEstimates: any;
   localizationLanguage = "en-US";
+
+  statusTypeRecord: statusRecord = {
+    'Draft': 'Draft',
+    'Lost': 'Lost',
+    'Pending': 'Pending',
+    'Won': 'Won'
+  }
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -219,6 +226,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
+
 
     // UPDATE
     if (result) {

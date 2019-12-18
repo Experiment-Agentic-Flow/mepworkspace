@@ -22,11 +22,11 @@ export class TicksheetPage {
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
   allDrawingsInDropDownList = browser.element(by.tagName('ng-dropdown-panel')).all(by.css('div[class^="ng-option"]'));
+  estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
-  creareNewItem = browser.element(by.id('createNewItemDiv'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
@@ -85,6 +85,26 @@ export class TicksheetPage {
 
   getAllColumnsInADataRow(): ElementArrayFinder {
     return this.firstItemRowInTable.all(by.tagName("td"));
+  }
+
+  async clickMenuButton(){
+    await this.menuButton.click();
+    await browserWaitUntilElementIsClickable(this.estimateSetUpLink,120000);
+  }
+
+  async isEstimateSetUpLinkDisplayed(){
+    await this.clickMenuButton();
+    return await this.estimateSetUpLink.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+    
+ }
+
+  async clickEstimateSetUpLink(){
+     await this.estimateSetUpLink.click();
+
   }
 
   async deleteTakeoffItem(rowNumber: number): Promise<void> {

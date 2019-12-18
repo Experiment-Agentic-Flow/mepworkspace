@@ -5,6 +5,7 @@ export interface CostLibraryDto {
   name: string;
   isOnline: boolean;
   lastModified?: DateTime;
+  isDefault? : boolean;
 }
 
 export interface CostLibraryCreateDto extends CostLibraryDto {
