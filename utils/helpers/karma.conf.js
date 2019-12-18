@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/helpers')
+      dir: join(__dirname, '../../../../coverage/libs/shared/utils/helpers')
     }
   });
 };
