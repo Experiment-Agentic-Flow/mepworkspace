@@ -19,6 +19,7 @@ export interface WbsTypeEntity {
   order: number;
   parentWorkBreakDownTypeId: string;
   rootWorkBreakDownTypeId: string;
+  wbsHierarchyId: string;
   isJobCostCategory: boolean;
   wbses: WbsEntities;
   lastModified: Date;
@@ -54,6 +55,7 @@ export interface SystemwbsesState {
   // Which wbs is just created? It's different than selectedId
   selectedWbsTypes?: WbsTypeEntities;
   updated?: WbsTypeEntity | WbsTypeDto;
+  deletedWbsTypeId?: string;
 }
 
 export interface SystemwbsesPartialState {
@@ -62,7 +64,8 @@ export interface SystemwbsesPartialState {
 
 export const initialSystemWbsesState: SystemwbsesState = {
   wbsTypeList: [],
-  loaded: false
+  loaded: false,
+  deletedWbsTypeId: undefined
 };
 
 export function systemwbsesReducer(
@@ -110,6 +113,13 @@ export function systemwbsesReducer(
       };
       break;
     }
+    case SystemwbsesActionTypes.ClearWbsTypeError: {
+      state = {
+        ...state,
+        error: null
+      };
+      break;
+    }
     case SystemwbsesActionTypes.WbsTypeDeleted: {
       const index = state.wbsTypeList.findIndex(wt => wt.id === action.id);
       const oldWbsTypes = [...state.wbsTypeList];
@@ -118,7 +128,8 @@ export function systemwbsesReducer(
       state = {
         ...state,
         wbsTypeList: oldWbsTypes,
-        selectedWbsTypes: null
+        selectedWbsTypes: null,
+        deletedWbsTypeId: action.id
       };
       break;
     }
@@ -129,6 +140,14 @@ export function systemwbsesReducer(
         selectedWbsTypes: null,
         updated: null
       };
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearDeletedWbsType: {
+      state = {
+        ...state,
+        deletedWbsTypeId: undefined
+      }
       break;
     }
   }

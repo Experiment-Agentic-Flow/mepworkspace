@@ -63,6 +63,10 @@
     },
     "errorString": {
         "maxLengthError": "This field must be no more than 35 characters long",
-        "duplicationError": "Duplicate Cost Types names are not permitted"
+        "duplicationError": "Duplicate Cost Type names are not permitted"
+    },
+    "snackBar": {
+        "snackBarDeleteText": "Cost type successfully deleted",
+        "snackBarUndoText": "UNDO"
     }
 }

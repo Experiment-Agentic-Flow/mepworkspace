@@ -1,0 +1,48 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MepCustomerComponent } from './mep-customer.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import {  Customer } from './../models/customer-model';
+import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { of } from 'rxjs';
+
+describe('MepCustomerComponent', () => {
+  let component: MepCustomerComponent;
+  let fixture: ComponentFixture<MepCustomerComponent>;
+
+  const customer: Customer = <any> {}
+  const appApi: MepLicenseApi = <any> {
+    get allCustomer$() { return of([customer])},
+    selectCustomer(id: string ){},
+    get customerCount$() {return of(0) ;},
+    requestTrial() {}
+  }
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [ MepCustomerComponent ],
+      imports: [DevextremeTestDoublesModule],
+      providers: [
+        { provide: MepLicenseApi, useFactory: () => appApi } 
+      ]
+
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(MepCustomerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit on save', () => {
+    spyOn(appApi, 'selectCustomer');
+    component.onValueChanged({'value':'abc'});
+    fixture.detectChanges();
+    expect(appApi.selectCustomer).toHaveBeenCalled();
+  })
+});

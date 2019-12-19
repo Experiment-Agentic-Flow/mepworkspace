@@ -5,6 +5,7 @@
         "chipTextDeselectedState": "rgb(63, 62, 78)",
         "chipTextSelectedState": "rgb(255, 255, 255)"
     },
+
     "colorCodeRgba": {
         "selectedChipBgColor": "rgba(64, 178, 226, 1)",
         "deselectedChipBgColor": "rgba(234, 234, 239, 1)",
@@ -21,7 +22,6 @@
     },
     "titles": {
         "page1Title": "CREATE NEW COST LIBRARY",
-        "page2Title": "WORKING WITH ADDING COST LIBRARY ITEMS",
         "multiPricing": "Enable multi-dimensional pricing for items"
     },
     "hintText": {
@@ -37,10 +37,12 @@
         "singleCharCC": "E",
         "singleCharCC1": "A",
         "singleCharWithLeadingAndTrailingSpace": " E ",
-        "ccValidInput1": "East",
+        "ccValidInput1": "East A",
         "ccValidInput2": "West",
         "ccValidInput3": "North",
         "ccValidInput4": "Central",
+        "ccValidInput5": "South",
+        "ccValidInput6": "Chennai",
         "caseSensitiveInput": "CENTRAL",
         "editedCC": "NorthC",
         "caseSensitiveInputEdit": "a",

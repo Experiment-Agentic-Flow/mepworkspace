@@ -6,6 +6,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
+import { DrawingView } from '../estimates/models/thumbnail-model';
 
 @Injectable({
   providedIn: 'root'
@@ -29,6 +30,11 @@ export class RestEstimateService {
     );
   }
 
+  getThumbNails(payload: string[]) : Observable<DrawingView[]> {
+    return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload  );
+  }
+
+
   createEstimate(estimate: Estimate): Observable<Estimate> {
     return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate);
   }
@@ -47,6 +53,12 @@ export class RestEstimateService {
 
   getUOMList() {
     return uomListOfValues;
+  }
+
+  saveConfigureMaterialsandItemsSeed() {
+    return this.httpClient.get(this.env.estimateURI + '/system/setupTenantSystems').pipe(
+      //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
+      );
   }
 }
 

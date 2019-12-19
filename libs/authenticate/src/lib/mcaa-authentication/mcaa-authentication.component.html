@@ -14,7 +14,7 @@
             </div>
 
             <div class="create-item-buttons">
-              <dx-button class="btn cancel-continue-btn" text="Cancel" id="buttonCancelMcaaAuthentication" (onClick)="onNavToEstimates()">
+              <dx-button class="btn cancel-continue-btn" text="Cancel" id="buttonCancelMcaaAuthentication" (onClick)="onNavigateToEstimates()">
               </dx-button>
               <dx-button class="btn" text="Save" type="default" (onClick)="onSave()"
                 id="buttonSaveMcaaAuthentication" [disabled]="disableSaveButton">
@@ -41,7 +41,7 @@
           <div id="mcaaAuthenticatedTitle">Your MCAA account has been authenticated!</div>
           <div class="create-item-buttons">
             <dx-button class="btn" text="Back to Estimating" type="default"
-              id="backToEstimatingButton" (onClick)="onNavToEstimates()">
+              id="backToEstimatingButton" (onClick)="onNavigateToEstimates()">
             </dx-button>
           </div>
         </div>
@@ -60,7 +60,7 @@
           </div>
 
           <div class="create-item-buttons">
-            <dx-button class="primary-font cancel-continue-btn" text="Continue without MCAA" (onClick)="onNavToEstimates()"
+            <dx-button class="primary-font cancel-continue-btn" text="Continue without MCAA" (onClick)="onNavigateToEstimates()"
               id="buttonContinueWithoutMcaa">
             </dx-button>
             <dx-button class="btn" text="Try again" type="default" (onClick)="onTryAgain()" id="buttonTryAgain">

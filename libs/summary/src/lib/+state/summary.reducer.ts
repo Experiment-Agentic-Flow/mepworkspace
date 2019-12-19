@@ -3,12 +3,13 @@ import { PricedItem } from '../models/priced-item.model';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { RouterNavigatedAction, ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { VendorView } from '../models/vendor.model';
 
 export const SUMMARY_FEATURE_KEY = 'summary';
 
 export type UpdatablePropertyNames = 'netPrice' | 'netPriceManuallyChanged'
   | 'discountMultiplier' | 'discountMultiplierManuallyChanged'
-  | 'laborHours' | 'laborHoursManuallyChanged'
+  | 'laborHours' | 'laborHoursManuallyChanged' | 'vendor'
 export type PricedItemUpdatableProperties = keyof Pick<PricedItem, UpdatablePropertyNames>;
 
 interface UpdateItem {
@@ -143,6 +144,32 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
               {
                 property: 'laborHoursManuallyChanged',
                 value: true
+              }
+            ]
+          })
+        }
+      });
+
+      state = {
+        ...state,
+        summary: { ...state.summary, pricedItems: setProperties(state.summary.pricedItems, updates) }
+      };
+
+      break;
+
+    }
+
+    case SummaryActionTypes.UpdatePricedItemVendor: {
+      const updates = [];
+      action.payload.ids.forEach(updateId => {
+        const item = state.summary.pricedItems.find(existing => existing.id === updateId);
+        if (item) {
+          updates.push({
+            id: item.id,
+            updateItems: [
+              {
+                property: 'vendor',
+                value: action.payload.vendor
               }
             ]
           })

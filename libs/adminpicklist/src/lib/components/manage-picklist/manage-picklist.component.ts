@@ -87,7 +87,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.systemCopy = { ...this.system };
     this.colorCopy = this.system.color;
-    
+
     this.initPicklistDeleted();
     //get the picklists that are found for the selected system
 
@@ -134,7 +134,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
           this.picklistsForSystem = this.allpicklists.filter(x => x.systemOrder.some(y => y.systemId === this.system.id));
           this.picklistsForSystem.sort((a, b) => this.compare(a, b));
           this.setDataSource();
-         
+
       }
     });
   }
@@ -182,6 +182,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     this.newPicklist = new PickListViewModelClass();
     //note: ContextSetting.Seed; was set in PickListViewModelClass constructor
     this.newPicklist.systemOrder = systemOrders;
+    //set picklist's discriminator from its parent system
+    this.newPicklist.discriminator = this.system.discriminator;
     this.addPicklistPopupVisible = true;
   }
 
@@ -221,8 +223,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   //for importing a picklist
   onExistingPicklistFormSubmit(e) {
 
-    //best way to handle is opposite of what we do for delete..add the 
-    //selected system.id to the picklist's (which was  selected from the import picklist dropdown) 
+    //best way to handle is opposite of what we do for delete..add the
+    //selected system.id to the picklist's (which was  selected from the import picklist dropdown)
     //system string array
     const picklistToImport = this.allpicklists.find(importPickList => importPickList.id === this.picklistItem.id); //this will get the parts collection already belonging to the system
     //for saving new back to database

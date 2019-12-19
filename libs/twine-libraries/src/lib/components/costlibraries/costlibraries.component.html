@@ -6,6 +6,7 @@
       <div id="section-title" class="section-title" i18n="@@Generic_CostLibraries">COST LIBRARIES</div>
       <!-- Action buttons -->
       <div id="new-library-button" class="section-action btn-group">
+        <!--
         <bs-dropdown
           id="new-cost-library"
           height="40px"
@@ -18,6 +19,8 @@
           itemFontSize="14px"
           toolTipTextForButton= "Create New Table"
         ></bs-dropdown>
+        -->
+        <button class="btn btn-primary primary-button-mods" type="button" (click)="newCostLibraryFromScratch()">{{getElementText('Generic_NewLibrary')}}</button>
       </div>
     </section-header>
   </div>
@@ -30,7 +33,8 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
-  <span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">NEW LIBRARY</span>
+  <!--<span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">NEW LIBRARY</span>-->
+  <span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">+ ADD COST LIBRARY</span>
   <span
     hidden
     id="CostLibrariesComponent_ImportExistingCostLibrary"

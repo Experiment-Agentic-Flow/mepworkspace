@@ -14,10 +14,11 @@ import { HttpClientModule } from '@angular/common/http';
 import { HeaderComponent } from "../../../../libs/twine-libraries/src/lib/common/HeaderComponent";
 import { UserAvatarComponent } from "../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent";
 import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
+import { PrimaryButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent";
 import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
-
+import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -59,11 +60,12 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent, 
-        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
+        MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
+        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
+        { provide: MepAuthConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}}
       ]
     }).compileComponents();

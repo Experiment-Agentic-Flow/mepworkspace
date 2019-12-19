@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from "@angular/core";
+import { Component, Input, Output, EventEmitter } from "@angular/core";
 //import { TextInputLogic, TextInputLogicMode } from "common/components/TextInputLogic";
 import { DataEntryLogic } from "./DataEntryLogic";
 import { DataEntryMode } from "./DataEntryLogic";
@@ -8,7 +8,7 @@ import { DataEntryMode } from "./DataEntryLogic";
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 //import { FieldValueRec } from 'app/estimating/spreadsheet/view/ViewUtils'
 //import { ColumnInfo } from 'app/estimating/spreadsheet/view/ViewInfo'
-
+3
 @Component({
     selector: "data-entry",
     templateUrl: "./DataEntryComponent.html",
@@ -16,23 +16,12 @@ import { DataEntryMode } from "./DataEntryLogic";
         "./DataEntryComponent.css"
     ]
 })
-export class DataEntryComponent implements OnInit, OnChanges {
+export class DataEntryComponent {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
     @Output() onFocusEvent = new EventEmitter();    
     @Output() onFocusOutEvent = new EventEmitter();
-
-    // Experimental
-    @Input() active = true;
-    @Input() useOptimize = false;
     @Input() isLocked: boolean = false;
-
-    ngOnChanges(changes: SimpleChanges) {
-        //console.log("DataEntryComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-    }
-
-    ngOnInit() {
-    }
 
     get label(): string {
         let value: string;
@@ -95,6 +84,10 @@ export class DataEntryComponent implements OnInit, OnChanges {
     }
 
     get disabled(): boolean {
+        // Forced disabled?
+        if (this.logic.disabled) {
+            return true;
+        }
         if (this.logic.isNewItem === true && ! this.isTextInput) {
             return this.logic.required !== true;
         }
@@ -105,6 +98,4 @@ export class DataEntryComponent implements OnInit, OnChanges {
     onItemClicked(event: MouseEvent) {
         event.stopPropagation();
     }*/
-    // TODO: Remove when ready
-    useBs4 = true;
 }

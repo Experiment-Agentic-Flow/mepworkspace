@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 import { BehaviorSubject } from 'rxjs';
 
@@ -26,7 +26,15 @@ export class EstimatesFacade {
 
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
 
+  selectedPhysicalDrawing$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawing);
+
+  selectedPhysicalDrawingId$ = this.store.select(estimatesQuery.getSelectedPhysicalDrawingId);
+
   estimateLaborChangeSaving$ = this.store.select(estimatesQuery.getEstimateLaborChangeSaving);
+
+  estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
+
+  currency$ = this.store.select(estimatesQuery.getCurrency);
 
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
@@ -38,6 +46,11 @@ export class EstimatesFacade {
     this.store.dispatch(new LoadEstimate(id));
   }
 
+  fetchThumbNails(estimateIds: string[]) {
+    this.store.dispatch(new FetchThumbNails(estimateIds));
+  }
+
+
   createEstimate(estimate: Estimate) {
     this.store.dispatch(new CreateEstimate(estimate));
   }
@@ -48,6 +61,10 @@ export class EstimatesFacade {
 
   selectEstimate(id: string) {
     this.store.dispatch(new EstimateSelected(id));
+  }
+
+  selectPhysicalDrawing(drawingId: string) {
+    this.store.dispatch(new SelectPhysicalDrawing(drawingId));
   }
 
   deleteEstimate(id: string) {

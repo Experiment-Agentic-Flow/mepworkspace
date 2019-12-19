@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalmaterialdetail',
@@ -8,21 +9,18 @@ import { Router } from '@angular/router';
   styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss']
 })
 export class FinalmaterialdetailComponent implements OnInit {
-materialPricing = this.closeoutFacade.materialPricing$;
-showQuotedItems: false; //will be false until business decides to turn up quoted items at
-                        //which time flag can be deprecated
-  constructor(private closeoutFacade: CloseoutFacade, private router: Router) { }
+  @Input() currencySymbol$: Observable<string>;
 
-  ngOnInit() {
- 
-  }
+  materialPricing = this.closeoutFacade.materialPricing$;
+  showQuotedItems: false; //will be false until business decides to turn up quoted items at
+  //which time flag can be deprecated
+  constructor(private closeoutFacade: CloseoutFacade, private router: Router) {}
 
-  onViewQuotedItems(){
+  ngOnInit() {}
 
-  }
+  onViewQuotedItems() {}
 
-
-  onViewPricedItems(){
+  onViewPricedItems() {
     this.router.navigate(['/summary']);
   }
 }

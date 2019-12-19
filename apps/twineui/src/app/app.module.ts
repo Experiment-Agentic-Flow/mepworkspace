@@ -1,4 +1,3 @@
-import { LicenseModule } from '@hcworkspace/license';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -36,6 +35,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
+import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -56,7 +56,6 @@ const env = browserWindow['__environment'] || {}
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
-    LicenseModule,
     TwineLibrariesModule,
     TwineEstimatingModule,
     TwinePersistModule.forRoot(persistConfig),
@@ -68,7 +67,8 @@ const env = browserWindow['__environment'] || {}
     // we'll have to revisit prior to release
     AppRoutingModule,
     TwineCommonModule,
-    UiCommonModule
+    UiCommonModule,
+    MepauthenticateModule.forRoot(<MepAuthConfig>{})
   ],
   bootstrap: [AppComponent]
 })

@@ -6,3 +6,8 @@ export function deleteLocalStorageGridUserStateKey() {
         }
     }
 }
+
+export function getEstimateIdFromLocalStorage() { 
+    const requiredKey = localStorage.getItem(window.localStorage.key(5));
+    console.log(requiredKey)
+}

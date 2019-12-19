@@ -57,6 +57,8 @@
 .plus-minus-button {
   background-color: transparent;
   border: none;
+  margin-top: 4px;
+
 }
   .plus-minus-button:disabled {
       pointer-events: none;

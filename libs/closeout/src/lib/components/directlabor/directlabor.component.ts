@@ -1,8 +1,9 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { EstimatesFacade, CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({
   selector: 'mep-directlabor',
@@ -10,17 +11,17 @@ import * as _ from 'lodash';
   styleUrls: ['./directlabor.component.scss']
 })
 export class DirectlaborComponent implements OnInit {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
-  
+
   currentRateType: number;
   laborModel: LaborPayloadModel;
   typeOptions: any[] = [
-    {name: 'Average crew rate', value: 1}, 
-    {name: 'Calculated crew rate', value: 0}
+    {name: this.translocoService.translate("closeout.laborTab.averageCrewRate"), value: 1},
+    {name: this.translocoService.translate("closeout.laborTab.calculatedCrewRate"), value: 0}
   ];
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsicService: AptrinsicService, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.closeoutFacade.labor$.subscribe(data => {
@@ -29,10 +30,62 @@ export class DirectlaborComponent implements OnInit {
   }
 
   switchLaborRate(e) {
+    this.aptrinsicSwitchLabor(e);
+
     this.saveLabor.emit(this.laborModel);
   }
 
   onSaveLabor(e) {
     this.saveLabor.emit(e);
   }
+
+  //  ** begin aptrinsic
+
+  aptrinsicSwitchLabor(e) {
+    let newType = "Calculated";
+    if (e.value === 1) {
+      newType = "Average";
+    }
+
+    let oldFilledIn = false;
+    let newFilledIn = false;
+
+    // if the new type is Calculated then the old type is average and vice-versa
+    if (newType === "Calculated") {
+      oldFilledIn = this.isBlendedFilledIn();
+      newFilledIn = this.isCalculatedFilledIn();
+    }
+    else {
+      newFilledIn = this.isBlendedFilledIn();
+      oldFilledIn = this.isCalculatedFilledIn();
+    }
+
+    this.aptrinsicService.aptrinsicTrack( this.aptrinsicService.CL_ChangeDirectLaborType,
+      {
+         [this.aptrinsicService.NewType] : newType,
+         [this.aptrinsicService.WasOldFilledIn]: oldFilledIn,
+         [this.aptrinsicService.IsNewFilledIn]: newFilledIn
+      } );
+  }
+
+  isBlendedFilledIn(): boolean {
+    if (this.laborModel.blended.burden === 0 && this.laborModel.blended.cost === 0 && this.laborModel.blended.fringe === 0 ) {
+      return false;
+    }
+    else {
+      return true;
+    }
+  }
+
+  isCalculatedFilledIn() : boolean {
+    let filledIn = false;
+    this.laborModel.crewItemList.forEach(x => {
+      if (x.burden !== 0 || x.cost !== 0 || x.fringe !== 0 || x.quantity !== 0 ) {
+        filledIn = true;
+      }
+    });
+    return filledIn;
+  }
+  //  ** end aptrinsic
+
 }

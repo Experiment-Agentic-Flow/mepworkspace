@@ -1,10 +1,10 @@
+import { catchError } from 'rxjs/operators';
 import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, of, throwError } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
-import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel, LuckinsFittingViewModel, LuckinsDataFilter} from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 
 @Injectable({
@@ -14,13 +14,18 @@ export class LuckinsSearchService {
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.httpClient
       .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
-      .pipe(catchError(this.handleError('get Luckins ItemDetails', null)));
+      .pipe(catchError(error => this.handleError('get Luckins ItemDetails', error)));
   }
 
   getContentData(searchTerm: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     return this.httpClient
       .post<LuckinsSearchResultsViewModel[]>(this.luckinsConfig.luckinsURI + '/luckins', searchTerm)
-      .pipe(catchError(this.handleError('get Luckins ContentData', null)));
+      .pipe(catchError(error => this.handleError('get Luckins ContentData', error)));
+  }
+
+  getMore(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]>{
+    return this.httpClient.post(this.luckinsConfig.luckinsURI + '/luckins/moreResults', items)
+    .pipe(catchError(error => this.handleError('get more Luckins ContentData', error)));
   }
 
   getColumns(): Observable<GridColumn[]> {
@@ -51,13 +56,10 @@ export class LuckinsSearchService {
       }
     ]);
   }
-  private handleError<T>(operation = 'operation', result?: T) {
-    return (error: any): Observable<T> => {
-      console.error(error);
 
-      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-      return of(result as T);
-    };
+  private handleError(operation, error): Observable<any> {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    return throwError(error);
   }
 
   constructor(

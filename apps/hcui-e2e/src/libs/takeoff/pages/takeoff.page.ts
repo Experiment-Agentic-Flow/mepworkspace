@@ -1,26 +1,45 @@
-import { browser, by, promise } from 'protractor';
-import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
+import { browser, by, promise, protractor, element } from 'protractor';
+import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
-
+import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class TakeoffPage {
     static pageUrl = browser.baseUrl + '/takeoff';
-
     menuButton = browser.element(by.id('verticalMenuOpen'));
     drawingsDropDownLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
+    backToEstimateLink = browser.element(by.className('vertical-menu-popover')).element(by.css('a[href="/"]'))
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
-    beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+    setScaleButton = browser.element(by.id('btnSetScale2'));
+    setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
+    lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
+    fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
+    startTakeoffButton = browser.element(by.id('btnAddItem'));
+    selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+    takeoffMaterial = browser.element.all(by.css('.total-value')).last();
 
-    async clickBeginTakeoffButton(): Promise<void> {
-        await this.beginTakeoffButton.click();
-        const ec = browser.ExpectedConditions;
-        await browser.wait(ec.or(
-            ec.urlIs(browser.baseUrl + '/ticksheet'),
-            ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
+    async enterDrawingName(drawingName: string): Promise<void> {
+        await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
+        await this.selectDrawingComboBox.click();
+        await this.selectDrawingComboBox.sendKeys(drawingName + protractor.Key.ENTER);
+    }
+
+    async clickSetScaleEditorIcon(): Promise<void> {
+        await this.setScaleDropdownEditorIcon.click();
+        await browserWaitUntilElementIsClickable(this.lastScaleInSetScaleDropDownList, 120000);
+    }
+
+    async selectLastScaleInSetScaleDropDownList(): Promise<void> {
+        await this.lastScaleInSetScaleDropDownList.click();
+        await browserWaitUntilInvisibilityOf(this.lastScaleInSetScaleDropDownList, 120000);
+    }
+
+    async clickSetScaleButton(): Promise<void> {
+        await this.setScaleButton.click();
+        await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
     }
 
     async hasPageLoaded() {
@@ -36,8 +55,8 @@ export class TakeoffPage {
         })
     }
 
-    clickMenuButton(): Promise<void> {
-        return <any>this.menuButton.click();
+    async clickMenuButton(): Promise<void> {
+        await this.menuButton.click();
     }
 
     async clickDrawingsLink(waitForLoad = true) {
@@ -52,9 +71,30 @@ export class TakeoffPage {
         await browserWaitUntilUrlIs(browser.baseUrl + '/summary', 20000);
     }
 
+    async clickBackToEstimateLink(estimateName): Promise<void> {
+        await this.backToEstimateLink.click();
+        //await browserWaitUntilUrlIs(browser.baseUrl+'/estimates',120000); //bug
+        const estimatesPage = new EstimatesPage();
+        await browserWaitUntilElementIsClickable(estimatesPage.getEstimateCardElement(estimateName), 120000);
+    }
+
     async clickSystmesLink() {
         await this.systemsDropDownLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/picklist', 12000);
     }
+
+    async navigateToSummaryPage(): Promise<void> {
+        await this.clickMenuButton();
+        await this.clickSummaryLink();
+    }
+
+    async navigateToDrawingsPage(): Promise<void> {
+        await this.clickMenuButton();
+        await this.clickDrawingsLink();
+    }
+
+    async getTakeoffMaterial(): Promise<string> {
+        return await this.takeoffMaterial.getText();
+      }
 }
 

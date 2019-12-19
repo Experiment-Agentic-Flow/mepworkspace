@@ -31,7 +31,7 @@ export class CloseoutDirectLaborPage {
 
     // Rate table dropdown fields
     averageCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Average crew rate"]'));
-    calculatedCrewRate = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));
+    calculatedCrewRateDropdown = element(by.css('[ng-reflect-ng-item-label="Calculated crew rate"]'));
     
     
     // Direct Labor Foreman text boxes
@@ -449,12 +449,12 @@ export class CloseoutDirectLaborPage {
 
     };
 
-    public async clickCalculatedCrewRate(): Promise<any> {
+    public async clickCalculatedCrewRateDropdown(): Promise<any> {
 
         const browserWaitHelper = new BrowserWaitHelper();
-        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.calculatedCrewRate);
+        await browserWaitHelper.browserWaitUntilPresenceOf(CloseoutDirectLaborPage.timeout, this.calculatedCrewRateDropdown);
 
-        await this.calculatedCrewRate.click();
+        await this.calculatedCrewRateDropdown.click();
         await browser.sleep(5000);
 
     };

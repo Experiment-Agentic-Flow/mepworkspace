@@ -35,7 +35,7 @@ export class CostLibrarySettingsComponent {
     LocalizationManager = LocalizationManager;
 
     @Input() library: LibraryDataVM;
-    @Output() libraryUpdated = new EventEmitter<{library: LibraryDataDto, fieldName: string, extra?: any}>();
+    @Output() libraryUpdated = new EventEmitter<{ library: LibraryDataDto, fieldName: string, extra?: any }>();
     @Output() costCenterRemoved = new EventEmitter<string>();
     @Output() wbsTypeRemoved = new EventEmitter<string>();
 
@@ -47,7 +47,7 @@ export class CostLibrarySettingsComponent {
         return this.library && this.library.costCenters && this.library.costCenters.length > 0;
     }
 
-    private idNameLibs: {[id: string]: string} = {}
+    private idNameLibs: { [id: string]: string } = {}
 
     get wbsTypes(): WbsTypeVM[] {
         return this.library.wbsTypes;
@@ -71,7 +71,7 @@ export class CostLibrarySettingsComponent {
     ngOnInit() {
         this.service.get().subscribe(
             (data: any[]) => {
-                for (let i = 0; i < data.length; i++){
+                for (let i = 0; i < data.length; i++) {
                     this.idNameLibs[data[i].id] = data[i].name;
                 }
             },
@@ -80,7 +80,7 @@ export class CostLibrarySettingsComponent {
     }
 
     ngOnChanges(changes: SimpleChanges) {
-        if (changes.library && changes.library.currentValue && changes.library.currentValue.name){
+        if (changes.library && changes.library.currentValue && changes.library.currentValue.name) {
             this.name.setInitialValue(changes.library.currentValue.name);
         }
     }
@@ -96,10 +96,10 @@ export class CostLibrarySettingsComponent {
 
     onKeyUpEdit(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-          this.beginEdit();
+            this.beginEdit();
         }
     }
-    
+
     validateNameKey(): boolean {
         return CostLibraryNameValidator.validateKey(this.name);
     }
@@ -122,7 +122,7 @@ export class CostLibrarySettingsComponent {
 
         let nameInUse = false;
         if (this.idNameLibs && this.name.dirty) {
-            for (let id in this.idNameLibs){
+            for (let id in this.idNameLibs) {
                 if (id !== this.library.id && this.idNameLibs[id].trim().toLowerCase() === value.toLowerCase()) {
                     nameInUse = true;
                     break;
@@ -135,7 +135,7 @@ export class CostLibrarySettingsComponent {
     }
 
     changeName() {
-        if (this.name.hasChanges){
+        if (this.name.hasChanges) {
             const patch = new JsonPatch();
             patch.replace("/name", this.name.value.trim());
 
@@ -143,20 +143,20 @@ export class CostLibrarySettingsComponent {
             this.service.update(this.library.id, patch).subscribe(
                 (data: LibraryDataDto) => {
                     self.idNameLibs[this.library.id] = data.name;
-                    self.libraryUpdated.emit({library: data, fieldName: "name"});
+                    self.libraryUpdated.emit({ library: data, fieldName: "name" });
                 },
                 error => console.log("Error updating name", error)
             );
         }
     }
 
-    toggleOnline(){
+    toggleOnline() {
         const patch = new JsonPatch();
         patch.replace("/isOnline", !this.library.isOnline);
 
         this.service.update(this.library.id, patch).subscribe(
             (data: LibraryDataDto) => {
-                this.libraryUpdated.emit({library: data, fieldName: "isOnline"});
+                this.libraryUpdated.emit({ library: data, fieldName: "isOnline" });
             },
             error => console.log("Error updating isOnline", error)
         );
@@ -201,10 +201,10 @@ export class CostLibrarySettingsComponent {
         data.validatorKey = (logic: any) => this.validateCenterNameKey(logic);
         data.validatorBlur = (logic: any) => this.validateCenterNameBlur(logic);
         data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
-  
+
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('Generic_OK');
-        
+
         this.confirmModal.init(data);
         this.confirmModal.show();
     }
@@ -243,7 +243,7 @@ export class CostLibrarySettingsComponent {
     }
 
     private useCenterName() {
-        this.libraryUpdated.emit({library: undefined, fieldName: "costCenters", extra: this.confirmModal.value});
+        this.libraryUpdated.emit({ library: undefined, fieldName: "costCenters", extra: this.confirmModal.value });
         this.centerNameUsed(false);
     }
 
@@ -296,10 +296,15 @@ export class CostLibrarySettingsComponent {
 
         data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
-  
+
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('removeCenter_remove');
-        
+
+        data.validatorBlur = (logic): boolean => {
+            logic.value = logic.value.trim();
+            return true;
+        }
+
         this.confirmModal.init(data);
         this.confirmModal.show();
     }
@@ -316,10 +321,15 @@ export class CostLibrarySettingsComponent {
 
         data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
-  
+
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('Generic_OK');
-        
+
+        data.validatorBlur = (logic): boolean => {
+            logic.value = logic.value.trim();
+            return true;
+        }
+
         this.confirmModal.init(data);
         this.confirmModal.show();
     }
@@ -335,7 +345,7 @@ export class CostLibrarySettingsComponent {
 
     // WBS chip removal
     private wbsTypeToRemove: WbsTypeVM;
-    
+
     private onRemoveWbsType(type: WbsTypeVM) {
         this.wbsTypeToRemove = type;
 
@@ -349,10 +359,15 @@ export class CostLibrarySettingsComponent {
 
         data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
         data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
-  
+
         data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
         data.okText = LocalizationManager.getElementText('removeCenter_remove');
-        
+
+        data.validatorBlur = (logic): boolean => {
+            logic.value = logic.value.trim();
+            return true;
+          }
+
         this.confirmModal.init(data);
         this.confirmModal.show();
     }
@@ -399,6 +414,12 @@ export class CostLibrarySettingsComponent {
         }
 
         this.confirmWhat = undefined;
+    }
+
+    onPanelClose() {
+        if (this.name.hasError) {
+            this.name.revertToOriginal();
+        }
     }
 }
 

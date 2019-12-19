@@ -9,10 +9,26 @@ export class CostVM {
     conversion: number;
     unit: string;
     rate: number;
+    quantityAdjustment: number;
     unitCost: number;
     jobCostCategory: WbsVM;
     costType: CostTypeVM;
     costCenter: CostCenterVM;
+
+    toDto(): CostDto {
+        const nameof = <T>(name: keyof T) => name;
+        const dto = new CostDto();
+        dto.code =  this.code;
+        dto.conversion =  this.conversion;
+        dto.unitCost =  this.unitCost;
+        dto.rate =  this.rate;
+        dto.quantityAdjustment =  this.quantityAdjustment;
+        dto.code =  this.code;
+        dto.costTypeId = this.costType ? this.costType.id : undefined;
+        dto.costCenterId = this.costCenter ? this.costCenter.id : undefined;
+        dto.jobCostCategoryId = this.jobCostCategory ? this.jobCostCategory.id : undefined;
+        return dto;
+    }
 
     static fromDto(
         dto: CostDto,
@@ -41,17 +57,8 @@ export class CostVM {
         if (dto.costTypeId && systemCostTypes) {
           //@ts-ignore
             vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == dto.costTypeId);
-
             if ( ! vm.costType) {
-                  // TODO remove this hack when we can count on some fresh db's being created
-                  //@ts-ignore
-                vm.costType = systemCostTypes.firstOrDefault(ct => ct.id == "~" + dto.costTypeId);
-                }
-
-            if ( ! vm.costType) {
-                // TODO remove this hack when we can count on some fresh db's being created
-                //@ts-ignore
-                vm.costType = systemCostTypes.firstOrDefault(ct => "~" + ct.id == dto.costTypeId);
+                console.log("Failed to find  costType with id '" + dto.costTypeId);
             }
         }
 
@@ -75,11 +82,18 @@ export class CostVM {
 }
 
 export enum AdjustmentMethod {
-    none = 0,
-    multiply = 1,
-    markupPercent = 2,
-    markupAmount = 3,
-    discountPercent = 4,
-    discountAmount = 5,
-    marginPercent = 6
+    None = 0,
+    Multiply = 1,
+    MarkupPercent = 2,
+    MarkupAmount = 3,
+    DiscountPercent = 4,
+    DiscountAmount = 5,
+    MarginPercent = 6,
+    MultiplyZeroToOne = 7
+}
+
+export enum ConversionFlags {
+  None = 0,
+  ZeroIsOne = 1,
+  DoNotRecalc = 2
 }

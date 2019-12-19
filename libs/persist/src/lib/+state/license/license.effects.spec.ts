@@ -1,21 +1,24 @@
 import { TestBed, async } from '@angular/core/testing';
-import { of ,  Observable } from 'rxjs';
-
+import { of, Observable } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
-
 import { LicenseEffects } from './license.effects';
 import { LicenseSingleLoaded, LoadSingleLicense } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { RestLicenseService } from '../../license/services/rest-license.service';
-import { RestConfigureService } from '../../config/services/rest-configure.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
+import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
+import { RestFeatureService } from '@hcworkspace/mepfeature';
 
+const loggerConfig: LoggerConfig = <any>{};
+
+let logsFacade: LogsFacade = <any>{
+  saveLog() { }
+};
 describe('LicenseEffects', () => {
   let actions: Observable<any>;
   let effects: LicenseEffects;
@@ -23,11 +26,16 @@ describe('LicenseEffects', () => {
   beforeEach(() => {
 
     const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['getLicense']);
-    mockRestLicenseService.getLicense.and.returnValue( of( {licenseId: '', userId: '', email: '', customerId: '', sku: ''} ) );
+    mockRestLicenseService.getLicense.and.returnValue(of({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }));
 
-    const mockRestConfigService = jasmine.createSpyObj('RestConfigureService', ['saveConfigureMaterialsandItemsSeed']);
-    mockRestConfigService.saveConfigureMaterialsandItemsSeed.and.returnValue(of({}));
-
+    const mockRestFeatureService = jasmine.createSpyObj('RestFeatureService', ['requestFeatureFlags']);
+    mockRestFeatureService.requestFeatureFlags.and.returnValue(of({ priceSummary: true,
+      indirectLabor: true,
+      breakdownFactor: true,
+      truEst_UKLicense: true,
+      truEst_Drawings_PhysicalDrawingList: true,
+      truEst_MCAA_Labor: true,
+      truEst_Schedule_Items: true }));
 
     TestBed.configureTestingModule({
       imports: [
@@ -39,9 +47,11 @@ describe('LicenseEffects', () => {
       providers: [
         LicenseEffects,
         DataPersistence,
-        {provide: PersistConfigService, useValue: {}},
-        {provide: RestLicenseService, useValue: mockRestLicenseService},
-        {provide: RestConfigureService, useValue: mockRestConfigService},
+        { provide: LoggerConfig, useFactory: () => loggerConfig },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: PersistConfigService, useValue: {} },
+        { provide: RestLicenseService, useValue: mockRestLicenseService },
+        { provide: RestFeatureService, useValue: mockRestFeatureService },
         provideMockActions(() => actions)
       ]
     });
@@ -53,7 +63,7 @@ describe('LicenseEffects', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadSingleLicense("custId", "sku") });
       expect(effects.loadLicense$).toBeObservable(
-         hot('-a-|', { a: new LicenseSingleLoaded( {licenseId: '', userId: '', email: '', customerId: '', sku: ''}) })
+        hot('-a-|', { a: new LicenseSingleLoaded({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }) })
       );
     });
   });

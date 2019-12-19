@@ -19,7 +19,8 @@ xdescribe('Systemwbses Reducer', () => {
       created: Date,
       isOnline: boolean,
       wbses: WbsEntities,
-      lastModifiedBy: string
+      lastModifiedBy: string,
+      wbsHierarchyId: string
     ): WbsTypeEntity => ({
       id,
       name: name || `name-${id}`,
@@ -33,7 +34,8 @@ xdescribe('Systemwbses Reducer', () => {
       createdBy,
       created,
       isOnline,
-      lastModifiedBy
+      lastModifiedBy,
+      wbsHierarchyId
     });
   });
 

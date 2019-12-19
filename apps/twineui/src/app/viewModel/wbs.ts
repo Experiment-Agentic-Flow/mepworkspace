@@ -3,6 +3,8 @@ import { WbsDto } from '../dto/wbs';
 import { WbsEntity } from '@hcworkspace/twine-persist';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { Injectable } from '@angular/core';
+import { Subject } from 'rxjs';
 
 export class WbsVM {
   id: string;
@@ -56,13 +58,38 @@ export class WbsVM {
     return vm;
   }
 
-  static buildHierarchy(wbses: WbsVM[]) {
+  static buildHierarchy(wbsTypes: WbsTypeVM[], wbses: WbsVM[]) {
+    let repositoryWbsItems = {};
+    let repositoryWbsTypes = {};
+
+    wbses.forEach(w => {
+      repositoryWbsItems[w.id] = w;
+    });
+    
+    wbsTypes.forEach(wt => {
+      repositoryWbsTypes[wt.id] = wt;
+    });
+    
     wbses.forEach(wbs => {
       if (wbs.parentWorkBreakDownId) {
         //@ts-ignore
-        wbs.parent = wbses.firstOrDefault(wt => wt.id === wbs.parentWorkBreakDownId);
+        wbs.parent = repositoryWbsItems[wbs.parentWorkBreakDownId];//wbses.firstOrDefault(w => w.id === wbs.parentWorkBreakDownId);
+      }
+
+      // connect to the wbsType
+      if (wbs.workBreakDownTypeId) {
+        wbs.wbsType = repositoryWbsTypes[wbs.workBreakDownTypeId];//wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
+        if (wbs.wbsType) {
+          if (!wbs.wbsType.wbses)
+            wbs.wbsType.wbses = [];
+
+          wbs.wbsType.wbses.push(wbs);
+        } else {
+          //console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
+        }
       }
     });
+
   }
 }
 
@@ -74,13 +101,13 @@ export class EditingWbsRow {
   codeInput: TextInputComponent;
   nameInput: TextInputComponent;
   levelNo: number;
-  isExpanded: boolean;
+  isExpanded: boolean = false;
   isRowSelected: boolean;
-  isDuplicated: boolean;
   dirty: boolean = false;
   children: EditingWbsRow[] = [];
-  isCreateSave: boolean = false;
-  onExpandOrCollapse: (isAutomatic: boolean, focusLevel?: EditingWbsRow) => void;
+  isCreateSave: boolean;
+  lastFocusElement: HTMLElement;
+  static errorId: string = '';
 
   get code(): string {
     if (this.codeLogic.hasValue) {
@@ -131,5 +158,16 @@ export class EditingWbsRow {
     }
 
     return wbs;
+  }
+
+  setFocusOnErrorElement() {
+    setTimeout(() => {
+      if (this.codeLogic.hasError && this.codeInput) {
+        this.codeInput.input.nativeElement.focus();
+      }
+      else if (this.nameLogic.hasError && this.nameInput) {
+        this.nameInput.input.nativeElement.focus();
+      }
+    });
   }
 }

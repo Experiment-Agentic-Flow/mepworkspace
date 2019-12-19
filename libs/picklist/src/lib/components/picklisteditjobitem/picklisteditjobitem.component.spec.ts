@@ -3,6 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklisteditjobitemComponent } from './picklisteditjobitem.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { PickListSetupViewModel } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('PicklisteditjobitemComponent', () => {
   let component: PicklisteditjobitemComponent;
@@ -10,7 +11,7 @@ describe('PicklisteditjobitemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ PicklisteditjobitemComponent ]
     })
     .compileComponents();
@@ -45,11 +46,12 @@ describe('PicklisteditjobitemComponent', () => {
       tid: '',
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
 
     component.picklistsForEstimate = [foo];
-    
+
     const res = component.validateCallBackPicklistNotTaken( {'isValid': false, 'value': 'abc'});
     fixture.detectChanges();
     expect(res).toBe(false);

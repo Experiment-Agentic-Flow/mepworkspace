@@ -1,51 +1,51 @@
 <!-- <p>
   finallaborcalculator works!
 </p> -->
- 
-<div class="row calc-row grey-border-bottom">
-  <div class="col-xl-2 col-12 grey-border-right">
-    <div class="calc-title">Labor</div>
-  </div>
-  <div class="col-xl-2 col-2">
-      <div class="final-pricing-subtotal">
-        <div>Sub-Total</div>
-      <p> {{ laborPricingModel.subtotal | currency }} </p>
+<feature-toggle-provider [features]="featureFlagData$ | async">
+  <div class="row calc-row grey-border-bottom">
+    <div class="col-xl-2 col-12 grey-border-right">
+      <div class="calc-title">Labor</div>
     </div>
-  </div>
-  <div class="col-xl-8 col-10">
-    <div class="row" style="padding: 10px 0;">
-      <div class="col-3 col-xl-3">
-        <div class="final-pricing-adjustment">
-          <div>Tax</div>
-          <dx-number-box id="tax" [(value)]="laborPricingModel.tax" format="#0.##%" (change)="onDataChange($event)"
-            [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-          </dx-number-box>
-        </div>
-      </div>
-      <div class="col-3 col-xl-3">
-        <div class="final-pricing-adjustment">
-          <div>Overhead</div>
-          <dx-number-box id="overhead" [(value)]="laborPricingModel.overhead" format="#0.##%"
-            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-          </dx-number-box>
-        </div>
-      </div>
-      <div class="col-3 col-xl-3">
-        <div class="final-pricing-adjustment">
-          <div>Markup</div>
-          <dx-number-box id="markup" [(value)]="laborPricingModel.markup" format="#0.##%"
-            (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-          </dx-number-box>
-        </div>
-      </div>
-      <div class="col-3 col-xl-3">
-        <div class="final-pricing-total">
-          <div>Total</div>
-          <p> {{ laborPricingModel.total | currency }} </p>
-        </div>
+    <div class="col-xl-2 col-2">
+        <div class="final-pricing-subtotal">
+          <div>Sub-Total</div>
+        <p> {{ _laborPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
       </div>
     </div>
+    <div class="col-xl-8 col-10">
+      <div class="row" style="padding: 10px 0;">
+        <div class="col-3 col-xl-3">
+          <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-tax-box">
+            <div>Tax</div>
+            <dx-number-box id="tax" [(value)]="_laborPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
+              [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            </dx-number-box>
+          </div>
+        </div>
+        <div class="col-3 col-xl-3">
+          <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="labor-overhead-box">
+            <div>Overhead</div>
+            <dx-number-box id="overhead" [(value)]="_laborPricingModel.overhead" format="#0.##%"
+            (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            </dx-number-box>
+          </div>
+        </div>
+        <div class="col-3 col-xl-3">
+          <div class="final-pricing-adjustment">
+            <div>Markup</div>
+            <dx-number-box id="markup" [(value)]="_laborPricingModel.markup" format="#0.##%"
+            (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+            </dx-number-box>
+          </div>
+        </div>
+        <div class="col-3 col-xl-3">
+          <div class="final-pricing-total">
+            <div>Total</div>
+            <p> {{ _laborPricingModel.total | currency: (currencySymbol$ | async) }} </p>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-</div>
-
-<mep-finallabordetail></mep-finallabordetail>
+</feature-toggle-provider>
+<mep-finallabordetail [currencySymbol$]="currencySymbol$"></mep-finallabordetail>

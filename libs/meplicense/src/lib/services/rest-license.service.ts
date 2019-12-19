@@ -1,0 +1,87 @@
+import { RequestTrialPayload } from './../models/requestTrial-model';
+import { Injectable, Inject } from '@angular/core';
+import { Observable } from 'rxjs/internal/Observable';
+import { HttpClient } from '@angular/common/http';
+import { Entitlement } from '../models/entitlement-model';
+import { MepLicenseConfigService } from '../config/MepLicenseConfigService';
+import { MepLicenseConfig } from '../config/MepLicenseConfig';
+import { Customer } from './../models/customer-model'
+import { License } from './../models/license-model'
+import { TrimbleLicense} from './../models/trimbleLicense-model'
+
+@Injectable({
+  providedIn: 'root'
+})
+export class RestLicenseService {
+  
+  public honeycombsku: string;
+  public productSku: string;
+  public trialProductSku: string;
+
+  constructor(@Inject(MepLicenseConfigService) private env: MepLicenseConfig, private httpClient: HttpClient) {
+    this.honeycombsku = this.env.productSKU;
+    this.productSku = this.env.productSKU;
+    this.trialProductSku = this.env.trialproductSKU;
+  }
+
+  getCustomers(): Observable<Customer[]> {
+    return this.httpClient.get<Customer[]>(this.env.licenseURIv2 + `/customer/activations?sku=${this.productSku}&trialSku=${this.trialProductSku}`).pipe(
+      // catchError(this.handleError('getCustomers', []))
+    );
+    
+  }
+
+  saveCustomer(customer: Customer): Observable<Customer> {
+    return this.httpClient.put<Customer>(this.env.licenseURI + '/customer', customer).pipe(
+      //catchError(this.handleError('saveCustomer', null)
+    );
+  }
+
+  getEntitlements(customerid): Observable<Entitlement[]> {
+    return this.httpClient.get<Entitlement[]>(this.env.licenseURI + '/customer/' + customerid + '/products').pipe(
+      //catchError(this.handleError('getEntitlements', []))
+    );
+  }
+
+  getLicense(customerid, sku): Observable<License> {
+    return this.httpClient.get<License>(this.env.licenseURI + '/license/' + customerid + '/product/' + sku).pipe(
+      //catchError(this.handleError('getLicense', null))
+    );
+  }
+
+  deleteUserCustomer(customerId, email, adminEmail){
+    const data = { 'emails': email, 'adminEmails': adminEmail };
+
+    return this.httpClient.post<null>(this.env.licenseURI + '/customer/' + customerId + '/users/remove', data).pipe(
+      //catchError(this.handleError('getLicense', null))
+    );
+  }
+
+  addCustomerClaim(customerId: string, sku: string): Observable<any> {
+    return this.httpClient.post<any>(this.env.authenticationURIv2 + '/authentication/customer/' + customerId + '?sku=' + sku, null).pipe(
+      //catchError(this.handleError('addCustomerClaim', null))
+    );
+  }
+
+  checkoutLicense(sku: string): Observable<TrimbleLicense> {
+    return this.httpClient.post<TrimbleLicense>(this.env.licenseURIv2 + '/license/' + sku, null).pipe(
+    );
+  }
+
+  validateLicense(): Observable<any> {
+    return this.httpClient.get<any>(this.env.licenseURIv2 + '/license/validate').pipe(
+      //catchError(this.handleError('validateLicense', null))
+    );
+  }
+
+  requestTrial(): Observable<any> {
+    const payload : RequestTrialPayload = {trialSku: this.trialProductSku}
+    return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload ).pipe(
+      //catchError(this.handleError('create trial', null))
+    );
+
+  }
+  
+}
+
+

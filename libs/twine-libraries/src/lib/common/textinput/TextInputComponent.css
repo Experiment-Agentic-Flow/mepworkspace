@@ -7,13 +7,14 @@
     align-items: center;
 }
 
+/* Set by divHeight
 .text-input-div {
     height: 45px;
 }
 
 .text-input-div-medium {
     height: 37px;
-}
+}*/
 
 /* Extra styles */
 .text-input-div-border {

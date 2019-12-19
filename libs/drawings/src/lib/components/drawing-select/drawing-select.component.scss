@@ -11,16 +11,10 @@
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
   height: 32px;
-
   & .ng-select-container {
-    border-radius: 0px;
+    border-radius: 0;
     height: 32px;
     min-height: 32px;
   }
 }
 
-::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
-  margin: 0 auto;
-  text-align: center;
-  position: relative;
-}

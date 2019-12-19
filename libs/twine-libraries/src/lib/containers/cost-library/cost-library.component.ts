@@ -1,5 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
@@ -30,6 +32,9 @@ import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { IconButtonComponent } from '../../common/buttons/IconButtonComponent';
 import { nameof } from "../../utils/nameof";
+import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -47,7 +52,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   library: LibraryDataVM;
 
   // Tuple of [text, value]
-  readonly breadcrumbItems: [string, string][] = [];
+  //readonly breadcrumbItems: [string, string][] = [];
 
   costLibraryId: string;
   private sub: any;
@@ -66,11 +71,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private costLibraryService: CostLibraryService,
     private costCenterService: CostCenterService,
     private costTypeService: CosttypeService,
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
+    private unitService: UnitService,
     private chipPanelService: ChipPanelService) {
     this.library = new LibraryDataVM();
 
@@ -91,19 +98,21 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.costLibraryService.getLibraryForSpreadsheet(costLibraryId),  // Can pipe to catch error here if desired.
           this.wbsTypeService.get<WbsTypeDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
           this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
-          this.costTypeService.getAllCostTypes()
+          this.costTypeService.getAllCostTypes(),
+          this.unitService.get<UnitDto[]>()
         ]).subscribe(
-          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes]) =>
+          ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) =>
           {
             const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
             WbsTypeVM.buildHierarchy(systemWbsTypes);
 
             const systemWbses = systemWbsDtos.map(wbsDto => WbsVM.fromDto(wbsDto, systemWbsTypes));
-            WbsVM.buildHierarchy(systemWbses);
+            WbsVM.buildHierarchy(systemWbsTypes, systemWbses);
 
             const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
-            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes);
+            instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+            this.itemsContainerComponent.libraryLoaded(instance.library);
             this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
             instance.setBreadcrumbs(instance.library.name);
           }),
@@ -122,18 +131,28 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   setBreadcrumbs(libName: string) {
-    this.breadcrumbItems.clear();
+    /*this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
-    this.breadcrumbItems.push([libName, ""]);
+    this.breadcrumbItems.push([libName, ""]);*/
     this.setFilterSource();
+  }
+
+  navigateTo(url: string) {
+    this.router.navigate([url]);
+  }
+
+  onKeyUpBreadcrumb(event: KeyboardEvent, url: string) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.navigateTo(url);
+    }
   }
 
   // May not needed if receiving SignalR for ME
   onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
     switch (value.fieldName) {
       case nameof<LibraryDataDto>("name"):
-        this.library.name = this.breadcrumbItems[1][0] = value.library.name;
+        this.library.name = /*this.breadcrumbItems[1][0] =*/ value.library.name;
         break;
       case nameof<LibraryDataDto>("isOnline"):
         this.library.isOnline = value.library.isOnline;
@@ -155,6 +174,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
               // and items
               if (this.library.costCenters.length == 1)
               {
+                this.itemsContainerComponent.costCenterAdded(ccVM);
                 this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
               }
               this.getLastModified();
@@ -198,18 +218,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.library = this.library;
     item.id = undefined;
     item.code = undefined;
-    item.takeoffUnit = "";
+    item.takeOffUnit = "";
     item.formulaId = "";
 
     // support notion of a isSampleLib
-    if (this.library.isSampleLib)
-      {
+    if (this.library.isSampleLib){
       item.id = `Test Item Id ${Math.random()}`;
       item.code = (Math.random() * 10000).toString();
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
-      item.takeoffUnit = "each";
+      item.takeOffUnit = "each";
       item.formulaId = "1";
-      }
+    }
 
     item.costs = {};
     item.wbses = {};
@@ -235,17 +254,31 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .filter(swt => swt.name.toLowerCase().includes(value))
       // Filter out the job cost category types
       .filter(swt => ! swt.isJobCostCategory)
+      // Filter out offline types
+      .filter(swt => swt.isOnline)
       // Filter out children of hierarchical types
       .filter(swt => ! swt.parent);
 
-      if(suggestions.length > 0)
-        return suggestions;
+      if(suggestions.length > 0) {
+        return suggestions.sort((a, b) => a.name.localeCompare(b.name));
+      }
 
       var noResults = new WbsTypeVM();
       noResults.id = undefined;
       noResults.name = "No matches found";
 
       return [noResults];
+  }
+
+  private _chipCostCenters: CostCenterVM[];
+
+  getChipCostCenters(): CostCenterVM[] {
+    if (this.library && this.library.costCenters && ! this._chipCostCenters){
+      // Make a shallow copy
+      this._chipCostCenters = this.library.costCenters.slice();
+    }
+
+    return this._chipCostCenters;
   }
 
   private _chipWbsTypes: WbsTypeVM[];
@@ -272,29 +305,41 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this._chipWbsTypes = null;
+    if (this.pendingAddWbsTypeIds.any(id => id === addMe.id)) {
+      return;
+    }
+    this.pendingAddWbsTypeIds.push(addMe.id);
 
     var patch = new JsonPatch();
     patch.add("/workBreakdownTypeIds/-", addMe.id);
-    var library = this.library;
 
-    // Does it need to add WBS item for the type?
     this.costLibraryService
       .update(this.library.id, patch)
       .subscribe(
         (data: LibraryDataDto) => {
-          library.addWbsType(addMe);
+          this.library.addWbsType(addMe);
           this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
+          
+          // we are making an assumption here that newly added chips are set to "selected" when added
+          this.selectedChipWbsTypes.push(addMe);
+          this.pendingAddWbsTypeIds.remove(addMe.id);
+
+          // Focus on Add WBS
+          document.getElementById("panelWbsTypesAddButton").focus();
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           console.log(err) // TODO: Handle error correctly.
+          this.pendingAddWbsTypeIds.remove(addMe.id)
         }
       );
   }
+
+  private pendingAddWbsTypeIds: string[] = [];
 
   onRemoveWbsType(id: string) {
     const ids: string[] = [];
@@ -315,12 +360,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costLibraryService
     .update(this.library.id, patch)
     .subscribe(
-        // TODO: Uncomment when removing WBS is ready
-        (/*data: LibraryDataDto*/) => {
+        (data: LibraryDataDto) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
           this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
-          //this.library.lastModified = data.lastModified;
-          //this.library.lastModifiedBy = data.lastModifiedBy;
+          this.library.lastModified = data.lastModified;
+          this.library.lastModifiedBy = data.lastModifiedBy;
+          this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
     );
@@ -338,6 +383,11 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       if (wt) {
         this.selectedChipWbsTypes.push(wt);
       }
+    }
+    
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
     }
   }
 
@@ -386,6 +436,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   costCenterAdded(dto: CostCenterDto){
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
+    // Required for update
+    this._chipCostCenters = undefined;
 
     this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
     this.addingCostCenter = false;
@@ -404,6 +456,10 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     });
 
     this.itemsContainerComponent.filterCostCenters(newSelection);
+    // For expanded row to resize tabs
+    if (this.itemsContainerComponent.expanded.isExpanded) {
+      window.dispatchEvent(new Event('resize'));
+    }
   }
 
   removeCostCenter(id: string) {
@@ -413,6 +469,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
+          // Don't update here; subtle bug happened: Last chip "a" is displayed instead of "b" when re-enabling pricing
+          //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
 
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
@@ -425,6 +483,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       this.costCenterService.delete(id).subscribe(
         () => {
           this.library.costCenters.remove(cc);
+          // But update here
+          this._chipCostCenters = undefined;
           this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
           this.getLastModified();
@@ -608,16 +668,18 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
 
-    const ctNone = new CostTypeVM();
-    ctNone.id = CostLibraryComponent.noneCtId;
-    ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
-    this.costTypesWithNone.push(ctNone);
+    if (this.library.items.length > 0) {
+      const ctNone = new CostTypeVM();
+      ctNone.id = CostLibraryComponent.noneCtId;
+      ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
+      this.costTypesWithNone.push(ctNone);
 
-    this.library.systemCostTypes.forEach(ct => {
-      if (this.library.itemUsesCostTypeById(ct.id)) {
-        this.costTypesWithNone.push(ct);
-      }
-    });
+      this.library.systemCostTypes.forEach(ct => {
+        if (this.library.itemUsesCostTypeById(ct.id)) {
+          this.costTypesWithNone.push(ct);
+        }
+      });
+    }
 
     this.dataCostCategory.source = this.costTypesWithNone;
     if (initSource) {
@@ -690,12 +752,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.updateItemCostTypesForFilter();
       }
     }
-    else if (fieldName == "code"){
+    else if (fieldName == ItemFieldNames.code){
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
-          filter.text = values["code"];
+          filter.text = values[ItemFieldNames.code];
       }
-    } else if (fieldName == "costTypes") {
+    } else if (fieldName == ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();
     }
   }
@@ -1076,7 +1138,7 @@ export class LibraryMock {
     item.id = "1";
     item.code = "0010";
     item.description = "4 inch concrete slab";
-    item.takeoffUnit = "sqft";
+    item.takeOffUnit = "sqft";
     item.formulaId = "1";
     //item.costs = {};
     item.wbses = {};
@@ -1122,7 +1184,7 @@ export class LibraryMock {
       item.id = "" + (ix + 2);
       item.code = "00" + ((ix + 2) * 10);
       item.description = "Concrete slab finishing with id=" + (ix + 2);
-      item.takeoffUnit = "sqft";
+      item.takeOffUnit = "sqft";
       //item.costs = {};
       item.wbses = {};
       item.costs = {};

@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
 import { AuthState, initialState } from "./reducers/auth.reducer";
-import { SessionToken } from "../../authenticate/model/sessionToken.model";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
 
@@ -39,28 +39,30 @@ const isTrimbleAdmin = createSelector(
     (token: SessionToken) => token  && token.roles.findIndex( x => x === 'theron-admin') !== -1 ? true : false
 )
 
-const expiration = createSelector(
+const isLogRocketEnabled = createSelector(
     getSessionToken,
-    (token: SessionToken) => token ? token.expires: null
+    (token: SessionToken) => token  && token.roles.findIndex( x => x === 'BannedFromLogRocket') !== -1 ? false : true
+)
+
+const expiration = createSelector(
+    getAuthState,
+    (state: AuthState) => state ? state.accessTokenExpiration : null
 );
 
 const validAuthentication = createSelector(
     getAuthenticated,
     expiration,
-    (auth: boolean, expires: string) => {
+    (auth: boolean, expires: Date) => {
         if (!auth || !expires) {
             return false;
         }
-        const expDate = new Date(expires);
         const now = new Date();
-        if (expDate < now) {
+        if (expires < now) {
+            console.log('token has expired per: expires date: '+ expires + '< now date ' + now);    // remove
             return false;
-        }
-        if (auth) {
-            return true
         }
         else {
-            return false;
+            return true;
         }
     }
 )
@@ -86,5 +88,6 @@ export const authQuery = {
     validAuthentication,
     getUserName,
     getUserEmail,
-    getMcaaAuthDetails
+    getMcaaAuthDetails,
+    isLogRocketEnabled
 }

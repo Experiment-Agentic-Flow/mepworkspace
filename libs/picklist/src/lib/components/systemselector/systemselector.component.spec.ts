@@ -10,15 +10,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
- class MockRestServiceStub {
-  constructor() {   }
- }
+import { StateService } from '@hcworkspace/content-data';
+import { Discriminator } from '@hcworkspace/adminpicklist';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
   let fixture: ComponentFixture<SystemselectorComponent>;
-
-  const mockRestService = new MockRestServiceStub();
+  let contentDataStateServiceStub: StateService;
 
   beforeEach(async(() => {
 
@@ -28,8 +27,16 @@ describe('SystemselectorComponent', () => {
       saveLog(op, msg) {}
     }
 
+    contentDataStateServiceStub = <any>{
+      isUkLicense$: of()
+    };
+
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() { return <any>{ saveSystem: "Save system"} }
+    }
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, FormsModule, ReactiveFormsModule, RouterTestingModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [
         SystemselectorComponent,
         MockComponent(NgSelectComponent)
@@ -37,7 +44,9 @@ describe('SystemselectorComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {} }
+        { provide: PersistConfigService, useValue: {} },
+        { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
   }));
@@ -58,7 +67,8 @@ describe('SystemselectorComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     }]
     fixture.detectChanges();
   });
@@ -103,5 +113,59 @@ describe('SystemselectorComponent', () => {
 
   });
 
+  it('onFormSubmit should set the discriminator to US based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(false);
+    component.newSystem = {name: 'system discriminator'};
 
+    component.form = <any>{ instance: { resetValues() {} } };
+
+    const spyEmit = spyOn(component.systemSelected, 'emit')
+
+    component.onFormSubmit();
+
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
+  })
+
+  it('onFormSubmit should set the discriminator to UK based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+    component.newSystem = {name: 'system discriminator'};
+
+    component.form = <any>{ instance: { resetValues() {} } };
+
+    const spyEmit = spyOn(component.systemSelected, 'emit')
+
+    component.onFormSubmit();
+
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
+  })
+
+  it('onCreateNewSystem should set the discriminator to US based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(false);
+    component.newSystemName = 'system discriminator';
+
+    component.form = <any>{ instance: { resetValues() {} } };
+
+    const spyEmit = spyOn(component.systemSelected, 'emit')
+
+    component.onCreateNewSystem(null);
+
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.US }));
+  })
+
+  it('onCreateNewSystem should set the discriminator to UK based on the feature flag for a new system created', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+    component.newSystemName = 'system discriminator';
+
+    component.form = <any>{ instance: { resetValues() {} } };
+
+    const spyEmit = spyOn(component.systemSelected, 'emit')
+
+    component.onCreateNewSystem(null);
+
+    expect(spyEmit).toHaveBeenCalledWith(jasmine.objectContaining({ discriminator: Discriminator.UK }));
+  })
 });

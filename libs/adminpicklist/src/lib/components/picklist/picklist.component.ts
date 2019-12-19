@@ -5,7 +5,9 @@ import { DxFormComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
+import { Discriminator } from '../../model/discriminator.model';
+import { StateService } from '@hcworkspace/content-data';
 
 
 class SystemData implements SystemViewModel {
@@ -20,6 +22,7 @@ class SystemData implements SystemViewModel {
   delete: boolean;
   jobItem: boolean;
   originalSeedSystemId: string;
+  discriminator: Discriminator;
 }
 
 @Component({
@@ -49,7 +52,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
   systemsDataSource: DataSource;
-   
+
   currentColor = "#ffc0cb";
   uoms: string[]  = [...Object.values(MeasurementSystem)];
   onSystemsReorderd$ = this.picklistService.onSystemsReorderd;
@@ -64,7 +67,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     modifiedDate: null,
     delete: false,
     jobItem: false,
-    originalSeedSystemId: null
+    originalSeedSystemId: null,
+    discriminator: null
   }
 
   buttonOptionsCreateNewSystem: any = {
@@ -84,7 +88,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   picklistNameUniqueVal: boolean;
   alive=true;
 
-  constructor(private toastService: ToastService, private picklistService: ItemService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
+  constructor(private toastService: ToastService, private picklistService: ItemService, private contentDataStateService: StateService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
     this.monitorNewSystems();
@@ -109,7 +113,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       })
     });
   }
-  
+
   onItemRendered(e) {
     e.itemElement.style.border = "solid"
     e.itemElement.style.borderColor = "black"
@@ -131,7 +135,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onDiscarWIP() {
-    //devnote: Revert Change button functionality: dirty picklists are discarded: delete the work in progress ContextSetting.Seed records 
+    //devnote: Revert Change button functionality: dirty picklists are discarded: delete the work in progress ContextSetting.Seed records
     //and revert back to ContextSetting.Seed_Publish records
     this.discardDirtyPicklists.emit();
   }
@@ -149,7 +153,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       return;
     }
 
-    //devnote: Publish to users button functionality: We are publishing the New Users Database/NUD.  
+    //devnote: Publish to users button functionality: We are publishing the New Users Database/NUD.
     //The work in progress ContextSetting.Seed records will be cloned to ContextSetting.Seed_Publish records
     this.publishPicklists.emit();
   }
@@ -181,6 +185,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
     data.context = ContextSetting.Seed;
     data.delete = false;
     data.jobItem = this.newSystem.jobItem;
+
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => {
+      data.discriminator = result ? Discriminator.UK : Discriminator.US;
+    });
 
     this.isPopupVisible = false;
     if (!this.systems) {
@@ -256,7 +264,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   reorderSystemsArray(e, originalArray: SystemViewModel[] ){
     const movedItem = originalArray.find((item, index) => index === e.fromIndex);
     const remainingItems = originalArray.filter((item, index) => index !== e.fromIndex);
-  
+
     const reorderedItems = [
         ...remainingItems.slice(0, e.toIndex),
         movedItem,

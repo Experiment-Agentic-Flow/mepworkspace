@@ -14,7 +14,7 @@ import { AppStartupComponent } from "./AppStartupComponent";
 
 import { reducers, metaReducers } from './+state/app.reducer';
 import { RedirectGuard } from './redirect.guard';
-import { AuthenticateModule, LoginComponent, AuthguardService } from '@hcworkspace/authenticate';
+import { AuthenticateModule, AuthguardService, LoginComponent } from '@hcworkspace/authenticate';
 import { LicenseGuard } from "./license.guard";
 import { PersistModule } from "@hcworkspace/persist";
 import { persistConfig } from "./module-configs/persistConfig";

@@ -3,8 +3,6 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { ContentDataService } from '../../services/content-data.service';
-import { Subscription } from 'rxjs';
-import { FittingDataFilter } from '../../models/fitting-data-filter.model';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { watch } from 'rxjs-watcher';
 import { takeWhile } from 'rxjs/operators';
@@ -21,7 +19,6 @@ export class SearchComponent implements OnInit {
   isUkLicenseFlag$ = this.licenseFacade.isUkLicenseFlag$;
   private alive = true;
   searchItemStatus: boolean;
-  hasSearched: boolean = false;
 
   constructor(private contentDataService: ContentDataService, private facade: ContentDataFacade, private licenseFacade: LicenseFacade) {
   }
@@ -29,13 +26,6 @@ export class SearchComponent implements OnInit {
   ngOnInit() {
     this.initSearchTerm();
     this.spySearchPopupVisible();
-    this.hasSearched = false;
-
-    this.facade.loaded$.subscribe(x => {
-      if(this.hasSearched){
-        this.facade.setIsSearchingStatus(!x);
-      }
-    });
   }
 
   spySearchPopupVisible() {
@@ -58,15 +48,12 @@ export class SearchComponent implements OnInit {
   }
 
   onSearch() {
-    if(!this.hasSearched){
-      this.facade.setIsSearchingStatus(true);
-      this.hasSearched = true;
-    }
-
-    this.facade.clearContentData();
+    this.cancelRequests();
+    this.contentDataService.setIsSearchingStatus(true);
     this.contentDataService.setNoDataGridText('');
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
+    this.contentDataService.showDetailsSpinner(false);
 
     const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
@@ -76,9 +63,20 @@ export class SearchComponent implements OnInit {
     this.facade.loadAll(catalogBody);
   }
 
-
   resetForm() {
+    this.cancelRequests();
+    this.contentDataService.showItemDetails(false);
+    this.contentDataService.showDetailsSpinner(false);
     this.searchForm.instance.resetValues();
+    this.contentDataService.setIsSearchingStatus(false);
+    this.contentDataService.showGridSpinner(false);
+  }
+
+  cancelRequests() {
+    this.facade.cancelLoadPaging();
+    this.facade.cancelLoadItemDetails();
+    this.facade.clearContentData();
+    this.facade.clearSelectedId();
   }
 
   ngOnDestroy() {

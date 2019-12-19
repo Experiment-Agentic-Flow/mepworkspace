@@ -1,5 +1,4 @@
-<div> 
-  <div class="center-grid">
+<div class="center-grid">
     <dx-data-grid id="gridContainerCrewRate" [dataSource]="dataSource" showRowLines="true" [showBorders]="true"
       (onCellPrepared)="onCellPrepared($event)" [allowColumnResizing]="true"
       (onEditorPreparing)="onEditorPreparing($event)" [(disabled)]="gridDisabled">
@@ -11,61 +10,60 @@
       <dxo-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-      <!-- Column Definitions-->
-      <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
-      </dxi-column>
+      <div *transloco="let t; read:'closeout.laborTab'">
+        <!-- Column Definitions-->
+        <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'">
+          <dxi-validation-rule type="required" message="{{t('descriptionRequired')}}"></dxi-validation-rule>
+        </dxi-column>
 
-      <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
-        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+            message="{{t('quantityMessage')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-validation-rule>
+        </dxi-column>
 
-      <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="defaultCell" width="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
-        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-        message="Cost must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'">
+          <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+          message="{{t('costMessage')}}"></dxi-validation-rule>
+        </dxi-column>
 
-      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
-        <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-        <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-          message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Burden is a required value"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'">
+          <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+            message="{{t('burdenMessage')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('burdenRequired')}}"></dxi-validation-rule>
+        </dxi-column>
 
-      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
-        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-        message="Fringe must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
-      </dxi-column>
+        <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'">
+          <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
+          message="{{t('fringeMessage')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('fringeRequired')}}"></dxi-validation-rule>
+        </dxi-column>
 
-      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
-        [allowEditing]="false" alignment="right"  [editorOptions]="{format: '#0.00'}">
-        <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-      </dxi-column>
+        <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
+          [allowEditing]="false" alignment="right">
+          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+        </dxi-column>
 
 
-      <!-- Column Header Templates-->
-      <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
-        {{cell.column.caption}}
+        <!-- Column Header Templates-->
+        <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{t('description')}}
+        </div>
+        <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{t('cost')}}
+          ({{currencySymbol$ | async}})</div>
+        <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{t('fringe')}}
+          ({{currencySymbol$ | async}})</div>
+        <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}}
+          ({{currencySymbol$ | async}})</div>
+
+        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{'quantity' | transloco}}</div>
+        <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('burden')}} (%)</div>
       </div>
-      <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">Cost
-        ({{currencyCode}})</div>
-      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">Fringe
-        ({{currencyCode}})</div>
-      <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
-        ({{currencyCode}})</div>
-
-      <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Quantity</div>
-      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
 
       <!-- Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
@@ -76,11 +74,20 @@
       <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         <div>
-          <h6>{{cell.text}}</h6>
+          <h6>{{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</h6>
         </div>
         <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div>   -->
       </div>
 
+      <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      </div>
+
+      <div *dxTemplate="let cell of 'percentCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+      </div>
     </dx-data-grid>
   </div>
   <!-- <div class="direct-labor-footer">
@@ -89,4 +96,3 @@
       <div class="crew-cost-value"> {{(laborAsync | async)?.crewCostPerHour | currency}}</div>
     </div>
   </div> -->
-</div>

@@ -15,8 +15,6 @@ import {
 } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
-import { TicksheetComponent } from './containers/ticksheet/ticksheet.component';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +23,10 @@ import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentDataModule } from '@hcworkspace/content-data';
-export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+// export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
   imports: [
@@ -45,12 +46,13 @@ export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetCompone
     NgSelectModule,
     UtilsCommonModule,
     LuckinsModule,
-    ContentDataModule
+    ContentDataModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     TakeoffTicksheetComponent,
     TicksheetTotalsComponent,
-    TicksheetComponent,
     JobItemComponent,
     NewSizeComponent,
     TakeoffinstructComponent

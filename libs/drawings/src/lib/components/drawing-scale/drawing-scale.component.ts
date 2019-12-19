@@ -13,8 +13,11 @@ import {
 import { Observable } from 'rxjs';
 import { Scale } from '../../models/scale-model';
 import { DrawingsFacade } from '../../+state/drawings.facade';
-import { ToolsService, EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
+import { TranslocoService } from '@ngneat/transloco';
+
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -58,7 +61,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     }
   };
 
-  constructor(private drawingsFacade: DrawingsFacade, private toolsService: ToolsService, private estimatesFacade: EstimatesFacade) {
+  constructor(private drawingsFacade: DrawingsFacade, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService) {
     this.scales$ = drawingsFacade.allScales$;
     //devnote: not used at moment, could come back
     //this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
@@ -84,13 +87,13 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     this.unitOfMeasure = [
       {
         id: '57868145abcf3357ba547073',
-        name: 'Feet',
+        name: this.translocoService.translate('takeoff.drawingScale.feet'),
         abbreviation: 'ft',
         isMetric: false
       },
       {
         id: '5786afa0abcf3357ba547074',
-        name: 'Meters',
+        name: this.translocoService.translate('takeoff.drawingScale.meters'),
         abbreviation: 'm',
         isMetric: true
       }
@@ -179,7 +182,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
         this.calculatedScale.name = (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + "\" = 1'";
       }
 
-      this.calculatedScale.id = this.toolsService.newGuid();
+      this.calculatedScale.id = Guid.create().toString();
       this.calculatedScale.drawingId = this.activeDrawing.id;
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
       this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale.id, this.activeDrawing.scaleId);

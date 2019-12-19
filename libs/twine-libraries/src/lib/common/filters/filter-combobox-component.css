@@ -108,10 +108,19 @@ div.rotate {
     color: #375D9A;
 }
 
+.link-btn, .link-btn-disabled {
+    font-size: 14px; 
+    height: 19px;
+    text-decoration: none;
+}
 .link-btn {
-    font-size: 13px; 
-    font-weight: 600; 
+    color: #009AD9;
     cursor: pointer; 
+}
+.link-btn-disabled {
+    color: #D8D8D8;
+    cursor: default;
+    outline: 0;
 }
 
 .arrow-button {

@@ -2,8 +2,8 @@ import { WbsDto } from './wbs';
 
 export class WbsTypeDto {
     static constraints = {
-        code: { minLength: 3, maxLength: 30 },
-        name: { minLength: 3, maxLength: 35 }
+        code: { minLength: 0, maxLength: 35 },
+        name: { minLength: 0, maxLength: 35 }
     };
     id: string;
     code: string;
@@ -11,6 +11,7 @@ export class WbsTypeDto {
     order: number;
     parentWorkBreakDownTypeId: string;
     rootWorkBreakDownTypeId: string;
+    wbsHierarchyId: string;
     isJobCostCategory: boolean;
     lastModifiedBy: string;
     lastModified: Date;

@@ -5,10 +5,11 @@ import { FormsModule } from '@angular/forms';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
-import { ToolsService, PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 describe('DrawingScaleComponent', () => {
   let component: DrawingScaleComponent;
@@ -30,7 +31,7 @@ describe('DrawingScaleComponent', () => {
   }
 
   const estimateFacadeStub = {
-    isSelectedEstimateImperial$: of(),   
+    isSelectedEstimateImperial$: of(),
   };
 
   const activeDrawing = {
@@ -68,10 +69,21 @@ describe('DrawingScaleComponent', () => {
       saveLog(op, msg) {}
     }
 
+    const translocoServiceStub: TranslocoService = <any>{
+      translate() {},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      getActiveLang() {},
+      langChanges$: of()
+    }
+
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
     TestBed.configureTestingModule({
       declarations: [ DrawingScaleComponent ],
-      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule],
+      imports: [DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
@@ -79,7 +91,8 @@ describe('DrawingScaleComponent', () => {
         { provide: DrawingsConfig, useValue: {}},
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        ToolsService
+        {provide: TranslocoService, useFactory: () => translocoServiceStub}
+
       ]
     })
     .compileComponents();
@@ -205,6 +218,15 @@ describe('DrawingScaleComponent', () => {
     expect(drawingFacade.editDrawingScale).toHaveBeenCalled();
     expect(component.scaleChangedEvent.emit).toHaveBeenCalled();
     expect(component.cancelCalibrate).toHaveBeenCalled();
-  })
+  });
+
+  it('should translate units of measurement', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.ngOnInit();
+
+    expect(translationSpy).toHaveBeenCalledTimes(2);
+  });
 
 });

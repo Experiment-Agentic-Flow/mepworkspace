@@ -1,8 +1,7 @@
-import { NgModule, ModuleWithProviders, Injector } from '@angular/core'
+import { NgModule, ModuleWithProviders } from '@angular/core'
 import { CommonModule } from '@angular/common';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { DrawingComponent } from './containers/drawing/drawing.component';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -40,6 +39,8 @@ import { DrawingRotationComponent } from './components/drawing-rotation/drawing-
 import { UniqueDrawingNameValidatorDirective } from './components/drawing-list-item/unique-drawing-name.directive';
 import { ManageDrawingsComponent } from './components/manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
@@ -68,7 +69,8 @@ export const drawingRoutes: Route[] = [
     NgSelectModule,
     DxDataGridModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
-    EffectsModule.forFeature([DrawingsEffects])
+    EffectsModule.forFeature([DrawingsEffects]),
+    TranslocoModule
   ],
   providers : [
     DrawingsFacade,
@@ -76,7 +78,7 @@ export const drawingRoutes: Route[] = [
     ScalesService
   ],
   declarations: [
-    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent, 
+    DrawingSelectComponent, DrawingScaleComponent, DrawingRotationComponent, DrawingListComponent, FileUploadComponent,
     DrawingComponent, FileUploadComponent, DrawingListComponent, DrawingSelectComponent,
     DrawingListItemComponent, DrawingScaleComponent, DrawingRotationComponent, UniqueDrawingNameValidatorDirective, ManageDrawingsComponent],
   exports : [

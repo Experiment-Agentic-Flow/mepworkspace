@@ -1,18 +1,23 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade } from '@hcworkspace/persist';
-import { Component, OnInit, Inject, LOCALE_ID, Input, Output, EventEmitter } from '@angular/core';
+import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade, EquipmentViewModel, LaborRateType } from '@hcworkspace/persist';
+import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { getLocaleCurrencySymbol } from '@angular/common';
+import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { Observable } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import { diff } from 'deep-object-diff';
 
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
   styleUrls: ['./closeout.component.scss']
 })
-export class CloseoutComponent implements OnInit {
-  currencyCode: string;
+export class CloseoutComponent implements OnInit, OnDestroy {
+  alive = true;
+
   subContractors = null;
   finalPricing = null;
 
@@ -22,37 +27,83 @@ export class CloseoutComponent implements OnInit {
   showSubContractors = false;
   showFinal = false;
   selectedPanel: string;
-  nextButtonText = 'Rental Equipment';
+  nextButtonText: string;
   subAsync = this.closeoutFacade.subGroups$;
   callingComponetRef: string;
   navToLaborLanding: boolean;
   nextButtonVisible = true;
   laborAsync = this.closeoutFacade.labor$;
   breakdownAsync = this.closeoutFacade.breakdown$;
-  finalPricingPayloadModel: FinalPricingPayloadModel;
-  alive = true;
+  finalPricingState: FinalPricingPayloadModel;
+
+
   paramObj = {};
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
+  updatedEquipmentPayload: EquipmentPayloadModel;
+  updatedGeneralExpensePayload: GeneralExpensePayloadModel;
+
+  equipmentState: EquipmentPayloadModel;
+  expenseState: GeneralExpensePayloadModel;
+  laborState: LaborPayloadModel;
+  key: string;
+  value: number;
+  index: number;
+
+  private _finalPricingPayloadModel: FinalPricingPayloadModel;
+
+  set finalPricingPayloadModel(value: FinalPricingPayloadModel){
+    if(!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
+      this._finalPricingPayloadModel = value;
+    }
+    else {
+      this._finalPricingPayloadModel.id = value.id;
+      this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
+    }
+  }
+  get finalPricingPayloadModel(){
+    return this._finalPricingPayloadModel;
+  };
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
+  nextButtonTranslation: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private route: ActivatedRoute) { }
+  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService, private aptrinsic: AptrinsicService ) { }
 
   ngOnInit() {
+    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedEquipmentPayload = _.cloneDeep(x);
+      this.equipmentState = x;
+    });
+    this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      this.updatedGeneralExpensePayload = _.cloneDeep(x);
+      this.expenseState = x;
+    });
+
+    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)  ).subscribe( x => {
+      this.laborState = _.cloneDeep(x);
+    })
 
     this.selectedPanel = 'labor';
     this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
     //stay on the labor page via LaborLandingShow(true)
-    this.currencyCode = getLocaleCurrencySymbol(this.locale);
     this.closeoutFacade.loadFinalPricing();
 
-    this.closeoutFacade.finalPricing$.pipe(
-      takeWhile( () => this.alive)
-    )
-    .subscribe( data => {
-      this.finalPricingPayloadModel = _.cloneDeep(data);
-    })
+
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map(data => {
+        return getCurrencySymbol(data.toString(), "narrow");
+      }
+      ));
+
+    this.closeoutFacade.finalPricing$.pipe( takeWhile(() => this.alive) )
+      .subscribe(data => {
+        this.finalPricingPayloadModel = _.cloneDeep(data);
+        this.finalPricingState = data;
+      })
 
     // Grab query parameters (https://alligator.io/angular/query-parameters/)
     if (this.route.queryParamMap) {
@@ -64,23 +115,27 @@ export class CloseoutComponent implements OnInit {
         }
       });
     }
+
+    this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
+    this.handleEquipmentChange(e);
     this.closeoutFacade.saveEquipment(e);
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
+    this.handleExpenseChange(e);
     this.closeoutFacade.saveGeneralExpense(e);
   }
 
   onSaveLabor(e: LaborPayloadModel) {
+    this.aptrinsicHandleLaborChange(e);
     this.closeoutFacade.saveLabor(e);
   }
 
-  // onSaveSubContractor(e: ContractPayloadModel){
-  //   this.closeoutFacade.saveSub(e);
-  // }
+
+
 
   onUpdateFooterNav(callingComponent: string) {
     this.callingComponetRef = callingComponent;
@@ -88,7 +143,7 @@ export class CloseoutComponent implements OnInit {
       case 'mep-crewrate':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -100,7 +155,7 @@ export class CloseoutComponent implements OnInit {
       case 'mep-indirectlabor':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -112,7 +167,7 @@ export class CloseoutComponent implements OnInit {
       case 'mep-breakmaster':
         {
           this.navToLaborLanding = true;
-          this.nextButtonText = 'Labor';
+          this.nextButtonText = this.translocoService.translate('labor');
           this.selectedPanel = 'labor'
           this.showLabor = true;
           this.showEquipment = false;
@@ -130,7 +185,7 @@ export class CloseoutComponent implements OnInit {
     this.nextButtonVisible = true;
     switch (panel) {
       case 'equipment':
-        this.nextButtonText = 'General Expenses';
+        this.nextButtonText = this.translocoService.translate('closeout.header.generalExpenses');
         this.showLabor = false;
         this.showEquipment = true;
         this.showGE = false;
@@ -169,7 +224,7 @@ export class CloseoutComponent implements OnInit {
       case 'labor':
       default:
         this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
-        this.nextButtonText = 'Rental Equipment';
+        this.nextButtonText = this.nextButtonTranslation;
         this.showLabor = true;
         this.showEquipment = false;
         this.showGE = false;
@@ -224,13 +279,13 @@ export class CloseoutComponent implements OnInit {
         if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
         {
           this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
-          this.nextButtonText = 'Rental Equipment';
+          this.nextButtonText = this.nextButtonTranslation;
           this.showLabor = true;
           this.showEquipment = false;
         }
         else //infers original navigation to this page where this.navToLaborLanding = false
         {
-          this.nextButtonText = 'General Expenses';
+          this.nextButtonText = this.translocoService.translate('closeout.header.generalExpenses');
           this.showLabor = false;
           this.showEquipment = true;
           this.selectedPanel = 'equipment';
@@ -244,7 +299,7 @@ export class CloseoutComponent implements OnInit {
   }
 
   onDataChange(e) {
-    // this.finalPricingChanged.emit(this.finalPricingPayloadModel);
+    this.aptriniscHandleDataChange(e);
     this.closeoutFacade.saveFinalPricing(this.finalPricingPayloadModel);
   }
 
@@ -252,6 +307,201 @@ export class CloseoutComponent implements OnInit {
     const inputEl = e.element.querySelector(".dx-texteditor-input");
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
+  }
+
+
+  //  ** begin aptrinsic
+  aptriniscHandleDataChange(e) {
+    let changed = true;
+    if (e.previousValue === 0) {
+      changed = false;
+    }
+
+    var ekp = diff(this.finalPricingState, this.finalPricingPayloadModel);
+    var keys = Object.keys(ekp);
+
+    if(keys[0] === "footerTax") {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    }
+
+    if (keys[0] === "footerOverhead") {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    }
+
+    if (keys[0] === "footerMarkup") {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    }
+  }
+
+  handleEquipmentChange(equipment: EquipmentPayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.equipmentState, equipment);
+      this.iterate(ekp);
+
+      if (this.key !== "delete" ) {
+        if (this.key === "tax") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "overhead") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "markup") {
+          let changed = true;
+          if( this.equipmentState.equipmentList[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+      }
+    }
+    catch(e) {
+      console.error("handle equipment failure " + e);
+    }
+  }
+
+  handleExpenseChange(expense: GeneralExpensePayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.expenseState, expense);
+      this.iterate(ekp);
+
+      if (this.key !== "delete" ) {
+        if (this.key === "tax") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "overhead") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+
+        if (this.key === "markup") {
+          let changed = true;
+          if( this.expenseState.generalExpenseList[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+        }
+      }
+    }
+    catch(e) {
+      console.error("handle expense failure " + e);
+    }
+  }
+
+  iterate(obj) {
+    if (obj) {
+      Object.keys(obj).forEach(key => {
+
+        const parse = Number(key);
+
+        if( !isNaN(parse)) {
+          this.index = parse;
+        }
+        if (typeof obj[key] === 'object') {
+          this.iterate(obj[key])
+        }
+        else {
+          this.key = key;
+          this.value = obj[key];
+        }
+      })
+    }
+  }
+
+  aptrinsicHandleLaborChange(labor: LaborPayloadModel) {
+    try {
+      this.value = null;
+      this.key = null;
+      this.index = -1;
+      // what's different
+      var ekp = diff(this.laborState, labor);
+      this.iterate(ekp);
+
+      let bothPopulated = false;
+      let tableType = "Average";
+      if (labor.rateType === LaborRateType.Crew) {
+        tableType = "Calculated";
+      }
+
+      if (this.key !== "delete" ) {
+        if (this.key === "burden") {
+          let changed = true;
+          if (labor.rateType === LaborRateType.Blended) {
+            if (this.laborState.blended.burden === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
+          }
+          else {
+            if (this.laborState.crewItemList[this.index].burden === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+        }
+
+        if (this.key === "fringe") {
+          let changed = true;
+          if (labor.rateType === LaborRateType.Blended) {
+            if (this.laborState.blended.fringe === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
+          }
+          else {
+            if (this.laborState.crewItemList[this.index].fringe === 0) {
+              changed = false;
+            }
+            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+        }
+
+        if (this.key === "description") {
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, { [this.aptrinsic.RowNum]: this.index, [this.aptrinsic.NewName]: this.value });
+        }
+      }
+
+
+    }
+    catch(e) {
+      console.error("handle labor failure " + e);
+    }
+  }
+
+  // ** end aptrinsic
+
+
+
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

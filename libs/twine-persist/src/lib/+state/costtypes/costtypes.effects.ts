@@ -20,11 +20,15 @@ import {
   CostTypeDuplicateError,
   RestoreCostType,
   CostTypeRestored,
-  CostTypeRestoreError
+  CostTypeRestoreError,
+  CostTypeEditError,
+  CostTypeHardDeleted,
+  CostTypeHardDeleteError
 } from './costtypes.actions';
 import { map, mapTo, mergeMap } from 'rxjs/operators';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class CosttypesEffects {
@@ -61,9 +65,9 @@ export class CosttypesEffects {
     run: (action: CostTypeEdit) => {
       return this.costTypesService.update<CostTypeDto>(action.payload.id, action.patch).pipe(mergeMap(data => [new CostTypeEdited(data)]));
     },
-    onError: (action: CostTypeEdit, error) => {
+    onError: (action: CostTypeEdit, error: HttpErrorResponse) => {
       console.error('Error', error);
-      return new CosttypesLoadError(error);
+      return new CostTypeEditError({ id: action.payload.id, error: error });
     }
   });
 
@@ -75,6 +79,17 @@ export class CosttypesEffects {
     onError: (action: CostTypeDelete, error) => {
       console.error('Error', error);
       return new CostTypeDeleteError(error);
+    }
+  });
+
+  @Effect()
+  hardDeleteCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.CostTypeHardDelete, {
+    run: (action: CostTypeDelete) => {
+      return this.costTypesService.hardDeleteCostType(action.id).pipe(mapTo(new CostTypeHardDeleted(action.id)));
+    },
+    onError: (action: CostTypeDelete, error) => {
+      console.error('Error', error);
+      return new CostTypeHardDeleteError(error);
     }
   });
 
@@ -92,7 +107,7 @@ export class CosttypesEffects {
   @Effect()
   restoreCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.RestoreCostType, {
     run: (action: RestoreCostType) => {
-      return this.costTypesService.restore<CostTypeDto>(action.payload.id).pipe(mergeMap(data => [new CostTypeRestored(data)]));
+      return this.costTypesService.restore<CostTypeDto>(action.payload).pipe(mergeMap(data => [new CostTypeRestored(data)]));
     },
     onError: (action: RestoreCostType, error) => {
       console.error('Error', error);
@@ -104,5 +119,5 @@ export class CosttypesEffects {
     private actions$: Actions,
     private costTypesService: CosttypeService,
     private dataPersistence: DataPersistence<CosttypesPartialState>
-  ) {}
+  ) { }
 }

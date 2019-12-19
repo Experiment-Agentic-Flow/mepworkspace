@@ -1,7 +1,7 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, FeatureToggleData, LicenseFacade } from '@hcworkspace/persist';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { map, takeWhile, take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -13,7 +13,7 @@ import * as _ from 'lodash';
   styleUrls: ['./indirectlabor.component.scss']
 })
 export class IndirectlaborComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
 
   currentDate = Date.now();
@@ -38,15 +38,8 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   added = false;
   gridRowLength: number;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  featureFlagData: FeatureToggleData;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureFlagData$.pipe(
-      take(1)).
-      subscribe(data => {
-        this.featureFlagData = data
-      });
-   }
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {}
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -68,14 +61,14 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   }
 
   deleteRow(data) {
-    this.dataSourceDeleting(data.row.rowIndex);
+    this.dataSourceDeleting(data.row.key);
   }
 
-
-  dataSourceDeleting(index: number) {
-    this.updatedLaborPayload.indirectLaborCrewItemList[index].delete = true;
+  dataSourceDeleting(key: string) {
+    this.updatedLaborPayload.indirectLaborCrewItemList.find(il => il.id === key).delete = true;
     this.saveLabor.emit(this.updatedLaborPayload);
   }
+
   dataSourceUpdating(key: string, update: Partial<Pick<IndirectLaborCrewItemModel, UpdatablePropertyNamesLabor>>) {
     const indirectLaborListIndex = this.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
 
@@ -152,4 +145,15 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(flag => {
+        if (flag) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+        }
+    });
+  }
 }

@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { MaterialPricingModel } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-finalmaterial',
@@ -8,8 +9,9 @@ import { MaterialPricingModel } from '@hcworkspace/persist';
 })
 export class FinalmaterialComponent implements OnInit {
   @Input() materialPricingModel: MaterialPricingModel;
+  @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
-   
+
   constructor() { }
 
   ngOnInit() {
@@ -18,5 +20,4 @@ export class FinalmaterialComponent implements OnInit {
   onMaterialChanged(e) {
     this.materialChanged.emit(e);
   }
-
 }

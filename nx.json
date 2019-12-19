@@ -20,9 +20,6 @@
     "estimates": {
       "tags": []
     },
-    "license": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -90,6 +87,27 @@
       "tags": []
     },
     "content-data": {
+      "tags": []
+    },
+    "mepauthenticate": {
+      "tags": []
+    },
+    "canvas": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "meplicense": {
+      "tags": []
+    },
+    "mepfeature": {
+      "tags": []
+    },
+    "ipaddress": {
+      "tags": []
+    },
+    "gainsight": {
+      "tags": []
+    },
+    "scheduleitems": {
       "tags": []
     }
   }

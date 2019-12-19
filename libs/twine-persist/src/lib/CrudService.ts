@@ -61,7 +61,7 @@ export class CrudService
     return this.client.get<T>(requestTarget);
   }
 
-  protected postRequest<T>(requestTarget: string, value: T | undefined): Observable<T> {
+  protected postRequest<T>(requestTarget: string, value: any | undefined): Observable<T> {
       requestTarget = this.getApiUri(requestTarget);
       return this.client.post<T>(requestTarget, value, { headers: this.headers });
   }

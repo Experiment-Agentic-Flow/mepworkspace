@@ -1,17 +1,19 @@
-import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from "@angular/core";
-import { formatNumber, formatDate } from "@angular/common";
+import { Component, ViewChild, OnDestroy } from "@angular/core";
+import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip } from "rxjs/operators";
-import { Observable, combineLatest, BehaviorSubject,  Subscription, of } from "rxjs";
+import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
+import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
-import { LocaleService } from "@hcworkspace/share";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
+import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
+import { watch } from "rxjs-watcher";
+import { VendorView, VendorModel } from "../../models/vendor.model";
 
 interface GroupRowInfo {
   key: string[],
@@ -30,7 +32,7 @@ interface GroupPickerInfo {
   templateUrl: './priced-items.component.html',
   styleUrls: ['priced-items.component.scss']
 })
-export class PricedItemsComponent implements  OnDestroy {
+export class PricedItemsComponent implements OnDestroy {
 
   public showBusy$: Observable<boolean>;
 
@@ -40,9 +42,13 @@ export class PricedItemsComponent implements  OnDestroy {
     { name: 'System', dataField: 'system' },
     { name: 'Material', dataField: 'material' },
     { name: 'Item Type', dataField: 'itemType' },
-    { name: 'Manufacturer', dataField: 'manufacturer' }
+    { name: 'Manufacturer', dataField: 'manufacturer' },
+    { name: 'Vendor', dataField: 'vendor' }
   ];
 
+  vendors$ = this.summaryFacade.vendors$;
+  vendorList: VendorView[];
+  alive = true;
   public totalLaborHours$: Observable<number>;
   public totalMaterialCost$: Observable<number>;
   public gridStateKey$: BehaviorSubject<string> = new BehaviorSubject(null);
@@ -56,9 +62,10 @@ export class PricedItemsComponent implements  OnDestroy {
   public currentDate = Date.now();
 
   private readonly keyFieldName = 'id';
-  private summarySubscription: Subscription;
-  private pickedGroupsSubscription: Subscription;
-  private gridStateKeySubscription: Subscription;
+
+  currency$ = this.estimatesFacade.currency$;
+  currencySymbol$: Observable<string>;
+  countryCode: string;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -67,7 +74,8 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   get allowEditing$(): Observable<boolean> {
-    return this.pickedGroups$.pipe(map(groups => groups.length === 0));
+    return this.pickedGroups$.pipe(takeWhile(() => this.alive),
+    map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
@@ -77,71 +85,87 @@ export class PricedItemsComponent implements  OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private localeService: LocaleService,
-    private itemTypeOrderService: PricedItemsOrderService) {
+    private itemTypeOrderService: PricedItemsOrderService,
+    private estimatesFacade: EstimatesFacade,
+    private licenseFacade: LicenseFacade) {
 
-      this.summarySubscription = this.summaryFacade.summary$.pipe(
-        skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+     this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
+      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
-      this.showBusy$ = combineLatest([
-        this.summaryFacade.summaryLoaded$,
-        this.summaryFacade.priceUpdateStatus$
-        ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
-      );
+    this.showBusy$ = combineLatest([
+      this.summaryFacade.summaryLoaded$,
+      this.summaryFacade.priceUpdateStatus$
+    ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
+    );
 
-    
-      this.gridStateKeySubscription = this.stateService.userId$.pipe(
-        map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
-        
-      this.pickedGroups$.subscribe(columns => {
-        if(!this.dataGrid || !this.dataGrid.instance) { return; }
-  
-        this.dataGrid.instance.clearGrouping();
-  
-        for(let i = 0; i < columns.length; i++) {
-          this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
+    this.stateService.userId$.pipe(takeWhile(() => this.alive),
+      map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
+
+    this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
+      if(!this.dataGrid || !this.dataGrid.instance) { return; }
+
+      this.dataGrid.instance.clearGrouping();
+
+      for(let i = 0; i < columns.length; i++) {
+        this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
+      }
+    });
+
+    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
+    );
+
+    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
+      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
+    );
+
+
+    this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+      map(([items, groups]) => {
+        const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
+        return new DataSource({
+          store: new ArrayStore({
+            data: rolledUpItems,
+            key: this.keyFieldName,
+            onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
+          }),
+          filter: this.currentFilter
+        });
+      }));
+
+      this.summaryFacade.vendors$.pipe(
+        watch('vendors', 500),
+        takeWhile(() => this.alive)).subscribe(v => {
+          if(v){
+        this.vendorList = v;}
+        else{
+          this.vendorList = new Array<VendorModel>();
         }
       });
-    
-      this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-        map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
-      );
-    
-      this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-        map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
-      );
-    
-    
-      this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
-        map(([items, groups]) => {
-          const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
-          return new DataSource({
-            store: new ArrayStore({
-              data: rolledUpItems,
-              key: this.keyFieldName,
-              onUpdating: (key, update) => this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key))
-            }),
-            filter: this.currentFilter
-          });
-        }));
+
   }
 
   ngOnInit() {
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map( data => {
+        return getCurrencySymbol(data.toString(),"narrow");
+      }
+    ));
 
-  }
-
-
-  ngOnDestroy() {
-    if(this.summarySubscription) { this.summarySubscription.unsubscribe(); }
-    if(this.gridStateKeySubscription) { this.gridStateKeySubscription.unsubscribe(); }
-    if(this.pickedGroupsSubscription) { this.pickedGroupsSubscription.unsubscribe(); }
-    if(this.gridStateKey$) { this.gridStateKey$.complete(); }
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
+      if (isUKLicense) {
+        this.countryCode = "en-GB";
+      } else {
+        this.countryCode = "en-US";
+      }
+    });
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
-
+    const updateValuetring = Object.values<string>(update)[0];
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -158,14 +182,30 @@ export class PricedItemsComponent implements  OnDestroy {
           this.summaryFacade.updatePricedItemLaborHours(pricedItem.getItemIds(), updateValue);
           break;
         }
+      case 'vendor':
+        {
+          this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
+          break;
+        }
     }
   }
+
+  lookupColumnOptions = {
+    placeholder: "Enter or Select",
+    acceptCustomValue: true,
+      onCustomItemCreating: function (args) {
+       const newItem: VendorView = {vendor: args.text} ;
+       this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+                                        //no wait time/latency to make instantly available
+        return newItem;
+        }.bind(this)
+}
 
   onExporting(e) {
     e.component.beginUpdate();
     e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
-    e.fileName = `Priced items ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm','en')}`;
+    e.fileName = `Priced items ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
   };
 
   onExported(e) {
@@ -196,12 +236,13 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   formatPriceSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.2-2');
+    return formatNumber(parseFloat(e.value),this.countryCode, '1.2-2');
   }
 
   formatLaborSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value), this.localeService.getCountryCode(), '1.3-3');
+    return formatNumber(parseFloat(e.value), this.countryCode, '1.3-3');
   }
+
 
   isManuallyChanged(cell) {
     if (cell.column.allowEditing) {
@@ -329,7 +370,7 @@ export class PricedItemsComponent implements  OnDestroy {
   }
 
   exportToExcel() {
-    this.selectedPricedItems$.pipe(take(1)).subscribe(
+    this.selectedPricedItems$.pipe( takeWhile(() => this.alive),take(1)).subscribe(
       selected => this.dataGrid.instance.exportToExcel(selected.length > 0));
   }
 
@@ -418,5 +459,10 @@ export class PricedItemsComponent implements  OnDestroy {
 
   debug() {
     console.table(this.dataGrid.instance.getDataSource().items());
+  }
+
+  ngOnDestroy() {
+    if (this.gridStateKey$) { this.gridStateKey$.complete(); }
+    this.alive = false;
   }
 }

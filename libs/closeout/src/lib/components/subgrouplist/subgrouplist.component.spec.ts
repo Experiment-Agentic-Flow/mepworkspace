@@ -5,24 +5,37 @@ import { MockComponent } from 'ng-mocks';
 import { SubaddgroupComponent } from '../subaddgroup/subaddgroup.component';
 import { SubgroupComponent } from '../subgroup/subgroup.component';
 import { SubaddquoteComponent } from '../subaddquote/subaddquote.component';
-import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
-import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
-import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { CloseoutFacade, SubContractorGroup, SubContractor } from '@hcworkspace/persist';
+import { of, Observable } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Component, Input } from '@angular/core';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 class SubContractorGroupMock implements SubContractorGroup{
-  id: string;     name: string;
+  id: string;     
+  name: string;
   subtotal: number;
   tax: number;
   markup: number;
   overhead: number;
   calculated: boolean;
-  subContractors: import("../../../../../persist/src").SubContractor[];
+  subContractors: SubContractor[];
   total: number;
   deleted: boolean;
 }
 
+@Component({ template: '', selector: 'mep-subquotelist' })
+  class SubquotelistMockComponent {
+    @Input() currencySymbol$: Observable<string>;
+    @Input() subContractors: SubContractor[];
+  }
+
+@Component({ template: '', selector: 'mep-subgroupfooter' })
+class SubgroupfooterMockComponent {
+  @Input() currencySymbol$: Observable<string>;
+  @Input() subContractorGroup: SubContractor[];
+  @Input() index: number;
+}
 
 describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
@@ -34,18 +47,48 @@ describe('SubgrouplistComponent', () => {
     subGroups$: of(),
     updateSub() {}
   }
+
+  const aptrinsicStub = <any> {
+    aptrinsicTrack(e, o) {},
+
+    CL_ChangeDirectLaborType:  "Closeout - Change Direct Labor Type",
+    NewType: "NewType",
+    WasOldFilledIn: "Was Old Filled In",
+    IsNewFilledIn: "Is New Filled In",
+  
+    CL_ChangeTax: "Closeout - Change Tax",
+    CL_ChangeOverhead: "Closeout - Change Overhead",
+    CL_ChangeMarkup: "Closeout - Change Markup",
+    CL_ChangeAdjustment:"Closeout - Change Adjustment", 
+  
+    Activity: "Activity",
+    Level: "Level",
+    IsChange: "Is Change",
+    Value: "Value",
+  
+    CL_ChangeBurden: "Closeout - Change Burden",
+    CL_ChangeFringe: "Closeout - Change Fringe",
+    TableType: "Table Type",
+    AreBothPopulated: "Are Both Populated",
+  
+    CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
+    RowNum: "Row #",
+    NewName: "New Name"
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub}
       ],
       declarations: [ SubgrouplistComponent,
+      SubquotelistMockComponent,
+      SubgroupfooterMockComponent,
       MockComponent(SubaddgroupComponent),
       MockComponent(SubgroupComponent),
-      MockComponent(SubaddquoteComponent),
-      MockComponent(SubquotelistComponent),
-      MockComponent(SubgroupfooterComponent)
+      MockComponent(SubaddquoteComponent)
       ]
     })
     .compileComponents();
@@ -63,7 +106,56 @@ describe('SubgrouplistComponent', () => {
 
 
   it('should call footerDataChange', () => {
+    var mock = new SubContractorGroupMock();
+    mock.subContractors = new Array<SubContractor>();
+    mock.subContractors.push( { id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    component.subGroupState = new Array< SubContractorGroupMock>();
+    component.subGroupState.push(mock);
+    
    const subContractorGroupModel = new SubContractorGroupMock();
+   spyOn(closeoutFacadeStub, 'updateSub');
+   component.footerDataChange(subContractorGroupModel);
+   expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
+  });
+
+  it('should call footerDataChange tax', () => {
+    var mock = new SubContractorGroupMock();
+    mock.subContractors = new Array<SubContractor>();
+    mock.subContractors.push( { id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    component.subGroupState = new Array< SubContractorGroupMock>();
+    component.subGroupState.push(mock);
+    
+   const subContractorGroupModel = new SubContractorGroupMock();
+   subContractorGroupModel.tax = 1;
+   spyOn(closeoutFacadeStub, 'updateSub');
+   component.footerDataChange(subContractorGroupModel);
+   expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
+  });
+
+
+  it('should call footerDataChange overhead', () => {
+    var mock = new SubContractorGroupMock();
+    mock.subContractors = new Array<SubContractor>();
+    mock.subContractors.push( { id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    component.subGroupState = new Array< SubContractorGroupMock>();
+    component.subGroupState.push(mock);
+    
+   const subContractorGroupModel = new SubContractorGroupMock();
+   subContractorGroupModel.overhead = 1;
+   spyOn(closeoutFacadeStub, 'updateSub');
+   component.footerDataChange(subContractorGroupModel);
+   expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
+  });
+
+  it('should call footerDataChange markup', () => {
+    var mock = new SubContractorGroupMock();
+    mock.subContractors = new Array<SubContractor>();
+    mock.subContractors.push( { id: '', name: '', using: true, lumpSum: 1, deleted: false, active: true });
+    component.subGroupState = new Array< SubContractorGroupMock>();
+    component.subGroupState.push(mock);
+    
+   const subContractorGroupModel = new SubContractorGroupMock();
+   subContractorGroupModel.markup = 1;
    spyOn(closeoutFacadeStub, 'updateSub');
    component.footerDataChange(subContractorGroupModel);
    expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
@@ -125,8 +217,8 @@ describe('SubgrouplistComponent', () => {
     expect(closeoutFacadeStub.updateSub).toHaveBeenCalled();
     expect(component.currentlyEditingSubContractorGroup).toBeNull();
   });
-   
-  it('should handle Enter/Escape keyup events', () => { 
+
+  it('should handle Enter/Escape keyup events', () => {
     // set up for private method
     const subContractorGroupModel = new SubContractorGroupMock();
     subContractorGroupModel.name = 'test';

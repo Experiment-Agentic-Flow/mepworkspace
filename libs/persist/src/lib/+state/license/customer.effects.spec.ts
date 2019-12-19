@@ -12,7 +12,7 @@ import { hot } from '@nrwl/nx/testing';
 
 import { CustomerEffects } from './customer.effects';
 import { LoadCustomer, CustomerLoaded, CustomerSelected } from './customer.actions';
-import { RestLicenseService } from '../../license/services/rest-license.service';
+import { RestLicenseService } from '@hcworkspace/meplicense';
 
 describe('CustomerEffects', () => {
   const customer : Customer = {

@@ -1,28 +1,39 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { empty } from "rxjs";
+import { empty, of } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TicksheetTotalsComponent', () => {
   let component: TicksheetTotalsComponent;
   let fixture: ComponentFixture<TicksheetTotalsComponent>;
 
-  beforeEach(async(() => {
+  const estimateFacadeStub = {
+    get currency$() {
+      return of();
+    }
+  };
 
+  beforeEach(async(() => {
     const storeStub = <any>{
-      select(selector: any) { return empty(); },
-      dispatch(action: any) { }
-  }
+      select() {
+        return empty();
+      },
+      dispatch(action: any) {}
+    };
     TestBed.configureTestingModule({
-      declarations: [ TicksheetTotalsComponent ],
-       providers: [
-        { provide: Store, useValue: storeStub }]
-    })
-    .compileComponents();
+      declarations: [TicksheetTotalsComponent],
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        { provide: Store, useValue: storeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
+      ]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
-
     fixture = TestBed.createComponent(TicksheetTotalsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

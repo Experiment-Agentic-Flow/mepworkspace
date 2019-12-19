@@ -47,8 +47,7 @@
     </dxi-column>
 
     <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }"
-      [visible]="!featureFlagData.TruEst_UKLicense">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
       <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
       <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
         message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
@@ -56,16 +55,14 @@
     </dxi-column>
 
     <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }"
-      [visible]="!featureFlagData.TruEst_UKLicense">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
       <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
         message="Fringe must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
     </dxi-column>
 
-    <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="defaultCell" width="100"
-      [allowEditing]="false" [visible]="!featureFlagData.TruEst_UKLicense">
+    <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="defaultCell" width="100">
       <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
     </dxi-column>
 
@@ -90,14 +87,14 @@
       {{cell.column.caption}}
     </div>
     <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">Cost
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">Fringe
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">Hourly Cost
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
     <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
-      ({{currencyCode}})</div>
+      ({{currencySymbol$ | async}})</div>
 
     <!-- Cell Templates-->
     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"

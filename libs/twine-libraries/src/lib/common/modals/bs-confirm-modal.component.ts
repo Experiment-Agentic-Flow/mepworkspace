@@ -71,7 +71,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
     else if (this.focused)
       return "2px solid #009AD9";
     else
-      return "none";
+      return "2px solid #DCDCDD";
   }
 
   init(data: ConfirmModalData) {
@@ -108,7 +108,7 @@ export class BsConfirmModalComponent extends BsBaseModal {
       if (event.keyCode == Key.Enter) {
         if (this.hasChanges) {
           this.validatorBlur(this);
-          if (!this.hasError) {
+          if (!this.hasError && !this.okDisabled) {
             this.onOk();
           }
         }

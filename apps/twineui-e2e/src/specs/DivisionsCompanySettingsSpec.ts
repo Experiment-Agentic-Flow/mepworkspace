@@ -16,6 +16,7 @@ const params = browser.params;
 const dashboardPage = new DashboardPage();
 const usersPage = new UsersPage();
 
+
 const jsonCompanyDivisions = require('../testData/divisionsCompanySettingsData.json');
 
 

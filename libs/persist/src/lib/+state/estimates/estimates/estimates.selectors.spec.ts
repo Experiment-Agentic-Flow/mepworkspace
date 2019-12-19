@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, Currency } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -25,20 +25,32 @@ describe('Estimates Selectors', () => {
           laborUnits: null,
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
-          physicalDrawings: physicalDrawings
+          physicalDrawings: physicalDrawings,
+          currency: Currency.USD,
+          mcaaLaborChosen: false,
+          status: 'string'
         });
 
     storeState = {
       estimates: {
         estimateList: [
           createEstimates('PRODUCT-AAA', 'name', false, MeasurementSystem.MetricScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
-          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), <any>['drawing1', 'drawing2']),
+          createEstimates('PRODUCT-BBB', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(),
+            <any>[
+              { id: 'drawing1', name: 'name-drawing1' },
+              { id: 'drawing2', name: 'name-drawing2' }
+            ]),
           createEstimates('PRODUCT-CCC', 'name', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date()),
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
         loaded: true,
-        selectedEstimateLoaded: true
+        selectedEstimateLoaded: true,
+        selectedPhysicalDrawingId: 'drawing2',
+        estimatesNavigationList: {
+          estimate1: 'estimate1-id',
+          estimate2: 'estimate2-id'
+        }
       }
     };
   });
@@ -52,6 +64,110 @@ describe('Estimates Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+    describe('getEstimateSetupNavigationList()', () => {
+
+      it('should return the list of estimate set up navigation urls, for each estimate', () => {
+        const result = estimatesQuery.getEstimateSetupNavigationList(storeState);
+        expect(result).toEqual({
+          estimate1: 'estimate1-id',
+          estimate2: 'estimate2-id'
+        });
+      });
+
+      it('should return an empty list of the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false,
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
+        expect(result).toEqual({ });
+      });
+
+      it('should return an empty list if the navigation list is empty and an estimate is loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationList(updatedState);
+        expect(result).toEqual({ });
+      });
+
+    });
+
+
+    describe('getEstimateSetupNavigationUrl()', () => {
+      it('should return the url for the selected estimate', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate2',
+            estimatesNavigationList: {
+              estimate1: 'estimate1-id',
+              estimate2: '/urlforselectedestimate'
+            }
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/urlforselectedestimate');
+      });
+
+      it('should return the default nav url when an estimate is selected and estimatesNavigationList does not exist', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate1'
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
+
+      it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
+
+      it('should return /estimate-setup/drawings if not url has been saved', () => {
+        const updatedState = {
+          estimates: {
+            loaded: true,
+            selectedId: 'estimate1-id',
+            estimatesNavigationList: {
+              estimate1: 'estimate1-id',
+              estimate2: ''
+            }
+          }
+        };
+
+        const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
+        expect(result).toEqual('/estimate-setup/drawings');
+      });
+    });
+
+    it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
+      storeState.estimates.selectedId = "PRODUCT-BBB";
+      storeState.selectedPhysicalDrawingId = "drawing2";
+      const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
+      expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
+    });
+
+    it('getSelectedPhysicalDrawingId() should return the selected physical drawing id', () => {
+      const result = estimatesQuery.getSelectedPhysicalDrawingId(storeState);
+      expect(result).toEqual('drawing2');
+    });
+
     it('getSelectedEstimate() should return the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimate(storeState);
       const selId = getEstimatesId(result);
@@ -61,7 +177,10 @@ describe('Estimates Selectors', () => {
 
     it('getSelectedEstimatePhysicalDrawings should return the physical drawings of the selected estimate', () => {
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
-      expect(result).toEqual(<any>['drawing1', 'drawing2']);
+      expect(result).toEqual(<any>[
+        { id: 'drawing1', name: 'name-drawing1' },
+        { id: 'drawing2', name: 'name-drawing2' }
+      ]);
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
@@ -77,7 +196,7 @@ describe('Estimates Selectors', () => {
 
       expect(result).toEqual([]);
     });
-      
+
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = estimatesQuery.getLoaded(storeState);
 
@@ -94,6 +213,12 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('getCurrency() should return the currency of the selected estimate', () => {
+      const results = estimatesQuery.getCurrency(storeState);
+
+      expect(results).toBe(Currency.USD);
     });
   });
 });

@@ -1,30 +1,51 @@
 <div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
   <div class="d-flex flex-row-reverse">
-    <div style="margin: 4px 28px 0px 14px;">
-      <i class="ticons ticons-content_close close-button" (click)="cancel()"></i>
+    <div style="margin: 4px 28px 11px 14px;">
+      <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0"></i>
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
-    <div id="esc-text" class="esc-text" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0">Esc</div>
+    <div id="esc-text" class="esc-text" (click)="cancel()">Esc</div>
   </div>
 
+  <!-- For 2-Screen Wizard, put this back to div: [ngSwitch]="step"-->
   <div
-    [ngSwitch]="step"
     class="content"
     ondragstart="return true;"
     ondrop="return false;"
     style="width:689px !important"
   >
-    <div *ngSwitchCase="1">
+    <!-- 2-Screen: *ngSwitchCase="1"-->
+    <div>
       <div class="centerVertical">
         <div id="wizard1-title" class="create-new-costlibrary center-item">{{ nomenclature.wizard1Title }}</div>
       </div>
+      <!-- 2-Screen
       <div>
         <div class="cost-step-indicator">
           <mat-icon id="wizard1-step-indicator" svgIcon="wizard:eststep10f2complete" inline="true"></mat-icon>
         </div>
       </div>
-      <div id="wbs-box" class="row w-100 ml-0 mr-0" style="margin-top: 68px;">
+      -->
+      <!-- 1-Screen -->
+      <div class="flexRowStatic cost-library-name-row" style="margin-top: 68px;">
+        <text-input
+          [id]="'name'" #nameEditor
+          [textInput]="name"
+          [includeMagicLabel]="true"
+          label="Cost Library Name"
+          i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
+          placeHolder="Cost Library Name"
+          [maxLength]="consts.maxLengths.costLibraryName + 1"
+          [isCssTextInput]="true"
+          (initialized)="nameEditor.autoFocus(false)"
+          [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false">
+        </text-input>
+      </div>
+
+      <!-- 2-Screen: Remove mt-5, and move style attr from above to here -->
+      <div id="wbs-box" class="row w-100 ml-0 mr-0 mt-5">
         <chip-wbsbox
           [id]="'cl-wizard-wbs'"
           [config]="wizardWbsChipConfig"
@@ -40,26 +61,17 @@
         class="d-flex flex-row text-input-parent w-100 mt-5"
         [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'"
       >
-        <div class="flex-column" style="padding-left: 5px;">
+        <div class="flex-column" style="padding-left: 5px; cursor: default">
           <div id="multi-pricing-title" class="cost-center-content">{{ nomenclature.enableMultiDimentional }}</div>
           <div id="enable-multi-pricing" class="multi-pricing-on">{{ nomenclature.multiPricingOn }}</div>
         </div>
         <div class="flex-column">
-          <div id="cost-center-toggle-button" style="width: 32px; height: 32px; cursor: pointer;">
-            <div
-              *ngIf="!enableOrDisableButtons"
-              (click)="setSwitchOnOrOff()"
-              tabindex="0"
-              (keyup)="onTabKeySwitchGroup($event)"
-            >
+          <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
+          (keyup)="onTabKeySwitchGroup($event)" style="width: 32px; height: 32px; cursor: pointer;">
+            <div *ngIf="!enableOrDisableButtons" >
               <i class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:32px"></i>
             </div>
-            <div
-              *ngIf="enableOrDisableButtons"
-              (click)="setSwitchOnOrOff()"
-              tabindex="0"
-              (keydown)="onTabKeySwitchGroup($event)"
-            >
+            <div *ngIf="enableOrDisableButtons">
               <i class="ticons ticons-toggle_on" style="color: #005f9e;font-size:32px"></i>
             </div>
           </div>
@@ -89,6 +101,7 @@
       </div>
     </div>
 
+    <!--Uncomment it for For 2-Screen Wizard
     <div *ngSwitchCase="2">
       <div class="centerVertical">
         <div id="wizard2-title" class="create-new-costlibrary center-item">{{ nomenclature.wizard2Title }}</div>
@@ -99,7 +112,7 @@
         </div>
       </div>
 
-      <!-- Cost Library Name field -->
+      // Cost Library Name field
       <div class="flexRowStatic cost-library-name-row">
         <text-input
           [id]="'name'" #nameEditor
@@ -204,11 +217,12 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>-->
 
     <div style="width: 100%; margin-top: 43px;" class="d-flex flex-row">
       <!-- Tests require ids -->
       <div id="previous-button">
+        <!-- 2-Screen
         <primary-button
           *ngIf="step > 1"
           width="180px"
@@ -222,10 +236,11 @@
           [rightIcon]="false"
           (onButton)="previous()"
         >
-        </primary-button>
+        </primary-button>-->
       </div>
       <div class="flex-fill"></div>
       <div id="next-button">
+        <!-- 2-Screen
         <primary-button
           *ngIf="!currentStepIsLast"
           width="180px"
@@ -239,11 +254,11 @@
           [disabled]="nextDisabled"
           (onButton)="next()"
         >
-        </primary-button>
+        </primary-button>-->
       </div>
       <div id="create-button">
+        <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
         <primary-button
-          *ngIf="currentStepIsLast"
           width="180px"
           height="44px"
           id="create"
@@ -253,8 +268,9 @@
           i18n-title="Create page aria label for arrow@@CostLibraryCreationComponent_CreateArrowAriaLabel"
           [svgIcon]="'wizard:rightarrow'"
           [disabled]="createButtonDisabled"
-          (onButton)="next()"
+          (onButton)="createCostLibrary()"
         >
+        <!-- 2-Screen: Put next back to onButton -->
         </primary-button>
       </div>
     </div>

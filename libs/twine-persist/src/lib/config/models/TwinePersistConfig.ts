@@ -1,5 +1,7 @@
 export interface TwinePersistConfig {
-    // TODO: Remove unneeded stuff, and factor out common ones
+    // NOTE: this is basically a copy of PersistConfig.  Twine is not using much of what 
+    // is here (mainly the Twine-specific "costLibraryURI", "unitURI", and "wbsURI").
+    // At some point it would make sense to factor out the common properties. 
     production: boolean;
     estimateURI: string;
     toolsURI: string;
@@ -17,6 +19,8 @@ export interface TwinePersistConfig {
     drawingsURI: string;
     closeoutURI: string;
     costLibraryURI: string;
+    unitURI: string;
+    wbsURI: string;
 
     productSKUv2: string;
     trialproductSKU: string;

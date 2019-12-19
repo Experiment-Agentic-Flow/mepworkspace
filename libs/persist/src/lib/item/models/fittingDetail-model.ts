@@ -29,6 +29,7 @@ export interface FittingSizeViewModel
     stdLaborHours: number | null;
     decSizes: FittingDataDecimalSizeViewModel[];
     harrisonPriceData?: number;
+    calculatedPriceUnit: string;
 }
 
 export interface FittingDataDecimalSizeViewModel

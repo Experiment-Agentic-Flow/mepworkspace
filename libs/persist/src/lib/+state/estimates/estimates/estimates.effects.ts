@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, switchMap, mergeMap, mapTo } from 'rxjs/operators'
+import { map, switchMap, mergeMap, mapTo, take } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -29,7 +29,9 @@ import {
   LoadEstimate,
   LoadEstimateSuccess,
   LoadEstimateError,
-  EstimateLaborUpdated
+  EstimateLaborUpdated,
+  FetchThumbNails,
+  ThumbNailsLoaded
 } from './estimates.actions';
 import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -41,24 +43,39 @@ export class EstimatesEffects {
   loadEstimates$ = this.dataPersistence.fetch(
     EstimatesActionTypes.LoadEstimates,
     {
-      run: (a: LoadEstimates, state: EstimatesState) => {
-        // Load estimates and first drawing for each estimate.
-        // Will emit EstimatesLoaded, EstimateFirstDrawingLoaded, EstimateFirstDrawingLoaded...
+      run:(a: LoadEstimates, state: EstimatesState) => {
         return this.restestimateService.getEstimates().pipe(
-          switchMap(estimates => merge(
-            of(new EstimatesLoaded(estimates)),
-            from(estimates).pipe(
-              mergeMap(estimate => this.restestimateService.getFirstDrawingForEstimate(estimate.id), undefined, 2),
-              map(drawing => new EstimateFirstDrawingLoaded(drawing))
-            ))
-          )
-        );
+          map(data => {
+            return new EstimatesLoaded(data);
+          })
+        )
       },
-      onError: (action: LoadEstimates, error) => {
+      onError:(action: LoadEstimates, error) => {
         console.error('Estimates Loaded Error', error);
         this.apiErrorRaise(error, 'LoadEstimates');
         return new EstimatesLoadError(error);
       }
+    }
+  );
+
+  @Effect() 
+  loadThumbNails$ = this.dataPersistence.fetch(
+    EstimatesActionTypes.FetchThumbNails,
+    {
+      run:(a:FetchThumbNails, state: EstimatesState) => {
+        return this.restestimateService.getThumbNails(a.payload).pipe(
+          map(data => {
+            return new ThumbNailsLoaded(data);
+          })
+        )
+
+      },
+      onError:(action: FetchThumbNails, error) => {
+        console.error('Estimates ThumbNail Error', error);
+        this.apiErrorRaise(error, 'FetchThumbNails');
+        return new EstimatesLoadError(error);
+      }
+
     }
   );
 
@@ -113,7 +130,7 @@ export class EstimatesEffects {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
         mergeMap(data =>
-          [ 
+          [
             new EstimateEdited(data),
             new EstimateLaborUpdated()
           ]
@@ -170,19 +187,21 @@ export class EstimatesEffects {
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
-    private estimatseFacade: EstimatesFacade) { }
+    private estimatseFacade: EstimatesFacade
+    ) { }
+
   errorMessage = { customText: '', error: '' }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
       this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
     }
     else {
-      //A client-side or network error occurred.	          
+      //A client-side or network error occurred.
       console.error('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);

@@ -2,37 +2,40 @@ import { element, by, browser, protractor } from "protractor";
 import { MyGlobals } from '../../globals';
 import { CompanyDivisions } from './divisionsCompanySettingsPage';
 import { Common } from "../utils/common.util";
+import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 
 const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 const jsonCommonData = require('../testData/commonData.json');
 
 const companyDivisions = new CompanyDivisions();
 const common = new Common();
+const costLibraryCreationWizard = new ItemsAssemblies();
+const itemsAssemblies = new ItemsAssemblies();
 
 export class CostTypeTable {
 
-    costTypesBreadCrumb = element(by.css("a[class='crumb-title']"));
+    costTypesBreadCrumb = element(by.id("bcrumb0"));
     pageHeader = element(by.css("span[title='COST LIBRARIES AND SYSTEM-LEVEL TABLES']"));
     costTypeTextTitle = element(by.css("div[id='cost-type-tables-title-bar'] > a > span"));
     moreButton = element.all(by.id("cost-type-more-menuButton"));
     moreDropDownList = element.all(by.css("div > more-menu > div > ul"));
-    moreDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row > div > div > div:nth-child(4) > more-menu > div > ul > li"));
+    moreDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row > div > div > div:nth-child(5) > more-menu > div > ul > li"));
     deleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
     duplicateOption = element.all(by.id("bsdropdown-noroute-item-Duplicate"));
     columnHeaders = element.all(by.css("div[class='row align-items-center w-100 header-row'] > div[data-placement='top']"));
     costCategoryField = element.all(by.css("text-input > div"));
     costCategoryInputField = element.all(by.css("input[placeholder='Enter a cost category name...']"));
-    costTypeDropDown = element.all(by.css("button[class='dropdown-toggle bs-combo combo-outer']"));
+    costTypeDropDown = element.all(by.css("button[class='dropdown-toggle bs-combo comboClass bs-combo-border']"));
     dateModified = element.all(by.css("div[ng-reflect-klass='centerVertical col-3 pr-2']"));
-    costTypeDropDownField = element.all(by.css("span[class='selected-text useEllipses']"));
-    costTypeDropDownList = element.all(by.css("ul[ng-reflect-klass='dropdown-menu dropdown-list']"));
-    costTypeDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row  > div > div > div:nth-child(2) > div > bs-combo-box > div > ul > li"));
+    costTypeDropDownField = element.all(by.css("span[class='selected-text']"));
+    costTypeDropDownList = element.all(by.css("ul[class='dropdown-menu dropdown-list dropdown-menu-right show']"));
+    costTypeDropDownListItemsRow1 = element.all(by.css("hcworkspace-costtypetable > div > div:nth-child(3) > div:nth-child(3) > div:nth-child(1) > hcworkspace-costtype-row  > div > div > div:nth-child(3) > div > bs-combo-box > div > ul > li"));
     costCategoryError = element(by.css("text-input > text-input-error > div[class='field-error-message']"));
     addButton = element(by.css("button[class='primary-button centerVertical d-flex flex-row text-button']"));
     newlyAddedRow = element(by.css("div[class='row-header-new']"));
     newCostCategoryName = element(by.css("input[id='costcategory-name-undefined']"));
     newCostCategoryNameBorderBottom = element.all(by.css("text-input > div")).last();
-    newCostTypeDropDownField = element.all(by.css("span[class='placeholder-text useEllipses']"));
+    newCostTypeDropDownField = element.all(by.css("span[class='placeholder-text']"));
     costTypePlaceholder = element(by.css("span[class='placeholder-text placeholder-style']"));
     costCategories = element.all(by.css("div[class='text-input-div-medium text-input-div-noborder']"));
     costTypeValue = element.all(by.className("flexColumnFill useEllipses"));
@@ -42,7 +45,7 @@ export class CostTypeTable {
     costTypeTableHeader = element(by.css("span[class='text-title']"));
     settingsIcon = element(by.id("settingsSvg"))
     settingsPanel = element(by.id("settingsPanel"));
-    closeButton = element(by.css("i[id='close']"));
+    closeButton = element(by.css("div[id='closeButton']"));
     pencilIcon = element(by.css("i[class='ticons ticons-edit cost-type-settings-edit']"));
     tableNameInputTextBox = element(by.css("input[id='name-']"));
     tableNameBarSettingsPanel = element(by.id("name-Bar"));
@@ -53,6 +56,9 @@ export class CostTypeTable {
     dateModifiedSettingsPanel = element.all(by.css("div[class='activity-details']")).get(0);
     lastModifiedSettingsPanel = element.all(by.css("div[class='activity-details']")).get(1);
     createdOnSettingsPanel = element.all(by.css("div[class='activity-details']")).get(2);
+
+    snackBar = element(by.css("table[id='snackbar'] tr td "));
+    snackBarUndo = element(by.css("table[id='snackbar'] tr td span"));
 
 
     //Method to retrieve cost category count before adding a new cost category
@@ -83,19 +89,19 @@ export class CostTypeTable {
     // Method to verify the dropdown list items of new cost category row
     verifyNewCostCategoryRowDropdownListItems(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/bs-combo-box/div/ul/li'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/bs-combo-box/div/ul/li'));
         common.compareDropDownMenuItemsWithExpectedListItems(this.costTypeDropDown.last(), this.costTypeDropDownList.last(), newRowDropdownListItems, jsonCostTypesTable.dropDownListItems.costTypeDropDownListItems)
     }
 
     ensureEachDropdownListItemInNewlyAddedRowIsClickable(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/combo-box/div/div[2]/div/span'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span'));
         common.validateAccessibilityOfDropDownListItems(this.costTypeDropDown.last(), newRowDropdownListItems)
     }
 
     ensureAccessibiltyOfNewRowCostTypeListItemsThroughArrowKeys(): any {
         const title = MyGlobals.costCategoryName;
-        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[2]/div/combo-box/div/div[2]/div/span'));
+        const newRowDropdownListItems = element.all(by.xpath('//input[@ng-reflect-model="' + title + '"]/ancestor::hcworkspace-costtype-row/div/div/div[3]/div/combo-box/div/div[2]/div/span'));
         common.accessingDropDownListItemsUsingArrowKeys(this.costTypeDropDown.last(), newRowDropdownListItems);
     }
 
@@ -225,4 +231,12 @@ export class CostTypeTable {
         this.newCostCategoryName.sendKeys(common.fnRandomChar());
         browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     }
+
+    //Method to verify that change in status of CL from settings panel is reflected on the tile in libraries page
+    selectingCLTileWithSpecificName(): void {
+        const title = MyGlobals.costLibrariesList;
+        const clTile = element(by.xpath("//div/span[contains(text(), '" + title + "')]/ancestor::div[@id='cost-library-tile-view-card']/div/i"));
+        clTile.click();
+    }
+
 }

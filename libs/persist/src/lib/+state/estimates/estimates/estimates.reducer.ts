@@ -1,5 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import { Estimate } from './models/estimate';
+import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -20,7 +21,9 @@ export interface EstimatesState {
   loaded: boolean; // has the Estimates list been loaded?
   selectedEstimateLoaded: boolean; // has the selected estimate been loaded?
   error?: any; // last none error (if any)
-  estimateLaborChangeSaving: boolean //provices the busy spinner when user change labor units in editing estimate
+  estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
+  selectedPhysicalDrawingId?: string;
+  estimatesNavigationList: {[estimateId: string] : string};
 }
 
 export const initialStateEst: EstimatesState = {
@@ -28,19 +31,33 @@ export const initialStateEst: EstimatesState = {
   loaded: false,
   selectedId: null,
   selectedEstimateLoaded: false,
-  estimateLaborChangeSaving: false
+  estimateLaborChangeSaving: false,
+  selectedPhysicalDrawingId: null,
+  estimatesNavigationList: {}
 };
 
 export function estimatesReducer(
   state: EstimatesState = initialStateEst,
-  action: EstimatesAction
+  action: EstimatesAction | RouterNavigatedAction
 ): EstimatesState {
   switch (action.type) {
 
+    case ROUTER_NAVIGATED: {
+      if (action.payload.routerState.url.startsWith('/estimate-setup') && state.selectedId != null){
+        state = {
+          ...state,
+          estimatesNavigationList: {
+            ...state.estimatesNavigationList, 
+            [state.selectedId]: action.payload.routerState.url
+          }
+        }
+      };
+      break;
+    };
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
       };
       break;
     };
@@ -61,7 +78,20 @@ export function estimatesReducer(
       state = { ...state, estimateList };
       break;
     };
-   
+
+    case EstimatesActionTypes.ThumbNailsLoaded: {
+      const estimateList = [...state.estimateList];
+      action.payload.forEach(a => {
+        const target = estimateList.find(p => p.id == a.estimateId);
+        if (target) {
+          target.firstDrawingThumbUri = a.thumbnailPath;
+          target.firstDrawingRotation = a.rotation;
+        }
+      });
+      state = {...state, estimateList};
+      break;
+    };
+
     case EstimatesActionTypes.EstimateCreated: {
       state = {
         ...state,
@@ -70,7 +100,7 @@ export function estimatesReducer(
       };
       break;
     };
-   
+
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
@@ -112,10 +142,18 @@ export function estimatesReducer(
       break;
     };
 
+    case EstimatesActionTypes.SelectPhysicalDrawing: {
+      state = {
+        ...state,
+        selectedPhysicalDrawingId: action.drawingId
+      };
+      break;
+    };
+    
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
-     
+
       const updatedEstimate = {
         ...estimate,
         ...action.payload
@@ -127,7 +165,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: estimatelist,
-       
+
       };
       break;
     };
@@ -139,12 +177,12 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.LoadEstimate: {
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: false 
+        selectedEstimateLoaded: false
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload);
@@ -157,7 +195,7 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList],
-        selectedEstimateLoaded: true,
+        selectedEstimateLoaded: true
       };
 
       const index = state.estimateList.findIndex(estimate => estimate.id === action.payload.id);

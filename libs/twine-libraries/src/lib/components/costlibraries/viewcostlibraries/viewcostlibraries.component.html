@@ -1,44 +1,21 @@
 <div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
-  <div id="default-cost-library-tile-view-card" class="cost-library-card mr-3">
-    <!-- Mock data when not using persist -->
-      <div id="default-cost-library-card-default-image" class="cost-library-card-image" (click)="sampleCostLibraryNavigation()" (keyup)="onTabSampleCostLibraryNavigation($event)" tabindex="0">
+  <ng-container *ngIf="costLibraryCollection != null">
+    <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
+      <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
+        (keyup)="onTabCostLibraryNavigation($event, lib)" tabindex="0">
         <div id="toggleTile">
-          <div class="triangle-topright-grey"> </div>
-          <i class="ticons ticons-eye_visibility_off white-icon"></i>
+          <div id="status-indicator" [ngClass]="(lib.isOnline)? 'triangle-topright-green' : 'triangle-topright-grey'">
+          </div>
+          <i id="online-icon" *ngIf="lib.isOnline" class="ticons ticons-check white-icon"></i>
+          <i id="offline-icon" *ngIf="!lib.isOnline" class="ticons ticons-eye_visibility_off white-icon"></i>
         </div>
         <i class="ticons ticons-hard_hat"></i>
       </div>
-    <div id="default-cost-library-container-info" class="cost-library-card-container">
-      <div id="default-cost-library-card-info" class="cost-library-info">
-          <div id="default-cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
-            <span>Sample Cost Library</span>
-          </div>
-        <div id="cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-          <span>Owner: Trimble Inc</span>
-        </div>
-        <div id="cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
-          <span>Last Modified: Jan 13 2019 11:23:00 AM</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <ng-container *ngIf="costLibraryCollection != null">
-    <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
-        <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)" (keyup)="onTabCostLibraryNavigation($event, lib)" tabindex="0">
-          <div id="toggleTile">
-            <div id="status-indicator" [ngClass]="(lib.isOnline)? 'triangle-topright-green' : 'triangle-topright-grey'">
-            </div>
-            <i id="online-icon" *ngIf="lib.isOnline" class="ticons ticons-check white-icon"></i>
-            <i id="offline-icon" *ngIf="!lib.isOnline" class="ticons ticons-eye_visibility_off white-icon"></i>
-          </div>
-          <i class="ticons ticons-hard_hat"></i>
-        </div>
       <div id="cost-library-container-info" class="cost-library-card-container">
         <div id="cost-library-card-info" class="cost-library-info">
-            <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
-              <span>{{ lib.name }}</span>
-            </div>
+          <div id="cost-library-card-name" class="cost-library-name useEllipses" data-placement="top">
+            <span>{{ lib.name }}</span>
+          </div>
           <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
             <span>Owner: {{ lib.createdBy }}</span>
           </div>
@@ -47,8 +24,8 @@
           </div>
         </div>
       </div>
-      <div style="margin-left: 227px; margin-top: -28px;">
-        <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib)">
+      <div *ngIf="!lib.isDefault" style="margin-left: 227px; margin-top: -28px;">
+        <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib, deleteInput)">
         </more-menu>
       </div>
 
@@ -68,7 +45,7 @@
               <div id="type-delete" class="flex-column align-self-center"
                 style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
               <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
-                  [(ngModel)]="deleteText">{{ deleteInput.focus() }}</div>
+                  [(ngModel)]="deleteText" /></div>
             </div>
 
             <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
@@ -85,9 +62,28 @@
   </ng-container>
 </div>
 
+<bs-confirm-modal #costLibraryDeleteConfirmModal [id]="'costLibraryDeleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()">
+</bs-confirm-modal>
+
 <!-- For TypeScript strings -->
 <ng-container>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleted" i18n="Snackbar message for cost library deletion@@ViewCostLibrariesComponent_CostLibraryDeleted">Cost library successfully deleted</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOnline" i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOnline">Cost library successfully set to online</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOffline" i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOffline">Cost library successfully set to offline</span>
-</ng-container> 
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleted"
+    i18n="Snackbar message for cost library deletion@@ViewCostLibrariesComponent_CostLibraryDeleted">Cost library
+    successfully deleted</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOnline"
+    i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOnline">Cost library
+    successfully set to online</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOffline"
+    i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOffline">Cost library
+    successfully set to offline</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Title"
+    i18n="costLibraryDeleteConfirmModal@@Title">Confirm Delete Cost Library</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Paragraph"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@Paragraph">Deleting the selected cost library will permanently delete all of the items and assemblies (and
+    associated data). This operation cannot be undone.</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmText">Delete</span>
+  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator"
+    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
+</ng-container>

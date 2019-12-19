@@ -88,16 +88,6 @@ describe(`Input ${ChipComponent.name}`, () => {
     fixture.detectChanges();
   });
 
-  it("can enter edit", () => {
-    const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds([`${comp.id}-editor`]);
-
-    comp.edit();
-    fixture.detectChanges();
-    helper.mustHaveIds([`${comp.id}-editor`]);
-    expect(comp.isEditing).toBeTruthy();
-  });
-
   it("can cancel edit by focusout when no error", () => {
     comp.edit();
     fixture.detectChanges();
@@ -144,7 +134,6 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.onEditorFocusOut();
 
     fixture.detectChanges();
-    expect(comp.isEditing).toBeTruthy();
     expect(t1.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
 
     t1.textInput.value = '012345678901234567890123456789';
@@ -165,7 +154,6 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.applyChanges();
 
     fixture.detectChanges();
-    expect(comp.isEditing).toBeTruthy();
     expect(t1.textInput.errorCode).toBe('FieldDataError_CostCenterAlreadyExists');
   });
 });

@@ -1,4 +1,4 @@
-import { catchError, flatMap, map } from 'rxjs/operators';
+import { catchError, flatMap, map, take } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -11,17 +11,23 @@ import { CreateCustomBDItemModel } from '../models/custombditem-model';
 import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
+import { LicenseFacade } from '../../+state/license/license.facade';
+import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TicksheetService {
+  discriminator: Discriminator;
+
   constructor(
     @Inject(PersistConfigService) private env: PersistConfig,
     private httpClient: HttpClient,
     private estimatesFacade: EstimatesFacade,
-    private logsFacade: LogsFacade
-  ) {}
+    private logsFacade: LogsFacade,
+    private licenseFacade: LicenseFacade
+  ) { }
+
   getColumns(): Observable<GridColumn[]> {
     return of([
       {
@@ -92,7 +98,12 @@ export class TicksheetService {
   }
 
   getFlatSystems(selectedId: string): Observable<FlatSystemsView[]> {
-    return this.httpClient.get<FlatSystemsView[]>(this.env.estimateURI + '/system/listflattenedsystems/' + selectedId);
+    this.licenseFacade.isUkLicenseFlag$
+      .pipe(take(1))
+      .subscribe(flag => (this.discriminator = flag ? Discriminator.UK : Discriminator.US));
+    return this.httpClient.get<FlatSystemsView[]>(
+      this.env.estimateURI + '/system/listflattenedsystems/' + selectedId + '/' + this.discriminator + '?api-version=2.0'
+    );
   }
 
   getPicklistParts(takeoffPicklistId: string): Observable<TakeoffPartView[]> {

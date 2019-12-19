@@ -17,6 +17,8 @@ import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "wijmo/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
+import { nameof } from "../../../utils/nameof"; 
+import { ItemFieldNames } from 'apps/twineui/src/app/dto/item'; 
 
 @Component({
     selector: "item-row-container",
@@ -25,7 +27,7 @@ import { ItemUpdate } from "../ItemRowContainer/item-row";
         "./ItemRowContainerComponent.css"
     ]
 })
-export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
+export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     //private itemUpdateSub: any;
 
     // Mainly for test
@@ -49,13 +51,50 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     collapseChildWbsLists: Subject<any> = new Subject();
 
     public menuItems: DropdownItem[] = [];
-    public unitSearchProvider; // TODO
     private _updatedSubscription: Subscription;
-    private nameof = <T>(name: keyof T) => name;
 
-    // Experiment
-    public active = false;
-    @Input() useOptimize: boolean;
+    private _flatWbses: WbsTypeVM[] = [];
+    private _hierWbses: WbsTypeVM[] = [];
+
+    get selectedHierWbsTypes(): WbsTypeVM[] {
+        this._hierWbses = [];
+
+        if (!this.selectedChipWbsTypes)
+            return this._hierWbses;
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (child)
+                this._hierWbses.push(wt);
+        });
+
+        return this._hierWbses;
+    }
+
+    get selectedFlatWbsTypes(): WbsTypeVM[] {
+        this._flatWbses = [];
+
+        if (!this.selectedChipWbsTypes)
+            return this._flatWbses;
+
+        this.selectedChipWbsTypes.forEach (wt => {
+            //if wt has no, or only one child wbs type, this is a flat type
+            let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
+
+            if (child)
+                child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
+
+            if (! child)
+                this._flatWbses.push(wt);
+        });
+
+        return this._flatWbses;
+    }
 
     constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
     }
@@ -69,7 +108,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
             this.initFromInputs();
         
-        if (changes[this.nameof<ItemRowContainerComponent>("updated$")])
+        if (changes[nameof<ItemRowContainerComponent>("updated$")])
             this.initFromUpdated();
 
         if (changes["itemRow"] && changes["itemRow"].currentValue){
@@ -84,6 +123,10 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             menuItem.key = MoreKeys.Delete;
             menuItem.disabled = this.itemRow.item.pendingDelete;
             this.menuItems.push(menuItem);
+
+            if (this.isExpanded){
+                setTimeout(() => this.setTabsHeights(), 350);
+            }
         }
     }
  
@@ -116,7 +159,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
 
         this._updatedSubscription = this.updated$.subscribe(update => {
             if (update.item === this.item) {
-                if (update.fieldName === this.nameof<Item>("id")) {
+                if (update.fieldName === nameof<Item>("id")) {
                     this.itemWasCreated();
                 }
             }
@@ -144,9 +187,6 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         return this.expanded && this.expanded.itemRow === this.itemRow;
     }
 
-    ngOnInit(){
-    }
-
     onExpandKeyUp(event: KeyboardEvent) {
         if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
             this.onExpandCollapseClick();
@@ -159,7 +199,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
-        const expanding =  ! this.expanded.itemRow
+        const expanding =  ! this.expanded.itemRow;
         if (expanding) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
@@ -191,10 +231,49 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 
-    private setTabsHeights() {
-        const client = window.innerHeight;
+    onResize() { 
+        // TODO: Throttle resize events 
+        if (this.isExpanded) 
+            setTimeout(() => this.setTabsHeights(), 250); 
+    }
 
-        let div = document.getElementById(`${this.id}-tab1content`);
+    get allCostsCentersAreUnselected(): boolean {
+        // Do we have any cost centers?  
+        if (this.itemRow.collections.costCenters && this.itemRow.collections.costCenters.length > 0) {
+            // yes, are no cost item rows being displayed?
+            if (this.itemRow.costItems.length == 0) {
+                  // none are displayed, check if there are any costs for this item
+                  if (this.itemRow.item.costs && Object.keys(this.itemRow.item.costs).length > 0) {
+                    return true;  // filters must all be unselected
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private setTabsHeights() {
+        let id1 = `${this.id}-tab1content`;
+        let id2 = `${this.id}-tab2content`;
+
+        if (this.tabsComp) {
+            let index = -1;
+            for (let i = 0; i < this.tabsComp.tabs.length; i++) {
+                if (this.tabsComp.tabs[i].active) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index == 1) {
+                const tmp = id1;
+                id1 = id2;
+                id2 = tmp;
+            }
+        }
+
+        const client = window.innerHeight;
+        let div = document.getElementById(id1);
+        
         if (div !== undefined && div !== null) {
             const top = div.getBoundingClientRect().top;
 
@@ -202,8 +281,8 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
             const height = Math.max(0, client - top - 32);
             div.style.height = height + "px";
             
-            // Apply same height to tab2 even if it's hidden
-            div = document.getElementById(`${this.id}-tab2content`);
+            // Apply same height to the other tab even if it's hidden
+            div = document.getElementById(id2);
             if (div !== undefined && div !== null) {
                 div.style.height = height + "px";
             }
@@ -343,7 +422,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     // For now, we are passing it up
 
     costItemFieldChanged(itemRow: ItemRow, costItem: CostItem, values: object) {
-        itemRow.costItemUpdated(costItem);
+        itemRow.costItemUpdated(costItem, values);
 
 
         this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
@@ -404,12 +483,17 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
         const values = change["values"];
         const fieldName = values["fieldName"];
         
-        if (fieldName === this.nameof<Item>("id")){
+        if (fieldName === nameof<Item>("id")){
             this.itemWasCreated();
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
             // TODO: Disable inputs if pending delete/duplicate?
         } else {
+            // Reset height, esp. when adding first CT
+            if (fieldName === ItemFieldNames.costTypes && this.isExpanded) {
+                // A bit faster than others
+                setTimeout(() => this.setTabsHeights(), 150);
+            }
             // Relay the message
             this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
         }
@@ -418,7 +502,7 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     wbsItemAssigned(itemRow: ItemRow, wbsItem: WbsItem) {
         itemRow.item.wbses[wbsItem.wbsType.code] = wbsItem;
         // just one idea of how to pass this info back
-        const wbsesFieldName = this.nameof<Item>("wbses");
+        const wbsesFieldName = nameof<Item>("wbses");
         const values = {};
         const assign = {};
         assign[wbsItem.wbsType.code] = wbsItem;
@@ -427,13 +511,11 @@ export class ItemRowContainerComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onMouseEnter() {
-        this.active = true;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        this.active = false;
         if ( ! this.isExpanded)
             this.rowHelper.hoveringRow = undefined;
     }

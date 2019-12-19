@@ -1,6 +1,7 @@
 import { WbsVM } from './wbs';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { WbsTypeEntity } from '@hcworkspace/twine-persist';
+import { WbsHierarchyVM as WbsHierarchy } from "../viewModel/wbshierarchy";
 
 export class WbsTypeVM {
     id: string;
@@ -9,6 +10,9 @@ export class WbsTypeVM {
     order: number;
     parentId: string; // Only need this if the hierarchy is not built at the service.
     parent: WbsTypeVM;
+    rootWorkBreakDownTypeId: string;
+    wbsHierarchy: WbsHierarchy;
+    wbsHierarchyId: string;
     wbses: WbsVM[];
     isJobCostCategory: boolean;
     createdBy: string;
@@ -26,6 +30,8 @@ export class WbsTypeVM {
     vm.name = dto.name;
     vm.order = dto.order;
     vm.parentId = dto.parentWorkBreakDownTypeId;
+    vm.rootWorkBreakDownTypeId = dto.rootWorkBreakDownTypeId;
+    vm.wbsHierarchyId = dto.wbsHierarchyId;
     vm.created = dto.created;
     vm.isOnline = dto.isOnline;
     vm.lastModified = dto.lastModified;

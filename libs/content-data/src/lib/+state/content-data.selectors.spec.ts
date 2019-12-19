@@ -1,6 +1,7 @@
 import { LuckinsSearchResultsViewModel } from './../models/luckins-search-view.model';
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -13,13 +14,19 @@ describe('ContentData Selectors', () => {
       <any>{
         fittingEntryID: fittingEntryID
       };
+    const createItemDetails = (itemId: string): LuckinsFittingViewModel =>
+      <any>{
+        tsiItemCode: itemId
+      };
 
     storeState = {
       contentData: {
         list: [createContentData(1), createContentData(2)],
         selectedId: 2,
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        itemDetailsLoaded: true,
+        itemDetails: createItemDetails('123')
       }
     };
 
@@ -97,16 +104,23 @@ describe('ContentData Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = contentDataQuery.getError(storeState);
-
-      expect(result).toBe(ERROR_MSG);
-    });
-
     it('getSelectedId() should return the selected item id', () => {
       const result = contentDataQuery.getSelectedId(storeState);
 
       expect(result).toBe(2);
+    });
+
+    it("getItemDetailsLoaded() should return the current 'itemDetailsLoaded' status", () => {
+      const result = contentDataQuery.getItemDetailsLoaded(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it('getItemDetails() should return the itemDetails of ContentData', () => {
+      const result = contentDataQuery.getItemDetails(storeState);
+      const selectedTSICode = (result as LuckinsFittingViewModel).tsiItemCode;
+
+      expect(selectedTSICode).toBe('123');
     });
   });
 });

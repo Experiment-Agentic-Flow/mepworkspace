@@ -1,13 +1,22 @@
 import { GridColumn } from './../models/grid-column.model';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
 import { contentDataQuery } from './content-data.selectors';
-import { LoadContentData, RowItemSelected, ClearContentData } from './content-data.actions';
+import {
+  LoadContentData,
+  RowItemSelected,
+  ClearContentData,
+  ClearSelectedId,
+  LoadItemDetails,
+  LoadDataSourceItems,
+  CancelLoadPaging,
+  CancelLoadItemDetails
+} from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
-import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { DataFilter } from '../models/data-filter.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 @Injectable()
 export class ContentDataFacade {
@@ -16,14 +25,7 @@ export class ContentDataFacade {
   selectedContentData$ = this.store.select(contentDataQuery.getSelectedContentData);
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
-  itemDetails$: Observable<LuckinsFittingViewModel> = new Observable<LuckinsFittingViewModel>();
-  
-  private IsSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  isSearchingStatus$ = this.IsSearching.asObservable();
-
-  setIsSearchingStatus(status: boolean) {
-    this.IsSearching.next(status)
-  }
+  itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -39,10 +41,30 @@ export class ContentDataFacade {
 
   selectRowItem(itemId: string) {
     this.store.dispatch(new RowItemSelected(itemId));
-    this.itemDetails$ = this.contentDataService.getItemDetails(itemId);
+    this.loadItemDetails(itemId);
   }
 
   clearContentData() {
     this.store.dispatch(new ClearContentData());
+  }
+
+  clearSelectedId() {
+    this.store.dispatch(new ClearSelectedId());
+  }
+
+  loadItemDetails(itemId: string) {
+    this.store.dispatch(new LoadItemDetails(itemId));
+  }
+
+  loadDataSourceItems(contentData: LuckinsSearchResultsViewModel[]) {
+    this.store.dispatch(new LoadDataSourceItems(contentData));
+  }
+
+  cancelLoadPaging() {
+    this.store.dispatch(new CancelLoadPaging());
+  }
+
+  cancelLoadItemDetails() {
+    this.store.dispatch(new CancelLoadItemDetails());
   }
 }

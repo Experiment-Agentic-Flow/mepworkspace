@@ -6,9 +6,7 @@
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
         <item-row-container
-            [useOptimize]="useOptimize"
             [class.d-none]="!expanded.isExpanded"
-            size-to-parent 
             [library]="library"
             [selectedChipWbsTypes]="selectedChipWbsTypes"
             [expanded]="expanded"
@@ -31,10 +29,9 @@
             [class.d-none]="expanded.isExpanded"
             itemSize="64"
             style="height: auto; min-height: 100%" (scrolledIndexChange)="onScroll()">
-            <!-- Don't use size-to-parent, but above, or layout may have subtle problem where adding more chips pushes the container across the bottom -->
+            <!-- Don't use size-to-parent, but above, or layout may have subtle problem which adding more chips pushes the container across the bottom -->
             <ng-container *cdkVirtualFor="let itemRow of itemRows">
                 <item-row-container 
-                    [useOptimize]="useOptimize"
                     [library]="library"
                     [selectedChipWbsTypes]="selectedChipWbsTypes"
                     [expanded]="expanded"
@@ -55,6 +52,7 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
+    <span hidden id="ItemsContainerComponent_ItemAdded" i18n="Snackbar message for item creation@@ItemsContainerComponent_ItemAdded">Item successfully added</span>
     <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
     <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
     <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>

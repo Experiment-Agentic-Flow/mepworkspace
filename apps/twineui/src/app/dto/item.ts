@@ -4,7 +4,7 @@ export class ItemDto {
     static constraints = {
         code: {minLength: 0, maxLength: 30}, 
         description: {minLength: 0, maxLength: 300}, 
-        takeoffUnit: {minLength: 0, maxLength: 30}, 
+        takeOffUnit: {minLength: 0, maxLength: 30}, 
         partNumber: {minLength: 0, maxLength: 100},
         priceCode: {minLength: 0, maxLength: 100},
     };
@@ -12,7 +12,7 @@ export class ItemDto {
     libraryId: string;
     code: string;
     description: string;
-    takeoffUnit: string;
+    takeOffUnit: string;
     partNumber: string;
     priceCode: string;
     note: string;
@@ -25,4 +25,10 @@ export class ItemDto {
         const tokens = key.split('@');
         return tokens[0];
     }
+}
+
+export enum ItemFieldNames {
+    code = "code",
+    costTypes = "costTypes",
+    takeOffUnit = "takeOffUnit"
 }

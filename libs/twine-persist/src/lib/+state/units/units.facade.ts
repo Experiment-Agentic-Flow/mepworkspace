@@ -1,0 +1,62 @@
+import { Injectable } from '@angular/core';
+
+import { select, Store } from '@ngrx/store';
+
+import { UnitsPartialState } from './units.reducer';
+import { unitsQuery } from './units.selectors';
+import { LoadUnits, CreateUnit, UnitEdit, DeleteUnit, RestoreUnit, ClearUnitsError, ClearDeletedUnit, ClearRestoredUnit, ClearUnits, ClearCreatedUnit } from './units.actions';
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { JsonPatch } from '../../CrudService';
+
+@Injectable()
+export class UnitsFacade {
+  loaded$ = this.store.pipe(select(unitsQuery.getLoaded));
+  allUnits$ = this.store.pipe(select(unitsQuery.getAllUnits));
+  getCreated$ = this.store.pipe(select(unitsQuery.getCreated));
+  createdId$ = this.store.pipe(select(unitsQuery.getCreatedId));
+  deletedUnit$ = this.store.pipe(select(unitsQuery.getDeletedUnit));
+  unitsError$ = this.store.pipe(select(unitsQuery.getUnitsError));
+  restoredUnit$ = this.store.pipe(select(unitsQuery.getRestoredUnit));
+
+  constructor(private store: Store<UnitsPartialState>) { }
+
+  loadAllUnits() {
+    this.store.dispatch(new LoadUnits());
+  }
+
+  createUnit(units: UnitDto) {
+    this.store.dispatch(new CreateUnit(units));
+  }
+
+  editUnit(dto: UnitDto, patch: JsonPatch) {
+    this.store.dispatch(new UnitEdit(dto, patch));
+  }
+
+  deleteUnit(id: string) {
+    this.store.dispatch(new DeleteUnit(id));
+  }
+
+  clearCreatedUnit(){
+    this.store.dispatch(new ClearCreatedUnit());
+  }
+
+  restoreUnit(id: string) {
+    this.store.dispatch(new RestoreUnit(id));
+  }
+
+  clearUnits(){
+    this.store.dispatch(new ClearUnits());
+  }
+
+  clearUnitsError(){
+    this.store.dispatch(new ClearUnitsError());
+  }
+
+  clearDeletedUnit(){
+    this.store.dispatch(new ClearDeletedUnit());
+  }
+
+  clearRestoredUnit(){
+    this.store.dispatch(new ClearRestoredUnit());
+  }
+}

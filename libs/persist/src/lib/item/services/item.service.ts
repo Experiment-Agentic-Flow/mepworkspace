@@ -1,3 +1,4 @@
+import { switchMap } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
@@ -7,12 +8,14 @@ import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CatalogFolder } from '../models/folder-model';
-import { catchError } from 'rxjs/operators';
+import { catchError, take } from 'rxjs/operators';
 import { ScheduleFittings } from '../models/scheduleFittings-model';
 import { FittingDetail } from '../models/fittingDetail-model';
 import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
 import { PricingViewModel } from '../models/pricingview-model';
 import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting, SeedSystemPayload } from '../models/picklist.model';
+import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
+import { LicenseFacade } from '../../+state/license/license.facade';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +24,6 @@ export class ItemService {
 
   // devnote: need behavior subject so we can intialize it which allows
   // first time call from app to get that first value
-
   private systemsToUpdate: BehaviorSubject<SystemViewModel[]> = new BehaviorSubject(null);
   onSystemsToUpdate = this.systemsToUpdate.asObservable();
 
@@ -84,7 +86,9 @@ export class ItemService {
     this.fittingAddedToCatalog.next(fitting);
   }
 
-  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
+
+  constructor(@Inject(PersistConfigService) public config: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
+   }
 
   systemsSentToUpdate(systems: SystemViewModel[]) {
     this.systemsToUpdate.next(systems);
@@ -197,26 +201,50 @@ export class ItemService {
   }
 
   getEstimateSystemSetup(): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup').pipe(
-      catchError(this.handleError('get estimate system setup, context is tenant', null)
-      ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap( isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate system setup, context is tenant', null)
+        ));
+      })
+    );
   }
 
   getEstimateSystemSetupForEstimate(id: string): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id).pipe(
-      catchError(this.handleError('get estimate system setup, context is estimate', null)
-      ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate system setup, context is estimate', null)
+        ));
+      })
+    );
   }
 
   getEstimateTenantSetup(id: string): Observable<PickListSetupViewModel[]> {
-    return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id).pipe(
-      catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
-      ));
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+          catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
+        ));
+      })
+    );
   }
 
   saveEstimateSystemSetup(systems: SystemSetupPayload): Observable<SystemSetupViewModel[]> {
-    return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
-      catchError(this.handleError('save estimate systems setup', null))
+    return this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1),
+      switchMap(isUKLicense => {
+        systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
+        return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
+          catchError(this.handleError('save estimate systems setup', null))
+        );
+      })
     );
   }
 

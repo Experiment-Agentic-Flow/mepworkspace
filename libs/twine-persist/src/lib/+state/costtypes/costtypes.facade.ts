@@ -1,23 +1,24 @@
 import { Injectable } from '@angular/core';
-
 import { select, Store } from '@ngrx/store';
-
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-//import { CostType } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { JsonPatch } from '../../CrudService';
 
 @Injectable()
 export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCostTypes));
+  error$ = this.store.pipe(select(costtypesQuery.getError))
   selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
-
+  updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
+  duplicatedCostTypeId$ = this.store.pipe(select(costtypesQuery.getDuplicatedCostTypeId));
+  restoredCostType$ = this.store.pipe(select(costtypesQuery.getRestoredCostType));
+  deletedCostType$ = this.store.pipe(select(costtypesQuery.getDeletedCostType));
 
   constructor(private store: Store<CosttypesPartialState>) { }
 
@@ -34,7 +35,7 @@ export class CosttypesFacade {
     this.store.dispatch(new CostTypeEdit(dto, patch));
   }
 
-  deleteCostType(id: string){
+  deleteCostType(id: string) {
     this.store.dispatch(new CostTypeDelete(id))
   }
 
@@ -42,7 +43,36 @@ export class CosttypesFacade {
     this.store.dispatch(new DuplicateCostType(costType));
   }
 
-  restoreCostType(costType: CostTypeDto) {
-    this.store.dispatch(new RestoreCostType(costType));
+  restoreCostType(id: string) {
+    this.store.dispatch(new RestoreCostType(id));
   }
+
+  clearCostTypeEditError() {
+    this.store.dispatch(new ClearCostTypeEditError());
+  }
+
+  hardDeleteCostType(id: string) {
+    this.store.dispatch(new CostTypeHardDelete(id));
+  }
+
+  clearRestoredCostType() {
+    this.store.dispatch(new ClearRestoredCostType());
+  }
+
+  clearDeletedCostType() {
+    this.store.dispatch(new ClearDeletedCostType());
+  }
+
+  clearCostType() {
+    this.store.dispatch(new ClearCostType());
+  }
+
+  clearDuplicatedCostType() {
+    this.store.dispatch(new ClearDuplicatedCostType());
+  }
+
+  clearCreatedCostType(){
+    this.store.dispatch(new ClearCreatedCostType());
+  }
+
 }

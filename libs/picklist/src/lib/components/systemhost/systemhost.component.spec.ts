@@ -9,12 +9,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Discriminator } from '@hcworkspace/adminpicklist';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 class MockRestServiceStub {
-
-
   constructor() {
-
   }
 }
 
@@ -22,13 +22,22 @@ describe('SystemhostComponent', () => {
   let component: SystemhostComponent;
   let fixture: ComponentFixture<SystemhostComponent>;
 
-
   const mockRestService = new MockRestServiceStub();
-
+  const translocoServiceStub: TranslocoService = <any>{
+    translateObject() { return <any>{ removeSystemTitle: "Remove system", removeSystemQuestion: "Remove system?" } },
+    translate() {},
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    getActiveLang() {},
+    langChanges$: of()
+  }
+  
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule,
-        RouterTestingModule],
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule],
       declarations: [
         SystemhostComponent,
         // MockSystemSeletorComponent,
@@ -37,6 +46,7 @@ describe('SystemhostComponent', () => {
         MockComponent(PicklisteditComponent)
       ],
       providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -75,7 +85,8 @@ describe('SystemhostComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     };
     component.onSystemSelected(system);
     fixture.detectChanges();
@@ -91,6 +102,7 @@ describe('SystemhostComponent', () => {
 
   it('should remove the pickListSetupViewModel', () => {
     let pickListSetupViewModel: PickListSetupViewModel;
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
 
     pickListSetupViewModel = {
       id: '123',
@@ -102,13 +114,18 @@ describe('SystemhostComponent', () => {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
+    const translationSpy = spyOn(translocoService, 'translate');
+
     const expected = 0;
     component.removeSystemNew();
     fixture.detectChanges();
+
     expect(confirmSpy).toHaveBeenCalled();
+    expect(translationSpy).toHaveBeenCalledTimes(2);
   });
 
   it('should emit on save', () => {
@@ -132,10 +149,21 @@ describe('SystemhostComponent', () => {
   });
 
   it('should validate not taken', () => {
-    const func =  (name: string, picklistId: string) : boolean => true; 
+    const func =  (name: string, picklistId: string) : boolean => true;
     component.beforeSavingSystem = func;
     const res = component.validateCallBackSystemNotTaken( {'value': 'kaboom'});
     expect(res).toBe(true);
   });
+
+  it('should set the discriminator for picklist based on parent system', () => {
+    const system: SystemSetupViewModel = <any>{
+      pickLists: null,
+      discriminator: Discriminator.US
+    };
+    component.onSystemSelected(system);
+    component.addPicklist();
+
+    expect(component.systemSetupViewModel.pickLists[0].discriminator).toBe(system.discriminator);
+  })
 
 });

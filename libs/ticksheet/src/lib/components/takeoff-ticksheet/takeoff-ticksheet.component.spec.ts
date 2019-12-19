@@ -6,7 +6,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By, DomSanitizer } from '@angular/platform-browser';
 import {
   PersistConfigService,
-  ToolsService,
   EstimatesFacade,
   TicksheetService,
   PicklistsFacade,
@@ -26,17 +25,22 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
+import { ToolsService } from '@hcworkspace/canvas';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
   @Input() jobItem;
   @Input() sizeLov;
+  @Input() currencySymbol$;
 }
 
 @Component({ selector: 'mep-new-size', template: '' })
 class MepNewSizeTestDoubleComponent {
   @Input() sizeData;
   @Input() sizeLov;
+  @Input() currencySymbol$;
 }
 
 @Component({ selector: 'mep-new-item', template: '' })
@@ -68,6 +72,7 @@ class NgSelectTestDoubleComponent {
   @Input() items;
   @Input() addTag;
   @Input() searchFn;
+  @Input() placeholder;
 }
 class TickSheetStub {
   getMockItems() {
@@ -115,8 +120,7 @@ contentDataFacade = <any>{
   selectRowItem: function() {},
   onAddNewBDItem() {},
   loadGridColumns() {},
-  clearContentData() {},
-  setIsSearchingStatus() {}
+  clearContentData() {}
 };
 
 describe('TakeoffTicksheetComponent', () => {
@@ -169,6 +173,7 @@ describe('TakeoffTicksheetComponent', () => {
     fittingId$: of("123"),
     tsiItemCode$: of(),
     get searchItemStatus$() {return of (false);},
+    setIsSearchingStatus() {}
   };
 
   const mockAuditTrail = [
@@ -218,7 +223,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule],
+      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,
@@ -642,14 +647,39 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
-      const event = { tag: false };
+      const event = { tag: false, value: 10 };
       const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(spya).toHaveBeenCalled();
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should execute item size changed', () => {
+   it('should execute item size changed without event.value', () => {
+      class Stub {
+        dummy() {}
+      }
+      const mkc = new Stub();
+      spyOn(mkc, 'dummy');
+      const pick = TestBed.get(PicklistsFacade);
+      const selectItemSpy = spyOn(pick, 'selectItemSize');
+
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      const spy = spyOn(component.loadingEvent, 'emit');
+
+      const event = '4';
+      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false }, value: '1/2' };
+      component.itemSizeChanged(event, ekp, mkc.dummy);
+
+      expect(ekp.data.isValid).toBeTruthy();
+      expect(component.currentSizeOnEdit).toEqual(event);
+      expect(component.currentRowIndexOnEdit).toEqual(ekp.row.rowIndex);
+      expect(spy).toHaveBeenCalled();
+      expect(selectItemSpy).toHaveBeenCalled();
+    });
+
+    it('should execute item size changed with event.value', () => {
       class Stub {
         dummy(p1) {}
       }
@@ -663,7 +693,7 @@ describe('TakeoffTicksheetComponent', () => {
       fixture.detectChanges();
       const spy = spyOn(component.loadingEvent, 'emit');
 
-      const event = { tag: 'a' };
+      const event = { tag: 'a', value: '1/2' };
       const ekp = { row: { rowIndex: 3 }, data: { quantity: 0 }, value: '1/2' };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(component.currentSizeOnEdit).toEqual('1/2');
@@ -912,5 +942,29 @@ describe('TakeoffTicksheetComponent', () => {
       // expect(emits.length).toBe(2)
 
     });
+  });
+
+  it('should return formatted number when formatTotalValue is called', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+
+    let result = component.formatTotalValue(3,3,2);
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toEqual('9.00');
+
+  });
+
+  it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    let spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+
+    let result = component.formatTotalValue(undefined,0,2);
+
+    expect(spy).toHaveBeenCalled();
+    expect(result).toEqual('');
+
   });
 });

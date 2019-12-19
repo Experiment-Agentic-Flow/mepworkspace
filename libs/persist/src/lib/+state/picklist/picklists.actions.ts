@@ -249,7 +249,7 @@ export type PicklistsAction =
   | ItemCustomSize
   | CustomSizeAdded
   | CreateNewJobItem
-  | CustomSizeError ;
+  | CustomSizeError;
 
 export const fromPicklistsActionsTypes = {
   LoadPicklists,

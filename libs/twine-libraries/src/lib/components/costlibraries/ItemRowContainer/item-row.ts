@@ -4,8 +4,8 @@ import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costc
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 import { WbsTypeVM as WbsType } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
-import { Subject, Observable } from "rxjs";
-import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
+import { Subject } from "rxjs";
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 export class GrandCostItem {
     public displayNameUnitCost: string;
@@ -21,6 +21,7 @@ export interface ItemRowCollections {
     costCenters: CostCenter[];
     systemCostTypes: CostType[];
     formulas: {id: string, name: string}[];
+    units: UnitDto[];
 }
 
 // this object is used by the updated$ observables to communicate changes
@@ -41,7 +42,7 @@ export class ItemRow {
     //public costTypes: CostType[];
     //public formulas: {id: string, name: string}[];
     //public costCenters: CostCenter[];
-    private _showTheseCostCenters: CostCenter[];
+    private _showTheseCostCenters: CostCenter[] = [];
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
@@ -73,7 +74,6 @@ export class ItemRow {
         }
 
         if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
-            this._showTheseCostCenters = [];
             this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
         }
     }
@@ -114,8 +114,10 @@ export class ItemRow {
     }
 
     // let the item row know it needs to recalc the grand unit cost
-    public costItemUpdated(costItem: CostItem) {
-        this.costItemUpdatedSubject.next({item: costItem, fieldName: ""}); 
+    public costItemUpdated(costItem: CostItem, values: Object) {
+        Object.keys(values).forEach(key => {
+            this.costItemUpdatedSubject.next({item: costItem, fieldName: key}); 
+        });
 
         const grandUpdates = [];
         this.grandCostItems.forEach(gci => {
@@ -182,7 +184,10 @@ export class ItemRow {
         return gci;
     }
 
-
+    addCostCenterToShow(costCenter: CostCenter) {
+        this._showTheseCostCenters.push(costCenter);
+    }
+    
     // pass in an array of costCenters to limit what the item row displays
     public showTheseCostCenters(costCenters: CostCenter[] | undefined) {
         this._showTheseCostCenters = costCenters;

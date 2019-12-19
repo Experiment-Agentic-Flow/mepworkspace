@@ -16,7 +16,7 @@
 
 .combo-box-no-border {
     background-color: white;
-    height: 37px;
+    min-height: 37px;
     border: none;
 }
 

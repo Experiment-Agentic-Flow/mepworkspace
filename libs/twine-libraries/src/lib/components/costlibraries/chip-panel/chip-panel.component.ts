@@ -49,7 +49,7 @@ export class ChipPanelComponent {
     constructor(private panelService: ChipPanelService) {
         this.panelService.chipAdded.subscribe(
             (data: {panelId: string, vm: any}) => {
-                if (data.panelId === this.id) {
+                if (data.panelId === this.id && !this.items.any(i => i.text === name)) {
                     this.addChipNoNameCheck(data.vm);
                 }
             }
@@ -85,10 +85,39 @@ export class ChipPanelComponent {
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
         if (changes.itemsSource && changes.itemsSource.currentValue) {
+            let alreadySelected = this.items.filter(chip => chip.isSelected);
+            let initialPanelDisplay = changes.itemsSource.currentValue && ! changes.itemsSource.previousValue;
+
             this.items.clear();
             changes.itemsSource.currentValue.forEach(i => this.addChip(i, false));
-            // Select all by default (or based on config?)
-            this.items.forEach(item => item.select());
+
+            if (initialPanelDisplay) {
+                // if we ever try to remember the state of the wbs chips for the user between invocations
+                // of the a cost Libary items page, this is where we would restore that state.
+                // For now, we set all to the selected state.
+                this.items.forEach(item => item.select());
+            } else {
+                // reselect any chips that were already selected
+                this.items.forEach(item => { 
+                    if (alreadySelected.find(already => already.id == item.id))
+                        item.select()
+                });
+
+                // The Product team has decided that newly added WbsTypes chips should be turned on.
+                // So, figure out which chips are newly added and set the selection on those.
+                let before: ChipItem[] = changes.itemsSource.previousValue || [];
+                let after: ChipItem[] = changes.itemsSource.currentValue || [];
+
+                after.forEach(a => { 
+                    if ( ! before.firstOrDefault(b => b.id == a.id)) {
+                        // ok, this is an added chip
+                        let itemId = this.makeItemId(a.id);
+                        let item = this.items.firstOrDefault(i => i.id == itemId);
+                        if (item)
+                            item.select();
+                    }
+                });
+            }
         }
     }
 
@@ -164,9 +193,9 @@ export class ChipPanelComponent {
         this._isAdding = false;
     }
 
-    private makeItemId(dtoId: number) {
+    private makeItemId(id: string) {
         // TODO: Other policy
-        return `${this.id}-${dtoId}`;
+        return `${this.id}-${id}`;
     }
 
     private chipSelector = new ChipSelectionLogic();
