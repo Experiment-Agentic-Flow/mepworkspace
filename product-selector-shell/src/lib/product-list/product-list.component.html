@@ -42,55 +42,23 @@
           <img [src]="product.data.image" alt="" />
         </td>
       </tr>
-      <tr>
-        <td>{{ 'type' | translate }}</td>
-        <td
-          class="productListDetail"
-          [ngClass]="{
-            grayColor: (product.data.type | productproperty) === 'Unknown'
-          }"
-        >
-          {{ product.data.type | productproperty }}
-        </td>
-      </tr>
-      <tr>
-        <td>{{ 'manufacturer' | translate }}</td>
-        <td
-          class="productListDetail"
-          [ngClass]="{
-            grayColor:
-              (product.data.manufacturerName | productproperty) === 'Unknown'
-          }"
-        >
-          {{ product.data.manufacturerName | productproperty }}
-        </td>
-      </tr>
-      <tr>
-        <td>
-          {{ 'specification' | translate }}
-        </td>
-        <td
-          class="productListDetail"
-          [ngClass]="{
-            grayColor:
-              (product.data.specification | productproperty) === 'Unknown'
-          }"
-        >
-          {{ product.data.specification | productproperty }}
-        </td>
-      </tr>
-      <tr>
-        <td>{{ 'articleNumber' | translate }}</td>
-        <td
-          class="productListDetail"
-          [ngClass]="{
-            grayColor:
-              (product.data.articleNumber | productproperty) === 'Unknown'
-          }"
-        >
-          {{ product.data.articleNumber | productproperty }}
-        </td>
-      </tr>
+      <ng-container *ngFor="let property of properties">
+        <tr>
+          <td>{{ property.propertyName | translate }}</td>
+          <td
+            class="productListDetail"
+            [ngClass]="{
+              grayColor: (product.data.type | productproperty) === 'unknown'
+            }"
+          >
+            {{
+              product.data[property.productProperty] === 'unknown'
+                ? (product.data[property.productProperty] | translate)
+                : product.data[property.productProperty]
+            }}
+          </td>
+        </tr>
+      </ng-container>
     </tbody>
 
     <dxo-load-panel [enabled]="false"></dxo-load-panel>

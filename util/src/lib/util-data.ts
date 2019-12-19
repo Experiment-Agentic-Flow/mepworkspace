@@ -44,8 +44,8 @@ export const readNominalVolumeFlowRate =
 export const readDischargeHead =
   'attributeSets.catalogArticle.data.DischargeHead';
 
-export const image = 'binaries.Icon.url';
-export const trimbimUrl = 'binaries.ModelGeometryTrimBim.url';
+export const readImage = 'binaries.Icon.url';
+export const readTrimbimUrl = 'binaries.ModelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
 export const pumpCategory = 'pump';
@@ -85,7 +85,7 @@ export const inchType = 'Inch';
 export const mmType = 'Milimeter';
 export const dnType = 'DN';
 
-export const inchesDataBaseExtension = '\'\'';
+export const inchesDataBaseExtension = "''";
 export const mmExtension = ' mm';
 
 export const displayDnDiameters = (value: string) =>
