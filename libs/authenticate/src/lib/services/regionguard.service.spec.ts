@@ -6,8 +6,7 @@ import { CustomerFacade } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
-fdescribe('RegionSelectionService', () => {
-
+describe('RegionSelectionService', () => {
   const routerStub: Router = <any>{
     navigate: () => {}
   };
@@ -26,7 +25,6 @@ fdescribe('RegionSelectionService', () => {
   };
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
@@ -49,7 +47,7 @@ fdescribe('RegionSelectionService', () => {
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    
+
     const service: RegionGuardService = TestBed.get(RegionGuardService);
     service.canActivate();
 
@@ -65,9 +63,9 @@ fdescribe('RegionSelectionService', () => {
     const regionSpy = spyOnProperty(customerFacade, 'region$');
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    
+
     const service: RegionGuardService = TestBed.get(RegionGuardService);
-    
+
     const emits = [];
     service.canActivate().subscribe(value => {
       emits.push(value);
@@ -88,8 +86,8 @@ fdescribe('RegionSelectionService', () => {
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
-    
-    const service: RegionGuardService = TestBed.get(RegionGuardService);  
+
+    const service: RegionGuardService = TestBed.get(RegionGuardService);
 
     const emits = [];
     service.canActivate().subscribe(value => {
@@ -101,6 +99,54 @@ fdescribe('RegionSelectionService', () => {
 
     expect(loadCustomerSettingsSpy).toHaveBeenCalledTimes(0);
     expect(regionSpy).toHaveBeenCalledTimes(1);
-    expect(routerSpy).toHaveBeenCalledTimes(0);     
+    expect(routerSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('canActivate should call loadCustomerSettings (and navigate to /estimates) when region is not saved in state', () => {
+    const customerFacade = TestBed.get(CustomerFacade);
+    const loadCustomerSettingsSpy = spyOn(customerFacade, 'loadCustomerSettings');
+    //first return is when region is not set in state, 2nd return is when region was set in state by loadCustomerSettings action
+    const regionSpy = spyOnProperty(customerFacade, 'region$').and.returnValues(of(null), of('UK'));
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const service: RegionGuardService = TestBed.get(RegionGuardService);
+
+    const emits = [];
+    service.canActivate().subscribe(value => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits).toEqual([true]);
+
+    expect(loadCustomerSettingsSpy).toHaveBeenCalledTimes(1);
+    expect(regionSpy).toHaveBeenCalledTimes(2);
+    expect(routerSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('canActivate should call loadCustomerSettings (and navigate to /region) when region is not saved in state and settings are not found in db', () => {
+    const customerFacade = TestBed.get(CustomerFacade);
+    const loadCustomerSettingsSpy = spyOn(customerFacade, 'loadCustomerSettings');
+    //first return is when region is not set in state, 2nd return is when region was not found in database
+    const regionSpy = spyOnProperty(customerFacade, 'region$').and.returnValues(of(null), of(''));
+
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+
+    const service: RegionGuardService = TestBed.get(RegionGuardService);
+
+    const emits = [];
+    service.canActivate().subscribe(value => {
+      emits.push(value);
+    });
+
+    expect(emits.length).toBe(1);
+    expect(emits).toEqual([false]);
+
+    expect(loadCustomerSettingsSpy).toHaveBeenCalledTimes(1);
+    expect(regionSpy).toHaveBeenCalledTimes(2);
+    expect(routerSpy).toHaveBeenCalledTimes(1);
   });
 });
