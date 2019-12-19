@@ -64,20 +64,6 @@ export class CostVM {
 
         return vm;
     }
-
-    toDto(): CostDto {
-        const nameof = <T>(name: keyof T) => name;
-        const dto = new CostDto();
-        dto.code =  this.code;
-        dto.conversion =  this.conversion;
-        dto.unitCost =  this.unitCost;
-        dto.code =  this.code;
-        dto.costTypeId = this.costType ? this.costType.id : undefined;
-        dto.costCenterId = this.costCenter ? this.costCenter.id : undefined;
-        dto.jobCostCategoryId = this.jobCostCategory ? this.jobCostCategory.id : undefined;
-        return dto;
-    }
-
     
 }
 
