@@ -471,7 +471,7 @@ export interface ErrorState {
  * initial error state
  */
 export const initialErrorState: ErrorState = {
-  error: null
+  error: undefined
 };
 
 /**

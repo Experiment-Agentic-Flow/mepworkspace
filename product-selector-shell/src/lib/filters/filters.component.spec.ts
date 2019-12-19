@@ -154,7 +154,7 @@ describe('FiltersComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
-      of(FiltersComponentDataMocks.diameters),
+      of(FiltersComponentDataMocks.queryDiameters),
       of(false),
       of(false),
       of(false)
