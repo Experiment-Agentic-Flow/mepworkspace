@@ -20,6 +20,7 @@ import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-filters',
@@ -50,6 +51,7 @@ export class FiltersComponent implements OnInit {
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
+  inputStartsWith = true;
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
@@ -208,10 +210,10 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    const startsWith = items.some(a =>
+    this.inputStartsWith = items.some(a =>
       a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
-    if (startsWith) {
+    if (this.inputStartsWith) {
       this.removeMarginDropdown();
     } else {
       this.addMarginDropdown();
@@ -225,10 +227,10 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    const startsWith = this.diametersList.some(a =>
+    this.inputStartsWith = this.diametersList.some(a =>
       a.value.includes(event.event.target.value.toUpperCase())
     );
-    if (startsWith) {
+    if (this.inputStartsWith) {
       this.removeMarginDropdown();
     } else {
       this.addMarginDropdown();
@@ -240,6 +242,7 @@ export class FiltersComponent implements OnInit {
    */
   resetSearchTextOnCloseDropdown(element?: any) {
     if (!element || element.instance.element() === this.currentElement) {
+      this.inputStartsWith = true;
       this.removeMarginDropdown();
     }
   }
@@ -293,7 +296,6 @@ export class FiltersComponent implements OnInit {
    */
   private removeMarginDropdown() {
     if (this.currentElement) {
-      this.currentElement.classList.remove(util.redMarginDropdown);
       this.dropdownContent.classList.remove(
         util.redMarginDropdown,
         util.noTopMarginDropdown
@@ -306,11 +308,22 @@ export class FiltersComponent implements OnInit {
    */
   private addMarginDropdown() {
     if (this.currentElement) {
-      this.currentElement.classList.add(util.redMarginDropdown);
       this.dropdownContent.classList.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
     }
+  }
+
+  public displayRedBorder(event: DxSelectBoxComponent): boolean {
+    if (
+      event.instance &&
+      event.opened &&
+      this.currentElement === event.instance.element() &&
+      !this.inputStartsWith
+    ) {
+      return true;
+    }
+    return false;
   }
 }
