@@ -33,6 +33,10 @@ export class TreeViewComponent implements OnInit {
   @ViewChild(TreeViewDirective, { static: false })
   treeViewDirective: TreeViewDirective;
 
+  get TreeViewDirective() {
+    return this.treeViewDirective;
+  }
+
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
@@ -165,8 +169,8 @@ export class TreeViewComponent implements OnInit {
         this.manufacturers.length === 1 &&
         this.manufacturers[0].productLineList.length === 1
       ) {
-        this.treeViewDirective.treeView.instance.expandAll();
-        this.treeViewDirective.selectLast();
+        this.TreeViewDirective.treeView.instance.expandAll();
+        this.TreeViewDirective.selectLast();
       }
       const result = [];
       for (const manufacturer of this.manufacturers) {
@@ -192,7 +196,7 @@ export class TreeViewComponent implements OnInit {
 
       // if there is only one item left, select it
       if (result.length === 1) {
-        this.treeViewDirective.selectedItemId = result[0].id;
+        this.TreeViewDirective.selectedItemId = result[0].id;
         this.selectItem({ itemData: result[0] });
       }
     }
@@ -224,7 +228,7 @@ export class TreeViewComponent implements OnInit {
       if (event.event.type === keyEvent.KeyUp) {
         this.passFocus();
       }
-      this.treeViewDirective.deselectElement({
+      this.TreeViewDirective.deselectElement({
         itemElement: document.getElementsByClassName(selectedClassName).item(0)
       });
     }
