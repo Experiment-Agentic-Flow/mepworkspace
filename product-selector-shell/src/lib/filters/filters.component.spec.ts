@@ -4,12 +4,7 @@
 
 import { of } from 'rxjs';
 import { TranslateModule } from '@ngx-translate/core';
-import {
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTagBoxModule,
-  DxAutocompleteModule
-} from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -83,11 +78,8 @@ describe('FiltersComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslateModule.forRoot(),
-        DxSelectBoxModule,
         HttpClientTestingModule,
-        DxTextBoxModule,
-        DxTagBoxModule,
-        DxAutocompleteModule,
+        SharedDevextremeTestDoublesModule,
         SharedUtilsPipesMarkTextModule,
         SharedLoadingScreenModule
       ],
@@ -266,7 +258,7 @@ describe('FiltersComponent', () => {
         }
       };
 
-      component.diametersSet = testDiameters;
+      component.diametersList = testDiameters;
 
       spyOn(document, 'querySelector').and.callFake(() => {
         return inputElement;
