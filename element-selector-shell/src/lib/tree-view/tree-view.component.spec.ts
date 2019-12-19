@@ -245,12 +245,12 @@ describe('TreeViewComponent', () => {
     .cases(
       // no manufacturers
       [[], []],
-      // no generic manufacturer in array
+      //  no generic manufacturer in array
       [
         TreeViewComponentMocks.noGenericManufacturerInArray,
         TreeViewComponentMocks.noGenericManufacturerInArrayExpected
       ],
-      // array contains generic manufacturer (array already sorted)
+      //  array contains generic manufacturer (array already sorted)
       [
         TreeViewComponentMocks.genericManufacturerInSortedArray,
         TreeViewComponentMocks.genericManufacturerInSortedArrayExpected
