@@ -2,13 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  DxSelectBoxModule,
-  DxTreeViewModule,
-  DxListModule,
-  DxTooltipModule,
-  DxTextBoxModule
-} from 'devextreme-angular';
+
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -23,6 +17,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
 describe('ElementSelectorShellComponent', () => {
   let component: ElementSelectorShellComponent;
@@ -50,11 +45,7 @@ describe('ElementSelectorShellComponent', () => {
       imports: [
         TranslocoTestingModule,
         SharedButtonsModule,
-        DxSelectBoxModule,
-        DxTreeViewModule,
-        DxListModule,
-        DxTooltipModule,
-        DxTextBoxModule,
+        SharedDevextremeTestDoublesModule,
         SharedLoadingScreenModule
       ],
 

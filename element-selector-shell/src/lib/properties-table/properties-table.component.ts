@@ -25,6 +25,10 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 export class PropertiesTableComponent implements OnInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
+  get DxListComponents() {
+    return this.dxListComponents;
+  }
+
   showLoadingScreenOnSelectableProperties = false;
   url: string;
   selectableProperties: util.SelectableProperties = {};
@@ -104,22 +108,13 @@ export class PropertiesTableComponent implements OnInit {
    * Set placeholder for lists
    */
   setPlaceholder(): string {
-    let message = this.showLoadingScreenOnSelectableProperties
+    return this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
         ? util.noProductLinesMessage
         : this.dataExist
           ? util.noResults
           : util.noDataToDisplay;
-
-    if (message === util.emptyString) {
-      return message;
-    }
-    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
-      message = translatedMessage;
-    });
-
-    return message;
   }
 
   /**
@@ -264,8 +259,8 @@ export class PropertiesTableComponent implements OnInit {
    * @returns DxListComponent
    */
   private getListComponent(index: number): DxListComponent {
-    return this.dxListComponents && this.dxListComponents.length >= index
-      ? this.dxListComponents.toArray()[index]
+    return this.DxListComponents && this.DxListComponents.length >= index
+      ? this.DxListComponents.toArray()[index]
       : undefined;
   }
 
