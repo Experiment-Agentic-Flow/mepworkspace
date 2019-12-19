@@ -21,6 +21,8 @@ import {
   treeViewItem,
   selectedClassName
 } from '@contentselectorworkspacenew/es/util';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
+import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 
 @Component({
   selector: 'app-tree-view',
@@ -30,6 +32,10 @@ import {
 export class TreeViewComponent implements OnInit {
   @ViewChild(TreeViewDirective, { static: false })
   treeViewDirective: TreeViewDirective;
+
+  get TreeViewDirective() {
+    return this.treeViewDirective;
+  }
 
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
@@ -60,13 +66,11 @@ export class TreeViewComponent implements OnInit {
       .pipe(select(fromESState.getManufacturers))
       .subscribe(data => {
         data.manufacturers.forEach(manufacturer => {
-          manufacturer.productLineList.sort((x, y) => {
-            return x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-              ? -1
-              : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-              ? 1
-              : 0;
-          });
+          manufacturer.productLineList = sortObjectsArrayByProperties(
+            manufacturer.productLineList,
+            nameof<ProductLine>('name')
+          );
+
           manufacturer.productLineList.forEach(productLine => {
             productLine.tags = manufacturer.name;
           });
@@ -121,17 +125,31 @@ export class TreeViewComponent implements OnInit {
   ): Array<Manufacturer> {
     if (manufacturers && manufacturers.length > 0) {
       // Unspecified must be placed first, and the rest of array should be sorted alfabetically.
-      manufacturers.sort((x, y) => {
-        return x.name === this.unspecifiedManufacturerName
-          ? -1
-          : y.name === this.unspecifiedManufacturerName
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : 0;
-      });
+
+      // find Unspecified manufacturer index
+      const unspecifiedManufacturerIndex = manufacturers.findIndex(
+        manufacturer =>
+          manufacturer.name === this.unspecifiedManufacturerName ||
+          manufacturer.name === this.genericManufacturerName
+      );
+
+      // Remove Unspecified or Generic manufacurer from list and retain it
+      const unspecifiedManufacturer =
+        unspecifiedManufacturerIndex >= 0
+          ? manufacturers.splice(unspecifiedManufacturerIndex, 1)[0]
+          : undefined;
+
+      // Sort manufacurer list
+      manufacturers = sortObjectsArrayByProperties(
+        manufacturers,
+        nameof<Manufacturer>('name')
+      );
+
+      // Put Unspecified or Generic manufacturer on the first position in list
+      if (unspecifiedManufacturer) {
+        manufacturers.unshift(unspecifiedManufacturer);
+      }
+      // Rename Unspecified manufacturer
       if (manufacturers[0].name === this.unspecifiedManufacturerName) {
         manufacturers[0].name = this.genericManufacturerName;
       }
@@ -151,8 +169,8 @@ export class TreeViewComponent implements OnInit {
         this.manufacturers.length === 1 &&
         this.manufacturers[0].productLineList.length === 1
       ) {
-        this.treeViewDirective.treeView.instance.expandAll();
-        this.treeViewDirective.selectLast();
+        this.TreeViewDirective.treeView.instance.expandAll();
+        this.TreeViewDirective.selectLast();
       }
       const result = [];
       for (const manufacturer of this.manufacturers) {
@@ -178,7 +196,7 @@ export class TreeViewComponent implements OnInit {
 
       // if there is only one item left, select it
       if (result.length === 1) {
-        this.treeViewDirective.selectedItemId = result[0].id;
+        this.TreeViewDirective.selectedItemId = result[0].id;
         this.selectItem({ itemData: result[0] });
       }
     }
@@ -210,7 +228,7 @@ export class TreeViewComponent implements OnInit {
       if (event.event.type === keyEvent.KeyUp) {
         this.passFocus();
       }
-      this.treeViewDirective.deselectElement({
+      this.TreeViewDirective.deselectElement({
         itemElement: document.getElementsByClassName(selectedClassName).item(0)
       });
     }
