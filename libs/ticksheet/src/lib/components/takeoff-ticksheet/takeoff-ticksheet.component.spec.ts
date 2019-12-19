@@ -12,11 +12,8 @@ import {
   TakeoffFacade,
   TakeoffService,
   TakeoffPartView,
-<<<<<<< HEAD
+  LicenseFacade,
   FlatSystemsView
-=======
-  LicenseFacade
->>>>>>> develop
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -310,14 +307,9 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
-<<<<<<< HEAD
-        { provide: TakeoffService, useValue: takeoffServiceStub },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
-=======
         { provide: TakeoffService, useValue: takeoffServiceStub},
         { provide: ContentDataFacade, useFactory: () => contentDataFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
->>>>>>> develop
       ]
     }).compileComponents();
   }));
