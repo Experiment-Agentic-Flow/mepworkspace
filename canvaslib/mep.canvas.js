@@ -31617,7 +31617,20 @@ var MEPCanvas = (function(self) {
         // connectionIds: objectToSerialize.connectionIds
       };
     },
-
+    /**
+     * Serializes all fabricjs objects into a format for saving in the database.
+     * @param {objectsToSerialize} the object to serialize.
+     * @returns {objectsToSerialze}  as a JSON object array
+     * returns new objects with rawShape in json format
+     */
+    serializeAllObjects: function(objectsToSerialize) {
+      let objects = [];
+      for (var obj in objectsToSerialize) {
+        var object = self.data.serializeObject(objectsToSerialize[obj]);
+        objects.push(object);
+      }
+      return objects;
+    },
     /**
      * Saves object to the database
      * @param {objectToSave} the object to serialize.
@@ -31658,8 +31671,8 @@ var MEPCanvas = (function(self) {
             objectsToSave[obj].groupId = self.utils.generateGuid();
           }
 
-          if(options.recalcOrdinal){
-            objectsToSave[obj].ordinal = +obj+1;
+          if (options.recalcOrdinal) {
+            objectsToSave[obj].ordinal = +obj + 1;
           }
 
           //if object is a multidrawing link we need to update the counts to update the related drawings annotation in the api
@@ -31728,24 +31741,22 @@ var MEPCanvas = (function(self) {
     deleteObject: function(object, options) {
       //helper functions for deleteObject
       function deleteObjectLines(object) {
-
         var objectGroup = self.selectors.getObjectGroup(object.groupId);
-        if(object.connectionIds.length ===1){
+        if (object.connectionIds.length === 1) {
           self.utils.destroyObject(object.connections[0].line);
-          self.utils.deleteLineConnections(object.connectionIds[0].lineId, objectGroup);          
+          self.utils.deleteLineConnections(object.connectionIds[0].lineId, objectGroup);
         }
 
-        if(object.connectionIds.length === 2){
+        if (object.connectionIds.length === 2) {
           //delete and reconnect
           //remove line connection from object to next vertex (ordinal +1)
           const exitLineIdx = object.connectionIds.findIndex(x => x.attach === "start");
           const exitLineId = object.connectionIds[exitLineIdx].lineId;
           const exitLineConnectIdx = object.connections.findIndex(x => x.line.id === exitLineId);
           self.utils.destroyObject(object.connections[exitLineConnectIdx].line);
-          self.utils.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);          
-          self.utils.connectLineByOrdinal([object.connections[0]], object.ordinal+2, objectGroup);
+          self.utils.deleteLineConnections(object.connectionIds[exitLineIdx].lineId, objectGroup);
+          self.utils.connectLineByOrdinal([object.connections[0]], object.ordinal + 2, objectGroup);
         }
-
       }
 
       //if tools are active get out
@@ -31792,17 +31803,15 @@ var MEPCanvas = (function(self) {
         }
       } else {
         if (self.utils.canObjectBeDeleted(object)) {
-
           // handle connections
-          if (object.line1Id || object.line2Id || (object.connectionIds && object.connectionIds.length >0)) {
+          if (object.line1Id || object.line2Id || (object.connectionIds && object.connectionIds.length > 0)) {
             if (!self.utils.isDisconnectedGroupValid(object)) {
               self.callback({ name: self.CALLBACK.notifyActionPreventedCallBack, type: "notify", data: { message: "You cannot delete a disconnected segment, press Shift+DEL to delete the whole object." } });
               return false;
             }
             deleteObjectLines(object);
           }
-        }
-        else{
+        } else {
           return false;
         }
       }
@@ -31815,7 +31824,7 @@ var MEPCanvas = (function(self) {
       self.canvas.requestRenderAll();
       self.callback({ name: self.CALLBACK.startLoadScreenCallBack, type: "notify", data: {} });
 
-      if(!options.removeGroup){
+      if (!options.removeGroup) {
         objectsToSave = self.selectors.getObjectGroup(objectGroupId);
       }
 
@@ -31823,7 +31832,7 @@ var MEPCanvas = (function(self) {
         self.utils.selectObjectsByGroup(object.groupId);
         var updatedGroup = self.selectors.getObjectGroup(object.groupId);
         self.callback({ name: self.CALLBACK.objectsSelectedCallBack, type: "notify", data: { group: updatedGroup, isExternal: false } });
-        self.data.saveObjects(updatedGroup, {isNew: false, unCount: false, notify:true, context: null, recalcOrdinal: true});
+        self.data.saveObjects(updatedGroup, { isNew: false, unCount: false, notify: true, context: null, recalcOrdinal: true });
       } else {
         self.callback({ name: self.CALLBACK.deleteAnnotationCallBack, type: "data", action: "delete", data: { objects: objectsToDelete, isCanvasEmpty: self.utils.isCanvasEmpty(), deletedAll: true, hardDelete: options.hardDelete } });
         self.callback({ name: self.CALLBACK.completeLoadScreenCallBack, type: "notify", data: {} });
@@ -35118,7 +35127,7 @@ var MEPCanvas = (function(self) {
           elevationChange = 0;
           self.currentRun = objectsToSave;
 
-          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.data.serializeAllObjects(self.currentRun) } });
           self.canvas.requestRenderAll();
         }
       }
@@ -36486,7 +36495,7 @@ var MEPCanvas = (function(self) {
             objectsToSave.push(point);
             self.currentRun = objectsToSave;
             // self.getCurrentRunCallBack();
-            self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+            self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.data.serializeAllObjects(self.currentRun) } });
             self.canvas.requestRenderAll();
           });
         } else {
@@ -36500,7 +36509,7 @@ var MEPCanvas = (function(self) {
           objectsToSave.push(point);
           self.currentRun = objectsToSave;
           // self.getCurrentRunCallBack();
-          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+          self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.data.serializeAllObjects(self.currentRun) } });
           self.canvas.requestRenderAll();
         }
       }

@@ -134,7 +134,7 @@
               </button>
 
               <div *ngIf="addNewTakeoff">
-                <div style="background-color: grey;">
+                <div>
                   <dx-select-box
                     #addNewTakeoffSystemSelect
                     id="addNewTakeoffSystemSelect"
@@ -242,22 +242,51 @@
 
                   <dx-number-box
                     #tbNewTakeoffQuantity
-                    id="tbQuantity"
+                    id="tbNewTakeoffQuantity"
                     value="{{
                       newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
                     }}"
-                    (onValueChanged)="addNewTakeoffQuantityChanged(data, this.tbQuantity.value)"
+                    (onValueChanged)="addNewTakeoffQuantityChanged($event)"
                     valueChangeEvent="change"
                     [step]="0"
                     dataType="number"
                     (onFocusIn)="onFocusInAction($event)"
                   >
                   </dx-number-box>
+
+
+
+                  <button
+                class="btn btn-warning btn-lg btn-block"
+                id="btnSaveNewTakeoff"
+                *ngIf="(runValid$ | async) && addNewTakeoff"
+                (click)="($event.stopPropagation); saveNewTakeoff($event)"
+                [disabled]="!(isStartTakeoffAllowed$ | async)"
+              >
+                {{ t('endTakeoff') }}
+              </button>
                 </div>
+
+
+
+
               </div>
             </div>
 
             <!-- END ADD NEW TAKEOFF -->
+
+
+
+
+
+
+
+
+
+
+
+
+
 
             <dx-data-grid
               #ticksheetGridView

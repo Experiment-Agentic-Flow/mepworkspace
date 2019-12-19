@@ -38,11 +38,6 @@ export class ToolsService {
     return of(command);
   }
 
-  // // not ideal, move to somewhere else (utils) or use a third party
-  // newGuid() {
-  //   return Guid.create().toString();
-  // }
-
   // use this to create one off tool commands. move hard coded ones to here.
   buildSingleUseCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName.toString(), cssIcon: 'far fa-meh'}) {
     const command: CanvasCommand = {

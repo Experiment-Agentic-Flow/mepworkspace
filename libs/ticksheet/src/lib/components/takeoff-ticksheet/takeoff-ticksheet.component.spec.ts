@@ -387,7 +387,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.activeDrawing = {};
 
     component.takeoffTicksheetDataEvent.subscribe(data => {
-      expect(data.materialName).toEqual('Copper');
+      expect(data.takeoff.materialName).toEqual('Copper');
       done();
     });
 
@@ -403,7 +403,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.activeDrawing = {};
 
     component.takeoffTicksheetDataEvent.subscribe(data => {
-      expect(data.itemType).toEqual('elbow');
+      expect(data.takeoff.itemType).toEqual('elbow');
       done();
     });
 
@@ -422,7 +422,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.activeDrawing = {};
 
     component.takeoffTicksheetDataEvent.subscribe(data => {
-      expect(data.manufacturerName).toEqual('manufacturer 2');
+      expect(data.takeoff.manufacturerName).toEqual('manufacturer 2');
       done();
     });
 
@@ -1081,7 +1081,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(subject.newTakeoff.jobItem).toBe(true);
     });
 
-    it('should cancel an in progress run, reset quantity and update the newTakeoff object if the addNewTakeoffItemChanged is changed and start a new run', () => {
+    it('should cancel an in progress run, reset quantity and update the newTakeoff object if the addNewTakeoffItemChanged is changed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.activeAuditTrail = <any>mockAuditTrail;
@@ -1099,5 +1099,69 @@ describe('TakeoffTicksheetComponent', () => {
       expect(subject.newTakeoff.customItem).toBe(false);
       expect(subject.newTakeoff.sizeId).toBe('autoSize1');
     });
+
+    it('should create a canvas command if a system and item are selected', ()=>{
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.activeRun = [{ type: 'count', quantity: 5 }];
+      subject.ngOnInit();
+      const spyCancelRun = spyOn(subject, 'cancelRun');
+      const spyStartRun = spyOn(subject, 'startNewTakeoffRun');
+
+
+      subject.addNewTakeoffItemChanged({ name: 'item1', fittingEntryId: 'fittingEntryId', type: 'length' });
+
+      expect(spyCancelRun).toHaveBeenCalled();
+      expect(spyStartRun).toHaveBeenCalled();
+
+    })
+
+    it('should not create a canvas command if a valid item is not selected', ()=>{
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.activeRun = [{ type: 'count', quantity: 5 }];
+      subject.ngOnInit();
+      const spyCancelRun = spyOn(subject, 'cancelRun');
+      const spyStartRun = spyOn(subject, 'startNewTakeoffRun');
+
+
+      subject.addNewTakeoffItemChanged({name:'customItemNotCreated' });
+
+      expect(spyCancelRun).toHaveBeenCalled();
+      expect(spyStartRun).not.toHaveBeenCalled();
+
+    })
+
+
+    it('should update the currentRun if the size is changed and a run is active', ()=>{
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.activeRun = [{ type: 'count', quantity: 5 }];
+      subject.ngOnInit();
+      const spyUpdateRun = spyOn(subject, 'updateNewTakeoffRun');
+
+
+      subject.addNewTakeoffSizeChanged({value: '1/2' });
+
+      expect(spyUpdateRun).toHaveBeenCalled();
+    })
+
+    it('should have a button to save the new takeoff and reset the new takeoff object', ()=>{
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.enableOST = true;
+      subject.activeAuditTrail = <any>mockAuditTrail;
+      subject.activeRun = [{ type: 'count', quantity: 5 }];
+      subject.ngOnInit();
+      const spyDataEvent = spyOn(subject.takeoffTicksheetDataEvent, 'emit');
+
+
+      subject.saveNewTakeoff();
+
+      expect(spyDataEvent).toHaveBeenCalled();
+    })
+
   });
 });

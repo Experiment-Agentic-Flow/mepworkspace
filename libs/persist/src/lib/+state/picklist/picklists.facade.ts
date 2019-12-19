@@ -29,7 +29,7 @@ export class PicklistsFacade {
   allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));
 
   allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes));
-  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelecetedItemSize));
+  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelectedItemSize));
   autoAssignedSize$ = this.store.pipe(select(picklistsQuery.getAutoAssignedSize));
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 
@@ -40,7 +40,7 @@ export class PicklistsFacade {
   customItem$ = this.store.pipe(select(picklistsQuery.getCustomItemAvailable));
   isCreatingJobItem$ = this.store.pipe(select(picklistsQuery.getIsCreatingJobItem));
   isGettingPricing$ = this.store.pipe(select(picklistsQuery.getIsGettingPricing));
-  
+
   constructor(private store: Store<PicklistsPartialState>) { }
 
   loadAll() {

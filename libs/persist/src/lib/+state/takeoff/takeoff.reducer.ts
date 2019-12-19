@@ -20,6 +20,7 @@ export interface TakeoffState {
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
   newRun: AuditTrailRecord;
+  newRunCanvasMetrics: CanvasObject[];
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
   activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
@@ -41,6 +42,7 @@ export const initialTakeoffState: TakeoffState = {
   auditTrail: null,
   list: [],
   newRun: null,
+  newRunCanvasMetrics: null,
   canvasCommands: [],
   activeCommand: null,
   loaded: false,
@@ -66,7 +68,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         list: allTakeoffData,
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
-        loaded: true
+        loaded: true,
+        runActive: false
       };
 
       break;
@@ -80,8 +83,10 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         canvasCommands: [],
         activeCommand: null,
         newRun: null,
+        newRunCanvasMetrics: null,
         loaded: false,
-        takeoffSaving: false
+        takeoffSaving: false,
+        runActive: false
       };
       break;
     }
@@ -155,10 +160,23 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     }
 
     case TakeoffActionTypes.RunStarted: {
+      const valid = validateRun(action.takeoff);
       state = {
         ...state,
         newRun: action.takeoff,
-        runActive: true
+        runActive: true,
+        runValid: valid
+      };
+
+      break;
+    }
+    case TakeoffActionTypes.RunUpdated: {
+      const valid = validateRun(action.takeoff);
+      state = {
+        ...state,
+        newRun: action.takeoff,
+        runActive: true,
+        runValid: valid
       };
 
       break;
@@ -176,7 +194,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       state = {
         ...state,
         newRun: null,
-        runActive: false
+        runActive: false,
+        runValid: false
       };
 
       break;
@@ -188,8 +207,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       }
       state = {
         ...state,
-        newRun: updatedRun,
-        runActive: false
+        newRun: updatedRun
       };
 
       break;
@@ -200,6 +218,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   return state;
 }
 
+function validateRun(run: AuditTrailRecord) {
+  let valid = false;
+  if(run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId){
+    valid = true;
+  }
+  return valid;
+}
 
 //devnote: rehydrate functions achieve string to json object
 function rehydrateCanvasData(canvasRecords: string[]) {
