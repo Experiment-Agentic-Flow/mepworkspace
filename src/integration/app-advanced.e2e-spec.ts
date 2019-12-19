@@ -97,7 +97,7 @@ describe('Element Selector Advanced', async () => {
   });
 
   // ALERTS
-  fit('Display noData warning with correct icon', async () => {
+  it('Display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
     await browser.driver.sleep(defaultTime);
 
