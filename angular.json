@@ -226,7 +226,12 @@
           "options": {
             "main": "libs/authenticate/src/test.ts",
             "tsConfig": "libs/authenticate/tsconfig.spec.json",
-            "karmaConfig": "libs/authenticate/karma.conf.js"
+            "karmaConfig": "libs/authenticate/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
