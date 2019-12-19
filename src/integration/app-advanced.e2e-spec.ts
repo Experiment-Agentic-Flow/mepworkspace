@@ -97,11 +97,11 @@ describe('Element Selector Advanced', async () => {
   });
 
   // ALERTS
-  it('Display noData warning with correct icon', async () => {
+  fit('Display noData warning with correct icon', async () => {
     await page.getFittingsFilter().click();
     await browser.driver.sleep(defaultTime);
 
-    await page.selectItem(2);
+    await page.selectItem(1);
     await browser.driver.sleep(defaultTime);
 
     await page.selectManufacturer(0);
@@ -114,7 +114,7 @@ describe('Element Selector Advanced', async () => {
     expect(
       await element
         .all(by.tagName('i'))
-        .get(1)
+        .get(0)
         .getAttribute(classAttribute)
     ).toContain('fa-exclamation-triangle');
   });
