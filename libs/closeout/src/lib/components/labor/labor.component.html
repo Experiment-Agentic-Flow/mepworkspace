@@ -169,37 +169,41 @@
   </div>
 </div>
 
-<div class="closeout-footer" *ngIf="indirectLaborVisible">
+<div *transloco="let t; read: 'closeout.laborTab'">
+  <div class="closeout-footer" *ngIf="indirectLaborVisible">
 
-  <div class="closeout-footer-hours">
-    <div class="closeout-footer-title">Total Indirect Labor Hours</div>
-    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborHoursTotal | number:'1.3-3'}}</div>
-  </div>
-  <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Indirect Labor Cost</div>
-    <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborCostTotal |  currency: (currencySymbol$ | async)}}</div>
-  </div>
+    <div class="closeout-footer-hours">
+      <div class="closeout-footer-title">{{ t('indirectLaborTab.totalIndirectLaborHours') }}</div>
+      <div class="closeout-footer-value">{{(laborAsync | async)?.indirectLaborHoursTotal | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</div>
+    </div>
+    <div class="closeout-footer-labor">
+      <div class="closeout-footer-title">{{ t('indirectLaborTab.totalIndirectLaborCost') }}</div>
+      <div class="closeout-footer-value">{{ currencySymbol$ | async }}{{ (laborAsync | async)?.indirectLaborCostTotal |  translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</div>
+    </div>
 
+  </div>
 </div>
 
+<div *transloco="let t; read: 'breakdownFactoring'">
 <div class="closeout-footer" *ngIf="breakMasterVisible">
   <div class="closeout-footer-hours">
-    <div class="closeout-footer-title">Unfactored Labor Hours</div>
+    <div class="closeout-footer-title">{{ t('footer.unfactoredLaborHours') }}</div>
     <div class="closeout-footer-value">
-      {{(breakdownAsync | async)?.unfactoredLaborHours | number:'1.3-3'}}
+      {{ (breakdownAsync | async)?.unfactoredLaborHours | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
     </div>
   </div>
 
   <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Labor Factor</div>
+    <div class="closeout-footer-title">{{ t('footer.totalLaborFactor') }}</div>
     <div class="closeout-footer-value">
-      {{(breakdownAsync | async)?.totalLaborFactor | number:'1.3-3'}}
+      {{ (breakdownAsync | async)?.totalLaborFactor | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
     </div>
   </div>
   <div class="closeout-footer-labor">
-    <div class="closeout-footer-title">Total Labor Hours</div>
+    <div class="closeout-footer-title">{{ t('footer.totalLaborHours') }}</div>
     <div class="closeout-footer-value">
-      {{(breakdownAsync | async)?.totalLaborHours | number:'1.3-3'}}
+      {{ (breakdownAsync | async)?.totalLaborHours | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
     </div>
   </div>
+</div>
 </div>

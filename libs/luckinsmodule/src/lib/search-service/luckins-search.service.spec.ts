@@ -243,27 +243,16 @@ describe('LuckinsSearchService', () => {
 
       const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/moreResults', items);
 
-      testRequest.flush(<any>{
-        data: [
-          {
-            tsiItemCode: '1234',
-            catalogueNumber: '12catalogueNumber',
-            description: 'itemDescription'
-          }
-        ],
-        totalCount: 1
-      });
+      const expectedResult = [
+        <any>{
+          tsiItemCode: '1234',
+          catalogueNumber: '12catalogueNumber',
+          description: 'itemDescription'
+        }
+      ];
 
-      expect(dataResult).toEqual(<any>{
-        data: [
-          {
-            tsiItemCode: '1234',
-            catalogueNumber: '12catalogueNumber',
-            description: 'itemDescription'
-          }
-        ],
-        totalCount: 1
-      });
+      testRequest.flush(expectedResult);
+      expect(dataResult).toEqual(expectedResult);
     });
 
     it('should catchError when the httpClient POST throws an error for getMore', () => {
@@ -291,6 +280,79 @@ describe('LuckinsSearchService', () => {
 
       const expectedError = `Http failure response for ${contentDataUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get more Luckins ContentData failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('fetchDataPrice()', () => {
+    it('should call fetchDataPrice() and httpClient get with correct URL.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const id = '1234';
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
+
+      const result = service.fetchDataPrice(id);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(contentDataUri);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(contentDataUri);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const id = '1234';
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
+
+      let priceResult: any;
+      service.fetchDataPrice(id).subscribe(result => (priceResult = result));
+
+      const testRequest = httpTestingController.expectOne(contentDataUri);
+
+      const expectedResult = <any>{
+        tsiItemCode: '1234',
+        price: '10.5',
+        labor: '1.2',
+        itemSize: '29mm'
+      };
+
+      testRequest.flush(expectedResult);
+      expect(priceResult).toEqual(expectedResult);
+    });
+
+    it('should catchError when the httpClient GET throws an error for fetchDataPrice', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const id = '1234';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const contentDataUri = config.luckinsURI + '/luckins/fetchDataPrice/' + id;
+
+      let errors = [];
+      service.fetchDataPrice(id).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(contentDataUri);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(contentDataUri);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${contentDataUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins fetchDataPrice failed: ${expectedError}`, 'error');
     });
   });
 });
