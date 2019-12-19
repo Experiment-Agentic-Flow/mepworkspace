@@ -30,6 +30,7 @@
       "
       (onClosed)="resetSearchTextOnCloseDropdown(discipline, currentDiscipline)"
       (onKeyUp)="openList($event)"
+      [ngClass]="{ 'red-margins': displayRedBorder(discipline) }"
     ></dx-select-box>
   </div>
 </div>
@@ -63,6 +64,7 @@
       (onFocusOut)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
       (onClosed)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
       (onKeyUp)="openList($event)"
+      [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"
     >
     </dx-select-box>
   </div>

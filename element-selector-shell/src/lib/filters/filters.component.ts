@@ -35,13 +35,14 @@ export class FiltersComponent implements OnInit {
   currentDiscipline: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
-  currentEvent: DOMTokenList;
-  dropdownContent: DOMTokenList;
+  currentElement: any;
+  dropdownContent: any;
   errorData: HttpErrorResponse;
   noResults = 'noResults';
   disciplineLabel = 'filters.discipline';
   fittings = 'filters.fittings';
   isFitting = true;
+  inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly filterService: FiltersService
@@ -124,25 +125,19 @@ export class FiltersComponent implements OnInit {
    * Input value change
    */
   inputValueChange(event: any, items: FilterItem[]) {
-    this.currentEvent = event.element.classList;
+    event.component.open();
 
-    this.dropdownContent = document.querySelector(
-      util.dropdownContent
-    ).classList;
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
 
-    const startsWith = items.some(a =>
+    this.inputStartsWith = items.some(a =>
       a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
     );
 
-    if (startsWith) {
-      this.currentEvent.remove(util.redMarginDropdown);
-      this.dropdownContent.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
+    if (this.inputStartsWith) {
+      this.removeMarginDropdown();
     } else {
-      this.currentEvent.add(util.redMarginDropdown);
-      this.dropdownContent.add(
+      this.dropdownContent.classList.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
@@ -156,15 +151,15 @@ export class FiltersComponent implements OnInit {
     selectBox: DxSelectBoxComponent,
     selectedItem: FilterItem
   ) {
-    const element = selectBox.instance.element().classList;
+    const element = selectBox.instance.element();
     if (selectBox.value !== selectedItem.id) {
       selectBox.instance.reset();
       selectBox.value = selectedItem.id;
       selectBox.selectedItem = selectedItem;
     }
-    if (element) {
-      this.dropdownContent.remove(util.redMarginDropdown);
-      element.remove(util.redMarginDropdown, util.noTopMarginDropdown);
+    if (!element || this.currentElement === element) {
+      this.inputStartsWith = true;
+      this.removeMarginDropdown();
     }
     if (selectBox.opened) {
       selectBox.instance.close();
@@ -178,7 +173,34 @@ export class FiltersComponent implements OnInit {
     if (event.event.keyCode === util.keyCodes.Tab) {
       if (!event.component.opened) {
         event.component.field().click();
+        this.currentElement = event.element;
+        this.dropdownContent = document.querySelector(util.dropdownContent);
+        this.removeMarginDropdown();
       }
+    }
+  }
+
+  public displayRedBorder(event: DxSelectBoxComponent): boolean {
+    if (
+      event.instance &&
+      event.opened &&
+      this.currentElement === event.instance.element() &&
+      !this.inputStartsWith
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Remove all margins from dropdown
+   */
+  private removeMarginDropdown() {
+    if (this.currentElement) {
+      this.dropdownContent.classList.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
   }
 }
