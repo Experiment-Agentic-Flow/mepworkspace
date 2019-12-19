@@ -3,21 +3,13 @@
  */
 
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTagBoxModule,
-  DxAutocompleteModule
-} from 'devextreme-angular';
-import {
-  ComponentFixture,
-  TestBed
-} from '@angular/core/testing';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
@@ -30,6 +22,7 @@ import {
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -86,11 +79,8 @@ describe('FiltersComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule,
-        DxSelectBoxModule,
         HttpClientTestingModule,
-        DxTextBoxModule,
-        DxTagBoxModule,
-        DxAutocompleteModule,
+        SharedDevextremeTestDoublesModule,
         SharedUtilsPipesMarkTextModule,
         SharedLoadingScreenModule
       ],

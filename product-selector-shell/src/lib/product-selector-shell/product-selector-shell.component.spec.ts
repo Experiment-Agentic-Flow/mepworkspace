@@ -8,16 +8,7 @@ import { FiltersComponent } from '../filters/filters.component';
 import { ProductDetailsComponent } from '../product-details/product-details.component';
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  DxTextBoxModule,
-  DxSelectBoxModule,
-  DxDataGridModule,
-  DxTagBoxModule,
-  DxTabPanelModule,
-  DxAutocompleteModule,
-  DxScrollViewModule
-} from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
@@ -26,6 +17,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 const initialState = {
   Error: {
@@ -64,13 +56,7 @@ describe('ProductSelectorShellComponent', () => {
       ],
       imports: [
         TranslocoTestingModule,
-        DxTextBoxModule,
-        DxTagBoxModule,
-        DxSelectBoxModule,
-        DxDataGridModule,
-        DxTabPanelModule,
-        DxScrollViewModule,
-        DxAutocompleteModule,
+        SharedDevextremeTestDoublesModule,
         SharedButtonsModule,
         SharedUtilsPipesMarkTextModule,
         SharedLoadingScreenModule

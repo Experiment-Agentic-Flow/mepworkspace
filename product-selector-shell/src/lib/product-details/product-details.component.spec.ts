@@ -5,12 +5,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTabPanelModule, DxScrollViewModule } from 'devextreme-angular';
 import {
   ControlType,
   ConnectionType
 } from '@contentselectorworkspacenew/ps/util';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -34,9 +35,8 @@ describe('ProductDetailsComponent', () => {
       declarations: [ProductDetailsComponent, PropertyPipe],
       imports: [
         HttpClientTestingModule,
-        DxTabPanelModule,
+        SharedDevextremeTestDoublesModule,
         TranslocoTestingModule,
-        DxScrollViewModule
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();
