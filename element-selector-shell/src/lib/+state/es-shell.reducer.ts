@@ -69,7 +69,7 @@ export interface TrimbleIdState {
  * Initial Error State
  */
 export const initialErrorState: ErrorState = {
-  error: null
+  error: undefined
 };
 
 /**
@@ -77,7 +77,7 @@ export const initialErrorState: ErrorState = {
  */
 export const initialTreeViewState: TreeViewState = {
   manufacturers: [],
-  error: null,
+  error: undefined,
   showTreeViewLoading: false,
   noContent: false
 };

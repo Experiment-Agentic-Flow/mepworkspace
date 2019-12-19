@@ -16,10 +16,9 @@ import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
-import { keyEvent } from '@contentselectorworkspacenew/es/util';
+import { keyEvent, UtilsService } from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
