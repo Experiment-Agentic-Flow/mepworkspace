@@ -14,7 +14,7 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
   providers: [GridRowManagerService]
 })
 export class GetabComponent {
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: GeneralExpensePayloadModel;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();

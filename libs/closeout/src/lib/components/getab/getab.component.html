@@ -1,4 +1,4 @@
-<div class="genexpenses-content">
+<div class="genexpenses-content" >
   <div>
     <dx-button id="btnAddGeneralExpense" template="buttonTemplate" (onClick)="addExepnse()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
@@ -9,7 +9,7 @@
   </div>
 
   <div class="expenses-grid-holder">
-    <dx-data-grid id="gridGeneralExpense" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
+    <dx-data-grid id="gridGeneralExpense" #generalExpenseGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel> 
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>

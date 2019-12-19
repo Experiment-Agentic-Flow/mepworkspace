@@ -6,6 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { Guid } from 'guid-typescript';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -14,14 +15,17 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
   providers: [GridRowManagerService]
 })
 export class IndirectlaborComponent implements OnChanges {
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+
+  @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: LaborPayloadModel;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
 
   currentFilter = { key: 'auto', name: 'Immediately' };
+  updatedLaborPayload: LaborPayloadModel;
+  rateTypesData: any;
 
-  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
 
@@ -42,7 +46,7 @@ export class IndirectlaborComponent implements OnChanges {
     if (targetIndex === -1 && !item.delete) {
       this.payloadModel.indirectLaborCrewItemList.push(item);
     }
-    else if(targetIndex >=0) {
+    else if (targetIndex >= 0) {
       this.payloadModel.indirectLaborCrewItemList[targetIndex] = item;
     }
     return this.payloadModel;
@@ -77,19 +81,18 @@ export class IndirectlaborComponent implements OnChanges {
         }
       });
 
-      const config = new NewRowConfig<IndirectLaborCrewItemModel>();
-      config.newRowPosition = 'top';
-      config.newRowData = {
-        description: null,
-        hours: 0,
-        cost: 0,
-        burden: 0,
-        fringe: 0,
-        hourlyCost: 0,
-        total: 0,
-        delete: false
-      };
-
+    const config = new NewRowConfig<IndirectLaborCrewItemModel>();
+    config.newRowPosition = 'top';
+    config.newRowData = {
+      description: null,
+      hours: 0,
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      hourlyCost: 0,
+      total: 0,
+      delete: false
+    };
     this.gridService.initialize(this.dataGrid, config, this.payloadModel.indirectLaborCrewItemList);
   }
 

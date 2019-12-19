@@ -5,8 +5,20 @@ import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('IndirectlaborComponent', () => {
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
 
   beforeEach(async(() => {
     const closeoutFacadeStub = <any> {
@@ -31,11 +43,12 @@ describe('IndirectlaborComponent', () => {
 
     TestBed.overrideProvider(GridRowManagerService, { useFactory: ()=> gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
-      declarations: [IndirectlaborComponent],
-      imports: [DevextremeTestDoublesModule],
-      providers: [
+      declarations: [ IndirectlaborComponent ],
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      providers: [ IndirectlaborComponent,
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ],
     })

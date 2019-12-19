@@ -6,7 +6,7 @@ import { Injectable, OnDestroy } from "@angular/core";
 import { Guid } from 'guid-typescript';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
-export class GridRowManagerService<T extends { id: string }> implements OnDestroy {
+export class GridRowManagerService<T extends { id: string }> {
 
   private isAlive = true;
   private gridItems: T[] = [];
@@ -63,6 +63,7 @@ export class GridRowManagerService<T extends { id: string }> implements OnDestro
       filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid)
     )
       .subscribe(() => {
+        this.currentEditingRowIndex = -1;
         this.gridItems.forEach(i => delete i['inserted']);
         this.dataGrid.instance.refresh(); // neccessary to re-apply sorting.
       });
@@ -76,8 +77,6 @@ export class GridRowManagerService<T extends { id: string }> implements OnDestro
         this.addRow();
       });
   }
-
-  ngOnDestroy(): void { this.isAlive = false; }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, dataSource: T[] = []) {
     if (!dataGrid || !dataGrid.instance) {
@@ -184,7 +183,10 @@ export class GridRowManagerService<T extends { id: string }> implements OnDestro
    * The position of new row depends on what has been configured.
    */
   addRow() {
-    if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) { return undefined };
+    if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) { 
+      this.editCell(this.newRowModel.rowIndex, 0);
+      return undefined 
+    };
 
     this.gridItems.forEach(item => { delete item['inserted'] });
     const item = this.newRowModel.createNewRowItem();

@@ -16,7 +16,7 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 })
 export class EquipmenttabComponent {
 
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: EquipmentPayloadModel;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
@@ -63,6 +63,7 @@ export class EquipmenttabComponent {
       });
 
     const config = new NewRowConfig<EquipmentViewModel>();
+
     config.newRowPosition = 'top';
     config.newRowData = {
       equipment: null,
