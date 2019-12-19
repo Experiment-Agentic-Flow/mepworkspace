@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from "@angular/core"
-import { Observable, Subscription } from "rxjs";
+import { Observable, Subscription, Subject } from "rxjs";
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
@@ -23,6 +23,7 @@ import { nameof } from "../../../utils/nameof";
 import { LocalizationManager } from "../../../common/localization/LocalizationManager";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
+import { takeUntil } from "rxjs/operators";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -56,6 +57,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     public logicItemCode: DataEntryLogic;
     private _updatedSubscription: Subscription;
     private itemKeyFieldName: string;
+    private unsubscribe = new Subject<void>();
 
     static dataEntryPlaceHolders: {[key: string]: string};
     
@@ -101,6 +103,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     ngOnDestroy() {
         //this.irsSub.unsubscribe();
         this.unsubscribeUpdated();
+        this.unsubscribe.next();
+        this.unsubscribe.complete();
+        this._snackbarService.clearEntry();
     }
 
     unsubscribeUpdated() {
@@ -343,7 +348,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         
         if (this.itemService) {
             // do the create
-            this.itemService.add(values).subscribe(itemReturned => {
+            this.itemService.add(values).pipe(takeUntil(this.unsubscribe)).subscribe(itemReturned => {
                 const idFieldName = nameof<Item>("id");
                 this.item[itemKeyFieldName] = itemKeyValue;
                 this.item.id = itemReturned[idFieldName];
@@ -698,8 +703,16 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             const patch = new JsonPatch();
             costCenters.forEach(costCenter => {
                 const costPath = FieldUtils.composeCostPath(costType, costCenter);
-    
-                patch.remove(costPath);
+                let replaceWithEmptyInsteadOfRemove = true;
+                if (replaceWithEmptyInsteadOfRemove) {
+                    const costItem = {};
+                    costItem[nameof<CostDto>("costTypeId")] = "";
+                    
+                    patch.replace(costPath, costItem);
+                } else {
+
+                    patch.remove(costPath);
+                }
             });
     
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
