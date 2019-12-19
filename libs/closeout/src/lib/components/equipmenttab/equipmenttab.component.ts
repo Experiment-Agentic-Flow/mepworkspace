@@ -41,16 +41,15 @@ export class EquipmenttabComponent {
   }
 
   private generatePayload(item: EquipmentViewModel) {
-    const payload: EquipmentPayloadModel = _.cloneDeep(this.payloadModel);
-    const targetIndex = payload.equipmentList.findIndex(x => x.id == item.id);
-    if (targetIndex >= 0) {
-      payload.equipmentList[targetIndex] = item;
+    const targetIndex = this.payloadModel.equipmentList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1 && !item.delete) {
+      this.payloadModel.equipmentList.push(item);
     }
-    else {
-      payload.equipmentList.push(item);
+    else if(targetIndex >= 0) {
+      this.payloadModel.equipmentList[targetIndex] = item;
     }
-
-    return payload;
+    return this.payloadModel;
   }
 
   ngAfterViewInit() {
@@ -84,7 +83,10 @@ export class EquipmenttabComponent {
 
   ngOnChanges(changes: SimpleChanges) {
 
-    if (!changes.payloadModel || changes.payloadModel.firstChange) return;
+    if (!changes.payloadModel || changes.payloadModel.firstChange) {
+      return;
+    };
+
     // We will end up with the inconsistent totals here if a second user is also making updates.
     changes.payloadModel.currentValue['equipmentList'].forEach(latest => {
       this.gridService.applyHotUpdate(latest.id, (current) => {

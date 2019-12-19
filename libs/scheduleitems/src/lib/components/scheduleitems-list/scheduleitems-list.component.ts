@@ -1,12 +1,12 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { BehaviorSubject, combineLatest } from 'rxjs';
+import { BehaviorSubject, combineLatest, of } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
-import { map, takeWhile } from 'rxjs/operators';
+import { map, takeWhile, switchMap, mapTo, tap } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 export class LocalizedQuantityType {
   id: string;
@@ -20,25 +20,28 @@ export class LocalizedQuantityType {
   providers: [GridRowManagerService]
 })
 export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
-  translator: any;
-  localizationLanguage = "en-US";
+  private alive = true;
 
-  alive = true;
-  showBusy$ = new BehaviorSubject(false);
-  public dataSource: ScheduleItem[];
+  translator: any;
+  showBusy$;
+  dataSource: ScheduleItem[];
   itemTypes: string[] = ['Equipment'];
   quantityTypes: LocalizedQuantityType[] = [];
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  constructor(private scheduleitemsFacade: ScheduleitemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  constructor(private scheduleitemsFacade: ScheduleitemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
-    this.showBusy$ = new BehaviorSubject(true);
-    this.scheduleitemsFacade.allScheduleitems$.pipe(takeWhile(() => this.alive))
+
+    this.showBusy$ = of(true).pipe(
+      switchMap(() => this.scheduleitemsFacade.allScheduleitems$),
+      mapTo(false)
+    );
+
+    this.scheduleitemsFacade.allScheduleitems$.pipe(
+      takeWhile(() => this.alive)
+    )
       .subscribe(items => {
-        setTimeout(() => {
-          this.showBusy$.next(false);
-        });
         this.dataSource = [...items];
       });
 
@@ -53,41 +56,23 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   ngAfterViewInit() {
-    this.gridService.initialize(this.dataGrid, {
-      newRowPosition: "bottom",
-      newRowData: {
-        symbol: null,
-        description: null,
-        labor: 0.000,
-        price: 0.00,
-        itemType: '',
-        quantityType: QuantityType.countBased
-      }
-    },
-    this.dataSource);
+    const config = new NewRowConfig<ScheduleItem>();
+    config.newRowPosition = 'bottom';
+    config.autoAddNewRow = true;
+    config.newRowData = {
+      symbol: null,
+      description: null,
+      labor: 0.000,
+      price: 0.00,
+      itemType: '',
+      quantityType: QuantityType.countBased
+    }
 
-    this.gridService.addRow();
+    this.gridService.initialize(this.dataGrid, config, this.dataSource);
   }
 
-  getQuantityTypes(): LocalizedQuantityType[] {
-    return [
-      {
-        id: QuantityType.countBased,
-        description: this.translator[QuantityType.countBased]
-      },
-      {
-        id: QuantityType.lengthBased,
-        description: this.translator[QuantityType.lengthBased]
-      },
-    ]
-  }
-
-  addNewRow = (e) => {
-    this.gridService.addRow();
-  }
-
-  deleteRow(data, event) {
-    console.log("Delete not yet implemented");
+  deleteRow = (e) => {
+    this.gridService.deleteRow(e.row.key.id);
   }
 
   validateNotEmpty = (e) => {
@@ -99,5 +84,18 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     if (e.event.key === 46) {  // Delete key
       e.event.preventDefault();
     }
+  }
+
+  private getQuantityTypes(): LocalizedQuantityType[] {
+    return [
+      {
+        id: QuantityType.countBased,
+        description: this.translator[QuantityType.countBased]
+      },
+      {
+        id: QuantityType.lengthBased,
+        description: this.translator[QuantityType.lengthBased]
+      },
+    ]
   }
 }

@@ -38,16 +38,16 @@ export class GetabComponent {
   }
 
   private generatePayload(item: GeneralExpenseViewModel) {
-    const payload: GeneralExpensePayloadModel = _.cloneDeep(this.payloadModel);
-    const targetIndex = payload.generalExpenseList.findIndex(x => x.id == item.id);
+    const targetIndex = this.payloadModel.generalExpenseList.findIndex(x => x.id == item.id);
 
-    if (targetIndex >= 0) {
-      payload.generalExpenseList[targetIndex] = item;
+    if (targetIndex === -1 && !item.delete) {
+      this.payloadModel.generalExpenseList.push(item);
     }
-    else {
-      payload.generalExpenseList.push(item);
+    else if(targetIndex >=0) {
+      this.payloadModel.generalExpenseList[targetIndex] = item;
     }
-    return payload;
+    
+    return this.payloadModel;
   }
 
   ngAfterViewInit() {
