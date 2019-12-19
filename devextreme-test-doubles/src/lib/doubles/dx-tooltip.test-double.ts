@@ -1,0 +1,10 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'dx-tooltip', template: '' })
+export class DxTooltipTestDoubleComponent {
+  @Input() target;
+}
