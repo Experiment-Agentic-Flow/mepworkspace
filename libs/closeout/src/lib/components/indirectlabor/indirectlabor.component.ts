@@ -37,16 +37,15 @@ export class IndirectlaborComponent implements OnChanges {
   }
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
-    const payload: LaborPayloadModel = _.cloneDeep(this.payloadModel);
-    const targetIndex = payload.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
+    const targetIndex = this.payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
 
-    if (targetIndex >= 0) {
-      payload.indirectLaborCrewItemList[targetIndex] = item;
+    if (targetIndex === -1 && !item.delete) {
+      this.payloadModel.indirectLaborCrewItemList.push(item);
     }
-    else {
-      payload.indirectLaborCrewItemList.push(item);
+    else if(targetIndex >=0) {
+      this.payloadModel.indirectLaborCrewItemList[targetIndex] = item;
     }
-    return payload;
+    return this.payloadModel;
   }
 
   ngOnChanges(changes: SimpleChanges) {

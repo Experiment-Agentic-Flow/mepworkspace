@@ -1,97 +1,83 @@
 import { DxDataGridComponent } from "devextreme-angular";
 import { Observable, timer, of, ReplaySubject } from "rxjs";
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, throttleTime, takeWhile } from "rxjs/operators";
-import { Injectable } from "@angular/core";
+import { filter, map, switchMap, mapTo, takeWhile, take, tap } from "rxjs/operators";
+import { Injectable, OnDestroy } from "@angular/core";
 import { Guid } from 'guid-typescript';
 
-export class NewRowConfig<T> {
-  newRowPosition: 'top' | 'bottom' = 'top'
-  newRowData: Omit<T, 'id'>
-}
-class NewRowModel<T extends { id: string}> {
-  key: string;
-  isValid: boolean;
-  isEditing: boolean;
-  hasBeenEdited: boolean;
-  defaultData: T;
-
-  constructor(defaultData: T) {
-    this.reset();
-    this.defaultData = defaultData;
-  }
-
-  createNewRowItem(): T {
-    this.reset();
-
-    const item = _.cloneDeep(this.defaultData);
-    item.id = Guid.create().toString();
-    item['inserted'] = true;
-
-    this.key = item.id;
-
-    return item;
-  }
-
-  reset() { 
-    this.key = null, this.isValid = false, this.isEditing = false, this.hasBeenEdited = false; 
-  }
-}
-
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
-export class GridRowManagerService<T extends { id: string }>  {
+export class GridRowManagerService<T extends { id: string }> implements OnDestroy {
+
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
-  private cellEditSubject = new ReplaySubject(1);
+  private cellEditSubject = new ReplaySubject<{ id: string, rowIndex: number, columnIndex: number, isEditing: boolean }>(1);
   private updateSubject = new ReplaySubject<T>(1);
   private deleteSubject = new ReplaySubject<T>(1);
   private config: NewRowConfig<T>;
   private _dataGrid: DxDataGridComponent;
-  
+  private currentEditingRowIndex: number = -1;
+  private rowIndexMap: { [itemId: string]: number } = {};
+
   /**
    * Emits row data that has been modified and is valid.
    * 
-   * New row data will not be emitted until valid.
-   * */
+   * New row data will not be emitted until all columns are valid.
+   */
   rowUpdated$ = new Observable<T>();
   rowDeleted$ = new Observable<T>();
-  get newRowPosition() { return this.config.newRowPosition };
   get dataGrid() { return this._dataGrid }
 
   constructor() {
+
     this.rowDeleted$ = this.deleteSubject.asObservable().pipe(
-      map((item) => _.cloneDeep(item))
-    );
-
-    this.rowUpdated$ = this.updateSubject.asObservable().pipe(
-      map((item) => _.cloneDeep(item))
-    );
-
-    const cellEditingIndex$ = this.cellEditSubject.pipe(
       takeWhile(() => this.isAlive),
-      throttleTime(30) // Filtering out phantom cell editing events that incorrectly reports cell as editing. Normal user actioned grid cell focus events take at least 100ms. 
+      map((item) => _.cloneDeep(item)),
+    );
+    this.rowUpdated$ = this.updateSubject.asObservable().pipe(
+      takeWhile(() => this.isAlive),
+      map((item) => _.cloneDeep(item))
     );
 
-    // Identify when a newly added row has been edited for first time.
-    cellEditingIndex$.pipe(
-      filter((editIndex) => this.newRowModel.key && editIndex === -1 && !this.newRowModel.hasBeenEdited),
+    // Observable that emits everytime a cell of a new row is edited.
+    const newRowCellEdit$ = this.cellEditSubject.pipe(
+      takeWhile(() => this.isAlive),
+      filter((cellEdit) => cellEdit.rowIndex === this.newRowModel.rowIndex)
+    );
+
+    // Keep track of required fields and when the cell editor has closed. We use this flag to to be able to bypass
+    // validation when a required cell is put into edit mode for the first time.
+    newRowCellEdit$.pipe(
+      filter((cellEdit) => !cellEdit.isEditing && !!this.newRowModel.requiredFields[cellEdit.columnIndex]),
+      map((cellEdit) => cellEdit.columnIndex)
     )
-    .subscribe(()=> this.newRowModel.hasBeenEdited = true);
+      .subscribe((columnIndex) => {
+        this.newRowModel.requiredFields[columnIndex].hasBeenEdited = true;
+      });
 
     // Identify when a newly added row has finished editing. As we don't have a specific action for this we are assuming
     // that if the user stops editing and does not edit again within 1 second that they are finished. This will then remove
     // the "inserted" flag so that it sorts as per existing items in the grid.
-    cellEditingIndex$.pipe(
-      switchMap(editingIndex => editingIndex === -1 ? timer(1000).pipe(mapTo(true)) : of(false)),
-      filter(finishedEdit => finishedEdit && this.newRowModel.isValid)
+    newRowCellEdit$.pipe(
+      switchMap(cellEdit => !cellEdit.isEditing ? timer(1000).pipe(take(1), mapTo(true)) : of(false)),
+      filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid)
     )
-    .subscribe(() => {
-      this.gridItems.forEach(i => delete i['inserted']);
-      this.newRowModel.reset();
-      this.dataGrid.instance.refresh();
-    });
+      .subscribe(() => {
+        this.gridItems.forEach(i => delete i['inserted']);
+        this.dataGrid.instance.refresh(); // neccessary to re-apply sorting.
+      });
+
+    // Automatically add a new row once the current new row has been emitted when auto add is enabled.
+    this.updateSubject.pipe(
+      takeWhile(() => this.isAlive),
+      filter(updated => this.config.autoAddNewRow && updated.id === this.newRowModel.key)
+    )
+      .subscribe(() => {
+        this.addRow();
+      });
   }
+
+  ngOnDestroy(): void { this.isAlive = false; }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, dataSource: T[] = []) {
     if (!dataGrid || !dataGrid.instance) {
@@ -107,53 +93,63 @@ export class GridRowManagerService<T extends { id: string }>  {
     this.dataGrid.instance.on('editorPreparing', this.onEditorPreparing);
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
-    this.dataGrid.instance.on('cellPrepared', this.onCellPrepared);
+    this.dataGrid.instance.on('contentReady', this.onContentReady);
+    this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
 
     // Add column for sorting inserted column at the specified position
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
 
-    // Check for "required" vaidation rules for those columns that have no default value specified in the template object provided.
+    this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData));
+
+    // Check "required" vaidation rules for those columns that have no default value specified in the new row data provided.
     // We need to to be able to bypass "required" validation when the row is first added to the grid as it will be invalid.
     // We can only do this if a "custom" validation rule has been specified as we will have a callback that we can wrap.
     for (const property in config.newRowData) {
       const columnOptions = this.dataGrid.instance.columnOption(property);
 
       // Only interested in properties that have a value of null or undefined and have validation rules specified.
-      if (property !== 'id' && (config.newRowData[property] === undefined || config.newRowData[property] === null)
-        && columnOptions.validationRules) {
+      if (property !== 'id' && (config.newRowData[property] === undefined || config.newRowData[property] === null) && columnOptions.validationRules) {
 
-        // Make sure no "required" validation rules have been specified
         if (columnOptions.validationRules.some(x => x.type === 'required')) {
           throw (`Validator rules of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
         }
 
         columnOptions.validationRules.filter((rule) => rule.type === 'custom').forEach(rule => {
-          // Wrap the original validationCallback so we can bypass it as required.
+          // Wrap the original validationCallback so we can bypass it when required.
           const originalCallBack = rule.validationCallback;
           rule.validationCallback = (e) => {
-            return this.newRowModel.hasBeenEdited ? originalCallBack(e) : true;
+            const validatingRowIndex = this.rowIndexMap[e.data.id];
+            if (validatingRowIndex !== this.newRowModel.rowIndex) {
+              return originalCallBack(e); // Existing rows should always call the original validation callback.
+            }
+            else {
+              // Need to keep the actual status if the field is valid so that we know not to save.
+              const requiredField = this.newRowModel.requiredFields[columnOptions.visibleIndex];
+              requiredField.isValid = originalCallBack(e);
+              return true;
+            }
           }
         });
+
+        // Setup new model state so we can track the status of required fields.
+        this.newRowModel.requiredFields[columnOptions.visibleIndex] = { hasBeenEdited: false, isValid: false };
       }
+
+      // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field
+      // being in edit mode after the sort. Disabling when configured in this mode.
+      if (config.autoAddNewRow) this.dataGrid.instance.columnOption(property, 'allowSorting', false);
     }
-
-    this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData));
-
-    // This should stop the grids built in spinner from showing, however it doesn't work when declared at this point.
-    // If the grid has already been initalised then this option which is true by default is never re-evaluated.
-    // Setting the equivalent markup will work but means it has to be done on a per grid basis.
-    //this.dataGrid.loadPanel.enabled = false;
 
     this.setDataSource(dataSource);
 
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
+
+    if (this.config.autoAddNewRow) this.addRow();
   }
 
   /**
-   * Sets the datasource of the grid.
-   * 
-   * The specified items will be cloned.
-   * */
+   * Sets the datasource of the grid. Items will be cloned.
+   */
   setDataSource(data: T[]) {
 
     if (!this.dataGrid || !this.dataGrid.instance) throw ('Not initialised, unable to set datasource');
@@ -166,7 +162,7 @@ export class GridRowManagerService<T extends { id: string }>  {
    * Calls the specified update function passing any item that matches the id.
    * 
    * If the item is not found the update function will not be called.
-   * */
+   */
   applyHotUpdate(id: string, update: (item: T) => T) {
     const localItem = this.gridItems.find(x => x.id === id);
     if (!localItem) return false;
@@ -186,15 +182,15 @@ export class GridRowManagerService<T extends { id: string }>  {
    * Adds a new row to the grid 
    * 
    * The position of new row depends on what has been configured.
-   * */
+   */
   addRow() {
-    if (this.newRowModel.key && !this.newRowModel.isValid) { return undefined };
+    if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) { return undefined };
 
     this.gridItems.forEach(item => { delete item['inserted'] });
-
     const item = this.newRowModel.createNewRowItem();
     this.gridItems.push(<any>_.cloneDeep(item));
 
+    this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
     return item.id;
   }
 
@@ -220,36 +216,41 @@ export class GridRowManagerService<T extends { id: string }>  {
   }
 
   private onOptionChanged = (e) => {
-
     // Maintain "inserted" as the primary sort so that a newly added row always appear at the required position.
     if (e.fullName.indexOf(".sortOrder") > 1) {
       this.dataGrid.instance.columnOption("inserted", { sortOrder: this.config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0 });
     }
   }
 
-  private onCellPrepared = (e) => {
+  private onContentReady = (e) => {
+    // We don't want to edit cell 0 when:
+    // a. We are in auto add mode where we have a new row but are editing an existing row.
+    // b. We are manually adding rows but have not yet added the row.
+    if ((this.config.autoAddNewRow && this.currentEditingRowIndex >= 0 && this.currentEditingRowIndex !== this.newRowModel.rowIndex) ||
+      (!this.config.autoAddNewRow && !this.newRowModel.key)) return;
 
-    // Put the first cell of an inserted row into edit mode when:
-    // a. The inserted row is being rendered for the first time, i.e add button has just been clicked.
-    // b. The inserted row has already been rendered but the cell value is invalid and the user has clicked off it.
-    if ((e.columnIndex == 0 && e.data && e.data.inserted && this.newRowModel.key)
-      && (!this.newRowModel.hasBeenEdited || !this.newRowModel.isValid)
-      && !e.isEditing) {
-      const cellForEdit = this.dataGrid.instance.getCellElement(e.rowIndex, 0);
-      this.dataGrid.instance.focus(cellForEdit);
-      this.dataGrid.instance.editCell(e.rowIndex, 0);
+    // Put first cell into edit mode if the cell has not previously done so. 
+    if (!this.newRowModel.requiredFields[0] || !this.newRowModel.requiredFields[0].hasBeenEdited) {
+      this.editCell(this.newRowModel.rowIndex, 0);
+    }
+  }
+
+  private onRowPrepared = (e) => {
+    // Keep a mapping of item id and row indexes so that we can easily determine which row a given id belongs to.
+    // This could of been handled by the dx grid function getRowIndexForKey but that function only works when 
+    // we specify a data store for the data source which we dont want to do.
+    if (e.data) {
+      this.rowIndexMap[e.data.id] = e.rowIndex;
+    }
+    if (e.isEditing) {
+      this.currentEditingRowIndex = e.rowIndex;
     }
   }
 
   /**
-   * Fires on on every cell change where the value was modified except for where the column specifies a custom validator
-   * 
-   * */
+   * Fires on on every cell change where the value was modified except for where the column specifies a custom validator.
+  */
   private onRowValidating = (e) => {
-    if (e.key && e.key.inserted) {
-      this.newRowModel.isValid = e.isValid;
-    }
-
     if (!e.isValid) {
       this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
     }
@@ -257,9 +258,13 @@ export class GridRowManagerService<T extends { id: string }>  {
 
   /**
    * Fires on on every cell change if validation was succesfull.
-   * 
-   * */
+   * Note: This event will always fire for a new row that is being edited regardless of if "required" validations have failed as we purposely bypass them.
+   */
   private onRowUpdating = (e) => {
+
+    // Don't save if this is a new row and the required fields have not been filled.
+    if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) return;
+
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
 
     if (e.oldData && e.newData) {
@@ -271,14 +276,13 @@ export class GridRowManagerService<T extends { id: string }>  {
   }
 
   private onEditorPreparing = (e) => {
-
     if (e.parentType === "dataRow") {
       e.editorOptions.onFocusIn = (args) => {
         args.element.querySelector('.dx-texteditor-input').select();
-        this.cellEditSubject.next(e.index);
+        this.cellEditSubject.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: true });
       }
       e.editorOptions.onFocusOut = (args) => {
-        this.cellEditSubject.next(-1);
+        this.cellEditSubject.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: false });
       }
     }
   }
@@ -292,5 +296,92 @@ export class GridRowManagerService<T extends { id: string }>  {
   private removeNewRow() {
     this.newRowModel.reset();
     this.gridItems.pop();
+
+    if (this.config.autoAddNewRow) {
+      this.addRow();
+    }
   }
+
+  private editCell(rowIndex, cellIndex) {
+    rowIndex = Number(rowIndex);
+    cellIndex = Number(cellIndex);
+    const cellForEdit = this.dataGrid.instance.getCellElement(rowIndex, cellIndex);
+    this.dataGrid.instance.focus(cellForEdit);
+    this.dataGrid.instance.editCell(rowIndex, cellIndex);
+  }
+}
+
+/**
+ * Class used to handle internal state for the new row.
+ */
+class NewRowModel<T extends { id: string }> {
+
+  key: string;
+  rowIndex: number;
+  defaultData: T;
+  requiredFields: { [columnIndex: number]: { hasBeenEdited: boolean, isValid: boolean } } = {};
+  isPristine: boolean;
+
+  constructor(defaultData: T) {
+    this.reset();
+    this.defaultData = defaultData;
+  }
+
+  createNewRowItem(): T {
+    this.reset();
+
+    const item = _.cloneDeep(this.defaultData);
+    item.id = Guid.create().toString();
+    item['inserted'] = true;
+
+    this.key = item.id;
+
+    return item;
+  }
+
+  reset() {
+    this.key = null
+    this.rowIndex = null;
+    this.isPristine = true;
+    for (const columnIndex in this.requiredFields) {
+      this.requiredFields[columnIndex].hasBeenEdited = false;
+      this.requiredFields[columnIndex].isValid = false;
+    }
+  }
+
+  get areAllRequiredFieldsValid() {
+
+    for (const columnIndex in this.requiredFields) {
+      if (!this.requiredFields[columnIndex].isValid) {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
+/**
+ * Class used to provide configuration options of the new row.
+ */
+export class NewRowConfig<T> {
+  /**
+   * The position the new row will appear in the grid
+   */
+  newRowPosition: 'top' | 'bottom' = 'top'
+
+  /**
+   * Default data that is to be used for the new row.
+   * 
+   * Values of null will be inserted as empty.
+   */
+  newRowData: Omit<T, 'id'>
+
+  /**
+   * Automatically adds a new row to the grid on first load and when a new row passes validation.
+   * 
+   * Row will be added at the configured position
+   * 
+   * Column sorting will be disabled when this option is enabled.
+   */
+  autoAddNewRow = false;
 }

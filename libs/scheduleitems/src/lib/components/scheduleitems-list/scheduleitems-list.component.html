@@ -1,23 +1,14 @@
 <div class="scheduleitems-list" data-test="scheduleitems-list" *transloco="let t; read:'scheduleitems'">
-
-  <dx-button id="btnAddItem" data-test="add-item" template="buttonTemplate" (onClick)="addNewRow()">
-    <div *dxTemplate="let itemData of 'buttonTemplate'">
-      <i class="ticons ticons-add_circle_outline" style="font-size: 20px; display: block;"></i>{{ t('addScheduleItem') }}
-    </div>
-  </dx-button>
   
   <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true"
-      [columnMinWidth]="40" noDataText="{{ t('noItems') }}"
-      >
+      [columnMinWidth]="40" noDataText="{{ t('noItems') }}">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
-        <dxo-texts confirmDeleteMessage=""></dxo-texts>
-      </dxo-editing>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions -->
       <dxi-column dataField="symbol" headerCellTemplate="symbolHeader" cellTemplate="defaultCell"
