@@ -35,6 +35,8 @@ export class GetabComponent implements OnInit, OnDestroy {
           }
         }
       }
+      this._generalExpensePayloadModel.generalExpenseTotalCost = value.generalExpenseTotalCost;
+      this._generalExpensePayloadModel.generalExpenseInitialCost = value.generalExpenseInitialCost;
     }
   }
 

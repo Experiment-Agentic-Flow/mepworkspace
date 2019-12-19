@@ -104,12 +104,6 @@ describe('WbsSettingsComponent', () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
-  it('should not create Wbs with less than 3 char length', () => {
-    component.name.value = 'AB';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
-  });
-
   it('should not create Wbs with more than 35 char length', () => {
     const maxLength = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
 
@@ -128,13 +122,6 @@ describe('WbsSettingsComponent', () => {
     component.onTabKeyEvent({ keyCode: Key.Enter } as KeyboardEvent);
     component.beginEdit();
     fixture.detectChanges();
-  });
-
-  it('should not create Wbs with more than 35 char length', () => {
-    const maxLength = 'a';
-    component.name.value = maxLength;
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
   });
 
   it('should toggle online', () => {

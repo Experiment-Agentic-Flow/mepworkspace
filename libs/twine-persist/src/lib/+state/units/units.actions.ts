@@ -15,7 +15,7 @@ export enum UnitsActionTypes {
   UnitDeleted = '[Units] Unit Deleted',
   RestoreUnit = '[Units] Unit Restore',
   UnitRestored = '[Units] Unit Restored',
-  ClearCreatedUnit = '[Units] Clear Deleted Unit',
+  ClearCreatedUnit = '[Units] Clear Created Unit',
   ClearUnits = '[Units] Clear Units',
   ClearUnitsError = '[Units] Clear Units Error',
   ClearDeletedUnit = '[Units] Clear Deleted Unit',

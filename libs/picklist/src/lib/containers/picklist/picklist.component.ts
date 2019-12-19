@@ -6,6 +6,7 @@ import { takeWhile, map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-picklist',
@@ -22,7 +23,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
 
-  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService) {
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router ) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );

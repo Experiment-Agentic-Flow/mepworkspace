@@ -391,19 +391,19 @@ class ItemFormCostRowColumns {
     // this is temp hack stuff
     static isLaborCostType(costType: CostType): boolean {
         //return costType.class == CostClass.Labor; 
-        return costType.code.indexOf("Labor") >= 0 ; 
+        return costType.iconName == CostType.iconNames.Labor; 
     }
 
     static isEquipmentCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Equip") >= 0; 
+        return costType.iconName == CostType.iconNames.Equipment; 
     }
 
     static isMaterialCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Material") >= 0; 
+        return costType.iconName == CostType.iconNames.Material; 
     }
 
     static isSubcontractorCostType(costType: CostType): boolean {
-        return costType.code.indexOf("Subcon") >= 0; 
+        return costType.iconName == CostType.iconNames.Subcontractor; 
     }
 
     static isOtherCostType(costType: CostType): boolean {
@@ -414,51 +414,5 @@ class ItemFormCostRowColumns {
 export class ProductivityUnits {
     // TODO: this is temp hack, if we support this we will find a place for this
     static list = [{id: "qty/time", name: "qty/time"}, {id: "time/qty", name: "time/qty"}, ];
-}
-
-
-export class Recalc {
-
-  static recalcCostItem(fieldName: string, costItem: CostItem, newValue: number): SimpleChanges {
-    let nameof = <T>(name: keyof T) => name;
-    let changes: SimpleChanges = {};
-
-      switch (fieldName) {
-          case nameof<CostItem>("rate"):
-          {
-              let newUnitCost = costItem.rate * Object.defaultIfUndefined<number>(costItem.conversion, 0);
-              let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-              if (newUnitCost != oldUnitCost)
-                  changes.unitCost = new SimpleChange(oldUnitCost, newUnitCost, false);
-
-              break;
-          }
-
-          case nameof<CostItem>("conversion"):
-          {
-              if (costItem.rate != 0 && costItem.rate != undefined) {
-                  let newUnitCost = costItem.rate * Object.defaultIfUndefined<number>(costItem.conversion, 0);
-                  let oldUnitCost = Object.defaultIfUndefined<number>(costItem.unitCost, 0);
-                  if (newUnitCost != oldUnitCost)
-                    changes.unitCost = new SimpleChange(oldUnitCost, newUnitCost, false);
-              }
-
-              break;
-          }
-  
-          case nameof<CostItem>("unitCost"):
-          {
-              if (costItem.rate != 0 && costItem.rate != undefined) {
-                  let newConversion = costItem.unitCost / costItem.rate;
-                  let oldConversion = Object.defaultIfUndefined<number>(costItem.conversion, 0);
-                  if (newConversion != oldConversion)
-                      changes.conversion = new SimpleChange(oldConversion, newConversion, false);
-              }
-              break;
-          }
-      }
-
-      return changes;
-  }
 }
 
