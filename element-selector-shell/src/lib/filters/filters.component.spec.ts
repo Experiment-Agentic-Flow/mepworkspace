@@ -241,7 +241,7 @@ describe('FiltersComponent', () => {
         component.inputValueChange(event, component.disciplines);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentEvent.length).toEqual(expectedLength);
+        expect(component.currentElement.length).toEqual(expectedLength);
         expect(component.dropdownContent.length).toEqual(expectedLength);
       }
     );
@@ -282,7 +282,7 @@ describe('FiltersComponent', () => {
       component.inputValueChange(event, component.categories);
 
       const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentEvent.length).toEqual(expectedLength);
+      expect(component.currentElement.length).toEqual(expectedLength);
       expect(component.dropdownContent.length).toEqual(expectedLength);
     });
 
