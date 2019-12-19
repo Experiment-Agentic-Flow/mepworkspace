@@ -2,6 +2,8 @@ import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/cor
 import { Breakdown, CloseoutFacade, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
+
 @Component({
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
@@ -22,7 +24,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
 
   switchBreakdownType: string;
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     let breakdownType: BreakdownType = null;
@@ -33,14 +35,14 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
           breakdownType = data.selectedBreakdown;
           if (breakdownType.toString() === '0') {
             this.showSystemBreakdown = true;
-            this.modalTitleRemove = 'Remove System Breakdown?';
-            this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?'
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
+            this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToDrawing');
 
           }
           else if (breakdownType.toString() === '1') {
             this.showDrawingBreakdown = true;
-            this.modalTitleRemove = 'Remove Drawing Breakdown?';
-            this.modalSwitchBreakdown = 'Switch to System Breakdown?'
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
+            this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToSystem');
           }
         }
         else{
@@ -87,8 +89,8 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   private changeBreakDown() {
     if (this.switchBreakdownType === 'System') {
-      this.modalTitleRemove = 'Remove System Breakdown?';
-      this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?';
+      this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
+      this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToDrawing');
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
 
@@ -97,8 +99,8 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     }
     else if (this.switchBreakdownType === "Drawing") //e must = 'Drawing'
     {
-      this.modalTitleRemove = 'Remove Drawing Breakdown?';
-      this.modalSwitchBreakdown = 'Switch to System Breakdown?';
+      this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
+      this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToSystem');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
 
