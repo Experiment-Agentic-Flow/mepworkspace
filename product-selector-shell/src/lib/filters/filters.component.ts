@@ -33,8 +33,8 @@ export class FiltersComponent implements OnInit {
   groupedDiameters: DataSource;
   diametersSet: Array<Value>;
 
-  currentEvent: DOMTokenList;
-  dropdownContent: DOMTokenList;
+  currentElement: any;
+  dropdownContent: any;
   currentCategory: string;
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
@@ -200,17 +200,15 @@ export class FiltersComponent implements OnInit {
    */
   inputValueChangeForDropdowns(event: any, items: any[]) {
     event.component.open();
-    this.currentEvent = event.element.classList;
-    this.dropdownContent = document.querySelector(
-      util.dropdownContent
-    ).classList;
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
     const startsWith = items.some(a =>
       a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
     if (startsWith) {
-      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.removeMarginDropdown();
     } else {
-      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.addMarginDropdown();
     }
   }
 
@@ -218,25 +216,26 @@ export class FiltersComponent implements OnInit {
    * Inputs value change for diameters
    */
   inputValueChangeForDiameters(event: any) {
-    this.currentEvent = event.element.classList;
-    this.dropdownContent = document.querySelector(
-      util.dropdownContent
-    ).classList;
+    event.component.open();
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
     const startsWith = Array.from(this.diametersSet).some(a =>
       a.value.includes(event.event.target.value.toUpperCase())
     );
     if (startsWith) {
-      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.removeMarginDropdown();
     } else {
-      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.addMarginDropdown();
     }
   }
 
   /**
    * Resets search text on close dropdowns
    */
-  resetSearchTextOnCloseDropdown() {
-    this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+  resetSearchTextOnCloseDropdown(element?: any) {
+    if (!element || element.instance.element() === this.currentElement) {
+      this.removeMarginDropdown();
+    }
   }
 
   /**
@@ -246,6 +245,9 @@ export class FiltersComponent implements OnInit {
     if (event.event.keyCode === util.keyCodes.Tab) {
       if (!event.component.opened) {
         event.component.field().click();
+        this.currentElement = event.element;
+        this.dropdownContent = document.querySelector(util.dropdownContent);
+        this.removeMarginDropdown();
       }
     }
   }
@@ -283,26 +285,26 @@ export class FiltersComponent implements OnInit {
   /**
    * Remove all margins from dropdown
    */
-  private removeMarginDropdown(
-    currentEvent: DOMTokenList,
-    dropdownContent: DOMTokenList
-  ) {
-    if (currentEvent) {
-      currentEvent.remove(util.redMarginDropdown);
-      dropdownContent.remove(util.redMarginDropdown, util.noTopMarginDropdown);
+  private removeMarginDropdown() {
+    if (this.currentElement) {
+      this.currentElement.classList.remove(util.redMarginDropdown);
+      this.dropdownContent.classList.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
   }
 
   /**
    * Add margins to dropdown
    */
-  private addMarginDropdown(
-    currentEvent: DOMTokenList,
-    dropdownContent: DOMTokenList
-  ) {
-    if (currentEvent) {
-      currentEvent.add(util.redMarginDropdown);
-      dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
+  private addMarginDropdown() {
+    if (this.currentElement) {
+      this.currentElement.classList.add(util.redMarginDropdown);
+      this.dropdownContent.classList.add(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
   }
 }
