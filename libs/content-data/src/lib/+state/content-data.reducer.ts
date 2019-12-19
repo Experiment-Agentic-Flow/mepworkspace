@@ -2,6 +2,11 @@ import { ContentDataAction, ContentDataActionTypes } from './content-data.action
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+
+function isLuckinsSearchViewModel(data: any[]): data is LuckinsSearchResultsViewModel[] {
+  return data[0].tsiItemCode !== undefined;
+}
 
 export const CONTENTDATA_FEATURE_KEY = 'contentData';
 
@@ -21,6 +26,7 @@ export interface ContentDataState {
   loaded: boolean; // has the ContentData list been loaded
   itemDetailsLoaded?: boolean;
   itemDetails?: LuckinsFittingViewModel;
+  price: LuckinsItemPriceViewModel;
 }
 
 export interface ContentDataPartialState {
@@ -32,7 +38,8 @@ export const initialState: ContentDataState = {
   showSearchResults: false,
   loaded: false,
   itemDetailsLoaded: false,
-  itemDetails: null
+  itemDetails: null,
+  price: null
 };
 
 export function contentDataReducer(
@@ -81,14 +88,31 @@ export function contentDataReducer(
       };
       break;
     }
-
     //this is only applicable for UK
     case ContentDataActionTypes.DataSourceItemsLoaded: {
+      if (isLuckinsSearchViewModel(state.list)) {
+        state = {
+          ...state,
+          list: [...state.list].map(
+            item => action.payload.find(newItem => newItem.tsiItemCode === item.tsiItemCode) || item
+          )
+        };
+      }
+      break;
+    }
+    case ContentDataActionTypes.PriceForLuckinsItemsLoaded: {
       state = {
         ...state,
-        list: [...state.list].map(item => action.payload.find(newItem =>
-          newItem.tsiItemCode === (item as LuckinsSearchResultsViewModel).tsiItemCode) || item )
-      }
+        price: action.payload
+      };
+      break;
+    }
+    case ContentDataActionTypes.UnloadPricing:
+    case ContentDataActionTypes.FetchPriceForLuckinsItems: {
+      state = {
+        ...state,
+        price: null
+      };
       break;
     }
   }
