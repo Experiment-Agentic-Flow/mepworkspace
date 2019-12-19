@@ -5,7 +5,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DxTabPanelModule, DxScrollViewModule } from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+
 import { TranslateModule } from '@ngx-translate/core';
 import {
   ControlType,
@@ -34,8 +35,7 @@ describe('ProductDetailsComponent', () => {
       declarations: [ProductDetailsComponent, PropertyPipe],
       imports: [
         HttpClientTestingModule,
-        DxTabPanelModule,
-        DxScrollViewModule,
+        SharedDevextremeTestDoublesModule,
         TranslateModule.forRoot({})
       ],
       providers: [provideMockStore({ initialState })]
