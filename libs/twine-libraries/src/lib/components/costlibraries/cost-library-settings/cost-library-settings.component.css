@@ -86,5 +86,5 @@ p.card-text {
 .toggle-button {
     height: 24px; /*28x24*/
     font-size:26px;
-    outline: 0;
+    /*outline: 0;*/
 }
