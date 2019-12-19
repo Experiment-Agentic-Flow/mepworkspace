@@ -17,11 +17,11 @@ export class RestEstimateService {
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient, private logsFacade: LogsFacade) { }
 
   getEstimates(): Observable<Estimate[]> {
-    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/estimate/list');
+    return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/list');
   }
 
   getEstimate(estimateId): Observable<Estimate> {
-    return this.httpClient.get<Estimate>(`${this.env.estimateURI}/estimate/${estimateId}`);
+    return this.httpClient.get<Estimate>(`${this.env.estimateURI}/${estimateId}`);
   }
 
   getFirstDrawingForEstimate(estimateId: string) {
@@ -36,19 +36,19 @@ export class RestEstimateService {
 
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate', estimate);
+    return this.httpClient.post<Estimate>(this.env.estimateURI , estimate);
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(this.env.estimateURI + '/estimate/' + estimateId);
+    return this.httpClient.delete<boolean>(this.env.estimateURI + '/' + estimateId);
   }
 
   saveEstimates(estimates: Estimate[]): Observable<Estimate[]> {
-    return this.httpClient.put<Estimate[]>(this.env.estimateURI + '/estimate', estimates);
+    return this.httpClient.put<Estimate[]>(this.env.estimateURI, estimates);
   }
 
   duplicateEstimate(estimate: DuplicateEstimateViewModel): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(this.env.estimateURI + '/estimate/duplicate', estimate);
+    return this.httpClient.post<Estimate>(this.env.estimateURI + '/duplicate', estimate);
   }
 
   getUOMList() {
@@ -56,7 +56,7 @@ export class RestEstimateService {
   }
 
   saveConfigureMaterialsandItemsSeed() {
-    return this.httpClient.get(this.env.estimateURI + '/system/setupTenantSystems').pipe(
+    return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
       );
   }
