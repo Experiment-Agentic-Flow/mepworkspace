@@ -64,8 +64,6 @@ export class CostLibrarySettingsComponent {
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        // TODO: Store sample lib in DB?
-        this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
 
     ngOnInit() {
