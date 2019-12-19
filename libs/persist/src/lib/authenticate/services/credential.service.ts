@@ -52,9 +52,7 @@ export class CredentialService {
   }
 
   public logout(uuid: string): Observable<boolean> {
-    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid).pipe(
-      catchError(this.handleError('logout'))
-    );
+    return this.http.delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid);
   }
 }
 
