@@ -488,7 +488,7 @@ export class PricedItemsComponent implements OnDestroy {
       // sendQuoteModel.textContent = "hi there!!"
       // sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
       // sendQuoteModel.vendors[0].vendorName =  "karen";
-      sendQuoteModel.summary = summarySelected;
+      sendQuoteModel.summaryView = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
     }
