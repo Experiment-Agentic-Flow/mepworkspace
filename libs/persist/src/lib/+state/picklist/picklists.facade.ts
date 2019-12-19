@@ -3,12 +3,12 @@ import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
 import {
   LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
-  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartSpinnerForGettingPricing, SelectedItemPriceLoaded
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { } from './picklists.actions';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
 import { CustomSizeData } from '../../item/models/picklist.model';
+import { PricingViewModel } from '../../item/models/pricingview-model';
 
 @Injectable()
 export class PicklistsFacade {
@@ -40,7 +40,7 @@ export class PicklistsFacade {
   customItem$ = this.store.pipe(select(picklistsQuery.getCustomItemAvailable));
   isCreatingJobItem$ = this.store.pipe(select(picklistsQuery.getIsCreatingJobItem));
   isGettingPricing$ = this.store.pipe(select(picklistsQuery.getIsGettingPricing));
-  
+
   constructor(private store: Store<PicklistsPartialState>) { }
 
   loadAll() {
@@ -102,6 +102,11 @@ export class PicklistsFacade {
     this.store.dispatch(new ItemCustomSize(size));
   }
 
+  selectedItemSizeLoaded(item: PricingViewModel) {
+    this.store.dispatch(new SelectedItemPriceLoaded(item, item.itemSize));
+  }
 
-
+  startSpinnerForGettingPricing() {
+    this.store.dispatch(new StartSpinnerForGettingPricing());
+  }
 }
