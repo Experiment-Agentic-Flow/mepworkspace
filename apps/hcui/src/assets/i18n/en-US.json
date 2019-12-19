@@ -217,7 +217,18 @@
       "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
-      "fringeRequired": "Fringe is a required value"
+      "fringeRequired": "Fringe is a required value",
+      "indirectLaborTab": {
+        "addIndirectLabor": "Add Indirect Labor",
+        "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
+        "hoursRequired": "Hours is a required value",
+        "hourlyCost": "Hourly cost",
+        "costRequired": "Cost is a required value",
+        "hours": "Hours",
+        "totalIndirectLaborHours": "Total Indirect Labor Hours",
+        "totalIndirectLaborCost": "Total Indirect Labor Cost",
+        "deleteIndirectLabor": "Delete Indirect Labor"
+      }
     },
     "footer": {
       "totalLaborCost": "Total Labor Cost",
