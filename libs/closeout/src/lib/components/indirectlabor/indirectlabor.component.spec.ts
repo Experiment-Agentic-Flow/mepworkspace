@@ -70,7 +70,6 @@ describe('IndirectlaborComponent', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [ { id: '1'}] };
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
     
@@ -89,7 +88,6 @@ describe('IndirectlaborComponent', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     //Act
     fixture.detectChanges();
@@ -106,7 +104,6 @@ describe('IndirectlaborComponent', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1'}]}
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     //Act
     fixture.detectChanges();
@@ -134,7 +131,6 @@ describe('IndirectlaborComponent', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [ { id: '1'}] };
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
     
@@ -152,7 +148,6 @@ describe('IndirectlaborComponent', () => {
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1' }, { id: '2' }] };
 
     const emitSpy = jasmine.createSpy('emit');
@@ -173,7 +168,6 @@ describe('IndirectlaborComponent', () => {
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{ id: '1', description: 'item a'}, { id: '2', description: 'item b'}] }; // Current payload with existing items
 
     const emitSpy = jasmine.createSpy('emit');
@@ -194,7 +188,6 @@ describe('IndirectlaborComponent', () => {
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [] }; // // Current payload with no items
 
     const emitSpy = jasmine.createSpy('emit');
@@ -218,7 +211,6 @@ describe('IndirectlaborComponent', () => {
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ indirectLaborCrewItemList: [{id: '1', total: 10 }]};
     fixture.detectChanges();
     await fixture.whenStable();
@@ -241,7 +233,6 @@ describe('IndirectlaborComponent', () => {
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ indirectLaborCrewItemList: []};
     fixture.detectChanges();
 
@@ -292,8 +283,11 @@ describe('IndirectlaborComponent', () => {
     it('should hide "Burden" column for UK license', () => {
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
       subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+      
+      // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
@@ -303,7 +297,8 @@ describe('IndirectlaborComponent', () => {
     it('should hide "Fringe" column for UK license', () => {
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
       subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
       fixture.detectChanges();
 
@@ -314,8 +309,11 @@ describe('IndirectlaborComponent', () => {
     it('should hide "Hourly Cost" column for UK license', () => {
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
       subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
+
+      // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
@@ -328,16 +326,11 @@ describe('IndirectlaborComponent', () => {
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
       subject.payloadModel = <any>{ indirectLaborCrewItemList: [] };
-      fixture.detectChanges();
 
-      subject.dataGrid = <any>{
-        instance: {
-          columnOption: jasmine.createSpy('columnOption')
-        }
-      };
-
+      // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);

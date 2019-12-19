@@ -63,7 +63,6 @@ export class EquipmenttabComponent {
       });
 
     const config = new NewRowConfig<EquipmentViewModel>();
-
     config.newRowPosition = 'top';
     config.newRowData = {
       equipment: null,
