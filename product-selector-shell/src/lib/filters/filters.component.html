@@ -53,6 +53,7 @@
         [minSearchLength]="minSearchLengthOption"
         [value]="currentCategory"
         (onValueChanged)="selectCategory($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(category) }"
       >
       </dx-select-box>
       <div
@@ -93,6 +94,7 @@
         [showDropDownButton]="true"
         [value]="currentManufacturers"
         (onValueChanged)="selectManufacturers($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(manufacturer) }"
       ></dx-tag-box>
       <div
         *ngIf="showManufacturersLoadingScreen"
@@ -128,6 +130,7 @@
         (onValueChanged)="selectDiameter($event)"
         [grouped]="true"
         displayExpr="value"
+        [ngClass]="{ 'red-margins': displayRedBorder(diameter) }"
       ></dx-select-box>
       <div
         *ngIf="showDiametersLoadingScreen"
