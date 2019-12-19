@@ -10,7 +10,11 @@ import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import * as actions from '../+state/es-shell.actions';
-import { categories, MeasureUnit, UtilsService } from '@contentselectorworkspacenew/es/util';
+import {
+  categories,
+  MeasureUnit,
+  UtilsService
+} from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
@@ -171,11 +175,15 @@ describe('ESEfects', () => {
 
     const service = TestBed.get(DataAccessMsdsService);
 
-    spyOn(service, 'getManufacturersAndProductLines').and.throwError('Error');
+    spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
+      cold('#', {}, 'Error')
+    );
 
-    esEffects.loadManufacturers$.subscribe(expectedResult => {
-      expect((expectedResult as any).newError.message).toEqual('Error');
-    });
+    expect(esEffects.loadManufacturers$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: 'Error' })
+      })
+    );
   });
 
   using
@@ -288,17 +296,19 @@ describe('ESEfects', () => {
       }
     );
 
-  it('loadSelectablePropertiesContent - throw error', () => {
+  fit('loadSelectablePropertiesContent - throw error', () => {
     actions$ = hot('-a', {
       a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
     });
 
     const service = TestBed.get(UtilsService);
-    spyOn(service, 'getSelectableProperties').and.throwError('Error');
+    spyOn(service, 'getSelectableProperties').and.returnValue(
+      cold('#', {}, 'Error')
+    );
 
-    esEffects.loadSelectablePropertiesContent$.subscribe(expectedResult => {
-      expect((expectedResult as any).newError.message).toEqual('Error');
-    });
+    expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
+      hot('-(a|)', { a: actions.displayError({ newError: 'Error' }) })
+    );
   });
 
   it('loadFittings$', () => {
@@ -330,11 +340,11 @@ describe('ESEfects', () => {
     });
 
     const service = TestBed.get(FiltersService);
-    spyOn(service, 'loadCategories').and.throwError('Error');
+    spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, 'Error'));
 
-    esEffects.loadFittings$.subscribe(expectedResult => {
-      expect((expectedResult as any).newError.message).toEqual('Error');
-    });
+    expect(esEffects.loadFittings$).toBeObservable(
+      hot('-(a|)', { a: actions.displayError({ newError: '' }) })
+    );
   });
 
   it('loadSelectablePropertiesHeader$', () => {
