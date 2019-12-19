@@ -4,16 +4,18 @@
 
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { DxSelectBoxModule } from 'devextreme-angular';
+
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { keyCodes, UtilsService } from '@contentselectorworkspacenew/es/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -46,7 +48,7 @@ describe('FiltersComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        DxSelectBoxModule,
+        SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
         TranslocoTestingModule
       ],
