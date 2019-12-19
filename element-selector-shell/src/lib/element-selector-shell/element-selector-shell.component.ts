@@ -8,7 +8,7 @@ import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -72,7 +72,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       });
 
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
-      this.currentError = JSON.stringify(data);
+      this.currentError = data ? JSON.stringify(data) : null;
       this.parsedValue = JSON.stringify({
         trimble_id: this.foundTrimbleId,
         error_code: this.currentError

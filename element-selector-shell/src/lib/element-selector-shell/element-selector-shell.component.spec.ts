@@ -15,9 +15,9 @@ import { TranslateModule } from '@ngx-translate/core';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { using } from 'jasmine-test-cases';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
 
 describe('ElementSelectorShellComponent', () => {
   let component: ElementSelectorShellComponent;

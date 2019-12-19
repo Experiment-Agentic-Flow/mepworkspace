@@ -4,7 +4,6 @@
 
 import * as ESActions from './es-shell.actions';
 import { using } from 'jasmine-test-cases';
-import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
 import {
   reducerError,
   initialErrorState,
@@ -29,6 +28,7 @@ import {
   MeasureUnit,
   SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
+import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('ESShell Reducer', () => {
   const empty = '';
