@@ -108,13 +108,22 @@ export class PropertiesTableComponent implements OnInit {
    * Set placeholder for lists
    */
   setPlaceholder(): string {
-    return this.showLoadingScreenOnSelectableProperties
+    let message = this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
         ? util.noProductLinesMessage
         : this.dataExist
           ? util.noResults
           : util.noDataToDisplay;
+
+    if (message === util.emptyString) {
+      return message;
+    }
+    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
+      message = translatedMessage;
+    });
+
+    return message;
   }
 
   /**
