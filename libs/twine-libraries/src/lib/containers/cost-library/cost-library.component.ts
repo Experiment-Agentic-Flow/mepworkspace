@@ -222,14 +222,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     item.formulaId = "";
 
     // support notion of a isSampleLib
-    if (this.library.isSampleLib)
-      {
+    if (this.library.isSampleLib){
       item.id = `Test Item Id ${Math.random()}`;
       item.code = (Math.random() * 10000).toString();
       item.description = `Test Item ${Math.random()}`;  // TODO: I18N
       item.takeOffUnit = "each";
       item.formulaId = "1";
-      }
+    }
 
     item.costs = {};
     item.wbses = {};

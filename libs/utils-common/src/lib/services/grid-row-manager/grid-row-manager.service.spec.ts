@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { GridRowManagerService, NewRowConfig } from "./grid-row-manager.service";
 
-fdescribe('Grid Row Manager Service', () => {
+describe('Grid Row Manager Service', () => {
 
   let dataGridStub;
   let newRowOptionsStub: NewRowConfig<any>

@@ -98,7 +98,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
-      "quantity":"Quantity",
+      "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"
@@ -133,7 +133,8 @@
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "amp": "Account Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -154,8 +155,8 @@
     "systemRequired": "System is required",
     "picklistRequired": "Picklist is required",
     "systemNameRequired": "System name is required",
-    "removeSystemTitle": "Remove System",     
-    "removeSystemQuestion": "Are you sure you want to remove this system?"   
+    "removeSystemTitle": "Remove System",
+    "removeSystemQuestion": "Are you sure you want to remove this system?"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -216,7 +217,18 @@
       "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
-      "fringeRequired": "Fringe is a required value"
+      "fringeRequired": "Fringe is a required value",
+      "indirectLaborTab": {
+        "addIndirectLabor": "Add Indirect Labour",
+        "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
+        "hoursRequired": "Hours is a required value",
+        "hourlyCost": "Hourly cost",
+        "costRequired": "Cost is a required value",
+        "hours": "Hours",
+        "totalIndirectLaborHours": "Total Indirect Labour Hours",
+        "totalIndirectLaborCost": "Total Indirect Labour Cost",
+        "deleteIndirectLabor": "Delete Indirect Labour"
+      }
     },
     "footer": {
       "totalLaborCost": "Total Labour Cost",
@@ -250,6 +262,25 @@
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
+    },
+    "customItem": {
+      "createNewItem": "Create new item",
+      "enterName": "Enter name",
+      "choosePicklist": "Choose Picklist",
+      "jobItemRequired": "Job Item is required",
+      "itemName": "Item name",
+      "itemNameRequired": "Item name is required",
+      "sizeOne": "Size One",
+      "sizeTwo": "Size Two",
+      "sizeThree": "Size Three",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "labor": "Labour (Hours)",
+      "enterLaborHours": "Enter labour hours",
+      "itemLengthBased": "Item is length based",
+      "createNewSize": "Create New Size",
+      "createSize": "Create Size",
+      "sizeRequired": "Size is required"
     }
   },
   "takeoff": {
@@ -274,7 +305,7 @@
       "edit": "Edit",
       "rotate": "Rotate",
       "annotate": "Annotate",
-      "nextSummary":"Next: Summary",
+      "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
       "rectangle": "Rectangle",
       "circle": "Circle",
@@ -295,6 +326,47 @@
       "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
+    }
+  },
+  "breakdownFactoring": {
+    "definingBreakdowns": "Defining Breakdowns",
+    "addABreakdown": "Add a breakdown",
+    "setFactorToLabor": "Set a factor to the total labour. Or add a breakdown to adjust factors on a detailed level.",
+    "alwaysRemove": "You can always remove your breakdown.",
+    "deleteBreakdown": "Delete your added breakdown to only use a global factor.",
+    "breakdown": "Breakdown",
+    "system": "System",
+    "drawing": "Drawing",
+    "removeSystemBreakdown": "Remove System Breakdown?",
+    "switchToDrawing": "Switch to Drawing Breakdown?",
+    "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "switchToSystem": "Switch to System Breakdown?",
+    "removeBreakdown": "Remove Breakdown",
+    "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "switchBreakdownBtn": "Switch Breakdown",
+    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "factorGrids": {
+      "initialHours": "Initial Hours",
+      "globalFactor": "Global Factor",
+      "globalHours": "Global Adj. Hours",
+      "totalGlobalHours": "Total Global Hours",
+      "validationMessage": "Factor must be a number between 0.000 and 10000.000",
+      "requiredMessage": "Factor is a required value",
+      "drawingBreakdown": "Drawing Breakdown",
+      "drawingFactor": "Drawing Factor",
+      "drawingHours": "Drawing Adj. Hours",
+      "totalDrawingHours": "Total Drawing Hours",
+      "systemBreakdown": "System Breakdown",
+      "systemFactor": "System Factor",
+      "systemHours": "System Adj. Hours",
+      "totalSystemHours": "Total System Hours"
+    },
+    "footer": {
+      "unfactoredLaborHours": "Unfactored Labour Hours",
+      "totalLaborFactor": "Total Labour Factor",
+      "totalLaborHours": "Total Labour Hours"
     }
   }
 }

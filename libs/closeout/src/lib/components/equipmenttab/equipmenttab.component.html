@@ -9,7 +9,7 @@
   </div>
 
   <div class="equipment-grid-holder">
-    <dx-data-grid id="gridRentalEquipment" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
+    <dx-data-grid id="gridRentalEquipment" #equipmentGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
