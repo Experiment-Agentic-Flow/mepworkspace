@@ -7,54 +7,6 @@ import { using } from 'jasmine-test-cases';
 import './set-extend';
 
 describe('Set extensions', () => {
-  let set: Set<Value> = new Set<Value>([
-    {
-      value: 'aaa',
-      sortingValue: '10inch',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: '1aaa',
-      sortingValue: undefined,
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: '101',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: '',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '10inches',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '1aaaa',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'bbb',
-      sortingValue: '10inch',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '10',
-      dictionary: [],
-      disabled: false
-    }
-  ]);
   const expectedSortedSet: Set<Value> = new Set<Value>([
     {
       value: '1aaa',
@@ -133,12 +85,6 @@ describe('Set extensions', () => {
       disabled: false
     }
   ]);
-
-  it('SortTest', () => {
-    set = set.sort();
-
-    expect(set).toEqual(expectedSortedSet);
-  });
 
   using
     .cases(
