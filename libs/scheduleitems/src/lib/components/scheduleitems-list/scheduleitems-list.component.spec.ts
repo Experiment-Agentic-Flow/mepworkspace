@@ -75,7 +75,6 @@ describe('ScheduleItemsListComponent', () => {
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     
     //Act
     fixture.detectChanges();
@@ -92,7 +91,6 @@ describe('ScheduleItemsListComponent', () => {
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     
     //Act
     fixture.detectChanges();
