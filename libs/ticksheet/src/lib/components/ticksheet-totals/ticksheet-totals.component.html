@@ -18,24 +18,24 @@
   </div>
 </div> -->
 
-<div class="footer-totals">
+<div class="footer-totals" *transloco="let t; read:'ticksheet.footer'">
   <div class="total-holder">
     <div class="total-title">
-      Takeoff Labor
+      {{t('takeoffLabor')}}
     </div>
     <div class="total-value">
       <!-- 3.75 <span class="value-units">hrs</span> -->
-      <strong>{{(footerLaborTotal$ | async)  | number:'1.3-3'}}</strong><span class="value-units labelPadding">hrs</span>
+      <strong>{{(footerLaborTotal$ | async) | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</strong><span class="value-units labelPadding">{{t('hrs')}}</span>
     </div>
   </div>
 
   <div class="total-holder">
     <div class="total-title">
-      Takeoff Material
+      {{t('takeoffMaterial')}}
     </div>
     <div class="total-value">
       <!-- $75.50 -->
-      <strong>{{(footerPriceTotal$ | async) | currency}}</strong>
+      <strong>{{currencySymbol$ | async}}{{(footerPriceTotal$ | async) |translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</strong>
     </div>
   </div>
 </div>

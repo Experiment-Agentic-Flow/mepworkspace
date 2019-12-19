@@ -1,15 +1,16 @@
-import { Component, OnInit, OnDestroy, Input, Output, EventEmitter, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
-import { CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
+import { CostLibrariesFacade, CostLibraryDto, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import * as $ from 'jquery';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
+import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -17,29 +18,37 @@ import { Key } from 'wijmo/wijmo';
   styleUrls: ['./viewcostlibraries.component.scss']
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
+  @ViewChild('costLibraryDeleteConfirmModal', { static: true }) costLibraryDeleteConfirmModal: BsConfirmModalComponent;
+
   costLibrary: CostLibraryDto;
   newCostLibraries$;
   moreMenuItems: DropdownItem[] = [];
   costLibraryCollection: CostLibraryDto[];
-  deleteText: string = '';
   public name: TextInputLogic;
+  deleteCostLibraryDto: CostLibraryDto;
 
-  constructor(private costLibraryFacade: CostLibrariesFacade, private readonly _snackbarService: SnackbarService, private readonly router: Router) {
-    this.costLibraryFacade.allCostlibraries$.subscribe(results => {
-      this.costLibraryCollection = <CostLibraryDto[]>results;
-    });
+  constructor(private costLibraryFacade: CostLibrariesFacade,
+    private readonly _snackbarService: SnackbarService,
+    private readonly router: Router,
+    private systemWbsesFacade: SystemwbsesFacade) {
     this.name = new TextInputLogic();
   }
 
   ngOnInit() {
     this.newCostLibraries$ = this.costLibraryFacade.allCostlibraries$;
-    this.costLibraryFacade.loadAll();
+
+    this.systemWbsesFacade.isSystemWbsesLoaded$.subscribe(result => {
+      if (result) {
+        this.costLibraryFacade.loadAll();
+      }
+    });
     this.costLibraryFacade.allCostlibraries$.subscribe(results => {
       var data = <CostLibraryDto[]>results;
       this.costLibraryCollection = data.sort((a, b) => {
-        return a.lastModified === b.lastModified ? 0 : a.lastModified > b.lastModified ? -1 : 1;
+        return a === b ? 0 : a < b ? -1 : 1;
       });
     });
+
 
     let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
     onlineItem.key = VclMoreKeys.statusOnline;
@@ -72,7 +81,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     return available;
   }
 
-  moreClicked(key: string, costLibrary: CostLibraryDto) {
+  moreClicked(key: string, costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
     if (key == 'delete') {
       this.showDeletePopup(costLibrary);
     }
@@ -91,47 +100,12 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       }
     }
   }
-  private _keyCantDeleteModal: string = "#cantDeleteModal";
 
   //To display popup 
   showDeletePopup(costLibrary: CostLibraryDto) {
-    this._keyCantDeleteModal = "#cantDeleteModal";
-    this._keyCantDeleteModal = this._keyCantDeleteModal + costLibrary.id;
-    $(this._keyCantDeleteModal).show();
+    this.deleteCostLibraryDto = costLibrary;
+    this.showCostLibraryDeleteConfirmModal();
   }
-
-  //To hide delete popup 
-  hideDeletePopup() {
-    $(this._keyCantDeleteModal).hide();
-    this.value = '';
-  }
-
-  //Deleting Cost Library
-  deleteCostLibrary(costLibrary: CostLibraryDto) {
-    if (this.deleteText.toLowerCase() == 'delete') {
-      this.costLibraryFacade.deleteCostLibrary(costLibrary.id);
-      this.deleteText = "";
-    }
-    this.hideDeletePopup();
-    this.showSnackbar("ViewCostLibrariesComponent_CostLibraryDeleted", [], SnackbarEntryActionType.None, undefined);
-  }
-
-  //Enable or disable delete button in the popup
-  get deleteButtonDisabled() {
-    // TODO: LOC
-    if (this.value == 'delete')
-      return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '')
-      return true;
-  }
-
-  // To hold value from inputs
-  get value() { return this.deleteText.toLowerCase(); }
-  set value(val: string) {
-    this.deleteText = val;
-  }
-
-  get hasValue(): boolean { return this.value != undefined && this.value.length > 0; }
 
   // Also used as snackbar id
   static readonly constRouter = "Cost library";
@@ -151,13 +125,39 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     }
   }
 
-  sampleCostLibraryNavigation() {
-    this.router.navigate([`/libraries/costs/12345`]);
+  confirmOk() {
+    if (this.deleteCostLibraryDto) {
+      this.costLibraryFacade.deleteCostLibrary(this.deleteCostLibraryDto.id);
+      this.deleteCostLibraryDto = null;
+      this.showSnackbar("ViewCostLibrariesComponent_CostLibraryDeleted", [], SnackbarEntryActionType.None, undefined);
+    }
   }
 
-  onTabSampleCostLibraryNavigation(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.sampleCostLibraryNavigation();
+  confirmCancel() {
+    this.deleteCostLibraryDto = null;
+  }
+
+  showCostLibraryDeleteConfirmModal() {
+    if (this.costLibraryDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "400px";
+
+      data.title = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Title');
+      data.paragraphs = [LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Paragraph')];
+
+      data.inputLabel = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator');
+      data.confirmText = LocalizationManager.getElementText("ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText").toLocaleLowerCase();
+
+      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
+
+      this.costLibraryDeleteConfirmModal.init(data);
+      this.costLibraryDeleteConfirmModal.show();
     }
   }
 }

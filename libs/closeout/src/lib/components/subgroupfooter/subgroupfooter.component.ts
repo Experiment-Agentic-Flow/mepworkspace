@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { SubContractorGroup, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { SubContractorGroup, LicenseFacade } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-subgroupfooter',
@@ -10,6 +11,7 @@ import { SubContractorGroup, CloseoutFacade, LicenseFacade } from '@hcworkspace/
 export class SubgroupfooterComponent implements OnInit {
 
   @Input() subContractorGroup: SubContractorGroup;
+  @Input() currencySymbol$: Observable<string>;
   @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
 
   featureFlagData$ = this.licenseFacade.featureFlagData$;

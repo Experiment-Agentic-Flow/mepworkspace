@@ -4,6 +4,8 @@ import { localStorageSync, rehydrateApplicationState } from "ngrx-store-localsto
 import { AuthActionTypes } from "@hcworkspace/persist";
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
+// import createMetaReducer from "./logrocket";
+// import LogRocket = require("logrocket");
 // each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
 // a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
 
@@ -58,4 +60,6 @@ export function clearState(reducer) {
 
 //devnote: this allows logging of our ngrx to LogRocket: https://docs.logrocket.com/docs/ngrx-middleware
 const logrocketMiddleware = createNgrxMiddleware(LogRocket);
+
+//const logrocketMiddleware = createMetaReducer(LogRocket);
 export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState, logrocketMiddleware];

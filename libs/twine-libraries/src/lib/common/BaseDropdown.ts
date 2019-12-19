@@ -8,6 +8,7 @@ export class BsBaseItem {
   key: string;
   disabled = false;
   visible = true;
+  icon: string;
 
   constructor(text: string) {
     this.text = text;
@@ -73,6 +74,7 @@ export class BaseDropdown {
   @Input() disabled: boolean;
   @Input() itemTextAlign: string;
   @Input() itemFontSize = '14px';
+  @Input() itemFontIcon = false;
   @Input() alignMenuRight = true;
   // Width of dropdown; use 100% to match width of the box
   @Input() menuWidth: string;
@@ -127,6 +129,13 @@ export class BaseDropdown {
       // TODO: This is for pressing Esc again on button after closing menu, to focus out
       // Close dropdown
       //$('.show').removeClass('show');
+    }
+  }
+
+  onKeyPress(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.preventDefault();
+      event.stopPropagation();
     }
   }
 

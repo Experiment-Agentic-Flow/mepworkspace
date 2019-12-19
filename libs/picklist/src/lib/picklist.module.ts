@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { RouterModule, Route } from '@angular/router';
 import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
   DxListModule, DxPopupModule, DxFormModule
@@ -24,6 +23,8 @@ import {
 } from '@hcworkspace/persist';
 import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
 
@@ -38,7 +39,8 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     FormsModule,
     ShareModule,
     StoreModule.forFeature(PICKLISTS_FEATURE_KEY, picklistsReducer, { initialState: initialPicklistState }),
-    EffectsModule.forFeature([PicklistsEffects])
+    EffectsModule.forFeature([PicklistsEffects]),
+    TranslocoModule
   ],
   declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent],
   providers: [PicklistsFacade]  

@@ -14,10 +14,6 @@ const getLoaded = createSelector(
   getContentDataState,
   (state: ContentDataState) => state.loaded
 );
-const getError = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => state.error
-);
 
 const getAllContentData = createSelector(
   getContentDataState,
@@ -47,10 +43,24 @@ const getSelectedContentData = createSelector(
   }
 );
 
+const getItemDetailsLoaded = createSelector(
+  getContentDataState,
+  (state: ContentDataState) => state.itemDetailsLoaded
+);
+
+const getItemDetails = createSelector(
+  getContentDataState,
+  getItemDetailsLoaded,
+  (state: ContentDataState, isLoaded) => {
+    return isLoaded ? state.itemDetails : null;
+  }
+);
+
 export const contentDataQuery = {
   getLoaded,
-  getError,
   getSelectedId,
   getAllContentData,
-  getSelectedContentData
+  getSelectedContentData,
+  getItemDetailsLoaded,
+  getItemDetails
 };

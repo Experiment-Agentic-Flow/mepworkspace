@@ -1,16 +1,32 @@
 // Unit View/input
 export class UnitDto {
-    /* TODO
-    static constraints = {
-        name: {minLength: 3, maxLength: 100}
-    };*/
-
-    id: string;
-    name: string;
-    // TODO: Others
-
-    constructor(id: string, name: string) {
-        this.id = id;
-        this.name = name;
+  static constraints = {
+    unit: {
+      minLength: 1,
+      maxLength: 15
+    },
+    aliases: {
+      minLength: 1,
+      maxLength: 15
+    },
+    name: {
+      minLength: 0,
+      maxLength: 15
     }
+  };
+
+  id: string;
+  unit: string;
+  name: string;
+  definition: string;
+  unitTypeId: string;
+  unitSystemId: string;
+  isDefault: boolean;
+  abbreviations: string;
+  defaultConversionUnitID: string;
+  isDeleted: boolean;
+  isBaseUnit: boolean;
+
+  constructor() {
+  }
 }

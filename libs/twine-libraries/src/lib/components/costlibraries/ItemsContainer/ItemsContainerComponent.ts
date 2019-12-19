@@ -21,6 +21,7 @@ import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
+import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
 @Component({
     selector: "items-container",
@@ -45,7 +46,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
     @Output() itemDeleted = new EventEmitter<Item>();
 
-    public currentCostCentersSelected: CostCenter[];
+    public currentCostCentersSelected: CostCenter[] = [];
     public itemRows: ItemRow[] = [];
     public testItemUniqueItemCode: TestCollectionField<Item>
     public jobCostCategoryWbsItems: WbsItem[] = [];
@@ -55,9 +56,9 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         //{fieldName: "id", fieldDisplayName: "id", width: 100},
         {fieldName: "code", fieldDisplayName: "Item Code", width: "12%"},//150
         {fieldName: "description", fieldDisplayName: "Description", width: "38%"},//500
+        {fieldName: ItemFieldNames.takeOffUnit, fieldDisplayName: "Unit", width: "12%"},//150
         {fieldName: "formulaId", fieldDisplayName: "Formula", width: "19%"},//250
-        {fieldName: "takeoffUnit", fieldDisplayName: "Unit", width: "12%"},//150
-        {fieldName: "costTypes", fieldDisplayName: "Cost Category", width: "19%"},//250
+        {fieldName: ItemFieldNames.costTypes, fieldDisplayName: "Cost Category", width: "19%"},//250
     ];
   
     public focusHelper = new FocusHelper();
@@ -69,22 +70,16 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.rowHelper.reset();
     }
 
-    // Experiment; remove when done
-    @Input() useOptimize = false;
-    private padDigits(num: number, digits: number) {
-        return Array(Math.max(digits - String(num).length + 1, 0)).join('0') + num;
-    }
-
     private initializeForNewLibrary() {
         const jobCostCategoryWbsType = this.library.wbsTypes? this.library.wbsTypes.firstOrDefault(wt => wt.isJobCostCategory) : undefined;
         
         if (jobCostCategoryWbsType)
             this.jobCostCategoryWbsItems = jobCostCategoryWbsType.wbses || [];
 
-        // TODO: remove this mock data a some point
+        // TODO: remove this mock data at some point
         if ( ! this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({id: "1", name: "This feature is coming soon..."});
+            this.library.formulas.push({id: "1", name: "Coming Soon..."});
             //this.library.formulas.push({id: "1", name: "Slab Area"});
             //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
@@ -93,17 +88,22 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
         this.padContentWrapper();
     }
 
+    public libraryLoaded(library: LibraryDataVM) {
+        // costCenters isn't undefined in VM
+        this.currentCostCentersSelected = [...library.costCenters];
+    }
+
     ngOnInit() {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
 
         const holders: {[key: string]: string} = {};
-        holders['code'] = LocalizationManager.getElementText('IFIR_Code');
+        holders[ItemFieldNames.code] = LocalizationManager.getElementText('IFIR_Code');
         holders['description'] = LocalizationManager.getElementText('IFIR_Description');
         holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
-        holders['takeoffUnit'] = LocalizationManager.getElementText('IFIR_Unit');
-        holders['costTypes'] = LocalizationManager.getElementText('IFIR_CostTypes');
+        holders[ItemFieldNames.takeOffUnit] = LocalizationManager.getElementText('IFIR_Unit');
+        holders[ItemFieldNames.costTypes] = LocalizationManager.getElementText('IFIR_CostTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
@@ -242,7 +242,6 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 this.itemService.delete(itemRow.id).subscribe(
                     () => {
                         this.onItemRowDeleted(itemRow);
-                        console.log("itemService.delete succeeded for item with id: " + itemRow.id);
                     },
                     error => console.log("TODO: Handle error", error)
                 );
@@ -439,11 +438,8 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterAdded(costCenter: CostCenter) {
-        if (this.currentCostCentersSelected)
-            this.currentCostCentersSelected.push(costCenter);
-        else
-            this.currentCostCentersSelected = [costCenter];
-        
+        this.currentCostCentersSelected.push(costCenter);
+
         this.itemRows.forEach( itemRow => {
             if (!itemRow.item.isNewRow)
                 this.costCenterAddToItem(itemRow, costCenter);    
@@ -473,7 +469,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
  
          // send all the updates in one go.  The service should return success when it has saved everything successfully
          // TODO: Ask API to do it like it did for remove
-        this.itemService.update(item.id, patch).subscribe(nullReturned => {
+        this.itemService.update(item.id, patch).subscribe(() => {
             costTypesInUse.forEach(costType => {
                 const costKey = FieldUtils.composeCostKey(costType, costCenter);
                 const costItem = new CostItem();
@@ -482,6 +478,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
                 itemRow.item.costs[costKey] = costItem;
             });
                     
+            itemRow.addCostCenterToShow(costCenter);
             itemRow.loadItemRowCostItems();            
             itemRow.loadItemRowGrandCostItems();                        
         },
@@ -549,7 +546,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public costCenterDeleted(name: string) {
-        if (this.currentCostCentersSelected && name) {
+        if (name) {
             let costCenter = this.currentCostCentersSelected.firstOrDefault(ct => ct.name == name);
             if (costCenter)
                 this.currentCostCentersSelected.remove(costCenter);

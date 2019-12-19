@@ -14,23 +14,23 @@
   <div class="col-2">
     <div class="final-pricing-subtotal">
       <div>Sub-Total</div>
-      <p> {{ subContractorsPricingModel.subtotal | currency }} </p>
+      <p> {{ subContractorsPricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 
   <div class="col-3 grey-border-right">
     <div class="final-pricing-adjustment">
       <div>Adjustment</div>
-      <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (change)="onDataChange($event)"
+      <dx-number-box id="adjustment" [(value)]="subContractorsPricingModel.adjustment" format="#0.##%" (onValueChanged)="onDataChange($event)" valueChangeEvent="change"
         [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box>
     </div>
   </div>
-  
+
   <div class="col-3">
     <div class="final-pricing-total">
       <div>Total</div>
-      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency }} </p>
+      <p style="font-weight: bold"> {{ subContractorsPricingModel.total | currency: (currencySymbol$ | async) }} </p>
     </div>
   </div>
 </div>

@@ -4,15 +4,17 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/persist';
+import { CloseoutFacade, LaborPayloadModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 
 describe('BlendedrateComponent', () => {
   let component: BlendedrateComponent;
   let fixture: ComponentFixture<BlendedrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
- 
+
   const dummyPayload: LaborPayloadModel = {
 
     id: 'a',
@@ -38,15 +40,23 @@ describe('BlendedrateComponent', () => {
   closeoutFacadeStub = <any> {
     get labor$() {return of(dummyPayload) ;},
   }
+
+  const licenseFacadeStub = <any> {
+    get isUkLicenseFlag$() {
+      return of(true);
+    }
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ BlendedrateComponent,
         MockComponent(SwitchRateComponent)
        ],
        providers: [
-         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
        ],
-       imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
+       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
     })
     .compileComponents();
   }));
@@ -54,6 +64,11 @@ describe('BlendedrateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(BlendedrateComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any> {
+      instance: {
+        columnOption: jasmine.createSpy('columnOption')
+      }
+    }
     fixture.detectChanges();
 
   });
@@ -75,5 +90,38 @@ describe('BlendedrateComponent', () => {
 
     expect(component.saveLabor.emit).toHaveBeenCalled();
     expect(component.laborModel.blended.burden).toEqual(12);
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should hide "Burden" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+    });
+
+    it('should hide "Fringe" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should hide "Total" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
+    });
+
+    it('should display "Burden", "Fringe" and "Total columns" for US license', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(BlendedrateComponent);
+      component = fixture.componentInstance;
+      component.dataGrid = <any> {
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      }
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
   });
 });

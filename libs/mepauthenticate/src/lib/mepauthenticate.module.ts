@@ -1,0 +1,22 @@
+import { NgModule, ModuleWithProviders } from '@angular/core';
+import { MepauthenticateComponent } from './mepauthenticate.component';
+import { LoginComponent } from './login/login.component';
+import { MepAuthConfig } from './config/MepAuthConfig';
+import { MepAuthConfigService } from './config/MepAuthConfigService';
+
+
+@NgModule({
+  declarations: [MepauthenticateComponent, LoginComponent],
+  imports: [
+  ],
+  exports: [MepauthenticateComponent, LoginComponent]
+})
+export class MepauthenticateModule { 
+
+  static forRoot(config: MepAuthConfig): ModuleWithProviders {
+    return {
+      ngModule: MepauthenticateModule,
+      providers: [{ provide: MepAuthConfigService, useValue: config }]
+    };
+  }
+}

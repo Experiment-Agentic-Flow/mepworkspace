@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -14,6 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -63,21 +64,35 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
-  
+    const translocoServiceStub: TranslocoService = <any>{
+      translateObject() { return <any>{} },
+      translate(){},
+      getActiveLang() {return ""},
+      config: {
+        availableLangs: ['en-GB', 'en-US'],
+        defaultLang: 'en-US',
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    }
+
+
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
         HttpClientTestingModule,
         RouterTestingModule,
         DevextremeTestDoublesModule,
-        UiCommonModule
+        UiCommonModule,
+        TranslocoTestingModule
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub}
       ]
     }).compileComponents();
   }));
@@ -107,6 +122,7 @@ describe('ViewComponent', () => {
       expect(subject.estimatesLoaded$).toBeTruthy();
       expect(subject.estimateLaborChangeSaving$).toBeFalsy();
       expect(estimateFacadeStub.allEstimates$).toBeTruthy();
+      expect(subject.isPopupCreated).toBeFalsy();
     });
   });
 
@@ -133,6 +149,7 @@ describe('ViewComponent', () => {
     component.onEstimateCreated();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
   it('should set popup visible to true when createEstimate() is called', () => {
@@ -147,6 +164,7 @@ describe('ViewComponent', () => {
     let isVisible = false;
     component.isCreateEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
+    expect(component.isPopupCreated).toBeTruthy();
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
@@ -157,9 +175,10 @@ describe('ViewComponent', () => {
     component.onEstimateSaveCanceled();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
- 
+
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
     const service: EstimatesFacade = TestBed.get(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
@@ -192,6 +211,7 @@ describe('ViewComponent', () => {
     component.onEstimateDuplicateCanceled();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isDuplicateEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
 
@@ -203,6 +223,7 @@ describe('ViewComponent', () => {
     component.onEstimateEdited();
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isEditEstimatePopupVisible$).toBeUndefined();
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
 
@@ -218,7 +239,7 @@ describe('ViewComponent', () => {
     let isVisible = false;
     component.isEditEstimatePopupVisible$.subscribe(data => (isVisible = data));
     expect(isVisible).toBeTruthy();
-
+    expect(component.isPopupCreated).toBeTruthy();
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateEdited() is called of', () => {
@@ -230,14 +251,13 @@ describe('ViewComponent', () => {
     expect(setItemSpy).toHaveBeenCalled();
     expect(component.isEditEstimatePopupVisible$).toBeUndefined();
 
-
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpCreate = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
     component.onEstimateCreated();
     expect(setItemSpCreate).toHaveBeenCalled();
     expect(component.isCreateEstimatePopupVisible$).toBeUndefined();
-
+    expect(component.isPopupCreated).toBeFalsy();
   });
 
   it('it should select an Estimate when called', () => {
@@ -254,7 +274,10 @@ describe('ViewComponent', () => {
       laborUnits: null,
       priceUpdateAvailable: false,
       datePriceUpdateAvailable: new Date(),
-      physicalDrawings: []
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      status: 'string'
     };
     const index = 1;
 
@@ -262,7 +285,7 @@ describe('ViewComponent', () => {
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.selectEstimate("1");
-    
+
     expect(estimateFacadeStub.selectedEstimates$).toBeTruthy();
     component.selectedEstimate = estimate;
     component.selectedIndex = index;
@@ -273,8 +296,13 @@ describe('ViewComponent', () => {
     const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
 
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translateSpy = spyOn(translocoService, "translate");
+
     component.deleteEstimate(estimateModel);
+
     expect(confirmSpy).toHaveBeenCalled();
+    expect(translateSpy).toHaveBeenCalled();
   });
 
 });

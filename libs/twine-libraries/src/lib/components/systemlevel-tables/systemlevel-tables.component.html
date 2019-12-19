@@ -5,19 +5,20 @@
       <span id="system-level-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top"
         title="SYSTEM LEVEL TABLES">
         <span id="system-level-tables"
-          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes">{{ nomenclature.title }}</span>
+          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes"> SYSTEM-LEVEL TABLES
+        </span>
       </span>
     </div>
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
           [text]="getElementText('Generic_NewTable')" toolTipTextForButton="Create New Table" style="float: right"
-          menuWidth="240px" itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
+          itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
     </div>
   </div>
 
-  <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px;">
+  <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px; cursor: default">
     <div id="name" class="col-4" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip"
       data-placement="top" title="Name">Name</div>
     <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 35px" data-toggle="tooltip"
@@ -29,15 +30,16 @@
     <div class="col-1"></div>
   </div>
 
-  <div class="scroll-bar-wrap">
+  <div>
     <div #scroll class="scroll-box" tabindex="-1">
       <div class="align-items-center" *ngFor="let x of libraryTypes">
-        <div class="row d-flex align-items-center ml-0 mr-0 " [id]="'name + x.type'" (click)="status(x)"
-          (keyup)="onKeyUpStatus($event, x)"
-          style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; cursor: pointer; ">
+        <div class="row d-flex align-items-center ml-0 mr-0 system-table-type-row" [id]="'name + x.type'"
+          (click)="status(x, expandCollapseIcon)" (keyup)="onKeyUpStatus($event, x, expandCollapseIcon)"
+          (keypress)="onKeyPress($event)">
           <span class="centerVertical" style="padding: 10px; float: right">
-            <i id="grid-icon-button" [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
-              style="position: relative; font-size: 24px" tabindex="0" (keypress)="onKeyPress($event)">
+            <i #expandCollapseIcon id="grid-icon-button"
+              [ngClass]="x.status ? 'ticons ticons-chevron_right' : 'ticons ticons-chevron_down'"
+              style="position: relative; font-size: 24px" tabindex="0">
             </i>
           </span>
           <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
@@ -48,24 +50,25 @@
         </div>
 
         <div *ngIf="!x.status">
-          <div *ngFor="let y of x.elements" class="row">
-            <div class="col" id="{{x.type + y.id}}" style="background-color:#F9F9FB; cursor:pointer; margin-left: 19px;height: 48px; padding-top:15px;
-                 font-size:14px;border-bottom: 1px solid #E2E2E7;" tabindex="0" (click)="navigateToTable(y, x.type)"
-              (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)">
+          <div *ngFor="let y of x.elements" class="row system-table-row" [ngClass]="{ 'focused' : y.focused }">
+            <div class="col" id="{{x.type + y.id}}" (click)="navigateToTable(y, x.type)" (focus)="y.focused = true"
+              (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)"
+              tabindex="0">
               <div class="row">
-                <div class="col-4 name" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
+                <div class="col-4 name useEllipses" title="{{ y.name }}" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
                 </div>
 
-                <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id" style="margin-left: 26px;margin-top: 0px;">
+                <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id"
+                  style="margin-left: 26px;margin-top: 0px;">
                   <span>{{ y.createdBy }}</span>
-
                 </div>
-                <div class="col-3 date" [id]="'last-modified-' + x.type + y.id" style="margin-left: 7px;margin-top: 0px;">
+                <div class="col-3 date" [id]="'last-modified-' + x.type + y.id"
+                  style="margin-left: 7px;margin-top: 0px;">
                   <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
 
                 </div>
                 <div class="col-auto status">
-                  <div *ngIf="x.type === 'wbs'" id="status-indicator"
+                  <div *ngIf="x.type === 'wbsType'" id="status-indicator"
                     [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
                     <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
                     <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
@@ -73,42 +76,14 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbs'" class="col-auto" style="background-color:#F9F9FB; padding-top: 8px">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto more-menu">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
-            </div>
-            <!-- Modal based on bootstrap's -->
-            <div class="modal" id="cantDeleteModal{{y.id}}">
-              <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
-                <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
-                  <div id="confirm-delete" class="modal-title flex-column">Confirm Delete Wbs</div>
-
-                  <div id="confirm-permanently-delete" class="flex-column"
-                    style="color: #6A6976;	font-size: 12px; padding: 15px 0px;">
-                    <span>Deleting the selected Wbs will permanently delete all of the items and assemblies (and
-                      associated data). This operation cannot be undone.</span>
-                  </div>
-
-                  <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
-                    <div id="type-delete" class="flex-column align-self-center"
-                      style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm
-                    </div>
-                    <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
-                        [(ngModel)]="deleteText"></div>
-                  </div>
-                  <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
-                    <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true"
-                      isColorChanged="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-                    <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteWbsType(y)"
-                      isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- TODO: Modify this when these libraries are in scope -->
+      <!-- TODO: Modify this when these libraries are in scope
       <div class="align-items-center" *ngFor="let x of notInScopeLibraryTypes">
         <div class="row d-flex align-items-center ml-0 mr-0"
           style="background-color:white; height: 48px;font-size:14px;border-bottom: 1px solid #E2E2E7; opacity: .5; ">
@@ -124,31 +99,22 @@
           <div class="col-1"></div>
         </div>
       </div>
+      -->
     </div>
     <div class="col-auto cover-bar"></div>
   </div>
 </div>
 
-<!-- Modal based on bootstrap's -->
-<div class="modal" id="cantRemoveModal">
-  <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
-      <!-- BS4 requires modal-content -->
-      <div class="modal-content flex-column" style="padding: 1.5em">
-          <div class="modal-title flex-column" style="padding-bottom: 15px"  i18n="Modal dialog title for unable delete WBS@@SystemLevelTablesComponent_ModalTitle_UnableToDelete">Cannot Delete WBS System-Level Table</div>
-          <div class="flex-column" style="color: #6A6976; padding-bottom: 45px">
-              <span i18n="Modal dialog text 3 for unable delete WBS@@SystemLevelTablesComponent_UnableToDelete">The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.</span>
-          </div>
-          <div class="modal-footer flex-row d-flex justify-content">
-              <primary-button text="OK" i18n-text="@@Generic_OK" (onButton)="cancelDelete()" style="float: right" isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-          </div>
-      </div>
-  </div>
-</div>
+<bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="confirmOk()"
+  (cancelClicked)="confirmCancel()">
+</bs-confirm-modal>
+<bs-simple-modal #wbsTypeCantDeleteModal [id]="'wbsTypeCantDeleteModal'"></bs-simple-modal>
+<bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal'"></bs-simple-modal>
 
 <ng-container>
   <span hidden id="Generic_NewTable" i18n="@@Generic_NewTable">NEW TABLE</span>
-  <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure(WBS)"
-    i18n="@@SystemLevelTableComponent_WorkBreakdownStructure (WBS)">Work Breakdown Structure (WBS)</span>
+  <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure"
+    i18n="@@SystemLevelTableComponent_WorkBreakdownStructure">Work Breakdown Structure (WBS)</span>
   <span hidden id="SystemLevelTableComponent_Formulas" i18n="@@SystemLevelTableComponent_Formulas">Formulas</span>
   <span hidden id="SystemLevelTableComponent_LaborDefinitionAndRates"
     i18n="@@SystemLevelTableComponent_LaborDefinitionAndRates">Labor Definition and Rates</span>
@@ -159,4 +125,23 @@
   <span hidden id="SystemLevelTablesComponent_WbsTypeDeleted"
     i18n="Snackbar message for wbs type deletion@@SystemLevelTablesComponent_WbsTypeDeleted">WBS successfully
     deleted</span>
+  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle"
+    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedTitle">Confirm Delete Wbs</span>
+  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph"
+    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedParagraph">Deleting the selected Wbs will permanently delete
+    all of the items and assemblies (and
+    associated data). This operation cannot be undone.</span>
+  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText"
+    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedConfirmText">Delete</span>
+  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator"
+    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedDeletedConfirmTextIndicator">Type "delete" to confirm</span>
+  <span hidden id="WbsTypeDeleteCantDeleteWarning_Title" i18n="WbsTypeDeleteCantDeleteWarning@@Title">Cannot Delete WBS
+    System-Level Table</span>
+  <span hidden id="WbsTypeDeleteCantDeleteWarning_Paragraph" i18n="WbsTypeDeleteCantDeleteWarning@@Paragraph">The
+    selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
+    deleted.</span>
+    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Title" i18n="WbsTypeDeleteCantChangeOnlineWarning@@Title">Cannot make WBS to offline System-Level Table</span>
+    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Paragraph" i18n="WbsTypeDeleteCantChangeOnlineWarning@@Paragraph">The
+      selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
+      changed to offline.</span>
 </ng-container>

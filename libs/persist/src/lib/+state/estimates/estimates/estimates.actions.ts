@@ -1,5 +1,6 @@
 import { Action } from '@ngrx/store';
 import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
+import { DrawingView } from './models/thumbnail-model';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -30,7 +31,10 @@ export enum EstimatesActionTypes {
   LoadEstimateSuccess = '[Estimates] Load Estimate Success',
   LoadEstimateError = '[Estimates] Load Estimate Error',
   EstimateLaborUpdated = '[Estimates] Estimate Labor Updated',
-  CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated"
+  CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
+  SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
+  FetchThumbNails = "[Estimates]  FetchThumbNails",
+  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -40,6 +44,20 @@ export class ApiErrorEstimates implements Action {
 export class LoadEstimates implements Action {
   readonly type = EstimatesActionTypes.LoadEstimates;
 }
+
+export class FetchThumbNails implements Action {
+  readonly type = EstimatesActionTypes.FetchThumbNails;
+  constructor(public payload: string[]) { }
+}
+
+export class ThumbNailsLoaded implements Action {
+  readonly type = EstimatesActionTypes.ThumbNailsLoaded;
+  constructor(public payload: DrawingView[]) { }
+}
+
+
+
+
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -158,6 +176,11 @@ export class LoadEstimateError implements Action {
   constructor(public payload: any) { }
 }
 
+export class SelectPhysicalDrawing implements Action {
+  readonly type = EstimatesActionTypes.SelectPhysicalDrawing;
+  constructor(public drawingId: string) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -183,6 +206,9 @@ export type EstimatesAction =
   | EstimateDuplicated
   | LoadEstimateSuccess
   | EstimateLaborUpdated
+  | SelectPhysicalDrawing
+  | FetchThumbNails
+  | ThumbNailsLoaded
   ;
 
 export const fromEstimatesActions = {
@@ -209,5 +235,7 @@ export const fromEstimatesActions = {
   DuplicateEstimateError,
   EstimateDuplicated,
   LoadEstimateSuccess,
-  EstimateLaborUpdated
+  EstimateLaborUpdated,
+  FetchThumbNails,
+  ThumbNailsLoaded
 };

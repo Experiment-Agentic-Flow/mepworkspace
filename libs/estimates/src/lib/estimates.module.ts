@@ -4,7 +4,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { MepAuthGuard, EulaGuardService } from '@hcworkspace/authenticate';
+import { EulaGuardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
@@ -21,11 +21,15 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/license';
+import { MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { MepFeatureGuard } from '@hcworkspace/mepfeature';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -46,7 +50,9 @@ export const estimatesRoutes: Route[] = [
     }),
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,

@@ -96,7 +96,8 @@ describe('AdminpicklistComponent', () => {
       modifiedDate: null,
       delete: false,
       jobItem: false,
-      originalSeedSystemId: ''
+      originalSeedSystemId: '',
+      discriminator: null
     };
 
     const list = [foo];
@@ -120,6 +121,7 @@ describe('AdminpicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     };
     const bar : SeedSystemPayload = {
       systems: [],
@@ -135,7 +137,7 @@ describe('AdminpicklistComponent', () => {
 
 it('should call save on add item', () => {
   spyOn(component, 'onSaveSystemWithPicklist');
-  
+
   component.selectedPicklistId = 'abc';
 
   const systemOrderView: SystemOrder = {
@@ -159,6 +161,7 @@ it('should call save on add item', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   component.allpicklists = [foo];
@@ -166,7 +169,7 @@ it('should call save on add item', () => {
   component.onAddItemToCatalog({'longDescription': 'bleh'});
 
   fixture.detectChanges();
-  
+
   expect(component.onSaveSystemWithPicklist).toHaveBeenCalled();
 });
 
@@ -198,7 +201,7 @@ it('should reset on discard dirty', () => {
   fixture.detectChanges();
   expect(component.systems).toBeDefined();
   expect(component.allpicklists).toBeDefined();
-  expect(component.systems).toBeDefined(); 
+  expect(component.systems).toBeDefined();
 });
 
 it('should get detail on add item', () => {
@@ -241,6 +244,7 @@ it('should check unique before saveing part', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   component.allpicklists = [foo];
@@ -273,6 +277,7 @@ it('should check plist name p', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   spyOn(itemStub, 'picklistNameCheckUnique');
@@ -303,7 +308,8 @@ it('should verify system name 2', () => {
     modifiedDate: null,
     delete: false,
     jobItem: false,
-    originalSeedSystemId: ''
+    originalSeedSystemId: '',
+    discriminator: null
   };
 
   component.systems = [foo];
@@ -325,7 +331,8 @@ it('should ask for confirmation prior to delete', () => {
     modifiedDate: null,
     delete: false,
     jobItem: false,
-    originalSeedSystemId: ''
+    originalSeedSystemId: '',
+    discriminator: null
   };
 
   const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
@@ -345,7 +352,8 @@ it('should call on save when delete confirmed', () => {
     modifiedDate: null,
     delete: false,
     jobItem: false,
-    originalSeedSystemId: ''
+    originalSeedSystemId: '',
+    discriminator: null
   };
 
   component.systems = [foo];
@@ -371,6 +379,7 @@ it('should save system with picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
   component.allpicklists = [];
 
@@ -399,6 +408,7 @@ it('should reorder parts', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -430,6 +440,7 @@ it('should reorder picklists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
   const picklistService = TestBed.get(ItemService);
   const fakeLog = TestBed.get(LogsFacade);
@@ -458,6 +469,7 @@ it('should delete selected picklist', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const picklistService = TestBed.get(ItemService);
@@ -473,7 +485,7 @@ it('should delete selected picklist', () => {
   component.onDeleteSelectedPicklist(a);
   expect(confirmSpy).toHaveBeenCalled();
 
-  
+
 
 });
 
@@ -492,6 +504,7 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const b: PickListViewModel = {
@@ -507,6 +520,7 @@ it('should compare 2 lists', () => {
     createdDate: null,
     modifiedDate: null,
     jobItem: false,
+    discriminator: null
   };
 
   const foo : SystemViewModel = {
@@ -520,13 +534,14 @@ it('should compare 2 lists', () => {
     modifiedDate: null,
     delete: false,
     jobItem: false,
-    originalSeedSystemId: ''
+    originalSeedSystemId: '',
+    discriminator: null
   };
 
   const list = [foo];
 
   component.systems = list;
-  
+
   const res = component.compare(a, b)
   expect(res).toBe(0);
 

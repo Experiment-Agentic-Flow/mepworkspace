@@ -35,7 +35,7 @@ export class FilterSource {
     filterFunc: FilterFunc;
 
     dispalySource: FilterItem[] = [];
-    // Found items
+    // Items found by filter
     get foundItems(){
         return this.dispalySource.filter(i => i.found);
     }

@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef, ViewChildren, QueryList } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
-import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem } from '../chip/ChipComponent';
+import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 
@@ -59,7 +59,7 @@ export class ChipWbsBoxComponent {
   @Output() onFocusEvent = new EventEmitter();
   @Output() onFocusOutEvent = new EventEmitter();
   @Output() onEditingCompletedEvent = new EventEmitter();
-  @Input() restoreFocusOnError: boolean = true;
+  @Input() restoreFocusOnError: boolean = false;
   @Input() escapeKeyReverts: boolean = false;
 
   @Output() selectedWbs = new EventEmitter();
@@ -67,6 +67,7 @@ export class ChipWbsBoxComponent {
   // Shortcuts
   private inputId: string;
 
+  @ViewChildren(ChipComponent) chipComPonentChildrenList: QueryList<ChipComponent>;
   @ViewChild('inputElem', { static: false }) inputElem: ElementRef;
 
   constructor(private changeDetectionRef: ChangeDetectorRef) {
@@ -155,13 +156,15 @@ export class ChipWbsBoxComponent {
         dupItem.textInput.errorCode = '';
         dupItem.chipItemError = undefined;
         this._costCenterErrorCode = undefined;
+        const input = document.getElementById(dupItem.id + '-editor') as HTMLInputElement;
+        if (input) input.focus();
       }
     }
 
     this.onCostCenterRemove.emit(item.id);
   }
 
-  private checkClearDuplicateError() {
+  checkClearDuplicateError() {
     if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
       if (this.items.length > 1) {
         const first = this.items[0];
@@ -190,6 +193,17 @@ export class ChipWbsBoxComponent {
     this.onEditCostCenterRemove.emit(item.id);
   }
 
+  //disabled to edit chips while adding new chip
+  disableEditWhileAdding(onResult) {
+    if (onResult) {
+      if (this.textInput.hasValue) {
+        onResult(false);
+      } else {
+        onResult(true);
+      }
+    }
+  }
+
   chipClicked(arg: [string, MouseEvent], chipItem: ChipItem) {
     //  Just use default impl.
     this.chipSelector.chipClicked(arg[0], arg[1].shiftKey, this.items);
@@ -211,7 +225,7 @@ export class ChipWbsBoxComponent {
       this.inputElem.nativeElement.style.width = '100%';
     }
     else {
-      if (!this.inputElem.nativeElement.readOnly) {
+      if (!this.inputElem.nativeElement.readOnly || this.textInput.hasValue) {
         this.inputElem.nativeElement.style.width = 'auto';
         this.inputElem.nativeElement.style.minWidth = '30px';
 
@@ -228,13 +242,21 @@ export class ChipWbsBoxComponent {
 
   onInputDivFocus() {
     if (!this.inputElem) return;
-
-    this.inputElem.nativeElement.focus();
+    let allowFocus = true;
+    var chipComponentItems = this.chipComPonentChildrenList.toArray();
+    if (chipComponentItems.length > 0) {
+      chipComponentItems.forEach(element => {
+        if (element.isEditing)
+          allowFocus = false;
+      });
+    }
+    if (allowFocus)
+      this.inputElem.nativeElement.focus();
   }
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
-      const value = this.textInput.value.trim();
+      const value = this.textInput.value.trim().replace(/ +/g, " ");
       this.focusHelper.requestFocusOnId('textInput');
 
       if (this.items && this.items.length > 0) {
@@ -254,6 +276,10 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
+      
+      let textInput = document.getElementById(this.id + '-input');
+      if (textInput)
+        textInput.focus();
     }
   }
 
@@ -264,12 +290,7 @@ export class ChipWbsBoxComponent {
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
-    }
-    if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
-      this.onErrorValidator.emit(this.textInput.hasError);
-      return false;
-    }
+    }   
     this.textInput.errorCode = '';
     return true;
   }
@@ -291,12 +312,9 @@ export class ChipWbsBoxComponent {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addingCostCenter();
     }
-
-    //this.calculateWidth();
-    event.preventDefault();
   }
 
-  private editCompleted() {
+  editCompleted() {
     if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
   }
 
@@ -308,10 +326,20 @@ export class ChipWbsBoxComponent {
   }
 
   onFocus() {
-    this.setReadOnlyOnFocusIEFix(true);
-    this.textInput.focused = true;
-    this.onFocusEvent.emit();
-    this.setInputWidth();
+    let allowFocus = true;
+    var chipComponentItems = this.chipComPonentChildrenList.toArray();
+    if (chipComponentItems.length > 0) {
+      chipComponentItems.forEach(element => {
+        if (element.isEditing)
+          allowFocus = false;
+      });
+    }
+    if (allowFocus) {
+      this.setReadOnlyOnFocusIEFix(true);
+      this.textInput.focused = true;
+      this.onFocusEvent.emit();
+      this.setInputWidth();
+    }
   }
 
   setInputWidth() {
@@ -323,8 +351,7 @@ export class ChipWbsBoxComponent {
       this.inputElem.nativeElement.style.width = '100%';
       return;
     }
-
-    if (this.textInput.focused && !this.inputElem.nativeElement.readOnly) {
+    if ((this.textInput.focused && !this.inputElem.nativeElement.readOnly) || this.textInput.hasValue) {
       this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
     }
     else {
@@ -335,6 +362,7 @@ export class ChipWbsBoxComponent {
 
   onFocusOut() {
     this.inputBlur();
+    if (this.textInput.value.length > 0) return;
     if (!this.textInput.hasError) {
       this.editCompleted();
       if (this.escapeKeyReverts) this.textInput.commitChanges();
@@ -402,12 +430,13 @@ export class ChipWbsBoxComponent {
       this.inputBlur();
 
       if (!this.textInput.hasError) {
-        let moved = this.simulateTabToNextInputControl(me);
-        // if we did not actually move, then do the editCompleted
-        if (!moved) {
-          this.editCompleted();
-          if (this.escapeKeyReverts) this.textInput.commitChanges();
-        }
+        // let moved = this.simulateTabToNextInputControl(me);
+        // // if we did not actually move, then do the editCompleted
+        // if (!moved) {
+        //   this.editCompleted();
+        if (this.escapeKeyReverts) this.textInput.commitChanges();
+        // }
+        this.textInput.focused = true;
       }
     } else if (event.keyCode === Key.Escape) {
       if (this.escapeKeyReverts) {
@@ -419,14 +448,7 @@ export class ChipWbsBoxComponent {
     //this.calculateWidth();
   }
 
-  private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
-    let next = this.getNextInputControl(activeElement);
-    if (next) next.focus();
-
-    return next != undefined;
-  }
-
-  private getNextInputControl(
+  getNextInputControl(
     activeElement: HTMLInputElement,
     reverseDirection: boolean = false
   ): HTMLInputElement | undefined {
@@ -469,7 +491,7 @@ export class ChipWbsBoxComponent {
     if (!(this.cssBorderBottom && !this.textInput.focused)) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
-      this.cssBorderBottom = 'white';
+      this.cssBorderBottom = '3px solid transparent';
     }
   }
 

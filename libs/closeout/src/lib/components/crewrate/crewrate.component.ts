@@ -1,9 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/persist';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
+import { CloseoutFacade, LaborPayloadModel, NewLaborCrewItemModel, LaborRateType, LicenseFacade } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-crewrate',
@@ -11,7 +13,7 @@ import * as _ from 'lodash';
   styleUrls: ['./crewrate.component.scss']
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string; 
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   updatedLaborPayload: LaborPayloadModel;
   dataSource;
@@ -19,9 +21,10 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   laborAsync = this.closeoutFacade.labor$;
   gridDisabled: boolean;
   alive = true;
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
 
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -33,7 +36,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
           {
             data: data.crewItemList.map(crewItem => new NewLaborCrewItemModel(crewItem)),
             key: 'id',
-            onUpdating: (key, update) => this.dataSourceUpdating(key, update) 
+            onUpdating: (key, update) => this.dataSourceUpdating(key, update)
           }),
       });
 
@@ -85,14 +88,14 @@ export class CrewrateComponent implements OnInit, OnDestroy {
 
   onEditorPreparing(e) {
     if(e.parentType === "dataRow"){
-             
-      e.editorOptions.onFocusIn = function(args){            
+
+      e.editorOptions.onFocusIn = function(args){
         args.element.querySelector('.dx-texteditor-input').select();
-      }          
+      }
    }
   }
 
-  
+
 
   onKeyPress(e) {
     if (e.event.keyCode === 46) {
@@ -104,4 +107,14 @@ export class CrewrateComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1)).
+      subscribe( flag => {
+        if(flag) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+        }
+      });
+  }
 }

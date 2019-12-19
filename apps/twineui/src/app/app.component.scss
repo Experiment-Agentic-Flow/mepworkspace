@@ -28,6 +28,10 @@
     background-color: black;
   }
 
+  .menu-item:focus {
+    background-color: #222222;
+  }
+
 .menu-item-selected {
   height: 48px;
   background-color: black;
@@ -37,6 +41,10 @@
   overflow: hidden;
   white-space: nowrap
 }
+
+  .menu-item-selected:focus {
+    background-color: #222222;
+  }
 
 .menu-icon {
   font-family: "Open Sans", Arial, sans-serif;
@@ -59,13 +67,26 @@
   cursor: pointer;
   font-family: "Open Sans", Arial, sans-serif;
   font-size: 24px;
-  padding: 12px;
-  border-radius: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  padding-left: 4px;
+  padding-top: 4px;
+  padding-right: 0px;
   padding-bottom: 0px;
+  margin-left: 8px;
+  margin-top: 8px;
+  margin-right: 8px;
+  margin-bottom: 0px;
   display: inline-block;
+  outline: none;
 }
 
   .hamburger:hover {
+    background-color: #009AD922;
+  }
+
+  .hamburger:focus {
     background-color: #009AD922;
   }
 
@@ -76,4 +97,34 @@
   padding: 12px;
   padding-bottom: 0px;
   display: inline-block;
+}
+
+.user-icon-button {
+  background-color: transparent;
+  color: black;
+  border: none;
+  font-family: "Open Sans", Arial, sans-serif;
+  font-size: 24px;
+  padding: 12px;
+  padding-bottom: 0px;
+  display: inline-block;
+  border: 0;
+  outline: 0;
+}
+.user-icon-button:hover, .user-icon-button:focus {
+  border-radius: 50%;
+}
+.user-icon-button:hover {
+  background-color: rgb(23, 125, 134, 0.15);
+}
+.user-icon-button:focus {
+  background-color: rgb(226, 226, 231, 0.5);
+}
+
+.user-dropdown {
+  width: 300px;
+  height: 190px; /*=78+3*24+40*/
+  padding: 24px;
+  background-color: white;
+  box-shadow: 2px 2px 8px rgba(0,0,0,.2);
 }

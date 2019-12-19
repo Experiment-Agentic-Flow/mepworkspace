@@ -1,7 +1,11 @@
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, OnInit, Input, HostListener } from '@angular/core';
 import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContractorGroupModel } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
+import { AptrinsicService } from '@hcworkspace/gainsight';
+import * as _ from 'lodash';
+import { diff } from 'deep-object-diff';
 
 
 
@@ -12,21 +16,24 @@ import { ContractPayloadModel, CloseoutFacade, SubContractorGroup, NewSubContrac
 })
 export class SubgrouplistComponent implements OnInit{
 
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   currentlyEditingSubContractorGroup: SubContractorGroup;
   originalSubContractorGroupName: string;
   subContractorGroupsModels: SubContractorGroup[] = [];
   subContractorGroupDataSource: DataSource;
   contractPayloadModel: ContractPayloadModel;
-  
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  subGroupState: SubContractorGroup[];
+  key: string;
+  value: number; 
+  index: number;
 
-  ngOnInit(): void {
-  
-  }
+  constructor(private closeoutFacade: CloseoutFacade, private aptrinsic: AptrinsicService) { }
+
+  ngOnInit(): void { }
 
   @Input()
   set subContractorGroups(subContractorGroups: SubContractorGroup[]) {
+    this.subGroupState = _.cloneDeep(subContractorGroups);
 
     if(!this.isSubContractorGroupEditValid()) this.cancelEdit(this.currentlyEditingSubContractorGroup);
 
@@ -55,21 +62,25 @@ isEditing(subContractorGroup: SubContractorGroup) {
   }
 
   footerDataChange(data: SubContractorGroup) {
+
+    this.aptrinsicHandleDataChange(data);
+
     this.closeoutFacade.updateSub(data);
   }
+
 
   acceptEdit(subContractorGroup: SubContractorGroup) {
 
     if (!this.currentlyEditingSubContractorGroup) { return; }
     this.currentlyEditingSubContractorGroup = null;
-   
-     this.closeoutFacade.updateSub(subContractorGroup); 
+
+     this.closeoutFacade.updateSub(subContractorGroup);
   }
 
   deleteSubGroup(e, index, item: SubContractorGroup){
-   
-    item.deleted = true; 
-    this.closeoutFacade.updateSub(item); 
+
+    item.deleted = true;
+    this.closeoutFacade.updateSub(item);
   }
 
   cancelEdit(subContractorGroup: SubContractorGroup) {
@@ -77,7 +88,7 @@ isEditing(subContractorGroup: SubContractorGroup) {
 
     this.currentlyEditingSubContractorGroup = null;
     subContractorGroup.name = this.originalSubContractorGroupName;
- 
+
   }
 
   @HostListener('document:keyup', ['$event.key'])
@@ -89,8 +100,8 @@ isEditing(subContractorGroup: SubContractorGroup) {
         }
         this.acceptEdit(this.currentlyEditingSubContractorGroup);
         break;
-       
-        
+
+
       case 'Escape':
         this.cancelEdit(this.currentlyEditingSubContractorGroup);
         break;
@@ -110,11 +121,66 @@ isEditing(subContractorGroup: SubContractorGroup) {
     }
     return true;
   }
-  
+
   private isSubContractorGroupEditValid() {
-    return this.currentlyEditingSubContractorGroup 
+    return this.currentlyEditingSubContractorGroup
     && this.currentlyEditingSubContractorGroup.name.trim() !== '';
- 
+
   }
- 
+
+
+  //  ** begin aptrinsic
+  iterate(obj) {
+    if (obj) {
+      Object.keys(obj).forEach(key => {
+
+        const parse = Number(key);
+
+        if( !isNaN(parse)) {
+          this.index = parse;
+        }
+        if (typeof obj[key] === 'object') {
+          this.iterate(obj[key])
+        }
+        else {
+          this.key = key;
+          this.value = obj[key];
+        }
+      })
+    }
+  }
+
+  aptrinsicHandleDataChange(data: SubContractorGroup) {
+    try {
+      var ekp = diff(this.subGroupState, data);
+      this.iterate(ekp);
+      if (this.key !== "deleted") {
+        if(this.key === "tax") {
+          let changed = true;
+          if(this.subGroupState[this.index].tax === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+        if(this.key === "overhead") {
+          let changed = true;
+          if(this.subGroupState[this.index].overhead === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+        if(this.key === "markup") {
+          let changed = true;
+          if(this.subGroupState[this.index].markup === 0) {
+            changed = false;
+          }
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Subcontractors", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value });        
+        }
+      }
+    }
+    catch(e) {
+      console.error(e);
+    }
+  }
+  //  ** end aptrinsic
 }

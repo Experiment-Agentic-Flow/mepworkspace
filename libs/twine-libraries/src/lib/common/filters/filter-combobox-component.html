@@ -12,7 +12,7 @@
         <div id="{{id}}-dropdown" class="dropdown-menu dropdown-size" (click)="onClickEvent($event)">
             <div style="margin:16px 16px 0px 16px;">
                 <ng-container *ngIf="filterSource.useCondition">
-                    <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()">
+                    <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()" (keydown)="onKeyDownCond($event)" tabindex="0">
                         <i *ngIf="!showFilterCondition" class="ticons ticons-arrow_drop_down arrow-button"></i>
                         <i *ngIf="showFilterCondition" class="ticons ticons-arrow_next arrow-button"></i>
                         <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByCondition" id="bycondition">Filter by Condition</span>
@@ -40,7 +40,7 @@
                     <div><hr style=" margin: 8px 0px 8px 0px !important; border-top: 1px solid #ebebeb;"></div>
                 </ng-container>
 
-                <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="onExpandCollapseClick()">
+                <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="onExpandCollapseClick()" (keydown)="onKeyDownValue($event)" tabindex="0">
                     <i *ngIf="!showFilterOptions" class="ticons ticons-arrow_drop_down arrow-button arrow-button"></i>
                     <i *ngIf="showFilterOptions" class="ticons ticons-arrow_next arrow-button"></i>
                     <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByValues" id="byvalue">Filter by Values</span>
@@ -49,10 +49,10 @@
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
-                        <a (click)="selectAll()" class="link-btn" style="text-decoration: underline; color: #005f9e; text-decoration: none"
+                        <a (click)="selectAll()" (keydown)="onKeyDownSelectAll($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_SelectAll" id="select-all" tabindex="0">Select All</a>
                         <span style="margin: 5px 5px;">&nbsp;</span>
-                        <a (click)="clearFilterOption()" class="link-btn" style="text-decoration: underline; color: #005f9e; text-decoration: none"
+                        <a (click)="clearFilterOption()" (keydown)="onKeyDownClear($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
                            i18n="@@FilterComboBoxComponent_Clear" id="clear" tabindex="0">Clear</a>
                     </div>
                     <!--Search textbox-->
@@ -86,7 +86,6 @@
                     </div>
                 </div>
             </div>
-            <div><hr style=" margin: 8px 0px 0px 0px !important; border-top: 1px solid #ebebeb;"></div>
             <div class="d-flex flex-row" style="margin: 16px;">
                 <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
                     <secondary-button [isButtonMedium]="true" text="CANCEL" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()" width="7em" height="2.5em"></secondary-button>
@@ -94,7 +93,7 @@
                 <div class="flex-fill"></div>
                 <div id="cancel-button">
                     <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
-                        [disabled]="!hasConditionInputs"></primary-button>
+                        [disabled]="okDisabled"></primary-button>
                 </div>
             </div>
         </div>

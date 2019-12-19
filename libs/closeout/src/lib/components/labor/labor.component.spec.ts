@@ -1,15 +1,15 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent } from 'ng-mocks';
-import { CrewrateComponent } from '../crewrate/crewrate.component';
-import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -39,7 +39,12 @@ describe('LaborComponent', () => {
 
   @Component({ template: '', selector: 'mep-directlabor' })
   class DirectLaborMockComponent {
-    @Input() currencyCode;
+    @Input() currencySymbol$: Observable<string>;
+  }
+
+  @Component({ template: '', selector: 'mep-indirectlabor' })
+  class IndirectLaborMockComponent {
+    @Input() currencySymbol$: Observable<string>;
   }
 
   const dummyBoolean = true;
@@ -55,15 +60,15 @@ describe('LaborComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [ LaborComponent,
         DirectLaborMockComponent,
+        IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
         //MockComponent(CrewrateComponent),
-        MockComponent(IndirectlaborComponent),
         MockComponent(BreakmasterComponent)
        ],
-       providers: [ 
+       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
       ],
     })

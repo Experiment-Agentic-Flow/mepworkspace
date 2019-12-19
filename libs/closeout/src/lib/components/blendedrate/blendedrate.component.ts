@@ -1,10 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { CloseoutFacade, LaborPayloadModel, LaborRateType, NewLaborBlendedModel } from '@hcworkspace/persist';
-import { takeWhile, map } from 'rxjs/operators';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
+import { CloseoutFacade, LaborPayloadModel, NewLaborBlendedModel, LicenseFacade } from '@hcworkspace/persist';
+import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { DxDataGridComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -12,10 +13,10 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./blendedrate.component.scss']
 })
 export class BlendedrateComponent implements OnInit, OnDestroy {
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
   @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
   laborModel: LaborPayloadModel;
-  percentSymbol = '%'
+  percentSymbol = '%';
   popupVisible = false;
   modalTitle: string;
   alive = true;
@@ -24,9 +25,10 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   disabledOpacity = {'opacity': '0.5'};
   enabledOpacity = {'opacity': '1.0'};
   currentOpacity = {'opacity': '1.0'};
+  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
 
 
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
 
   ngOnInit() {
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(data => {
@@ -46,8 +48,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
 
   dataSourceUpdating(key: any, update: any): any {
     let toUpdate: string = Object.keys(update)[0];
-    this.laborModel.blended[toUpdate] = update[toUpdate]; 
-    
+    this.laborModel.blended[toUpdate] = update[toUpdate];
+
     this.saveLabor.emit(this.laborModel);
   }
 
@@ -81,4 +83,15 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1)).
+      subscribe( flag => {
+        if(flag) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("total", "visible", false);
+        }
+    });
+  }
 }

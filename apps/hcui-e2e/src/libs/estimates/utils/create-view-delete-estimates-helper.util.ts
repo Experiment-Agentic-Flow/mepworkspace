@@ -1,34 +1,87 @@
 import { browser } from 'protractor';
-import { CreateEstimatePopUpPage } from '../pages/create-estimate-pop-up.page';
+import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
+import { navigateToEstimatesPage } from '../../common/utils/navigation-helper.util';
 
-export async function createNewEstimates(...estimateNames) {
-    for(let i=0; i<  estimateNames.length; i++) {
-        await createNewEstimate(estimateNames[i]);
-    }
-}
-
-export async function createNewEstimate(estimateName) {
-    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
-    await browser.waitForAngularEnabled(false);
-    
+export async function clickCreateEstimateOrCreateFirstEstimateButton() {
     const estimatesPage = new EstimatesPage();
-    await estimatesPage.navigate();
-    
+
     await estimatesPage.createEstimateButton.isDisplayed().then(() => {
         return estimatesPage.clickCreateEstimateButton();
     }, () => {
         return estimatesPage.clickCreateYourFirstEstimateButton();
     });
-    
+
+    const createEstimatePage = new CreateEstimatePopUpPage();
+
+    await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 12000);
+}
+
+export async function createNewEstimates(estimateNames: string[], laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
+    for (let i = 0; i < estimateNames.length; i++) {
+        await createNewEstimate(estimateNames[i], laborUnit, measurmentUnit);
+    }
+}
+
+export async function createNewEstimate(estimateName: string, laborUnit: EstimateLaborUnits, measurmentUnit: EstimateMeasurementUnits) {
+    const estimatesPage = new EstimatesPage();
+
+    const currentUrl = await browser.getCurrentUrl();
+    if(currentUrl != browser.baseUrl+'/estimates'){
+        await navigateToEstimatesPage();
+    }
+
+    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
+        return estimatesPage.clickCreateEstimateButton();
+    }, () => {
+        return estimatesPage.clickCreateYourFirstEstimateButton();
+    });
+
+    const createEstimatePage = new CreateEstimatePopUpPage();
+    await createEstimatePage.enterEstimateName(estimateName);
+
+    if (laborUnit !== EstimateLaborUnits.NoLaborUnitRequired) {
+        await createEstimatePage.selectLaborUnit(laborUnit)
+    }
+
+    if (measurmentUnit !== EstimateMeasurementUnits.NoMeasurementUnitRequired) {
+        await createEstimatePage.selectMeasurementUnit(measurmentUnit);
+    }
+
+    await createEstimatePage.saveEstimate();
+    await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);
+}
+
+export async function createNewUKEstimate(estimateName) {
+    const isWaitForAngularEnabled = await browser.waitForAngularEnabled();
+    await browser.waitForAngularEnabled(false);
+
+    const estimatesPage = new EstimatesPage();
+    //await estimatesPage.navigate();
+
+    await estimatesPage.createEstimateButton.isDisplayed().then(() => {
+        return estimatesPage.clickCreateEstimateButton();
+    }, () => {
+        return estimatesPage.clickCreateYourFirstEstimateButton();
+    });
+
     const createEstimatePage = new CreateEstimatePopUpPage();
     await createEstimatePage.hasPageLoaded();
     await createEstimatePage.enterEstimateName(estimateName);
-    await createEstimatePage.selectImperialUnit();
+    await createEstimatePage.selectMetricUnit();
     await createEstimatePage.saveEstimate();
 
     await browser.waitForAngularEnabled(isWaitForAngularEnabled);
+}
+
+export async function editEstimate(estimateName) {
+    const estimatesPage = new EstimatesPage();
+    const createEstimatePage = new CreateEstimatePopUpPage();
+
+    await estimatesPage.clickEstimateMenuLink(estimateName);
+    await estimatesPage.getEditEstimateButtonElement(estimateName).click();
+    await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 }
 
 export async function deleteAllEstimates() {
@@ -62,7 +115,7 @@ export async function deleteEstimate(...estimateNames) {
     const estimatesPage = new EstimatesPage();
     await estimatesPage.navigate();
 
-    for(let i = 0; i <= estimateNames.length -1; i++) {
+    for (let i = 0; i <= estimateNames.length - 1; i++) {
         const estimateName = await estimateNames[i];
         await estimatesPage.clickEstimateMenuLink(estimateName);
         await estimatesPage.getDeleteEstimateButtonElement(estimateName).click();

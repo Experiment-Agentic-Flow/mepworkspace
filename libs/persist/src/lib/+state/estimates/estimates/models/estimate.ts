@@ -5,8 +5,17 @@ export enum MeasurementSystem {
 
 export enum LaborUnits {
   MCAALabor = "MCAA Labor",
-  TrimbleLabor = "Trimble Labor"
+  TrimbleLabor = "Trimble Labor",
+  UKLabour = "UK Labour"
 }
+
+export enum Currency {
+   USD = "USD",
+   GBP = "GBP"
+}
+
+type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
+export type statusRecord = Record<estimateStatus,string>;
 
 export interface PhysicalDrawing {
   id: string;
@@ -30,6 +39,9 @@ export interface Estimate {
   priceUpdateAvailable: Boolean;
   datePriceUpdateAvailable: Date;
   physicalDrawings: PhysicalDrawing[];
+  currency: Currency;
+  mcaaLaborChosen: boolean;
+  status: string;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -54,6 +66,9 @@ export class EstimateViewModel implements Estimate {
   datePriceUpdateAvailable: Date;
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
+  currency: Currency;
+  mcaaLaborChosen: boolean = false;
+  status: string;
 }
 
 export class DuplicateEstimateViewModel {

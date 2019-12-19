@@ -1,5 +1,13 @@
-import { ContentDataLoaded, RowItemSelected, ClearContentData } from './content-data.actions';
+import {
+  ContentDataLoaded,
+  RowItemSelected,
+  ClearContentData,
+  ClearSelectedId,
+  ItemDetailsLoaded,
+  DataSourceItemsLoaded
+} from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
+import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 
 describe('ContentData Reducer', () => {
   describe('valid ContentData actions ', () => {
@@ -35,6 +43,43 @@ describe('ContentData Reducer', () => {
       const result: ContentDataState = contentDataReducer(state, action);
       expect(result.list.length).toBe(0);
       expect(result.loaded).toBe(false);
+      expect(result.itemDetailsLoaded).toBe(false);
+    });
+
+    it('should set selectedId to null from clearSelectedId', () => {
+      const action = new ClearSelectedId();
+      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+
+      const result: ContentDataState = contentDataReducer(state, action);
+
+      expect(result.selectedId).toBe(null);
+    });
+
+    it('should return the itemDetails and set itemDetailsLoaded to true from ItemDetailsLoaded ', () => {
+      const itemDetailsExpected: LuckinsFittingViewModel = <any>{};
+      const action = new ItemDetailsLoaded(itemDetailsExpected);
+      const state = { list: [], showSearchResults: true, loaded: true, selectedId: 'itemId' };
+
+      const result: ContentDataState = contentDataReducer(state, action);
+
+      expect(result.itemDetailsLoaded).toBe(true);
+      expect(result.itemDetails).toBe(itemDetailsExpected);
+    });
+
+    it('should return the list of items updated with the current page items from DataSourceItemsLoaded ', () => {
+      const previousState: ContentDataState = <any>{
+        list: [<any>{ tsiItemCode: '11', catalogueNumber: 'c1' },
+               <any>{ tsiItemCode: '12', catalogueNumber: '' },
+               <any>{ tsiItemCode: '13', catalogueNumber: 'c3' }]
+      };
+
+      const items = [<any>{ tsiItemCode: '12', catalogueNumber: 'c2'} ];
+
+      const action = new DataSourceItemsLoaded(items);
+      const result: ContentDataState = contentDataReducer(previousState, action);
+
+      expect(result.list.length).toBe(3);
+      expect(result.list[1]).toEqual(items[0]);
     });
   });
 

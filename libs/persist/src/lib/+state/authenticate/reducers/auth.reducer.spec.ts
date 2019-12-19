@@ -1,6 +1,6 @@
 import { initialState, authreducer, AuthState } from "./auth.reducer";
-import { SetToken, ClearToken, SessionAcquired, ClearSession } from "../actions/actions";
-import { SessionToken } from "../../../authenticate/model/sessionToken.model";
+import { SetToken, ClearToken, SessionAcquired, ClearSession, FailedMcaaAuthentication } from "../actions/actions";
+import { SessionToken } from "@hcworkspace/mepauthenticate";
 
 describe('auth reducer', () => {
 
@@ -21,15 +21,13 @@ describe('auth reducer', () => {
         authenticated: boolean;
         sessionAcquired: boolean;
         mcaaAuthDetails: null;
+        accessTokenExpiration: null;
     }
 
-
     beforeEach(() => {
-
     });
 
     describe('valid auth actions', () => {
-
         describe('default', () => {
             it('should return init state', () => {
                 const action = {} as any;
@@ -38,8 +36,8 @@ describe('auth reducer', () => {
                 expect(newState).toEqual(initialState);
             });
         });
-        it('should set the authenticated flag true', () => {
 
+        it('should set the authenticated flag true', () => {
             const initial = initialState;
             const setToken = new SetToken(new fakeToken());
 
@@ -47,8 +45,20 @@ describe('auth reducer', () => {
             expect(result.authenticated).toBe(true);
         });
 
-        it('should reset state', () => {
+        it('should set the mcaaAuthDetails in state to undefined and invalid to true when the FailedMcaaAuthentication action is called', () => {
+            const initial = initialState;
+            const failedMccaAuthenticationAction = new FailedMcaaAuthentication();
 
+            const result = authreducer(initial, failedMccaAuthenticationAction);
+            expect(result.mcaaAuthDetails).toEqual({
+                mcaaToken: undefined,
+                mcaaLinkDate: undefined,
+                mcaaTokenExpired: undefined,
+                invalidMcaaToken: true
+            });
+        });
+
+        it('should reset state', () => {
             const fake = new fakeState();
             fake.accessToken = 'boo';
             fake.authenticated = true;
@@ -82,9 +92,6 @@ describe('auth reducer', () => {
 
             const result = authreducer(fake, action);
             expect(result.sessionAcquired).toEqual(false);
-
         });
-
-
     })
 })

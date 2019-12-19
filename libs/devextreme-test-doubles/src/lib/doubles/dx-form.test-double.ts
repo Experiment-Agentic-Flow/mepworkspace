@@ -13,7 +13,8 @@ export class DxFormTestDoubleComponent {
 
 @Component({ selector: 'dxo-label', template: '' })
 export class DxoLabelTestDoubleComponent {
-    @Input() visible;  
+    @Input() visible;
+    @Input() text;
 }
 
 @Component({ selector: 'dxi-item', template: '' })
@@ -25,6 +26,7 @@ export class DxiItemTestDoubleComponent {
     @Input() colSpan;
     @Input() disabled;
     @Input() template;
+    @Input() caption;
 }
 
 

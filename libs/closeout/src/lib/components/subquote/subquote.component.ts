@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { SubContractor, SubContractorGroup } from '@hcworkspace/persist';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-subquote',
@@ -10,7 +11,7 @@ export class SubquoteComponent implements OnInit {
   @Input() subContractor: SubContractor;
   @Input() isEditing: boolean;
   @Input() index: number;
-  @Input() currencyCode: string;
+  @Input() currencySymbol$: Observable<string>;
 
   @Output() beginEdit = new EventEmitter<SubContractor>();
   @Output() acceptEdit = new EventEmitter<SubContractor>();
@@ -21,7 +22,7 @@ export class SubquoteComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-   
+
   }
 
   useQuoteForSubContractor(e: SubContractor) {

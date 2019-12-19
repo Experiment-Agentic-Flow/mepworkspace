@@ -12,7 +12,8 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { TakeoffService } from './services/takeoff.service';
 import { TakeoffDataModel, TakeoffView } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
-import { AuditTrailRecord, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from './interfaces/canvasObjects';
+import { AuditTrailRecord } from './interfaces/takeoffObjects';
+import { CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;
@@ -21,14 +22,14 @@ describe('TakeoffEffects', () => {
   const mockTakeoffService = jasmine.createSpyObj('TakeoffService',['getAllTakeoffByDrawingId'] );
   mockTakeoffService.getAllTakeoffByDrawingId.and.returnValue(of(new Array<TakeoffDataModel>()) );
   const TakeoffDataModelMock = defineMockData();
-    
+
   const takeoffViewMock: TakeoffView = { auditList: TakeoffDataModelMock,
     takeoffRecords: [],
     canvasRecords:  [],
     totalPrice: 2,
     totalLabor: 2,
     message: 'success'};
- 
+
 
   const mockTakeoffService2 = jasmine.createSpyObj('TakeoffService', ['getAllTakeoffRecordsByDrawingId']);
   mockTakeoffService2.getAllTakeoffRecordsByDrawingId.and.returnValue(of(takeoffViewMock));
@@ -101,7 +102,7 @@ describe('TakeoffEffects', () => {
       sortOrder: Date;
       version: number;
   }
-  
+
   const secondaryPayload1 = new SecondaryPayload();
   secondaryPayload1.id = '123',
   secondaryPayload1.takeoffId = '123',
@@ -129,9 +130,9 @@ describe('TakeoffEffects', () => {
   secondaryPayload1.manufacturerName = '123';
   secondaryPayload1.priceTotal = 0;
   secondaryPayload1.laborTotal=  0;
-  
+
     class CanvasObjectModel implements CanvasObject {
-      type: import("./interfaces/canvasObjects").CANVAS_OBJECT_TYPE;
+      type: CANVAS_OBJECT_TYPE;
       version?: number;
       originX?: string;
       originY?: string;
@@ -172,7 +173,7 @@ describe('TakeoffEffects', () => {
       userId?: string;
       userName?: string;
       groupId?: string;
-      groupType?: import("./interfaces/canvasObjects").CANVAS_OBJECT_GROUP_TYPE;
+      groupType?: CANVAS_OBJECT_GROUP_TYPE;
       takeoffId?: string;
       workspaceId?: string;
       ordinal?: number;
@@ -204,7 +205,7 @@ describe('TakeoffEffects', () => {
       y2?: number;
     }
     const canvasObjectModelMock1 = new CanvasObjectModel();
-  
+
     canvasObjectModelMock1.type = CANVAS_OBJECT_TYPE.amorphousVertex,
       canvasObjectModelMock1.originX = '',
       canvasObjectModelMock1.originY = '',
@@ -275,10 +276,10 @@ describe('TakeoffEffects', () => {
       canvasObjectModelMock1.x2 = 0,
       canvasObjectModelMock1.y1 = 0,
       canvasObjectModelMock1.y2 = 0;
-  
+
     const canvasObjectMockList = new Array<CanvasObject>();
     canvasObjectMockList.push(canvasObjectModelMock1);
-  
+
     class CreateTakeoffView implements TakeoffView
     {
         auditList: TakeoffDataModel[];
@@ -295,22 +296,22 @@ describe('TakeoffEffects', () => {
       primaryPayload: '{}';
       secondaryPayload: '{}'
     }
-  
+
     const createTakeoffModelMock1 = new CreateTakeoffModel();
       createTakeoffModelMock1.groupId = '123',
       createTakeoffModelMock1.itemId = '123',
       createTakeoffModelMock1.auditType = '123',
       createTakeoffModelMock1.primaryPayload = '{}',
       createTakeoffModelMock1.secondaryPayload = '{}';
-  
+
     const createTakeoffModelMock2 = new CreateTakeoffModel();
-  
+
       createTakeoffModelMock2.groupId = '123',
       createTakeoffModelMock2.itemId = '123',
       createTakeoffModelMock2.auditType = '123',
       createTakeoffModelMock2.primaryPayload = '{}'
       createTakeoffModelMock2.secondaryPayload = '{}'
-  
+
     const takeoffViewModelList: TakeoffDataModel [] = new Array<TakeoffDataModel >();
     takeoffViewModelList.push(createTakeoffModelMock1);
     takeoffViewModelList.push(createTakeoffModelMock2);

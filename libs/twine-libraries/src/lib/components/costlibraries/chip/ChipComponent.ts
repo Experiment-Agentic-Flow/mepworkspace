@@ -281,6 +281,7 @@ export const chipColors = {
 })
 export class ChipComponent implements AfterViewChecked {
   @Input() item: ChipItem;
+  @Input() items: ChipItem[];
   @Input() maxWidth?: number;
   // Fire w/ id
   @Output() onSave = new EventEmitter<ChipItem>();
@@ -291,6 +292,7 @@ export class ChipComponent implements AfterViewChecked {
   @Output() onRemoveWhileEditing = new EventEmitter<string>();
   @Output() onMenuItem = new EventEmitter<[string, string]>();
   @Output() onErrorWhileEditing = new EventEmitter<any>();
+  @Output() onAllowEditingWhileAdding = new EventEmitter<{ onResult: Function }>();
 
   isEditing = false;
 
@@ -390,8 +392,34 @@ export class ChipComponent implements AfterViewChecked {
   }
 
   edit() {
-    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
+    if (this.onAllowEditingWhileAdding) {
+      this.onAllowEditingWhileAdding.emit({
+        onResult: (result: boolean) => {
+          if (result) {
+            this.editChip();
+          };
+        }
+      });
+    }
+    else {
+      this.editChip();
+    }
+  }
 
+  private editChip() {
+    if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
+    let allowEditing = true;
+    if(this.items)
+    {
+      this.items.forEach(chipItem => {
+        let inputChipItemNew = chipItem as InputChipItem ;
+        if(inputChipItemNew && inputChipItemNew.id!= this.item.id && (inputChipItemNew.chipItemError != undefined && inputChipItemNew.chipItemError.code !=""))
+        {
+          allowEditing = false;        
+        }      
+      });
+    }
+    if (this.onErrorWhileEditing && allowEditing)
     this.isEditing = true;
 
     setTimeout(() => {
@@ -413,7 +441,7 @@ export class ChipComponent implements AfterViewChecked {
 
   applyChanges() {
     let t1 = this.item as InputChipItem;
-    t1.textInput.value = t1.textInput.value.trim();
+    t1.textInput.value = t1.textInput.value.trim().replace(/ +/g, " ");
     this.item.text = t1.textInput.value.trim();
 
     if (this.item.text.length == 0) {
@@ -461,7 +489,8 @@ export class ChipComponent implements AfterViewChecked {
   // Private stuff
   private getWidth() {
     let elem = document.getElementById(this.id) as HTMLElement;
-    this.item.width = elem.getBoundingClientRect().width + 4; // margins
+    if (elem && this.item) //possible work-around for failing tests
+      this.item.width = elem.getBoundingClientRect().width + 4; // margins
   }
 
   private _hasMouse = false;

@@ -1,10 +1,13 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
-import { map } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { ContentDataService } from '../../services/content-data.service';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { LuckinsSearchResultsViewModel } from '../../models/luckins-search-view.model';
 
 @Component({
   selector: 'mep-data-grid',
@@ -12,52 +15,83 @@ import { ContentDataService } from '../../services/content-data.service';
   styleUrls: ['./data-grid.component.scss']
 })
 export class DataGridComponent implements OnInit {
+  @ViewChild('bdGridView', { static: true }) dataGrid: DxDataGridComponent;
   @Output() itemDetailsEvent = new EventEmitter<LuckinsFittingViewModel>();
   showGridSpinner$: Observable<boolean>;
   noDataGridText$: Observable<string>;
   selectedItemId: string;
   searchResults$ = this.contentDataFacade.allContentData$;
   gridColumns$ = this.contentDataFacade.gridColumns$;
-  searchingGrid$ = this.contentDataFacade.isSearchingStatus$;
+  searchingGrid$: Observable<boolean>;
   itemDetails: LuckinsFittingViewModel;
   firstInit: boolean = true;
+  searchResult: any[];
+  isUkLicense = false;
+  showRowAndColumnLines: boolean;
+  enableHeaderFilterAndSearch = true;
+  sortingMode = 'single';
+  readonly pageSize: number = 5;
 
   constructor(
     public sanitizer: DomSanitizer,
     private contentDataFacade: ContentDataFacade,
-    private contentDataService: ContentDataService
+    private contentDataService: ContentDataService,
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit() {
     this.noDataGridText$ = this.contentDataService.noDataGridText$;
     this.showGridSpinner$ = this.contentDataService.showGridSpinner$;
+    this.searchingGrid$ = this.contentDataService.isSearchingStatus$;
+
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => {
+      this.isUkLicense = result;
+      if(this.isUkLicense){
+        this.sortingMode = 'none';
+        this.enableHeaderFilterAndSearch = false;
+      }
+    });
+
     this.searchResults$
       .pipe(
         map(results => {
           if(!this.firstInit) {
             this.contentDataService.showGridSpinner(false);
+            this.contentDataService.setIsSearchingStatus(false);
+
+            //show grid lines only when results are loaded
+            this.showRowAndColumnLines = true;
+
+            //used for UK paging
+            this.searchResult = results;
           }
 
           if (results == null || results.length == 0) {
-            if(this.firstInit) {
+            if (this.firstInit) {
               this.firstInit = false;
-            }
-            else {
+            } else {
+              this.contentDataService.showGridSpinner(false);
+              this.contentDataService.setIsSearchingStatus(false);
               this.contentDataService.setNoDataGridText('No results found');
             }
+            this.contentDataService.setError(null); //if any error occured previously, reset it
           }
-        })
+        }),
+        switchMap(() =>
+          this.contentDataService.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showGridSpinner(false);
+                if (error.message) {
+                  this.contentDataService.setIsSearchingStatus(false);
+                  this.contentDataService.setNoDataGridText('An error occurred with your search, please try again.');
+                }
+              }
+            })
+          )
+        )
       )
       .subscribe();
-  }
-
-  rowClicked(event) {
-    this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
-    this.contentDataFacade.selectRowItem(this.selectedItemId);
-    if (event.data.tsiItemCode) {
-      this.contentDataService.showDetailsSpinner(true);
-      this.contentDataService.showItemDetails(false);
-    }
 
     this.contentDataFacade.itemDetails$
       .pipe(
@@ -71,8 +105,77 @@ export class DataGridComponent implements OnInit {
             this.contentDataService.showDetailsSpinner(false);
             this.contentDataService.showItemDetails(false);
           }
-        })
+          this.contentDataService.setError(null); //if any error occured previously, reset it
+        }),
+        switchMap(() =>
+          this.contentDataService.error$.pipe(
+            map(error => {
+              if (!(error == null)) {
+                this.contentDataService.showDetailsSpinner(false);
+              }
+            })
+          )
+        )
       )
       .subscribe();
+  }
+
+  rowClicked(event) {
+    this.selectedItemId = event.data.fittingEntryID || event.data.tsiItemCode;
+    this.contentDataFacade.selectRowItem(this.selectedItemId);
+    if (event.data.tsiItemCode) {
+      this.contentDataService.showDetailsSpinner(true);
+      this.contentDataService.showItemDetails(false);
+    }
+  }
+
+  onOptionChanged(event) {
+    if(this.isUkLicense){
+      if (event.fullName === "paging.pageIndex") {
+        //cancel previous request
+        this.contentDataFacade.cancelLoadPaging();
+
+        //in case the item details are still loading, stop the request
+        this.contentDataFacade.cancelLoadItemDetails();
+        this.contentDataService.showDetailsSpinner(false);
+
+        //disable use selected item button
+        this.contentDataFacade.clearSelectedId();
+
+        //skip and take handle the number of items per page
+        let skip = this.pageSize*event.value;
+        const take = this.pageSize;
+        let itemsOnPage = this.searchResult.slice(skip, skip + take);
+
+        //check if items are already loaded for this page
+        if(this.itemsAreLoaded(itemsOnPage)){
+          //reset these in order to not show spinner and show datagrid lines when items are loaded
+          this.showRowAndColumnLines = true;
+          this.contentDataService.showGridSpinner(false);
+          this.contentDataService.setIsSearchingStatus(false);
+          return; //skip the cancelLoadPaging and loadDataSourceItems as there are already loaded results
+        }
+
+        //when a new page is loading, the grid lines should not be shown
+        this.showRowAndColumnLines = false;
+        this.contentDataService.showGridSpinner(true);
+        this.contentDataService.setIsSearchingStatus(true);
+
+        //load next page
+        this.contentDataFacade.loadDataSourceItems(itemsOnPage);
+      }
+    }
+  }
+
+  itemsAreLoaded(itemsOnPage: LuckinsSearchResultsViewModel[]): boolean{
+    let isLoaded = true;
+    for(let item of itemsOnPage){
+      //check by catalogueNumber (should be set when item was previously loaded) if item is loaded
+      if(item.catalogueNumber == null){
+        isLoaded = false;
+        break;
+      }
+    }
+    return isLoaded;
   }
 }

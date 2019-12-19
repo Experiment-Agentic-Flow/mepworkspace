@@ -4,7 +4,6 @@ import { RouterModule, Route } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { MepAuthGuard } from '@hcworkspace/authenticate';
 import { SUMMARY_FEATURE_KEY, initialState as summaryInitialState, summaryReducer } from './+state/summary.reducer';
 import { SummaryEffects } from './+state/summary.effects';
 import { SummaryFacade } from './+state/summary.facade';
@@ -15,7 +14,7 @@ import { SummaryConfig } from './config/summary.config';
 import {
   DxDataGridModule, DxCheckBoxModule,
   DxPopupModule, DxButtonModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxSelectBoxComponent, DxSelectBoxModule
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule
 } from 'devextreme-angular';
 import { SummaryService } from './services/summary.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -28,6 +27,9 @@ import { MissingInformationWarningBoxComponent } from './components/priced-items
 import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
 import { FormsModule } from '@angular/forms';
 import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const summaryRoutes: Route[] =
   [
@@ -58,11 +60,12 @@ export const summaryRoutes: Route[] =
     NgSelectModule,
     DxListModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
-    EffectsModule.forFeature([SummaryEffects])
-
+    EffectsModule.forFeature([SummaryEffects]),
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
-    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent, 
+    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent
   ],
   exports: [

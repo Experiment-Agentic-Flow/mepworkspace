@@ -138,13 +138,13 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
     }
 
     onKeyUpPlus(event: KeyboardEvent) {
-        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.plusButtonDisabled) {
+        if ((event.keyCode === Key.Enter) && !this.plusButtonDisabled) {
             this.onClickPlus(event);
         }
     }
 
     onKeyUpMinus(event: KeyboardEvent) {
-        if ((event.keyCode === Key.Enter || event.keyCode === Key.Space) && !this.minusButtonDisabled) {
+        if ((event.keyCode === Key.Enter) && !this.minusButtonDisabled) {
             this.onClickMinus(event);
         }
     }
@@ -158,10 +158,16 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
 
     // Don't define onFocusOut unless it needs to override TextInputComponent's
 
-    numericOnly(event): boolean {
+    numericOnlyKeyPress(event: KeyboardEvent): boolean {
         let patt = /^([0-9])$/;
         let result = patt.test(event.key);
         return result;
     }
+
+    numericOnlyPaste(event: ClipboardEvent): boolean {
+      let patt = /^([0-9])$/;
+      let result = patt.test(event.clipboardData.getData('text/plain'));
+      return result;
+  }
 }
 

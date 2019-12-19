@@ -5,23 +5,44 @@
     <div id="header" class="row" *ngIf="!isModal">
       <div class="col">
         <!-- <twine-header></twine-header> -->
-        <div *ngIf="isMenuExpanded" class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
-          i18n-title="Hamburger Tooltip Collapse the Navigation panel@@Hamburger_Tooltip_Collapse_the_Navigation_panel" 
-          title="Collapse the Navigation panel">
+        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
+          i18n-title="isMenuExpanded ? 'Hamburger Tooltip Collapse the Navigation panel@@Hamburger_Tooltip_Collapse_the_Navigation_panel' : 'Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel'" 
+          [title]="isMenuExpanded ? 'Collapse the Navigation panel' : 'Expand the Navigation panel'"
+          tabindex="0" (keyup)="onKeyExpandCollapse($event)">
           <i class="ticons ticons-menu"></i>
         </div>
+        <!--
         <div *ngIf="!isMenuExpanded" class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
           i18n-title="Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel" 
           title="Expand the Navigation panel">
-          <i class="ticons ticons-menu"></i>
+          <i class="ticons ticons-menu" tabindex="0" (keyup)="OnKeyExpandCollapse($event)"></i>
         </div>
+        -->
         <div style="display: inline-block; padding-top:8px;">
           <img src="../assets/images/common-trimble-logo.svg"/>
         </div>
       </div>
       <div class="col">
-        <div class="account float-right">
-          <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out" (click)="signOut()"></i>
+        <div class="float-right">
+          <div class="dropdown">
+            <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
+            </button>
+            <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
+                <!--<i class="ticons ticons-account_circle float-right" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
+                <a class="dropdown-item" href="#">Action</a>
+                <a class="dropdown-item" href="#">Another action</a>
+                <a class="dropdown-item" href="#">Something else here</a>-->
+                <!--<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>-->
+                <div style="font-size: 16px; font-weight: 600; width: 100%; text-align: center;">{{userName}}</div>
+                <div style="padding-top: 16px; font-size: 12px; width: 100%;">
+                  <ui-version-banner></ui-version-banner>
+                </div>
+                <div style="margin-top: 24px; position: absolute; left: 70px;">
+                    <primary-button id="sign-out" width="160px" height="40px" text="SIGN OUT" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+                </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -30,7 +51,10 @@
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" (click)="clickMenu(item.text)">
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" 
+                (click)="clickMenu(item.text)"
+                tabindex="0" (keyup)="onKeyMenu($event, item.text, item.link)"
+                [title]="isMenuExpanded ? '' : item.text">
             <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
             <div class="menu-link">{{item.text}}</div>
           </div>
@@ -46,6 +70,5 @@
     </div>
   </div>
 </div>
-<ui-version-banner class="fixed-bottom" style="right: unset;"></ui-version-banner>
-<twine-loc></twine-loc>
 <!-- TODO: app-loc when needed -->
+<twine-loc></twine-loc>

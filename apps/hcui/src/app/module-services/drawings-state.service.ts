@@ -13,6 +13,8 @@ export class DrawingsStateService extends StateService {
   selectedEstimateLoaded$: Observable<boolean>;
   accessToken$: Observable<string>;
   isSelectedEstimateImperial$: Observable<boolean>;
+  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
+  selectedPhysicalDrawingId$: Observable<string>;
 
   constructor(
     licenseFacade: LicenseFacade,
@@ -28,7 +30,9 @@ export class DrawingsStateService extends StateService {
     this.featureFlags$ = licenseFacade.featureFlagData$;
     this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
-  }
+    this.selectedPhysicalDrawing$ = estimatesFacade.selectedPhysicalDrawing$;
+    this.selectedPhysicalDrawingId$ = estimatesFacade.selectedPhysicalDrawingId$;
+    }
 
   clearSession() {
     this.authFacade.clearSession();
@@ -46,5 +50,9 @@ export class DrawingsStateService extends StateService {
 
   loadEstimate(id: string) {
     this.estimatesFacade.loadEstimate(id);
+  }
+
+  selectPhysicalDrawing(drawingId: string) {
+    this.estimatesFacade.selectPhysicalDrawing(drawingId);
   }
 }

@@ -28,4 +28,8 @@ export class CostLibrariesComponent implements OnInit {
   btnClick() {
     return this.router.navigate([`/libraries/costs/create`]);
   }
+
+  newCostLibraryFromScratch() {
+    this.router.navigate(["/libraries/costs/create"]);
+  }
 }

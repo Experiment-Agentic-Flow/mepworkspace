@@ -23,19 +23,29 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        // './src/**/DashboardSpec.ts',
+
+/**************** Mono Repo Converted Modules ************************/
+        
         // './src/**/CostTypesTableSpec.ts',
         //  './src/**/SystemLevelTableSpec.ts'
+        //'./src/**/CostLibraryCreationWizardSpec.ts',        
+        // './src/**/CostLibrarySectionSpec.ts',
+        // './src/**/WBSCreationWizardSpec.ts',
+        './src/**/WBSLandingPageSpec.ts',
+        //'./src/**/ItemsCostTypesSpec.ts',
+        // './src/**/ItemsSettingsPanelSpec.ts'
+
+
+/*****************Yet To Be Converted To Mono Repo*******************/
+
+        // './src/**/DashboardSpec.ts',
         // './src/**/ProjectInventorySpec.ts'
         // './src/**/EstimateLayoutSpec.ts'
         // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/CostLibraryCreationWizardSpec.ts',
         // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CostLibrarySectionSpec.ts'
         // './src/**/CreateNewProjectSpec.ts'
         // './src/**/AdminDashboardSpec.ts',
         // './src/**/UsersSpec.ts',
-        './src/**/WBSCreationWizardSpec.ts',
     ],
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000

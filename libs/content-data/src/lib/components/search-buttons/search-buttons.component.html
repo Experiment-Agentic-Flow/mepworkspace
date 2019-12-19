@@ -4,5 +4,5 @@
 
 <div class="bottom-buttons-holder">
   <dx-button #btnComplete id="btnComplete" text="Cancel" (onClick)="onCancel()"></dx-button>
-  <dx-button #btnSelectItem id="btnSelectItem" text="Use selected item" [disabled]="selectedContentId$ | async" (onClick)="onSelectItem()" type="default"></dx-button>
+  <dx-button #btnSelectItem id="btnSelectItem" text="Use selected item" (onClick)="onSelectItem()" type="default"></dx-button>
 </div>

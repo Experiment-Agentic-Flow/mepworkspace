@@ -1,12 +1,14 @@
 // TODO: Rename file to reflect VM
 import { ItemVM } from "./item";
 import { WbsTypeVM } from "./wbstype";
+import { WbsHierarchyVM as WbsHierarchy } from "./wbshierarchy";
 import { CostCenterVM } from "./costcenter";
 import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { LibraryDataDto } from "../dto/librarydata";
 import { ItemDto } from "../dto/item";
 import { CostTypeDto } from "../dto/costtype";
+import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 export class LibraryDataVM {
     id: string;
@@ -16,9 +18,11 @@ export class LibraryDataVM {
     wbsTypes: WbsTypeVM[];
     costCenters: CostCenterVM[];
     systemWbsTypes: WbsTypeVM[];
+    systemWbsHierarchies: WbsHierarchy[];
     systemWbses: WbsVM[];
     systemCostTypes: CostTypeVM[];
     formulas: {id: string, name: string}[]; // not sure it this will live here or not!
+    units: UnitDto[];
     isOnline: boolean;
 
     lastModified: Date;
@@ -43,9 +47,11 @@ export class LibraryDataVM {
         dto: LibraryDataDto,
         systemWbsTypes: WbsTypeVM[],
         systemWbses: WbsVM[],
-        systemCostTypes: CostTypeVM[]): LibraryDataVM {
+        systemCostTypes: CostTypeVM[],
+        units: UnitDto[]): LibraryDataVM {
         
         const vm = new LibraryDataVM();
+        vm.units = units;
 
         vm.id = dto.id;
         vm.name = dto.name;
@@ -100,6 +106,9 @@ export class LibraryDataVM {
         vm.wbsTypes = dto.workBreakdownTypeIds 
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
             : [];
+
+
+        vm.systemWbsHierarchies =  WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes);
 
         return vm;
     }

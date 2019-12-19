@@ -1,15 +1,21 @@
-import { Component, OnInit, Input, AfterViewChecked, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
-import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import * as _ from 'lodash';
+import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../common/MoreMenuComponent';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommon } from '../../utils/common/common';
-import * as $ from 'jquery';
+import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -18,26 +24,25 @@ import * as $ from 'jquery';
 })
 export class SystemlevelTablesComponent implements OnInit {
   private myScrollContainer: ElementRef;
-  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
+  @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
-      (this.myScrollContainer.nativeElement as HTMLElement).addEventListener("scroll", this.onScroll);
-      this.resetToSelectedWbs();
     }
   }
-  @ViewChild('deleteInput', { static: false }) deleteInput: ElementRef;
+  @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
     systemWbses: null
   };
-
-  @Input() NomenTitle: string;
+  */
+  //@Input() NomenTitle: string;
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
   getElementText = LocalizationManager.getElementText;
-  deleteText: string = '';
-
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',
@@ -51,12 +56,13 @@ export class SystemlevelTablesComponent implements OnInit {
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable',
-          isOnline: false
+          isOnline: false,
+          focused: false
         }
       ]
     },
     {
-      type: 'wbs',
+      type: 'wbsType',
       status: true,
       name: 'Work Breakdown Structures (WBS)',
       elements: []
@@ -73,7 +79,8 @@ export class SystemlevelTablesComponent implements OnInit {
           lastModified: '',
           action: 'newPage',
           route: '/libraries/units/unitstable',
-          isOnline: false
+          isOnline: false,
+          focused: false
         }
       ]
     }
@@ -87,60 +94,78 @@ export class SystemlevelTablesComponent implements OnInit {
     { type: 'markup', status: true, name: 'Markups,Taxes and Bonds' },
     { type: 'subcontractor', status: true, name: 'Subs and Suppliers Rates' }
   ];
-  systemWbses: any;
-  wbs: any;
-  isResetedToSelectedRow: boolean = false;
+  //systemWbses: any;
+  //wbs: any;
+  deleteWbsTypeDto: WbsTypeDto;
+  loading: boolean = false;
+  private unsubscribe = new Subject<void>();
+
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade
-  ) {}
+    private systemWbsesFacade: SystemwbsesFacade,
+    private costLibraryService: CostLibraryService,
+    private readonly _snackbarService: SnackbarService
+  ) { }
+
   ngOnInit() {
     this.systemWbsesFacade.allSystemWbses$.subscribe(data => {
-      if (data && data.length > 0) {
-        let libraryType = this.libraryTypes.find(element => element.type === 'wbs');
+      if (data) {
+        let libraryType = this.libraryTypes.find(element => element.type === 'wbsType');
         if (libraryType) {
           let elements: LibraryElement[] = [];
-          data.forEach(wbs => {
+          data.forEach(wbsType => {
             elements.push({
-              id: wbs['id'],
-              name: wbs['name'],
-              createdBy: wbs['createdBy'],
-              lastModified: wbs['lastModified'].toString(),
+              id: wbsType.id,
+              name: wbsType.name,
+              createdBy: wbsType.createdBy,
+              lastModified: wbsType.lastModified ? wbsType.lastModified.toString() : "",
               action: 'newPage',
-              isOnline: wbs['isOnline'],
-              route: `/libraries/wbs/${wbs.rootWorkBreakDownTypeId}`
+              isOnline: wbsType.isOnline,
+              route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
+              focused: false
             });
           });
 
           libraryType.elements = elements;
-
-          setTimeout(() => {
-            if (this.route.snapshot.url[0] != null && this.route.snapshot.url[0].path === 'wbs') {
-              this.isResetedToSelectedRow = false;
-              this.resetToSelectedWbs();
-            }
-          })
         }
+      }
+
+      if (this.loading) {
+        if (this.route.snapshot.url.last() != null && this.route.snapshot.url.last().path === 'wbsType') {
+          setTimeout(() => {
+
+            this.resetToSelectedWbs();
+          }, 0);
+        }
+
+        this.loading = false;
       }
     });
 
-    this.systemWbsesFacade.error$.subscribe(error => {
-      if (error != null) {
-        $(this._keyCantRemoveModal).show();
-        this.systemWbsesFacade.clearSelectedWbsTypes();
+    this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
+      if (id) {
+        this.showSnackbar(
+          'SystemLevelTablesComponent_WbsTypeDeleted',
+          [],
+          SnackbarEntryActionType.None
+        );
       }
+
+      this.systemWbsesFacade.clearDeletedWbsType();
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
+    this.loading = true;
 
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure(WBS)'));
+    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
       this.router.navigate([`/libraries/wbs/create`]);
     };
     this.menuItems.push(item);
 
+    /*
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
     item.disabled = true;
@@ -156,6 +181,12 @@ export class SystemlevelTablesComponent implements OnInit {
     item.disabled = true;
     this.menuItems.push(item);
 
+    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
+    item.action = () => this.router.navigate([`/libraries`]);
+    item.disabled = true;
+    this.menuItems.push(item);
+    */
+
     let onlineItem = new DropdownItem(LocalizationManager.getElementText('Enable WBS Table Sharing'));
     onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
@@ -168,48 +199,53 @@ export class SystemlevelTablesComponent implements OnInit {
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
 
-    item = new DropdownItem(this.getElementText('SystemLevelTableComponent_MarkupsTaxesAndBonds'));
-    item.action = () => this.router.navigate([`/libraries`]);
-    item.disabled = true;
-    this.menuItems.push(item);
-  }
-
-  resetToSelectedWbs() {
-    if (this.route.snapshot.url[0] != null && this.myScrollContainer && !this.isResetedToSelectedRow) {
-      const path = this.route.snapshot.url[0].path;
+    if (this.route.snapshot.url.last() != null) {
+      const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
       this.myScrollContainer.nativeElement.focus();
 
-      if (ltype.type === 'wbs') {
-        if (ltype.elements && ltype.elements.length > 0) {
-          let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
-            if (selectedWbsTypes && selectedWbsTypes.length > 0) {
-              let wbs = selectedWbsTypes.find(wt => wt.parentWorkBreakDownTypeId === null);
+      if (ltype.type !== 'wbsType') {
+        setTimeout(() => {
+          let element = document.getElementById(ltype.type);
 
-              if (wbs) {
-                let element = document.getElementById('wbs' + wbs.id);
+          if (element) {
+            element.focus();
+          }
+        }, 0)
+      }
+    }
+  }
 
-                if (element) {
-                  element.focus();
-                  this.isResetedToSelectedRow = true;
-                }
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  resetToSelectedWbs() {
+    const path = this.route.snapshot.url.last().path;
+    const ltype = this.libraryTypes.find(lt => lt.type === path);
+    this.myScrollContainer.nativeElement.focus();
+
+    if (ltype.type === 'wbsType') {
+      if (ltype.elements && ltype.elements.length > 0) {
+        let selectionSubscription = this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+          if (selectedWbsTypes && selectedWbsTypes.length > 0) {
+            let wbsType = selectedWbsTypes.find(wt => !wt.parentWorkBreakDownTypeId); // get top of wbs hierarchy
+
+            if (wbsType) {
+              let element = document.getElementById('wbsType' + wbsType.id);
+
+              if (element) {
+                element.focus();
               }
             }
+          }
 
-            if (selectionSubscription) {
-              selectionSubscription.unsubscribe();
-            }
-          });
-        }
-      }
-      else {
-        let element = document.getElementById(ltype.type);
-
-        if (element) {
-          element.focus();
-          this.isResetedToSelectedRow = true;
-        }
+          if (selectionSubscription) {
+            selectionSubscription.unsubscribe();
+          }
+        });
       }
     }
   }
@@ -229,75 +265,116 @@ export class SystemlevelTablesComponent implements OnInit {
 
     return available;
   }
+
   moreClicked(key: string, wbsType: WbsTypeDto) {
     if (key == WbsMoreKeys.statusOnline || key == WbsMoreKeys.statusOffline) {
-      wbsType.isOnline = !wbsType.isOnline;
-      var wdto = { id: wbsType.id, IsOnline: wbsType.isOnline };
-      const patch = new JsonPatch();
-      patch.replace('isOnline', wdto.IsOnline);
-      this.systemWbsesFacade.updateWbsType(wdto.id, patch);
+      let newValue = key == WbsMoreKeys.statusOnline;
+      this.changeWbsTypeOnlineStatus(wbsType, newValue);
     }
 
     if (key == WbsMoreKeys.deleteWbsType) {
-      this.showDeletePopup(wbsType);
+      this.checkWbsTypeIsInUse(wbsType);
     }
   }
 
-  private _keyCantDeleteModal: string = '#cantDeleteModal';
-  private readonly _keyCantRemoveModal = '#cantRemoveModal';
+  changeOnlineSettings(wbsType: WbsTypeDto, newValue: boolean) {
+    const patch = new JsonPatch();
+    patch.replace('isOnline', newValue);
+
+    this.systemWbsesFacade.updateWbsType(wbsType.id, patch);
+    // deal with success or failure on update
+    this.systemWbsesFacade.getUpdated$.subscribe(result => {
+      // the getUpdated$ fires with null result sometimes, so check for non-null and be sure this firing is the data we want
+      if (result && result.id == wbsType.id)
+        wbsType.isOnline = newValue;
+    },
+      error => {
+        // TODO: handle errors - show snackbar?
+        console.log("Error updating Online: " + error);
+      });
+
+  }
+
+  changeWbsTypeOnlineStatus(wbsType: WbsTypeDto, newValue: boolean) {
+    if (!newValue) {
+      this.costLibraryService.checkWbsTypeIsInUseAndOnline(wbsType.id).subscribe(result => {
+        if (result) {
+          this.showCantChangeOnlineModal();
+        }
+        else {
+          this.changeOnlineSettings(wbsType, newValue);
+        }
+      })
+    }
+    else {
+      this.changeOnlineSettings(wbsType, newValue);
+    }
+  }
 
   //To display popup
   showDeletePopup(wbsType: WbsTypeDto) {
-    this._keyCantDeleteModal = '#cantDeleteModal';
-    this._keyCantDeleteModal = this._keyCantDeleteModal + wbsType.id;
-    $(this._keyCantDeleteModal).show();
-    setTimeout(() => {
-      if (this.deleteInput) {
-        this.deleteInput.nativeElement.focus();
+    this.deleteWbsTypeDto = wbsType;
+    this.showConfirmModalData();
+  }
+
+  confirmOk() {
+    if (this.deleteWbsTypeDto) {
+      this.systemWbsesFacade.deleteWbsType(this.deleteWbsTypeDto.id);
+    }
+  }
+
+  checkWbsTypeIsInUse(wbsType: WbsTypeDto) {
+    this.costLibraryService.checkWbsTypeIsInUse(wbsType.id).subscribe(inUse => {
+      if (inUse) {
+        this.showCantDeleteModal();
+      } else {
+        this.showDeletePopup(wbsType);
       }
     });
   }
 
-  //To hide delete popup
-  hideDeletePopup() {
-    $(this._keyCantDeleteModal).hide();
-    this.value = '';
+  confirmCancel() {
+    this.deleteWbsTypeDto = undefined;
   }
 
-  //Enable or disable delete button in the popup
-  get deleteButtonDisabled() {
-    // TODO: LOC
-    if (this.value == 'delete') return false;
-    else if (this.value! == 'delete' || this.hasValue || this.value.trim() == '') return true;
-  }
+  private showCantDeleteModal() {
+    if (this.wbsTypeCantDeleteModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
 
-  // To hold value from inputs
-  get value() {
-    return this.deleteText.toLowerCase();
-  }
-  set value(val: string) {
-    this.deleteText = val;
-  }
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Paragraph')
+      ];
 
-  get hasValue(): boolean {
-    return this.value != undefined && this.value.length > 0;
-  }
+      data.okText = LocalizationManager.getElementText('Generic_OK');
 
-  //Deleting Wbs Type
-  deleteWbsType(wbsType: WbsTypeDto) {
-    if (this.deleteText.toLowerCase() == 'delete') {
-      this.systemWbsesFacade.deleteWbsType(wbsType.id);
-      this.deleteText = '';
+      this.wbsTypeCantDeleteModal.init(data);
+      this.wbsTypeCantDeleteModal.show();
     }
-    this.hideDeletePopup();
   }
 
-  cancelDelete() {
-    $(this._keyCantRemoveModal).hide();
+  private showCantChangeOnlineModal() {
+    if (this.wbsTypeCantChangeOnlineModal) {
+      const data = new BaseModalData();
+      data.modalClass = "modal-lg";
+      data.width = "560px";
+
+      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
+      data.paragraphs = [
+        LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')
+      ];
+
+      data.okText = LocalizationManager.getElementText('Generic_OK');
+
+      this.wbsTypeCantChangeOnlineModal.init(data);
+      this.wbsTypeCantChangeOnlineModal.show();
+    }
   }
 
   navigateToTable(table: any, type: string) {
-    if (type === 'wbs') {
+    if (type === 'wbsType') {
       let splitRoute = table.route.split('/');
       let selectedId = splitRoute[3];
 
@@ -308,7 +385,8 @@ export class SystemlevelTablesComponent implements OnInit {
     this.router.navigate([table.route]);
   }
 
-  status(item: any) {
+  status(item: any, expandCollapseIcon: HTMLElement) {
+    expandCollapseIcon.focus();
     return (item.status = !item.status);
   }
 
@@ -318,22 +396,64 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  onKeyUpStatus(event: KeyboardEvent, item: any) {
+  onKeyUpStatus(event: KeyboardEvent, item: any, expandCollapseIcon: HTMLElement) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.status(item);
+      this.status(item, expandCollapseIcon);
       event.stopPropagation();
     }
   }
 
-  onScroll() {
-    TwineCommon.hideDropdownOnScroll();
-  }
+  // onScroll() {
+  //   TwineCommon.hideDropdownOnScroll();
+  // }
 
   onKeyPress(event: KeyboardEvent) {
     if (event.keyCode === Key.Space) {
       event.preventDefault();
       event.stopPropagation();
     }
+  }
+
+  showConfirmModalData() {
+    if (this.wbsTypeDeleteConfirmModal) {
+      const data = new ConfirmModalData();
+      data.width = "400px";
+
+      data.title = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle');
+      data.paragraphs = [LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph')];
+
+      data.inputLabel = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator');
+      data.confirmText = LocalizationManager.getElementText("SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText").toLocaleLowerCase();
+
+      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+      data.okText = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText');
+
+      data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+      }
+
+      this.wbsTypeDeleteConfirmModal.init(data);
+      this.wbsTypeDeleteConfirmModal.show();
+    }
+  }
+
+  // Also used as snackbar id
+  static readonly constRouter = 'WBS Type';
+
+  // Snackbar stuff
+  public showSnackbar(
+    messageId: string,
+    messageArgs: string[],
+    actionType: SnackbarEntryActionType,
+    messageType = SnackbarEntryMessageType.Success
+  ) {
+    this._snackbarService.show(
+      SystemlevelTablesComponent.constRouter,
+      messageType,
+      LocalizationManager.getElementText(messageId, messageArgs),
+      actionType
+    );
   }
 }
 
@@ -358,4 +478,5 @@ export class LibraryElement {
   action: string;
   route: string;
   isOnline: boolean;
+  focused: boolean;
 }

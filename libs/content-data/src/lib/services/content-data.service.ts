@@ -1,10 +1,11 @@
+import DataSource from 'devextreme/data/data_source';
 import { Injectable } from '@angular/core';
-import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
+import { Observable, BehaviorSubject, of, EMPTY, throwError } from 'rxjs';
 import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService, CreateJobItemModel } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
@@ -50,6 +51,20 @@ export class ContentDataService {
   private tsiItemCodeSource: BehaviorSubject<string> = new BehaviorSubject(null);
   tsiItemCode$ = this.tsiItemCodeSource.asObservable();
 
+  private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
+  error$ = this.errorSource.asObservable();
+
+  private isSearching: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  isSearchingStatus$ = this.isSearching.asObservable();
+
+  setIsSearchingStatus(status: boolean) {
+    this.isSearching.next(status);
+  }
+
+  setError(error: any) {
+    this.errorSource.next(error);
+  }
+
   searchItemProvided(item: string) {
     this.itemToSearch.next(item);
   }
@@ -69,7 +84,7 @@ export class ContentDataService {
       } else {
         this.fittingIdSource.next(id);
       }
-    }, catchError(this.handleError('setItemEntryId', null)));
+    }, catchError(error => this.handleError('setItemEntryId', error)));
   }
 
   showItemDetails(status: boolean) {
@@ -98,7 +113,7 @@ export class ContentDataService {
           return EMPTY;
         }
       }),
-      catchError(this.handleError('getItemDetails', null))
+      catchError(error => this.handleError('get Item Details', error))
     );
   }
 
@@ -124,7 +139,7 @@ export class ContentDataService {
           return this.ticksheetService.getContentData(fittingDataFilter);
         }
       }),
-      catchError(this.handleError('getContentData', null))
+      catchError(error => this.handleError('get ContentData', error))
     );
   }
 
@@ -137,16 +152,26 @@ export class ContentDataService {
           return this.ticksheetService.getColumns();
         }
       }),
-      catchError(this.handleError('getGridColumns', null))
+      catchError(error => this.handleError('get GridColumns', error))
     );
   }
 
-  private handleError<T>(operation = 'operation', result?: T) {
-    return (error: any): Observable<T> => {
-      console.error(error);
+  getDataSourceItems(items: LuckinsSearchResultsViewModel[]): Observable<LuckinsSearchResultsViewModel[]> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          return this.luckinsSearchService.getMore(items);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(error => this.handleError('get DataSourceItems', error))
+    );
+  }
 
-      this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-      return of(result as T);
-    };
+  private handleError(operation, error): Observable<any> {
+    console.error(error);
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    return throwError(error);
   }
 }

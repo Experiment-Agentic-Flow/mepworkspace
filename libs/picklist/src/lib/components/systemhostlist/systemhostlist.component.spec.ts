@@ -69,7 +69,8 @@ describe('SystemhostlistComponent', () => {
       pickLists: null,
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: null
     }];
 
     component.selected = component.systemsForEstimate[0];
@@ -118,7 +119,8 @@ describe('SystemhostlistComponent', () => {
         pickLists: null,
         update: false, // used in app to indicate if this object is in update mode
         jobItem: false,
-        originalSeedSystemId: null
+        originalSeedSystemId: null,
+        discriminator: null
       }
       let called = false;
 

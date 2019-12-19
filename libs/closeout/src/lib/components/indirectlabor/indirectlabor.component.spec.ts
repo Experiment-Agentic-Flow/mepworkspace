@@ -4,7 +4,6 @@ import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 class  LaborMock implements LaborPayloadModel {
   id: string;      estimateId: string;
@@ -73,20 +72,16 @@ describe('IndirectlaborComponent', () => {
     DirectLaborTotalsShow(x: boolean) {}
   }
 
-  const featureToggleData: any = {
-    TruEst_UKLicense: true
-  };
-
   const licenseFacadeStub = <any> {
-    get featureFlagData$() {
-      return of(featureToggleData);
+    get isUkLicenseFlag$() {
+      return of(true);
     }
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
-      imports: [DevextremeTestDoublesModule, FeatureToggleModule],
+      imports: [DevextremeTestDoublesModule],
       providers: [IndirectlaborComponent,
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         {provide: LicenseFacade, useFactory: () => licenseFacadeStub}
@@ -98,6 +93,11 @@ describe('IndirectlaborComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(IndirectlaborComponent);
     component = fixture.componentInstance;
+    component.dataGrid = <any>{
+      instance: {
+        columnOption: jasmine.createSpy('columnOption')
+      }
+    };
     fixture.detectChanges();
   });
 
@@ -105,9 +105,7 @@ describe('IndirectlaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
  xit('should populate the datasource for indirect labor grid on init', () => {
-
     const closeoutFacade = TestBed.get(CloseoutFacade);
     const indirectLaborCrewItemListVar = [{ id: 'indirectLaborCrewItemList 1' }];
     const indirectLabor = { id: 'indirectLaborCrewItemListVar 1', indirectLaborCrewItemList: indirectLaborCrewItemListVar };
@@ -123,13 +121,11 @@ describe('IndirectlaborComponent', () => {
   it('should call deleteRow when deleteRow is clicked', () => {
     const subject: IndirectlaborComponent = TestBed.get(IndirectlaborComponent);
     const spy = spyOn(subject, 'dataSourceDeleting').and.callFake(() => { });
-    const data = { row: { rowIndex: 1 } };
+    const data = { row: { rowIndex: 1, key: 'id-1' } };
     subject.deleteRow(data);
     expect(subject.dataSourceDeleting).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalledWith(1);
+    expect(spy).toHaveBeenCalledWith('id-1');
   });
-
-
 
   it('should emit save of equipment payload when the description value is changed in the grid', () => {
     const foo = new LaborMock();
@@ -355,5 +351,40 @@ describe('IndirectlaborComponent', () => {
     fakeEvent.event.keyCode = 46;
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should hide "Burden" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
+    });
+
+    it('should hide "Fringe" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should hide "Hourly Cost" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("hourlyCost", "visible", false);
+    });
+
+    it('should display "Burden", "Fringe" and "Hourly Cost" columns for US license ', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+
+      fixture = TestBed.createComponent(IndirectlaborComponent);
+      component = fixture.componentInstance;
+
+      component.dataGrid = <any>{
+        instance: {
+          columnOption: jasmine.createSpy('columnOption')
+        }
+      };
+
+      fixture.detectChanges();
+
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
+    });
   });
 });

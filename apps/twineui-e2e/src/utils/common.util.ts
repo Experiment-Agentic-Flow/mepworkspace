@@ -21,8 +21,8 @@ export class Common {
         ele.click();
     }
 
-     //Method to scroll down based on coordinates
-     pageScrollDown(x, y) {
+    //Method to scroll down based on coordinates
+    pageScrollDown(x, y) {
         browser.executeScript('window.scrollTo(' + x + ',' + y + ')');
     }
 
@@ -135,8 +135,6 @@ export class Common {
             }
         })
     }
-
-    
 
     mouseDown(ele): void {
         browser.getCapabilities().then((capabilities) => {
@@ -267,7 +265,7 @@ export class Common {
     retrieveColor(ele, cssAttribute, expectedRgb, expectedRgba): void {
         ele.getCssValue(cssAttribute).then((value) => {
             if (value === expectedRgb) {
-                expect(value).toContain(expectedRgb) 
+                expect(value).toContain(expectedRgb)
             }
             else if (value === expectedRgba) {
                 expect(value).toContain(expectedRgba)
@@ -281,6 +279,23 @@ export class Common {
                     }
                 }
             }
+        })
+    }
+
+    //Method to trim the leading and trailing spaces from the retrieved string and compare it with expected
+    retrieveStringAndCompareItWithExpected(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const retrievedText = text;
+            const trimmedText = retrievedText.trim();
+            expect(trimmedText).toBe(expectedString);
+        })
+    }
+
+    //Method to retrieve string using gettext
+    retrieveString(ele, expectedString): any {
+        ele.getText().then((text) => {
+            const retrievedText = text;
+            expect(retrievedText).toContain(expectedString);
         })
     }
 
@@ -298,13 +313,13 @@ export class Common {
 
     //Method to clear text using keyboard action
     clearTextUsingBackspace(ele, charCount): void {
+        ele.click();
         for (let i = charCount; i > 0; i--) {
-            browser.sleep(2000);
             ele.sendKeys(protractor.Key.BACK_SPACE);
         }
     }
 
-    //Method to verify the text field's border bottom colour in default state
+    //Method to verify the text field's border bottom colour in edit state
     borderBottomBlue(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.blueBorderBottom, jsonCommonData.borderBottomRgba.blueBorderBottom);
     }
@@ -314,9 +329,14 @@ export class Common {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.redBorderBottom, jsonCommonData.borderBottomRgba.redBorderBottom);
     }
 
-    //Method to verify the text field's border bottom colour in error state
+    //Method to verify the text field's border bottom colour in default state
     borderBottomWhite(ele): any {
         this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.whiteBorderBottom, jsonCommonData.borderBottomRgba.whiteBorderBottom);
+    }
+
+    //Method to verify the text field's border bottom colour in default state(Grey)
+    borderBottomGrey(ele): any {
+        this.retrieveColor(ele, "border-bottom-color", jsonCommonData.borderBottomRgb.greyBorderBottom, jsonCommonData.borderBottomRgba.greyBorderBottom);
     }
 
     //Method to make sure that the text field allows supported special characters     //textFieldShouldAcceptSupportedCharacters
@@ -352,6 +372,7 @@ export class Common {
 
     // Method to clear the field and sends input
     clearTextFieldAndInputText(ele, textInput): any {
+        ele.click();
         ele.clear();
         ele.sendKeys(textInput);
     }
@@ -423,5 +444,66 @@ export class Common {
     //Method to retrieve element attribute's value and compare it with expected
     retrieveElementAttributeValueAndCompareItWithExpected(ele, attributeName, expectedValue): any {
         expect(ele.getAttribute(attributeName)).toBe(expectedValue);
+    }
+
+    //Method to make sure that keystroke is stopped on reaching the maxlength + 1
+    ensureKeystrokeStopsOnReachingMaxLengthPlus1(textInputField, textInputBorderBottom, fieldError, expectedErrString, attributeName, maxLengthPlus1Value: number): void {
+        this.clearTextUsingBackspace(textInputField, maxLengthPlus1Value);
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.textBoxInput.input256Characters);
+        this.borderBottomRed(textInputBorderBottom);
+        browserWaitHelper.waitForTextToBePresentInElement(fieldError, expectedErrString);
+        textInputField.getAttribute(attributeName).then((retrievedValue) => {
+            const len = retrievedValue.length;
+            expect(len).toEqual(maxLengthPlus1Value);
+        });
+    }
+
+    //Method to make sure that min length error message is displayed under text input field on focus out
+    ensureMinLengthErrMessageIsDisplayedOnFocusOut(textInputField, textInputBorderBottom, fieldDataError): void {
+        textInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        this.borderBottomBlue(textInputBorderBottom);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.borderBottomRed(textInputBorderBottom);
+        this.retrieveErrorString(fieldDataError, jsonCommonData.errorString.minLength3Char);
+    }
+
+    //Method to make sure that min length error message disappears on entering the third character
+    ensureMinLengthErrorMessageDisappearsOnEnteringTheThirdCharacter(textInputField, textInputBorderBottom): void {
+        textInputField.sendKeys(jsonCommonData.textBoxInput.singleChar);
+        this.borderBottomBlue(textInputBorderBottom);
+        browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+        this.borderBottomBlue(textInputBorderBottom);
+    }
+
+    //Method to verify the UX of Confirm Delete/Remove modal
+    verifyUXOfConfirmDeleteModal(moreMenuItem, modal, modalHeader, expectedModalHeaderText, deleteTextInputBorderBottom, modalDescription, expectedModalDescription, typeDeleteLabel, expectedTypeDeleteLabel, deleteButton, cancelButton): void {
+        moreMenuItem.click();
+        expect(modal.isDisplayed()).toBeTruthy();
+        this.borderBottomBlue(deleteTextInputBorderBottom);
+        expect(modalHeader.getText()).toBe(expectedModalHeaderText);
+        expect(modalDescription.getText()).toBe(expectedModalDescription);
+        expect(typeDeleteLabel.getText()).toBe(expectedTypeDeleteLabel);
+        expect(deleteButton.isEnabled()).toBeFalsy();
+        expect(cancelButton.isEnabled()).toBeTruthy();
+    }
+
+    //Method to verify that the delete button(confirmation dialog box) is enabled only upon entering the valid text
+    verifyDeleteIsEnabledOnlyUponEnteringValidText(moreButton, moreMenuItem, deleteButton, cancelButton, inputText, booleanValue): void {
+        moreButton.click();
+        moreMenuItem.click();
+        browser.driver.switchTo().activeElement().sendKeys(inputText);
+        expect(deleteButton.isEnabled()).toBe(booleanValue);
+        cancelButton.click();
+    }
+
+    //Method to delete a cost library, WBS item
+    deleteAWBSItemOrACostLibrary(moreButton, moreMenu, moreMenuItem, deleteButton, snackbar, expectedSnackbarContent): void {
+        moreButton.click();
+        expect(moreMenu.isDisplayed()).toBeTruthy();
+        moreMenuItem.click();
+        browser.driver.switchTo().activeElement().sendKeys(jsonCommonData.modalInputText.deleteLowercase);
+        deleteButton.click();
+        expect(snackbar.isDisplayed()).toBeTruthy();
+        expect(snackbar.getText()).toBe(expectedSnackbarContent);
     }
 }

@@ -56,51 +56,8 @@ export class CredentialService {
       catchError(this.handleError('logout'))
     );
   }
-
-  private handleError(operation = 'operation') {
-    return (error: any) =>  {
-      return of(true);
-    };
-  }
-
-  // placeholder for requesting a license when license server is done.
-  // todo verify parameters
-  private requestLicense(tenant: string, userId: string, licenseKey: string) {
-    //for now just return
-    return 'license';
-
-    //uncomment
-    // const body = {
-    //     tenant: tenant,
-    //     userId: userId,
-    //     licenseKey: licenseKey
-    // };
-
-    // return this.http.post(
-    //     //replace with real url
-    //     this.licenseUri + "/license", body,
-    //     { headers: new HttpHeaders() }).catch(e => Observable.of({ failure: e }));;
-  }
-
-
-  // getTpassList() {
-  //   return this.tpassVars;
-  // }
-
-  // getLicenseList() {
-  //   return this.entitlementVars;
-  // }
-
 }
 
 
-export class TpassVars {
-  Name: string;
-  Value: string;
-}
 
-export class EntitlementVars {
-  Name: string;
-  Value: string;
-}
 

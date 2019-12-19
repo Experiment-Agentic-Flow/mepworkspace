@@ -1,4 +1,5 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
+import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
 
 export const CUSTOMER_FEATURE_KEY = 'customer';
@@ -31,7 +32,7 @@ export const initialStateCust: CustomerState = {
 
 export function customerReducer(
   state: CustomerState = initialStateCust,
-  action: CustomerAction
+  action: CustomerAction | AuthActionsUnion
 ): CustomerState {
   switch (action.type) {
     case CustomerActionTypes.CustomerLoaded: {
@@ -70,6 +71,12 @@ export function customerReducer(
       };
       break;
     }
+
+    case AuthActionTypes.SetToken: {
+      state = initialStateCust;
+      break;
+    }
+
 
     
   }

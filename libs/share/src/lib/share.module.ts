@@ -5,8 +5,6 @@ import { DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
-import { LocaleAwareFormatterPipe } from './pipes/locale-aware-formatter.pipe';
-import { LogPipe } from './pipes/log.pipe';
 
 @NgModule({
   imports: [
@@ -15,9 +13,9 @@ import { LogPipe } from './pipes/log.pipe';
     DxButtonModule,
     DxPopupModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe, LogPipe],
-  declarations: [ColorselectorComponent, AutoFocusDirective, LocaleAwareFormatterPipe, LogPipe]
- 
+  exports: [ColorselectorComponent, AutoFocusDirective],
+  declarations: [ColorselectorComponent, AutoFocusDirective]
+
 })
 
 

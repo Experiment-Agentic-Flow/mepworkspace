@@ -5,6 +5,7 @@ import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@h
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { Discriminator } from '@hcworkspace/adminpicklist';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -118,11 +119,13 @@ describe('SystemUpdateComponent', () => {
         tid: null,
         createdDate: null,
         modifiedDate: null,
-        jobItem: false
+        jobItem: false,
+        discriminator: Discriminator.US
       }],
       update: false, // used in app to indicate if this object is in update mode
       jobItem: false,
-      originalSeedSystemId: null
+      originalSeedSystemId: null,
+      discriminator: Discriminator.US
     }
 
     const tenantPicklistsForEstimateVar = new Array<PickListSetupViewModel>() ;
@@ -168,7 +171,8 @@ describe('SystemUpdateComponent', () => {
       tid: null,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }
     component.systemForEstimate.pickLists.push(newPicklist);
     component.onPicklistSelectedChanged(newPicklist,  newPicklist, 0);
@@ -216,7 +220,7 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should validate not taken', () => {
-    const func =  (name: string, picklistId: string) : boolean => true; 
+    const func =  (name: string, picklistId: string) : boolean => true;
     component.beforeSavingSystem = func;
     const res = component.validateCallBackSystemNotTaken( {'value': 'a'});
     fixture.detectChanges();
@@ -230,5 +234,10 @@ describe('SystemUpdateComponent', () => {
 
   });
 
+  it('should set the discriminator for picklist based on parent system', () => {
+    component.addPicklist(null);
+    expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
+    expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
+  })
 
 });

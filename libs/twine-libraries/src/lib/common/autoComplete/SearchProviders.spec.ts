@@ -1,3 +1,48 @@
+import { UnitSearchProvider, UnitSearchType, SuggestionSelection } from "./SearchProviders"
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+
+describe("UnitSearchProvider", () => {
+  let subject: UnitSearchProvider;
+
+  beforeEach(() => subject = new UnitSearchProvider());
+
+  it("Should init properly", () => {
+    expect(subject.canEdit).toBeTruthy();
+    expect(subject.hasItems).toBeFalsy();
+    expect(subject.suggestions.length).toBe(0);
+  });
+
+  it("can handle units", () => {
+    const units: UnitDto[] = [];
+    let unit = new UnitDto();
+    unit.id = "1";
+    unit.name = "Feet";
+    unit.unit = "ft";
+    unit.abbreviations = "FT";
+    units.push(unit);
+    
+    unit = new UnitDto();
+    unit.id = "2";
+    unit.name = "Meters";
+    unit.unit = "m";
+    units.push(unit);
+
+    subject.setItems(units);
+    subject.reloadSuggestions();
+
+    expect(subject.hasItems).toBeTruthy();
+    expect(subject.suggest("ft")).toBe(1); // ft
+    expect(subject.suggest("mm")).toBe(0);
+
+    expect(subject.getEnteredValue("m")).toBe('m');
+    expect(subject.getEnteredValue("mm")).toBeUndefined();
+
+    const ss = new SuggestionSelection();
+    ss.suggestion = new UnitSearchType(units[0], "FT");
+    expect(subject.getSelectedValue(ss)).toBe("FT");
+  });
+});
+
 // import { NameSearchProvider } from "./SearchProviders"
 // import { ProjectArchitectDto } from "../../../app/estimating/dto/ProjectArchitect"
 

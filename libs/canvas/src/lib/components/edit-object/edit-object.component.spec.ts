@@ -1,0 +1,169 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { EditObjectComponent } from './edit-object.component';
+import { EditStyleComponent } from './edit-style/edit-style.component';
+import { EditTextComponent } from './edit-text/edit-text.component';
+import { EditTakeoffComponent } from './edit-takeoff/edit-takeoff.component';
+import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'devextreme-angular';
+import { FormsModule } from '@angular/forms';
+import { HttpClientModule } from '@angular/common/http';
+
+import { PersistConfigService} from '@hcworkspace/persist';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { LogsFacade } from '@hcworkspace/logger';
+import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '../../interfaces/canvasObjects';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+
+
+
+describe('EditObjectComponent', () => {
+  let component: EditObjectComponent;
+  let fixture: ComponentFixture<EditObjectComponent>;
+
+  const mockConnectedLine = {
+    type: CANVAS_OBJECT_TYPE.line,
+    id: 'mockconnectedLineId1',
+    groupId: 'mockconnectedgroupid1',
+    styleId: 'mockStyle1',
+    layerId: 'mockLayer1',
+    groupType: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+    baseFill: '#000000',
+    baseStroke: '#000001',
+    baseVertexStroke: '#000002',
+    baseStrokeDashArray: null,
+    takeoffId: 'mocktakeoffId1',
+    takeoffItem: 'mockTakeoffItem',
+    counted: true,
+    adder: 0,
+    elevation: 0,
+    length: 100,
+    isIsometric: false
+  };
+
+  const mockStickyNote = {
+    type: CANVAS_OBJECT_TYPE.rect,
+    id: 'mocksticky1',
+    groupId: 'mockstickygroupid1',
+    styleId: 'mockStyle1',
+    layerId: 'mockLayer1',
+    groupType: CANVAS_OBJECT_GROUP_TYPE.stickyNote,
+    baseFill: '#000000',
+    baseStroke: '#000001',
+    baseVertexStroke: '#000002',
+    baseStrokeDashArray: null,
+    text: 'mocktext1',
+    fontSize: '12px',
+    fontFamily: 'wingdings'
+  };
+
+  const mockCircle = {
+    type: CANVAS_OBJECT_TYPE.circle,
+    id: 'mockcircle1',
+    groupId: 'mockcirclegroupid1',
+    styleId: 'mockStyle1',
+    layerId: 'mockLayer1',
+    groupType: CANVAS_OBJECT_GROUP_TYPE.circle,
+    baseFill: '#000000',
+    baseStroke: '#000001',
+    baseVertexStroke: '#000002',
+    baseStrokeDashArray: null,
+    strokeWidth: 7
+  };
+
+  beforeEach(async(() => {
+
+    const logsFacade: LogsFacade = <any> {
+      get allLogs$() {return;},
+      loadUserLogs() {},
+      saveLog(op, msg) {}
+    }
+
+    TestBed.configureTestingModule({
+      declarations: [
+        EditObjectComponent,
+        EditStyleComponent,
+        EditTextComponent,
+        EditTakeoffComponent
+      ],
+      imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
+      providers:[
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: LogsFacade, useFactory: () => logsFacade},
+        {provide: PersistConfigService, useValue: {}}
+      ]
+    }).compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(EditObjectComponent);
+    component = fixture.componentInstance;
+    spyOn(component.propertiesChangedEvent, 'emit');
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should not display if no object is selected', () => {
+    expect(component.showStyleEditor).toBeFalsy();
+    expect(component.showTakeoffEditor).toBeFalsy();
+    expect(component.showTextEditor).toBeFalsy();
+  });
+
+  it('should parse a style editable object and show the style editor', () => {
+    // gonna be lazy and skip testing via the onChanges, it requires creating a test host component
+    // todo stop being lazy
+    component.parseObject(mockCircle);
+    expect(component.showStyleEditor).toBeTruthy();
+    expect(component.styleProperties.styleId).toBe('mockStyle1');
+    expect(component.styleProperties.baseStroke).toBe('#000001');
+    expect(component.styleProperties.baseVertexStroke).toBe('#000002');
+    expect(component.styleProperties.baseFill).toBe('#000000');
+    expect(component.styleProperties.baseStrokeDashArray).toBe(null);
+    expect(component.styleProperties.strokeWidth).toBe(7);
+  });
+
+  it('should parse a takeoff editable object and show the takeoff editor', () => {
+    component.parseObject(mockConnectedLine);
+    expect(component.showTakeoffEditor).toBeTruthy();
+    expect(component.takeoffProperties.takeoffId).toBe('mocktakeoffId1');
+    expect(component.takeoffProperties.takeoffItem).toBe('mockTakeoffItem');
+    expect(component.takeoffProperties.counted).toBeTruthy();
+    expect(component.takeoffProperties.adder).toBe(0);
+    expect(component.takeoffProperties.elevation).toBe(0);
+    expect(component.takeoffProperties.length).toBe(100);
+    expect(component.takeoffProperties.isIsometric).toBeFalsy();
+  });
+
+  it('should parse a text editable object and show the text editor', () => {
+    component.parseObject(mockStickyNote);
+    expect(component.showTextEditor).toBeTruthy();
+    expect(component.textProperties.text).toBe('mocktext1');
+    expect(component.textProperties.fontSize).toBe('12px');
+    expect(component.textProperties.fontFamily).toBe('wingdings');
+  });
+
+
+  it('should emit a properties change event onStyleChanged', () => {
+    component.selection = {targetObject: mockCircle};
+    component.parseObject(mockCircle);
+    component.onStyleChanged(component.styleProperties);
+    expect(component.propertiesChangedEvent.emit).toHaveBeenCalled();
+  })
+
+  it('should emit a properties change event onTextChanged', () => {
+    component.selection = {targetObject: mockStickyNote};
+    component.parseObject(mockStickyNote);
+    component.onTextChanged(component.textProperties);
+    expect(component.propertiesChangedEvent.emit).toHaveBeenCalled();
+  })
+
+  it('should emit a properties change event onTakeoffChanged', () => {
+    component.selection = {targetObject: mockConnectedLine};
+    component.parseObject(mockConnectedLine);
+    component.onTakeoffChanged(component.takeoffProperties);
+    expect(component.propertiesChangedEvent.emit).toHaveBeenCalled();
+  })
+
+});

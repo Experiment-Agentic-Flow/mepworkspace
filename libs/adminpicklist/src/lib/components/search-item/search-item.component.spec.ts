@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, SystemOrder, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, MeasurementSystem, ContextSetting, SystemOrder, TicksheetService, ItemService } from '@hcworkspace/persist';
 import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from  '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -11,6 +11,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
   let fixture: ComponentFixture<SearchItemComponent>;
+  let itemStub: ItemService;
 
   beforeEach(async(() => {
 
@@ -20,10 +21,15 @@ describe('SearchItemComponent', () => {
       saveLog(op, msg) {}
     }
 
-
-
-    const ticksheetStub = <any>{ 
+    const ticksheetStub = <any>{
       getContentData(body: FittingDataFilter) { return of()}
+    };
+
+    itemStub = <ItemService> {
+      picklistSentToUpdate(e) {},
+      partCheckUnique(e) {},
+      get onPicklistToUpdate() {return of() ;},
+      get onPartUnique() {return of() ;},
     };
 
     TestBed.configureTestingModule({
@@ -39,10 +45,11 @@ describe('SearchItemComponent', () => {
         { provide: ContentDataService, useFactory: () => ticksheetStub},
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: TicksheetService, useFactory: () => ticksheetStub},
+        { provide: ItemService, useFactory: () => itemStub }
       ]
     })
       .compileComponents();
-  }));
+    }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchItemComponent);
@@ -58,7 +65,8 @@ describe('SearchItemComponent', () => {
       modifiedDate: null,
       delete: false,
       originalSeedSystemId: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     };
     const systemOrder: SystemOrder[] = new Array<SystemOrder>();
     const systemOrderView: SystemOrder = {
@@ -80,7 +88,8 @@ describe('SearchItemComponent', () => {
       systemOrder: systemOrder,
       createdDate: null,
       modifiedDate: null,
-      jobItem: false
+      jobItem: false,
+      discriminator: null
     }];
     subject.currentKey = 11;
     subject.manufacturers = [{
@@ -107,6 +116,7 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     }
     subject.selectedPicklist = foo;
     const event = { 'rowType': 'data', 'key': 11,
@@ -135,6 +145,7 @@ describe('SearchItemComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
+      discriminator: null
     }
     subject.selectedPicklist = foo;
     subject.allpicklists = [ foo ];
