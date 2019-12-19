@@ -71,13 +71,13 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ['12\'\'', '12 in'],
+      ["12''", '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],
       [noPropValue, noPropValue]
     )
-    .it('parseEntities with manufacturer list', (inputData, expectedResult) => {
+    .it('set diameter display value', (inputData, expectedResult) => {
       expect((ProductListHelper as any).setDisplayDiameter(inputData)).toEqual(
         expectedResult
       );

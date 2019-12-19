@@ -7,14 +7,14 @@ export interface Product extends Entity {
   manufacturerName: string;
   diameter1Description: string;
   diameter1DisplayingValue: string;
-  diameter1: number;
+  diameter1: string;
   diameter2Description: string;
   diameter2DisplayingValue: string;
-  diameter2: number;
-  valveAngle: number;
-  pressureStage: number;
+  diameter2: string;
+  valveAngle: string;
+  pressureStage: string;
   image: string;
-  maximumPressureDifference: number;
+  maximumPressureDifference: string;
   temperatureRange: string;
   minimumMediumTemperature: string;
   maximumMediumTemperature: string;
@@ -27,8 +27,8 @@ export interface Product extends Entity {
   portToPortLengthDisplayingValue: string;
   controlType: string;
   etim: string;
-  nominalVolumeFlowRate: number;
+  nominalVolumeFlowRate: string;
   connectionType: string;
-  motorPower: number;
-  dischargeHead: number;
+  motorPower: string;
+  dischargeHead: string;
 }
