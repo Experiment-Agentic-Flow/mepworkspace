@@ -4,6 +4,9 @@ import { environment } from "../../environments/environment";
 export const persistConfig: TwinePersistConfig = {
     production : environment.production,
     estimateURI: environment.estimateURI,
+    consumerURI: environment.consumerURI,
+    picklistURI: environment.picklistURI,
+    systemURI: environment.systemURI,
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
     tpassUrl: environment.tpassUrl,
