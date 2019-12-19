@@ -19,7 +19,7 @@ describe('RestEstimateService', () => {
       loadUserLogs() {},
       saveLog(op, msg) {}
     }
-  
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule
@@ -47,7 +47,7 @@ describe('RestEstimateService', () => {
 
     it('should make return the specified estimate from the server', () => {
       const configStub = TestBed.get(PersistConfigService);
-      configStub.estimateURI = 'http://service/estimates'
+      configStub.estimateURI = 'http://service/estimates/estimate'
 
       const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject = TestBed.get(RestEstimateService);
@@ -55,7 +55,7 @@ describe('RestEstimateService', () => {
       const emissions = []
       subject.getEstimate('estimate-id').subscribe(e => emissions.push(e));
 
-      const req = httpTestController.expectOne({ 
+      const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate/estimate-id',
         method: 'GET'
       });

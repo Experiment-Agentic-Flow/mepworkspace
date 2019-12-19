@@ -54,7 +54,8 @@ export class ItemVM {
         if (dto.costs) {
             Object.keys(dto.costs).forEach(costTypeCode => {
                 const costDto = dto.costs[costTypeCode];
-                if (costDto) {
+                //if (costDto) { 
+                if (costDto && costDto.costTypeId) { // ideally there would just be no record here but for now we have a hack where we staore a record with "' as the costTypeId,pending fix to patch/remove
                     let cost = CostVM.fromDto(costDto, systemWbsTypes, systemCostTypes, costCenters);
                     if ( ! cost.costType) {
                         console.log("Cost Item for '" + costTypeCode + "' has no costType.  costTypeId is:" + costDto.costTypeId);
@@ -73,8 +74,10 @@ export class ItemVM {
         if (dto.workBreakDownIds){
             Object.keys(dto.workBreakDownIds).forEach( key => {
                 let wbsid = dto.workBreakDownIds[key];
-                let wbsvm = systemWbses.find(w => w.id == wbsid);
-                vm.wbses[key] = wbsvm;
+                if (wbsid) { // ideally wbsid only be undefined and never "" but until we are able to patch/remove, we are stuck with this test. 
+                  let wbsvm = systemWbses.find(w => w.id == wbsid);
+                  vm.wbses[key] = wbsvm;
+                }
             });
         }
 
