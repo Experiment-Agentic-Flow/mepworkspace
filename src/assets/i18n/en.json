@@ -36,7 +36,7 @@
   "gtin": "GTIN",
   "pressureStage": "Pressure stage",
   "temperatureRange": "Temperature range",
-  "mdpAt": "Maximum differential pressure at",
+  "mdpAt": "Maximum differential pressure at 20°C",
   "selectValveToPreview": "Select a valve to preview",
   "selectPumpToPreview": "Select a pump to preview",
   "noValvesFound": "No valves found",
