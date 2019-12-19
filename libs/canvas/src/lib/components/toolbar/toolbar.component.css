@@ -1,9 +1,5 @@
 .glow { text-shadow: 0px 0px 5px #FFFFFF; }
 
-span{
-    
-}
-
 button.btn.btn-light{
     padding: 0;
     height: 36px;
@@ -11,4 +7,14 @@ button.btn.btn-light{
     display: flex;
     justify-content: center;
     align-items: center;
+}
+
+.btn-light:not(:disabled):not(.disabled).active, .btn-light:not(:disabled):not(.disabled):active, .show>.btn-light.dropdown-toggle{
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: #363545;
+}
+
+.btn-light.focus, .btn-light:focus{
+  box-shadow: none;
 }
