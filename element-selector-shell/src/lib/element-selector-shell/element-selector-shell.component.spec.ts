@@ -8,13 +8,8 @@ import { FiltersComponent } from '../filters/filters.component';
 import { PropertiesTableComponent } from '../properties-table/properties-table.component';
 import { TreeViewComponent } from '../tree-view/tree-view.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import {
-  DxSelectBoxModule,
-  DxTreeViewModule,
-  DxListModule,
-  DxTooltipModule,
-  DxTextBoxModule
-} from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { TranslateModule } from '@ngx-translate/core';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
@@ -52,11 +47,7 @@ describe('ElementSelectorShellComponent', () => {
       imports: [
         TranslateModule.forRoot(),
         SharedButtonsModule,
-        DxSelectBoxModule,
-        DxTreeViewModule,
-        DxListModule,
-        DxTooltipModule,
-        DxTextBoxModule,
+        SharedDevextremeTestDoublesModule,
         SharedLoadingScreenModule
       ],
 
