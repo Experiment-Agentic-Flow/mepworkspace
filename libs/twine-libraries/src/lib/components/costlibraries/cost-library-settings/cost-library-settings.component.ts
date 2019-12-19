@@ -105,6 +105,9 @@ export class CostLibrarySettingsComponent {
     }
 
     validateNameBlur(): boolean {
+        if (!this.name.hasChanges) {
+            return true;
+        }
         if (!TextInputValidator.validateRequired(this.name)) {
             return false;
         }
