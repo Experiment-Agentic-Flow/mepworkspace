@@ -9,15 +9,12 @@ import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
 import { TranslateModule } from '@ngx-translate/core';
 import {
-  DxListModule,
-  DxTextBoxModule,
-  DxTooltipModule,
-  DxListComponent
-} from 'devextreme-angular';
+  SharedDevextremeTestDoublesModule,
+  DxListTestDoubleComponent
+} from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { using } from 'jasmine-test-cases';
 import { TranslateService } from '@ngx-translate/core';
-import { UtilsService } from 'libs/es/util/src/lib/utils-service';
-import { SharedLoadingScreenModule } from 'libs/shared/loading-screen/src/lib/shared-loading-screen.module';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   MeasureUnit,
@@ -25,12 +22,14 @@ import {
   emptyString,
   noProductLinesMessage,
   noResults,
-  noDataToDisplay
+  noDataToDisplay,
+  UtilsService
 } from '@contentselectorworkspacenew/es/util';
-import { Property } from 'libs/shared/data-access-msds/src/lib/models/property';
+import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 import { PropertiesTableComponentMocks } from './properties-tabel.component.mocks';
+import { QueryList } from '@angular/core';
 
 describe('PropertiesTableComponent', () => {
   let component: PropertiesTableComponent;
@@ -51,9 +50,7 @@ describe('PropertiesTableComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslateModule.forRoot(),
-        DxListModule,
-        DxTextBoxModule,
-        DxTooltipModule,
+        SharedDevextremeTestDoublesModule,
         SharedLoadingScreenModule,
         HttpClientTestingModule
       ],
@@ -248,43 +245,23 @@ describe('PropertiesTableComponent', () => {
       expect(result).toEqual(expectedResult);
     });
 
-  // using
-  //   .cases([0, 'dxListMock_1'], [3, undefined])
-  it('test if we get list components', () => {
-    component.dxListComponents.reset([
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent,
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent
-    ]);
-    spyOn(component.dxListComponents, 'toArray').and.returnValue([
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent,
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent
-    ]);
-    const result = (component as any).getListComponent(0);
+  using
+    .cases([0, new DxListTestDoubleComponent()], [3, undefined])
+    .it('test if we get list components', (index, expectedResult) => {
+      const dxListComponentsMock: QueryList<
+        DxListTestDoubleComponent
+      > = new QueryList<DxListTestDoubleComponent>();
+      dxListComponentsMock.reset([
+        new DxListTestDoubleComponent(),
+        new DxListTestDoubleComponent()
+      ]);
+      spyOnProperty(component, 'DxListComponents', 'get').and.returnValue(
+        dxListComponentsMock
+      );
+      const result = (component as any).getListComponent(index);
 
-    expect(result).toBeDefined();
-  });
-
-  it('test if we get list components', () => {
-    component.dxListComponents.reset([
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent,
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent
-    ]);
-    spyOn(component.dxListComponents, 'toArray').and.returnValue([
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent,
-      TestBed.createComponent(DxListComponent)
-        .componentInstance as DxListComponent
-    ]);
-    const result = (component as any).getListComponent(3);
-
-    expect(result).toBeUndefined();
-  });
+      expect(result).toEqual(expectedResult);
+    });
 
   using.cases([0], [1], [2]).it('test on enter press', itemsLeft => {
     component.isDeselection = true;
