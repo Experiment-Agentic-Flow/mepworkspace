@@ -57,7 +57,7 @@ export class ProductSelectorShellComponent implements OnInit {
       });
 
     this.storeError.pipe(select(fromPSState.getError)).subscribe(data => {
-      this.currentError = JSON.stringify(data);
+      this.currentError = data ? JSON.stringify(data) : null;
       this.parsedValue = JSON.stringify({
         trimble_id: this.foundTrimbleId,
         error_code: this.currentError

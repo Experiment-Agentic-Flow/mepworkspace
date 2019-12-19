@@ -72,7 +72,7 @@ export class StateMocks {
         type: 'mm',
         value: '80',
         dictionary: [],
-        disabled: false
+        disabled: true
       }
     ];
   }

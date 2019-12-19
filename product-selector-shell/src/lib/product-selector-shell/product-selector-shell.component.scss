@@ -19,13 +19,13 @@
   }
 
   .filters-list-detail-height {
-    height: inherit;
+    height: calc(100% - 57px);
     padding-top: 23px;
 
     .col-flex-filters {
       flex: 0 0 250px;
       max-width: 250px;
-      height: inherit;
+      height: 100%;
       .filters {
         flex: 0 1 auto;
       }
@@ -33,7 +33,7 @@
     .col-flex-container {
       display: flex;
       flex: 0 0 calc(100% - 250px);
-      height: inherit;
+      height: 100%;
       .col-flex-list {
         flex: 0 0 53.5%;
         max-width: 53.5%;
