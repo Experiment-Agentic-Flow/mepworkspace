@@ -4,12 +4,12 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled, RunUpdated, UpdateNewRunQuantity } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled, RunUpdated, UpdateNewRunQuantity, EndRun } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { CanvasCommand } from '@hcworkspace/canvas';
+import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
 
 @Injectable({
@@ -113,16 +113,20 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  runStarted(takeoff: AuditTrailRecord){
-    this.store.dispatch(new RunStarted(takeoff));
+  runStarted(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
+    this.store.dispatch(new RunStarted(takeoff, canvasMetrics));
   }
 
-  updateRun(takeoff: AuditTrailRecord){
-    this.store.dispatch(new RunUpdated(takeoff));
+  updateRun(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
+    this.store.dispatch(new RunUpdated(takeoff, canvasMetrics));
   }
 
   updateNewRunQuantity(quantity: number){
     this.store.dispatch(new UpdateNewRunQuantity(quantity));
+  }
+
+  endRun(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
+    this.store.dispatch(new EndRun(takeoff, canvasMetrics));
   }
 
   runEnded(generateCommand: boolean){
@@ -138,7 +142,6 @@ export class TakeoffFacade {
       drawingId: drawingId,
       groupId: deleteId
     };
-    //console.log('delteFacadecalled');
     this.store.dispatch(new DeleteTakeoff(data));
   }
 

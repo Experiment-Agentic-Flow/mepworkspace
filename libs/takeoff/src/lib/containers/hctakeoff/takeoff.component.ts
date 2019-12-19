@@ -337,14 +337,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
-      itemId: event.id,
+      itemId: event.takeoff.id,
       auditType: 'composite',
-      primaryPayload: null,
-      secondaryPayload: event
+      primaryPayload: event.metrics ? this.extractRawShape(event.metrics) : null,
+      secondaryPayload: event.takeoff
     };
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
+    this.takeoffFacade.runEnded(true);
   }
 
   setPrimaryPayload(itemId) {
@@ -555,19 +556,15 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     switch (request.command) {
       case COMMAND.startRun:
-       // command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
-        this.takeoffFacade.runStarted(request.commandArgs);
+        this.takeoffFacade.runStarted(request.commandArgs, null);
         break;
         case COMMAND.updateRun:
-          // command = this.toolsService.buildAddTakeoffCommand(request.commandArgs);
-           this.takeoffFacade.updateRun(request.commandArgs);
+           this.takeoffFacade.updateRun(request.commandArgs, null);
            break;
       case COMMAND.endRun:
-      //  command = this.toolsService.buildEndTakeoffCommand();
         this.takeoffFacade.runEnded(true);
         break;
       case COMMAND.cancelRun:
-      //  command = this.toolsService.buildCancelTakeoffCommand();
         this.takeoffFacade.runCancelled("");
         break;
       case COMMAND.deleteByTakeoffId:

@@ -94,7 +94,7 @@ export class TakeoffEffects {
   runStarted$ = this.dataPersistence.fetch(TakeoffActionTypes.RunStarted, {
     run: (action: RunStarted, state: TakeoffState) => {
 
-      if(action.takeoff.isValid){
+      if(action.takeoff.takeoffId){
         //build new canvas command request
         const commandRequest: CanvasCommandRequest = {
           command: COMMAND.startRun,

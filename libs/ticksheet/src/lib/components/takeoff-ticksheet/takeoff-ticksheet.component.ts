@@ -144,6 +144,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   ticksheetCollapsed$ = this.takeoffFacade.isTicksheetCollapsed$;
   runActive$ = this.takeoffFacade.runActive$;
+  runValid$ = this.takeoffFacade.runValid$;
 
   sizeLov = [
     '1/4',
@@ -434,19 +435,19 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-        this.cancelRun();
+       // this.cancelRun();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
-        if (this.initNewRun) {
-          this.initNewRun = false;
-          this.runPending = true;
-          this.pendingRunTakeoffId = this.newRunInfo.data.takeoffId;
-          this.pendingRunId = this.newRunInfo.data.id;
-          this.pendingRunRowIdx = this.newRunInfo.row.rowIndex;
-          this.startRun(this.newRunInfo);
-          this.newRunInfo = null;
-          this.loadingEvent.emit(false);
-        }
+        // if (this.initNewRun) {
+        //   this.initNewRun = false;
+        //   this.runPending = true;
+        //   this.pendingRunTakeoffId = this.newRunInfo.data.takeoffId;
+        //   this.pendingRunId = this.newRunInfo.data.id;
+        //   this.pendingRunRowIdx = this.newRunInfo.row.rowIndex;
+        //   this.startRun(this.newRunInfo);
+        //   this.newRunInfo = null;
+        //   this.loadingEvent.emit(false);
+        // }
       }
     });
   }
@@ -607,20 +608,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
   }
-
-  // startNewRun(data, row) {
-  //   this.cancelRun();
-  //   this.initNewRun = false;
-  //   this.runPending = true;
-  //   this.pendingRunTakeoffId = data.takeoffId;
-  //   this.pendingRunId = data.id;
-  //   this.pendingRunRowIdx = row.rowIndex;
-  //   this.takeoffTicksheetCanvasEvent.emit({
-  //     command: COMMAND.updateRun,
-  //     commandArgs: data,
-  //     message: null
-  //   });
-  // }
 
   onCellPrepared(e) {
     if (e.data) {
@@ -804,7 +791,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
-      this.takeoffTicksheetDataEvent.emit(newRecord);
+      this.takeoffTicksheetDataEvent.emit({takeoff: newRecord});
 
       this.userQuantityEdit = false;
       this.isEditing = false;
@@ -951,8 +938,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.newRunInfo = ekp;
         this.loadingEvent.emit(true);
       }
-    }
-    else{
+    } else {
       ekp.data.isValid = false;
       return;
     }
@@ -1102,8 +1088,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return formattedResult;
   }
 
-
-
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS
 
   startNewTakeoff() {
@@ -1143,40 +1127,40 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   resetNewTakeoff() {
-    this.newTakeoff.takeoffId= '';
-    this.newTakeoff.id= '';
-    this.newTakeoff.quantity= 0;
-    this.newTakeoff.isValid= false;
-    this.newTakeoff.systemColor= '';
-    this.newTakeoff.systemId= '';
-    this.newTakeoff.systemName= '';
-    this.newTakeoff.picklistId= '';
-    this.newTakeoff.picklistName= '';
-    this.newTakeoff.jobItem= false;
-    this.newTakeoff.itemId= '';
-    this.newTakeoff.flatId= '';
-    this.newTakeoff.fittingEntryId= '';
-    this.newTakeoff.type= '';
-    this.newTakeoff.customItem= false;
-    this.newTakeoff.sizeId= '';
-    this.newTakeoff.unitPrice= 0;
-    this.newTakeoff.unitLabor= 0;
-    this.newTakeoff.itemName= '';
-    this.newTakeoff.materialName= '';
-    this.newTakeoff.itemType= '';
-    this.newTakeoff.manufacturerName= '';
-    this.newTakeoff.userQuantityEdit= false;
-    this.newTakeoff.drawingName= '';
-    this.newTakeoff.estimateId= '';
-    this.newTakeoff.priceTotal= 0;
-    this.newTakeoff.laborTotal= 0;
-    this.newTakeoff.sortOrder= null;
-    this.newTakeoff.version= 0;
+    this.newTakeoff.takeoffId = '';
+    this.newTakeoff.id = '';
+    this.newTakeoff.quantity = 0;
+    this.newTakeoff.isValid = false;
+    this.newTakeoff.systemColor = '';
+    this.newTakeoff.systemId = '';
+    this.newTakeoff.systemName = '';
+    this.newTakeoff.picklistId = '';
+    this.newTakeoff.picklistName = '';
+    this.newTakeoff.jobItem = false;
+    this.newTakeoff.itemId = '';
+    this.newTakeoff.flatId = '';
+    this.newTakeoff.fittingEntryId = '';
+    this.newTakeoff.type = '';
+    this.newTakeoff.customItem = false;
+    this.newTakeoff.sizeId = '';
+    this.newTakeoff.unitPrice = 0;
+    this.newTakeoff.unitLabor = 0;
+    this.newTakeoff.itemName = '';
+    this.newTakeoff.materialName = '';
+    this.newTakeoff.itemType = '';
+    this.newTakeoff.manufacturerName = '';
+    this.newTakeoff.userQuantityEdit = false;
+    this.newTakeoff.drawingName = '';
+    this.newTakeoff.estimateId = '';
+    this.newTakeoff.priceTotal = 0;
+    this.newTakeoff.laborTotal = 0;
+    this.newTakeoff.sortOrder = null;
+    this.newTakeoff.version = 0;
   }
 
   addNewTakeoffSystemChanged(event) {
     const material = this.getPicklistById(event.value);
-    if(this.activeRun){
+    if (this.activeRun) {
       this.cancelRun();
     }
 
@@ -1193,16 +1177,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-
-
   addNewTakeoffItemChanged(event) {
     if (event) {
-      if(this.activeRun){
+      if (this.activeRun) {
         this.cancelRun();
       }
       if (event.fittingEntryId) {
         this.newTakeoff.type = event.type;
-        this.newTakeoff.fittingEntryId = event.fittingEntryId;
+        this.newTakeoff.fittingEntryId = this.newTakeoff.itemId = event.fittingEntryId;
         this.newTakeoff.quantity = 0;
         if (event.fittingEntryId.startsWith('cust_')) {
           this.newTakeoff.customItem = true;
@@ -1210,22 +1192,37 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.newTakeoff.customItem = false;
         }
         this.picklistFacade.selectTakeoffItem(event.fittingEntryId);
+
+        const selectedFitting: TakeoffPartView = this.items.find(
+          item => item.fittingEntryId === this.newTakeoff.fittingEntryId
+        );
+        if(selectedFitting){
+        this.newTakeoff.materialName = selectedFitting.materialName;
+        this.newTakeoff.itemType = selectedFitting.product;
+        this.newTakeoff.manufacturerName = selectedFitting.manufacturerName;
+        const item = this.getItemById(this.newTakeoff.itemId);
+        this.newTakeoff.itemName = item.itemName;
+        }
+
+        if (this.autoAssignedSize !== 'sizeNotFound') {
+          this.newTakeoff.sizeId = this.autoAssignedSize;
+          this.picklistFacade.selectItemSize(this.newTakeoff.sizeId, 0);
+        }
+
+
+        this.startNewTakeoffRun(this.newTakeoff);
+
       } else {
         this.createCustomItem(event.name, this.newTakeoff.picklistId);
       }
 
-      if (this.autoAssignedSize !== 'sizeNotFound') {
-        this.newTakeoff.sizeId = this.autoAssignedSize;
-        this.picklistFacade.selectItemSize(this.newTakeoff.sizeId, 0);
-      }
 
 
     }
   }
 
-
   addNewTakeoffSizeChanged(event) {
-  //  this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
+   // this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
    // this.currentRowIndexOnEdit = ekp.row.rowIndex;
     if (event && event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
@@ -1235,15 +1232,17 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       let value;
       if (event && event.value) {
         value = event.value;
-      //  ekp.data.isValid = true;
+        //  ekp.data.isValid = true;
       } else if (event === 'No Size') {
         value = event;
-       // ekp.data.isValid = true;
+        // ekp.data.isValid = true;
       } else {
-       // ekp.data.isValid = false;
+        // ekp.data.isValid = false;
         // if no event.value they didn't select a valid size, reject
         return;
       }
+      this.newTakeoff.sizeId = value;
+      this.updateNewTakeoffRun(this.newTakeoff);
 
       this.picklistFacade.selectItemSize(value, 0);
     }
@@ -1255,13 +1254,29 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     // }
   }
 
-  startNewTakeoffRun(data) {
-      this.saveData();
-      this.takeoffTicksheetCanvasEvent.emit({
-        command: COMMAND.startRun,
-        commandArgs: data.data,
-        message: null
-      });
+  addNewTakeoffQuantityChanged(event){
+    this.newTakeoff.quantity = event ? event.value: 0;
+    this.updateNewTakeoffRun(this.newTakeoff);
+  }
 
+  startNewTakeoffRun(newTakeoff) {
+    this.takeoffTicksheetCanvasEvent.emit({
+      command: COMMAND.startRun,
+      commandArgs: newTakeoff,
+      message: null
+    });
+  }
+
+  updateNewTakeoffRun(newTakeoff) {
+    this.takeoffTicksheetCanvasEvent.emit({
+      command: COMMAND.updateRun,
+      commandArgs: newTakeoff,
+      message: null
+    });
+  }
+
+  saveNewTakeoff() {
+    this.takeoffTicksheetDataEvent.emit({takeoff: this.newTakeoff, metrics: this.activeRun} );
+    this.startNewTakeoff();
   }
 }

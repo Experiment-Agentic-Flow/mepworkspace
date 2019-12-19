@@ -1,7 +1,7 @@
 import { TakeoffViewModel, TakeoffView } from './models/takeoff-model';
 import {Action} from '@ngrx/store';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { CanvasCommand } from '@hcworkspace/canvas';
+import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
 import { AuditTrailRecord } from '@hcworkspace/persist';
 
 export enum TakeoffActionTypes {
@@ -32,6 +32,7 @@ export enum TakeoffActionTypes {
 
   RunStarted = "[Takeoff] Run Started",
   RunUpdated = "[Takeoff] Run Updated",
+  EndRun = "[Takeoff] End Run",
   RunEnded = "[Takeoff] Run Ended",
   RunCancelled = "[Takeoff] Run Cancelled",
   UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated"
@@ -118,12 +119,17 @@ export class ChangeTakeoffScale implements Action {
 
  export class RunStarted implements Action {
   readonly type = TakeoffActionTypes.RunStarted;
-  constructor( public takeoff: AuditTrailRecord ) {}
+  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
 }
 
 export class RunUpdated implements Action {
   readonly type = TakeoffActionTypes.RunUpdated;
-  constructor( public takeoff: AuditTrailRecord ) {}
+  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+}
+
+export class EndRun implements Action {
+  readonly type = TakeoffActionTypes.EndRun;
+  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
 }
 
 export class RunEnded implements Action {
@@ -138,7 +144,7 @@ export class RunCancelled implements Action {
 
 export class UpdateNewRunQuantity implements Action {
   readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
-  constructor( public quantity: any ) {}
+  constructor( public quantity: number ) {}
 }
 
 export type TakeoffAction = ApiErrorTakeoff |
@@ -146,7 +152,7 @@ LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
 ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale |
-RunStarted | RunUpdated | RunEnded | RunCancelled | UpdateNewRunQuantity;
+RunStarted | RunUpdated | EndRun | RunEnded | RunCancelled | UpdateNewRunQuantity;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -165,6 +171,7 @@ export const fromTakeoffActions = {
   TakeoffDeleted,
   RunStarted,
   RunUpdated,
+  EndRun,
   RunEnded,
   RunCancelled,
   UpdateNewRunQuantity
