@@ -331,6 +331,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
