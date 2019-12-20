@@ -5,7 +5,7 @@
 import { NgModule, ErrorHandler } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateHttpLoader } from '@ngx-translate/http-loader';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { TranslocoModule } from '@ngneat/transloco';
 import { HttpClientModule, HttpClient } from '@angular/common/http';
 
 import { FiltersComponent } from './filters/filters.component';
@@ -42,10 +42,6 @@ import { PSEffects } from './+state/ps-shell.effects';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from './product-details/product-property.pipe';
 
-export function HttpLoaderFactory(httpClient: HttpClient) {
-  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
-}
-
 @NgModule({
   imports: [
     CommonModule,
@@ -54,13 +50,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     SharedDataAccessMsdsModule,
     SharedButtonsModule,
     SharedLoadingScreenModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    }),
+    TranslocoModule,
     DxSelectBoxModule,
     DxTextBoxModule,
     DxDataGridModule,

@@ -3,7 +3,6 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
@@ -27,17 +26,10 @@ export class ProductSelectorShellComponent implements OnInit {
   currentError: string;
 
   constructor(
-    private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>
   ) {
-    translateService.addLangs(['en']);
-    translateService.setDefaultLang('en');
-    const browserLang = translateService.getBrowserLang();
-    translateService.use(
-      browserLang.match(/en/) ? browserLang : translateService.getDefaultLang()
-    );
   }
 
   ngOnInit() {

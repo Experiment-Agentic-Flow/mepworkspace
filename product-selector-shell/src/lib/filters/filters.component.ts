@@ -5,7 +5,6 @@
 import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import Query from 'devextreme/data/query';
 import { Store, select } from '@ngrx/store';
 
 import {
@@ -20,6 +19,7 @@ import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
+import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 
 @Component({
   selector: 'app-filters',
@@ -31,7 +31,7 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
   manufacturers = new Array<Manufacturer>();
   groupedDiameters: DataSource;
-  diametersSet: Array<Value>;
+  diametersList: Array<Value>;
 
   currentEvent: DOMTokenList;
   dropdownContent: DOMTokenList;
@@ -75,21 +75,27 @@ export class FiltersComponent implements OnInit {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
-        if (data) {
-          this.manufacturers = Query(data)
-            .sortBy(nameof<Manufacturer>('name'))
-            .toArray();
+        if (!data) {
+          return;
         }
+
+        this.manufacturers = sortObjectsArrayByProperties(
+          data,
+          nameof<Manufacturer>('name')
+        );
       });
 
     this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
       if (!data) {
         return;
       }
-      this.diametersSet = Query(data)
-        .sortBy(nameof<Value>('sortingValue'))
-        .toArray();
-      this.groupedDiameters = this.groupDiameters(this.diametersSet);
+
+      this.diametersList = sortObjectsArrayByProperties(
+        data,
+        nameof<Value>('sortingValue')
+      );
+
+      this.groupedDiameters = this.groupDiameters(this.diametersList);
     });
 
     this.filtersStore
@@ -221,7 +227,7 @@ export class FiltersComponent implements OnInit {
     this.dropdownContent = document.querySelector(
       util.dropdownContent
     ).classList;
-    const startsWith = Array.from(this.diametersSet).some(a =>
+    const startsWith = this.diametersList.some(a =>
       a.value.includes(event.event.target.value.toUpperCase())
     );
     if (startsWith) {

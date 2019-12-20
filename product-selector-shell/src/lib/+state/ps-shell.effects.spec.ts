@@ -3,11 +3,11 @@
  */
 
 import { Observable, of } from 'rxjs';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 import { TestBed } from '@angular/core/testing';
 import { NxModule } from '@nrwl/nx';
 import { EffectsModule } from '@ngrx/effects';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -15,16 +15,13 @@ import { using } from 'jasmine-test-cases';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
-import {
-  DataAccessMsdsService,
-  Value
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
 
-describe('PSEfects', () => {
+describe('PSEffects', () => {
   let psEffects: PSEffects;
   let actions$: Observable<any>;
   let store: MockStore<{
@@ -65,7 +62,7 @@ describe('PSEfects', () => {
         HttpClientTestingModule,
         NxModule.forRoot(),
         EffectsModule.forRoot([]),
-        TranslateModule.forRoot()
+        TranslocoTestingModule
       ],
       providers: [
         PSEffects,
@@ -114,13 +111,16 @@ describe('PSEfects', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters()
     });
-    spyOn((psEffects as any).filtersService, 'loadCategories').and.throwError(
-      'Error'
+
+    spyOn((psEffects as any).filtersService, 'loadCategories').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
     );
 
-    psEffects.loadCategories$.subscribe(expectedResult => {
-      expect((expectedResult as any).newError.message).toEqual('Error');
-    });
+    expect(psEffects.loadCategories$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
   });
 
   using
@@ -161,13 +161,16 @@ describe('PSEfects', () => {
     actions$ = hot('-a', {
       a: actions.changeTextSearch({ newSearchedWord: 'va' })
     });
-    spyOn((psEffects as any).dataService, 'getSuggestionsList').and.throwError(
-      'Error'
+
+    spyOn((psEffects as any).dataService, 'getSuggestionsList').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
     );
 
-    psEffects.loadSuggestions$.subscribe(expectedResult => {
-      expect((expectedResult as any).newError.message).toEqual('Error');
-    });
+    expect(psEffects.loadSuggestions$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
   });
 
   using
@@ -199,30 +202,25 @@ describe('PSEfects', () => {
     });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        })
-      ],
-      [actions.changeCategory({ newCategory: 'VALVE' })],
-      [
-        actions.changeManufacturers({
-          newManufacturers: ['Belimo', 'Spirax', 'Danfoss']
-        })
-      ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      })
+    ])
     .it('loadDiameters - throw error', actionDispatched => {
       actions$ = hot('-a', {
         a: actionDispatched
       });
-      spyOn((psEffects as any).dataService, 'getDiameters').and.throwError(
-        'Error'
+
+      spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
+        cold('#', {}, { message: 'Error', stack: {} })
       );
 
-      psEffects.loadDiameters$.subscribe(expectedResult => {
-        expect((expectedResult as any).newError.message).toEqual('Error');
-      });
+      expect(psEffects.loadDiameters$).toBeObservable(
+        hot('-(a|)', {
+          a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+        })
+      );
     });
 
   using
@@ -287,31 +285,26 @@ describe('PSEfects', () => {
     });
 
   using
-    .cases(
-      [
-        actions.loadCategoriesSuccess({
-          categories: ['VALVE', 'THREEWAYVALVE']
-        })
-      ],
-      [actions.changeCategory({ newCategory: 'VALVE' })],
-      [
-        actions.changeDiameter({
-          newDiameter: 12
-        })
-      ]
-    )
+    .cases([
+      actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      })
+    ])
     .it('loadManufacturers - throw error', actionDispatched => {
       actions$ = hot('-a', {
         a: actionDispatched
       });
+
       spyOn(
         (psEffects as any).dataService,
         'getManufacturersAndProductLines'
-      ).and.throwError('Error');
+      ).and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
 
-      psEffects.loadManufacturers$.subscribe(expectedResult => {
-        expect((expectedResult as any).newError.message).toEqual('Error');
-      });
+      expect(psEffects.loadManufacturers$).toBeObservable(
+        hot('-(a|)', {
+          a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+        })
+      );
     });
 
   it('setDisableMPropertyOnManufacturersSuccess', () => {
@@ -401,15 +394,16 @@ describe('PSEfects', () => {
     actions$ = hot('-a', {
       a: actions.changeCategory({ newCategory: 'VALVE' })
     });
+
     spyOn(
       (psEffects as any).filtersService,
       'setDisableManufacturers'
-    ).and.throwError('Error');
+    ).and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
 
-    psEffects.setDisablePropertyOnManufacturersSuccess$.subscribe(
-      expectedResult => {
-        expect((expectedResult as any).newError.message).toEqual('Error');
-      }
+    expect(psEffects.setDisablePropertyOnManufacturersSuccess$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
     );
   });
 
@@ -454,15 +448,18 @@ describe('PSEfects', () => {
         actions$ = hot('-a', {
           a: actionDispatched
         });
+
         spyOn(
           (psEffects as any).filtersService,
           'setDisableDiameters'
-        ).and.throwError('Error');
+        ).and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
 
-        psEffects.setDisablePropertyOnDiametersSuccess$.subscribe(
-          expectedResult => {
-            expect((expectedResult as any).newError.message).toEqual('Error');
-          }
+        expect(psEffects.setDisablePropertyOnDiametersSuccess$).toBeObservable(
+          hot('-(a|)', {
+            a: actions.displayError({
+              newError: { message: 'Error', stack: {} }
+            })
+          })
         );
       }
     );
