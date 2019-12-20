@@ -319,11 +319,22 @@ export class PricedItemsComponent implements OnDestroy {
           
       }
     }
-    //Editing out for now for demo else if(e.rowType == "data" && e.column.dataField == "itemDescription") {
+    // else if(e.rowType == "data" && e.column.dataField == "itemDescription" && e.data.isMultipleVendorQuote) {
     //   let tooltipHolder = $("<div>", { "class": "multiquote-tooltip"});
     //   tooltipHolder.text("Multiple Quotes");
     //   $(e.cellElement).append(tooltipHolder);
     // }  
+  }
+
+  getGroupedColumns(gridComponent) {
+    var colCount=0, colNames=[];  
+    for (let i=0; i<gridComponent.columnCount(); i++){  
+      if(gridComponent.columnOption(i,"groupIndex") > -1){  
+        colCount++;  
+        colNames.push(gridComponent.columnOption(i,"dataField"));  
+      }  
+    }  
+    return colNames;
   }
 
   formatPriceSummaryTotal = (e) => {
