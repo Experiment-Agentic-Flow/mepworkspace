@@ -45,18 +45,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
-  statusTypeRecord: statusRecord = {
-    Draft: this.translocoService.translate("status.draft"),
-    Pending: this.translocoService.translate("status.pending"),
-    Won: this.translocoService.translate("status.won"),
-    Lost: this.translocoService.translate("status.lost")
-  };
-
-  statusList = Object.entries(this.statusTypeRecord).map(([statusKey, statusValue]) => {
-    return { key: statusKey, value: statusValue };
-  });
-
-
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
