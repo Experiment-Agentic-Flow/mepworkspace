@@ -123,5 +123,8 @@ mep-takeoff-ticksheet {
 .takeoff-holder {
   margin-bottom: -40px;
   height: calc(100% + 40px);
-  margin-right: -24px;
+  margin-right: 0; //-24px
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
 }
