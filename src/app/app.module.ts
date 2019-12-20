@@ -4,7 +4,7 @@
 
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, ErrorHandler } from '@angular/core';
-import { NsNodeSolverShellModule} from '@contentselectorworkspacenew/ns/node-solver-shell';
+import { NsNodeSolverShellModule } from '@contentselectorworkspacenew/ns/node-solver-shell';
 import { RouterModule } from '@angular/router';
 
 import { EffectsModule } from '@ngrx/effects';
@@ -18,6 +18,8 @@ import {
   SharedErrorModule,
   ErrorHandlerService
 } from '@contentselectorworkspacenew/shared/error';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { httpLoader } from './transloco.loader';
 
 @NgModule({
   declarations: [AppComponent],
@@ -29,14 +31,26 @@ import {
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}),
     StoreDevtoolsModule.instrument({ name: 'Node Solver', maxAge: 50 }),
+    TranslocoModule
   ],
   providers:
-  [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
-  ],
+      {
+        provide: TRANSLOCO_CONFIG,
+        useValue: {
+          availableLangs: ['en'],
+          reRenderOnLangChange: true,
+          fallbackLang: 'en',
+          defaultLang: 'en',
+          prodMode: environment.production,
+          scopeStrategy: 'shared'
+        } as TranslocoConfig
+      }
+    ],
+    [
   bootstrap: [AppComponent]
 })
-export class AppModule {}
+export class AppModule { }
