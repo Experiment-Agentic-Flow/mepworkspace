@@ -41,7 +41,7 @@ export class ProductListHelper {
         );
       }
 
-      let entity: util.Product = {
+      const entity: util.Product = {
         category: this.getParsedProductProperty(
           dataService,
           element,

@@ -85,7 +85,7 @@ export const inchType = 'Inch';
 export const mmType = 'Milimeter';
 export const dnType = 'DN';
 
-export const inchesDataBaseExtension = "''";
+export const inchesDataBaseExtension = '\'\'';
 export const mmExtension = ' mm';
 
 export const displayDnDiameters = (value: string) =>
