@@ -1,27 +1,24 @@
- 
- 
-
 import { Injectable } from '@angular/core';
 
 import { Store } from '@ngrx/store';
 
 import { CustomerState, Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
-import { LoadCustomer, CustomerSelected,
-  //TIDUserDoesNotExist, CreateTIDUser, 
-  //AdminCustomerCreated, 
-  //AdminCustomerCreatedError, CreateAdminCustomer, UserCustomerDelete, 
-  SaveCustomer, 
+import {
+  LoadCustomer,
+  CustomerSelected,
+  SaveCustomer,
   SelectCurrentCustomer,
   CustomerSelectedError,
-  LoadCustomerSettings as LoadCustomerSettings,
-  AddCustomerSettings as AddCustomerSettings} from './customer.actions';
+  LoadCustomerSettings,
+  AddCustomerSettings
+} from './customer.actions';
 import { CompanySettings } from '../../license/models/company-settings.model';
-import { map, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 
-  @Injectable({
-    providedIn: 'root'
-  })
+@Injectable({
+  providedIn: 'root'
+})
 export class CustomerFacade {
   loaded$ = this.store.select(customerQuery.getLoaded);
   allCustomer$ = this.store.select(customerQuery.getAllCustomer);
@@ -34,14 +31,13 @@ export class CustomerFacade {
   region$ = this.store.select(customerQuery.getCustomerRegion);
   isCustomerSettingsPending$ = this.store.select(customerQuery.getCustomerSettingsPending);
 
-   
   constructor(private store: Store<{ customer: CustomerState }>) {}
 
   loadAll() {
     this.store.dispatch(new LoadCustomer());
   }
 
-  saveCustomer(customer: Customer, customerId: string){
+  saveCustomer(customer: Customer, customerId: string) {
     this.store.dispatch(new SaveCustomer(customer, customerId));
   }
 
@@ -64,11 +60,9 @@ export class CustomerFacade {
 
   selectCurrentCustomer(customer: Customer) {
     if (!customer) {
-      this.store.dispatch(new CustomerSelectedError("current customer undefined"));
-    }
-    else {
+      this.store.dispatch(new CustomerSelectedError('current customer undefined'));
+    } else {
       this.store.dispatch(new SelectCurrentCustomer(customer));
     }
   }
-
 }

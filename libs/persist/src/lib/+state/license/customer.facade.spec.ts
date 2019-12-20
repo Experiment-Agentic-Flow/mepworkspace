@@ -1,7 +1,8 @@
+import { CompanySettingsService } from './../../license/services/company-settings.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { readFirst } from '@nrwl/nx/testing';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -9,21 +10,18 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected } from './customer.actions';
-import {
-  CustomerState,
-  Customer,
-  initialStateCust,
-  customerReducer
-} from './customer.reducer';
+import { CustomerLoaded, CustomerSelected, AddCustomerSettings, LoadCustomerSettings } from './customer.actions';
+import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
+import { customerQuery } from './customer.selectors';
+import { CompanySettings } from '../../license/models/company-settings.model';
 
 interface TestSchema {
   customer: CustomerState;
 }
 
 describe('CustomerFacade', () => {
-  const customer : Customer = {
+  const customer: Customer = {
     accountId: '123',
     accountName: 'foo',
     expiration: null,
@@ -32,14 +30,32 @@ describe('CustomerFacade', () => {
     uuid: 'uuid'
   };
 
+  const settings: CompanySettings = {
+    region: 'UK',
+    tenant: 'accountID',
+    luckinsIdentifier: '123131232131'
+  };
+
   let facade: CustomerFacade;
   let store: Store<TestSchema>;
   let createCustomer;
 
-  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', ['addUser', 'saveCustomer', 'getCustomers']);
-  mockRestLicenseService.saveCustomer.and.returnValue( of(new CustomerSelected(customer)) );
-  mockRestLicenseService.getCustomers.and.returnValue( of( [customer] ));
+  const mockRestLicenseService = jasmine.createSpyObj('RestLicenseService', [
+    'addUser',
+    'saveCustomer',
+    'getCustomers'
+  ]);
+  mockRestLicenseService.saveCustomer.and.returnValue(of(new CustomerSelected(customer)));
+  mockRestLicenseService.getCustomers.and.returnValue(of([customer]));
 
+  const companySettingsServiceStub: CompanySettingsService = <any>{
+    getCompanySettings(): any {
+      return of(settings);
+    },
+    addCompanySettings: function() {
+      return of(settings);
+    }
+  };
 
   beforeEach(() => {
     createCustomer = (accountId: string, accountName = ''): Customer => ({
@@ -59,19 +75,16 @@ describe('CustomerFacade', () => {
           StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
           EffectsModule.forFeature([CustomerEffects])
         ],
-        providers: [CustomerFacade,
-          {provide: RestLicenseService, useValue: mockRestLicenseService},
+        providers: [
+          CustomerFacade,
+          { provide: RestLicenseService, useValue: mockRestLicenseService },
+          { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub }
         ]
       })
       class CustomFeatureModule {}
 
       @NgModule({
-        imports: [
-          NxModule.forRoot(),
-          StoreModule.forRoot({}),
-          EffectsModule.forRoot([]),
-          CustomFeatureModule
-        ]
+        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
       class RootModule {}
       TestBed.configureTestingModule({ imports: [RootModule] });
@@ -116,9 +129,7 @@ describe('CustomerFacade', () => {
         expect(list.length).toBe(0);
         expect(isLoaded).toBe(false);
 
-        store.dispatch(
-          new CustomerLoaded([createCustomer('AAA'), createCustomer('BBB')])
-        );
+        store.dispatch(new CustomerLoaded([createCustomer('AAA'), createCustomer('BBB')]));
 
         list = await readFirst(facade.allCustomer$);
         isLoaded = await readFirst(facade.loaded$);
@@ -130,6 +141,84 @@ describe('CustomerFacade', () => {
       } catch (err) {
         done.fail(err);
       }
+    });
+
+    it('region$ should return the region provided by selector from store', () => {
+      const region: string = 'US';
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getCustomerRegion) {
+          return of(region);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+
+      expect(facade.region$).toBeDefined;
+      expect(facade.region$).toBeObservable;
+
+      const emits = [];
+      facade.region$.subscribe(region => {
+        emits.push(region);
+      });
+
+      expect(emits[0]).toEqual(region);
+    });
+
+    it('isCustomerSettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
+      const isWaitingForSettings: boolean = false;
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getCustomerSettingsPending) {
+          return of(isWaitingForSettings);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+
+      expect(facade.isCustomerSettingsPending$).toBeDefined;
+      expect(facade.isCustomerSettingsPending$).toBeObservable;
+
+      const emits = [];
+      facade.isCustomerSettingsPending$.subscribe(flag => {
+        emits.push(flag);
+      });
+
+      expect(emits[0]).toEqual(isWaitingForSettings);
+    });
+
+    it('addCustomerSettings() should dispatch a AddCustomerSettings action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.addCustomerSettings(<any>{});
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(AddCustomerSettings));
+    });
+
+    it('loadCustomerSettings() should dispatch a LoadCustomerSettings action when region is null', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.loadCustomerSettings(<any>{});
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(jasmine.any(LoadCustomerSettings));
+    });
+
+    it('loadCustomerSettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      const region: string = 'UK';
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getCustomerRegion) {
+          return of(region);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+      facade.loadCustomerSettings(<any>{});
+
+      expect(dispatchSpy.calls.first()).toBeUndefined;
     });
   });
 });
