@@ -26,7 +26,8 @@ describe('Estimates Reducer', () => {
         datePriceUpdateAvailable: new Date(),
         physicalDrawings: [],
         currency: Currency.USD,
-        mcaaLaborChosen: false
+        mcaaLaborChosen: false,
+        status: 'string'
       });
   });
 
@@ -71,8 +72,8 @@ describe('Estimates Reducer', () => {
       it('SelectDrawing - should set the selectedId', () => {
         const state = <any>{ selectedPhysicalDrawingId: null};
         const result = estimatesReducer(<any>state, new SelectPhysicalDrawing('drawing-id'));
-      
-        expect(result).toEqual(<any>{ 
+
+        expect(result).toEqual(<any>{
           selectedPhysicalDrawingId: "drawing-id"
         });
       });
@@ -82,27 +83,27 @@ describe('Estimates Reducer', () => {
     describe('ROUTER_NAVIGATED', () => {
       it('Should add the current estimates estimate setup url when the router navigates to a link which starts with /estimate-setup', () => {
         const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
-        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED, 
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED,
           payload: {
             routerState: {url: '/estimate-setup/testurl'}
           }
         });
-      
-        expect(result).toEqual(<any>{ 
+
+        expect(result).toEqual(<any>{
           selectedId: 'selectedEstimateId',
           estimatesNavigationList: {selectedEstimateId: '/estimate-setup/testurl' }
         });
       });
-   
+
       it('Should not add the current estimates estimate setup url when the router navigates to a link which doesnt start with /estimate-setup', () => {
         const state = <any>{ selectedId: 'selectedEstimateId', estimatesNavigationList: []};
-        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED, 
+        const result = estimatesReducer(<any>state, <any>{type: ROUTER_NAVIGATED,
           payload: {
             routerState: {url: '/otherStartValue/testurl'}
           }
         });
-      
-        expect(result).toEqual(<any>{ 
+
+        expect(result).toEqual(<any>{
           selectedId: 'selectedEstimateId',
           estimatesNavigationList: []
 
@@ -122,9 +123,9 @@ describe('Estimates Reducer', () => {
             { id: 'estimate-4' }
           ]
         };
-  
+
         const result = estimatesReducer(state, new EstimateFirstDrawingLoaded({ estimateId: 'estimate-2', thumbnailPath: 'http://www.example.com/image.jpg', rotation: 0 }))
-  
+
         expect(result.estimateList.length).toBe(4);
         expect(result.estimateList).toEqual(jasmine.arrayContaining(<any[]>[
           { id: 'estimate-1' },

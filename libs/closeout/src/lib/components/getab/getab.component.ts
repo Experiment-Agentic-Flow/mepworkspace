@@ -24,14 +24,19 @@ export class GetabComponent implements OnInit, OnDestroy {
     }
     else {
       for (let i = 0; i < this._generalExpensePayloadModel.generalExpenseList.length; i++) {
-        if (this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal !== value.generalExpenseList[i].adjustedTotal) {
-          this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal = value.generalExpenseList[i].adjustedTotal;
+
+        if (this._generalExpensePayloadModel.generalExpenseList[i] && value.generalExpenseList[i]) {
+          this._generalExpensePayloadModel.generalExpenseList[i].id = value.generalExpenseList[i].id;
+          if (this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal !== value.generalExpenseList[i].adjustedTotal) {
+            this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal = value.generalExpenseList[i].adjustedTotal;
+          }
+          if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
+            this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
+          }
         }
-        if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
-          this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
-        }
-        this._generalExpensePayloadModel.generalExpenseList[i].id = value.generalExpenseList[i].id;
       }
+      this._generalExpensePayloadModel.generalExpenseTotalCost = value.generalExpenseTotalCost;
+      this._generalExpensePayloadModel.generalExpenseInitialCost = value.generalExpenseInitialCost;
     }
   }
 

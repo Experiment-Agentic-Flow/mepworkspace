@@ -93,7 +93,7 @@
           groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="vendorGroupHeaderCell"
+        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
           [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
@@ -157,8 +157,28 @@
         </dxi-column>
 
         <dxi-column dataField="sendQuoteModelSubject" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
+
+        <dxi-column dataField="originId" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
+        <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
+      <!-- <dxi-column dataField="Id" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+      groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
+    </dxi-column> -->
+  
+        <dxi-column dataField="vendorQuotes" [visible]="false">
+          <!-- <dxo-lookup
+              [dataSource]="vendorquotes$ | async"
+              valueExpr="subject"
+              displayExpr="subject">
+          </dxo-lookup> -->
+        </dxi-column>  
 
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}

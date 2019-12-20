@@ -12,6 +12,7 @@ import { SummaryPage } from "../../../summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec02 - Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
@@ -24,7 +25,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();

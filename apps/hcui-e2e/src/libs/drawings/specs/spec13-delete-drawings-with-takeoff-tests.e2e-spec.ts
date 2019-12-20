@@ -16,6 +16,7 @@ import { setDrawingScale } from '../../takeoff/utils/set-drawing-scale-helper.ut
 import { navigateToTicksheetPage, navigateToSummaryPage, navigateToDrawingsPage } from '../../common/utils/navigation-helper.util';
 import { addTakeoffItem } from '../../ticksheet/utils/upload-takeoff-item-helper.util';
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 // Failing due to drawing conversion bug. These tests cannot work reliably until the bug is fixed.
 describe('Spec13 - Delete drawing with takeoff tests', () => {
@@ -32,7 +33,7 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
 
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);

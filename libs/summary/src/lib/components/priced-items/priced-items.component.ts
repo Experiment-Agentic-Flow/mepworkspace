@@ -1,3 +1,4 @@
+import { VendorQuoteView } from './../../models/priced-item.model';
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
 import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
@@ -17,7 +18,9 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
+import { Guid } from 'guid-typescript';
 import Lookup  from "devextreme/ui/lookup";
+import SelectBox from "devextreme/ui/select_box";
  // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 
@@ -99,8 +102,8 @@ export class PricedItemsComponent implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) {
 
-    this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
-      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
+    // this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
+    //   skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
@@ -109,7 +112,7 @@ export class PricedItemsComponent implements OnDestroy {
     );
 
     this.sendQuoteModel = {
-      subject: "Quote Request",
+      subject: "Vendor Quote",
       fromName: null,
       fromAddress: null,
       vendors: [
@@ -122,7 +125,7 @@ export class PricedItemsComponent implements OnDestroy {
       htmlContent: null,
       estimateName: null,
       tenantName:null,
-      summary: null,
+      summaryView: null,
       attachments: [],
       id: null,
       estimateId: null,//this is the loosely defined value that end user can provided
@@ -204,6 +207,7 @@ export class PricedItemsComponent implements OnDestroy {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
+
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -224,8 +228,9 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        }
+        }        
     }
+    this.summaryFacade.saveSummary();
   }
 
   lookupColumnOptions = {
@@ -274,40 +279,51 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onCellPrepared(e) {
-    if(e.rowType === "group"){
-      if(e.column && !e.column.command && e.column.dataField == "vendor") {
+    if(e.rowType === "group"){ // Set group vendor dropdown
+      if(e.column && !e.column.command && e.column.dataField == "vendor" 
+        && this.pickedGroups$.value.length == 1 && this.pickedGroups$.value[0] == "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
         
-        let button = $("<div>", { "class": "raa"});
-        var test = new Lookup(button, {
-            dataSource: this.vendorList,
-            displayExpr: "vendor",
-            valueExpr: "vendor",
-            onValueChanged: function(e) {
-              console.log("value changed homie");
-            }
-          }
-        );
+        let dropdownHolder = $("<div>", { "class": "raa"});
 
-        //let lookup = $("<select><>", { "class": "raa"});
-        //$(e.cellElement).append(lookup);
-        // button.dxButton({ 
-        //     text: "grIndex" + e.row.rowIndex, 
-        //     elementAttr: { 
-        //         style: "float: right" 
-        //     } 
-        // });  
-        // button.dxLookup({
-        //   dataSource: this.vendorList,
-        //   displayExpr: "vendor",
-        //   valueExpr: "vendor",
-        //   onValueChanged: function(e) {
-        //     console.log("value changed homie");
-        //   }
-        // });
-        $(e.cellElement).append(button);
+        let groupKey = e.row.data.key;
+
+        let groupInfo = this.groupRowState[e.key.toString()];
+        let rowKeysSetVendor = [];
+        groupInfo.rowKeys.forEach(el => {
+          let splitUp = el.split(",");
+          splitUp.forEach(str => {
+            rowKeysSetVendor.push(str);
+          });
+        });
+
+        var test2 = new SelectBox(dropdownHolder, {
+          placeholder: "Enter or Select",
+          acceptCustomValue: true,
+          dataSource: this.vendorList,
+          displayExpr: "vendor",
+          valueExpr: "vendor",
+          onCustomItemCreating: function (args) {
+            console.log("custom item creating");
+            const newItem: VendorView = { vendor: args.text };
+            this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+            //no wait time/latency to make instantly available
+            return newItem;
+          }.bind(this),
+          onValueChanged: function (args) {
+            console.log("value changed");
+            this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
+            this.summaryFacade.saveSummary();
+          }.bind(this)
+        });
+        $(e.cellElement).append(dropdownHolder);
           
       }
-    }  
+    }
+    //Editing out for now for demo else if(e.rowType == "data" && e.column.dataField == "itemDescription") {
+    //   let tooltipHolder = $("<div>", { "class": "multiquote-tooltip"});
+    //   tooltipHolder.text("Multiple Quotes");
+    //   $(e.cellElement).append(tooltipHolder);
+    // }  
   }
 
   formatPriceSummaryTotal = (e) => {
@@ -487,7 +503,7 @@ export class PricedItemsComponent implements OnDestroy {
       // sendQuoteModel.textContent = "hi there!!"
       // sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
       // sendQuoteModel.vendors[0].vendorName =  "karen";
-      sendQuoteModel.summary = summarySelected;
+      sendQuoteModel.summaryView = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
     }
