@@ -34,11 +34,13 @@ import { httpLoader } from './transloco.loader';
     TranslocoModule
   ],
   providers:
+  [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
-    { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
-      {
+    { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
+    httpLoader,
+    {
         provide: TRANSLOCO_CONFIG,
         useValue: {
           availableLangs: ['en'],
@@ -50,7 +52,6 @@ import { httpLoader } from './transloco.loader';
         } as TranslocoConfig
       }
     ],
-    [
   bootstrap: [AppComponent]
 })
 export class AppModule { }
