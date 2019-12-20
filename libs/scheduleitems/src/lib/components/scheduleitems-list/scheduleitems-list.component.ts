@@ -1,11 +1,10 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { BehaviorSubject, combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
-import { map, takeWhile, switchMap, mapTo, tap } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
+import { takeWhile, switchMap, mapTo } from 'rxjs/operators';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 export class LocalizedQuantityType {
