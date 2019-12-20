@@ -94,6 +94,52 @@
     display: none;
 }
 
+::ng-deep #priced-items-grid .item-description-column {
+    position: relative;
+    overflow: visible !important;
+    & .multiquote-cell {
+        padding-right: 98px;
+        overflow-y: visible;
+    }
+
+    & .item-description-text {
+        overflow-x: hidden;
+        text-overflow: ellipsis;
+    }
+
+    & .multiquote-tooltip {
+        position: absolute;
+        right: 8px;
+        top: 8px;
+        height: 24px;
+        border: 1px solid #804B99;
+        border-radius: 12px;
+        color: #804B99;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        padding: 0px 8px;
+        overflow-y: visible;
+    }
+}
+
+::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip-popup {
+    display: none;
+    position: absolute;
+    top: 32px;
+    line-height: initial;
+    color: black;
+    background-color: white;
+    padding: 8px;
+    box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
+    border-radius: 3px;
+}
+
+::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip:hover .multiquote-tooltip-popup {
+    display: block;
+}
+
 #send-quote-button {
     align-self: center;
     margin-left: 12px;

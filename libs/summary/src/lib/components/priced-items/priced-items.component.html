@@ -79,8 +79,8 @@
           sortOrder="asc" [allowSorting]="true">
         </dxi-column>
 
-        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
+        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="itemDescriptionCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false" [cssClass]="'item-description-column'">
         </dxi-column>
 
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
@@ -211,6 +211,20 @@
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
           {{cell.text}}
+        </div>
+
+        <div *dxTemplate="let cell of 'itemDescriptionCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'multiquote-cell': cell.data['isMultipleVendorQuote']}">
+          <div class="item-description-text" title="{{cell.text}}">{{cell.text}}</div>
+          <div *ngIf="cell.data['isMultipleVendorQuote'] && getGroupedColumns(cell.component).indexOf('sendQuoteModelSubject') > -1" class="multiquote-tooltip">
+            Multiple Quotes
+            <div class="multiquote-tooltip-popup">
+              <strong>This item appears in multiple quotes:</strong>
+              <div *ngFor="let quotedin of cell.data['vendorQuotes']" class="multiquote-popup-list">
+                &nbsp;&nbsp;{{quotedin.subject}}
+              </div>
+            </div>
+          </div>
         </div>
 
         <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
