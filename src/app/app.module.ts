@@ -29,7 +29,14 @@ import { httpLoader } from './transloco.loader';
     SharedErrorModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
-    StoreModule.forRoot({}),
+    StoreModule.forRoot({}, {
+      runtimeChecks: {
+        strictStateImmutability: false,
+        strictActionImmutability: false,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      }
+    }),
     StoreDevtoolsModule.instrument({ name: 'Node Solver', maxAge: 50 }),
     TranslocoModule
   ],
