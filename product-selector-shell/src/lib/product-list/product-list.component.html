@@ -1,6 +1,6 @@
-<div class="list-container">
+<div class="list-container" *transloco="let t">
   <div class="filter-label">
-    {{ (isPumpSelector ? 'availablePumps' : 'availableValves') | translate }}
+    {{ t(isPumpSelector ? 'availablePumps' : 'availableValves') }}
   </div>
   <div class="loading-screen-container" *ngIf="showLoadingScreen">
     <contentselectorworkspacenew-data-grid-loading-screen
@@ -21,9 +21,7 @@
     [showColumnHeaders]="false"
     (onRowClick)="selectItem($event)"
     [remoteOperations]="true"
-    [noDataText]="
-      (isPumpSelector ? 'noPumpsFound' : 'noValvesFound') | translate
-    "
+    [noDataText]="t(isPumpSelector ? 'noPumpsFound' : 'noValvesFound')"
   >
     <dxi-column
       dataField="data.image"
@@ -43,7 +41,7 @@
         </td>
       </tr>
       <tr>
-        <td>{{ 'type' | translate }}</td>
+        <td>{{ t('type') }}</td>
         <td
           class="productListDetail"
           [ngClass]="{
@@ -54,7 +52,7 @@
         </td>
       </tr>
       <tr>
-        <td>{{ 'manufacturer' | translate }}</td>
+        <td>{{ t('manufacturer') }}</td>
         <td
           class="productListDetail"
           [ngClass]="{
@@ -67,7 +65,7 @@
       </tr>
       <tr>
         <td>
-          {{ 'specification' | translate }}
+          {{ t('specification') }}
         </td>
         <td
           class="productListDetail"
@@ -80,7 +78,7 @@
         </td>
       </tr>
       <tr>
-        <td>{{ 'articleNumber' | translate }}</td>
+        <td>{{ t('articleNumber') }}</td>
         <td
           class="productListDetail"
           [ngClass]="{
