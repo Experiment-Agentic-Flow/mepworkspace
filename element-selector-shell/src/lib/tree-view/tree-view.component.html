@@ -1,6 +1,6 @@
-<div class="form tree-view">
+<div class="form tree-view" *transloco="let t">
   <label id="productLineLabel" class="property-label">{{
-    productline | translate
+    t(productline)
   }}</label>
   <dx-text-box
     id="treeview-text-box"
@@ -15,12 +15,12 @@
     [(value)]="searchValue"
     (onFocusOut)="tryToSelect(true)"
     (onKeyDown)="keyDownEvent($event)"
-    placeholder="Search/select"
+    placeholder="{{ t('search/select') }}"
     [focusStateEnabled]="!noProductLinesDisplayed()"
     [disabled]="noProductLines()"
   ></dx-text-box>
   <dx-text-box
-    placeholder="Search/select"
+    placeholder="{{ t('search/select') }}"
     *ngIf="selectedProductLine.id"
     class="dx-list-select dx-list-search"
     [showClearButton]="true"
@@ -41,7 +41,7 @@
     [searchExpr]="['name', 'tags']"
     (onItemClick)="selectItem($event)"
     [noDataText]="
-      showLoadingScreenOnTreeView ? ' ' : (noProductLinesAvailable | translate)
+      showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
     "
     (itemsChange)="resetList()"
     [focusStateEnabled]="!noProductLinesDisplayed()"

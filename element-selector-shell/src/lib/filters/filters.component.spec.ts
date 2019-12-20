@@ -9,11 +9,12 @@ import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { keyCodes, UtilsService } from '@contentselectorworkspacenew/es/util';
-import { TranslateModule } from '@ngx-translate/core';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
 describe('FiltersComponent', () => {
@@ -41,7 +42,7 @@ describe('FiltersComponent', () => {
         }
       });
     },
-    dispatch() {}
+    dispatch() { }
   };
 
   beforeEach(() => {
@@ -49,7 +50,7 @@ describe('FiltersComponent', () => {
       imports: [
         SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
-        TranslateModule.forRoot()
+        TranslocoTestingModule
       ],
       declarations: [FiltersComponent],
       providers: [
@@ -62,12 +63,13 @@ describe('FiltersComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     // Create the input element. Use a copy of it.
     inputElement = Object.assign(
       fixture.debugElement.query(By.css('.input')).nativeElement
     );
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -399,7 +401,7 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opene: false, open: () => {} }
+          component: { opene: false, open: () => { } }
         },
         1
       ],
@@ -408,14 +410,14 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: true, open: () => {} }
+          component: { opened: true, open: () => { } }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, open: () => {} }
+          component: { opened: false, open: () => { } }
         },
         0
       ]

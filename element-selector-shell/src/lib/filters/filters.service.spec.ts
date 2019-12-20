@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, inject } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -20,7 +20,7 @@ describe('FiltersService', () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()]
+            imports: [TranslocoTestingModule]
         });
 
         service = TestBed.get(FiltersService);
@@ -52,7 +52,7 @@ describe('FiltersService', () => {
     using
         .cases(
             [
-                { bend: 'Bend', connection: 'Connection piece' },
+                ['Bend', 'Connection piece'],
                 ['bend', 'connection'],
                 [
                     { id: 'bend', name: 'Bend' },
@@ -65,7 +65,7 @@ describe('FiltersService', () => {
         .it(
             'translate categories',
             (translateResult, categoriesKey, translateCategoriesResult) => {
-                spyOn((service as any).translateService, 'get').and.returnValue(
+                spyOn((service as any).translateService, 'selectTranslateObject').and.returnValue(
                     of(translateResult)
                 );
 

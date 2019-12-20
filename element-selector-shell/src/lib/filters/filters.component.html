@@ -1,65 +1,67 @@
-<div class="dx-field margin-bt-4">
-  <div
-    class="dx-field-label"
-    [ngClass]="{ 'text-disabled': disciplines.length === 1 }"
-  >
-    {{ disciplineLabel | translate }}
-  </div>
-  <div class="dx-field-value">
-    <dx-select-box
-      [disabled]="disciplines.length === 1"
-      #discipline
-      class="input"
-      id="disciplineClearButton"
-      placeholder="Search/select"
-      [dataSource]="disciplines"
-      displayExpr="name"
-      valueExpr="name"
-      [value]="currentDiscipline.name"
-      [searchMode]="searchModeOption"
-      searchExpr="name"
-      [searchTimeout]="searchTimeoutOption"
-      [minSearchLength]="minSearchLengthOption"
-      [searchEnabled]="true"
-      (onItemClick)="selectDiscipline($event)"
-      (onInput)="inputValueChangeforDisciplines($event)"
-      noDataText="(noResults | translate)"
-      showClearButton="true"
-      (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
-      (onKeyUp)="openList($event)"
-    ></dx-select-box>
-  </div>
-</div>
-<div class="dx-field" *ngIf="isFitting && currentFitting">
-  <div
-    class="dx-field-label"
-    [ngClass]="{ 'text-disabled': categories.length === 1 }"
-  >
-    {{ fittings | translate }}
-  </div>
-  <div class="dx-field-value">
-    <dx-select-box
-      class="input"
-      #fitting
-      placeholder="Search/select"
-      id="fiitingClearButton"
-      [disabled]="categories.length === 1"
-      [dataSource]="categories"
-      displayExpr="name"
-      valueExpr="id"
-      noDataText="No results"
-      [value]="currentFitting.id"
-      [searchMode]="searchModeOption"
-      searchExpr="name"
-      [searchTimeout]="searchTimeoutOption"
-      [minSearchLength]="minSearchLengthOption"
-      [searchEnabled]="true"
-      (onItemClick)="selectFitting($event)"
-      (onInput)="inputValueChangeforFittings($event)"
-      showClearButton="true"
-      (onClosed)="resetSearchTextOnCloseDropdownFitting()"
-      (onKeyUp)="openList($event)"
+<ng-container *transloco="let t">
+  <div class="dx-field margin-bt-4">
+    <div
+      class="dx-field-label"
+      [ngClass]="{ 'text-disabled': disciplines.length === 1 }"
     >
-    </dx-select-box>
+      {{ t('filters.discipline') }}
+    </div>
+    <div class="dx-field-value">
+      <dx-select-box
+        [disabled]="disciplines.length === 1"
+        #discipline
+        class="input"
+        id="disciplineClearButton"
+        placeholder="{{ t('search/select') }}"
+        [dataSource]="disciplines"
+        displayExpr="name"
+        valueExpr="name"
+        [value]="currentDiscipline.name"
+        [searchMode]="searchModeOption"
+        searchExpr="name"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [searchEnabled]="true"
+        (onItemClick)="selectDiscipline($event)"
+        (onInput)="inputValueChangeforDisciplines($event)"
+        noDataText="{{ t('noResults') }}"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
+        (onKeyUp)="openList($event)"
+      ></dx-select-box>
+    </div>
   </div>
-</div>
+  <div class="dx-field" *ngIf="isFitting && currentFitting">
+    <div
+      class="dx-field-label"
+      [ngClass]="{ 'text-disabled': categories.length === 1 }"
+    >
+      {{ t('filters.fittings') }}
+    </div>
+    <div class="dx-field-value">
+      <dx-select-box
+        class="input"
+        #fitting
+        placeholder="{{ t('search/select') }}"
+        id="fiitingClearButton"
+        [disabled]="categories.length === 1"
+        [dataSource]="categories"
+        displayExpr="name"
+        valueExpr="id"
+        noDataText="{{ t('noResults') }}"
+        [value]="currentFitting.id"
+        [searchMode]="searchModeOption"
+        searchExpr="name"
+        [searchTimeout]="searchTimeoutOption"
+        [minSearchLength]="minSearchLengthOption"
+        [searchEnabled]="true"
+        (onItemClick)="selectFitting($event)"
+        (onInput)="inputValueChangeforFittings($event)"
+        showClearButton="true"
+        (onClosed)="resetSearchTextOnCloseDropdownFitting()"
+        (onKeyUp)="openList($event)"
+      >
+      </dx-select-box>
+    </div>
+  </div>
+</ng-container>

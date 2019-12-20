@@ -3,9 +3,10 @@
  */
 
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
+
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
@@ -17,33 +18,27 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 })
 export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   primaryButtonTextName: string;
-  secondaryButtonTextName = 'Cancel';
   enablePrimaryButton = true;
   foundTrimbleId = '';
   serializedOutput = '';
   boundObjectName: string;
-  boundMethodNamePrimaryButton = 'getSelectionResult';
-  boundMethodNameSecondaryButton = 'closeWindow';
   trimbleIdSub: Subscription;
   selPropsSub: Subscription;
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
+
   readonly totalColumnsNumberRef = 4;
+  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly secondaryButtonTextName = 'cancel';
 
   constructor(
-    private readonly translateService: TranslateService,
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
   ) {
-    translateService.addLangs(['en']);
-    translateService.setDefaultLang('en');
-    const browserLang = translateService.getBrowserLang();
-    translateService.use(
-      browserLang.match(/en/) ? browserLang : translateService.getDefaultLang()
-    );
   }
 
   /**
