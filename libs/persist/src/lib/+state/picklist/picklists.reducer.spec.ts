@@ -1,5 +1,5 @@
-import { PicklistsLoaded } from './picklists.actions';
-import { PicklistsState, SystemSetupViewModel, initialPicklistState, picklistsReducer } from './picklists.reducer';
+import { PicklistsLoaded, StartSpinnerForGettingPricing } from './picklists.actions';
+import { PicklistsState, initialPicklistState, picklistsReducer } from './picklists.reducer';
 
 describe('Picklists Reducer', () => {
   const getPicklistsId = it => it['id'];
@@ -23,6 +23,17 @@ describe('Picklists Reducer', () => {
       expect(result.list.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+  });
+
+  it('should set the isGettingPricing on true on StartSpinnerForGettingPricing', () => {
+    const previousState: PicklistsState = <any>{
+      isGettingPricing: false
+    };
+
+    const action = new StartSpinnerForGettingPricing();
+    const result: PicklistsState = picklistsReducer(previousState, action);
+
+    expect(result.isGettingPricing).toBe(true);
   });
 
   describe('unknown action', () => {

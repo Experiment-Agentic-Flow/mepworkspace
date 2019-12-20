@@ -10,7 +10,10 @@ export const environment = {
     logoutUrl : "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
     authenticationURI : "https://dev-services.trimbleplatform.ninja/authentications",
     licenseURI : "https://dev-services.trimbleplatform.ninja/licenses",
-    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates",
+    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
+    consumerURI : "https://dev-services.trimbleplatform.ninja/estimates/consumer",
+    picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist/v2",
+    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system/v2",
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
@@ -35,5 +38,6 @@ export const environment = {
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json"
+    ipServiceURI: "https://api.ipify.org?format=json",
+    ampURI: "https://ecom-stg.trimblepaas.com/account"
 };

@@ -133,7 +133,8 @@
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "amp": "Account Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -216,7 +217,18 @@
       "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
-      "fringeRequired": "Fringe is a required value"
+      "fringeRequired": "Fringe is a required value",
+      "indirectLaborTab": {
+        "addIndirectLabor": "Add Indirect Labour",
+        "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
+        "hoursRequired": "Hours is a required value",
+        "hourlyCost": "Hourly cost",
+        "costRequired": "Cost is a required value",
+        "hours": "Hours",
+        "totalIndirectLaborHours": "Total Indirect Labour Hours",
+        "totalIndirectLaborCost": "Total Indirect Labour Cost",
+        "deleteIndirectLabor": "Delete Indirect Labour"
+      }
     },
     "footer": {
       "totalLaborCost": "Total Labour Cost",
@@ -292,6 +304,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",

@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, draft } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, MeasurementSystem ,draft} from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -952,7 +952,7 @@ describe('NewestimateComponent', () => {
         expect(editstimateSpy).toHaveBeenCalled();
       });
 
-      it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
+      it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
         const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -964,9 +964,12 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid ='testEstimateId';
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+        expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
       });
 
       it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
@@ -1033,7 +1036,7 @@ describe('NewestimateComponent', () => {
   });
 
   describe('UK Labour units', () => {
-    it('should set the default labour units to "UK Labour" when UK Feature Flag is set on create estimate', () => {
+    it('should set "UK Labour" and "Metric scale" when UK Feature Flag is set on create estimate', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -1042,8 +1045,12 @@ describe('NewestimateComponent', () => {
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
       component.ngOnInit();
+
       expect(LaborUnits.UKLabour).toEqual(component.estimateViewModel.laborUnits);
+      expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
     });
 
     it('should not show the "UK Labour" as an option when UK feature flag is disabled', () => {
@@ -1059,7 +1066,7 @@ describe('NewestimateComponent', () => {
       expect(emits).not.toContain(LaborUnits.UKLabour);
     });
 
-    it('should not show Labour Units option for UK license', () => {
+    it('should not show Labour Units and Measurement Units option for UK license', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -1072,11 +1079,12 @@ describe('NewestimateComponent', () => {
       }
       fixture.detectChanges();
 
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
       expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
     });
 
-    it('should show Labour Units option for US license', () => {
+    it('should show Labour Units and Measurement Units option for US license', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
 
