@@ -114,8 +114,10 @@ export class ItemRow {
     }
 
     // let the item row know it needs to recalc the grand unit cost
-    public costItemUpdated(costItem: CostItem) {
-        this.costItemUpdatedSubject.next({item: costItem, fieldName: ""}); 
+    public costItemUpdated(costItem: CostItem, values: Object) {
+        Object.keys(values).forEach(key => {
+            this.costItemUpdatedSubject.next({item: costItem, fieldName: key}); 
+        });
 
         const grandUpdates = [];
         this.grandCostItems.forEach(gci => {

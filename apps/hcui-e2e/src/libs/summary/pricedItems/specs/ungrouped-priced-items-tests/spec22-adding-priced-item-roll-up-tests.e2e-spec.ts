@@ -9,6 +9,7 @@ import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tests - Roll up test', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpTests');
@@ -39,7 +40,7 @@ describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tes
    
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);

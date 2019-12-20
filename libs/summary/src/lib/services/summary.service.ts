@@ -19,8 +19,8 @@ export class SummaryService {
     return this.httpClient.get<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${id}`);
   }
 
-  putSummary(summary: TakeoffSummary): Observable<void> {
-    return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+  putSummary(summary: TakeoffSummary): Observable<TakeoffSummary> {
+    return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
   }
 
   postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {
