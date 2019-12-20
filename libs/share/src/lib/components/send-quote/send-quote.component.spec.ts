@@ -1,39 +1,46 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SendQuoteComponent } from './send-quote.component';
+import { FormsModule, NgForm } from '@angular/forms';
 
 describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
-  let sendQuoteModel = {
-    subject: "Vendor Quote",
-    //estimatorName: "",
-    fromName: "",
-    fromAddress: "",
-    //numItems: 69,
-    vendors: [
-      { vendorName: "",
-        vendorEmail: ""
-      }
-    ],
-    //documentType: "excel",
-    textContent: "",
-    htmlContent: "",
-    estimateName: "",
-    tenantName: "",
-    summary: null,
-    attachments: []
-  };
+  
 
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SendQuoteComponent ]
+      declarations: [ SendQuoteComponent ],
+      imports: [ FormsModule ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
+    const sendQuoteModel = {
+      subject: "Vendor Quote",
+      //estimatorName: "",
+      fromName: "",
+      fromAddress: "",
+      //numItems: 69,
+      vendors: [
+        { vendorName: "",
+          vendorEmail: ""
+        }
+      ],
+      //documentType: "excel",
+      textContent: "",
+      htmlContent: "",
+      estimateName: "",
+      tenantName: "",
+      summaryView: null,
+      attachments: [],
+      id: "",
+      estimateId: "",
+      dueDate: null
+    };
+
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     component.sendQuoteModel = sendQuoteModel;
@@ -63,4 +70,65 @@ describe('SendQuoteComponent', () => {
     component.addVendor();
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
   });
+
+  it('deleteVendor should delete the correct index', () => {
+    expect(component.sendQuoteModel.vendors.length).toEqual(1);
+    component.addVendor();
+    component.addVendor();
+    expect(component.sendQuoteModel.vendors.length).toEqual(3);
+    component.sendQuoteModel.vendors[0].vendorName = "first";
+    component.sendQuoteModel.vendors[1].vendorName = "second";
+    component.sendQuoteModel.vendors[2].vendorName = "third";
+
+    component.deleteVendor(1);
+    
+    expect(component.sendQuoteModel.vendors.length).toEqual(2);
+    expect(component.sendQuoteModel.vendors[1].vendorName).toEqual("third");
+  });
+
+  it('deleteVendor should not error if given a bad index', () => {
+    expect(component.sendQuoteModel.vendors.length).toEqual(1);
+    component.deleteVendor(100);
+    component.deleteVendor(-2);
+  });
+
+  it('startEditSubject should change editingSubject to true', () => {
+    component.editingSubject = false;
+    component.startEditSubject();
+    expect(component.editingSubject).toEqual(true);
+  });
+
+  it('sendEditSubject should change editingSubject to false if it is not empty', () => {
+    component.editingSubject = true;
+    component.sendQuoteModel.subject = "Test Subject";
+    component.endEditSubject();
+    expect(component.editingSubject).toEqual(false);
+  });
+
+  it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
+    component.editingSubject = true;
+    component.sendQuoteModel.subject = "";
+    component.endEditSubject();
+    expect(component.editingSubject).toEqual(true);
+  });
+
+  it('submitForm should block submission with false if form is not valid', () => {
+    const testForm = <NgForm>{
+      valid: false,
+      value: {}
+    };
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeFalsy();
+  });
+
+  it('submitForm should allow submission with true if form is valid', () => {
+    const testForm = <NgForm>{
+      valid: true,
+      value: {}
+    };
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeTruthy();
+  }); 
 });

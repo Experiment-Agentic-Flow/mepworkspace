@@ -18,6 +18,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { FormsModule } from '@angular/forms';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -100,7 +101,7 @@ describe('Priced items component', () => {
         BusyStubDirective,
         SendQuoteComponent
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
@@ -1145,7 +1146,7 @@ describe('Priced items component', () => {
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
 
-    it('should save when summary$ emits after the component first loads', () => {
+    it('should NOT save when summary$ emits after the component first loads (changed behavior)', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
@@ -1153,8 +1154,8 @@ describe('Priced items component', () => {
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
 
-      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
-      expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
+      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
+      //expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
     it('should unsubscribe when the component is destroyed',async () => {

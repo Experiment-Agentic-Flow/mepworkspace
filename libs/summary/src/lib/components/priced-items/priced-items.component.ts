@@ -19,6 +19,11 @@ import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
 import { Guid } from 'guid-typescript';
+import Lookup  from "devextreme/ui/lookup";
+import SelectBox from "devextreme/ui/select_box";
+ // Jquery import to call $ selector for DevExtreme hack
+import * as $ from 'jquery';
+
 interface GroupRowInfo {
   key: string[],
   isExpanded: boolean,
@@ -273,6 +278,60 @@ export class PricedItemsComponent implements OnDestroy {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
+  onCellPrepared(e) {
+    if(e.rowType === "group"){ // Set group vendor dropdown
+      if(e.column && !e.column.command && e.column.dataField == "vendor" 
+        && this.pickedGroups$.value.length == 1 && this.pickedGroups$.value[0] == "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
+        
+        let dropdownHolder = $("<div>", { "class": "raa"});
+
+        let groupKey = e.row.data.key;
+
+        let groupInfo = this.groupRowState[e.key.toString()];
+        let rowKeysSetVendor = [];
+        groupInfo.rowKeys.forEach(el => {
+          let splitUp = el.split(",");
+          splitUp.forEach(str => {
+            rowKeysSetVendor.push(str);
+          });
+        });
+
+        var test2 = new SelectBox(dropdownHolder, {
+          placeholder: "Enter or Select",
+          acceptCustomValue: true,
+          dataSource: this.vendorList,
+          displayExpr: "vendor",
+          valueExpr: "vendor",
+          onCustomItemCreating: function (args) {
+            console.log("custom item creating");
+            const newItem: VendorView = { vendor: args.text };
+            this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+            //no wait time/latency to make instantly available
+            return newItem;
+          }.bind(this),
+          onValueChanged: function (args) {
+            console.log("value changed");
+            this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
+            this.summaryFacade.saveSummary();
+          }.bind(this)
+        });
+        $(e.cellElement).append(dropdownHolder);
+          
+      }
+    }
+  }
+
+  getGroupedColumns(gridComponent) {
+    var colCount=0, colNames=[];  
+    for (let i=0; i<gridComponent.columnCount(); i++){  
+      if(gridComponent.columnOption(i,"groupIndex") > -1){  
+        colCount++;  
+        colNames.push(gridComponent.columnOption(i,"dataField"));  
+      }  
+    }  
+    return colNames;
+  }
+
   formatPriceSummaryTotal = (e) => {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.2-2');
   }
@@ -428,30 +487,34 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   showSendGroupPanel() {
-    //console.log("showing");
     this.showSendQuote = true;
   }
 
   closeSendQuotePanel() {
-    //console.log("hiding");
     this.showSendQuote = false;
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
+    
+      //can sendgrid nuget handle sending one email out with private To recipients; other recipients don't see the list of to recipients?
       let summarySelected = new TakeoffSummaryModel();
       this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
         summarySelected = x;
       })
 
-      //testing w/dummy subject, htmlContent, vendoremail, vendorname payload for now
-      sendQuoteModel.subject = "vq12-"+  Guid.create().toString();//has to be validated for unique across estimate
-      //devnote: called api is expecting htmlContent for the message coming from sendQupte vs textContent
-      sendQuoteModel.htmlContent = "hi there!!";
-      sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
-      sendQuoteModel.vendors[0].vendorName =  "karen";
+      //testing w/dummay vendor and textcontent payload for now
+      // sendQuoteModel.subject = "vq6"
+      // sendQuoteModel.textContent = "hi there!!"
+      // sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
+      // sendQuoteModel.vendors[0].vendorName =  "karen";
       sendQuoteModel.summaryView = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
+
+      // Maybe we should listen to success and add a spinner?
+      // Also potentially clear the form, as now it saves the values for vendors, etc.
+      // Althought that *might?* be useful depending on if destimators often send quotes to same vendors or not
+      this.closeSendQuotePanel();
     }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
