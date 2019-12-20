@@ -8,26 +8,24 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Store } from '@ngrx/store';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import { keyEvent, UtilsService } from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
-  let spyUse: jasmine.Spy;
-  let translate: TranslateService;
+  let translate: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -37,7 +35,7 @@ describe('TreeViewComponent', () => {
         SharedLoadingScreenModule,
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
-        TranslateModule.forRoot()
+        TranslocoTestingModule
       ],
       providers: [
         { provide: Store, useValue: TreeViewComponentMocks.store },
@@ -53,8 +51,7 @@ describe('TreeViewComponent', () => {
 
     service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
-    translate = TestBed.get(TranslateService);
-    spyUse = spyOn(translate, 'use');
+    translate = TestBed.get(TranslocoService);
   });
 
   afterEach(() => {
@@ -133,7 +130,7 @@ describe('TreeViewComponent', () => {
       spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
         TreeViewComponentMocks.treeViewDirectiveMock
       );
-      spyOn(component, 'selectItem').and.callFake(() => {});
+      spyOn(component, 'selectItem').and.callFake(() => { });
       component.manufacturers = input.manufacturers;
       component.searchValue = input.searchValue;
 
@@ -221,7 +218,7 @@ describe('TreeViewComponent', () => {
     spyOn(dummyElement, 'getElementsByClassName').and.returnValue(
       dummyHTMLCollection
     );
-    spyOn(dummyElement, 'focus').and.callFake(() => {});
+    spyOn(dummyElement, 'focus').and.callFake(() => { });
 
     component.passFocus();
     tick(11);
@@ -295,7 +292,7 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() {}
+        dispatch() { }
       };
 
       component.ngOnInit();

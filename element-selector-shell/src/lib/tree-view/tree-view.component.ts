@@ -41,7 +41,7 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
@@ -92,7 +92,7 @@ export class TreeViewComponent implements OnInit {
    * Selects item
    * @param event:any
    */
-  selectItem(event) {
+  selectItem(event: any) {
     const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.searchValue = this.emptyString;
@@ -178,11 +178,11 @@ export class TreeViewComponent implements OnInit {
           productLine => {
             return (
               productLine.name
-                .toLocaleLowerCase()
+                .toLowerCase()
                 .includes(this.searchValue.toLocaleLowerCase()) ||
               (productLine.tags &&
                 productLine.tags
-                  .toLocaleLowerCase()
+                  .toLowerCase()
                   .includes(this.searchValue.toLocaleLowerCase()))
             );
           }

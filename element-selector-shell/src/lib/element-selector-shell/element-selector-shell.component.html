@@ -20,8 +20,8 @@
   </div>
   <app-ok-cancel-buttons
     class="selector-buttons"
-    [primaryButtonTextName]="primaryButtonTextName"
-    [secondaryButtonTextName]="secondaryButtonTextName"
+    [primaryButtonTextName]="primaryButtonTextName | transloco"
+    [secondaryButtonTextName]="secondaryButtonTextName | transloco"
     [primaryButtonEnableState]="enablePrimaryButton"
     [parsedValue]="parsedValue"
     [boundObjectName]="boundObjectName"

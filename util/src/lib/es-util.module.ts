@@ -14,4 +14,4 @@ import { TreeViewDirective } from './app-tree-view.directive';
   declarations: [TreeViewDirective],
   exports: [TreeViewDirective]
 })
-export class EsUtilModule {}
+export class EsUtilModule { }
