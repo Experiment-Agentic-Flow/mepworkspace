@@ -296,7 +296,7 @@ describe('ESEfects', () => {
       }
     );
 
-  fit('loadSelectablePropertiesContent - throw error', () => {
+  it('loadSelectablePropertiesContent - throw error', () => {
     actions$ = hot('-a', {
       a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
     });
@@ -343,7 +343,7 @@ describe('ESEfects', () => {
     spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, 'Error'));
 
     expect(esEffects.loadFittings$).toBeObservable(
-      hot('-(a|)', { a: actions.displayError({ newError: '' }) })
+      hot('-(a|)', { a: actions.displayError({ newError: 'Error' }) })
     );
   });
 
@@ -364,6 +364,7 @@ describe('ESEfects', () => {
   it('loadSelectablePropertiesHeader$ -throw error', () => {
     actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
 
+    // Can't be done with marble because it doesn't return a Observable
     spyOn(categories, 'get').and.throwError('err');
 
     esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
