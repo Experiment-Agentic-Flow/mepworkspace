@@ -22,8 +22,9 @@ export class CompanySettingsService {
       catchError((error: Response) => {
         if (error.status === 404) {
           return of(<CompanySettings>{ region: '' });
+        } else {
+          return this.handleError('get Company Settings', error);
         }
-        this.handleError('get Company Settings', error);
       })
     );
   }
