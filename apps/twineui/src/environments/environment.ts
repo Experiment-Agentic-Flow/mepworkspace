@@ -46,7 +46,8 @@ export const environment = {
 
   costLibraryURI: "http://localhost:49992/costlibraries",
   unitURI: "http://localhost:49791/units",
-  wbsURI: "http://localhost:60888/workbreakdowns"
+  wbsURI: "http://localhost:60888/workbreakdowns",
+  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
 };
 
 /*

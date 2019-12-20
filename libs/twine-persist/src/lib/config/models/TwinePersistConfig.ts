@@ -30,4 +30,5 @@ export interface TwinePersistConfig {
     licenseURIv2: string;
     authenticationURIv2: string;
     featureFlagURI: string;
+    companySettingsURI: string;
 }

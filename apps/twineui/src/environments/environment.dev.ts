@@ -42,5 +42,6 @@ export const environment = {
 
   costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://dev-services.trimbleplatform.ninja/units",
-  wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns"
+  wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
+  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"  
 };
