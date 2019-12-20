@@ -358,6 +358,61 @@ export class TreeViewComponentMocks {
       }
     ];
   }
+  static get genericManufacturerInArrayLowerCase() {
+    return [
+      {
+        id: '3',
+        name: 'AnotherMock',
+        productLineList: [
+          TreeViewComponentMocks.productLine,
+          {
+            ...TreeViewComponentMocks.productLine,
+            id: '2',
+            name: 'mock',
+            tags: 'mock'
+          }
+        ]
+      },
+      {
+        id: '2',
+        name: 'unspecified',
+        productLineList: [
+          TreeViewComponentMocks.productLine,
+          {
+            ...TreeViewComponentMocks.productLine,
+            id: '2',
+            name: 'mock',
+            tags: 'mock'
+          }
+        ]
+      },
+      {
+        id: '4',
+        name: 'AnotherMock',
+        productLineList: [
+          TreeViewComponentMocks.productLine,
+          {
+            ...TreeViewComponentMocks.productLine,
+            id: '2',
+            name: 'mock',
+            tags: 'mock'
+          }
+        ]
+      },
+      {
+        ...TreeViewComponentMocks.filterItem,
+        productLineList: [
+          TreeViewComponentMocks.productLine,
+          {
+            ...TreeViewComponentMocks.productLine,
+            id: '2',
+            name: 'mock',
+            tags: 'mock'
+          }
+        ]
+      }
+    ];
+  }
 
   static get genericManufacturerInArray() {
     return [
