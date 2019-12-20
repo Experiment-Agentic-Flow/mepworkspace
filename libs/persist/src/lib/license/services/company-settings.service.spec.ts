@@ -121,7 +121,7 @@ describe('CompanySettingsService', () => {
     });
   });
 
-  fdescribe('addCompanySettings', () => {
+  describe('addCompanySettings', () => {
     it('should call addCompanySettings(settings) and httpClient POST with correct URL.', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
