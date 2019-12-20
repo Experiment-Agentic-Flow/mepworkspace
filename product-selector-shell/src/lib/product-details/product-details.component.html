@@ -56,7 +56,7 @@
           showScrollbar="always"
         >
           <div class="row no-margin properties-div">
-            <div class="col-12 no-padding">
+            <div class="col-12 no-padding" *transloco="let t">
               <div
                 *ngFor="let propertyGroup of properties"
                 class="grouped-properties"
@@ -73,7 +73,7 @@
                     <div
                       class="col-6 property-label-padding label-text property-line-height"
                     >
-                      {{ property.propertyName | translate }}
+                      {{ t(property.propertyName) }}
                     </div>
                     <div
                       class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -85,7 +85,7 @@
                       {{
                         entity[property.productProperty] === unknown ||
                         property.propertyName === 'category'
-                          ? (entity[property.productProperty] | translate)
+                          ? t(entity[property.productProperty])
                           : entity[property.productProperty]
                       }}
                     </div>

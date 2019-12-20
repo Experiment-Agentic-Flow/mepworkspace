@@ -212,6 +212,7 @@ export class ProductListHelper {
         )
       };
 
+      // For the properties that were unparsed, we can't apply the generic method
       entity.temperatureRange = this.parseTemperatureRange(entity);
       entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(
         entity
@@ -256,33 +257,42 @@ export class ProductListHelper {
     propertyDataOptions?: PropertyDataOptions,
     additionalString?: AdditionalString
   ): any {
+    // First, we get the value from JSON
     const value = dataService.getJsonProperty(
       element,
       jsonAccessPath,
       !!propertyDataOptions ? propertyDataOptions.dataType : undefined
     );
     let returnValue;
+
+    // We evaluate the result and parse it accordingly
     switch (true) {
+      // If the value doesn't exist, we return unknown or the desired default value
       case value === null || value === undefined || value === this.noPropValue:
         returnValue =
           !!propertyDataOptions && !!propertyDataOptions.defaultValue
             ? propertyDataOptions.defaultValue
             : this.unknown;
         break;
+      // If value is NaN we return unknown
       case isNaN(value) && value.toString() === 'NaN':
         returnValue = this.unknown;
         break;
+      // If value is part of an enum, we convert the integer value to the desired string value
       case !!propertyDataOptions && !!propertyDataOptions.enumTypeOf:
         returnValue = propertyDataOptions.enumTypeOf[value];
         break;
+      // If the value is representing a diameter, we make sure the value is parsed properly
       case !!propertyDataOptions && !!propertyDataOptions.diameterType:
         returnValue = this.setDisplayDiameter(value.toString());
         break;
+      // The value doesn't have any special features so we return the string value
       default:
         returnValue = value.toString();
         break;
     }
 
+    // If it's needed, we add an additional string
     return additionalString &&
       additionalString.value &&
       returnValue !== this.unknown
