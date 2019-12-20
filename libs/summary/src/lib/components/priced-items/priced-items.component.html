@@ -16,6 +16,7 @@
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
+        (onCellPrepared)="onCellPrepared($event)"
         (onEditorPreparing)="onEditorPreparing($event)" (onSelectionChanged)="onSelectionChanged($event)"
         [selectedRowKeys]="selectedPricedItems$ | async" (onToolbarPreparing)="onToolbarPreparing($event)">
 
@@ -46,7 +47,9 @@
           [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
 
-          <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
+          <dxi-group-item column="vendor" summaryType="custom" displayFormat=""
+            [showInGroupFooter]="false" [alignByColumn]="true">
+          </dxi-group-item>
 
         </dxo-summary>
 
@@ -76,8 +79,8 @@
           sortOrder="asc" [allowSorting]="true">
         </dxi-column>
 
-        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
+        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="itemDescriptionCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false" [cssClass]="'item-description-column'">
         </dxi-column>
 
         <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
@@ -91,7 +94,7 @@
         </dxi-column>
 
         <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
+          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
           [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
@@ -158,24 +161,24 @@
         </dxi-column>
 
         <dxi-column dataField="originId" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-        groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
-      </dxi-column>
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
 
-      <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-      groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
-    </dxi-column>
+        <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
 
       <!-- <dxi-column dataField="Id" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
       groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
     </dxi-column> -->
   
-          <dxi-column dataField="vendorQuotes" [visible]="false">
+        <dxi-column dataField="vendorQuotes" [visible]="false">
           <!-- <dxo-lookup
               [dataSource]="vendorquotes$ | async"
               valueExpr="subject"
               displayExpr="subject">
           </dxo-lookup> -->
-      </dxi-column>  
+        </dxi-column>  
 
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
@@ -210,6 +213,20 @@
           {{cell.text}}
         </div>
 
+        <div *dxTemplate="let cell of 'itemDescriptionCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField" [ngClass]="{'multiquote-cell': cell.data['isMultipleVendorQuote']}">
+          <div class="item-description-text" title="{{cell.text}}">{{cell.text}}</div>
+          <div *ngIf="cell.data['isMultipleVendorQuote'] && getGroupedColumns(cell.component).indexOf('sendQuoteModelSubject') > -1" class="multiquote-tooltip">
+            Multiple Quotes
+            <div class="multiquote-tooltip-popup">
+              <strong>This item appears in multiple quotes:</strong>
+              <div *ngFor="let quotedin of cell.data['vendorQuotes']" class="multiquote-popup-list">
+                &nbsp;&nbsp;{{quotedin.subject}}
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField"
           [ngClass]="{'edited-cell-value': isManuallyChanged(cell), 'warning-cell-value': isWarningNecessary(cell), 'info-cell-value': (isPriceChanged$(cell) | async)}">
@@ -239,6 +256,10 @@
           &nbsp; {{cell.text}}
         </div>
 
+        <div *dxTemplate="let data of 'vendorQuoteGroupHeaderCell'">
+          <span class="vendor-group-header">VENDOR GROUP HEADER</span>
+        </div>
+        
         <div *dxTemplate="let data of 'groupPicker'">
           <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)"
             [availableColumns]="groupPickerOptions">
