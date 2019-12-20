@@ -107,10 +107,10 @@ export class ProductListHelper {
         )
           ? util.ControlType.Unknown
           : (dataService.getJsonProperty(
-              element,
-              util.readControlType,
-              EType.Number
-            ) as util.ControlType),
+            element,
+            util.readControlType,
+            EType.Number
+          ) as util.ControlType),
         portToPortLength:
           dataService.getJsonProperty(element, util.readLength1, EType.Number) +
           dataService.getJsonProperty(element, util.readLength2, EType.Number) +

@@ -3,21 +3,17 @@
  */
 
 import { Pipe, PipeTransform } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Pipe({ name: 'productproperty' })
 export class PropertyPipe implements PipeTransform {
   private readonly noPropValue = '-';
   private unknown = 'unknown';
 
-  /**
-   * Constructor
-   */
-  constructor(private readonly translate: TranslateService) {
-    this.translate.get(this.unknown).subscribe((translation) => {
+  constructor(private readonly translateService: TranslocoService) {
+    this.translateService.selectTranslateObject(this.unknown).subscribe((translation) => {
       this.unknown = translation;
     });
-
   }
 
   transform(
@@ -33,6 +29,7 @@ export class PropertyPipe implements PipeTransform {
           : isNaN(value) && value.toString() === 'NaN'
             ? this.unknown
             : value.toString();
+
     return additionalString && returnValue !== this.unknown
       ? additionalStringPositionFront
         ? additionalString + returnValue

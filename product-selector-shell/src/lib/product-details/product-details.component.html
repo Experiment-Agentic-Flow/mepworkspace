@@ -1,8 +1,6 @@
-<div class="list-height details-container">
+<div class="list-height details-container" *transloco="let t">
   <div class="selected-label">
-    <label>{{
-      (isPumpSelector ? 'selectedPump' : 'selectedValve') | translate
-    }}</label>
+    <label>{{ t(isPumpSelector ? 'selectedPump' : 'selectedValve') }}</label>
   </div>
   <dx-tab-panel
     #tabPanel
@@ -14,16 +12,15 @@
     [swipeEnabled]="false"
   >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
-      <span>{{ tab.name | translate }}</span>
+      <span>{{ t(tab.name) }}</span>
     </div>
 
     <div *dxTemplate="let tab of 'item'">
-      <div class=" prod-container">
-        <div class=" border-b-1 no-margin">
+      <div class="prod-container">
+        <div class="border-b-1 no-margin">
           <div *ngIf="!entity" class="no-selection-container">
             <span class="no-select-text">{{
-              (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
-                | translate
+              t(isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
             }}</span>
           </div>
           <div *ngIf="entity" class="col-12" draggable="false">
@@ -65,23 +62,23 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'category' | translate }}
+                    {{ t('category') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                   >
-                    {{ entity.category | translate }}
+                    {{ t(entity.category) }}
                   </div>
                 </div>
                 <div class="property-row-container">
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'manufacturer' | translate }}
+                    {{ t('manufacturer') }}
                   </div>
                   <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
                       grayColor:
@@ -96,10 +93,10 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'specification' | translate }}
+                    {{ t('specification') }}
                   </div>
                   <div
-                    class="col-6  no-padding text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
                       grayColor:
@@ -111,12 +108,12 @@
                 </div>
                 <div class="property-row-container">
                   <div
-                    class="col-6 property-label-padding label-text property-line-height"
+                    class="col-6  property-label-padding label-text property-line-height"
                   >
-                    {{ 'type' | translate }}
+                    {{ t('type') }}
                   </div>
                   <div
-                    class="col-6  no-padding text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
                       grayColor: (entity.type | productproperty) === 'Unknown'
@@ -131,10 +128,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{
-                      (isPumpSelector ? 'incomingDiameter' : 'diameter')
-                        | translate
-                    }}
+                    {{ t(isPumpSelector ? 'incomingDiameter' : 'diameter') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -151,7 +145,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'outgoingDiameter' | translate }}
+                    {{ t('outgoingDiameter') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -169,10 +163,10 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'portToPort' | translate }}
+                    {{ t('portToPort') }}
                   </div>
                   <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom "
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom "
                     placement="left"
                     [ngClass]="{
                       grayColor:
@@ -187,7 +181,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'connectionType' | translate }}
+                    {{ t('connectionType') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -203,10 +197,10 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'controlType' | translate }}
+                    {{ t('controlType') }}
                   </div>
                   <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
+                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
                     placement="left"
                     [ngClass]="{
                       grayColor:
@@ -225,7 +219,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'articleNumber' | translate }}
+                    {{ t('articleNumber') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -242,7 +236,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'gtin' | translate }}
+                    {{ t('gtin') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -258,7 +252,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'etim' | translate }}
+                    {{ t('etim') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -276,7 +270,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'pressureStage' | translate }}
+                    {{ t('pressureStage') }}
                   </div>
                   <div
                     class="col-6 no-padding property-line-height align-to-bottom"
@@ -293,7 +287,7 @@
                     <div
                       class="col-6 property-label-padding label-text property-line-height"
                     >
-                      {{ 'nominalVolumeFlowRate' | translate }}
+                      {{ t('nominalVolumeFlowRate') }}
                     </div>
                     <div
                       class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -309,7 +303,7 @@
                     <div
                       class="col-6 property-label-padding label-text property-line-height"
                     >
-                      {{ 'dischargeHeadAtNominalFlowRate' | translate }}
+                      {{ t('dischargeHeadAtNominalFlowRate') }}
                     </div>
                     <div
                       class="col-6 no-padding text-overflow property-line-heigh align-to-bottom"
@@ -323,7 +317,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'temperatureRange' | translate }}
+                    {{ t('temperatureRange') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -350,7 +344,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
+                    {{ t('mdpAt') | productproperty: ' 20&#8451;' }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
@@ -369,7 +363,7 @@
                   <div
                     class="col-6 property-label-padding label-text property-line-height"
                   >
-                    {{ 'motorPower' | translate }}
+                    {{ t('motorPower') }}
                   </div>
                   <div
                     class="col-6 no-padding text-overflow property-line-height align-to-bottom"
