@@ -130,7 +130,7 @@ describe('TreeViewComponent', () => {
       spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
         TreeViewComponentMocks.treeViewDirectiveMock
       );
-      spyOn(component, 'selectItem').and.callFake(() => { });
+      spyOn(component, 'selectItem').and.callFake(() => {});
       component.manufacturers = input.manufacturers;
       component.searchValue = input.searchValue;
 
@@ -218,7 +218,7 @@ describe('TreeViewComponent', () => {
     spyOn(dummyElement, 'getElementsByClassName').and.returnValue(
       dummyHTMLCollection
     );
-    spyOn(dummyElement, 'focus').and.callFake(() => { });
+    spyOn(dummyElement, 'focus').and.callFake(() => {});
 
     component.passFocus();
     tick(11);
@@ -259,6 +259,11 @@ describe('TreeViewComponent', () => {
       [
         TreeViewComponentMocks.genericManufacturerInArray,
         TreeViewComponentMocks.genericManufacturerInArrayExpected
+      ],
+      // array contains generic manufacturer with lower case (array not sorted)
+      [
+        TreeViewComponentMocks.genericManufacturerInArrayLowerCase,
+        TreeViewComponentMocks.genericManufacturerInArrayExpected
       ]
     )
     .it(
@@ -292,7 +297,7 @@ describe('TreeViewComponent', () => {
             noContent: storeNoContent
           });
         },
-        dispatch() { }
+        dispatch() {}
       };
 
       component.ngOnInit();
