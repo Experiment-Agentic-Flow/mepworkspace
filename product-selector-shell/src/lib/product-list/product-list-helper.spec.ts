@@ -8,7 +8,12 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
 import { using } from 'jasmine-test-cases';
-import { stringEmpty, noPropValue } from '@contentselectorworkspacenew/ps/util';
+import {
+  stringEmpty,
+  noPropValue,
+  ConnectionType,
+  ControlType
+} from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 describe('ProductListHelper', () => {
@@ -71,7 +76,7 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ["12''", '12 in'],
+      ['12\'\'', '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],
@@ -82,4 +87,75 @@ describe('ProductListHelper', () => {
         expectedResult
       );
     });
+
+  using
+    .cases(
+      [null, 'unknown', undefined, undefined],
+      [undefined, 'unknown', undefined, undefined],
+      ['-', 'unknown', undefined, undefined],
+      [null, 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
+      [undefined, 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
+      ['-', 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
+      [NaN, 'unknown', undefined, undefined],
+      [2, 'Socket', { enumTypeOf: ConnectionType }, undefined],
+      ['2', 'Socket', { enumTypeOf: ConnectionType }, undefined],
+      [2, 'Wheel', { enumTypeOf: ControlType }, undefined],
+      ['2', 'Wheel', { enumTypeOf: ControlType }, undefined],
+      ['2', '2 mm', { diameterType: true }, undefined],
+      ['2\'\'', '2 in', { diameterType: true }, undefined],
+      [100, '100', undefined, undefined],
+      ['100', '100', undefined, undefined],
+      [
+        null,
+        'unknown',
+        undefined,
+        { value: 'addedValue', frontPosition: true }
+      ],
+      [
+        null,
+        'defaultValueaddedValue',
+        { defaultValue: 'defaultValue' },
+        { value: 'addedValue', frontPosition: false }
+      ],
+      [
+        2,
+        'SocketaddedValue',
+        { enumTypeOf: ConnectionType },
+        { value: 'addedValue', frontPosition: false }
+      ],
+      [
+        '2',
+        '2 mmaddedValue',
+        { diameterType: true },
+        { value: 'addedValue', frontPosition: false }
+      ],
+      [
+        '100',
+        '100addedValue',
+        undefined,
+        { value: 'addedValue', frontPosition: false }
+      ],
+      [
+        '100',
+        'addedValue100',
+        undefined,
+        { value: 'addedValue', frontPosition: true }
+      ]
+    )
+    .it(
+      'get parsed product property',
+      (jsonReturnValue, expectedValue, propertyOptions, additionalString) => {
+        spyOn(dataService, 'getJsonProperty').and.returnValue(jsonReturnValue);
+
+        const parsedProperty = (ProductListHelper as any).getParsedProductProperty(
+          dataService,
+          undefined,
+          '',
+          propertyOptions,
+          additionalString
+        );
+
+        expect(parsedProperty).toEqual(expectedValue);
+      }
+    );
 });
