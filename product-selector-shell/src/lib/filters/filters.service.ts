@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 import {
   FilterItem,
@@ -17,13 +17,17 @@ import {
   valvesCategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { findArrayInAnotherArray } from '@contentselectorworkspacenew/shared/utils/helpers';
+import {
+  findArrayInAnotherArray,
+  sortObjectsArrayByProperties
+} from '@contentselectorworkspacenew/shared/utils/helpers';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Injectable({
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslocoService) { }
 
   loadCategories(): Observable<Array<string>> {
     const categories =
@@ -59,11 +63,11 @@ export class FiltersService {
         case selectedCategory &&
           selectedManufacturers &&
           selectedManufacturers.length === 0: {
-          diameter.disabled =
-            diameter.dictionary.filter(d => d.category === selectedCategory)
-              .length === 0;
-          break;
-        }
+            diameter.disabled =
+              diameter.dictionary.filter(d => d.category === selectedCategory)
+                .length === 0;
+            break;
+          }
         case !selectedCategory && selectedManufacturers.length > 0: {
           diameter.disabled =
             diameter.dictionary.filter(d =>
@@ -72,13 +76,14 @@ export class FiltersService {
           break;
         }
         case selectedCategory && selectedManufacturers.length > 0: {
-          const ar = [];
-          selectedManufacturers.forEach(man => {
-            ar.push({ category: selectedCategory, manufacturer: man });
+          const propertiesArray = [];
+          selectedManufacturers.forEach(manufacturer => {
+            propertiesArray.push({ category: selectedCategory, manufacturer });
           });
 
           diameter.disabled =
-            findArrayInAnotherArray(diameter.dictionary, ar).length === 0;
+            findArrayInAnotherArray(diameter.dictionary, propertiesArray)
+              .length === 0;
           break;
         }
         default:
@@ -94,21 +99,20 @@ export class FiltersService {
       return;
     }
 
-    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
+      const mergedLists = translatedCategories.reduce((result, field, index) => {
+        result[rawCategories[index]] = field;
+        return result;
+      }, {});
+
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
-          name: translatedCategories[categoryKey]
+          name: mergedLists[categoryKey]
         };
         categories.push(category);
       });
-      categories.sort((x, y) => {
-        return x.name.toLocaleUpperCase() > y.name.toLocaleUpperCase()
-          ? 1
-          : x.name.toLocaleUpperCase() < y.name.toLocaleUpperCase()
-          ? -1
-          : 0;
-      });
+      sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
     });
 
     return categories;

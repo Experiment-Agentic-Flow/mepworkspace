@@ -4,7 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListComponent } from './product-list.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -16,11 +17,8 @@ import {
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PropertyPipe } from '../product-details/product-property.pipe';
-import * as actions from '../+state/ps-shell.actions';
-import { cold, hot } from 'jasmine-marbles';
-import { HttpErrorResponse } from '@angular/common/http';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
@@ -50,10 +48,10 @@ describe('ProductListComponent', () => {
     TestBed.configureTestingModule({
       declarations: [ProductListComponent, PropertyPipe],
       imports: [
-        DxDataGridModule,
+        SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
-        SharedLoadingScreenModule,
-        TranslateModule.forRoot({})
+        TranslocoTestingModule,
+        SharedLoadingScreenModule
       ],
       providers: [
         {
@@ -163,7 +161,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -179,9 +177,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -198,7 +196,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 

@@ -1,8 +1,6 @@
-<div class="list-height details-container">
+<div class="list-height details-container" *transloco="let t">
   <div class="selected-label">
-    <label>{{
-      (isPumpSelector ? 'selectedPump' : 'selectedValve') | translate
-    }}</label>
+    <label>{{ t(isPumpSelector ? 'selectedPump' : 'selectedValve') }}</label>
   </div>
   <dx-tab-panel
     #tabPanel
@@ -14,16 +12,15 @@
     [swipeEnabled]="false"
   >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
-      <span>{{ tab.name | translate }}</span>
+      <span>{{ t(tab.name) }}</span>
     </div>
 
     <div *dxTemplate="let tab of 'item'">
-      <div class=" prod-container">
-        <div class=" border-b-1 no-margin">
+      <div class="prod-container">
+        <div class="border-b-1 no-margin">
           <div *ngIf="!entity" class="no-selection-container">
             <span class="no-select-text">{{
-              (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
-                | translate
+              t(isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
             }}</span>
           </div>
           <div *ngIf="entity" class="col-12" draggable="false">

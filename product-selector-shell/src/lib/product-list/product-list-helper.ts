@@ -3,12 +3,12 @@
  */
 
 import * as util from '@contentselectorworkspacenew/ps/util';
-import Query from 'devextreme/data/query';
 import {
   DataAccessMsdsService,
   Manufacturer,
   EType
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import {
   ConnectionType,
@@ -242,10 +242,11 @@ export class ProductListHelper {
    * Sort entities by manufacturerName and specification
    */
   private static sortEntities(entities: Array<util.Product>) {
-    return Query(entities)
-      .sortBy(nameof<util.Product>('manufacturerName'))
-      .thenBy(nameof<util.Product>('specification'))
-      .toArray();
+    return sortObjectsArrayByProperties(
+      entities,
+      nameof<util.Product>('manufacturerName'),
+      nameof<util.Product>('specification')
+    );
   }
 
   private static getParsedProductProperty(

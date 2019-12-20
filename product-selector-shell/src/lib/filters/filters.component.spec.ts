@@ -3,18 +3,13 @@
  */
 
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
-import {
-  DxSelectBoxModule,
-  DxTextBoxModule,
-  DxTagBoxModule,
-  DxAutocompleteModule
-} from 'devextreme-angular';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
@@ -27,6 +22,7 @@ import {
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -82,12 +78,9 @@ describe('FiltersComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslateModule.forRoot(),
-        DxSelectBoxModule,
+        TranslocoTestingModule,
         HttpClientTestingModule,
-        DxTextBoxModule,
-        DxTagBoxModule,
-        DxAutocompleteModule,
+        SharedDevextremeTestDoublesModule,
         SharedUtilsPipesMarkTextModule,
         SharedLoadingScreenModule
       ],
@@ -96,13 +89,14 @@ describe('FiltersComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     // Create the input element. Use a copy of it.
     // TODO: will be refactored in red_margins fix
     inputElement = Object.assign(
       fixture.debugElement.query(By.css('.filters-container')).nativeElement
     );
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -190,7 +184,7 @@ describe('FiltersComponent', () => {
       'test TextBox value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => {}
+          () => { }
         );
 
         const event = {
@@ -266,7 +260,7 @@ describe('FiltersComponent', () => {
         }
       };
 
-      component.diametersSet = testDiameters;
+      component.diametersList = testDiameters;
 
       spyOn(document, 'querySelector').and.callFake(() => {
         return inputElement;
@@ -280,13 +274,13 @@ describe('FiltersComponent', () => {
     });
 
   it('remove margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
+    spyOn(inputElement.classList, 'remove').and.callFake(() => { });
     (component as any).removeMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
   });
 
   it('add margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'add').and.callFake(() => {});
+    spyOn(inputElement.classList, 'add').and.callFake(() => { });
 
     (component as any).addMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
@@ -299,7 +293,7 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: false, open: () => {} }
+          component: { opened: false, open: () => { } }
         },
         1
       ],
@@ -308,7 +302,7 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: true, open: () => {} }
+          component: { opened: true, open: () => { } }
         },
         0
       ],
@@ -317,7 +311,7 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: 12
           },
-          component: { opened: false, open: () => {} }
+          component: { opened: false, open: () => { } }
         },
         0
       ]
@@ -331,7 +325,7 @@ describe('FiltersComponent', () => {
     });
 
   it('test reset search text on close dropdown', () => {
-    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
+    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => { });
 
     component.resetSearchTextOnCloseDropdown();
 
@@ -349,7 +343,7 @@ describe('FiltersComponent', () => {
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => {}
+          () => { }
         );
 
         const event = {
@@ -390,7 +384,7 @@ describe('FiltersComponent', () => {
       'test selected manufacturers value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => {}
+          () => { }
         );
 
         const event = {
@@ -433,7 +427,7 @@ describe('FiltersComponent', () => {
       'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => {}
+          () => { }
         );
 
         const event = {
