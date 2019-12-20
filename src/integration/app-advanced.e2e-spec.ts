@@ -38,7 +38,7 @@ describe('Product Selector Advanced - valve category', async () => {
     'ETIM',
     'Pressure stage',
     'Temperature range',
-    'Maximum differential pressure at 20℃'
+    'Maximum differential pressure at 20°C'
   ];
 
   beforeAll(async () => {
@@ -671,7 +671,7 @@ describe('Product Selector Advanced - pump category', async () => {
     'Nominal volume flow rate',
     'Discharge head at nominal flow rate',
     'Temperature range',
-    'Maximum differential pressure at 20℃',
+    'Maximum differential pressure at 20°C',
     'Motor power'
   ];
 
