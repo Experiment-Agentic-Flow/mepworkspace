@@ -14,7 +14,8 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
   providers: [GridRowManagerService]
 })
 export class GetabComponent {
-  @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
+
+  @ViewChild('generalExpenseGrid', { static: true }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
   @Input() payloadModel: GeneralExpensePayloadModel;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
@@ -51,7 +52,7 @@ export class GetabComponent {
   }
 
   ngAfterViewInit() {
-
+    console.log("after view init");
     this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
       .subscribe(isUkFlag => {
