@@ -23,6 +23,7 @@ export const persistConfig: TwinePersistConfig = {
     costLibraryURI: environment.costLibraryURI,
     unitURI: environment.unitURI,
     wbsURI: environment.wbsURI,
+    companySettingsURI: environment.companySettingsURI,
 
     //devnote: intentionally not added; trying to loosen the coupling between twine and hcui environment files
     productSKUv2: '',
