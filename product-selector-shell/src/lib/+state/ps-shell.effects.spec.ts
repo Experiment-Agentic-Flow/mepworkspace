@@ -15,15 +15,11 @@ import { using } from 'jasmine-test-cases';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
-import {
-  DataAccessMsdsService,
-  Value
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
-import { HttpErrorResponse } from '@angular/common/http';
 
 describe('PSEffects', () => {
   let psEffects: PSEffects;
