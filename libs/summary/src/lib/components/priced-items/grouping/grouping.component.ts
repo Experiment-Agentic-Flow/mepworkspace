@@ -53,7 +53,9 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
             const taken = selected.slice(0, i);
             //if I group by anything other than quote, it has to come out of the list
             //if I group by quote, no further grouping allowed
-        return { selectedColumn: col, availableColumns: useDummy ? dummyArray : available.filter(c => !taken.includes(c) && !useDummy && i > 0 ? c.name !== 'Quote' : dummyArray)  };
+          return { selectedColumn: col, availableColumns: useDummy ? 
+            dummyArray : 
+            available.filter(c => !taken.includes(c)) };
         })
       })
     );
