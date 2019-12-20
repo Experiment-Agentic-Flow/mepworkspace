@@ -42,7 +42,7 @@
       </tr>
       <ng-container *ngFor="let property of properties">
         <tr>
-          <td>{{ property.propertyName | translate }}</td>
+          <td>{{ t(property.propertyName) }}</td>
           <td
             class="productListDetail"
             [ngClass]="{
@@ -51,7 +51,7 @@
           >
             {{
               product.data[property.productProperty] === 'unknown'
-                ? (product.data[property.productProperty] | translate)
+                ? t(product.data[property.productProperty])
                 : product.data[property.productProperty]
             }}
           </td>
