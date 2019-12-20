@@ -313,6 +313,17 @@ export class PricedItemsComponent implements OnDestroy {
     }  
   }
 
+  getGroupedColumns(gridComponent) {
+    var colCount=0, colNames=[];  
+    for (let i=0; i<gridComponent.columnCount(); i++){  
+      if(gridComponent.columnOption(i,"groupIndex") > -1){  
+        colCount++;  
+        colNames.push(gridComponent.columnOption(i,"dataField"));  
+      }  
+    }  
+    return colNames;
+  }
+
   formatPriceSummaryTotal = (e) => {
     return formatNumber(parseFloat(e.value), this.countryCode, '1.2-2');
   }
