@@ -93,7 +93,8 @@ export class SummaryEffects {
       return this.summaryService.postVendorQuote(action.payload).pipe(
         map(data => {
           if (data) {
-            return new RequestVendorQuoteSent(data)
+            this.toastService.success('Quote request email sent');
+            return new RequestVendorQuoteSent(data);
           }
           else {
             console.log("RequestVendorQuote failed for estimate name: " + action.payload.estimateName);

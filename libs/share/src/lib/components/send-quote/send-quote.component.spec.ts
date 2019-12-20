@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SendQuoteComponent } from './send-quote.component';
+import { FormsModule, NgForm } from '@angular/forms';
 
 describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
@@ -10,7 +11,8 @@ describe('SendQuoteComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SendQuoteComponent ]
+      declarations: [ SendQuoteComponent ],
+      imports: [ FormsModule ]
     })
     .compileComponents();
   }));
@@ -32,8 +34,11 @@ describe('SendQuoteComponent', () => {
       htmlContent: "",
       estimateName: "",
       tenantName: "",
-      summary: null,
-      attachments: []
+      summaryView: null,
+      attachments: [],
+      id: "",
+      estimateId: "",
+      dueDate: null
     };
 
     fixture = TestBed.createComponent(SendQuoteComponent);
@@ -86,4 +91,44 @@ describe('SendQuoteComponent', () => {
     component.deleteVendor(100);
     component.deleteVendor(-2);
   });
+
+  it('startEditSubject should change editingSubject to true', () => {
+    component.editingSubject = false;
+    component.startEditSubject();
+    expect(component.editingSubject).toEqual(true);
+  });
+
+  it('sendEditSubject should change editingSubject to false if it is not empty', () => {
+    component.editingSubject = true;
+    component.sendQuoteModel.subject = "Test Subject";
+    component.endEditSubject();
+    expect(component.editingSubject).toEqual(false);
+  });
+
+  it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
+    component.editingSubject = true;
+    component.sendQuoteModel.subject = "";
+    component.endEditSubject();
+    expect(component.editingSubject).toEqual(true);
+  });
+
+  it('submitForm should block submission with false if form is not valid', () => {
+    const testForm = <NgForm>{
+      valid: false,
+      value: {}
+    };
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeFalsy();
+  });
+
+  it('submitForm should allow submission with true if form is valid', () => {
+    const testForm = <NgForm>{
+      valid: true,
+      value: {}
+    };
+
+    let result = component.submitForm(testForm);
+    expect(result).toBeTruthy();
+  }); 
 });
