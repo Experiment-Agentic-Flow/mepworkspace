@@ -28,10 +28,6 @@ export class SendQuoteComponent implements OnInit {
 
   }
 
-  onDocTypeChange(val) {
-    console.log("doc type changed");
-  }
-
   cancelSendQuote(){
     this.closeSendQuotePanel.emit("close");
   }
@@ -72,7 +68,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   endEditSubject() {
-    if(this.sendQuoteModel.subject && this.sendQuoteModel.subject.length > 0){
+    if(this.sendQuoteModel.subject && this.sendQuoteModel.subject.length > 0) {
       this.editingSubject = false;
     }
   }

@@ -319,11 +319,6 @@ export class PricedItemsComponent implements OnDestroy {
           
       }
     }
-    // else if(e.rowType == "data" && e.column.dataField == "itemDescription" && e.data.isMultipleVendorQuote) {
-    //   let tooltipHolder = $("<div>", { "class": "multiquote-tooltip"});
-    //   tooltipHolder.text("Multiple Quotes");
-    //   $(e.cellElement).append(tooltipHolder);
-    // }  
   }
 
   getGroupedColumns(gridComponent) {
@@ -492,12 +487,10 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   showSendGroupPanel() {
-    //console.log("showing");
     this.showSendQuote = true;
   }
 
   closeSendQuotePanel() {
-    //console.log("hiding");
     this.showSendQuote = false;
   }
 
@@ -517,6 +510,11 @@ export class PricedItemsComponent implements OnDestroy {
       sendQuoteModel.summaryView = summarySelected;
        
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
+
+      // Maybe we should listen to success and add a spinner?
+      // Also potentially clear the form, as now it saves the values for vendors, etc.
+      // Althought that *might?* be useful depending on if destimators often send quotes to same vendors or not
+      this.closeSendQuotePanel();
     }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
