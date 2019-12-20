@@ -6,7 +6,6 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
 import { Guid } from 'guid-typescript';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-indirectlabor',

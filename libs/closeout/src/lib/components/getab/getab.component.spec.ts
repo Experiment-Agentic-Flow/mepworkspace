@@ -55,7 +55,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     subject.payloadModel = <any>{ generalExpenseList: [] };
 
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
@@ -73,7 +72,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: [] };
     
     //Act
@@ -91,10 +89,10 @@ describe('GetabComponent', () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ generalExpenseList: []}
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     //Act
     fixture.detectChanges();
+    
     
     // Assert
     expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
@@ -120,7 +118,6 @@ describe('GetabComponent', () => {
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ generalExpenseList: [ { id: '1'}] };
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};;
     
     expect(gridServiceStub.initialize).not.toHaveBeenCalled();
     
@@ -138,7 +135,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: [{ id: '1' }, { id: '2' }] };
 
     const emitSpy = jasmine.createSpy('emit');
@@ -159,7 +155,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', description: 'item a'}, { id: '2', description: 'item b'}] }; // Current payload with existing items
 
     const emitSpy = jasmine.createSpy('emit');
@@ -180,7 +175,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: [] }; // // Current payload with no items
 
     const emitSpy = jasmine.createSpy('emit');
@@ -204,7 +198,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: []};
     fixture.detectChanges();
     await fixture.whenStable();
@@ -228,7 +221,6 @@ describe('GetabComponent', () => {
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{ instance: { columnOption: ()=> {} }};
     subject.payloadModel = <any>{ generalExpenseList: []};
     fixture.detectChanges();
 
@@ -288,10 +280,13 @@ describe('GetabComponent', () => {
 
   describe('Licensing', () => {
     it('should hide "Tax" column for UK license', () => {
+      
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
       subject.payloadModel = <any>{ generalExpenseList: [] };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
+
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
@@ -301,8 +296,11 @@ describe('GetabComponent', () => {
     it('should hide "Overhead" column for UK license', () => {
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
       subject.payloadModel = <any>{ generalExpenseList: [] };
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
+
+      // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
@@ -315,8 +313,12 @@ describe('GetabComponent', () => {
 
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
-      subject.dataGrid = <any>{ instance: { columnOption: jasmine.createSpy('columnOption') } };
       subject.payloadModel = <any>{ generalExpenseList: [] };
+
+      const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
+      Object.defineProperty(subject, 'dataGrid', { get: () => dataGridStub, set:()=>{}});
+      
+      // Act
       fixture.detectChanges();
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
