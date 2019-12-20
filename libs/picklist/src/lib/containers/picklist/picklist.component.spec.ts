@@ -2,8 +2,8 @@ import { async, TestBed } from '@angular/core/testing';
 import { PicklistsFacade, SystemSetupViewModel }  from '@hcworkspace/persist';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
-import { of } from 'rxjs';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { of, BehaviorSubject } from 'rxjs';
+import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
@@ -72,6 +72,7 @@ describe('PicklistComponent', () => {
         {   
           provide: PicklistsFacade, 
           useValue: {
+            creating$: of(false),
             allPicklists$: of([]),
             allPicklistsForTenant$: of([]),
             createSystem() {}
@@ -138,6 +139,7 @@ describe('PicklistComponent', () => {
   it('should delete system for estimate', () => {
     const pickListFacade = TestBed.get(PicklistsFacade);
     pickListFacade.deleteSystem = jasmine.createSpy('deleteSystem');
+    pickListFacade.allPicklists = of();
 
     const component = TestBed.createComponent(PicklistComponent).componentInstance;
 
@@ -147,6 +149,121 @@ describe('PicklistComponent', () => {
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
 
   })
+
+  describe('Add New System Button', ()=> {
+    it('should be enabled when the component loads', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled when the user clicks to add a new system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Act
+      subject.addSystem();
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeTruthy();
+    });
+
+    it('should be enabled when the user clicks to cancel the adding of a new system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      subject.addSystem();
+      fixture.detectChanges();
+
+      // Act
+      subject.onCancelNewSystem();
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled when the user clicks to edit an existing system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      // Act
+      subject.onUpdating(true);
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeTruthy();
+    });
+
+    it('should be enabled when the user clicks to cancel editing of a new system', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      subject.onUpdating(true);
+      fixture.detectChanges();
+
+      // Act
+      subject.onUpdating(false);
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be enabled after a system has been saved', () => {
+      const pickListFacade = TestBed.get(PicklistsFacade);
+      pickListFacade.creating$ = new BehaviorSubject(false);
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      subject.addSystem();
+      fixture.detectChanges();
+
+      // Act
+      pickListFacade.creating$.next(true);
+      pickListFacade.creating$.next(false);
+      fixture.detectChanges();
+
+      // Assert
+      let addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be enabled after a system has been deleted', () => {
+      const pickListFacade = TestBed.get(PicklistsFacade);
+      pickListFacade.allPicklists$ = new BehaviorSubject([]);
+
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+    
+      // Act
+      pickListFacade.allPicklists$.next([{}, {}]);
+      pickListFacade.allPicklists$.next([{}]);
+      fixture.detectChanges();
+
+      // Assert
+      let addSystemButton = fixture.debugElement.query(By.css("#btnAddSystem")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+    
+  });
 
   describe('Next Button', () => {
     it('should navigate to the location specifed by the navigation service for Takeoff menu item.', () => {

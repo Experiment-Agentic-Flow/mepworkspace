@@ -6,7 +6,7 @@
           <div id="txtSelectSystem" class="page-module-titles">{{ t('title') }}</div>
           <div id="txtSystemPicklists">{{ t('description') }}</div>
         </div>
-        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()"
+        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
           id="btnAddSystem"></dx-button>
       </div>
       <div class="card-body-main">
