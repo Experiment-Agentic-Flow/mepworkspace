@@ -9,8 +9,7 @@
 export const environment = {
   production: false,
   nsApiUrl: 'http://localhost:58111/api/v1/nodesolver/nodes',
-  msdsApiUrlWS: 'ws://localhost:64471/api/v1/entitiessocket',
-  msdsApiUrlHttp: 'http://localhost:64471/api/v1/'
+  msdsApiUrl: 'http://localhost:64471'
 };
 
 /*
