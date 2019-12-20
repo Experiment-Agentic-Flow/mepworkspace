@@ -34,8 +34,7 @@ import {
   [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
-    { provide: 'msdsApiUrlHttp', useValue: environment.msdsApiUrlHttp },
-    { provide: 'msdsApiUrlWS', useValue: environment.msdsApiUrlWS },
+    { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl }
   ],
   bootstrap: [AppComponent]
