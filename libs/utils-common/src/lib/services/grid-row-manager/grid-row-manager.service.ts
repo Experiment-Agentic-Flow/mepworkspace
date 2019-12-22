@@ -1,7 +1,7 @@
 import { DxDataGridComponent } from "devextreme-angular";
 import { Observable, timer, of, ReplaySubject } from "rxjs";
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take, tap } from "rxjs/operators";
+import { filter, map, switchMap, mapTo, takeWhile, take, tap, delay } from "rxjs/operators";
 import { Injectable, OnDestroy } from "@angular/core";
 import { Guid } from 'guid-typescript';
 
@@ -22,7 +22,7 @@ export class GridRowManagerService<T extends { id: string }> {
   /**
    * Emits row data that has been modified and is valid.
    * 
-   * New row data will not be emitted until all fields are valid.
+   * New row will not be emitted until all fields are valid.
    */
   rowUpdated$ = new Observable<T>();
   rowDeleted$ = new Observable<T>();
@@ -31,9 +31,11 @@ export class GridRowManagerService<T extends { id: string }> {
   constructor() {
 
     this.rowDeleted$ = this.deleteSubject.asObservable().pipe(
+      takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(item)),
     );
     this.rowUpdated$ = this.updateSubject.asObservable().pipe(
+      takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(item))
     );
 
@@ -90,6 +92,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('contentReady', this.onContentReady);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
+    this.dataGrid.instance.on('focusedCellChanged', this.onFocusedCellChanged);
 
     // Add column for sorting inserted column at the specified position
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
@@ -223,10 +226,10 @@ export class GridRowManagerService<T extends { id: string }> {
 
   private onContentReady = (e) => {
     // We don't want to edit cell 0 when:
-    // a. We are in auto add mode where we have a new auto inserted row but are still editing the previous new row.
-    // b. We are manually adding rows but have not yet added the row.
+    // a. We are in auto add mode, a new auto inserted row has been added but we are still editing the previous new row.
+    // b. No new row has been added.
     if ((this.config.autoAddNewRow && this.currentEditingRowIndex >= 0 && this.currentEditingRowIndex !== this.newRowModel.rowIndex) ||
-      (!this.config.autoAddNewRow && !this.newRowModel.key)) return;
+      (!this.newRowModel.key)) return;
     
     // Need to track this separately from required fields in case the first cell is not a required one.
     if (!this.newRowModel.requiredFields[0].hasBeenEdited) {
@@ -243,6 +246,12 @@ export class GridRowManagerService<T extends { id: string }> {
     }
     if (e.isEditing) {
       this.currentEditingRowIndex = e.rowIndex;
+    }
+  }
+
+  private onFocusedCellChanged = (e) => {
+    if(e.rowIndex === this.newRowModel.rowIndex && e.columnIndex === 0) {
+      this.editCell(e.rowIndex, e.columnIndex);
     }
   }
 
@@ -319,7 +328,6 @@ class NewRowModel<T extends { id: string }> {
   rowIndex: number = -1;
   defaultData: T;
   requiredFields: { [columnIndex: number]: { hasBeenEdited: boolean, isValid: boolean } } = {};
-  hasBeenPutIntoEditMode: boolean;
 
   constructor(defaultData: T) {
     this.reset();
