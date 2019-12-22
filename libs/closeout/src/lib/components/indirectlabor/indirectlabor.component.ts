@@ -1,10 +1,9 @@
-import { Component, Input, EventEmitter, Output, ViewChild, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
 import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Observable, timer } from 'rxjs';
+import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
-import { Guid } from 'guid-typescript';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
@@ -13,12 +12,28 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService]
 })
-export class IndirectlaborComponent implements OnChanges {
+export class IndirectlaborComponent {
 
   @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
-  @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: LaborPayloadModel;
   @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
+  @Input() currencySymbol$: Observable<string>;
+  
+  _payloadModel: LaborPayloadModel;
+  @Input() set payloadModel(updatedPayload) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
+    }
+    else {
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.indirectLaborCrewItemList.forEach(latest => {
+        this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.total = latest.total;
+          return current;
+        });
+      });
+    }
+  }
 
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedLaborPayload: LaborPayloadModel;
@@ -40,32 +55,15 @@ export class IndirectlaborComponent implements OnChanges {
   }
 
   private generatePayload(item: IndirectLaborCrewItemModel) {
-    const targetIndex = this.payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
-
-    if (targetIndex === -1 && !item.delete) {
-      this.payloadModel.indirectLaborCrewItemList.push(item);
+    const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1) {
+      this._payloadModel.indirectLaborCrewItemList.push(item);
     }
-    else if (targetIndex >= 0) {
-      this.payloadModel.indirectLaborCrewItemList[targetIndex] = item;
+    else  {
+      this._payloadModel.indirectLaborCrewItemList[targetIndex] = item;
     }
-    return this.payloadModel;
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-
-    if (!changes.payloadModel || changes.payloadModel.firstChange) return;
-
-    // We will end up with the inconsistent totals here if a second user is also making updates.
-    changes.payloadModel.currentValue['indirectLaborCrewItemList'].forEach((latest: IndirectLaborCrewItemModel) => {
-
-      this.gridService.applyHotUpdate(latest.id, (current) => {
-        if (!current) return; // item has been deleted locally, nothing to update.
-
-        current.total = latest.total;
-        return current;
-      });
-    });
-
+    return this._payloadModel;
   }
 
   ngAfterViewInit() {
@@ -92,7 +90,7 @@ export class IndirectlaborComponent implements OnChanges {
       total: 0,
       delete: false
     };
-    this.gridService.initialize(this.dataGrid, config, this.payloadModel.indirectLaborCrewItemList);
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.indirectLaborCrewItemList);
   }
 
   onKeyPress(e) {

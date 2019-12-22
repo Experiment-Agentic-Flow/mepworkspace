@@ -202,7 +202,7 @@ describe('IndirectlaborComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a'}]});
   });
 
-  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', async ()=> {
+  it('should update existing item totals when new data is received so that server side calculations are reflected', async ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', total: 0 } // local value
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
@@ -216,33 +216,22 @@ describe('IndirectlaborComponent', () => {
     await fixture.whenStable();
 
     // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: { 
-        currentValue: { indirectLaborCrewItemList: [{id: '1', total: 10 }] } // server value
-      }
-    });
+    subject.payloadModel = { indirectLaborCrewItemList: [{id: '1', total: 10 }] } // server value
 
     // Assert
     expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
     expect(localItemForTest.total).toEqual(10);
   });
 
-  it('should ONLY apply "hot" i.e live updates to existing item totals when receiving updated items, not first load.', ()=> {
+  it('should NOT update item totals when setting the payload for the first time', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ indirectLaborCrewItemList: []};
-    fixture.detectChanges();
 
     // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: {
-        firstChange: true, 
-        currentValue: { indirectLaborCrewItemList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
-      }
-    });
+    subject.payloadModel = { indirectLaborCrewItemList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] };
 
     // Assert
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
@@ -189,7 +189,7 @@ describe('GetabComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ generalExpenseList: [ { id: '1', description: 'item a'}]});
   });
 
-  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', async ()=> {
+  it('should update existing item totals when new data is received so that server side calculations are reflected', async ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
@@ -203,11 +203,7 @@ describe('GetabComponent', () => {
     await fixture.whenStable();
 
     // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: { 
-        currentValue: { generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
-      }
-    });
+    subject.payloadModel =<any>{ generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] };
 
     // Assert
     expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
@@ -215,22 +211,15 @@ describe('GetabComponent', () => {
     expect(localItemForTest.initialTotal).toEqual(20);
   });
 
-  it('should ONLY apply "hot" i.e live updates to existing item totals when receiving updated items, not first load.', ()=> {
+  it('should NOT update item totals when setting the payload for the first time', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ generalExpenseList: []};
-    fixture.detectChanges();
 
     // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: {
-        firstChange: true, 
-        currentValue: { generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
-      }
-    });
+    subject.payloadModel =<any>{ generalExpenseList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] };
 
     // Assert
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
