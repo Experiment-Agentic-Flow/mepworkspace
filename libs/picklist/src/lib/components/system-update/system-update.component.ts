@@ -1,5 +1,5 @@
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
-import { Component, Input, EventEmitter, Output, OnInit } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 
 @Component({
@@ -7,7 +7,7 @@ import { custom } from 'devextreme/ui/dialog';
   templateUrl: './system-update.component.html',
   styleUrls: ['./system-update.component.scss']
 })
-export class SystemUpdateComponent implements OnInit{
+export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() isUpdate: boolean;
   @Input() systemForEstimate: SystemSetupViewModel;
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
@@ -17,9 +17,10 @@ export class SystemUpdateComponent implements OnInit{
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
+  scrolledCancelBtn = false;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
-  
+
   constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
@@ -31,7 +32,17 @@ export class SystemUpdateComponent implements OnInit{
     this.trackPicklistSelects = new Array<PickListSetupViewModel>();
     this.determineSystemUsed();
   }
- 
+
+  ngAfterContentChecked() {
+    if (this.isUpdate && !this.scrolledCancelBtn) {
+      const cancelBtn = document.getElementById('btnCancelSystem');
+      if (cancelBtn) {
+        this.scrolledCancelBtn = true;
+        cancelBtn.scrollIntoView();
+      }
+    }
+  }
+
   determineSystemUsed() {
     // if any of the materials are used then the system is used
     const found = this.systemForEstimate.pickLists.find(x => x.used);
@@ -56,11 +67,11 @@ export class SystemUpdateComponent implements OnInit{
   }
 
   onSaveSystem(e) {
+    this.scrolledCancelBtn = false;
+
     const systemNameValidator = e.validationGroup.validate();
 
     if (systemNameValidator.isValid) {
-
-
       if (this.systemForEstimate.jobItem) {
         this.systemForEstimate.pickLists.forEach(x =>
           x.jobItem = true
@@ -79,6 +90,7 @@ export class SystemUpdateComponent implements OnInit{
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
+    this.scrolledCancelBtn = false;
 
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
