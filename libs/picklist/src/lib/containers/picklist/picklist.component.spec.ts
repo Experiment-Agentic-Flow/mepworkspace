@@ -8,10 +8,9 @@ import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { RouterTestingModule } from '@angular/router/testing';
-import { Router, Routes } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
-import { compileComponentFromMetadata } from '@angular/compiler';
+import { Router, Routes } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -72,11 +71,10 @@ describe('PicklistComponent', () => {
         {   
           provide: PicklistsFacade, 
           useValue: {
-            creating$: of(false),
             allPicklists$: of([]),
             allPicklistsForTenant$: of([]),
             createSystem() {}
-          } 
+          }
         },
         { 
           provide: PicklistNavigationService, 

@@ -102,6 +102,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
             } else {
               this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
@@ -144,6 +145,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
@@ -219,6 +221,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
@@ -291,6 +294,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngAfterViewInit() {
     if (this.isUkLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
+      this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
     }
   }
 }
