@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject } from 'rxjs';
@@ -115,8 +115,6 @@ describe('EquipmenttabComponent', () => {
     const subject = fixture.componentInstance;
     subject.payloadModel = <any>{ equipmentList: [ { id: '1'}] };
     
-    expect(gridServiceStub.initialize).not.toHaveBeenCalled();
-    
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
@@ -185,7 +183,7 @@ describe('EquipmenttabComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith({ equipmentList: [ { id: '1', description: 'item a'}]});
   });
 
-  it('should apply "hot" i.e live updates to the existing item totals when new data is recieved so that server side calculations are reflected', ()=> {
+  it('should update existing item totals when new data is received so that server side calculations are reflected', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
@@ -198,11 +196,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges();
 
     // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: { 
-        currentValue: { equipmentList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
-      }
-    });
+    subject.payloadModel = <any>{ equipmentList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] };
 
     // Assert
     expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
@@ -210,24 +204,15 @@ describe('EquipmenttabComponent', () => {
     expect(localItemForTest.initialTotal).toEqual(20);
   });
 
-  it('should ONLY apply "hot" i.e live updates to existing item totals when receiving updated items, not first load.', ()=> {
+  it('should NOT update item totals when setting the payload for the first time', ()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;
-    subject.payloadModel = <any>{ equipmentList: []};
+    subject.payloadModel = { equipmentList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
     fixture.detectChanges();
 
-    // Act
-    subject.ngOnChanges(<any>{ 
-      payloadModel: {
-        firstChange: true, 
-        currentValue: { equipmentList: [{id: '1', adjustedTotal: 10, initialTotal: 20}] }
-      }
-    });
-
-    // Assert
     expect(gridServiceStub.applyHotUpdate).not.toHaveBeenCalled();
   });
 

@@ -1,11 +1,10 @@
-import { Component, Output, EventEmitter, Input, ViewChild, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { LicenseFacade, CloseoutFacade, EquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
-import { Observable, BehaviorSubject, timer, of, ReplaySubject } from 'rxjs';
-import { take, switchMap, mapTo, filter, throttleTime, tap } from "rxjs/operators";
+import { Observable } from 'rxjs';
+import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
-import { Guid } from 'guid-typescript';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
@@ -17,10 +16,26 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 export class EquipmenttabComponent {
 
   @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
-  @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: EquipmentPayloadModel;
   @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
-
+  @Input() currencySymbol$: Observable<string>;
+  
+  private _payloadModel: EquipmentPayloadModel;
+  @Input() set payloadModel(updatedPayload) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
+    }
+    else {
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.equipmentList.forEach(latest => {
+        this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.adjustedTotal = latest.adjustedTotal;
+          current.initialTotal = latest.initialTotal;
+          return current;
+        });
+      });
+    }
+  }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
@@ -29,10 +44,10 @@ export class EquipmenttabComponent {
     private gridService: GridRowManagerService<EquipmentViewModel>) {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
-    // publish our local version of state without updating from the server.
-    // Need a strategy to handle multi user edits, hash on record etc.
+    // publish our local snapshot of state without updating from the server.
     this.gridService.rowUpdated$.subscribe((updatedItem) => {
       this.save.emit(this.generatePayload(updatedItem));
+
     });
     this.gridService.rowDeleted$.subscribe((deletedItem) => {
       deletedItem.delete = true;
@@ -41,15 +56,15 @@ export class EquipmenttabComponent {
   }
 
   private generatePayload(item: EquipmentViewModel) {
-    const targetIndex = this.payloadModel.equipmentList.findIndex(x => x.id == item.id);
+    const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);
     
-    if (targetIndex === -1 && !item.delete) {
-      this.payloadModel.equipmentList.push(item);
+    if (targetIndex === -1) {
+      this._payloadModel.equipmentList.push(item);
     }
-    else if(targetIndex >= 0) {
-      this.payloadModel.equipmentList[targetIndex] = item;
+    else  {
+      this._payloadModel.equipmentList[targetIndex] = item;
     }
-    return this.payloadModel;
+    return this._payloadModel;
   }
 
   ngAfterViewInit() {
@@ -77,26 +92,8 @@ export class EquipmenttabComponent {
       adjustedTotal: 0,
       delete: false
     }
-
-    this.gridService.initialize(this.dataGrid, config, this.payloadModel.equipmentList);
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-
-    if (!changes.payloadModel || changes.payloadModel.firstChange) {
-      return;
-    };
-
-    // We will end up with the inconsistent totals here if a second user is also making updates.
-    changes.payloadModel.currentValue['equipmentList'].forEach(latest => {
-      this.gridService.applyHotUpdate(latest.id, (current) => {
-        if (!current) return; // item has been deleted locally, nothing to update.
-
-        current.adjustedTotal = latest.adjustedTotal;
-        current.initialTotal = latest.initialTotal;
-        return current;
-      });
-    })
+    
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.equipmentList);
   }
 
   addEquipment() {

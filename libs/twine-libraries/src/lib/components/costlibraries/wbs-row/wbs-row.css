@@ -16,6 +16,7 @@
 }
 
 .wbs-combo {
+    position: relative;
     display: inline-block;
     border: solid 1px #D8D8D8;
     background-color: white;

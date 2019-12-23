@@ -24,6 +24,7 @@ describe('Grid Row Manager Service', () => {
           if (name === 'contentReady') dataGridStub.instance.onContentReady = event;
           if (name === 'optionChanged') dataGridStub.instance.onOptionChanged = event;
           if (name === 'keyDown') dataGridStub.instance.onKeyDown = event;
+          if (name === 'focusedCellChanged') dataGridStub.instance.onFocusedCellChanged = event;
         },
         getCellElement: () => {},
         editCell: () => {},
@@ -229,29 +230,6 @@ describe('Grid Row Manager Service', () => {
       
       // Assert
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
-    });
-
-    it('should put the first cell of the newly inserted row into edit mode', () => {
-      // Arrange
-      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-
-      const requiredRuleFake = { type: 'custom', validationCallback: (e) => (true) };
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ visibleIndex: 0, validationRules: [requiredRuleFake] });
-
-      dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
-      dataGridStub.instance.focus = jasmine.createSpy('focus'),
-      dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
-      newRowOptionsStub.newRowData = { description: null }
-      subject.initialize(dataGridStub, newRowOptionsStub, []);
-
-      // Act
-      subject.addRow();
-      dataGridStub.instance.onContentReady();
-
-      // Assert
-      expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(0, 0);
-      expect(dataGridStub.instance.focus).toHaveBeenCalledWith({ mockElement: true });
-      expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0, 0);
     });
 
     /**
@@ -499,7 +477,6 @@ describe('Grid Row Manager Service', () => {
       // Assert
       expect((<any[]>subject.dataGrid.dataSource).length).toEqual(1);
       expect(subject.dataGrid.dataSource[0]).toEqual(jasmine.objectContaining({ description: null }));
-
     });
 
     it('should automatically add another new row with default values after the current validated new row has been emitted', () => {
@@ -645,8 +622,10 @@ describe('Grid Row Manager Service', () => {
       // Assert
       expect(isValid).toBeFalsy();
     });
+  });
 
-    it('should NOT put the first cell of an existing row into edit mode automatically', async () => {
+  describe('Automatic Edit Mode of First Column', ()=> {
+    it('should NOT automatically put the first cell of an existing row into edit mode when loaded', async () => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
   
@@ -662,6 +641,60 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.getCellElement).not.toHaveBeenCalled();
       expect(dataGridStub.instance.focus).not.toHaveBeenCalled();
       expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
+    });
+
+    it('should NOT automatically put the first cell of an existing row into edit mode when tabbed to', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
+      newRowOptionsStub.newRowData = { description: null };
+      newRowOptionsStub.autoAddNewRow = true;
+      
+      subject.initialize(dataGridStub, newRowOptionsStub, []);
+
+      // Act
+      dataGridStub.instance.onFocusedCellChanged({ rowIndex: 1, columnIndex: 0 });
+      
+      // Assert
+      expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
+    });
+
+    it('should automatically put the first cell of a new row into edit mode when tabbed to', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
+      newRowOptionsStub.newRowData = { description: null };
+      newRowOptionsStub.autoAddNewRow = true;
+      
+      subject.initialize(dataGridStub, newRowOptionsStub, []);
+
+      // Act
+      dataGridStub.instance.onFocusedCellChanged({ rowIndex: 0, columnIndex: 0 });
+      
+      // Assert
+      expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0,0);
+    });
+
+    it('should automatically put the first cell of a new row into edit mode when inserted and no other rows exist', () => {
+      // Arrange
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      const requiredRuleFake = { type: 'custom', validationCallback: (e) => (true) };
+      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ visibleIndex: 0, validationRules: [requiredRuleFake] });
+
+      dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+      dataGridStub.instance.focus = jasmine.createSpy('focus'),
+      dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
+      newRowOptionsStub.newRowData = { description: null }
+      subject.initialize(dataGridStub, newRowOptionsStub, []);
+
+      // Act
+      subject.addRow();
+      dataGridStub.instance.onContentReady();
+
+      // Assert
+      expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(0, 0);
+      expect(dataGridStub.instance.focus).toHaveBeenCalledWith({ mockElement: true });
+      expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0, 0);
     });
   });
 
