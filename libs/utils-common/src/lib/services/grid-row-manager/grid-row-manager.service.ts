@@ -29,7 +29,6 @@ export class GridRowManagerService<T extends { id: string }> {
   get dataGrid() { return this._dataGrid }
 
   constructor() {
-
     this.rowDeleted$ = this.deleteSubject.asObservable().pipe(
       takeWhile(() => this.isAlive),
       map((item) => _.cloneDeep(item)),
@@ -196,6 +195,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.gridItems.push(<any>_.cloneDeep(item));
 
     this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
+
     return item.id;
   }
 
@@ -228,6 +228,14 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onContentReady = (e) => {
+    // When auto adding rows at the bottom of the grid, scroll the new row into view when editing the row above it
+    if (this.config.autoAddNewRow && this.config.newRowPosition === 'bottom' && this.newRowModel.key && this.currentEditingRowIndex === this.newRowModel.rowIndex - 1) {
+      setTimeout(() => {
+        var scrollable = e.component.getScrollable();
+        scrollable.scrollTo(scrollable.scrollHeight());
+      });
+    }
+
     // We don't want to edit cell 0 when:
     // a. We are in auto add mode, a new auto inserted row has been added but we are still editing the previous new row.
     // b. No new row has been added.
@@ -361,7 +369,6 @@ class NewRowModel<T extends { id: string }> {
   }
 
   get areAllRequiredFieldsValid() {
-
     for (const columnIndex in this.requiredFields) {
       if (!this.requiredFields[columnIndex].isValid) {
         return false;
