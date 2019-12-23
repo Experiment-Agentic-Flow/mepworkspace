@@ -11,7 +11,8 @@ import {
   PicklistsFacade,
   TakeoffFacade,
   TakeoffService,
-  TakeoffPartView
+  TakeoffPartView,
+  LicenseFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -116,12 +117,22 @@ contentDataFacade = <any>{
   get itemDetails$() {
     return;
   },
+  get takeOffItemPrice$() {
+    return of();
+  },
   loadAll() {},
   selectRowItem: function() {},
   onAddNewBDItem() {},
   loadGridColumns() {},
-  clearContentData() {}
+  clearContentData() {},
+  setIsSearchingStatus() {},
+  fetchPriceForLuckinsItems() {},
+  unloadPricing() {},
 };
+
+class Stub {
+  dummy() {}
+}
 
 describe('TakeoffTicksheetComponent', () => {
   let estimatesStub: EstimatesFacade;
@@ -218,7 +229,13 @@ describe('TakeoffTicksheetComponent', () => {
     selectItemSize(val, idx) {},
     createNewBDItem(id){},
     selectTakeoffItem(id) {},
-    createNewJobItem(item) {}
+    createNewJobItem(item) {},
+    startSpinnerForGettingPricing() {},
+    selectedItemSizeLoaded() {}
+  };
+
+  const licenseFacadeStub: LicenseFacade = <any>{
+    isUkLicenseFlag$: of(false)
   };
 
   beforeEach(async(() => {
@@ -251,7 +268,8 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TakeoffService, useValue: takeoffServiceStub},
-        { provide: ContentDataFacade, useFactory: () => contentDataFacade }
+        { provide: ContentDataFacade, useFactory: () => contentDataFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -637,6 +655,9 @@ describe('TakeoffTicksheetComponent', () => {
         dummy(p1) {}
       }
 
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
       const pick = TestBed.get(PicklistsFacade);
@@ -657,6 +678,10 @@ describe('TakeoffTicksheetComponent', () => {
       class Stub {
         dummy() {}
       }
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
       const mkc = new Stub();
       spyOn(mkc, 'dummy');
       const pick = TestBed.get(PicklistsFacade);
@@ -668,7 +693,7 @@ describe('TakeoffTicksheetComponent', () => {
       const spy = spyOn(component.loadingEvent, 'emit');
 
       const event = '4';
-      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false }, value: '1/2' };
+      const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false, fittingEntryId: '123' }, value: '1/2' };
       component.itemSizeChanged(event, ekp, mkc.dummy);
 
       expect(ekp.data.isValid).toBeTruthy();
@@ -682,6 +707,9 @@ describe('TakeoffTicksheetComponent', () => {
       class Stub {
         dummy(p1) {}
       }
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
@@ -943,6 +971,121 @@ describe('TakeoffTicksheetComponent', () => {
     });
   });
 
+  it('should call selectedItemSizeLoaded when there is a takeOffItemPrice returned from Luckins', () => {
+    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(facade, 'takeOffItemPrice$').and.returnValue(
+      of(<any>{
+        price: {
+          tsiItemCode: '1234',
+          price: '10.5',
+          labor: '1.2',
+          itemSize: '29mm'
+        }
+      })
+    );
+
+    const picklistFacade: PicklistsFacade  = TestBed.get(PicklistsFacade);
+    const spySelectItem = spyOn(picklistFacade, 'selectedItemSizeLoaded');
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    fixture.detectChanges();
+
+    expect(spySelectItem).toHaveBeenCalledTimes(1);
+  });
+
+
+  it('should call fetchPriceForLuckinsItems on itemSizeChanged when is UK license', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const spyOnStartSpinnerForGettingPricing = spyOn(picklistsFacade, 'startSpinnerForGettingPricing');
+
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const spyOnFetchPriceForLuckinsItems = spyOn(component, 'fetchPriceForLuckinsItems').and.callThrough();
+
+    const mkc = new Stub();
+    const event = { tag: false, value: 10 };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123' }, row: { rowIndex: {} } };
+    component.itemSizeChanged(event, ekp, mkc.dummy);
+
+    expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(ekp.data.fittingEntryId);
+    expect(spyOnStartSpinnerForGettingPricing).toHaveBeenCalledTimes(1);
+    expect(spyOnFetchPrice).toHaveBeenCalledWith(ekp.data.fittingEntryId);
+  });
+
+  it('should call picklistFacade.selectItemSize on itemSizeChanged when is US license', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const mkc = new Stub();
+    const event = { tag: false, value: 10 };
+    const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
+    component.itemSizeChanged(event, ekp, mkc.dummy);
+
+    expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, ekp.row.rowIndex);
+  });
+
+  it('should call fetchPriceForLuckinsItems on takeoffItemChanged when is UK license', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const spyOnStartSpinnerForGettingPricing = spyOn(picklistsFacade, 'startSpinnerForGettingPricing');
+    picklistsFacade.autoAssignedSize$ = of('29mm');
+
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const spyOnFetchPriceForLuckinsItems = spyOn(component, 'fetchPriceForLuckinsItems').and.callThrough();
+
+    const event = { fittingEntryId: '123', type: <any>{}, name: ''  };
+    const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
+    component.takeoffItemChanged(event, ekp, () => {});
+
+    expect(spyOnFetchPriceForLuckinsItems).toHaveBeenCalledWith(event.fittingEntryId);
+    expect(spyOnStartSpinnerForGettingPricing).toHaveBeenCalledTimes(1);
+    expect(spyOnFetchPrice).toHaveBeenCalledWith(event.fittingEntryId);
+  });
+
+  it('should call picklistFacade.selectItemSize on takeoffItemChanged when is US license', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
+    picklistsFacade.autoAssignedSize$ = of('1/2');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event = { fittingEntryId: '123', type: <any>{}, name: ''  };
+    const ekp = { data: { quantity: 0, sizeId: '1/2', type: <any>{} }, rowIndex: 0  };
+    component.takeoffItemChanged(event, ekp, () => {});
+
+    expect(spyOnSelectItemSize).toHaveBeenCalledWith(ekp.data.sizeId, ekp.rowIndex);
+  });
+
   it('should return formatted number when formatTotalValue is called', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
@@ -966,4 +1109,20 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result).toEqual('');
 
   });
+
+  it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK license', () =>{
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnUnloadPricing = spyOn(contentDataFacade, 'unloadPricing');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(spyOnUnloadPricing).toHaveBeenCalled();
+  })
 });
