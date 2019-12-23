@@ -71,6 +71,7 @@ describe('PicklistComponent', () => {
         {   
           provide: PicklistsFacade, 
           useValue: {
+            creating$: of(false),
             allPicklists$: of([]),
             allPicklistsForTenant$: of([]),
             createSystem() {}
