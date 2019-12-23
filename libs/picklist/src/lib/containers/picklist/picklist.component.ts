@@ -4,12 +4,10 @@ import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, tap, filter, switchMapTo, switchMap, distinctUntilChanged, skip, mapTo } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { Observable, BehaviorSubject, combineLatest, race, merge } from 'rxjs';
+import { Observable, BehaviorSubject,merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
-import { DxiSortByGroupSummaryInfoTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { BlurBranchDirective } from 'libs/twine-libraries/src/lib/common/directives/blur-branch.directive';
 
 @Component({
   selector: 'mep-picklist',
@@ -28,10 +26,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   private isModifyingSystem$ = new BehaviorSubject(false);
 
-  constructor(private picklistFacade: PicklistsFacade, 
-    navService: PicklistNavigationService, 
-    public router: Router, 
-    private colorSelectorService: ColorSelectorService) {
+  
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
