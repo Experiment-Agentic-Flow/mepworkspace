@@ -382,30 +382,29 @@ describe('Grid Row Manager Service', () => {
       dataGridStub.instance.onEditorPreparing(descriptionEditorArgs);
       const fakeFocusInArgs = { element: { querySelector: () => { return { select() { } } } } };
 
-      // Begin editing, wait less than 1 second and make sure the "inserted" flag is still present.
+      // Begin editing first column, wait less than 1 second, make sure the "inserted" flag is still present.
       descriptionEditorArgs.editorOptions.onFocusIn(fakeFocusInArgs);
       tick(700);
       expect(subject.dataGrid.dataSource[0]['inserted']).toBeTruthy();
 
-      // Finish editing with valid data making 1 of the 2 columns valid.
-      // Make sure "inserted" flag is still present after 1 second.
+      // Finish editing first column with valid data making 1 of the 2 columns valid.
+      // Wait longer than 1 second, make sure "inserted" flag is still present.
       descriptionEditorArgs.editorOptions.onFocusOut();
       descriptionValidationRule.validationCallback({ data: { id: addedId }}); // 1 of 2 valid.
       tick(1001);
       expect(subject.dataGrid.dataSource[0]['inserted']).toBeTruthy();
 
 
-      // Start editing second column
+      // Begin editing second column
       const quantityEditorArgs = {
         parentType: "dataRow",
         index: 1, // column index
         row: { rowIndex: 0, data: { id: 2 } },
         editorOptions: { onFocusIn: null, onFocusOut: null }
       }
-
       dataGridStub.instance.onEditorPreparing(quantityEditorArgs);
       quantityEditorArgs.editorOptions.onFocusIn(fakeFocusInArgs);
-
+      tick(100);
       // Finish editing with valid data making both columns valid.
       quantityValidationRule.validationCallback({ data: { id: addedId }}); // 2 of 2 valid
       quantityEditorArgs.editorOptions.onFocusOut();
@@ -625,7 +624,7 @@ describe('Grid Row Manager Service', () => {
   });
 
   describe('Automatic Edit Mode of First Column', ()=> {
-    it('should NOT automatically put the first cell of an existing row into edit mode when loaded', async () => {
+    it('should NOT put the first cell of an existing row into edit mode when loaded', async () => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
   
@@ -643,7 +642,7 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
     });
 
-    it('should NOT automatically put the first cell of an existing row into edit mode when tabbed to', () => {
+    it('should NOT put the first cell of an existing row into edit mode when tabbed to', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
       newRowOptionsStub.newRowData = { description: null };
@@ -658,7 +657,7 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
     });
 
-    it('should automatically put the first cell of a new row into edit mode when tabbed to', () => {
+    it('should ALWAYS put the first cell of a new row into edit mode when tabbed to', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
       dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
@@ -674,7 +673,31 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0,0);
     });
 
-    it('should automatically put the first cell of a new row into edit mode when inserted and no other rows exist', () => {
+    it('should put the first cell of an auto added new row into edit mode when inserted and no other rows exist', () => {
+      // Arrange
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      const requiredRuleFake = { type: 'custom', validationCallback: (e) => (true) };
+      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue({ visibleIndex: 0, validationRules: [requiredRuleFake] });
+
+      dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+      dataGridStub.instance.focus = jasmine.createSpy('focus'),
+      dataGridStub.instance.editCell= jasmine.createSpy('editCell'),
+      newRowOptionsStub.autoAddNewRow = true;
+      newRowOptionsStub.newRowData = { description: null }
+      subject.initialize(dataGridStub, newRowOptionsStub, []);
+
+      // Act
+      subject.addRow();
+      dataGridStub.instance.onContentReady();
+
+      // Assert
+      expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(0, 0);
+      expect(dataGridStub.instance.focus).toHaveBeenCalledWith({ mockElement: true });
+      expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0, 0);
+    });
+
+    it('should ALWAYS put the first cell of a manually added row into edit mode', () => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
