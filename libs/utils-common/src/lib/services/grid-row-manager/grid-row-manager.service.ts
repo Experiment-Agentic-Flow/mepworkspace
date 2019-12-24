@@ -46,7 +46,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
     // Keep track when cell has been put into edit mode. Using editor close as the marker as we get phantom editor opened events.
     newRowCellEdit$.pipe(
-      filter((cellEdit) => !cellEdit.isEditing),
+      filter((cellEdit) => !cellEdit.isEditing && !this.newRowModel.columnInfo[cellEdit.columnIndex].hasEnteredEditMode),
       map((cellEdit) => cellEdit.columnIndex)
     )
       .subscribe((columnIndex) => {
@@ -58,7 +58,6 @@ export class GridRowManagerService<T extends { id: string }> {
     // that if the user stops editing and does not edit again within 1 second that they are finished. This will then remove
     // the "inserted" flag so that the row sorts as per existing items in the grid.
     newRowCellEdit$.pipe(
-      throttleTime(40), // Filter out random editor open event during focus lost that would incorrectly report we are editing again.
       switchMap(cellEdit => !cellEdit.isEditing ? timer(1000).pipe(take(1), mapTo(true)) : of(false)),
       filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid)
     )
@@ -270,9 +269,10 @@ export class GridRowManagerService<T extends { id: string }> {
    */
   private onRowUpdating = (e) => {
     // Don't save if this is a new row and all the required fields have not been filled.
-    // Also checking the keys match here as we could be updating a new row that has become valid and also be in the process of
-    // adding another new row in which case we want to ignore the current new row model.
-    if (e.key.id === this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) return;
+    // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
+    // The model could be re-initalised (resulting in isValid flags being reset) at the same time this event fires and the save being lost.
+    // A safer approach would be to check when adding the row if all fields are valid and if so wait for the expected update to finish before adding a new.
+    if (!this.newRowModel.areAllRequiredFieldsValid) return;
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
 
