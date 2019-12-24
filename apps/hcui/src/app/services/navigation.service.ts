@@ -16,6 +16,20 @@ export class NavigationService {
       licenseFacade.featurePhysicalDrawings$, licenseFacade.featureScheduleItems$, estimateFacade.estimateSetupUrlForEstimate$).pipe(
         map(([menu, estimate, drawings, physicalDrawingsFeature, scheduleItemsFeature, estimateSetupUrlForEstimate]) => {
 
+          if (physicalDrawingsFeature && estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) {
+            this.menuEstimateSetupItems$ = of([
+              { text: "Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
+              { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+            ]);
+          }
+          else {
+            this.menuEstimateSetupItems$ = of([
+              { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
+              { text: "Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
+              { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+            ]);
+          }
+
           if (!scheduleItemsFeature) {
             // User does NOT have TruEst_Schedule_Items feature flag
             const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
@@ -49,11 +63,5 @@ export class NavigationService {
             return otherMenuItems;
           }
         }));
-
-    this.menuEstimateSetupItems$ = of([
-      { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
-      { text: "Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
-      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
-    ]);
   }
 }
