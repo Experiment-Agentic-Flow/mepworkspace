@@ -418,6 +418,28 @@ describe('Grid Row Manager Service', () => {
       expect(subject.dataGrid.dataSource[0]['inserted']).toBeFalsy();
       expect(subject.dataGrid.instance.refresh).toHaveBeenCalled();
     }));
+
+    fit('should scroll the added item into view when the new row position is set to bottom', ()=> {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      newRowOptionsStub.autoAddNewRow = true;
+      newRowOptionsStub.newRowPosition = 'bottom'
+      newRowOptionsStub.newRowData = { id: null, description: null, quantity: null }
+      subject.initialize(dataGridStub, newRowOptionsStub, []);
+      const addedId = subject.addRow();
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: addedId } });
+      
+      subject.addRow();
+      dataGridStub.instance.onRowPrepared({ rowIndex: 1, data: { id: addedId } });
+      
+      const args = { component: { 
+        getScrollable: () => ({ scrollTo: jasmine.createSpy('scrollTo'), scrollHeight: ()=> 1}) } 
+      };
+      dataGridStub.instance.onContentReady(args);
+
+      expect(args.component.getScrollable().scrollTo).toHaveBeenCalled();
+
+    });
   });
 
   describe('Add New Row, Auto Insert', () => {
