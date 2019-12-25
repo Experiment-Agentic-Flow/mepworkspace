@@ -23,7 +23,8 @@ export const environment = {
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
-    //summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    //summaryV2_URI : "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
@@ -42,7 +43,8 @@ export const environment = {
     takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
     //luckinsURI : "http://localhost:49792",
     //summaryURI : "http://localhost:44074/summaries/summary",
-    summaryURI: "https://localhost:5001/summaries/summary",
+      //summaryURI : "http://localhost:44074/summaries/summary",
+      summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //pricingUpdateURI: "https://localhost:49769/priceupdates",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
@@ -59,5 +61,5 @@ export const environment = {
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
 
-    useTakeoffV2: false
+    useTakeoffV2: true 
 };
