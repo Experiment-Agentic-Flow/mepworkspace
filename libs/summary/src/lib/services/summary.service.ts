@@ -4,11 +4,12 @@ import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
-import { VendorView } from "../models/vendor.model";
-
 
 @Injectable()
 export class SummaryService {
+
+  private useV2: boolean = this.summaryConfig.useTakeoffV2;
+
   constructor(private summaryConfig: SummaryConfig, private httpClient: HttpClient) { }
 
   applyPricingUpdate(estimateId: string): Observable<boolean> {
@@ -16,11 +17,22 @@ export class SummaryService {
   }
 
   getSummary(id: string): Observable<TakeoffSummary> {
-    return this.httpClient.get<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${id}`);
+    if (this.useV2) {
+      return this.httpClient.get<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/${id}`);
+    }
+    else {
+      return this.httpClient.get<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${id}`);
+    }
+    
   }
 
   putSummary(summary: TakeoffSummary): Observable<TakeoffSummary> {
-    return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+    if (this.useV2) {
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/${summary.id}`, summary);
+    }
+    else {
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+    }
   }
 
   postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {

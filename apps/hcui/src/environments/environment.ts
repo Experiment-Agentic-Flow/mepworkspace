@@ -12,9 +12,13 @@ export const environment = {
     authenticationURI : "https://dev-services.trimbleplatform.ninja/authentications",
     licenseURI : "https://dev-services.trimbleplatform.ninja/licenses",
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
+    //takeoffV2_URI:  "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
-    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates",
+    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
+    consumerURI : "https://dev-services.trimbleplatform.ninja/estimates/consumer",
+    picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist/v2",
+    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system/v2",
     drawingsURI : "https://dev-services.trimbleplatform.ninja/drawings",
     drawingScalesURI : "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU : "HON-LCC-PROD-D",
@@ -30,8 +34,12 @@ export const environment = {
     //closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
-    //estimateURI : "http://localhost:49791/estimates",
+    //estimateURI : "http://localhost:49791/estimates/estimate",
+    //consumerURI: "http://localhost:49791/estimates/consumer",
+    //picklistURI: "http://localhost:49791/estimates/picklist/v2",
+    //systemURI: "http://localhost:49791/estimates/system/v2",
     //takeoffURI : "http://localhost:49792/takeoffs",
+    takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
     //luckinsURI : "http://localhost:49792",
     //summaryURI : "http://localhost:44074/summaries/summary",
     summaryURI: "https://localhost:5001/summaries/summary",
@@ -48,5 +56,8 @@ export const environment = {
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json"
+    ipServiceURI: "https://api.ipify.org?format=json",
+    ampURI: "https://ecom-stg.trimblepaas.com/account",
+
+    useTakeoffV2: false
 };
