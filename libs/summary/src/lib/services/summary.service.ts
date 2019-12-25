@@ -35,7 +35,13 @@ export class SummaryService {
     }
   }
 
-  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {
-    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);  
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> { 
+    if (this.useV2) {
+ 
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}`, mantaEmailRequestModel);  
+    }
+    else {
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);  
+    }
   }
 }
