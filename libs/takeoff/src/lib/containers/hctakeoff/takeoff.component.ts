@@ -293,7 +293,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           );
 
           if(options.runEnded){
-            this.takeoffFacade.runEnded(true);
+            this.takeoffFacade.endRun();
           }
 
           this.clearNotificationMessage();
@@ -345,7 +345,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
-    this.takeoffFacade.runEnded(true);
+   // this.takeoffFacade.runEnded(true);
   }
 
   setPrimaryPayload(itemId) {
@@ -413,7 +413,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.clearNotificationMessage();
         console.log('Run cancelled');
-        this.takeoffFacade.runCancelled('');
+        this.takeoffFacade.runCancelled();
         //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
@@ -556,16 +556,16 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     switch (request.command) {
       case COMMAND.startRun:
-        this.takeoffFacade.runStarted(request.commandArgs, null);
+        this.takeoffFacade.startRun(request.commandArgs, null);
         break;
         case COMMAND.updateRun:
            this.takeoffFacade.updateRun(request.commandArgs, null);
            break;
       case COMMAND.endRun:
-        this.takeoffFacade.runEnded(true);
+        this.takeoffFacade.endRun();
         break;
       case COMMAND.cancelRun:
-        this.takeoffFacade.runCancelled("");
+        this.takeoffFacade.runCancelled();
         break;
       case COMMAND.deleteByTakeoffId:
       //  command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);

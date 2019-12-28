@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 
 import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, RunStarted, RunEnded, RunCancelled, RunUpdated, UpdateNewRunQuantity, EndRun } from './takeoff.actions';
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, NewRunStarted, NewRunEnded, NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun } from './takeoff.actions';
 import { TakeoffDeleteRequest } from './models/takeoff-delete';
 import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
@@ -113,28 +113,32 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  runStarted(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
-    this.store.dispatch(new RunStarted(takeoff, canvasMetrics));
+  startRun(drawingId: string, options?: any) {
+    this.store.dispatch(new StartNewRun(drawingId, options));
   }
 
-  updateRun(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
-    this.store.dispatch(new RunUpdated(takeoff, canvasMetrics));
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[]){
+    this.store.dispatch(new NewRunUpdated(options, canvasMetrics));
   }
 
   updateNewRunQuantity(quantity: number){
     this.store.dispatch(new UpdateNewRunQuantity(quantity));
   }
 
-  endRun(takeoff: AuditTrailRecord, canvasMetrics: CanvasObject[]){
-    this.store.dispatch(new EndRun(takeoff, canvasMetrics));
+  endRun(){
+    this.store.dispatch(new EndNewRun());
   }
 
-  runEnded(generateCommand: boolean){
-    this.store.dispatch(new RunEnded(generateCommand));
+  // runEnded(generateCommand: boolean){
+  //   this.store.dispatch(new NewRunEnded(generateCommand));
+  // }
+
+  cancelNewRun(){
+    this.store.dispatch(new CancelNewRun());
   }
 
-  runCancelled(takeoffId: string){
-    this.store.dispatch(new RunCancelled(takeoffId));
+  runCancelled(){
+    this.store.dispatch(new NewRunCancelled());
   }
 
   deleteTakeoff(drawingId: string, deleteId: any) {

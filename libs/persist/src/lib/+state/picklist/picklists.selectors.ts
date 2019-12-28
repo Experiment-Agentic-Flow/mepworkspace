@@ -72,6 +72,22 @@ const getAllItemSizes = createSelector(
   (state: PicklistsState) => state.selectedItemSizes
 );
 
+const getSelectedTakeoffItemId = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.selectedTakeoffItemId
+)
+
+const getSelectedTakeoffItem = createSelector(
+  getPicklistsState,
+  getSelectedTakeoffItemId,
+  (state: PicklistsState, itemId: string) =>{
+    if(state.listTakeoffParts.length > 0){
+      const result = state.listTakeoffParts.find(it => it['id'] === itemId);
+      return result ? Object.assign({}, result) : null;
+    }
+  }
+)
+
 //devnote: this is the size that was selected and row saved completed/last completed takeoff
 //from ticksheet grid,
 const getSelectedItemSize = createSelector(
@@ -190,5 +206,6 @@ export const picklistsQuery = {
   getAllJobItemPicklists,
   getCustomItemAvailable,
   getIsCreatingJobItem,
-  getIsGettingPricing
+  getIsGettingPricing,
+  getSelectedTakeoffItem
 };

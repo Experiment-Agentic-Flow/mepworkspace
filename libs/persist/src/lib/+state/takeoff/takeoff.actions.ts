@@ -30,11 +30,14 @@ export enum TakeoffActionTypes {
 
   ChangeTakeoffScale = "[Takeoff] Change Takeoff Scale",
 
-  RunStarted = "[Takeoff] Run Started",
-  RunUpdated = "[Takeoff] Run Updated",
-  EndRun = "[Takeoff] End Run",
-  RunEnded = "[Takeoff] Run Ended",
-  RunCancelled = "[Takeoff] Run Cancelled",
+  StartNewRun = "[Takeoff] Start New Run",
+  NewRunStarted = "[Takeoff] New Run Started",
+  UpdateNewRun = "[Takeoff] Update New Run",
+  NewRunUpdated = "[Takeoff] New Run Updated",
+  EndNewRun = "[Takeoff] End New Run",
+  NewRunEnded = "[Takeoff] New Run Ended",
+  CancelNewRun = "[Takeoff] Cancel New Run",
+  NewRunCancelled = "[Takeoff] New Run Cancelled",
   UpdateNewRunQuantity = "[Takeoff] New Run Quantity Updated"
 }
 
@@ -117,29 +120,46 @@ export class ChangeTakeoffScale implements Action {
   constructor(public payload: string, public scale: any) { }
  }
 
- export class RunStarted implements Action {
-  readonly type = TakeoffActionTypes.RunStarted;
-  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+
+
+ export class StartNewRun implements Action {
+  readonly type = TakeoffActionTypes.StartNewRun;
+  constructor( public drawingId: string, public options: any ) {}
 }
 
-export class RunUpdated implements Action {
-  readonly type = TakeoffActionTypes.RunUpdated;
-  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+ export class NewRunStarted implements Action {
+  readonly type = TakeoffActionTypes.NewRunStarted;
+  constructor( public payload: TakeoffViewModel ) {}
 }
 
-export class EndRun implements Action {
-  readonly type = TakeoffActionTypes.EndRun;
-  constructor( public takeoff: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+export class UpdateNewRun implements Action {
+  readonly type = TakeoffActionTypes.UpdateNewRun;
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
 }
 
-export class RunEnded implements Action {
-  readonly type = TakeoffActionTypes.RunEnded;
-  constructor( public generateCommand: boolean ) {}
+export class NewRunUpdated implements Action {
+  readonly type = TakeoffActionTypes.NewRunUpdated;
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
 }
 
-export class RunCancelled implements Action {
-  readonly type = TakeoffActionTypes.RunCancelled;
-  constructor( public takeoffId: string ) {}
+export class EndNewRun implements Action {
+  readonly type = TakeoffActionTypes.EndNewRun;
+  constructor() {}
+}
+
+export class NewRunEnded implements Action {
+  readonly type = TakeoffActionTypes.NewRunEnded;
+  constructor( public payload: TakeoffView, public generateCommand: boolean ) {}
+}
+
+export class CancelNewRun implements Action {
+  readonly type = TakeoffActionTypes.CancelNewRun;
+  constructor() {}
+}
+
+export class NewRunCancelled implements Action {
+  readonly type = TakeoffActionTypes.NewRunCancelled;
+  constructor() {}
 }
 
 export class UpdateNewRunQuantity implements Action {
@@ -151,8 +171,8 @@ export type TakeoffAction = ApiErrorTakeoff |
 LoadTakeoff | TakeoffLoaded | TakeoffRecordsLoaded |
 TakeoffLoadError | UnloadTakeoff | SaveTakeoff | TakeoffSaved |
 DeleteTakeoff | TakeoffDeleted | AddTakeoffCanvasCommand |
-ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale |
-RunStarted | RunUpdated | EndRun | RunEnded | RunCancelled | UpdateNewRunQuantity;
+ClearTakeoffCanvasCommand | TakeoffUpdated | ChangeTakeoffScale | StartNewRun |
+NewRunStarted | UpdateNewRun | NewRunUpdated | EndNewRun | NewRunEnded | CancelNewRun | NewRunCancelled | UpdateNewRunQuantity;
 
 export const fromTakeoffActions = {
   ApiErrorTakeoff,
@@ -169,10 +189,13 @@ export const fromTakeoffActions = {
   ChangeTakeoffScale,
   DeleteTakeoff,
   TakeoffDeleted,
-  RunStarted,
-  RunUpdated,
-  EndRun,
-  RunEnded,
-  RunCancelled,
+  StartNewRun: StartNewRun,
+  NewRunStarted: NewRunStarted,
+  UpdateNewRun: UpdateNewRun,
+  NewRunUpdated: NewRunUpdated,
+  EndNewRun: EndNewRun,
+  NewRunEnded: NewRunEnded,
+  CancelNewRun: CancelNewRun,
+  NewRunCancelled: NewRunCancelled,
   UpdateNewRunQuantity
 };

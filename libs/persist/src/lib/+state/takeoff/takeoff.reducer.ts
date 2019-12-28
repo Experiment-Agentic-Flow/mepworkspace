@@ -19,8 +19,7 @@ export interface TakeoffState {
   auditTrail: AuditTrailRecord[];
   list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
   selectedId?: string | number; // which Takeoff record has been selected
-  newRun: AuditTrailRecord;
-  newRunCanvasMetrics: CanvasObject[];
+  newRun: TakeoffViewModel;
   canvasCommands?: CanvasCommand[]; // incoming canvas commands
   activeCommand?: CanvasCommand; // currently executing canvas command
   loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
@@ -42,7 +41,6 @@ export const initialTakeoffState: TakeoffState = {
   auditTrail: null,
   list: [],
   newRun: null,
-  newRunCanvasMetrics: null,
   canvasCommands: [],
   activeCommand: null,
   loaded: false,
@@ -83,7 +81,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         canvasCommands: [],
         activeCommand: null,
         newRun: null,
-        newRunCanvasMetrics: null,
         loaded: false,
         takeoffSaving: false,
         runActive: false
@@ -159,38 +156,61 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
 
-    case TakeoffActionTypes.RunStarted: {
-      const valid = validateRun(action.takeoff);
+    case TakeoffActionTypes.NewRunStarted: {
+      const valid = validateRun(action.payload.secondaryPayload);
       state = {
         ...state,
-        newRun: action.takeoff,
+        newRun: action.payload,
         runActive: true,
         runValid: valid
       };
 
       break;
     }
-    case TakeoffActionTypes.RunUpdated: {
-      const valid = validateRun(action.takeoff);
+    case TakeoffActionTypes.NewRunUpdated: {
+      const options = action.options;
+      const metrics = action.canvasMetrics;
+
+      let newRun = state.newRun;
+      newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
+      newRun.secondaryPayload = options ? {...newRun.secondaryPayload, ...options}  : newRun.secondaryPayload;
+      const valid = validateRun(newRun.secondaryPayload);
+
       state = {
         ...state,
-        newRun: action.takeoff,
+        newRun: newRun,
         runActive: true,
         runValid: valid
       };
 
       break;
     }
-    case TakeoffActionTypes.RunEnded: {
+    case TakeoffActionTypes.NewRunEnded: {
+      const takeoffRecords = rehydrateTakeoffData(action.payload.takeoffRecords);
+      const allTakeoffData = buildTakeoffData(action.payload.auditList);
+
       state = {
         ...state,
+        //canvasMetrics: canvasMetrics,
+        auditTrail: takeoffRecords,
+        list: allTakeoffData,
+        footerPriceTotal: action.payload.totalPrice,
+        footerLaborTotal: action.payload.totalLabor,
+        loaded: true,
+        takeoffSaving: false,
         newRun: null,
-        runActive: false
+        runActive: false,
+        runValid: false
       };
+      // state = {
+      //   ...state,
+      //   newRun: null,
+      //   runActive: false
+      // };
 
       break;
     }
-    case TakeoffActionTypes.RunCancelled: {
+    case TakeoffActionTypes.NewRunCancelled: {
       state = {
         ...state,
         newRun: null,
@@ -202,8 +222,8 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     }
     case TakeoffActionTypes.UpdateNewRunQuantity: {
       const updatedRun = state.newRun;
-      if(updatedRun){
-        updatedRun.quantity = action.quantity;
+      if(updatedRun && updatedRun.secondaryPayload){
+        updatedRun.secondaryPayload.quantity = action.quantity;
       }
       state = {
         ...state,

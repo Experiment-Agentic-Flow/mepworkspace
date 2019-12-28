@@ -85,38 +85,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   customSizeItem: CustomSizeViewModel;
   newCustomSizeItem: CustomSizeViewModel;
 
-  newTakeoff: AuditTrailRecord = {
-    takeoffId: '',
-    id: '',
-    quantity: 0,
-    isValid: false,
-    systemColor: '',
-    systemId: '',
-    systemName: '',
-    picklistId: '',
-    picklistName: '',
-    jobItem: false,
-    itemId: '',
-    flatId: '',
-    fittingEntryId: '',
-    type: '',
-    customItem: false,
-    sizeId: '',
-    unitPrice: 0,
-    unitLabor: 0,
-    itemName: '',
-    materialName: '',
-    itemType: '',
-    manufacturerName: '',
-    userQuantityEdit: false,
-    drawingName: '',
-    estimateId: '',
-    priceTotal: 0,
-    laborTotal: 0,
-    sortOrder: null,
-    version: 0
-  };
-  addNewTakeoff = false;
+  selectedPicklists$ = this.picklistFacade.selectedPicklists$;
+  selectedPicklistId = null;
+  selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
+  selectedSize$ = this.picklistFacade.selectedItemSize$;
+
   appendExistingTakeoff = true;
   initNewRun = false;
   newRunInfo = null;
@@ -185,9 +158,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
     private logsFacade: LogsFacade,
-    private picklistFacade: PicklistsFacade,
+    public picklistFacade: PicklistsFacade,
     private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade,
+    public takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
     private ref: ChangeDetectorRef,
     private translocoDecimalPipe: TranslocoDecimalPipe,
@@ -261,32 +234,39 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    this.contentDataService.tsiItemCode$.pipe(takeWhile(() => this.alive), switchMap(id => {
-      if (!(id == null)) {
-        return this.contentDataService.getItemDetails(id);
-      }
-      return of(null);
-    })).subscribe((luckinsFitting: LuckinsFittingViewModel) => {
-      if (!(luckinsFitting == null)) {
-        const customItem: CreateJobItemModel = <any>{
-          itemName: luckinsFitting.basicDetails.shortDescription,
-          size: luckinsFitting.sizesString[0],
-          shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
-          laborHours: undefined,
-          unitPrice: undefined,
-          fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
-        };
-        this.picklistFacade.createNewJobItem(customItem);
-      }
-      this.contentDataService.setSearchItemStatus(false);
-    });
+    this.contentDataService.tsiItemCode$
+      .pipe(
+        takeWhile(() => this.alive),
+        switchMap(id => {
+          if (!(id == null)) {
+            return this.contentDataService.getItemDetails(id);
+          }
+          return of(null);
+        })
+      )
+      .subscribe((luckinsFitting: LuckinsFittingViewModel) => {
+        if (!(luckinsFitting == null)) {
+          const customItem: CreateJobItemModel = <any>{
+            itemName: luckinsFitting.basicDetails.shortDescription,
+            size: luckinsFitting.sizesString[0],
+            shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
+            laborHours: undefined,
+            unitPrice: undefined,
+            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+          };
+          this.picklistFacade.createNewJobItem(customItem);
+        }
+        this.contentDataService.setSearchItemStatus(false);
+      });
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(takeWhile(() => this.alive)).subscribe(result => this.isUKLicense = result);
+    this.licenseFacade.isUkLicenseFlag$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(result => (this.isUKLicense = result));
 
     this.contentDataFacade.takeOffItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-      if(result != null) {
+      if (result != null) {
         //get price result and map LuckinsPriceVM to PricingVM
-        this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel> {
+        this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
           fittingId: result.tsiItemCode,
           price: result.price,
           labor: result.labor,
@@ -295,6 +275,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         });
       }
     });
+
+
+    this.picklistFacade.takeoffPicklistId$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(result => (this.selectedPicklistId = result));
+
   }
 
   bindHotkeys() {
@@ -377,6 +363,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.tickSheetDataGrid.instance.searchByText(e.value);
   }
 
+  addNewCreateCustomItem(customItemInfo) {
+    this.createCustomItem(customItemInfo.itemName, customItemInfo.picklistId);
+  }
+
   createCustomItem(itemName: string, picklistId: string) {
     this.createJobItem = new NewJobItemViewModel();
     this.createJobItem.itemName = itemName;
@@ -448,7 +438,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-       // this.cancelRun();
+        // this.cancelRun();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         // if (this.initNewRun) {
@@ -804,7 +794,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
-      this.takeoffTicksheetDataEvent.emit({takeoff: newRecord});
+      this.takeoffTicksheetDataEvent.emit({ takeoff: newRecord });
 
       this.userQuantityEdit = false;
       this.isEditing = false;
@@ -913,7 +903,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.initNewRun = true;
           this.newRunInfo = ekp;
           this.loadingEvent.emit(true);
-
         }
       }
     } else {
@@ -1084,7 +1073,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {
-    if(this.isUKLicense) {
+    if (this.isUKLicense) {
       this.fetchPriceForLuckinsItems(fittingEntryId);
     } else {
       this.picklistFacade.selectItemSize(sizeId, rowIndex);
@@ -1092,7 +1081,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    if(this.isUKLicense) {
+    if (this.isUKLicense) {
       this.contentDataFacade.unloadPricing();
     }
 
@@ -1115,195 +1104,152 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     return formattedResult;
   }
 
-  //ADD NEW TAKEOFF NEW WORKFLOW METHODS
-
   startNewTakeoff() {
-    this.addNewTakeoff = true;
-    this.newTakeoff.id = Guid.create().toString();
-    this.newTakeoff.takeoffId = Guid.create().toString();
-    this.newTakeoff.version = 1;
-    this.addRowInit = true;
-    this.newTakeoff.quantity = 0;
-    this.newTakeoff.sortOrder = this.sortDate;
-    //to save keystrokes/speed of ticksheet, we're settting values in the next row to
-    //previous row
-
+    let options = null;
     if (this.activeAuditTrail && this.activeAuditTrail.length > 0) {
       //devnote: copy values from last row taken off which will always be
       //the last record in the list
       const activeAuditTrialLength = this.activeAuditTrail.length - 1;
-      this.newTakeoff.systemColor = this.activeAuditTrail[activeAuditTrialLength].systemColor;
-      this.newTakeoff.systemId = this.activeAuditTrail[activeAuditTrialLength].systemId;
-      this.newTakeoff.systemName = this.activeAuditTrail[activeAuditTrialLength].systemName;
-      this.newTakeoff.picklistId = this.activeAuditTrail[activeAuditTrialLength].picklistId;
-      this.newTakeoff.flatId = this.activeAuditTrail[activeAuditTrialLength].flatId; //is concatenation of this.activeAuditTrail[activeAuditTrialLength].picklistId + '|' + this.activeAuditTrail[activeAuditTrialLength].systemId;
-      this.newTakeoff.jobItem = this.activeAuditTrail[activeAuditTrialLength].jobItem;
-      this.newTakeoff.type = null; //will set this accordingly in takeoffItemChanged function
-      this.newTakeoff.sizeId = null; //will set this to previous row's sizeId in takeoffItemChanged function
+      const existingPicklistId = this.activeAuditTrail[activeAuditTrialLength].picklistId;
+      options = {
+        systemColor: this.activeAuditTrail[activeAuditTrialLength].systemColor,
+        systemId: this.activeAuditTrail[activeAuditTrialLength].systemId,
+        systemName: this.activeAuditTrail[activeAuditTrialLength].systemName,
+        picklistId: this.activeAuditTrail[activeAuditTrialLength].picklistId,
+        flatId: this.activeAuditTrail[activeAuditTrialLength].flatId, //is concatenation of this.activeAudit
+        jobItem: this.activeAuditTrail[activeAuditTrialLength].jobItem,
+        picklistName: ''
+      };
+
       this.systems.forEach(x => {
-        if (x.picklistId === this.newTakeoff.picklistId) {
-          this.newTakeoff.picklistName = x.picklistName;
+         if (x.picklistId === existingPicklistId) {
+          options.picklistName = x.picklistName;
         }
       });
 
-      this.picklistFacade.selectTakeoffPicklist(this.newTakeoff.picklistId);
+      this.picklistFacade.selectTakeoffPicklist(existingPicklistId);
     } else {
       // items and sizes need to be cleared
       this.picklistFacade.resetSelectedPicklist();
     }
-  }
 
-  resetNewTakeoff() {
-    this.newTakeoff.takeoffId = '';
-    this.newTakeoff.id = '';
-    this.newTakeoff.quantity = 0;
-    this.newTakeoff.isValid = false;
-    this.newTakeoff.systemColor = '';
-    this.newTakeoff.systemId = '';
-    this.newTakeoff.systemName = '';
-    this.newTakeoff.picklistId = '';
-    this.newTakeoff.picklistName = '';
-    this.newTakeoff.jobItem = false;
-    this.newTakeoff.itemId = '';
-    this.newTakeoff.flatId = '';
-    this.newTakeoff.fittingEntryId = '';
-    this.newTakeoff.type = '';
-    this.newTakeoff.customItem = false;
-    this.newTakeoff.sizeId = '';
-    this.newTakeoff.unitPrice = 0;
-    this.newTakeoff.unitLabor = 0;
-    this.newTakeoff.itemName = '';
-    this.newTakeoff.materialName = '';
-    this.newTakeoff.itemType = '';
-    this.newTakeoff.manufacturerName = '';
-    this.newTakeoff.userQuantityEdit = false;
-    this.newTakeoff.drawingName = '';
-    this.newTakeoff.estimateId = '';
-    this.newTakeoff.priceTotal = 0;
-    this.newTakeoff.laborTotal = 0;
-    this.newTakeoff.sortOrder = null;
-    this.newTakeoff.version = 0;
+    this.takeoffFacade.startRun(this.activeDrawing.id, options);
   }
 
   addNewTakeoffSystemChanged(event) {
-    const material = this.getPicklistById(event.value);
-    if (this.activeRun) {
-      this.cancelRun();
-    }
+    const material = this.getPicklistById(event);
+    let options: AuditTrailRecord = {
+      systemId: null,
+      systemName: null,
+      systemColor: null,
+      picklistId: null,
+      picklistName: null,
+      jobItem: null,
+      fittingEntryId: null
+    };
 
     if (material) {
-      this.newTakeoff.systemId = material.systemId;
-      this.newTakeoff.systemName = material.systemName;
-      this.newTakeoff.systemColor = material.color;
-      this.newTakeoff.picklistId = material.picklistId;
-      this.newTakeoff.picklistName = material.picklistName;
-      this.newTakeoff.jobItem = material.jobItem;
-      this.newTakeoff.fittingEntryId = '';
+      options.systemId = material.systemId;
+      options.systemName = material.systemName;
+      options.systemColor = material.color;
+      options.picklistId = material.picklistId;
+      options.picklistName = material.picklistName;
+      options.jobItem = material.jobItem;
+      options.fittingEntryId = '';
 
       this.picklistFacade.selectTakeoffPicklist(material.picklistId);
+    }
+
+    if(options.systemId){
+      this.takeoffFacade.updateRun(options, null);
     }
   }
 
   addNewTakeoffItemChanged(event) {
-    if (event) {
-      if (this.activeRun) {
-        this.cancelRun();
-      }
+    let options: AuditTrailRecord = {
+      type: null,
+      fittingEntryId: null,
+      quantity: 0,
+      customItem: false,
+      materialName: null,
+      itemType: null,
+      manufacturerName: null,
+      sizeId: null
+    };
+
       if (event.fittingEntryId) {
-        this.newTakeoff.type = event.type;
-        this.newTakeoff.fittingEntryId = this.newTakeoff.itemId = event.fittingEntryId;
-        this.newTakeoff.quantity = 0;
+        options.type = event.type;
+        options.fittingEntryId = options.itemId = event.fittingEntryId;
+        options.quantity = 0;
         if (event.fittingEntryId.startsWith('cust_')) {
-          this.newTakeoff.customItem = true;
+          options.customItem = true;
         } else {
-          this.newTakeoff.customItem = false;
+          options.customItem = false;
         }
         this.picklistFacade.selectTakeoffItem(event.fittingEntryId);
 
-        const selectedFitting: TakeoffPartView = this.items.find(
-          item => item.fittingEntryId === this.newTakeoff.fittingEntryId
-        );
-        if(selectedFitting){
-        this.newTakeoff.materialName = selectedFitting.materialName;
-        this.newTakeoff.itemType = selectedFitting.product;
-        this.newTakeoff.manufacturerName = selectedFitting.manufacturerName;
-        const item = this.getItemById(this.newTakeoff.itemId);
-        this.newTakeoff.itemName = item.itemName;
+        const selectedFitting: TakeoffPartView = this.items.find(item => item.fittingEntryId === event.fittingEntryId);
+        if (selectedFitting) {
+          options.materialName = selectedFitting.materialName;
+          options.itemType = selectedFitting.product;
+          options.manufacturerName = selectedFitting.manufacturerName;
+          const item = this.getItemById(event.fittingEntryId);
+          options.itemName = item.itemName;
         }
 
         if (this.autoAssignedSize !== 'sizeNotFound') {
-          this.newTakeoff.sizeId = this.autoAssignedSize;
-          this.picklistFacade.selectItemSize(this.newTakeoff.sizeId, 0);
+          options.sizeId = this.autoAssignedSize;
+          this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
         }
 
-
-        this.startNewTakeoffRun(this.newTakeoff);
-
+        this.takeoffFacade.updateRun(options, null);
       } else {
-        this.createCustomItem(event.name, this.newTakeoff.picklistId);
+        if(event.name && this.selectedPicklistId){
+          this.createCustomItem(event.name, this.selectedPicklistId);
+        }
+
       }
-
-
-
-    }
   }
 
   addNewTakeoffSizeChanged(event) {
-   // this.currentSizeOnEdit = ekp.value === null ? event.value : ekp.value;
-   // this.currentRowIndexOnEdit = ekp.row.rowIndex;
+    let options: AuditTrailRecord = {
+      sizeId: null
+    }
     if (event && event.tag) {
       this.customSizeItem = new CustomSizeViewModel();
-      //this.customSizeItem.size = event.name;
+      this.customSizeItem.size = event.name;
       this.addCustomSizeVisible = true;
     } else {
       let value;
       if (event && event.value) {
         value = event.value;
-        //  ekp.data.isValid = true;
       } else if (event === 'No Size') {
         value = event;
-        // ekp.data.isValid = true;
       } else {
-        // ekp.data.isValid = false;
         // if no event.value they didn't select a valid size, reject
         return;
       }
-      this.newTakeoff.sizeId = value;
-      this.updateNewTakeoffRun(this.newTakeoff);
-
+      options.sizeId = value;
       this.picklistFacade.selectItemSize(value, 0);
+      this.takeoffFacade.updateRun(options, null);
     }
-    // if (ekp.data.quantity === 0) {
-    //   //start a new run if quantity is 0 and size has been changed
-    //   this.initNewRun = true;
-    //   this.newRunInfo = ekp;
-    //   this.loadingEvent.emit(true);
-    // }
   }
 
-  addNewTakeoffQuantityChanged(event){
-    this.newTakeoff.quantity = event ? event.value: 0;
-    this.updateNewTakeoffRun(this.newTakeoff);
+  addNewTakeoffQuantityChanged(event) {
+    let options: AuditTrailRecord = {
+      quantity: 0,
+      userQuantityEdit: true
+    }
+    options.quantity = event ? event.value: 0;
+    this.takeoffFacade.updateRun(options, null);
   }
 
-  startNewTakeoffRun(newTakeoff) {
-    this.takeoffTicksheetCanvasEvent.emit({
-      command: COMMAND.startRun,
-      commandArgs: newTakeoff,
-      message: null
-    });
+  cancelNewTakeoff() {
+    this.takeoffFacade.cancelNewRun();
   }
 
-  updateNewTakeoffRun(newTakeoff) {
-    this.takeoffTicksheetCanvasEvent.emit({
-      command: COMMAND.updateRun,
-      commandArgs: newTakeoff,
-      message: null
-    });
-  }
-
-  saveNewTakeoff() {
-    this.takeoffTicksheetDataEvent.emit({takeoff: this.newTakeoff, metrics: this.activeRun} );
-    this.startNewTakeoff();
+  endNewTakeoff() {
+    // this.takeoffTicksheetDataEvent.emit({takeoff: this.newTakeoff, metrics: this.activeRun} );
+    //   this.startNewTakeoff();
   }
 }
