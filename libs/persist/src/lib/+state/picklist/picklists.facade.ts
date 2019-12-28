@@ -17,6 +17,7 @@ export class PicklistsFacade {
   creating$ = this.store.pipe(select(picklistsQuery.getPicklistCreating));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
+  selectedTakeoffItem$ = this.store.pipe(select(picklistsQuery.getSelectedTakeoffItem));
 
   loadedPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getLoadedPicklistsForTenant));
   allPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getAllPicklistsForTenant));

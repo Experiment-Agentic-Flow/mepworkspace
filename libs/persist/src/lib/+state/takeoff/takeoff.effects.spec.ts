@@ -7,7 +7,7 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded, RunUpdated, AddTakeoffCanvasCommand, RunEnded, SaveTakeoff, RunStarted, RunCancelled } from './takeoff.actions';
+import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffService } from './services/takeoff.service';
 import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from './models/takeoff-model';
@@ -81,7 +81,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions = hot('-a-|', { a: new RunStarted(getMockAuditTrailRecord()) });
+      actions = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
       expect(effects.runStarted$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
       );
@@ -92,7 +92,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
-      actions = hot('-a-|', { a: new RunEnded(true) });
+      actions = hot('-a-|', { a: new NewRunEnded(null, true) });
       expect(effects.runEnded$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
       );
@@ -103,7 +103,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
-      actions = hot('-a-|', { a: new RunCancelled('takeoffid') });
+      actions = hot('-a-|', { a: new NewRunCancelled() });
       expect(effects.runCancelled$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand)})
       );
@@ -116,7 +116,7 @@ describe('TakeoffEffects', () => {
         itemId: 'objectGroupId',
         auditType: 'composite',
         primaryPayload: null,
-        secondaryPayload: null
+        secondaryPayload: getMockAuditTrailRecord()
     }
   }
 

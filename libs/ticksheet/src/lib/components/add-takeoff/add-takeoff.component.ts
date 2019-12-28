@@ -1,0 +1,180 @@
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { AuditTrailRecord, TakeoffPartView, FlatSystemsView } from '@hcworkspace/persist';
+import { Guid } from 'guid-typescript';
+import DataSource from 'devextreme/data/data_source';
+
+@Component({
+  selector: 'mep-add-takeoff',
+  templateUrl: './add-takeoff.component.html',
+  styleUrls: ['./add-takeoff.component.scss']
+})
+export class AddTakeoffComponent implements OnInit {
+
+  @Input() isRunActive = false;
+  @Input() isRunValid = false;
+  @Input() isStartTakeoffAllowed = false;
+  @Input() newRunOptions = null;
+
+  @Input() groupedSystems: DataSource = null;
+  @Input() systems: FlatSystemsView[] = null;
+  @Input() sizes: string[] = null;
+  @Input() configureMaterialParts: TakeoffPartView[] = null;
+  @Input() selectedSystem: string;
+  @Input() selectedItem: string;
+  @Input() selectedSize: string;
+
+
+  @Output() onStartNewTakeoff = new EventEmitter();
+  @Output() onCancelNewTakeoff = new EventEmitter();
+  @Output() onEndNewTakeoff = new EventEmitter();
+
+  @Output() onAddNewTakeoffSystemChanged = new EventEmitter();
+  @Output() onAddNewTakeoffItemChanged = new EventEmitter();
+  @Output() onAddNewTakeoffSizeChanged = new EventEmitter();
+  @Output() onAddNewTakeoffQuantityChanged = new EventEmitter();
+
+  @Output() onCreateCustomItem = new EventEmitter();
+  @Output() onCreateNewSize = new EventEmitter();
+
+
+  showNewTakeoffForm = false;
+
+  newTakeoff: AuditTrailRecord = {
+    takeoffId: '',
+    id: '',
+    quantity: 0,
+    isValid: false,
+    systemColor: '',
+    systemId: '',
+    systemName: '',
+    picklistId: '',
+    picklistName: '',
+    jobItem: false,
+    itemId: '',
+    flatId: '',
+    fittingEntryId: '',
+    type: '',
+    customItem: false,
+    sizeId: '',
+    unitPrice: 0,
+    unitLabor: 0,
+    itemName: '',
+    materialName: '',
+    itemType: '',
+    manufacturerName: '',
+    userQuantityEdit: false,
+    drawingName: '',
+    estimateId: '',
+    priceTotal: 0,
+    laborTotal: 0,
+    sortOrder: null,
+    version: 0
+  };
+
+  sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
+
+  constructor() { }
+
+  ngOnInit() {
+  }
+
+  //ADD NEW TAKEOFF NEW WORKFLOW METHODS
+  //Start takeoff emits event to fire
+
+  startNewTakeoff() {
+    this.showNewTakeoffForm = true;
+    this.onStartNewTakeoff.emit();
+  }
+
+  endNewTakeoff() {
+    this.onEndNewTakeoff.emit()
+  }
+
+  cancelNewTakeoff() {
+    this.resetNewTakeoff();
+    this.onCancelNewTakeoff.emit();
+  }
+
+  private resetNewTakeoff() {
+    this.newTakeoff.takeoffId = '';
+    this.newTakeoff.id = '';
+    this.newTakeoff.quantity = 0;
+    this.newTakeoff.isValid = false;
+    this.newTakeoff.systemColor = '';
+    this.newTakeoff.systemId = '';
+    this.newTakeoff.systemName = '';
+    this.newTakeoff.picklistId = '';
+    this.newTakeoff.picklistName = '';
+    this.newTakeoff.jobItem = false;
+    this.newTakeoff.itemId = '';
+    this.newTakeoff.flatId = '';
+    this.newTakeoff.fittingEntryId = '';
+    this.newTakeoff.type = '';
+    this.newTakeoff.customItem = false;
+    this.newTakeoff.sizeId = '';
+    this.newTakeoff.unitPrice = 0;
+    this.newTakeoff.unitLabor = 0;
+    this.newTakeoff.itemName = '';
+    this.newTakeoff.materialName = '';
+    this.newTakeoff.itemType = '';
+    this.newTakeoff.manufacturerName = '';
+    this.newTakeoff.userQuantityEdit = false;
+    this.newTakeoff.drawingName = '';
+    this.newTakeoff.estimateId = '';
+    this.newTakeoff.priceTotal = 0;
+    this.newTakeoff.laborTotal = 0;
+    this.newTakeoff.sortOrder = null;
+    this.newTakeoff.version = 0;
+  }
+
+  addNewTakeoffSystemChanged(event) {
+    this.onAddNewTakeoffSystemChanged.emit(event.value)
+  }
+
+  addNewTakeoffItemChanged(event) {
+    if (event) {
+      this.onAddNewTakeoffItemChanged.emit(event);
+     }
+  }
+
+  addNewTakeoffSizeChanged(event) {
+    if(event){
+      this.onAddNewTakeoffSizeChanged.emit();
+    }
+  }
+
+  addNewTakeoffQuantityChanged(event){
+    this.onAddNewTakeoffQuantityChanged.emit(event ? event.value: 0);
+  }
+
+  itemCustomSearch(searchTerm, itemData) {
+    return (
+      itemData.itemName.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0 ||
+      itemData.product.toLowerCase().indexOf(searchTerm.toLowerCase()) >= 0
+    );
+  }
+
+  itemSearchEnterClick() {
+    if (document.getElementsByClassName('ng-option-marked').length == 0) {
+      let createItemDiv = document.getElementById('createNewItemDiv');
+      if (createItemDiv) {
+        createItemDiv.click();
+      }
+    }
+  }
+
+  createCustomItem(itemName: string, picklistId: string) {
+    this.onCreateCustomItem.emit({itemName: itemName, picklistId: picklistId});
+  }
+
+  createNewSize() {
+    this.onCreateNewSize.emit();
+  }
+
+  onFocusInAction(e: any) {
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
+    inputEl.selectionStart = 0;
+    inputEl.selectionEnd = inputEl.value.length;
+  }
+
+}
