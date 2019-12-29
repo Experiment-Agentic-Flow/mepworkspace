@@ -6,7 +6,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { AutoFocusDirective } from './directives/auto-focus.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
-
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive'
+ 
 @NgModule({
   imports: [
     CommonModule,
@@ -14,8 +15,8 @@ import { SendQuoteComponent } from './components/send-quote/send-quote.component
     DxButtonModule,
     DxPopupModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent]
+  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective]
 
 })
 
