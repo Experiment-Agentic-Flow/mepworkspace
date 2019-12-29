@@ -47,10 +47,12 @@ div.field-label:not(:first-of-type){
   cursor: pointer;
 }
 
-.send-quote-header .t-input-error-message {
-  width: 100%;
-  flex-basis: 100%;
-}
+//not using at moment and will retire if pencil edit 
+//on template form field: 'subject' goes away
+// .send-quote-header .t-input-error-message {
+//   width: 100%;
+//   flex-basis: 100%;
+// }
 
 .send-quote-title {
   display: flex;
@@ -81,9 +83,9 @@ div.field-label:not(:first-of-type){
   overflow-y: auto;
 }
 
-.send-quote-scrollable {
-  height: calc(100% - 96px);
-  overflow-y: auto;
+.subject-info{
+  padding: 8px;
+  border-top: 1px solid $col_gray_1;
 }
 
 .estimator-info{

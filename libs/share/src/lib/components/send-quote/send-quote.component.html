@@ -1,7 +1,9 @@
 <form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
   [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
-  <div #sendQuoteTitle class="send-quote-header">
-    <div class="send-quote-title" *ngIf="!editingSubject">
+ <!-- pencil edit with a default value makes no sense for uniue values on the
+subject, enforcing unuiqueness w/directive-->
+  <!-- <div #sendQuoteTitle class="send-quote-header"> -->
+    <!-- <div class="send-quote-title" *ngIf="!editingSubject">
       {{sendQuoteModel.subject}}
       <i class="ticons ticons-edit" id="edit-send-quote-title" (click)="startEditSubject()"></i>
     </div>
@@ -12,13 +14,21 @@
       <div class="t-input-error-message" [hidden]="sendQuoteModel.subject.length > 0">
         Quote name is required
       </div>
-      <!-- This validation is different than the others because the form control shows/hides unlike the others -->
-    </div>
-    
+       This validation is different than the others because the form control shows/hides unlike the others  
+    </div> -->
+    <div class="subject-info">
+    <div class="field-label">Quote Subject</div>
+      <input id="subject" type="text" class="t-input" [(ngModel)]="sendQuoteModel.subject" 
+        required maxlength="255" name="subject" #subject="ngModel" [uniqueQuoteName]="this.subject"
+          placeholder="subject for vendor quote request email"/>
+        <div class="t-input-error-message" *ngIf="subject.errors?.uniqueName">There is already a
+          quote with that name.</div>
+        <div class="t-input-error-message" *ngIf="subject.invalid && submitQuoteForm.submitted">
+         Vendor Quote name is required
+      </div>
   </div>
-
+<!-- </div> -->
   <div class="send-quote-scrollable">
-    
     <div class="estimator-info">
       <div class="field-label">Estimator Name</div>
       <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName" 
