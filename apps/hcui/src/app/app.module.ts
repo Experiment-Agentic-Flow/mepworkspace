@@ -44,6 +44,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
@@ -64,6 +65,7 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
+import { ShareStateService } from './module-services/share-state.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -72,6 +74,7 @@ import { gainsightConfig } from './gainsight/gainsightConfig';
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},

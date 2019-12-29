@@ -5,20 +5,19 @@ import { PricedItemsComponent } from "./priced-items.component";
 import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
-import { hot } from "jasmine-marbles";
 import { EstimatesFacade, Currency, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -33,6 +32,23 @@ class BusyStubDirective {
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
 }
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueQuoteName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueQuoteNameValidatorStubDirective {
+  // tslint:disable-next-line: no-input-rename
+    @Input('uniqueQuoteName') originalName;
+    validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
+  }
 
 @Component({ selector: 'mep-grouping', template: '' })
 class MepGroupingTestDoubleComponent {
@@ -63,11 +79,11 @@ describe('Priced items component', () => {
       pricedItems$: of(),
       summaryLoaded$: of(),
       priceUpdateStatus$: of(),
-      updatePricedItemDiscountMultiplier(id, value) { },
-      updatePricedItemNetPrice(id, value) { },
-      updatePricedItemLaborHours(id, value) { },
-      updatePricedItemVendor(id, value) { },
-      updateSelectedPricedItems(ids) { },
+      updatePricedItemDiscountMultiplier() { },
+      updatePricedItemNetPrice() { },
+      updatePricedItemLaborHours() { },
+      updatePricedItemVendor() { },
+      updateSelectedPricedItems() { },
       saveSummary(){}
     };
 
@@ -99,7 +115,8 @@ describe('Priced items component', () => {
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
-        SendQuoteComponent
+        SendQuoteComponent,
+        UniqueQuoteNameValidatorStubDirective
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
@@ -1020,7 +1037,7 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake((items) => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => { });
 
     const eventData = {
       selectedRowKeys: ['item-1', 'item-2']
@@ -1136,7 +1153,6 @@ describe('Priced items component', () => {
 
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
@@ -1151,7 +1167,6 @@ describe('Priced items component', () => {
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
 
       expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
@@ -1215,7 +1230,6 @@ describe('Priced items component', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
-
       const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
       priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
 

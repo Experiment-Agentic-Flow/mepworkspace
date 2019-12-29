@@ -1,6 +1,5 @@
-import { VendorQuoteView } from './../../models/priced-item.model';
+
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { SummaryService } from './../../services/summary.service';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
@@ -18,8 +17,6 @@ import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel } from "@hcworkspace/share";
-import { Guid } from 'guid-typescript';
-import Lookup  from "devextreme/ui/lookup";
 import SelectBox from "devextreme/ui/select_box";
  // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
@@ -102,9 +99,6 @@ export class PricedItemsComponent implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) {
 
-    // this.summaryFacade.summary$.pipe(takeWhile(() => this.alive),
-    //   skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
-
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
       this.summaryFacade.priceUpdateStatus$
@@ -112,7 +106,7 @@ export class PricedItemsComponent implements OnDestroy {
     );
 
     this.sendQuoteModel = {
-      subject: "Vendor Quote",
+      subject: null,
       fromName: null,
       fromAddress: null,
       vendors: [
@@ -500,20 +494,13 @@ export class PricedItemsComponent implements OnDestroy {
       let summarySelected = new TakeoffSummaryModel();
       this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
         summarySelected = x;
-      })
-
-      //testing w/dummay vendor and textcontent payload for now
-      // sendQuoteModel.subject = "vq6"
-      // sendQuoteModel.textContent = "hi there!!"
-      // sendQuoteModel.vendors[0].vendorEmail = "karen_callaghan@trimble.com";
-      // sendQuoteModel.vendors[0].vendorName =  "karen";
+      });
       sendQuoteModel.summaryView = summarySelected;
-       
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
 
       // Maybe we should listen to success and add a spinner?
       // Also potentially clear the form, as now it saves the values for vendors, etc.
-      // Althought that *might?* be useful depending on if estimators often send quotes to same vendors or not
+      // Although that *might?* be useful depending on if estimators often send quotes to same vendors or not
       this.closeSendQuotePanel();
     }
 

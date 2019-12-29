@@ -1,17 +1,33 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { Directive, forwardRef, Input } from '@angular/core';
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueQuoteName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueQuoteNameValidatorStubDirective {
+  // tslint:disable-next-line: no-input-rename
+    @Input('uniqueQuoteName') originalName;
+    validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
+  }
 
 describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
-  
-
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SendQuoteComponent ],
+      declarations: [ SendQuoteComponent, UniqueQuoteNameValidatorStubDirective ],
       imports: [ FormsModule ]
     })
     .compileComponents();
