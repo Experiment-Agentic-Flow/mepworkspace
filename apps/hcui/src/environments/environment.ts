@@ -60,5 +60,5 @@ export const environment = {
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
 
-    useTakeoffV2: false
+    useTakeoffV2: true
 };
