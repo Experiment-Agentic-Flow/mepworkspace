@@ -29,5 +29,7 @@ export const persistConfig: TwinePersistConfig = {
     trialproductSKU: '',
     licenseURIv2: '',
     authenticationURIv2: '',
-    featureFlagURI: ''
+    featureFlagURI: '',
+    takeoffV2_URI: '',
+    useTakeoffV2: false
   }
