@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { PicklistsFacade, PersistConfigService, NewJobItemViewModel } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 describe('JobItemComponent', () => {
@@ -21,7 +22,7 @@ describe('JobItemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
+      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
       declarations: [ JobItemComponent ],
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },

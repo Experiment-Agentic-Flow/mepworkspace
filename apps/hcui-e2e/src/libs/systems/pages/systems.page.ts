@@ -1,9 +1,16 @@
-import { browser, by, ElementFinder } from "protractor";
-import { browserIsElementVisible, browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
-import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
+import { browser, by, ElementFinder, ElementArrayFinder } from "protractor";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
+
+export enum ItemLists {
+    CopperTypeL955Solder = "Copper, Type L, 95/5 Solder",
+    MalleableIronBlack150Thread = "Malleable Iron, Black, 150#, Thread",
+    CarbonSteelStdWtGroove = "Carbon Steel, Std Wt, Groove",
+    CarbonSteelStdWtButtWeld = "Carbon Steel, Std Wt, Butt Weld",
+    CopperTypeLPress = "Copper, Type L, Press",
+    PVCSCH80SolventCement = 'PVC, SCH 80, Solvent Cement',
+};
 
 export class SystemsPage {
-    takeoffButton = browser.element(by.id('btnBeginTakeoff'));
     defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
 
     addSystemButton = browser.element(by.id('btnAddSystem'));
@@ -14,19 +21,74 @@ export class SystemsPage {
 
     hotWaterUKSystem = browser.element(by.cssContainingText('.system-select-name', 'Hot water - Uk'));
     savedHotWaterUKSystem = browser.element(by.cssContainingText('.static-estimate-name', ' Hot water - Uk'));
+
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+
     addedSystemsList = browser.element(by.id('main-content')).element(by.tagName('mep-picklist')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
     allAddedSystems = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item"]'));
     selectedSystem = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item dx-list-item-selected"]')).first();
     selectedSystemNameHolder = this.selectedSystem.element(by.css('div[class="system-select-holder"]'));
     inputBoxOfSelectedSystem = this.selectedSystem.element(by.tagName('dx-text-box')).element(by.tagName('input'));
+    allItemListsInSelectedSystem = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit'));
 
-    getRequiredSystem(systemName): ElementFinder {
-        return browser.element(by.cssContainingText('.system-select-name', '' + systemName))
+    newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
+    itemListSelector = this.newItemListBox.element(by.id('materialSelector'));
+    itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
+    allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+
+    addItemListButton = browser.element(by.id('btnAddMaterialNew'));
+    getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
+    getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name.graytext', ' ' + systemName)); }
+
+    async getAllItemListsDescriptions(systemName: string): Promise<string[]> {
+        const itemListsDescriptions = [];
+
+        const allItemLists = await this.allAddedSystems.filter(async (systems) => {
+            const addedSystemName = await systems.element(by.className('static-estimate-name')).getText();
+            return addedSystemName === systemName;
+        }).first().all(by.css('div[class^="material-element"]'));
+
+        for (let i = 0; i < allItemLists.length; i++) {
+            const itemListDescription = await allItemLists[i].getText();
+            itemListsDescriptions.push(itemListDescription)
+        }
+
+        return itemListsDescriptions;
     }
 
-    getRequiredSavedSystem(systemName): ElementFinder {
-        return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName));
+    async getItemListDescriptionInEditMode(itemListNumber: number): Promise<string> {
+        return await this.allItemListsInSelectedSystem.get(itemListNumber).element(by.id('materialSelector')).element(by.css('div[class^="dx-dropdowneditor-input-wrapper"]')).all(by.tagName('input')).last().getAttribute('value');
+    }
+
+    async getRequiredItemListInEditMode(requiredItemList: ItemLists): Promise<string> {
+        return await this.allItemListsInSelectedSystem.filter(async (itemLists)=>{
+            const itemListDescription = await itemLists.element(by.id('materialSelector')).element(by.css('div[class^="dx-dropdowneditor-input-wrapper"]')).all(by.tagName('input')).last().getAttribute('value');
+            return itemListDescription === requiredItemList;
+        }).first();
+    }
+
+    async clickDeleteItemListButton(itemListNumber: number): Promise<void> {
+        await this.allItemListsInSelectedSystem.get(itemListNumber).element(by.css('button[class="material-remove"]')).click();
+    }
+
+    async getNumberOfItemsInSelectedSystem(): Promise<number> {
+        return await this.allItemListsInSelectedSystem.count();
+    }
+
+    async clickAddItemListButton(): Promise<void> {
+        await this.addItemListButton.click();
+    }
+
+    async clickItemListSelector(): Promise<void> {
+        await this.itemListSelector.click();
+        await browserWaitUntilVisibilityOf(this.itemListDropDownList, 120000);
+    }
+
+    async selectItemList(itemList: ItemLists): Promise<void> {
+        await this.allItemListOptions.filter(async (itemListOption) => {
+            const itemListDescription = await itemListOption.getText();
+            return itemListDescription === itemList;
+        }).first().click();
     }
 
     async clickCreateNewSystemButton(): Promise<void> {
@@ -41,7 +103,7 @@ export class SystemsPage {
     }
 
     async selectSystemForEditing(systemName: string): Promise<void> {
-        await this.allAddedSystems.filter(async (systems)=>{
+        await this.allAddedSystems.filter(async (systems) => {
             const addedSystemName = await systems.element(by.className('static-estimate-name')).getText();
             return addedSystemName === systemName;
         }).first().click();
@@ -77,6 +139,14 @@ export class SystemsPage {
         await this.addThisSystemButton.click();
         await browser.executeScript("arguments[0].scrollIntoView()", this.addSystemButton);
         await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
+    }
+
+    async isEditedSystemDisplayed(systemName: string): Promise<boolean> {
+        return await this.getRequiredSavedSystem(systemName).isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
     }
 
     async isUSDefaultSystemsDisplayed(): Promise<boolean> {
