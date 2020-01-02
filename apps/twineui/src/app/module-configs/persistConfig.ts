@@ -4,6 +4,9 @@ import { environment } from "../../environments/environment";
 export const persistConfig: TwinePersistConfig = {
     production : environment.production,
     estimateURI: environment.estimateURI,
+    consumerURI: environment.consumerURI,
+    picklistURI: environment.picklistURI,
+    systemURI: environment.systemURI,
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
     tpassUrl: environment.tpassUrl,
@@ -26,5 +29,7 @@ export const persistConfig: TwinePersistConfig = {
     trialproductSKU: '',
     licenseURIv2: '',
     authenticationURIv2: '',
-    featureFlagURI: ''
+    featureFlagURI: '',
+    takeoffV2_URI: '',
+    useTakeoffV2: false
   }
