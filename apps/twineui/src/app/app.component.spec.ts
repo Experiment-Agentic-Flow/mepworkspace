@@ -19,6 +19,7 @@ import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExte
 import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -65,6 +66,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
+        { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},
         { provide: MepAuthConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}}
       ]
