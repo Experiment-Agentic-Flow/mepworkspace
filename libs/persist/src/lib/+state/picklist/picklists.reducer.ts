@@ -271,6 +271,14 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
+
+    case PicklistsActionTypes.StartSpinnerForGettingPricing: {
+      state = {
+        ...state,
+        isGettingPricing: true
+      }
+      break;
+    }
   }
   return state;
 }
