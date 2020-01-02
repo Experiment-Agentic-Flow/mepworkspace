@@ -16,8 +16,9 @@ export class GridRowManagerService<T extends { id: string }> {
   private deletedRow = new ReplaySubject<T>(1);
   private config: NewRowConfig<T>;
   private _dataGrid: DxDataGridComponent;
-  private currentEditingRowIndex = -1;
+  private editingRowIndex = -1;
   private rowIndexMap: { [itemId: string]: number } = {};
+
 
   /**
    * Emits when an new added row has passed validation.
@@ -71,7 +72,7 @@ export class GridRowManagerService<T extends { id: string }> {
       filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid)
     )
       .subscribe(() => {
-        this.currentEditingRowIndex = -1;
+        this.editingRowIndex = -1;
         this.gridItems.forEach(i => delete i['inserted']);
         this.dataGrid.instance.refresh(); // neccessary to re-apply sorting.
       });
@@ -115,15 +116,15 @@ export class GridRowManagerService<T extends { id: string }> {
 
         columnOptions.validationRules.filter((rule) => rule.type === 'custom').forEach(rule => {
           const originalCallBack = rule.validationCallback;
-          rule.validationCallback = (e) => {
+          rule.validationCallback = (e) => { // Wrap validation callback so we can bypass as neccessary.
             const validatingRowIndex = this.rowIndexMap[e.data.id];
             if (validatingRowIndex !== this.newRowModel.rowIndex || this.newRowModel.areAllRequiredFieldsValid) {
-              return originalCallBack(e); // Call original callback for existing rows or the current new row which has passed validation.
+              return originalCallBack(e); // Return the result of the original callback for existing rows or the current new row which has passed validation.
             }
-            else if(validatingRowIndex === this.newRowModel.rowIndex) {
+            else if (validatingRowIndex === this.newRowModel.rowIndex) {
               const columnInfo = this.newRowModel.columnInfo[columnOptions.visibleIndex];
-              columnInfo.hasPassedRequiredValidation =  originalCallBack(e);
-              return true;
+              columnInfo.hasPassedRequiredValidation = originalCallBack(e);
+              return true; // Always pass validation for new rows.
             }
           }
         });
@@ -184,13 +185,19 @@ export class GridRowManagerService<T extends { id: string }> {
     if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) {
       this.editCell(this.newRowModel.rowIndex, 0);
       return;
-    };
-
-    this.gridItems.forEach(item => { delete item['inserted'] });
-    const item = this.newRowModel.createNewRowData();
-    this.gridItems.push(<any>_.cloneDeep(item));
-    this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
-    return item.id;
+    }
+    // No native way to check for invalid cells. We would need to track this ourselves similar to the new row model but for all rows.
+    else if (this.dataGrid.instance.getRowElement(this.editingRowIndex) && this.dataGrid.instance.getRowElement(this.editingRowIndex).length === 1 &&
+      this.dataGrid.instance.getRowElement(this.editingRowIndex)[0].getElementsByClassName('dx-datagrid-invalid')[0]) {
+      return;
+    }
+    else {
+      this.gridItems.forEach(item => { delete item['inserted'] });
+      const item = this.newRowModel.createNewRowData();
+      this.gridItems.push(<any>_.cloneDeep(item));
+      this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
+      return item.id;
+    }
   }
 
   /**
@@ -219,7 +226,7 @@ export class GridRowManagerService<T extends { id: string }> {
     // a. The row has been automatically inserted at first load.
     // b. The row has been automatically inserted and no other rows exist (occurs when a single new row is deleted).
     // c. The row has been manually inserted.
-    if (this.config.autoAddNewRow && this.newRowModel.key && this.currentEditingRowIndex === -1 ||
+    if (this.config.autoAddNewRow && this.newRowModel.key && this.editingRowIndex === -1 ||
       this.config.autoAddNewRow && this.newRowModel.key && this.gridItems.length === 1 ||
       !this.config.autoAddNewRow && this.newRowModel.key) {
 
@@ -228,13 +235,13 @@ export class GridRowManagerService<T extends { id: string }> {
         // Column index is key'd from the visible index which can be 1 or 0 depending on hidden columns which
         // is inconsistent and looks to be a bug with how it is reported. We always want to edit using the visible index 
         // that would start from 0 as that is what the editCell function expects.
-        this.editCell(this.newRowModel.rowIndex, 0); 
+        this.editCell(this.newRowModel.rowIndex, 0);
       }
     }
   }
 
   private onRowPrepared = (e) => {
-    if(e.data && this.rowIndexMap[e.data.id] === -1) return; // deleted rows still get "prepared", ignore them.
+    if (e.data && this.rowIndexMap[e.data.id] === -1) return; // deleted rows still get "prepared", ignore them.
 
     // This grid function getRowIndexForKey only works when we specify a data store and an associated key for the data source 
     // something we dont want to do as we are directly manipulating the underlying array. Creating our own map for ease of lookup.
@@ -242,7 +249,7 @@ export class GridRowManagerService<T extends { id: string }> {
       this.rowIndexMap[e.data.id] = e.rowIndex;
     }
     if (e.isEditing) {
-      this.currentEditingRowIndex = e.rowIndex;
+      this.editingRowIndex = e.rowIndex;
     }
   }
 
@@ -257,9 +264,9 @@ export class GridRowManagerService<T extends { id: string }> {
   */
   private onRowValidating = (e) => {
     if (!e.isValid && !e.brokenRules.find(x => !x.isValid)) {
-        e.isValid = true; // edge case for new row where it is being reported invalid but no rules have actually been broken.
+      e.isValid = true; // edge case for new row where it is being reported invalid but no rules have actually been broken.
     }
-    else if(!e.isValid) {
+    else if (!e.isValid) {
       this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
     }
   }
@@ -280,9 +287,9 @@ export class GridRowManagerService<T extends { id: string }> {
     for (const property in e.newData) {
       this.gridItems[updateIndex][property] = e.newData[property]
     }
-    if(e.key.id === this.newRowModel.key) {
+    if (e.key.id === this.newRowModel.key) {
       this.addedRow.next(this.gridItems[updateIndex]);
-      if(this.config.autoAddNewRow) this.addRow();
+      if (this.config.autoAddNewRow) this.addRow();
     }
     else {
       this.updatedRow.next(this.gridItems[updateIndex]);
@@ -290,9 +297,9 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onRowRemoved = (e) => {
-    if(this.newRowModel.key === e.key.id) {
+    if (this.newRowModel.key === e.key.id) {
       this.newRowModel.reset();
-      if(this.config.autoAddNewRow) this.addRow();
+      if (this.config.autoAddNewRow) this.addRow();
     }
     else {
       this.rowIndexMap[e.key.id] = -1
