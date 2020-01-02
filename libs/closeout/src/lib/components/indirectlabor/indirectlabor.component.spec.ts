@@ -185,7 +185,7 @@ describe('IndirectlaborComponent', () => {
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
