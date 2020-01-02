@@ -44,6 +44,9 @@ export class GetabComponent {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
     // publish our local snapsnot of state without updating from the server.
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.save.emit(this.generatePayload(addedItem));
+    });
     this.gridService.rowUpdated$.subscribe((updatedItem) => {
       this.save.emit(this.generatePayload(updatedItem));
     });
