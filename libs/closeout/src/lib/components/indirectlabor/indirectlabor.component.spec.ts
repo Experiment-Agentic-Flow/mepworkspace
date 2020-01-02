@@ -21,6 +21,7 @@ describe('IndirectlaborComponent', () => {
   };
 
   beforeEach(async(() => {
+    
     const closeoutFacadeStub = <any> {
       LaborLandingShow(x: boolean) {},
       DirectLaborTotalsShow(x: boolean) {}
@@ -33,6 +34,7 @@ describe('IndirectlaborComponent', () => {
     };
 
     const gridServiceStub = {
+      rowAdded$: of(),
       rowUpdated$: of(),
       rowDeleted$: of(),
       initialize: ()=> {}, 
@@ -41,7 +43,7 @@ describe('IndirectlaborComponent', () => {
       addRow: null
     }
 
-    TestBed.overrideProvider(GridRowManagerService, { useFactory: ()=> gridServiceStub }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
@@ -77,7 +79,6 @@ describe('IndirectlaborComponent', () => {
 
     // Assert
     expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
-    //[{ id: '1'}]
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
@@ -196,7 +197,7 @@ describe('IndirectlaborComponent', () => {
     await fixture.whenStable();
 
     // Act
-    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a' }); // New item edited
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'item a' }); // New item edited
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a'}]});

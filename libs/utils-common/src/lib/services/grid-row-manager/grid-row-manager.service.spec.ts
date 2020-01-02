@@ -5,7 +5,7 @@ describe('Grid Row Manager Service', () => {
 
   let dataGridStub : { 
     instance: {
-      addColumn, cancelEditData, columnOption, deleteRow, getCellElement, editCell, focus, refresh,
+      addColumn, cancelEditData, columnOption, deleteRow, getCellElement, getRowElement, editCell, focus, refresh,
       onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared, 
       onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged 
     }
@@ -36,6 +36,7 @@ describe('Grid Row Manager Service', () => {
         cancelEditData: ()=> {},
         deleteRow: ()=> {},
         getCellElement: () => {},
+        getRowElement: () => { return [{ getElementsByClassName() { return ({ }) } }] },
         editCell: () => {},
         addColumn: () => {}, 
         columnOption: () => ({ validationRules: [] }),
@@ -168,7 +169,7 @@ describe('Grid Row Manager Service', () => {
         expect((<any[]>subject.dataGrid.dataSource).length).toBe(2);
       });
   
-      it('should NOT add another new row if all required fields for the current row are not valid', () => {
+      it('should NOT add another new row if any required fields for the current new row are not valid', () => {
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
         
         const descriptionRuleFake = { type: 'custom', validationCallback: (e) => true };
@@ -192,6 +193,30 @@ describe('Grid Row Manager Service', () => {
         // Assert
         expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
       });
+
+      it('should NOT add another new row if an exiting row was edited and it is not currently valid', () => {
+        const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+        
+        const descriptionRuleFake = { type: 'custom', validationCallback: (e) => false };
+        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(()=> {
+          return ({ visibleIndex: 0, validationRules: [descriptionRuleFake] });
+        });
+        dataGridStub.instance.getRowElement = () => {
+          return [{ getElementsByClassName() { return ({ 0: { } }) } }];
+        };
+        newRowOptionsStub.newRowData = { description: null }
+        subject.initialize(<any>dataGridStub, newRowOptionsStub, [
+          { id: '1', description: 'existing item' }
+        ]);
+        dataGridStub.instance.onRowPrepared({ rowIndex: 0, isEditing: true, data: { id: '1' } });
+        descriptionRuleFake.validationCallback({ data: { id: '1' }}); // fake rule will flag as invalid.
+  
+        // Act
+        subject.addRow();
+        
+        // Assert
+        expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
+      });
     });
 
     describe('Validation', () => {
@@ -201,7 +226,7 @@ describe('Grid Row Manager Service', () => {
        */
       it('should NOT display required validation errors when editing a cell that is blank', () => {
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-        const requiredRuleFake = { type: 'custom', validationCallback: (e)=> (false) };
+        const requiredRuleFake = { type: 'custom', validationCallback: (e) => (false) };
 
         dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField) => {
           if(dataField === 'description' || dataField == 'quantity') {
