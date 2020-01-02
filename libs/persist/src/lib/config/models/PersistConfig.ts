@@ -7,6 +7,7 @@ export interface PersistConfig {
     systemURI: string;
     toolsURI: string;
     takeoffURI: string;
+    takeoffV2_URI: string;
     tpassUrl: string;
     redirectUrl: string;
     clientIdQ: string;
@@ -24,4 +25,6 @@ export interface PersistConfig {
     licenseURIv2: string;
     authenticationURIv2: string;
     featureFlagURI: string;
+
+    useTakeoffV2: boolean;
 }
