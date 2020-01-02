@@ -1,5 +1,4 @@
-import { SystemsPage } from "../pages/systems.page";
-import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { SystemsPage, ItemLists } from "../pages/systems.page";
 
 export async function addSystems(systemNames: string[]): Promise<void> {
   const systemsPage = new SystemsPage();
@@ -17,5 +16,33 @@ export async function renameSystem(systemName: string, newSystemName: string): P
 
   await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.enterNewSystemName(newSystemName);
+  await systemsPage.saveSelectedSystem();
+}
+
+export async function deleteItemListsForSelectedSystem(systemName: string, requiredItemList: ItemLists[]): Promise<void> {
+  const systemsPage = new SystemsPage();
+
+  await systemsPage.selectSystemForEditing(systemName);
+  let noOfItemLists = await systemsPage.getNumberOfItemsInSelectedSystem();
+  for (let itemListNumber = 0; itemListNumber < noOfItemLists; itemListNumber++) {
+    const itemListText = await systemsPage.getItemListDescriptionInEditMode(itemListNumber);
+    for (let i = 0; i < requiredItemList.length; i++) {
+      {
+        if (itemListText === requiredItemList[i]) {
+          await systemsPage.clickDeleteItemListButton(itemListNumber);
+          noOfItemLists = noOfItemLists - 1;
+        }
+      }
+    }
+    await systemsPage.saveSelectedSystem();
+  }
+}
+
+export async function addNewItemList(systemName: string, itemList: ItemLists): Promise<void> {
+  const systemsPage = new SystemsPage();
+  await systemsPage.selectSystemForEditing(systemName);
+  await systemsPage.clickAddItemListButton();
+  await systemsPage.clickItemListSelector();
+  await systemsPage.selectItemList(itemList);
   await systemsPage.saveSelectedSystem();
 }
