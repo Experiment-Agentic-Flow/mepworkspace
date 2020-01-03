@@ -10,9 +10,13 @@ export const environment = {
     logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftruest.trimble.com%3A%2Flogin",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     licenseURI : "https://services.trimbleplatform.com/licenses",
-    estimateURI : "https://services.trimbleplatform.com/estimates",
+    estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
+    consumerURI : "https://services.trimbleplatform.ninja/estimates/consumer",
+    picklistURI : "https://services.trimbleplatform.ninja/estimates/picklist/v2",
+    systemURI : "https://services.trimbleplatform.ninja/estimates/system/v2",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://services.trimbleplatform.com/takeoffs",
+    takeoffV2_URI: "https://services.trimbleplatform.com/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
     drawingsURI : "https://services.trimbleplatform.com/drawings",
@@ -20,6 +24,7 @@ export const environment = {
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
     summaryURI : "https://services.trimbleplatform.com/summaries/summary",
+    summaryV2_URI: "https://services.trimbleplatform.com/takeoffs/V2/summary",
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
@@ -35,5 +40,8 @@ export const environment = {
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
-    ipServiceURI: "https://api.ipify.org?format=json"
+    ipServiceURI: "https://api.ipify.org?format=json",
+    ampURI: "https://ecom-prd.trimblepaas.com/account",
+
+    useTakeoffV2: false
 };
