@@ -10,6 +10,7 @@ import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { addSystems,addNewItemList } from "../../systems/utils/add-system-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 
 
 describe('Add new system', () => {
@@ -24,39 +25,39 @@ describe('Add new system', () => {
   beforeAll(async (done) => {
 
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(TestEstimate);
+    await createNewEstimate(TestEstimate,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
 
     done();
 
   })
 
-  fit('Test01 add new pre-defined system from the list', async () => {
+  it('Test01 add new pre-defined system from the list', async () => {
     await drawingsPage.clickSelectSystemButton();
     await addSystems('Sanitary Vent');
-    //expect(await systemsPage.getRequiredSavedSystem('Sanitary Vent').isDisplayed()).toBe(true);
+    expect(await systemsPage.getRequiredSavedSystem('Sanitary Vent').isDisplayed()).toBe(true);
 
   })
 
-  fit('Test02 Add customised system', async () => {
+  it('Test02 Add customised system', async () => {
     await systemsPage.addSystemButton.click();
     await addNewItemList('Test',"Copper, Type L, 95/5 Solder");
-    //expect(await systemsPage.getRequiredSavedSystem('test').isDisplayed()).toBe(true);
+    expect(await systemsPage.getRequiredSavedSystem('Test').isDisplayed()).toBe(true);
 
   })
 
-  // it('Test03 Test to confirm that pre-defined system is added to Take-off list', async () => {
-  //   await secondaryNavigatioPage.clickTakeoffLink();
-  //   await ticksheetPage.clickStartTakeoffButton();
-  //   const allSystems = await ticksheetPage.getAllSystemNameInPicklist();
-  //   expect(allSystems.includes('Sanitary Vent'));
+  it('Test03 Test to confirm that pre-defined system is added to Take-off list', async () => {
+    await secondaryNavigatioPage.clickTakeoffLink();
+    await ticksheetPage.clickStartTakeoffButton();
+    const allSystems = await ticksheetPage.getAllSystemNameInPicklist();
+    expect(allSystems.includes('Sanitary Vent'));
 
-  // })
+  })
 
-  // it('Test04 Test to confirm that pre-defined system is added to Take-off list', async () => {
-  //   const allSystems = await ticksheetPage.getAllSystemNameInPicklist();
-  //   expect(allSystems.includes('test'));
+  it('Test04 Test to confirm that pre-defined system is added to Take-off list', async () => {
+    const allSystems = await ticksheetPage.getAllSystemNameInPicklist();
+    expect(allSystems.includes('test'));
 
-  // })
+  })
 
 
 })

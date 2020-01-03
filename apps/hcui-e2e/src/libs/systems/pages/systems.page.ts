@@ -28,17 +28,11 @@ export class SystemsPage {
     createNewSystemButton = browser.element(by.id("btnCreateNewSystem"));
     addthisButton = browser.element(by.id('btnSaveSystem'));
     selectSystemInputBox = browser.element(by.id('systemSelect')).element(by.css('div[class="ng-select-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    linkedText = browser.element(by.cssContainingText('span.ng-tag-label', 'Add item'));
-    addItemList = browser.element(by.id('btnAddMaterialNew'));
-    // itemListDropdown = browser.element(by.css('div[class="dx-texteditor-container"]')).element(by.css('div[class="dx-texteditor-buttons-container"]'));
-    //itemListDropDownList = browser.element(by.css('[class="dx-scrollable-content"]')); 
-    //itemListDropDownList = browser.element(by.id("dx-a89cfe9f-dc18-f510-5a67-452475d15a1f"));
-    allItemListOptions = browser.element.all(by.css('[class="dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable dx-dropdowneditor-overlay-flipped"]'));
+    addItem = browser.element(by.cssContainingText('span.ng-tag-label', 'Add item'));
+    itemList = browser.element(by.id('btnAddMaterialNew'));
+    allItemListOptions = browser.element.all(by.css('[class="dx-item dx-list-item"]'));
+    itemListDropDown = browser.element(by.id('materialSelector'));
 
-    
-    getPickListItem(pickListItem): ElementFinder {
-        return browser.element(by.cssContainingText('.dx-item dx-list-item', '' + pickListItem))
-    }
 
     getRequiredSystem(systemName): ElementFinder {
         return browser.element(by.cssContainingText('.system-select-name', '' + systemName))
@@ -67,25 +61,21 @@ export class SystemsPage {
         await browserWaitUntilElementIsClickable(this.createNewSystemButton, 120000);
     }
 
-    // async selectPickList(pickList:string):Promise<void>{
-    //     await browser.executeScript("arguments[0].scrollIntoView()", this.getPickListItem(pickList));
-    //     await this.getPickListItem(pickList).click();
-    //     await browserWaitUntilElementIsClickable(this.addthisButton, 120000);
-
-    // }
-
+    
     async clickCreateNewSystemButton(): Promise<void> {
         await browser.executeScript("arguments[0].scrollIntoView()", this.createNewSystemButton);
         await this.createNewSystemButton.click();
         await browserWaitUntilElementIsClickable(this.addthisButton, 120000);
     }
 
-    async saveSelectedSystem() {
-        await browser.executeScript("arguments[0].scrollIntoView()", this.addthisButton);
-        await this.addthisButton.click();
+    async saveSelectedSystem(): Promise<void> {
+        await browser.executeScript("arguments[0].scrollIntoView()", this.saveSystemButton);
+        await this.saveSystemButton.click();
+        await browser.executeScript("arguments[0].scrollIntoView()", this.addSystemButton);
         await browserWaitUntilElementIsClickable(this.addSystemButton, 120000);
-
     }
+
+  
     async isUSDefaultSystemsDisplayed(): Promise<boolean> {
         return await this.defaultUSSysyems.isDisplayed().then(() => {
             return true;
@@ -101,18 +91,21 @@ export class SystemsPage {
 
     async typeSelectSystemInputBox(systemName: any) {
         await this.selectSystemInputBox.sendKeys(systemName);
-        await browserWaitUntilVisibilityOf(this.linkedText, 120000);
+        await browserWaitUntilVisibilityOf(this.addItem, 120000);
 
     }
 
-    async clickLinkedText() {
-        await this.linkedText.click();
+    async clickAddItem() {
+        await this.addItem.click();
         await browserWaitUntilVisibilityOf(this.createNewSystemButton, 12000);
     }
 
-    async clickAddItemList() {
-        await this.addItemList.click();
-        //await browserWaitUntilVisibilityOf(this.itemListDropdown, 12000);
+    async clickItemList() {
+        await this.itemList.click();
+    }
+
+    async clickItemListDropDown() {
+        await this.itemListDropDown.click();
     }
 
     async selectItemList(itemList: ItemLists): Promise<void> {

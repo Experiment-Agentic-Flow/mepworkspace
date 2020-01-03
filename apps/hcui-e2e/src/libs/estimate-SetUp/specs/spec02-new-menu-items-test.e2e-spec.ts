@@ -5,6 +5,8 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
+import { LaborUnits } from "@hcworkspace/persist";
 
 describe('New Menu Items', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
@@ -14,7 +16,7 @@ describe('New Menu Items', () => {
   beforeAll(async (done) => {
     await browser.waitForAngularEnabled();
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewEstimate(estimateName);
+    await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     done();
   });
 

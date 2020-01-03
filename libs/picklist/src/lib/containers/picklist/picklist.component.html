@@ -6,14 +6,14 @@
           <div id="txtSelectSystem" class="page-module-titles">{{ t('title') }}</div>
           <div id="txtSystemPicklists">{{ t('description') }}</div>
         </div>
-        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()"
+        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
           id="btnAddSystem"></dx-button>
       </div>
       <div class="card-body-main">
         <div *ngIf="newSystemAddVisible">
-          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
+          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
             (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
-            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid"
+            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid" [nextAvailableColor]="nextAvailableColor"
             [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
           </mep-systemhost>
         </div>
@@ -28,6 +28,7 @@
   </div>
 
 </div>
+
 
 <div class="footer">
   <div class="next-button" *transloco="let t; read:'systems'">
