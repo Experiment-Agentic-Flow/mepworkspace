@@ -1,4 +1,4 @@
-import { Component, Renderer2, OnInit } from '@angular/core';
+import { Component, Renderer2, OnInit, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
@@ -7,6 +7,10 @@ import { Observable } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import { environment } from '../environments/environment';
+import * as LogRocket from 'logrocket';
+import { watch } from 'rxjs-watcher';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 @Component({
   selector: 'twine-root',
@@ -16,8 +20,8 @@ import { environment } from '../environments/environment';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
-  menuData= null;
-  menuItems: any[]= null;
+  menuData = null;
+  menuItems: any[] = null;
   showBusy$: Observable<boolean>;
 
   isMenuExpanded = true;
@@ -44,18 +48,19 @@ export class AppComponent implements OnInit {
     private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>
-    ) {
+    private readonly store: Store<AppState>,
+    @Inject(TwinePersistConfigService) public env: TwinePersistConfig
+  ) {
 
-      this.router.events
-        .pipe(filter(event => event instanceof NavigationEnd))
-        .subscribe((event: NavigationEnd) => {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
         this.showVerticalMenu = false;
         this.isModal = false;
         AppComponent.modalPaths.forEach(path => {
           if (event.url.indexOf(path) !== -1) {
-              this.isModal = true;
-              return;
+            this.isModal = true;
+            return;
           }
         });
       });
@@ -65,15 +70,27 @@ export class AppComponent implements OnInit {
 
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null)
-    ).subscribe(  (x) => {
+      filter(token => token !== null),
+      withLatestFrom(this.authFacade.isLogRocketEnabled$),
+      watch('LR setup')
+    ).subscribe(([x, lr]) => {
 
-        this.userName = x.name;
-        this.userEmail = x.email;
-
-        //register logged in user's name and email with gainsight
-        if (window['aptrinsic']) {
-          window['aptrinsic']('identify',
+      this.userName = x.name;
+      this.userEmail = x.email;
+      if (lr && this.env.logRocketProjectId) {
+        LogRocket.init(this.env.logRocketProjectId);
+        LogRocket.startNewSession();
+        LogRocket.identify(
+          this.userName,
+          {
+            name: this.userName,
+            email: this.userEmail
+          }
+        );
+      }
+      //register logged in user's name and email with gainsight
+      if (window['aptrinsic']) {
+        window['aptrinsic']('identify',
           {
             id: this.userEmail,  // Required for logged in app users
             email: this.userEmail,
@@ -83,8 +100,8 @@ export class AppComponent implements OnInit {
             id: 'Trimble - TWINE',  //Required
             name: 'Trimble - TWINE',
           });
-        }
       }
+    }
     );
 
     this.showBusy$ = this.store.select(state => state.isBusy);
@@ -102,7 +119,7 @@ export class AppComponent implements OnInit {
     ];
 
     this.menuData = [
-      { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
+      { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
     ];
   }
 
