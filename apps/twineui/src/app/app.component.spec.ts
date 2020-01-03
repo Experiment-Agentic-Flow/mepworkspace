@@ -86,6 +86,7 @@ describe('AppComponent', () => {
     spyOn(storeStub, 'select').and.returnValue(of(true))
     const fixture = TestBed.createComponent(AppComponent);
 
+    fixture.detectChanges();
     const mepBusy = fixture.debugElement
       .queryAll(By.directive(BusyStubDirective))
       .map(e => e.injector.get(BusyStubDirective))[0];
