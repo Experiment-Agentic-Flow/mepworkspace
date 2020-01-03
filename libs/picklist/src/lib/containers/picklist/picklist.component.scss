@@ -59,11 +59,11 @@
 
 .card-inner-body {
   border: 1px solid #e2e2e7;
-  min-height: 593px;  
+  min-height: 593px; 
   background-color: #F3F3F7 !important;
 }
 
-::ng-deep .card-body {
+.card-body {
   border: 1px solid #e2e2e7;
   height: 100%;
   padding: 0;
@@ -115,8 +115,8 @@
   }
 }
 
-::ng-deep .card {
-  border: 0;
+.card {
+  border: 0px;
 }
 
 ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {

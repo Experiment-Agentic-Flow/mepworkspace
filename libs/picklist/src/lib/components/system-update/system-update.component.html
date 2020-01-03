@@ -44,12 +44,9 @@
           + {{systemForEstimate.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
         </button>
       </div>
-
-
     </div>
 
     <div class="system-controls">
-       
       <div class="system-buttons">
         <div class="validation-div">
           <dx-validation-summary id="summary"></dx-validation-summary>
@@ -62,15 +59,9 @@
           (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName">
           {{ t('systems.saveChanges') }}
         </dx-button>
-
-
       </div>
     </div>
-
-  
-
   </div>
-
 
   <ng-template #isStatic>
     <div class="text-right" (mouseover)="isHovering=true" (mouseout)="isHovering=false">

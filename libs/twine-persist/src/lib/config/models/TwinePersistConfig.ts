@@ -4,6 +4,9 @@ export interface TwinePersistConfig {
     // At some point it would make sense to factor out the common properties. 
     production: boolean;
     estimateURI: string;
+    consumerURI: string;
+    picklistURI: string;
+    systemURI: string;
     toolsURI: string;
     takeoffURI: string;
     tpassUrl: string;
@@ -27,4 +30,7 @@ export interface TwinePersistConfig {
     licenseURIv2: string;
     authenticationURIv2: string;
     featureFlagURI: string;
+
+    takeoffV2_URI: string;
+    useTakeoffV2: boolean;
 }

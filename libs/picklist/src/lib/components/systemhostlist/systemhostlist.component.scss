@@ -25,14 +25,14 @@
   background: #F9F9FB;
 }
 
-  .background-edit{
-    background-color: #F3F3F7 !important;
-  }
-  
-  .background-view{
-    background: #F5F5F5 !important;
-  }
+.background-edit{
+  background-color: #F3F3F7 !important;
+}
 
-  ::ng-deep .dx-list-item-content{
-    padding: 0px;
-  }
+.background-view{
+  background: #F5F5F5 !important;
+}
+
+::ng-deep .dx-list-item-content{
+  padding: 0px;
+}

@@ -9,6 +9,7 @@ import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-systemselector',
@@ -86,7 +87,7 @@ export class SystemselectorComponent implements OnInit {
       this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
-        id: '',
+        id: Guid.create().toString(),
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
@@ -106,7 +107,7 @@ export class SystemselectorComponent implements OnInit {
     }
     
 
-    return { name: name, tag: true };
+    return { id: Guid.create().toString(), name: name, tag: true };
   }
 
 

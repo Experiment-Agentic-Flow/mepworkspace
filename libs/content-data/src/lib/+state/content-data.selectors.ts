@@ -3,7 +3,7 @@ import { CONTENTDATA_FEATURE_KEY, ContentDataState } from './content-data.reduce
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
-function isSearchViewModel(data:any[]):data is SearchResultsViewModel[] {
+function isSearchViewModel(data: any[]): data is SearchResultsViewModel[] {
   return data[0].fittingEntryID !== undefined;
 }
 
@@ -32,10 +32,10 @@ const getSelectedContentData = createSelector(
   getSelectedId,
   (contentData, id) => {
     let result: SearchResultsViewModel | LuckinsSearchResultsViewModel;
-    if(contentData && contentData.length > 0){
-      if(isSearchViewModel(contentData)){
+    if (contentData && contentData.length > 0) {
+      if (isSearchViewModel(contentData)) {
         result = contentData.find(it => it['fittingEntryID'] === id);
-      } else{
+      } else {
         result = contentData.find(it => it['tsiItemCode'] === id);
       }
     }
@@ -56,11 +56,17 @@ const getItemDetails = createSelector(
   }
 );
 
+const getLuckinsItemPrice = createSelector(
+  getContentDataState,
+  (state: ContentDataState) => state.price
+);
+
 export const contentDataQuery = {
   getLoaded,
   getSelectedId,
   getAllContentData,
   getSelectedContentData,
   getItemDetailsLoaded,
-  getItemDetails
+  getItemDetails,
+  getLuckinsItemPrice
 };
