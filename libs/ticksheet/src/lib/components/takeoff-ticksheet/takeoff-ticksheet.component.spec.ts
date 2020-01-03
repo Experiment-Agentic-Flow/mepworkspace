@@ -176,7 +176,8 @@ describe('TakeoffTicksheetComponent', () => {
     isTicksheetCollapsed$: of(false),
     startRun() {},
     updateRun(options, metrics) {},
-    cancelNewRun() {}
+    cancelNewRun() {},
+    endNewRun() {}
   };
 
   logsFacadeStub = <any>{
@@ -1266,7 +1267,7 @@ describe('TakeoffTicksheetComponent', () => {
         expect(arguments[0].userQuantityEdit).toBe(true);
       });
 
-      subject.addNewTakeoffQuantityChanged({value: 99});
+      subject.addNewTakeoffQuantityChanged(99);
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
@@ -1284,10 +1285,10 @@ describe('TakeoffTicksheetComponent', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.ngOnInit();
-      const spyCancelRun = spyOn(subject.takeoffFacade, 'cancelNewRun');
+      const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
 
-      subject.cancelNewTakeoff();
-      expect(spyCancelRun).toHaveBeenCalled();
+      subject.endNewTakeoff();
+      expect(spyEndRun).toHaveBeenCalled();
     });
 
 

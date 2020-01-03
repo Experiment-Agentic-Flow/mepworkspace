@@ -4,12 +4,9 @@ import { SettingsService } from '../../services/settings.service';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
-
   TakeoffFacade,
   TakeoffViewModel,
-
   AuditTrailRecord,
-
   PicklistsFacade,
   EstimatesFacade
 } from '@hcworkspace/persist';
@@ -17,7 +14,15 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
-import { CanvasCommand, TOOL_CATEGORY, ToolsService, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/canvas';
+import {
+  CanvasCommand,
+  TOOL_CATEGORY,
+  ToolsService,
+  CanvasObject,
+  CANVAS_CALLBACK,
+  COMMAND,
+  CanvasCommandRequest
+} from '@hcworkspace/canvas';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -130,7 +135,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private picklistFacade: PicklistsFacade,
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     // active user settings is still mocked
@@ -152,19 +157,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map( data => {
-        return getCurrencySymbol(data.toString(),"narrow")
-      }
-    ));
+      map(data => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
   }
 
   private streamActiveScale() {
     this.drawingsFacade.activeDrawingScale$.subscribe(activeScale => {
-      if ((activeScale && !this.activeScale) ||
-        (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)) {
+      if (
+        (activeScale && !this.activeScale) ||
+        (activeScale && this.activeScale && this.activeScale.id !== activeScale.id)
+      ) {
         this.setScale(activeScale);
-      }
-      else if (activeScale === undefined || activeScale === null) {
+      } else if (activeScale === undefined || activeScale === null) {
         const defaultScale = {
           id: 'defaultscale',
           identifier: {},
@@ -216,8 +222,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         if (!this.activeDrawing) {
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
-        }
-        else if (this.activeDrawing.id !== selectedDrawing.id) {
+        } else if (this.activeDrawing.id !== selectedDrawing.id) {
           //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
           this.takeoffFacade.unloadTakeoff();
           this.takeoffFacade.loadAll(selectedDrawing.id);
@@ -226,8 +231,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
         this.activeCommandId = null;
         this.clearNotificationMessage();
-      }
-      else {
+      } else {
         this.takeoffFacade.unloadTakeoff();
         this.displayNotificationMessage('Select a drawing from the list to the left.');
       }
@@ -235,7 +239,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   private streamCanvas() {
-    this.takeoffFacade.canvasMetrics$.pipe(watch('takeoffSmartContainerCanvasMetrics', 5000), takeWhile(() => this.alive))
+    this.takeoffFacade.canvasMetrics$
+      .pipe(
+        watch('takeoffSmartContainerCanvasMetrics', 5000),
+        takeWhile(() => this.alive)
+      )
       .subscribe(data => {
         this.activeAnnotations = _.cloneDeep(data);
       });
@@ -243,7 +251,11 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   //devnote: this is the ticksheet grid datasource
   private streamAuditTrial() {
-    this.takeoffFacade.auditTrail$.pipe(watch('takeoffSmartContainerAuditTrail', 5000), takeWhile(() => this.alive))
+    this.takeoffFacade.auditTrail$
+      .pipe(
+        watch('takeoffSmartContainerAuditTrail', 5000),
+        takeWhile(() => this.alive)
+      )
       .subscribe(data => {
         this.activeAuditTrail = _.cloneDeep(data);
       });
@@ -285,17 +297,22 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       }
 
       switch (event.action) {
-        case 'save':
-        let options = event.data.options;
-          this.takeoffFacade.saveTakeoff(
-            this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
-            event.data.groupCount
-          );
-
-          if(options.runEnded){
-            this.takeoffFacade.endRun();
+        case 'save': //fires when an existing object is modified on canvas
+          const options = event.data.options;
+          if (options.runEnded) {
+            //if the action is the result of an end new run we need to update state and let it handle it
+            this.takeoffFacade.endNewRun(true, {
+              drawingId: this.activeDrawing.id,
+              system: true,
+              item: false,
+              size: false
+            });
+          } else {
+            this.takeoffFacade.saveTakeoff(
+              this.createTakeoffSaveObject(this.activeDrawing.id, event.data.objects, event),
+              event.data.groupCount
+            );
           }
-
           this.clearNotificationMessage();
           break;
         case 'delete':
@@ -303,14 +320,14 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
 
-
           // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
           // double deleteTakeoff actions
           //not really redundant if delete action originates from the canvas
           // added new property to delete callback to indicate a need to delete from facade.
-          if(event.data.hardDelete) {
+          if (event.data.hardDelete) {
             const deleteId = event.data.objects[0].groupId;
-            this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId); }
+            this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, deleteId);
+          }
           break;
         default:
           console.log('Invalid data action');
@@ -319,7 +336,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   createTakeoffSaveObject(drawingId, objects, event): TakeoffViewModel {
-
     const objectGroupId = objects[0].groupId;
     const rawShapes = this.extractRawShape(objects);
 
@@ -334,7 +350,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetDataEvent(event: any) {
-
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
       itemId: event.takeoff.id,
@@ -345,7 +360,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
-   // this.takeoffFacade.runEnded(true);
+    // this.takeoffFacade.runEnded(true);
   }
 
   setPrimaryPayload(itemId) {
@@ -362,7 +377,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return rawShapes;
   }
   //placeholder for future input needed events
-  onInputRequired(event: any) { }
+  onInputRequired(event: any) {}
 
   onNotifyUser(event: any) {
     if (!event) return;
@@ -416,6 +431,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.runCancelled();
         //notify('Run cancelled', 'info', 2000);
         break;
+      case CANVAS_CALLBACK.endRunCallBack:
+        this.clearNotificationMessage();
+        break;
       case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
         this.calculatedScale = event.data.calculatedScale;
         if (this.activeCommandId) {
@@ -437,11 +455,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
-        let count = this.countRun(event.data.currentRun);
+        const count = this.countRun(event.data.currentRun);
         this.takeoffFacade.updateNewRunQuantity(count);
+        const rawShapes = this.extractRawShape(this.activeRun);
+        this.takeoffFacade.updateRun(null, rawShapes);
         break;
       default:
-       // console.log('No handler for canvas notify callback: ' + event.name);
+        // console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
   }
@@ -449,9 +469,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     let count = 0;
     let length = 0;
     currentRun.forEach(element => {
-      if(element.counted){
+      if (element.counted) {
         count++;
-        if(element.length){
+        if (element.length) {
           length += element.length;
         }
       }
@@ -535,7 +555,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
-
     if (this.activeCommandId) {
       this.clearActiveCommand(this.activeCommandId);
     }
@@ -558,9 +577,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case COMMAND.startRun:
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
-        case COMMAND.updateRun:
-           this.takeoffFacade.updateRun(request.commandArgs, null);
-           break;
+      case COMMAND.updateRun:
+        this.takeoffFacade.updateRun(request.commandArgs, null);
+        break;
       case COMMAND.endRun:
         this.takeoffFacade.endRun();
         break;
@@ -568,21 +587,20 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.runCancelled();
         break;
       case COMMAND.deleteByTakeoffId:
-      //  command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        let command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        this.setActiveCommand(command, request.message);
         break;
       default:
-      //  console.log('No handler for ticksheet canvas event' + request.command);
+        //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
 
-   // if (command)
+    // if (command)
     //  this.setActiveCommand(command, request.message);
-
   }
 
   setActiveCommand(command: CanvasCommand, message) {
-
-    if(!command){
+    if (!command) {
       return;
     }
     if (message) command.instructions = message;
@@ -617,9 +635,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.notificationMessage = null;
   }
 
-  handleToolChanged(event) {
-
-  }
+  handleToolChanged(event) {}
 
   handleContinueRun(event) {
     if (event.data && event.data.runInfo) {
@@ -739,6 +755,5 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-
   }
 }

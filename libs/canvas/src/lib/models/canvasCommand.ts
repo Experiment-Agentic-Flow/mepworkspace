@@ -125,6 +125,7 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
+  endRunCallBack = 'endRunCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',

@@ -88,11 +88,22 @@ describe('TakeoffEffects', () => {
     });
   });
 
+  xdescribe('runUpdated$', () => {
+
+    it('should work', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
+      actions = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics()) });
+      expect(effects.runStarted$).toBeObservable(
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
+      );
+    });
+  });
+
   describe('runEnded$', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
-      actions = hot('-a-|', { a: new NewRunEnded(null, true) });
+      actions = hot('-a-|', { a: new NewRunEnded(null, true, null) });
       expect(effects.runEnded$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
       );
@@ -194,6 +205,15 @@ describe('TakeoffEffects', () => {
        sortOrder: null,
        version: 0
      }
+   }
+
+   function getMockCanvasMetrics(): CanvasObject[] {
+    return [
+      {type: CANVAS_OBJECT_TYPE.circle,
+    id: 'takeoffId'},
+    {type: CANVAS_OBJECT_TYPE.line,
+      id: 'takeoffId'},
+    ]
    }
 
   function defineMockData() {

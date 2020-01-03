@@ -66,6 +66,10 @@ const getTakeoffPicklistId = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.takeoffPicklistId
 );
+const getTakeoffPicklist = createSelector(getAllPicklists, getTakeoffPicklistId, (picklists, id) => {
+  const result = picklists.find(it => it['id'] === id);
+  return result ? Object.assign({}, result) : undefined;
+});
 
 const getAllItemSizes = createSelector(
   getPicklistsState,
@@ -197,6 +201,7 @@ export const picklistsQuery = {
   getloadedPicklistParts,
   getAllPicklistParts,
   getTakeoffPicklistId,
+  getTakeoffPicklist,
   getAllItemSizes,
   getSelectedItemSize,
   getAutoAssignedSize,
