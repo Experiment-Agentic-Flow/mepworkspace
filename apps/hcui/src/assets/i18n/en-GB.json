@@ -98,7 +98,7 @@
       "size": "Size",
       "manufacturer": "Manufacturer",
       "vendor": "Vendor",
-      "quantity":"Quantity",
+      "quantity": "Quantity",
       "price": "Price",
       "discount": "Discount",
       "net": "Net"
@@ -133,7 +133,8 @@
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "amp": "Account Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -161,6 +162,31 @@
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
     "itemLists": "Item Lists"
+  },
+  "scheduleitems": {
+    "addScheduleItem": "Add a Schedule Item",
+    "noItems": "No Items",
+    "title": "Add items from schedules",
+    "subtitle1": "Add all the items from your fixture, equipment, and other schedules to the list below to make them available during takeoff.",
+    "subtitle2": "To specify what type of item for takeoff, enter a descriptive Item Type, such as \"Equipment\" or \"Plumbing fixtures\". You'll be able to assign these item types to systems for takeoff later on.",
+    "symbol": "Symbol",
+    "description": "Description",
+    "itemType": "Item Type",
+    "labor": "Labour",
+    "price": "Price",
+    "quantityIs": "Quantity is",
+    "deleteItem": "Delete Item",
+    "countBased": "Count based",
+    "lengthBased": "Length based",
+    "symbolRequiredValidation": "Symbol is required",
+    "descriptionRequiredValidation": "Description is required",
+    "itemTypeRequiredValidation": "Item type is required",
+    "quantityTypeRequiredValidation": "Quantity type is required",
+    "laborRangeValidation": "Labour must be a number greater than or equal to 0.000",
+    "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
+    "symbolPlaceholder": "Enter a symbol",
+    "descriptionPlaceholder": "Enter a description",
+    "itemTypePlaceholder": "Enter an item type"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -196,7 +222,18 @@
       "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
-      "fringeRequired": "Fringe is a required value"
+      "fringeRequired": "Fringe is a required value",
+      "indirectLaborTab": {
+        "addIndirectLabor": "Add Indirect Labour",
+        "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
+        "hoursRequired": "Hours is a required value",
+        "hourlyCost": "Hourly cost",
+        "costRequired": "Cost is a required value",
+        "hours": "Hours",
+        "totalIndirectLaborHours": "Total Indirect Labour Hours",
+        "totalIndirectLaborCost": "Total Indirect Labour Cost",
+        "deleteIndirectLabor": "Delete Indirect Labour"
+      }
     },
     "footer": {
       "totalLaborCost": "Total Labour Cost",
@@ -223,13 +260,34 @@
       "price": "Price",
       "labor": "Labour",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labour"
+      "totalLabor": "Total Labour",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour",
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
+    },
+    "customItem": {
+      "createNewItem": "Create new item",
+      "enterName": "Enter name",
+      "choosePicklist": "Choose Picklist",
+      "jobItemRequired": "Job Item is required",
+      "itemName": "Item name",
+      "itemNameRequired": "Item name is required",
+      "sizeOne": "Size One",
+      "sizeTwo": "Size Two",
+      "sizeThree": "Size Three",
+      "price": "Price",
+      "enterPrice": "Enter price",
+      "labor": "Labour (Hours)",
+      "enterLaborHours": "Enter labour hours",
+      "itemLengthBased": "Item is length based",
+      "createNewSize": "Create New Size",
+      "createSize": "Create Size",
+      "sizeRequired": "Size is required"
     }
   },
   "takeoff": {
@@ -253,8 +311,9 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
-      "nextSummary":"Next: Summary",
+      "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
       "rectangle": "Rectangle",
       "circle": "Circle",
@@ -275,6 +334,47 @@
       "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
+    }
+  },
+  "breakdownFactoring": {
+    "definingBreakdowns": "Defining Breakdowns",
+    "addABreakdown": "Add a breakdown",
+    "setFactorToLabor": "Set a factor to the total labour. Or add a breakdown to adjust factors on a detailed level.",
+    "alwaysRemove": "You can always remove your breakdown.",
+    "deleteBreakdown": "Delete your added breakdown to only use a global factor.",
+    "breakdown": "Breakdown",
+    "system": "System",
+    "drawing": "Drawing",
+    "removeSystemBreakdown": "Remove System Breakdown?",
+    "switchToDrawing": "Switch to Drawing Breakdown?",
+    "removeDrawingBreakdown": "Remove Drawing Breakdown?",
+    "switchToSystem": "Switch to System Breakdown?",
+    "removeBreakdown": "Remove Breakdown",
+    "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
+    "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
+    "switchBreakdownBtn": "Switch Breakdown",
+    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
+    "factorGrids": {
+      "initialHours": "Initial Hours",
+      "globalFactor": "Global Factor",
+      "globalHours": "Global Adj. Hours",
+      "totalGlobalHours": "Total Global Hours",
+      "validationMessage": "Factor must be a number between 0.000 and 10000.000",
+      "requiredMessage": "Factor is a required value",
+      "drawingBreakdown": "Drawing Breakdown",
+      "drawingFactor": "Drawing Factor",
+      "drawingHours": "Drawing Adj. Hours",
+      "totalDrawingHours": "Total Drawing Hours",
+      "systemBreakdown": "System Breakdown",
+      "systemFactor": "System Factor",
+      "systemHours": "System Adj. Hours",
+      "totalSystemHours": "Total System Hours"
+    },
+    "footer": {
+      "unfactoredLaborHours": "Unfactored Labour Hours",
+      "totalLaborFactor": "Total Labour Factor",
+      "totalLaborHours": "Total Labour Hours"
     }
   }
 }

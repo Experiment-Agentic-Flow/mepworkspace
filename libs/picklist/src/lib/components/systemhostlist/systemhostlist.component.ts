@@ -56,7 +56,9 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   onSaveChanges(system: SystemSetupViewModel, i) {
     this.systemsForEstimate[i].update = false;
     this.saveSystem.emit(system);
-    this.anySystemUpdating = false;
+    // this is hack to get change detection to fire, the approach of hiding/disabling elements based on the state of a sibling 
+    // which is what I think is being attempted by this flag needs to to be re-worked.
+    setTimeout(()=> this.anySystemUpdating = false); 
   }
 
   onCancelChanged(event, i: number) {
@@ -89,8 +91,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
     }
     return true;
   }
-
-
+  
   ngOnDestroy() {
   }
 }

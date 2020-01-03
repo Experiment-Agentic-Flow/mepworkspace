@@ -17,9 +17,9 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
+  scrolledCancelBtn = false;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
-  scrolledCancelBtn: boolean;
 
   constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
@@ -67,13 +67,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   onSaveSystem(e) {
+    this.scrolledCancelBtn = false;
+
     const systemNameValidator = e.validationGroup.validate();
 
     if (systemNameValidator.isValid) {
-
-
-      this.scrolledCancelBtn = false;
-
       if (this.systemForEstimate.jobItem) {
         this.systemForEstimate.pickLists.forEach(x =>
           x.jobItem = true

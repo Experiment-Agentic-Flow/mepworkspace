@@ -2,8 +2,7 @@
   <div class="picklist-row-holder">
 
     <dx-select-box id="materialSelector" class="dropdown-list" [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
-      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"
-      (onContentReady)="onContentReady($event)"
+      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"     
       (selectedItemChange)="onPicklistChanged($event)"
       >
       <div *dxTemplate="let data of 'item'">

@@ -9,6 +9,7 @@ import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-systemselector',
@@ -37,28 +38,21 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute, private itemsService: ItemService, 
+  constructor(private route: ActivatedRoute, 
+    private itemsService: ItemService, 
     private contentDataStateService: StateService, 
     private translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
-
-   
-    
    }
 
   ngOnInit() {
     this.initUomOptions();
     
-    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x=>{
+    this.systems$ = this.itemsService.getEstimateSystemSetup().pipe(tap(x => {
       this.defaultMeasurementSystem = x[0].measurementSystem;
          this.selectBox.open();
     }));
-    
-   //cold service so don't need to destroy
-   //these are the NUD created systems context = 4/Tenant_Publish
-  
- 
   }
 
   initUomOptions() {
@@ -93,11 +87,11 @@ export class SystemselectorComponent implements OnInit {
       this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(result => isUkLicense = result);
 
       const newEstimateSystemFromTenant: SystemSetupViewModel = {
-        id: '',
+        id: Guid.create().toString(),
         context: ContextSetting.Estimate,
         estimateId: '',
         name: name,
-        color: "#ff0000", //just a default color of red
+        color: "", 
         createdDate: null,
         modifiedDate: null,
         delete: false,
@@ -113,7 +107,7 @@ export class SystemselectorComponent implements OnInit {
     }
     
 
-    return { name: name, tag: true };
+    return { id: Guid.create().toString(), name: name, tag: true };
   }
 
 

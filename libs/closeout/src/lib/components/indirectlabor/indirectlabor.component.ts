@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { map, takeWhile, take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -23,7 +24,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   rateTypesData: any;
   newIndirectLaborCrewItemModel: IndirectLaborCrewItemModel = {
         id: null,
-        description:  '[Add Indirect Labor]',
+        description:  '[' + this.translocoService.translate('closeout.laborTab.indirectLaborTab.addIndirectLabor') + ']',
         hours: 0,
         cost:  0,
         burden:  0,
@@ -39,7 +40,7 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
   gridRowLength: number;
   @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {}
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
