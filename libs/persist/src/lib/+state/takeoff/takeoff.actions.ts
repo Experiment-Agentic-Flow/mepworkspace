@@ -144,12 +144,12 @@ export class NewRunUpdated implements Action {
 
 export class EndNewRun implements Action {
   readonly type = TakeoffActionTypes.EndNewRun;
-  constructor() {}
+  constructor( public autoRun: boolean, public includes: any) {}
 }
 
 export class NewRunEnded implements Action {
   readonly type = TakeoffActionTypes.NewRunEnded;
-  constructor( public payload: TakeoffView, public generateCommand: boolean ) {}
+  constructor( public payload: TakeoffView, public generateCommand: boolean, public nextRun: TakeoffViewModel ) {}
 }
 
 export class CancelNewRun implements Action {

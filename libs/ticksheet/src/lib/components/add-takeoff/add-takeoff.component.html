@@ -11,6 +11,7 @@
 
   <div *ngIf="showNewTakeoffForm">
     <div>
+        <button class="btn btn-default" (click)="lockSystem = !lockSystem"><i class="fas fa-lock"></i></button>
       <dx-select-box
         #addNewTakeoffSystemSelect
         id="addNewTakeoffSystemSelect"
@@ -20,7 +21,7 @@
         valueExpr="id"
         [grouped]="true"
         displayExpr="name"
-        [readOnly]="newTakeoff.quantity > 0"
+        [readOnly]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
         groupTemplate="group"
         itemTemplate="item"
         fieldTemplate="field"
@@ -32,7 +33,7 @@
         <!-- edit mode primary field -->
         <div style="padding-left: 15px;" *dxTemplate="let data of 'field'">
           <div *ngIf="data">
-            <i [ngStyle]="{ color: newTakeoff.systemColor }" class="fas fa-circle"></i> &nbsp;
+            <i [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;
             <div title="{{ data.picklistName + '-' + data.systemName }}">
               {{ data.picklistName }}
             </div>
@@ -56,15 +57,15 @@
       <ng-select
         class="ticksheetItemSelect"
         name="itemSelectNewTakeoff"
-        [disabled]="newTakeoff.quantity > 0"
+        [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
         #addNewTakeoffItemSelect
         [items]="configureMaterialParts"
         bindLabel="itemName"
         bindValue="fittingEntryId"
         groupBy="product"
         ngDefaultControl
-        [(ngModel)]="newTakeoff.fittingEntryId"
-        appendTo="dx-data-grid"
+        [(ngModel)]="newTakeoff.itemId"
+
         (change)="addNewTakeoffItemChanged($event)"
         [placeholder]="t('enterItem')"
         [searchFn]="itemCustomSearch"
@@ -88,7 +89,7 @@
         <dx-select-box
           #sizesSelectBoxNewTakeoff
           [dataSource]="sizes"
-          [value]="newTakeoff.sizeId"
+          [value]="newRun?.secondaryPayload?.sizeId"
           [searchEnabled]="true"
           (onValueChanged)="addNewTakeoffSizeChanged($event)"
         >
@@ -115,7 +116,7 @@
         </ng-select>
       </div>
 
-      <dx-number-box
+      <dx-number-box *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
         #tbNewTakeoffQuantity
         id="tbNewTakeoffQuantity"
         value="{{ newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
@@ -127,15 +128,26 @@
       >
       </dx-number-box>
 
+      <label *ngIf="!manualEdit && !newRun?.secondaryPayload?.userQuantityEdit && newRun?.secondaryPayload?.quantity > 0">
+        {{newRun?.secondaryPayload?.quantity}}  <button class="btn btn-default" (click)="manualEdit = true;">change</button>
+      </label>
+
       <button
         class="btn btn-warning btn-lg btn-block"
         id="btnSaveNewTakeoff"
         *ngIf="isRunValid"
-        (click)="($event.stopPropagation); saveNewTakeoff($event)"
-        [disabled]="!isStartTakeoffAllowed"
+        (click)="($event.stopPropagation); endNewTakeoff($event)"
       >
         {{ t('endTakeoff') }}
       </button>
+      <button
+      class="btn btn-warning btn-lg btn-block"
+      id="btnCancelNewTakeoff"
+      *ngIf="!isRunValid"
+      (click)="($event.stopPropagation); cancelNewTakeoff()"
+    >
+      {{ t('endTakeoff') }}
+    </button>
     </div>
   </div>
 </div>

@@ -93,11 +93,8 @@ export class TakeoffEffects {
   @Effect()
   startRun$ = this.dataPersistence.fetch(TakeoffActionTypes.StartNewRun, {
     run: (action: StartNewRun, state: TakeoffState) => {
-      return this.takeoffService.createNewRun(action.drawingId).pipe(
-        map(newRun => {
-          return new NewRunStarted(newRun);
-        })
-      );
+      const newRun = this.takeoffService.createNewRun(action.drawingId, action.options);
+      return new NewRunStarted(newRun);
     },
     onError: (action: StartNewRun, error) => {
       console.error('Error', error);
@@ -131,35 +128,55 @@ export class TakeoffEffects {
   });
 
   @Effect()
+  runUpdated$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunUpdated, {
+    run: (action: NewRunUpdated, state: any) => {
+      const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
+      if (newRun && action.options) { //if the audittrail changed we may need to issue a new canvas command
+        const updatedRun = { ...newRun, ...action.options };
+        if (this.toolsService.validateTakeoffArgs(updatedRun)) {
+          //build new canvas command request
+          const commandRequest: CanvasCommandRequest = {
+            command: COMMAND.startRun,
+            commandArgs: updatedRun,
+            message: 'Get your run on'
+          };
+          return this.toolsService.buildCommand(commandRequest).pipe(
+            map(data => {
+              return new AddTakeoffCanvasCommand(data);
+            })
+          );
+        }
+      }
+    },
+    onError: (action: NewRunUpdated, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'RunStarted');
+      return new TakeoffLoadError(error);
+    }
+  });
+  @Effect()
   endRun$ = this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
-    run: (action: EndNewRun, state: TakeoffState) => {
-      const objectToSave: TakeoffDataModel = {
-        groupId: state.newRun.groupId,
-        itemId: state.newRun.itemId,
-        auditType: state.newRun.auditType,
-        primaryPayload: JSON.stringify(state.newRun.primaryPayload),
-        secondaryPayload: JSON.stringify(state.newRun.secondaryPayload)
-      };
+    run: (action: EndNewRun, state: any) => {
+      if (state.takeoff.newRun) {
+        const objectToSave: TakeoffDataModel = {
+          groupId: state.takeoff.newRun.groupId,
+          itemId: state.takeoff.newRun.itemId,
+          auditType: state.takeoff.newRun.auditType,
+          primaryPayload: JSON.stringify(state.takeoff.newRun.primaryPayload),
+          secondaryPayload: JSON.stringify(state.takeoff.newRun.secondaryPayload)
+        };
+        let nextRun = null;
+        if (action.autoRun) {
+          nextRun = this.takeoffService.createNewRunOptionsFromLastRun(state.takeoff.newRun.secondaryPayload, action.includes);
+        }
 
-      return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
-        tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')),
-        map(data => {
-          return new NewRunEnded(data, true);
-        })
-      );
-      //TODO SAVE NEW RUN FROM HERE
-      // if(action.generateCommand){
-      //   //build new canvas command request
-      //   const commandRequest: CanvasCommandRequest = {
-      //     command: COMMAND.endRun,
-      //     commandArgs: null,
-      //     message: null
-      //   }
-      //   return this.toolsService.buildCommand(commandRequest).pipe(
-      //     map(data => {
-      //       return new AddTakeoffCanvasCommand(data);
-      //     })
-      //   )}
+        return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
+          tap(_ => this.logsFacade.saveLogSuccess('Takeoff Saved.', 'success')),
+          map(data => {
+            return new NewRunEnded(data, true, nextRun);
+          })
+        );
+      }
     },
     onError: (action: EndNewRun, error) => {
       console.error('Error', error);

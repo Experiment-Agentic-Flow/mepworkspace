@@ -3,7 +3,6 @@ import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
 
-
 /**
  * Interface for the 'Takeoff' data used in
  *  - TakeoffState, and
@@ -95,7 +94,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.ClearTakeoffCanvasCommand: {
-
       state = {
         ...state,
         activeCommand: null
@@ -137,7 +135,6 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.TakeoffDeleted: {
-
       // DEVNOTE: takeoff API returns the notification messaage and the DeleteTakeoff
       //effect renders the success toast
       //const canvasMetrics = rehydrateCanvasData(action.payload.canvasRecords);
@@ -171,9 +168,9 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       const options = action.options;
       const metrics = action.canvasMetrics;
 
-      let newRun = state.newRun;
+      const newRun = state.newRun;
       newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
-      newRun.secondaryPayload = options ? {...newRun.secondaryPayload, ...options}  : newRun.secondaryPayload;
+      newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
       const valid = validateRun(newRun.secondaryPayload);
 
       state = {
@@ -191,23 +188,16 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
 
       state = {
         ...state,
-        //canvasMetrics: canvasMetrics,
         auditTrail: takeoffRecords,
         list: allTakeoffData,
         footerPriceTotal: action.payload.totalPrice,
         footerLaborTotal: action.payload.totalLabor,
         loaded: true,
         takeoffSaving: false,
-        newRun: null,
-        runActive: false,
+        newRun: action.nextRun ? action.nextRun : null,
+        runActive: action.nextRun ? true : false,
         runValid: false
       };
-      // state = {
-      //   ...state,
-      //   newRun: null,
-      //   runActive: false
-      // };
-
       break;
     }
     case TakeoffActionTypes.NewRunCancelled: {
@@ -222,25 +212,26 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
     }
     case TakeoffActionTypes.UpdateNewRunQuantity: {
       const updatedRun = state.newRun;
-      if(updatedRun && updatedRun.secondaryPayload){
+      if (updatedRun && updatedRun.secondaryPayload) {
         updatedRun.secondaryPayload.quantity = action.quantity;
+        updatedRun.secondaryPayload.userQuantityEdit = false;
       }
+      const valid = validateRun(updatedRun.secondaryPayload);
       state = {
         ...state,
-        newRun: updatedRun
+        newRun: updatedRun,
+        runValid: valid
       };
 
       break;
     }
-
-
   }
   return state;
 }
 
 function validateRun(run: AuditTrailRecord) {
   let valid = false;
-  if(run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId){
+  if (run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId) {
     valid = true;
   }
   return valid;
@@ -261,11 +252,11 @@ function rehydrateCanvasData(canvasRecords: string[]) {
 }
 
 function rehydrateTakeoffData(takeoffRecords: string[]) {
-  let auditTrailData: AuditTrailRecord[] = [];
+  const auditTrailData: AuditTrailRecord[] = [];
   if (takeoffRecords) {
-      takeoffRecords.forEach(rec => {
-        auditTrailData.push(JSON.parse(rec));
-      });
+    takeoffRecords.forEach(rec => {
+      auditTrailData.push(JSON.parse(rec));
+    });
   }
   return auditTrailData;
 }
@@ -279,11 +270,13 @@ function buildTakeoffData(data: TakeoffDataModel[]): TakeoffViewModel[] {
 
       if (takeoff.primaryPayload !== 'null') {
         const pp: string[] = JSON.parse(takeoff.primaryPayload);
-        pp.forEach(x => {
-          const pkp = typeof x === 'string';  // limited sample size -- x in never a string
-          const foo = typeof x === 'string' ? JSON.parse(x) : x;
-          takeoffData.unshift(foo);
-        });
+        if (pp && pp.length > 0) {
+          pp.forEach(x => {
+            const pkp = typeof x === 'string'; // limited sample size -- x in never a string
+            const foo = typeof x === 'string' ? JSON.parse(x) : x;
+            takeoffData.unshift(foo);
+          });
+        }
       }
       const tvm: TakeoffViewModel = {
         groupId: takeoff.groupId,
@@ -297,7 +290,3 @@ function buildTakeoffData(data: TakeoffDataModel[]): TakeoffViewModel[] {
   }
   return models;
 }
-
-
-
-

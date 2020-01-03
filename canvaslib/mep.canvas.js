@@ -31050,6 +31050,7 @@ var MEPCanvas = (function (self) {
         getCurrentRunCallBack: 'getCurrentRunCallBack',
         continueRunCallBack: 'continueRunCallBack',
         cancelRunCallBack: 'cancelRunCallBack',
+        endRunCallBack: 'endRunCallBack',
         displayVerticalInputCallback: 'displayVerticalInputCallback',
         linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
         linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
@@ -35289,7 +35290,7 @@ var MEPCanvas = (function(self) {
      //   e.originalEvent.bubbles = false;
         if (e.which === self.HOTKEYS.Enter) {
           /* end run */
-          endRun();
+          endRun(null, true);
         } else if (e.which === self.HOTKEYS.Escape) {
           if (objectsToSave.length > 1) {
             e.preventDefault(); //keep esc from reaching the ticksheet
@@ -35315,7 +35316,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on(self.EVENTS.endRun, function(e) {
       if (isConnectedLine()) {
-        endRun(e.continueRun);
+        endRun(e.continueRun, false);
       }
     });
 
@@ -35366,7 +35367,7 @@ var MEPCanvas = (function(self) {
       }
     }
 
-    function endRun(continueRun) {
+    function endRun(continueRun, runEndedFromCanvas) {
       if (objectsToSave.length > 2) {
         runStarted = false;
 
@@ -35521,8 +35522,11 @@ var MEPCanvas = (function(self) {
         objectsToSave[objectsToSave.length - 1].line2 = null;
         objectsToSave[objectsToSave.length - 1].line2Id = -1;
         self.utils.setObjectsSelectionBehavior(objectsToSave);
-        self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: true});
+        if(runEndedFromCanvas) {
+                 self.data.saveObjects(objectsToSave, {isNew: false, unCount: false, notify:true, context: null, runEnded: runEndedFromCanvas}); 
+        }
 
+        self.callback({ name: self.CALLBACK.endRunCallBack, type: "notify", data: {} });
         resetToolState();
         self.canvas.requestRenderAll();
       } else {
@@ -35559,6 +35563,9 @@ var MEPCanvas = (function(self) {
       self.canvas.add(line);
       line.showDecorations(false);
       self.canvas.requestRenderAll();
+      self.currentRun = objectsToSave;
+
+      self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.data.serializeAllObjects(self.currentRun) } });
     }
 
     function cancelRun(external) {
@@ -36519,7 +36526,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("key:down", function(e) {
       if (isPointGroup() && e.which === self.HOTKEYS.Enter) {
-        endRun();
+        endRun(true); //need to notify the outside world to end the run
       } else if (isPointGroup() && e.which === self.HOTKEYS.Escape) {
         if (objectsToSave.length > 1) {
           undo();
@@ -36531,7 +36538,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on(self.EVENTS.endRun, function() {
       if (isPointGroup()) {
-        endRun();
+        endRun(false); //command to end run came from angular
       }
     });
 
@@ -36547,22 +36554,27 @@ var MEPCanvas = (function(self) {
       }
     });
 
-    function endRun() {
+    function endRun(runEndedFromCanvas) {
       if (objectsToSave.length > 0) {
         runStarted = false;
-        self.data.saveObjects(objectsToSave, {isNew: true, unCount: false, notify:true, context: null, runEnded: true});
+        if (runEndedFromCanvas) { //command came from canvas, need to tell the outside world to save the data
+          self.data.saveObjects(objectsToSave, { isNew: true, unCount: false, notify: true, context: null, runEnded: runEndedFromCanvas });
+        }
+        self.callback({ name: self.CALLBACK.endRunCallBack, type: "notify", data: {} });
         resetToolState();
-      }
-      else{
+      } else {
         cancelRun(false);
       }
     }
 
-    function undo(){
+    function undo() {
       self.canvas.remove(objectsToSave[objectsToSave.length - 1]);
       options.ordinal = options.ordinal - 1;
       objectsToSave.pop();
       self.canvas.requestRenderAll();
+      self.currentRun = objectsToSave;
+
+      self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.data.serializeAllObjects(self.currentRun) } });
     }
 
     function cancelRun(external) {

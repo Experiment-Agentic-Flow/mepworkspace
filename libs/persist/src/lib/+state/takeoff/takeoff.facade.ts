@@ -10,7 +10,7 @@ import { TakeoffViewModel } from './models/takeoff-model'
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-import { AuditTrailRecord } from './interfaces/takeoffObjects';
+import { AuditTrailRecord, RunIncludes } from './interfaces/takeoffObjects';
 
 @Injectable({
   providedIn: 'root'
@@ -126,12 +126,12 @@ export class TakeoffFacade {
   }
 
   endRun(){
-    this.store.dispatch(new EndNewRun());
+    this.store.dispatch(new EndNewRun(false, null));
   }
 
-  // runEnded(generateCommand: boolean){
-  //   this.store.dispatch(new NewRunEnded(generateCommand));
-  // }
+  endNewRun(autoRun: boolean, includes?: RunIncludes){
+    this.store.dispatch(new EndNewRun(autoRun, includes));
+  }
 
   cancelNewRun(){
     this.store.dispatch(new CancelNewRun());

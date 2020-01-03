@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, CanvasCommandRequest} from '../models/canvasCommand';
 import { Guid } from 'guid-typescript';
-import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
+import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '../interfaces/canvasObjects';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -83,7 +83,7 @@ export class ToolsService {
     const command = this.buildSimpleCommand(
       COMMAND.changeTool,
       toolArgs,
-      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: false, blocking: true}
+      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true}
     );
     command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
@@ -119,13 +119,17 @@ export class ToolsService {
     return command;
   }
 
+  validateTakeoffArgs(data) {
+    return data.id && data.takeoffId && data.systemId && data.type && data.systemColor;
+  }
+
  createTakeoffArgs(data, style) {
     const args = {
       takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
       groupId: data.id ? data.id : Guid.create().toString(),
-      name: data.type === 'count' ? 'pointGroup' : 'connectedLine',
+      name: data.type === 'count' ? CANVAS_OBJECT_GROUP_TYPE.pointGroup : CANVAS_OBJECT_GROUP_TYPE.connectedLine,
       isAddition: data.isAddition ? true : false,
-      takeoffItem: { itemId: data.itemId, itemName: data.itemName, materialJointId: data.materialJointId, configuredSystemId: data.systemId },
+      takeoffItem: { materialJointId: data.materialJointId, configuredSystemId: data.systemId },
       style: style
     };
     return args;

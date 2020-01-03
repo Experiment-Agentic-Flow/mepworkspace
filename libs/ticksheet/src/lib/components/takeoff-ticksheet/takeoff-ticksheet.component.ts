@@ -23,7 +23,8 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  LicenseFacade
+  LicenseFacade,
+  RunIncludes
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -85,10 +86,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   customSizeItem: CustomSizeViewModel;
   newCustomSizeItem: CustomSizeViewModel;
 
-  selectedPicklists$ = this.picklistFacade.selectedPicklists$;
+  selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
+
+  newRun$ = this.takeoffFacade.newRun$;
 
   appendExistingTakeoff = true;
   initNewRun = false;
@@ -441,6 +444,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         // this.cancelRun();
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
+
+        this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
         // if (this.initNewRun) {
         //   this.initNewRun = false;
         //   this.runPending = true;
@@ -1154,6 +1159,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       options.systemColor = material.color;
       options.picklistId = material.picklistId;
       options.picklistName = material.picklistName;
+      options.flatId = event;
       options.jobItem = material.jobItem;
       options.fittingEntryId = '';
 
@@ -1212,7 +1218,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addNewTakeoffSizeChanged(event) {
-    let options: AuditTrailRecord = {
+    const options: AuditTrailRecord = {
       sizeId: null
     }
     if (event && event.tag) {
@@ -1235,21 +1241,29 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  updateNewRunPriceAndLabor(unitPrice, unitLabor){
+    const options: AuditTrailRecord = {
+      unitPrice: unitPrice,
+      unitLabor: unitLabor
+    };
+    this.takeoffFacade.updateRun(options, null);
+  }
+
   addNewTakeoffQuantityChanged(event) {
-    let options: AuditTrailRecord = {
+    const options: AuditTrailRecord = {
       quantity: 0,
       userQuantityEdit: true
     }
-    options.quantity = event ? event.value: 0;
+    options.quantity = event ? event: 0;
     this.takeoffFacade.updateRun(options, null);
   }
 
   cancelNewTakeoff() {
-    this.takeoffFacade.cancelNewRun();
+    this.takeoffFacade.runCancelled();
   }
 
-  endNewTakeoff() {
-    // this.takeoffTicksheetDataEvent.emit({takeoff: this.newTakeoff, metrics: this.activeRun} );
-    //   this.startNewTakeoff();
+  endNewTakeoff(event) {
+    event.drawingId = this.activeDrawing.id;
+    this.takeoffFacade.endNewRun(true, event);
   }
 }

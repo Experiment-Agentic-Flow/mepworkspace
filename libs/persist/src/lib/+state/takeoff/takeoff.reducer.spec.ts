@@ -37,34 +37,36 @@ describe('Takeoff Reducer', () => {
   }
 
   function createTakeoffViewMock() {
-    const createTakeoffView: TakeoffView = null;
-    createTakeoffView.auditList = takeoffViewModelList;
-    createTakeoffView.takeoffRecords = [];
-    createTakeoffView.canvasRecords = [];
-    createTakeoffView.totalPrice = 2;
-    createTakeoffView.totalLabor = 4;
-    createTakeoffView.message = 'success';
+    const createTakeoffModelMock1: TakeoffDataModel = {
+      groupId: '123',
+      itemId: '123',
+      auditType: '123',
+      primaryPayload: '{}',
+      secondaryPayload: '{}'
+    };
+
+    const createTakeoffModelMock2: TakeoffDataModel = {
+      groupId: '125',
+      itemId: '125',
+      auditType: '125',
+      primaryPayload: '{}',
+      secondaryPayload: '{}'
+    };
+
+    const takeoffViewModelList: TakeoffDataModel[] = new Array<TakeoffDataModel>();
+    takeoffViewModelList.push(createTakeoffModelMock1);
+    takeoffViewModelList.push(createTakeoffModelMock2);
+    const createTakeoffView = {
+      auditList: takeoffViewModelList,
+      takeoffRecords: [],
+      canvasRecords: [],
+      totalPrice: 2,
+      totalLabor: 4,
+      message: 'success'
+    };
+
     return createTakeoffView;
   }
-
-  const createTakeoffModelMock1 = null;
-  (createTakeoffModelMock1.groupId = '123'),
-    (createTakeoffModelMock1.itemId = '123'),
-    (createTakeoffModelMock1.auditType = '123'),
-    (createTakeoffModelMock1.primaryPayload = '{}'),
-    (createTakeoffModelMock1.secondaryPayload = '{}');
-
-  const createTakeoffModelMock2 = null;
-
-  (createTakeoffModelMock2.groupId = '123'),
-    (createTakeoffModelMock2.itemId = '123'),
-    (createTakeoffModelMock2.auditType = '123'),
-    (createTakeoffModelMock2.primaryPayload = '{}');
-  createTakeoffModelMock2.secondaryPayload = '{}';
-
-  const takeoffViewModelList: TakeoffDataModel[] = new Array<TakeoffDataModel>();
-  takeoffViewModelList.push(createTakeoffModelMock1);
-  takeoffViewModelList.push(createTakeoffModelMock2);
 
   function getMockAuditTrailRecord(): AuditTrailRecord {
     return {
@@ -194,7 +196,7 @@ describe('Takeoff Reducer', () => {
       const result: TakeoffState = takeoffReducer(initialTakeoffState, action);
       expect(result.newRun).toBeTruthy(true);
 
-      const clearAction = new NewRunEnded(takeoffViewMock, true);
+      const clearAction = new NewRunEnded(takeoffViewMock, true, null);
       const newResult: TakeoffState = takeoffReducer(result, clearAction);
       expect(newResult.newRun).toBeNull();
     });

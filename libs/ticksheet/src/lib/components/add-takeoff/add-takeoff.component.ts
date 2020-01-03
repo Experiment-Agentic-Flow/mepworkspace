@@ -1,5 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { AuditTrailRecord, TakeoffPartView, FlatSystemsView } from '@hcworkspace/persist';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChange } from '@angular/core';
+import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
 import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
 
@@ -8,7 +8,7 @@ import DataSource from 'devextreme/data/data_source';
   templateUrl: './add-takeoff.component.html',
   styleUrls: ['./add-takeoff.component.scss']
 })
-export class AddTakeoffComponent implements OnInit {
+export class AddTakeoffComponent implements OnInit, OnChanges {
 
   @Input() isRunActive = false;
   @Input() isRunValid = false;
@@ -22,6 +22,7 @@ export class AddTakeoffComponent implements OnInit {
   @Input() selectedSystem: string;
   @Input() selectedItem: string;
   @Input() selectedSize: string;
+  @Input() newRun;
 
 
   @Output() onStartNewTakeoff = new EventEmitter();
@@ -36,7 +37,9 @@ export class AddTakeoffComponent implements OnInit {
   @Output() onCreateCustomItem = new EventEmitter();
   @Output() onCreateNewSize = new EventEmitter();
 
-
+  lockSystem = true;
+  lockItem = false;
+  lockSize = false;
   showNewTakeoffForm = false;
 
   newTakeoff: AuditTrailRecord = {
@@ -78,6 +81,27 @@ export class AddTakeoffComponent implements OnInit {
   ngOnInit() {
   }
 
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
+
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+
+        if (propName === 'newRun') {
+          if(this.newRun && this.newRun.secondaryPayload){
+          this.setSelectedValues(this.newRun.secondaryPayload);}
+        }
+
+      }
+    }
+  }
+
+  setSelectedValues(newRun) {
+    const newObject = {...newRun} //create a new object so we dont mutate state
+    this.newTakeoff.flatId = newObject.flatId;
+    this.newTakeoff.itemId = newObject.itemId;
+    this.newTakeoff.sizeId = newObject.sizeId;
+  }
+
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS
   //Start takeoff emits event to fire
 
@@ -87,7 +111,13 @@ export class AddTakeoffComponent implements OnInit {
   }
 
   endNewTakeoff() {
-    this.onEndNewTakeoff.emit()
+    const includes: RunIncludes = {
+      drawingId: "",
+      system: this.lockSystem,
+      item:this.lockItem,
+      size:this.lockSize
+    }
+    this.onEndNewTakeoff.emit(includes)
   }
 
   cancelNewTakeoff() {
@@ -125,10 +155,13 @@ export class AddTakeoffComponent implements OnInit {
     this.newTakeoff.laborTotal = 0;
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
+    this.showNewTakeoffForm = false;
   }
 
   addNewTakeoffSystemChanged(event) {
-    this.onAddNewTakeoffSystemChanged.emit(event.value)
+    if(event && event.value){
+      this.onAddNewTakeoffSystemChanged.emit(event.value)
+    }
   }
 
   addNewTakeoffItemChanged(event) {
@@ -139,7 +172,7 @@ export class AddTakeoffComponent implements OnInit {
 
   addNewTakeoffSizeChanged(event) {
     if(event){
-      this.onAddNewTakeoffSizeChanged.emit();
+      this.onAddNewTakeoffSizeChanged.emit(event);
     }
   }
 

@@ -25,6 +25,7 @@ export class PicklistsFacade {
   loadedFlatSystems$ = this.store.pipe(select(picklistsQuery.getloadedFlatSystems));
   allFlatSystems$ = this.store.pipe(select(picklistsQuery.getAllFlatSystems));
   takeoffPicklistId$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklistId));
+  takeoffPicklist$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklist));
 
   loadedPicklistParts$ = this.store.pipe(select(picklistsQuery.getloadedPicklistParts));
   allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));

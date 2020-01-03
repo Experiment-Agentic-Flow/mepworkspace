@@ -5,7 +5,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
-import { AuditTrailRecord } from '../interfaces/takeoffObjects';
+import { AuditTrailRecord, RunIncludes } from '../interfaces/takeoffObjects';
 import { CanvasObject } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
 
@@ -44,11 +44,11 @@ export class TakeoffService {
     return this.httpClient.post(this.env.takeoffURI + '/takeoff/recordsscale/' + drawingId, scale);
   }
 
-  createNewRun(drawingId: string): Observable<TakeoffViewModel> {
-    let itemID = Guid.create().toString();
+  createNewRun(drawingId: string, options?: AuditTrailRecord): TakeoffViewModel {
+    const itemId = Guid.create().toString();
     let auditTrail: AuditTrailRecord = {
       takeoffId: Guid.create().toString(),
-      id: itemID, //matches groupId in canvasObject
+      id: itemId, //matches groupId in canvasObject
       quantity: 0,
       isValid: false,
       systemColor: null,
@@ -78,13 +78,51 @@ export class TakeoffService {
       version: 0
     };
 
-    let newRun: TakeoffViewModel = {
+    if(options){
+      auditTrail = {...auditTrail, ...options};
+    }
+
+    const newRun: TakeoffViewModel = {
       groupId: drawingId,
-      itemId: itemID,
+      itemId: itemId,
       auditType: 'composite',
       primaryPayload: null,
       secondaryPayload: auditTrail
     };
-    return of(newRun);
+    return newRun;
+  }
+
+  createNewRunOptionsFromLastRun(lastRun: AuditTrailRecord, includes: RunIncludes){
+
+    const options: AuditTrailRecord = {
+      //system
+      systemColor: includes && includes.system ? lastRun.systemColor : null,
+      systemId:  includes && includes.system ? lastRun.systemId : null,
+      systemName: includes && includes.system ? lastRun.systemName : null,
+      picklistId: includes && includes.system ? lastRun.picklistId : null,
+      picklistName: includes && includes.system ? lastRun.picklistName : null,
+      flatId: includes && includes.system ? lastRun.flatId : null,
+      //item
+      jobItem: includes && includes.item ? lastRun.jobItem : null,
+      itemId: includes && includes.item ? lastRun.itemId : null,
+      fittingEntryId: includes && includes.item ? lastRun.fittingEntryId : null,
+      type: includes && includes.item ? lastRun.type : null,
+      customItem: includes && includes.item ? lastRun.customItem : null,
+      itemName: includes && includes.item ? lastRun.itemName : null,
+      materialName: includes && includes.item ? lastRun.materialName : null,
+      itemType: includes && includes.item ? lastRun.itemType : null,
+      manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
+      //size
+      sizeId: includes && includes.size ? lastRun.sizeId : null,
+      unitPrice: includes && includes.size ? lastRun.unitPrice : null,
+      unitLabor: includes && includes.size ? lastRun.unitLabor : null,
+
+
+      drawingName: lastRun.drawingName,
+      estimateId: lastRun.estimateId
+    };
+
+    return this.createNewRun(includes.drawingId, options);
+
   }
 }
