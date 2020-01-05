@@ -30041,6 +30041,10 @@ var MEPCanvas = (function(self) {
       self.changeToolProperties(tool.style);
     }
 
+    if(self.runInProgress && self.tool && self.tool.name !== tool.name) {
+      self.cancelRun(false); 
+    }
+
     self.keys.manager.removeWatchHandler();
     self.tool = tool;
     if (tool.name === "connectedLine" || tool.name === "pointGroup" || tool.name === "linkedView") {
