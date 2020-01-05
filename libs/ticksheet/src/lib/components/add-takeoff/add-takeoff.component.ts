@@ -12,6 +12,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   @Input() isRunActive = false;
   @Input() isRunValid = false;
+  @Input() busy = false;
   @Input() isStartTakeoffAllowed = false;
   @Input() newRunOptions = null;
 
@@ -40,6 +41,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   lockSystem = true;
   lockItem = false;
   lockSize = false;
+  manualEdit = false;
   showNewTakeoffForm = false;
 
   newTakeoff: AuditTrailRecord = {

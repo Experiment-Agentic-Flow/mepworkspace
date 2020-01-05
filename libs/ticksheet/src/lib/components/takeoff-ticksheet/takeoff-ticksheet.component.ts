@@ -90,6 +90,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedPicklistId = null;
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
+  isGettingPricing$ = this.picklistFacade.isGettingPricing$;
 
   newRun$ = this.takeoffFacade.newRun$;
 
@@ -107,7 +108,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   //returns Thu Jan 01 1970 00:00:00 GMT-0700 (Mountain Standard Time)
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
-  ascOrder = 'asc';
+  sortOrder = 'desc';
   @ViewChild('ticksheetGridView', { static: true }) tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity;
   @ViewChild('groupedSystemsSelectBox', { static: true }) groupedSystemsSelectBox;
