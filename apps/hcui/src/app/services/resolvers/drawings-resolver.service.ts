@@ -3,8 +3,7 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, merge, zip, combineLatest } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize, map } from 'rxjs/operators';
-import { EstimatesActionTypes } from '@hcworkspace/persist';
+import { mapTo, switchMapTo, tap, filter, switchMap, take, map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
