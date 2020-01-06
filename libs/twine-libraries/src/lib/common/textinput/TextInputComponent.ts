@@ -32,6 +32,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() maxLength: number;
   @Input() disabled: boolean;
   @Input() isReadOnly: boolean = false;
+  @Input() shouldCompactSpaces: boolean = true;
 
   // Event
   @Input() escapeKeyReverts: boolean = false;
@@ -166,7 +167,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   private compactSpaces() {
-    this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+    if (this.shouldCompactSpaces) {
+      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+    }
   }
 
   onFocusOut() {
