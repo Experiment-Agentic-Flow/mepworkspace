@@ -256,7 +256,9 @@
       "price": "Price",
       "labor": "Labour",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labour"
+      "totalLabor": "Total Labour",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour",
@@ -305,6 +307,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",

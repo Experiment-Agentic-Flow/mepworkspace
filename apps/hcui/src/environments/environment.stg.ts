@@ -16,6 +16,7 @@ export const environment = {
     systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system/v2",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
+    takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
     drawingsURI : "https://stg-services.trimbleplatform.ninja/drawings",
@@ -23,6 +24,7 @@ export const environment = {
     closeoutURI : "https://stg-services.trimbleplatform.ninja/closeouts",
     drawingConvertURI : "https://stg-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://stg-services.trimbleplatform.ninja/summaries/summary",
+    summaryV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://stg-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://stg-services.trimbleplatform.ninja/mcaaweblems",
 
@@ -40,5 +42,6 @@ export const environment = {
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
-    ampURI: "https://ecom-stg.trimblepaas.com/account"
+    ampURI: "https://ecom-stg.trimblepaas.com/account",
+    useTakeoffV2: false
 };
