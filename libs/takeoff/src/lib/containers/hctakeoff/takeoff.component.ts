@@ -427,7 +427,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.clearNotificationMessage();
         console.log('Run cancelled');
-        this.takeoffFacade.runCancelled();
+        if(!event.data.external){
+          this.takeoffFacade.runCancelled();
+        }
+
         //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.endRunCallBack:

@@ -23,11 +23,14 @@ export const persistConfig: TwinePersistConfig = {
     costLibraryURI: environment.costLibraryURI,
     unitURI: environment.unitURI,
     wbsURI: environment.wbsURI,
+    logRocketProjectId: environment.logRocketProjectId,
 
     //devnote: intentionally not added; trying to loosen the coupling between twine and hcui environment files
     productSKUv2: '',
     trialproductSKU: '',
     licenseURIv2: '',
     authenticationURIv2: '',
-    featureFlagURI: ''
+    featureFlagURI: '',
+    takeoffV2_URI: '',
+    useTakeoffV2: false
   }
