@@ -13,6 +13,7 @@
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="false"
+                [shouldCompactSpaces]="logic.shouldCompactSpaces"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
