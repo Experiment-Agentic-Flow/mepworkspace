@@ -371,5 +371,11 @@
       "totalLaborFactor": "Total Labour Factor",
       "totalLaborHours": "Total Labour Hours"
     }
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Submitted",
+    "won": "Won"
   }
 }
