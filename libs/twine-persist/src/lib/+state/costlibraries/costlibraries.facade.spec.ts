@@ -38,14 +38,14 @@ describe(CostLibrariesFacade.name, () => {
           StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
           EffectsModule.forFeature([CostLibrariesEffects])
         ],
-        providers: [CostLibrariesFacade, Store, CostLibraryService, { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
+        providers: [CostLibrariesFacade, Store, CostLibraryService, { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
