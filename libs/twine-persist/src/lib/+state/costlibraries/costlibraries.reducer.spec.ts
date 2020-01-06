@@ -54,40 +54,20 @@ describe('Costlibraries Reducer', () => {
     });
 
     it('should delete cost library', () => {
-      const costlibrariess = [createCostlibraries('PRODUCT-AAA')];
+      const costlibrariess = [createCostlibraries('PRODUCT-AAA'), createCostlibraries('PRODUCT-BBB')];
       const loadAction = new CostLibrariesLoaded(costlibrariess);
       const loadResult: CostLibrariesState = costLibrariesReducer(initialState, loadAction);
       const deleteId: string = getCostlibrariesId(loadResult.costLibraryList[0]);
 
       expect(loadResult.loaded).toBe(true);
-      expect(loadResult.costLibraryList.length).toBe(1);
+      expect(loadResult.costLibraryList.length).toBe(2);
       expect(deleteId).toBe('PRODUCT-AAA');
 
       const action = new CostLibraryDeleted(deleteId);
-      const result: CostLibrariesState = costLibrariesReducer(initialState, action);
+      const result: CostLibrariesState = costLibrariesReducer(loadResult, action);
 
-      expect(result.costLibraryList.length).toBe(0);
-
+      expect(result.costLibraryList.length).toBe(1);
     });
-
-    it('should update cost library', () => {
-      const costlibrariess = [createCostlibraries('PRODUCT-AAA')];
-      const loadAction = new CostLibrariesLoaded(costlibrariess);
-      const loadResult: CostLibrariesState = costLibrariesReducer(initialState, loadAction);
-      const updateId: string = getCostlibrariesId(loadResult.costLibraryList[0]);
-
-      expect(loadResult.loaded).toBe(true);
-      expect(loadResult.costLibraryList.length).toBe(1);
-      expect(updateId).toBe('PRODUCT-AAA');
-
-      const patch = new JsonPatch();
-      patch.replace('/name', 'update-name')
-      const action = new UpdateCostLibrary(updateId, patch);
-      const result: CostLibrariesState = costLibrariesReducer(initialState, action);
-
-      // TODO: Assertion
-    });
-
   });
 
   describe('unknown action', () => {
