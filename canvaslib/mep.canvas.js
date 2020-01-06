@@ -30042,7 +30042,7 @@ var MEPCanvas = (function(self) {
     }
 
     if(self.runInProgress && self.tool && self.tool.name !== tool.name) {
-      self.cancelRun(false); 
+      self.cancelRun(true); 
     }
 
     self.keys.manager.removeWatchHandler();

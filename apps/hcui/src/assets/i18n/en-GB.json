@@ -256,7 +256,9 @@
       "price": "Price",
       "labor": "Labour",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labour"
+      "totalLabor": "Total Labour",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour",

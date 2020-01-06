@@ -424,6 +424,10 @@
   height: 100%;
 }
 
+.edited-cell-value {
+  font-weight: bold;
+}
+
 ::ng-deep #ticksheetGridView dx-select-box#groupedSystemsSelectBox{
   background-color: transparent;
 

@@ -40,6 +40,7 @@ import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canva
 import { Guid } from 'guid-typescript';
 import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -157,7 +158,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   searchItemStatus: boolean = false;
   isUKLicense = false;
 
+  featureFlagData$ = this.mepFeatureService.featureFlagData$;
+
   constructor(
+    private mepFeatureService: MepFeatureApi,
     private estimatesService: EstimatesFacade,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,
@@ -1086,6 +1090,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  isManuallyChanged(cell) {
+    return cell.data[cell.column.dataField + 'ManuallyChanged'];
+  }
+
+
   ngOnDestroy() {
     if (this.isUKLicense) {
       this.contentDataFacade.unloadPricing();
@@ -1123,7 +1132,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         systemName: this.activeAuditTrail[activeAuditTrialLength].systemName,
         picklistId: this.activeAuditTrail[activeAuditTrialLength].picklistId,
         flatId: this.activeAuditTrail[activeAuditTrialLength].flatId, //is concatenation of this.activeAudit
-        jobItem: this.activeAuditTrail[activeAuditTrialLength].jobItem,
+        jobItem: this.activeAuditTrail[activeAuditTrialLength].jobItem ? this.activeAuditTrail[activeAuditTrialLength].jobItem : false,
         picklistName: ''
       };
 
