@@ -240,7 +240,7 @@ describe('CostTypeTableComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('allCostTypes', () => {
+  it('add new cost type row while clicking add button', () => {
     component.addCostType();
     fixture.detectChanges();
     expect(component.hasCostTypeError).toBeTruthy();
