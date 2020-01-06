@@ -46,10 +46,10 @@
                         <div i18n="Label for sharing in cost library settings@@CostLibrarySettingsComponent_SharingLabel">
                             Allow sharing of cost library
                         </div>
-                        <div id="toggleOnlineSwitch" tabindex="0" style="height: 24px"
+                        <div id="toggleOnlineSwitch" tabindex="0" class="toggle-button"
                             (click)="toggleOnline()" (keyup)="onKeyUpOnline($event)">
-                            <i *ngIf="library.isOnline" class="ticons ticons-toggle_on" style="color: #005f9e;font-size:26px"></i>
-                            <i *ngIf="!library.isOnline" class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:26px"></i>
+                            <i *ngIf="library.isOnline" class="ticons ticons-toggle_on" style="color: #005f9e;"></i>
+                            <i *ngIf="!library.isOnline" class="ticons ticons-toggle_off" style="color: #bfbfc6;"></i>
                         </div>
                     </div>
                     <div style="text-align: right">
@@ -86,10 +86,10 @@
                         <div i18n="Label for princing in cost library settings@@CostLibrarySettingsComponent_PricingLabel">
                             Allow items to support multiple prices
                         </div>
-                        <div id="togglePricingSwitch" tabindex="0" style="height: 24px"
+                        <div id="togglePricingSwitch" tabindex="0" class="toggle-button"
                             (click)="togglePricing()" (keyup)="onKeyUpPricing($event)">
-                            <i *ngIf="hasCostCenters" class="ticons ticons-toggle_on" style="color: #005f9e;font-size:26px"></i>
-                            <i *ngIf="!hasCostCenters" class="ticons ticons-toggle_off" style="color: #bfbfc6;font-size:26px"></i>
+                            <i *ngIf="hasCostCenters" class="ticons ticons-toggle_on" style="color: #005f9e;"></i>
+                            <i *ngIf="!hasCostCenters" class="ticons ticons-toggle_off" style="color: #bfbfc6;"></i>
                         </div>
                     </div>
                     <div style="text-align: right">

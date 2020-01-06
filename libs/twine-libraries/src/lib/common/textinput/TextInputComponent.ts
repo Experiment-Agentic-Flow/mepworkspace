@@ -165,10 +165,14 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     // this.input.nativeElement.focus();
   }
 
+  private compactSpaces() {
+    this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+  }
+
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
-      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
@@ -234,6 +238,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
     if (event.keyCode === Key.Enter) {
       let me = document.activeElement as HTMLInputElement;
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
