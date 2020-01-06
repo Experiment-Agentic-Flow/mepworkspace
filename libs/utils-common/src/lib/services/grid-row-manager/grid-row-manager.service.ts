@@ -1,23 +1,26 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject } from 'rxjs';
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take } from 'rxjs/operators';
-import { Injectable } from '@angular/core';
+import { filter, map, switchMap, mapTo, takeWhile, take, tap, throttleTime, debounce, debounceTime, delay, distinctUntilChanged } from 'rxjs/operators';
+import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
+import JSON = require('circular-json');
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
-export class GridRowManagerService<T extends { id: string }> {
+export class GridRowManagerService<T extends { id: string }> implements OnDestroy {
+ 
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
-  private cellEditSubject = new ReplaySubject<{ id: string, rowIndex: number, columnIndex: number, isEditing: boolean }>(1);
+  private cellEditing = new ReplaySubject<{ id: string, rowIndex: number, columnIndex: number, isEditing: boolean }>(1);
+  private autoCellEdit = new ReplaySubject<{ rowIndex: string | number, columnIndex: string | number }>(1);
   private addedRow = new ReplaySubject<T>(1);
   private updatedRow = new ReplaySubject<T>(1);
   private deletedRow = new ReplaySubject<T>(1);
   private config: NewRowConfig<T>;
-  private _dataGrid: DxDataGridComponent;
   private editingRowIndex = -1;
   private rowIndexMap: { [itemId: string]: number } = {};
+  private _dataGrid: DxDataGridComponent;
 
   /**
    * Emits when a new added row has passed validation.
@@ -33,6 +36,7 @@ export class GridRowManagerService<T extends { id: string }> {
   get dataGrid() { return this._dataGrid }
 
   constructor() {
+
     this.rowAdded$ = this.addedRow.asObservable().pipe(
       takeWhile(() => this.isAlive),
       filter(updated => updated.id === this.newRowModel.key),
@@ -48,32 +52,28 @@ export class GridRowManagerService<T extends { id: string }> {
       map((item) => _.cloneDeep(item))
     );
 
-    // Observable that emits every time a cell of a new row is edited.
-    const newRowCellEdit$ = this.cellEditSubject.pipe(
-      takeWhile(() => this.isAlive),
-      filter((cellEdit) => cellEdit.rowIndex === this.newRowModel.rowIndex)
-    );
-
-    // Keep track when cell has been put into edit mode. Using editor close as the marker as we get phantom editor opened events.
-    newRowCellEdit$.pipe(
-      filter((cellEdit) => !cellEdit.isEditing && !this.newRowModel.columnInfo[cellEdit.columnIndex].hasEnteredEditMode),
-      map((cellEdit) => cellEdit.columnIndex)
-    )
-      .subscribe((columnIndex) => {
-        this.newRowModel.columnInfo[columnIndex].hasEnteredEditMode = true;
-      });
-
     // Identify when a newly added row has finished editing. As we don't have a specific action for this we are assuming
-    // that if the user stops editing and does not edit again within 1 second that they are finished. This will then remove
-    // the "inserted" flag so that the row sorts as per existing items in the grid.
-    newRowCellEdit$.pipe(
+    // that if the user stops editing and does not edit again within 1 second that they have finished. This will then remove
+    // the "inserted" flag so that the row is sorted as per the existing items in the grid.
+    this.cellEditing.pipe(
+      takeWhile(_ => this.isAlive),
+      filter(cellEdit => cellEdit.rowIndex === this.newRowModel.rowIndex),
       switchMap(cellEdit => !cellEdit.isEditing ? timer(1000).pipe(take(1), mapTo(true)) : of(false)),
-      filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid)
+      filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid),
     )
       .subscribe(() => {
         this.editingRowIndex = -1;
         this.gridItems.forEach(i => delete i['inserted']);
         this.dataGrid.instance.refresh(); // Neccessary to re-apply sorting.
+      });
+
+    this.autoCellEdit.pipe(
+      filter(editArgs => !this.newRowModel.columnInfo[editArgs.columnIndex].hasBeenAutoEdited),
+      delay(50), // Need slight delay to make sure previous edit has finished before editing again.
+    )
+      .subscribe(editArgs => {
+        this.newRowModel.columnInfo[editArgs.columnIndex].hasBeenAutoEdited = true;
+        this.editCell(editArgs.rowIndex, editArgs.columnIndex);
       });
   }
 
@@ -94,7 +94,6 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('contentReady', this.onContentReady);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-    this.dataGrid.instance.on('focusedCellChanged', this.onFocusedCellChanged);
 
     // Add "inserted" column for sorting the new row at the specified position.
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
@@ -105,7 +104,7 @@ export class GridRowManagerService<T extends { id: string }> {
       const columnOptions = this.dataGrid.instance.columnOption(property);
       if (!columnOptions || columnOptions.dataField === 'id') continue;
 
-      this.newRowModel.columnInfo[columnOptions.visibleIndex] = { hasEnteredEditMode: false, isRequired: false, hasPassedRequiredValidation: false };
+      this.newRowModel.columnInfo[columnOptions.visibleIndex] = { hasBeenAutoEdited: false, isRequired: false, hasPassedRequiredValidation: false };
 
       if (config.newRowData[property] === null && columnOptions.validationRules) {
         if (columnOptions.validationRules.some(x => x.type === 'required')) {
@@ -138,6 +137,10 @@ export class GridRowManagerService<T extends { id: string }> {
     if (data) this.setDataSource(data);
 
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
+  }
+
+  ngOnDestroy(): void {
+    console.log("destroyed");
   }
 
   /**
@@ -182,7 +185,7 @@ export class GridRowManagerService<T extends { id: string }> {
    */
   addRow() {
     if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) {
-      this.editCell(this.newRowModel.rowIndex, 0);
+      this.editCell(this.newRowModel.rowIndex,  0);
       return;
     }
 
@@ -220,7 +223,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onContentReady = (e) => {
-    // Enter edit mode for the first cell of a new row when:
+    // Automatically enter edit mode for the first cell of a new row when:
     // a. The row has been automatically inserted at first load.
     // b. The row has been automatically inserted and no other rows exist (occurs when a single new row is deleted).
     // c. The row has been manually inserted.
@@ -228,13 +231,11 @@ export class GridRowManagerService<T extends { id: string }> {
       this.config.autoAddNewRow && this.newRowModel.key && this.gridItems.length === 1 ||
       !this.config.autoAddNewRow && this.newRowModel.key) {
 
+      // Column index is keyed from the visible index which can be 1 or 0 depending on hidden columns which
+      // is inconsistent and looks to be a bug with how it is reported. We always want to edit using the visible index 
+      // that would start from 0 as that is what the editCell function expects.
       const firstColumnIndex = Math.min(...Object.keys(this.newRowModel.columnInfo).map(x => Number(x)));
-      if (!this.newRowModel.columnInfo[firstColumnIndex].hasEnteredEditMode) {
-        // Column index is keyed from the visible index which can be 1 or 0 depending on hidden columns which
-        // is inconsistent and looks to be a bug with how it is reported. We always want to edit using the visible index 
-        // that would start from 0 as that is what the editCell function expects.
-        this.editCell(this.newRowModel.rowIndex, 0);
-      }
+      this.autoCellEdit.next({ rowIndex: this.newRowModel.rowIndex, columnIndex: firstColumnIndex });
     }
   }
 
@@ -251,12 +252,6 @@ export class GridRowManagerService<T extends { id: string }> {
     }
   }
 
-  private onFocusedCellChanged = (e) => {
-    if (e.rowIndex === this.newRowModel.rowIndex && e.columnIndex === 0) {
-      this.editCell(e.rowIndex, e.columnIndex);
-    }
-  }
-
   /**
    * Fires on every cell change where the value was modified except for where the column specifies a custom validator.
   */
@@ -265,7 +260,7 @@ export class GridRowManagerService<T extends { id: string }> {
       e.isValid = true; // Edge case for new row where it is being reported invalid but no rules have actually been broken.
     }
     else if (!e.isValid) {
-      this.dataGrid.instance.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+      this.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
     }
   }
 
@@ -309,11 +304,11 @@ export class GridRowManagerService<T extends { id: string }> {
   private onEditorPreparing = (e) => {
     if (e.parentType === 'dataRow') {
       e.editorOptions.onFocusIn = (args) => {
+        this.cellEditing.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: true });
         args.element.querySelector('.dx-texteditor-input').select();
-        this.cellEditSubject.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: true });
       }
       e.editorOptions.onFocusOut = (args) => {
-        this.cellEditSubject.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: false });
+        this.cellEditing.next({ id: e.row.data.id, rowIndex: e.row.rowIndex, columnIndex: e.index, isEditing: false });
       }
     }
   }
@@ -347,7 +342,7 @@ class NewRowModel<T extends { id: string }> {
   defaultData: T;
   columnInfo: {
     [columnIndex: number]: {
-      hasEnteredEditMode: boolean,
+      hasBeenAutoEdited: boolean,
       isRequired: boolean;
       hasPassedRequiredValidation: boolean;
     }
@@ -374,7 +369,7 @@ class NewRowModel<T extends { id: string }> {
     this.key = undefined;
     this.rowIndex = -1;
     for (const columnIndex in this.columnInfo) {
-      this.columnInfo[columnIndex].hasEnteredEditMode = false;
+      this.columnInfo[columnIndex].hasBeenAutoEdited = false;
       this.columnInfo[columnIndex].hasPassedRequiredValidation = false;
     }
   }
