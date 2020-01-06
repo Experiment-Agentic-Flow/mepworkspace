@@ -9,25 +9,28 @@
   </div>
 
   <div class="equipment-grid-holder">
-    <dx-data-grid id="gridRentalEquipment" showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
+    <dx-data-grid id="gridRentalEquipment" #equipmentGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40">
 
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
 
       <!-- Column Definitions-->
       <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [editorOptions]="{ placeholder: 'Enter description' }" [cssClass]="'editable-cell'" width="150">
         <dxi-validation-rule 
           type="custom"  
-          message="Description is a required value" [validationCallback]="validateDescription">
+          message="Description is a required value" [validationCallback]="validateNotEmpty">
         </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70"
         [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+
         <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
           message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
@@ -39,7 +42,8 @@
         [editorOptions]="{onKeyPress: onKeyPress, step:0}" dataType="number">
         <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
         <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="Rental Length must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
+          message="Rental Length must be a number between 0 and 1,000,000,000">
+        </dxi-validation-rule>
         <dxi-validation-rule type="required" message="Rental Length is a required value"></dxi-validation-rule>
       </dxi-column>
 

@@ -11,6 +11,9 @@ export class LogonPage {
     signIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));    
     failedLogonMessage = element(by.css('[class="alert alert-info"]'));
     nextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
+    twineEmail = element(by.id('user'));
+    twinePassword = element(by.id('password'));
+    twineSignInButton = element(by.id('signin'));
     
 
     // 101 seconds - 2000 users at 20 per second is 100 seconds so use 101 to avoid collisions
@@ -36,7 +39,7 @@ export class LogonPage {
     
     await browser.driver.get(url);
 
-};
+    };
  
     public async enterEmail(email): Promise<any> {
  
@@ -69,6 +72,28 @@ export class LogonPage {
     public async clickNextButton(): Promise<any> {
 
         await this.nextButton.click();
+
+    };
+
+    public async enterTwineEmail(email): Promise<any> {
+ 
+        await this.twineEmail.clear();
+ 
+        await this.twineEmail.sendKeys(email);
+ 
+    };
+ 
+    public async enterTwinePassword(pwd): Promise<any> { 
+
+        await this.twinePassword.clear();
+ 
+        await this.twinePassword.sendKeys(pwd);
+ 
+    };
+
+    public async clickTwineSignInButton(): Promise<any> {
+
+        await this.twineSignInButton.click();
 
     };
  

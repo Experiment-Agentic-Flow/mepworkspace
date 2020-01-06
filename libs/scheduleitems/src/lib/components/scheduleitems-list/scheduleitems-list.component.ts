@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild, AfterViewInit } from '@angular/core';
-import { BehaviorSubject, Observable, combineLatest, pipe } from 'rxjs';
+import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { BehaviorSubject, combineLatest, of } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
-import { map } from 'rxjs/operators';
+import { map, takeWhile, switchMap, mapTo, tap } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 export class LocalizedQuantityType {
   id: string;
@@ -14,33 +16,34 @@ export class LocalizedQuantityType {
 @Component({
   selector: 'mep-scheduleitems-list',
   templateUrl: './scheduleitems-list.component.html',
-  styleUrls: ['./scheduleitems-list.component.scss']
+  styleUrls: ['./scheduleitems-list.component.scss'],
+  providers: [GridRowManagerService]
 })
-export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
+export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
+  private alive = true;
+
   translator: any;
-  localizationLanguage = "en-US";
-
-  added = false;
-  gridRowLength: number;
-  isValid = true;
-
-  showBusy$ = new BehaviorSubject(false);
-  public dataSource$: Observable<ScheduleItem[]>;
+  showBusy$;
+  dataSource: ScheduleItem[];
   itemTypes: string[] = ['Equipment'];
   quantityTypes: LocalizedQuantityType[] = [];
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  constructor(private scheduleitemsFacade: ScheduleitemsFacade, private translocoService: TranslocoService) {
+  constructor(private scheduleitemsFacade: ScheduleitemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
-    this.showBusy$ = new BehaviorSubject(true);
-    this.dataSource$ = combineLatest(this.scheduleitemsFacade.allScheduleitems$).pipe(map(([allItems]) => {
-        setTimeout(() => {
-        this.showBusy$.next(false);
+    this.showBusy$ = of(true).pipe(
+      switchMap(() => this.scheduleitemsFacade.allScheduleitems$),
+      mapTo(false)
+    );
+
+    this.scheduleitemsFacade.allScheduleitems$.pipe(
+      takeWhile(() => this.alive)
+    )
+      .subscribe(items => {
+        this.dataSource = [...items];
       });
-      return [...allItems];
-    }));
 
     this.quantityTypes = this.getQuantityTypes();
   }
@@ -48,13 +51,42 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   ngOnInit() {
   }
 
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
   ngAfterViewInit() {
-    if (this.dataGrid) {
-      this.addNewRow(undefined);
+    const config = new NewRowConfig<ScheduleItem>();
+    config.newRowPosition = 'bottom';
+    config.autoAddNewRow = true;
+    config.newRowData = {
+      symbol: null,
+      description: null,
+      labor: 0.000,
+      price: 0.00,
+      itemType: '',
+      quantityType: QuantityType.countBased
+    }
+
+    this.gridService.initialize(this.dataGrid, config, this.dataSource);
+  }
+
+  deleteRow = (e) => {
+    this.gridService.deleteRow(e.row.key.id);
+  }
+
+  validateNotEmpty = (e) => {
+    const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
+    return isValid;
+  }
+
+  onKeyPress = (e) => {
+    if (e.event.key === 46) {  // Delete key
+      e.event.preventDefault();
     }
   }
 
-  getQuantityTypes(): LocalizedQuantityType[] {
+  private getQuantityTypes(): LocalizedQuantityType[] {
     return [
       {
         id: QuantityType.countBased,
@@ -65,53 +97,5 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
         description: this.translator[QuantityType.lengthBased]
       },
     ]
-  }
-
-  onContentReady = (e) => {
-    const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {  // Don't do this twice as onContentReady fires multiple times
-      if (this.added) {
-        this.added = false;
-        setTimeout(() => {
-          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'symbol');
-          this.dataGrid.instance.focus(cell);
-          this.dataGrid.instance.editCell(this.gridRowLength, 'symbol');
-        }, 700);
-      }
-    }
-  }
-
-  onEditorPreparing = (e) => {
-    if (e.parentType === 'dataRow') {
-      e.editorOptions.onFocusIn = (args) => {
-        if (e.dataField !== 'itemType' && e.dataField !== 'quantityType') {
-          args.element.querySelector('.dx-texteditor-input').select();
-        }
-      }
-    }
-  }
-
-  onInitNewRow(e) {
-    this.added = true;
-
-    e.data.id = null;
-    e.data.labor = 0.000;
-    e.data.price = 0.00;
-    e.data.quantityType = QuantityType.countBased;
-  }
-
-  addNewRow = (e) => {
-    if (e) {
-      e.stopPropagation();
-    }
-
-    this.dataGrid.instance.addRow();
-  }
-
-  deleteRow(data, event) {
-    event.stopPropagation();
-
-    console.log("Delete not yet implemented");
   }
 }

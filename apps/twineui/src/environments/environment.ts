@@ -18,7 +18,10 @@ export const environment = {
   takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs",
   toolsURI: "toolsuri-goes-here",
   settingsURI: "settingsuri-goes-here",
-  estimateURI: "https://dev-services.trimbleplatform.ninja/estimates",
+  estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
+  consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
+  picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist/v2",
+  systemURI: "https://dev-services.trimbleplatform.ninja/estimates/system/v2",
   drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
   drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
   honeycombProductSKU: "HON-LCC-PROD-D",
@@ -43,7 +46,9 @@ export const environment = {
 
   costLibraryURI: "http://localhost:49992/costlibraries",
   unitURI: "http://localhost:49791/units",
-  wbsURI: "http://localhost:60888/workbreakdowns"
+  wbsURI: "http://localhost:60888/workbreakdowns",
+
+  logRocketProjectId: "4ozw0m/twine-localhost"
 };
 
 /*

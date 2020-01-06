@@ -4,8 +4,7 @@ import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
-import { Guid } from 'guid-typescript';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-getab',
@@ -14,10 +13,27 @@ import { GridRowManagerService } from '@hcworkspace/utils-common';
   providers: [GridRowManagerService]
 })
 export class GetabComponent {
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
+  @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: GeneralExpensePayloadModel;
   @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
+
+  _payloadModel: GeneralExpensePayloadModel;
+  @Input() set payloadModel(updatedPayload:GeneralExpensePayloadModel) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
+    }
+    else {
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.generalExpenseList.forEach(latest => {
+         this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.adjustedTotal = latest.adjustedTotal;
+          current.initialTotal = latest.initialTotal;
+          return current;
+        });
+      });
+    }
+  }
 
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
@@ -25,10 +41,12 @@ export class GetabComponent {
 
   constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
-    this.gridService.newRowPosition = "top";
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
-    // publish our local version of state without updating from the server.
+    // publish our local snapsnot of state without updating from the server.
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.save.emit(this.generatePayload(addedItem));
+    });
     this.gridService.rowUpdated$.subscribe((updatedItem) => {
       this.save.emit(this.generatePayload(updatedItem));
     });
@@ -39,20 +57,18 @@ export class GetabComponent {
   }
 
   private generatePayload(item: GeneralExpenseViewModel) {
-    const payload: GeneralExpensePayloadModel = _.cloneDeep(this.payloadModel);
-    const targetIndex = payload.generalExpenseList.findIndex(x => x.id == item.id);
-
-    if(targetIndex >= 0) {
-      payload.generalExpenseList[targetIndex] = item;
+    const targetIndex = this._payloadModel.generalExpenseList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1) {
+      this._payloadModel.generalExpenseList.push(item);
     }
-    else {
-      payload.generalExpenseList.push(item);
+    else  {
+      this._payloadModel.generalExpenseList[targetIndex] = item;
     }
-    return payload;
+    return this._payloadModel;
   }
 
   ngAfterViewInit() {
-
     this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1))
       .subscribe(isUkFlag => {
@@ -61,25 +77,23 @@ export class GetabComponent {
           this.dataGrid.instance.columnOption("overhead", "visible", false);
         }
       });
-      
-    this.gridService.initialize(this.dataGrid, this.payloadModel.generalExpenseList);
-  }
 
-  ngOnChanges(changes: SimpleChanges) {
+    const config = new NewRowConfig<GeneralExpenseViewModel>();
+    config.newRowPosition = 'top';
+    config.newRowData = {
+      generalExpense: null,
+      quantity: 0,
+      cost: 0,
+      initialTotal: 0,
+      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
+      overhead: 0,
+      markup: 0,
+      adjustedTotal: 0,
+      delete: false
+    };
 
-    if (!changes.payloadModel || changes.payloadModel.firstChange) return;
-
-    // We will end up with the inconsistent totals here if a second user is also making updates.
-    changes.payloadModel.currentValue['generalExpenseList'].forEach(latest => {
-
-      this.gridService.applyHotUpdate(latest.id, (current) => {
-        if(!current) return; // item has been deleted locally, nothing to update.
-
-        current.adjustedTotal = latest.adjustedTotal;
-        current.initialTotal = latest.initialTotal;
-        return current;
-      });
-    });
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList);
+    
   }
 
   onKeyPress(e) {
@@ -90,26 +104,14 @@ export class GetabComponent {
   }
 
   addExepnse() {
-    const item = {
-      id: Guid.create().toString(),
-      generalExpense: null,
-      quantity: 0,
-      cost: 0,
-      initialTotal: 0,
-      tax: 0, // assuming Tax, Overhead and Markups are values between 0 and 100 i.e 6%
-      overhead: 0,
-      markup: 0,
-      adjustedTotal: 0,
-      delete: false,
-    }
-    this.gridService.addRow(item);
+    this.gridService.addRow();
   }
 
   deleteGeneralExpense = (e) => {
     this.gridService.deleteRow(e.row.key.id);
   }
 
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }
