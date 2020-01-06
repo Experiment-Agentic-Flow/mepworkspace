@@ -1,12 +1,11 @@
-import { Component, Output, EventEmitter, Input, ViewChild, SimpleChanges, OnDestroy } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { LicenseFacade, CloseoutFacade, EquipmentViewModel } from '@hcworkspace/persist';
 import { EquipmentPayloadModel, RateType } from '@hcworkspace/persist';
-import { Observable, BehaviorSubject, timer, of, ReplaySubject } from 'rxjs';
-import { take, switchMap, mapTo, filter, throttleTime, tap } from "rxjs/operators";
+import { Observable } from 'rxjs';
+import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
-import { Guid } from 'guid-typescript';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-equipmenttab',
@@ -14,25 +13,41 @@ import { GridRowManagerService } from '@hcworkspace/utils-common';
   styleUrls: ['./equipmenttab.component.scss'],
   providers: [GridRowManagerService]
 })
-export class EquipmenttabComponent implements OnDestroy {
-  ngOnDestroy(): void {
-    console.log("component destroyed");
-  }
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
-  @Input() currencySymbol$: Observable<string>;
-  @Input() payloadModel: EquipmentPayloadModel;
-  @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
+export class EquipmenttabComponent {
 
+  @ViewChild('equipmentGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @Output() save: EventEmitter<EquipmentPayloadModel> = new EventEmitter();
+  @Input() currencySymbol$: Observable<string>;
+  
+  private _payloadModel: EquipmentPayloadModel;
+  @Input() set payloadModel(updatedPayload) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
+    }
+    else {
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.equipmentList.forEach(latest => {
+        this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.adjustedTotal = latest.adjustedTotal;
+          current.initialTotal = latest.initialTotal;
+          return current;
+        });
+      });
+    }
+  }
   currentFilter = { key: 'auto', name: 'Immediately' };
   equipment$ = this.closeoutFacade.equipment$;
   rateTypesData: string[] = [...Object.values(RateType)];
-  
-  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade, private gridService: GridRowManagerService<EquipmentViewModel>) {
-    this.gridService.newRowPosition = "top";
-    
+
+  constructor(private licenseFacade: LicenseFacade, private closeoutFacade: CloseoutFacade,
+    private gridService: GridRowManagerService<EquipmentViewModel>) {
+
     // Multiple users editing the same list of items will keep overwiting each others changes as we only 
-    // publish our local version of state without updating from the server.
-    // Need a strategy to handle multi user edits, hash on record etc.
+    // publish our local snapshot of state without updating from the server.
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.save.emit(this.generatePayload(addedItem));
+    });
     this.gridService.rowUpdated$.subscribe((updatedItem) => {
       this.save.emit(this.generatePayload(updatedItem));
     });
@@ -43,16 +58,15 @@ export class EquipmenttabComponent implements OnDestroy {
   }
 
   private generatePayload(item: EquipmentViewModel) {
-    const payload: EquipmentPayloadModel = _.cloneDeep(this.payloadModel);
-    const targetIndex = payload.equipmentList.findIndex(x => x.id == item.id);
-    if (targetIndex >= 0) {
-      payload.equipmentList[targetIndex] = item;
+    const targetIndex = this._payloadModel.equipmentList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1) {
+      this._payloadModel.equipmentList.push(item);
     }
-    else {
-      payload.equipmentList.push(item);
+    else  {
+      this._payloadModel.equipmentList[targetIndex] = item;
     }
-
-    return payload;
+    return this._payloadModel;
   }
 
   ngAfterViewInit() {
@@ -65,28 +79,9 @@ export class EquipmenttabComponent implements OnDestroy {
         }
       });
 
-    this.gridService.initialize(this.dataGrid, this.payloadModel.equipmentList);
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-
-    if (!changes.payloadModel || changes.payloadModel.firstChange) return;
-    // We will end up with the inconsistent totals here if a second user is also making updates.
-    changes.payloadModel.currentValue['equipmentList'].forEach(latest => {
-      this.gridService.applyHotUpdate(latest.id, (current) => {
-        if (!current) return; // item has been deleted locally, nothing to update.
-
-        current.adjustedTotal = latest.adjustedTotal;
-        current.initialTotal = latest.initialTotal;
-        return current;
-      });
-    })
-  }
-
-  addEquipment() {
-
-    const newItem = {
-      id: Guid.create().toString(),
+    const config = new NewRowConfig<EquipmentViewModel>();
+    config.newRowPosition = 'top';
+    config.newRowData = {
       equipment: null,
       quantity: 0,
       rentalLength: 0,
@@ -97,18 +92,21 @@ export class EquipmenttabComponent implements OnDestroy {
       overhead: 0,
       markup: 0,
       adjustedTotal: 0,
-      delete: false,
-      inserted: true
-    };
+      delete: false
+    }
+    
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.equipmentList);
+  }
 
-    this.gridService.addRow(newItem);
+  addEquipment() {
+    this.gridService.addRow();
   }
 
   deleteEquipmentItem = (e) => {
     this.gridService.deleteRow(e.row.key.id);
   }
 
-  validateDescription = (e) => {
+  validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
   }

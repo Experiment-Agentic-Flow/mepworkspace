@@ -1,3 +1,4 @@
+import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import { LuckinsSearchResultsViewModel } from './../models/luckins-search-view.model';
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
@@ -18,6 +19,10 @@ describe('ContentData Selectors', () => {
       <any>{
         tsiItemCode: itemId
       };
+    const createItemPrice = (price: string): LuckinsItemPriceViewModel =>
+      <any>{
+        price: price
+      };
 
     storeState = {
       contentData: {
@@ -26,7 +31,8 @@ describe('ContentData Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         itemDetailsLoaded: true,
-        itemDetails: createItemDetails('123')
+        itemDetails: createItemDetails('123'),
+        price: createItemPrice('10.3')
       }
     };
 
@@ -121,6 +127,12 @@ describe('ContentData Selectors', () => {
       const selectedTSICode = (result as LuckinsFittingViewModel).tsiItemCode;
 
       expect(selectedTSICode).toBe('123');
+    });
+
+    it('getLuckinsItemPrice() should return the price', () => {
+      const result = contentDataQuery.getLuckinsItemPrice(storeState);
+
+      expect(result).toEqual(<any>{ price: '10.3' });
     });
   });
 });

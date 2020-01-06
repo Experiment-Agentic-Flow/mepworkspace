@@ -19,7 +19,6 @@ export class DxDataGridTestDoubleComponent {
   @Input() columnMinWidth;
 
   instance = {
-    test: 'test',
     on() {},
     columnOption() { },
     cellValue() { },
@@ -32,6 +31,7 @@ export class DxDataGridTestDoubleComponent {
     saveEditData() { },
     totalCount() { }
   }
+  constructor() { }
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })
