@@ -4,6 +4,8 @@ import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, LaborPayloadModel, IndirectLaborCrewItemModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class  LaborMock implements LaborPayloadModel {
   id: string;      estimateId: string;
@@ -78,13 +80,24 @@ describe('IndirectlaborComponent', () => {
     }
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
-      imports: [DevextremeTestDoublesModule],
-      providers: [IndirectlaborComponent,
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
-        {provide: LicenseFacade, useFactory: () => licenseFacadeStub}
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      providers: [ IndirectlaborComponent,
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ],
     })
     .compileComponents();
@@ -386,5 +399,16 @@ describe('IndirectlaborComponent', () => {
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+  });
+
+  it('should translate description text on create indirect labor component', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+
+    const spy = spyOn(translocoService, 'translate');
+
+    fixture = TestBed.createComponent(IndirectlaborComponent);
+    component = fixture.componentInstance;
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

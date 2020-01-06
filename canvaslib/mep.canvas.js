@@ -29443,8 +29443,8 @@ var MEPCanvas = (function(self) {
     strokeWidth: 3,
     vertexStroke: "#084a91",
     baseVertexStroke: "#084a91",
-    radius: 6,
-    smallRadius: 5,
+    radius: 3,
+    smallRadius: 3,
     tinyRadius: 2,
     opacity: 1,
     fill: "#084a91",
@@ -30577,17 +30577,21 @@ var MEPCanvas = (function(self) {
     self.canvas.requestRenderAll();
   }
   function changeZoom(step) {
-    // var zoom = self.canvas.getZoom();
-    // zoom = zoom + step / 200;
-    // if (zoom > 20) zoom = 20;
-    // if (zoom < 0.01) zoom = 0.01;
-    if (step > 0) zoom = self.canvas.getZoom() * step;
-    else zoom = self.canvas.getZoom() / step;
+    if (step > 0) {
+      zoom = self.canvas.getZoom() * step;
+    } else {
+      zoom = self.canvas.getZoom() / step;
+    }
 
-    if (step == 0) zoom = 1;
+    if (step == 0) {
+      zoom = 1;
+    }
+
     zoom = Math.abs(zoom);
 
-    self.canvas.zoomToPoint(new fabric.Point(self.canvas.width / 2, self.canvas.height / 2), zoom);
+    let point = new fabric.Point(self.canvas.width / 2, self.canvas.height / 2);
+
+    self.canvas.zoomToPoint(point, zoom);
     self.canvas.requestRenderAll();
   }
   function zoomOut(step) {
@@ -30818,7 +30822,7 @@ var MEPCanvas = (function(self) {
           options.top = coord.y;
           options.width = 15;
           options.height = 15;
-          options.radius = 6;
+          options.radius = 3;
           options.ordinal += 1;
           // build a new shape and add to canvas for each object in results
           var newShape = getShape(shape, options);
@@ -35018,7 +35022,7 @@ var MEPCanvas = (function(self) {
       detailScaleMultiplier: null,
       workspaceId: "",
       elevation: 0,
-      radius: 3
+      radius: 1
     };
 
     var circle = null;
@@ -35708,7 +35712,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.strokeWidth = undefined;
-      options.radius = 3;
+      options.radius = 1;
       options.vertexStroke = undefined;
       options.strokeDashArray = undefined;
       options.detailScaleMultiplier = null;
@@ -36522,7 +36526,7 @@ var MEPCanvas = (function(self) {
       groupType: "pointGroup",
       ordinal: 0,
       counted: true,
-      radius: 6
+      radius: 3
     };
 
     self.canvas.on("mouse:up", function(event) {
@@ -36691,7 +36695,7 @@ var MEPCanvas = (function(self) {
       options.baseVertexStroke = undefined;
       options.stroke = undefined;
       options.vertexStroke = undefined;
-      options.radius = 6;
+      options.radius = 3;
       additionStarts = 0;
       additionStarted = false;
       self.utils.resetActiveTool();

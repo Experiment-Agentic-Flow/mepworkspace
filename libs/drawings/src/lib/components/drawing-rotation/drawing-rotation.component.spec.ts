@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DrawingRotationComponent', () => {
   let component: DrawingRotationComponent;
@@ -32,11 +33,11 @@ describe('DrawingRotationComponent', () => {
     saveCalibratedDrawingScale() {}
   }
 
-  
+
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [FormsModule, DevextremeTestDoublesModule],
+      imports: [FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ DrawingRotationComponent, DxTemplateStubDirective ],
       providers: [        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub}]
     })

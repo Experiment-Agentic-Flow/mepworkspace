@@ -4,7 +4,6 @@ export * from './lib/+state/canvas.effects';
 export * from './lib/canvas.module';
 export * from './lib/services/tools.service';
 export * from './lib/models/canvasCommand';
-export * from './lib/models/canvasHelpMessage';
 export * from './lib/interfaces/canvasObjects';
 export * from './lib/interfaces/IMEPCanvas';
 export * from './lib/components/auto-count/auto-count.component';
