@@ -1,3 +1,4 @@
+import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
@@ -10,7 +11,9 @@ import {
   LoadItemDetails,
   LoadDataSourceItems,
   CancelLoadPaging,
-  CancelLoadItemDetails
+  CancelLoadItemDetails,
+  FetchPriceForLuckinsItems,
+  UnloadPricing
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import {
@@ -21,13 +24,14 @@ import {
 } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
-import { EMPTY, throwError } from 'rxjs';
+import { EMPTY } from 'rxjs';
 
 describe('ContentDataFacade', () => {
   const initialState: ContentDataState = {
     list: [],
     showSearchResults: false,
-    loaded: false
+    loaded: false,
+    price: null
   };
 
   let contentDataService: ContentDataService = <any>{
@@ -283,5 +287,50 @@ describe('ContentDataFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(CancelLoadItemDetails));
+  });
+
+  it('takeOffItemPrice$ should return the takeOffItemPrice$', () => {
+    const itemPrice: LuckinsItemPriceViewModel = <any>{};
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contentDataQuery.getLuckinsItemPrice) {
+        return of(itemPrice);
+      }
+      return EMPTY;
+    });
+
+    const service = TestBed.get(ContentDataService);
+    const facade = new ContentDataFacade(store, service);
+
+    expect(facade.takeOffItemPrice$).toBeDefined;
+    expect(facade.takeOffItemPrice$).toBeObservable;
+
+    const emits = [];
+    facade.takeOffItemPrice$.subscribe(price => {
+      emits.push(price);
+    });
+
+    expect(emits).toEqual([itemPrice]);
+  });
+
+  it('fetchPriceForLuckinsItems should dispatch a FetchPriceForLuckinsItems action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.fetchPriceForLuckinsItems('id_1234');
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(FetchPriceForLuckinsItems));
+  });
+
+  it('unloadPricing should dispatch an UnloadPricing action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.unloadPricing();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(UnloadPricing));
   });
 });

@@ -12,6 +12,7 @@ export const environment = {
     authenticationURI : "https://dev-services.trimbleplatform.ninja/authentications",
     licenseURI : "https://dev-services.trimbleplatform.ninja/licenses",
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
+    takeoffV2_URI:  "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
     estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
@@ -23,6 +24,7 @@ export const environment = {
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    summaryV2_URI : "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
@@ -38,9 +40,11 @@ export const environment = {
     //picklistURI: "http://localhost:49791/estimates/picklist/v2",
     //systemURI: "http://localhost:49791/estimates/system/v2",
     //takeoffURI : "http://localhost:49792/takeoffs",
+    // takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
     //luckinsURI : "http://localhost:49792",
     //companySettingsURI: "http://localhost:49793/companysettings",
     //summaryURI : "http://localhost:44074/summaries/summary",
+    // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
@@ -56,5 +60,6 @@ export const environment = {
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
-    companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"  
+    useTakeoffV2: true,
+    companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
 };

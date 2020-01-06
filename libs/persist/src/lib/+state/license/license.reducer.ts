@@ -32,7 +32,7 @@ export const initialStateLicense: LicenseState = {
   trialRequestSucceeded: false,
   trialExpired: false,
   flagsLoaded: false,
-  featureData: undefined
+  featureData: null
 
 };
 

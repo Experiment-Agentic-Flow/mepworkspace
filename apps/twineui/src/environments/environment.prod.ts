@@ -43,5 +43,6 @@ export const environment = {
   costLibraryURI: "https://services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://services.trimbleplatform.ninja/units",
   wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns",
-  companySettingsURI:  "https://services.trimbleplatform.ninja/companysettings"  
+  logRocketProjectId: "4ozw0m/twine-stg",
+  companySettingsURI:  "https://services.trimbleplatform.ninja/companysettings"
 };
