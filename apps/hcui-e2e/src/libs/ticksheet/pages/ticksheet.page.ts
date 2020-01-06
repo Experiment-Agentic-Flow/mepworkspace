@@ -166,6 +166,19 @@ export class TicksheetPage {
     await this.getRequiredPicklistItem(picklistItemName).click();
   }
 
+  async clickPicklistItemColumn(): Promise<void> {
+    await this.allColumnsInADataRow.get(0).click();
+    await browserWaitUntilVisibilityOf(this.picklistDropDownList, 120000);
+  }
+
+  async isPicklistItemDisplayed(picklistItemName: string): Promise<boolean> {
+    return await this.getRequiredPicklistItem(picklistItemName).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
   async selectPicklistItemInTicksheetGrid(picklistItemName: string): Promise<void> {
     await this.allColumnsInADataRow.get(0).click();
     await browserWaitUntilVisibilityOf(this.picklistDropDownListPopUP, 120000);
