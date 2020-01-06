@@ -38,7 +38,7 @@ export class SystemsPage {
 
     addItemListButton = browser.element(by.id('btnAddMaterialNew'));
     getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
-    getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name.graytext', ' ' + systemName)); }
+    getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
 
     async getAllItemListsDescriptions(systemName: string): Promise<string[]> {
         const itemListsDescriptions = [];
@@ -66,6 +66,11 @@ export class SystemsPage {
             return itemListDescription === requiredItemList;
         }).first();
     }
+
+    // async deleteItemList(requiredItemList: ItemLists) {
+    //     await this.getRequiredItemListInEditMode(requiredItemList).element(by.xpath('ancestor::dx-select-box/following-sibling::button[@class="material-remove"]')).element(by.css('i[class^="ticons ticons-trash_outline"]')).click();
+    // }
+    
 
     async clickDeleteItemListButton(itemListNumber: number): Promise<void> {
         await this.allItemListsInSelectedSystem.get(itemListNumber).element(by.css('button[class="material-remove"]')).click();

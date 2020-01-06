@@ -19,22 +19,16 @@ export async function renameSystem(systemName: string, newSystemName: string): P
   await systemsPage.saveSelectedSystem();
 }
 
-export async function deleteItemListsForSelectedSystem(systemName: string, requiredItemList: ItemLists[]): Promise<void> {
+export async function deleteItemListsForSelectedSystem(requiredItemList: ItemLists): Promise<void> {
   const systemsPage = new SystemsPage();
 
-  await systemsPage.selectSystemForEditing(systemName);
   let noOfItemLists = await systemsPage.getNumberOfItemsInSelectedSystem();
   for (let itemListNumber = 0; itemListNumber < noOfItemLists; itemListNumber++) {
     const itemListText = await systemsPage.getItemListDescriptionInEditMode(itemListNumber);
-    for (let i = 0; i < requiredItemList.length; i++) {
-      {
-        if (itemListText === requiredItemList[i]) {
-          await systemsPage.clickDeleteItemListButton(itemListNumber);
-          noOfItemLists = noOfItemLists - 1;
-        }
-      }
+    if (itemListText === requiredItemList) {
+      await systemsPage.clickDeleteItemListButton(itemListNumber);
+      noOfItemLists = noOfItemLists - 1;
     }
-    await systemsPage.saveSelectedSystem();
   }
 }
 
