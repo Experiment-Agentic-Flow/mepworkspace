@@ -59,7 +59,8 @@
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
     "menu": "Menu",
-    "estimateSetup": "Estimate Setup"
+    "estimateSetup": "Estimate Setup",
+    "scheduleItems": "Schedule Items"
   },
   "summary": {
     "hrs": "hrs",
