@@ -255,7 +255,9 @@
       "price": "Price",
       "labor": "Labor",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labor"
+      "totalLabor": "Total Labor",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor",
@@ -369,5 +371,11 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
   }
 }
