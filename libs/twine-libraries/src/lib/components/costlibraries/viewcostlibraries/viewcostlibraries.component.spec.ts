@@ -102,18 +102,19 @@ describe(ViewCostLibrariesComponent.name, () => {
     const elem = document.getElementById("dialog-box") as HTMLElement;
     expect(elem).toBeNull();
 
+    const spy= spyOn(component, 'showDeletePopup');
     component.moreClicked('delete', library, null);
     fixture.detectChanges();
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
     expect(elem1).toBeDefined();
+    expect(spy).toHaveBeenCalled();
   });
 
-  // TODO: Fix it
-  xit('should delete cost library', () => {
+  it('should delete cost library', () => {
+    const spy= spyOn(component, 'showCostLibraryDeleteConfirmModal')
     component.showDeletePopup(library);
     fixture.detectChanges();
-    // This is wrong
-    expect(library).toBeFalsy();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {
