@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
 })
 export class TicksheetTotalsComponent implements OnInit {
   @Input() align;
-  @Input() currencyCode$: Observable<string>;
+  @Input() currencySymbol$: Observable<string>;
   footerPriceTotal$ = this.takeoffFacade.footerPriceTotal$;
   footerLaborTotal$ = this.takeoffFacade.footerLaborTotal$;
   constructor(private takeoffFacade: TakeoffFacade, private estimateFacade: EstimatesFacade) {}

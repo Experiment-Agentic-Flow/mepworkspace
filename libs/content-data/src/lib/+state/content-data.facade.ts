@@ -1,6 +1,5 @@
-import { catchError, take } from 'rxjs/operators';
 import { GridColumn } from './../models/grid-column.model';
-import { Observable, BehaviorSubject, of, EMPTY } from 'rxjs';
+import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { ContentDataPartialState } from './content-data.reducer';
@@ -13,11 +12,13 @@ import {
   LoadItemDetails,
   LoadDataSourceItems,
   CancelLoadPaging,
-  CancelLoadItemDetails
+  CancelLoadItemDetails,
+  FetchPriceForLuckinsItems,
+  UnloadPricing
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
-import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 @Injectable()
 export class ContentDataFacade {
@@ -27,6 +28,7 @@ export class ContentDataFacade {
   selectedContentId$ = this.store.select(contentDataQuery.getSelectedId);
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
+  takeOffItemPrice$ = this.store.select(contentDataQuery.getLuckinsItemPrice);
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -67,5 +69,13 @@ export class ContentDataFacade {
 
   cancelLoadItemDetails() {
     this.store.dispatch(new CancelLoadItemDetails());
+  }
+
+  fetchPriceForLuckinsItems(tsiItemCode: string) {
+    this.store.dispatch(new FetchPriceForLuckinsItems(tsiItemCode));
+  }
+
+  unloadPricing() {
+    this.store.dispatch(new UnloadPricing());
   }
 }

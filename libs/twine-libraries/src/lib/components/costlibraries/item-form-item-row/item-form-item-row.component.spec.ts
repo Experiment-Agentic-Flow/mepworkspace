@@ -23,7 +23,7 @@ import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { DataEntryMode } from "../../../common/DataEntryLogic";
-import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/costtype-row/costtype-templates';
+import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates';
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
@@ -38,7 +38,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const createComponentStub = <any>{}
 
     TestBed.configureTestingModule({
-      declarations: [ 
+      declarations: [
         ItemFormItemRowComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule ],
@@ -57,7 +57,7 @@ describe(ItemFormItemRowComponent.name, () => {
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
 
     // https://angular.io/guide/testing#component-with-inputs-and-outputs
-    
+
     // set up inputs and outputs
     const fieldChanged = new EventEmitter<object>();
     const systemCostTypes = mockCostTypes;//: CostType[] = [];
@@ -77,7 +77,7 @@ describe(ItemFormItemRowComponent.name, () => {
         formulas: {id: string, name: string}[];
         units: UnitDto[];
     } = {wbsTypes: wbsTypes, costCenters: costCenters, systemCostTypes: systemCostTypes, formulas: formulas, units: units};
-    
+
     const itemRow = new ItemRow(item, collections, wbsTypes);
 
     item.description = descriptionText;
@@ -111,9 +111,9 @@ describe(ItemFormItemRowComponent.name, () => {
   });
 
   it("should display required UI items", () => {
-    
+
     fixture.detectChanges();
-    
+
     const helper = new TestHelper(fixture.debugElement);
 
       component.dataEntryLogics.forEach(logic => {
@@ -136,11 +136,11 @@ describe(ItemFormItemRowComponent.name, () => {
     });
 
     fixture.detectChanges();
-    
+
     component.dataEntryLogics.forEach(logic => {
         if (logic.dataEntryInfo.fieldName == fieldName) {
             const id = ItemFormItemRowComponent.generateElementId(component.itemRow, fieldName);
-            const newValue = logic.textInputLogic.value + "1"; // change the existing value  
+            const newValue = logic.textInputLogic.value + "1"; // change the existing value
             logic.dataChanged(logic.id, logic.dataEntryInfo.fieldName, logic.dataEntryInfo.dataType, newValue);
         }
     });
@@ -150,19 +150,19 @@ describe(ItemFormItemRowComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const nameof = <T>(name: keyof T) => name;
     const numberOfSelectedCostCenters = 1; // no cost centers
-    
+
     fixture.detectChanges();
 
     // use a mock service that returns it's results immediately
     component.itemService =  new MockCostLibraryItemService() as CostLibraryItemService;
-    
+
     const mockCostTypes = CostTypeTemplates.getMockCostTypes();
-    
+
     // add two costs
     let selectedIds = [mockCostTypes[0].id, mockCostTypes[1].id ];
 
     component.changeSetOfCostsForItem(selectedIds);
-   
+
     expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
     let matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
@@ -172,7 +172,7 @@ describe(ItemFormItemRowComponent.name, () => {
     selectedIds = [mockCostTypes[1].id ];
 
     component.changeSetOfCostsForItem(selectedIds);
-   
+
     expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
     matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
@@ -185,9 +185,9 @@ describe(ItemFormItemRowComponent.name, () => {
         const helper = new TestHelper(fixture.debugElement);
         const nameof = <T>(name: keyof T) => name;
         let numberOfSelectedCostCenters;
-        
+
         fixture.detectChanges();
-        
+
         // use a mock service that returns it's results immediately
         component.itemService = new MockCostLibraryItemService() as CostLibraryItemService;
 
@@ -206,7 +206,7 @@ describe(ItemFormItemRowComponent.name, () => {
 
         const costCenters = component.itemRow.collections.costCenters.slice();
 
-        numberOfSelectedCostCenters = costCenters.length; 
+        numberOfSelectedCostCenters = costCenters.length;
         component.itemRow.showTheseCostCenters(costCenters);
 
         const mockCostTypes = CostTypeTemplates.getMockCostTypes();
@@ -214,7 +214,7 @@ describe(ItemFormItemRowComponent.name, () => {
 
          // simulate turning on some of the cost checkboxes
         component.changeSetOfCostsForItem(selectedIds);
-        
+
         expect(component.itemRow.costItems.length).toBe(selectedIds.length * numberOfSelectedCostCenters);
 
         const matches = component.itemRow.costItems.filter(ci => ci.costType.id === mockCostTypes[1].id);
@@ -224,7 +224,7 @@ describe(ItemFormItemRowComponent.name, () => {
         }
     });
 
-        
+
     it("should retrieve same value from representative UI element that was loaded earlier", () => {
         const helper = new TestHelper(fixture.debugElement);
 
@@ -236,14 +236,14 @@ describe(ItemFormItemRowComponent.name, () => {
                 expect(input).toBeDefined();
 
                 if (input) {
-                    const expected = component.itemRow.item[logic.dataEntryInfo.fieldName];                 
+                    const expected = component.itemRow.item[logic.dataEntryInfo.fieldName];
                     //const actual = input.attributes["ng-reflect-model"].value;
 
                     if (logic.textInputLogic.logicMode === TextInputLogicMode.Integer || logic.textInputLogic.logicMode === TextInputLogicMode.FloatingPoint) {
-                        const actual = logic.textInputLogic.floatingPointValue; 
+                        const actual = logic.textInputLogic.floatingPointValue;
                         expect(expected).toBe(actual);
                     } else if (logic.textInputLogic.logicMode === TextInputLogicMode.Text) {
-                        const actual = logic.textInputLogic.value; 
+                        const actual = logic.textInputLogic.value;
                         expect(expected).toBe(actual);
                     }
                 }
@@ -256,11 +256,11 @@ describe(ItemFormItemRowComponent.name, () => {
                     component.itemRow.costItems.forEach(costItem => {
                         if ( ! costTypeIds.includes(costItem.costType.id))
                             costTypeIds.push(costItem.costType.id);
-                    });                
-                    
+                    });
+
                     for (let index = 0; index < costTypeIds.length; ++index) {
-                        const actual = logic.checkBoxComboBoxSelectedIds[index]; 
-                        const expected = costTypeIds[index]; 
+                        const actual = logic.checkBoxComboBoxSelectedIds[index];
+                        const expected = costTypeIds[index];
                         expect(expected).toBe(actual);
                     }
                 }

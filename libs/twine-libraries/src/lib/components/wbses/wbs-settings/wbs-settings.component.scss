@@ -33,6 +33,10 @@ h1.card-title {
   font-family: "Open Sans";
   font-size: 14px;
   margin-bottom: .75rem;
+  cursor: default;
+}
+.cursor-style {
+  cursor: default;
 }
 
 p.card-text {
@@ -49,6 +53,7 @@ p.card-text {
   color: #a8a8a3;
   font-weight: 400;
   font-size: 14px;
+  cursor: default;
 }
 
 .custom-control-input:checked ~ .custom-control-label::before {

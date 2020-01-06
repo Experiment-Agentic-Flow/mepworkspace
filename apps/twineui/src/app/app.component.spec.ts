@@ -14,10 +14,12 @@ import { HttpClientModule } from '@angular/common/http';
 import { HeaderComponent } from "../../../../libs/twine-libraries/src/lib/common/HeaderComponent";
 import { UserAvatarComponent } from "../../../../libs/twine-libraries/src/lib/common/UserAvatarComponent";
 import { IconButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/IconButtonComponent";
+import { PrimaryButtonComponent } from "../../../../libs/twine-libraries/src/lib/common/buttons/PrimaryButtonComponent";
 import "../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions";
 import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -60,10 +62,11 @@ describe('AppComponent', () => {
       imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
-        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent],
+        SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
+        { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},
         { provide: MepAuthConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}}
       ]
@@ -83,6 +86,7 @@ describe('AppComponent', () => {
     spyOn(storeStub, 'select').and.returnValue(of(true))
     const fixture = TestBed.createComponent(AppComponent);
 
+    fixture.detectChanges();
     const mepBusy = fixture.debugElement
       .queryAll(By.directive(BusyStubDirective))
       .map(e => e.injector.get(BusyStubDirective))[0];

@@ -1,4 +1,5 @@
 import { CostTypeDto } from "../dto/costtype"
+import { DefaultRouterStateSerializer } from "@ngrx/router-store";
 
 export class CostTypeVM {
     // Must match server's
@@ -18,6 +19,7 @@ export class CostTypeVM {
     lastModified: Date;
     quantityAdjustmentMethod: number;
     costAdjustmentMethod: number;
+    conversionFlags: number;
     displayNameCode: string;
     displayNameConversion: string;
     displayNameConversionAdjusted: string;
@@ -41,9 +43,7 @@ export class CostTypeVM {
     isLocked?: boolean;
     pendingDelete?: boolean = false;
     pendingDuplicate?: boolean = false;
-
-    isInEditState: boolean;
-
+  
     loadFromDto(dto: CostTypeDto) {
         this.id = dto.id;
         this.code = dto.code;
@@ -53,6 +53,10 @@ export class CostTypeVM {
         this.lastModified = dto.lastModified;
         this.quantityAdjustmentMethod = dto.quantityAdjustmentMethod;
         this.costAdjustmentMethod = dto.costAdjustmentMethod;
+        this.conversionFlags = dto.conversionFlags;
+        if (this.conversionFlags == undefined)
+            this.conversionFlags = 0;
+
         Object.keys(dto).forEach(key => {
              if (key.startsWith("displayName")) 
                 this[key] = dto[key];
@@ -70,6 +74,10 @@ export class CostTypeVM {
         dto.lastModified = this.lastModified;
         dto.quantityAdjustmentMethod = this.quantityAdjustmentMethod;
         dto.costAdjustmentMethod = this.costAdjustmentMethod;
+        dto.conversionFlags = this.conversionFlags;
+        if (dto.conversionFlags == undefined)
+            dto.conversionFlags = 0;
+            
         Object.keys(this).forEach(key => {
              if (key.startsWith("displayName")) 
              dto[key] = this[key];
@@ -77,7 +85,7 @@ export class CostTypeVM {
 
         return dto;
     }
-    
+
     static fromDto(dto: CostTypeDto): CostTypeVM {
         const vm = new CostTypeVM();
         vm.loadFromDto(dto);

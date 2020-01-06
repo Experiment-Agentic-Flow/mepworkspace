@@ -42,7 +42,7 @@ export class ItemRow {
     //public costTypes: CostType[];
     //public formulas: {id: string, name: string}[];
     //public costCenters: CostCenter[];
-    private _showTheseCostCenters: CostCenter[];
+    private _showTheseCostCenters: CostCenter[] = [];
     private _showTheseWbsTypes: WbsType[] = [];
     public errorIds: string[] = []; // when a control goes into an error state (e.g. the field is too long) then we add the id of the of the control here
     public collections: ItemRowCollections;
@@ -74,7 +74,6 @@ export class ItemRow {
         }
 
         if (this.collections && this.collections.costCenters && this.collections.costCenters.length > 0) {
-            this._showTheseCostCenters = [];
             this._showTheseCostCenters = this._showTheseCostCenters.concat(this.collections.costCenters);
         }
     }
@@ -115,8 +114,10 @@ export class ItemRow {
     }
 
     // let the item row know it needs to recalc the grand unit cost
-    public costItemUpdated(costItem: CostItem) {
-        this.costItemUpdatedSubject.next({item: costItem, fieldName: ""}); 
+    public costItemUpdated(costItem: CostItem, values: Object) {
+        Object.keys(values).forEach(key => {
+            this.costItemUpdatedSubject.next({item: costItem, fieldName: key}); 
+        });
 
         const grandUpdates = [];
         this.grandCostItems.forEach(gci => {
