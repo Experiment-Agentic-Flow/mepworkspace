@@ -36,6 +36,7 @@ export class DataEntryLogic {
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
     required: boolean;
     item: ItemVM;
+    shouldCompactSpaces: boolean = true;
 
     get isNewItem(): boolean {
         return this.item && this.item.isNewRow;
