@@ -54,16 +54,6 @@ describe(CostLibrarySettingsComponent.name, () => {
     */
   });
 
-  it("can't remane a library to Sample Cost Library", () => {
-    component.beginEdit();
-    fixture.detectChanges();
-    expect(component.name.focused).toBeTruthy();
-
-    component.name.value = "Sample Cost Library";
-    expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.name.errorCode).toBe("FieldDataError_CostLibraryAlreadyExists");
-  });
-
   it("trims spaces from name", () => {
     component.name.value = "  Sample  ";
     expect(component.validateNameBlur()).toBeTruthy();

@@ -159,7 +159,7 @@ export class DataEntryLogic {
             
             if (maxLength != undefined && value.length  > maxLength) {
                 errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
+                errorArgs = { maxLength: maxLength };
             }
         }
 
@@ -170,10 +170,22 @@ export class DataEntryLogic {
 
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
+
+        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete && this.textInputLogic.hasValue) {
+            const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
+            if (ret == 0) {
+                this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound";
+            }
+        }
+        
         return errorCode === "";
     }
 
     validateTextInputOnBlur(): boolean {
+        if (this.textInputLogic.hasError) {
+            return false;
+        }
+
         const minLength = this.dataEntryInfo.textInputRules.minLength;
         const maxLength = this.dataEntryInfo.textInputRules.maxLength;
         

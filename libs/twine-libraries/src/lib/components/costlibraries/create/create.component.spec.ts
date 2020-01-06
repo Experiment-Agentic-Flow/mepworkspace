@@ -208,7 +208,7 @@ describe(CreateComponent.name, () => {
     component.removeCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("should remove while editing cost center", () => {
@@ -218,7 +218,7 @@ describe(CreateComponent.name, () => {
     component.removeEditCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("can update cost center", () => {
@@ -228,6 +228,6 @@ describe(CreateComponent.name, () => {
     component.updateCostCenter({ id: '1' } as ChipItem);
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeTruthy;
+    expect(component.costCenters.length).toBe(1);
   });
 });
