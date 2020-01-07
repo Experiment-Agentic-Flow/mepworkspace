@@ -194,8 +194,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     onExpandCollapseClick() {
-        if (this.itemRow.item.isNewRow || this.itemRow.errorIds.length)
+        if (this.itemRow.item.isNewRow || this.itemRow.errorIds.length){
             return;
+        }
         
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
@@ -218,16 +219,20 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
             }
 
-            // Set tabs' heights
-            setTimeout(() => this.setTabsHeights(), 250);
+            setTimeout(() => {
+                // Set tabs' heights
+                this.setTabsHeights();
+                document.getElementById(`${this.id}:expand-collapse`).focus();
+            }, 250);
         }
         else {
             this.rowHelper.hilitingRow = undefined;
             //this.itemRowService.collapsedRow = this.expanded.itemRow;
             //this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
-            if (this.itemExpandedOrCollapsed)
+            if (this.itemExpandedOrCollapsed){
                 this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+            }
         }
     }
 

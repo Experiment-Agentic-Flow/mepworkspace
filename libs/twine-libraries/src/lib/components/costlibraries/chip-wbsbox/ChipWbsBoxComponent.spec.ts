@@ -65,7 +65,7 @@ describe(ChipWbsBoxComponent.name, () => {
     });
 
     it("should have default values", () => {
-        expect(component.textInput.focused).toBeFalsy;
+        expect(component.textInput.focused).toBeFalsy();
         expect(component.textInput.value).toBeUndefined;
         expect(component.textInput.hasError).toBeFalsy();
     });
