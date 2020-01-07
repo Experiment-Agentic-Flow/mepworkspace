@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -28,7 +28,7 @@ describe('Estimates Selectors', () => {
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
           mcaaLaborChosen: false,
-          status: 'string'
+          status: draft
         });
 
     storeState = {

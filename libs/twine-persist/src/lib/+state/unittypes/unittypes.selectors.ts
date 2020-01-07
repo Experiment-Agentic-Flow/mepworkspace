@@ -20,22 +20,9 @@ const getAllUnittypes = createSelector(
     return isLoaded ? state.typeList : [];
   }
 );
-const getSelectedId = createSelector(
-  getUnittypesState,
-  (state: UnittypesState) => state.selectedId
-);
-const getSelectedUnittypes = createSelector(
-  getAllUnittypes,
-  getSelectedId,
-  (unittypes, id) => {
-    const result = unittypes.find(it => it['id'] === id);
-    return result ? Object.assign({}, result) : undefined;
-  }
-);
 
 export const unittypesQuery = {
   getLoaded,
   getError,
-  getAllUnittypes,
-  getSelectedUnittypes
+  getAllUnittypes
 };
