@@ -4,13 +4,15 @@ import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/u
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
+import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { searchData } from "../../../test-data/search-data/search-data";
-import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Verify UK Luckins Search E2E', () => {
   const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK search e2e');
   const searchPage = new SearchPage();
+  const ticksheetPage = new TicksheetPage();
 
   beforeAll(async (done) => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -36,7 +38,7 @@ describe('Verify UK Luckins Search E2E', () => {
     expect(await searchPage.isButtonEnabled(searchPage.clearButton)).toBe(true);
     expect(await searchPage.isButtonEnabled(searchPage.cancelButton)).toBe(true);
     expect(await searchPage.isButtonEnabled(searchPage.createNewItemButton)).toBe(true);
-    //expect(await searchPage.isUseSelectedItemButtonDisabled()).toBe(true);
+    expect(await searchPage.isUseSelectedItemButtonDisabled()).toContain('true');
   });
 
   it('Test 003 Verify Data Column Headers in Search Window', async () => {
@@ -57,6 +59,7 @@ describe('Verify UK Luckins Search E2E', () => {
   it('Test 006 Verify Add Item to Picklist via Search Window', async () => {
     await searchPage.addItemToPicklist(searchData.searchInputData.bend);
     expect(await searchPage.verifyItemInPicklist()).toBe(true);
+    await ticksheetPage.clickCancelEditTakeoffButton();
   });
 
   it('Test 007 Verify Add Item to TakeOff via Search Window', async () => {
