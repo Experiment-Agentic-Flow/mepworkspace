@@ -26,7 +26,7 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     RouterModule.forRoot([]),
     StoreModule.forRoot({}, {
       runtimeChecks: {
-        strictStateImmutability: false,
+        strictStateImmutability: true,
         strictActionImmutability: false,
         strictStateSerializability: false,
         strictActionSerializability: false,
