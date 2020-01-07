@@ -43,9 +43,7 @@ describe('TreeViewComponent', () => {
         ErrorHandlerService
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
 
