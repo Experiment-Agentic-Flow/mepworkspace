@@ -67,7 +67,7 @@ export class CreateCostType implements Action {
 
 export class CostTypeCreated implements Action {
   readonly type = CosttypesActionTypes.CostTypeCreated;
-  constructor(public payload: CostTypeDto) { }
+  constructor(public payload: any) { }
 }
 //Edit costtype
 export class CostTypeEdit implements Action {
@@ -109,7 +109,7 @@ export class DuplicateCostType implements Action {
 
 export class CostTypeDuplicated implements Action {
   readonly type = CosttypesActionTypes.CostTypeDuplicated;
-  constructor(public payload: CostTypeDto) { };
+  constructor(public payload: any) { };
 }
 
 export class CostTypeDuplicateError implements Action {
