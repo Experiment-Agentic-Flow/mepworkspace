@@ -234,6 +234,33 @@
       "totalLaborCost": "Total Labour Cost",
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
+    },
+    "rentalEquipmentTab":{
+      "addRentalEquipment": "Add Prelims",
+      "descriptionMessage": "Prelims is a required value",
+      "quantityMessage": "Quantity is a required value",
+      "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
+      "rentalLengthRequiredhMessage": "Rental Length is a required value",
+      "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
+      "rentalRateRequiredhMessage": "Rental Rate is a required value",
+      "taxMessage": "Tax must be a number between 0 and 100",
+      "taxRequiredMessage": "Tax is a required value",
+      "overheadMessage": "Overhead must be a number between 0 and 100",
+      "overheadRequiredMessage": "Overhead is a required value",
+      "markupMessage": "Markup must be a number between 0 and 100",
+      "markupRequiredMessage": "Markup is a required value",
+      "deleteEquipment": "Delete Prelims",
+      "description": "Description",
+      "quantity": "Quantity",
+      "subtotal": "Sub-Total",
+      "total": "Total",
+      "tax": "Tax",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "rentalLength": "Rental Length",
+      "rentalRate": "Rental Rate",
+      "equipmentInitialCost": "Prelims Initial Cost",
+      "totalEquipmentCost": "Total Prelims Cost"
     }
   },
   "ticksheet": {
