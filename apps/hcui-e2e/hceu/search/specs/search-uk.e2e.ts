@@ -67,6 +67,7 @@ describe('Verify UK Luckins Search E2E', () => {
     expect(await searchPage.verifyMaterialPrice()).toBe(true);
   });
 
+  
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
     done();
