@@ -39,7 +39,7 @@ describe('Customer Reducer', () => {
     });
   });
 
-  it('should return the region and set isCustomerSettingsPending to false on SaveCustomerSettings', () => {
+  it('should return the region and set isCustomerSettingsPending to false on CompanySettingsLoaded', () => {
     const settings: CompanySettings = <any>{
       region: 'UK'
     };
