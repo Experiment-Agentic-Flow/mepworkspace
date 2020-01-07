@@ -133,7 +133,8 @@
   "settingsMenu": {
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
-    "signOut": "Sign Out"
+    "signOut": "Sign Out",
+    "amp": "Account Management"
   },
   "systems": {
     "title": "Define your systems",
@@ -216,12 +217,50 @@
       "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
-      "fringeRequired": "Fringe is a required value"
+      "fringeRequired": "Fringe is a required value",
+      "indirectLaborTab": {
+        "addIndirectLabor": "Add Indirect Labor",
+        "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
+        "hoursRequired": "Hours is a required value",
+        "hourlyCost": "Hourly cost",
+        "costRequired": "Cost is a required value",
+        "hours": "Hours",
+        "totalIndirectLaborHours": "Total Indirect Labor Hours",
+        "totalIndirectLaborCost": "Total Indirect Labor Cost",
+        "deleteIndirectLabor": "Delete Indirect Labor"
+      }
     },
     "footer": {
       "totalLaborCost": "Total Labor Cost",
       "totalLaborHours": "Total Labor Hours",
       "projectTotal": "Project Total"
+    },
+    "rentalEquipmentTab":{
+      "addRentalEquipment": "Add Rental Equipment",
+      "descriptionMessage": "Equipment is a required value",
+      "quantityMessage": "Quantity is a required value",
+      "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
+      "rentalLengthRequiredhMessage": "Rental Length is a required value",
+      "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
+      "rentalRateRequiredhMessage": "Rental Rate is a required value",
+      "taxMessage": "Tax must be a number between 0 and 100",
+      "taxRequiredMessage": "Tax is a required value",
+      "overheadMessage": "Overhead must be a number between 0 and 100",
+      "overheadRequiredMessage": "Overhead is a required value",
+      "markupMessage": "Markup must be a number between 0 and 100",
+      "markupRequiredMessage": "Markup is a required value",
+      "deleteEquipment": "Delete Equipment",
+      "description": "Description",
+      "quantity": "Quantity",
+      "subtotal": "Sub-Total",
+      "total": "Total",
+      "tax": "Tax",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "rentalLength": "Rental Length",
+      "rentalRate": "Rental Rate",
+      "equipmentInitialCost": "Equipment Initial Cost",
+      "totalEquipmentCost": "Total Equipment Cost"
     }
   },
   "ticksheet": {
@@ -243,7 +282,9 @@
       "price": "Price",
       "labor": "Labor",
       "totalPrice": "Total Price",
-      "totalLabor": "Total Labor"
+      "totalLabor": "Total Labor",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor",
@@ -292,6 +333,7 @@
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
+      "navigate": "Navigate",
       "annotate": "Annotate",
       "nextSummary": "Next: Summary",
       "unableToRotate": "Unable to rotate after annotations added",
@@ -356,5 +398,11 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
+  },
+  "status": {
+    "draft": "Draft",
+    "lost": "Lost",
+    "pending": "Pending",
+    "won": "Won"
   }
 }

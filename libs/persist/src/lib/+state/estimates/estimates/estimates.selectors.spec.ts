@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
 import { Region } from '../../license/customer.reducer';
 
 describe('Estimates Selectors', () => {
@@ -28,9 +28,9 @@ describe('Estimates Selectors', () => {
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
-          mcaaLaborChosen: false,
-          status: 'string',
+          mcaaLaborChosen: false,         
           region: Region.US,
+          status: draft
         });
 
     storeState = {
