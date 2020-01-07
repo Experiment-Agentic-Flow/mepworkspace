@@ -41,7 +41,7 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
@@ -64,7 +64,9 @@ export class TreeViewComponent implements OnInit {
   ngOnInit() {
     this.productsStore
       .pipe(select(fromESState.getManufacturers))
-      .subscribe(data => {
+      .subscribe(result => {
+        const data = JSON.parse(JSON.stringify(result));
+        console.log(data);
         data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList = sortObjectsArrayByProperties(
             manufacturer.productLineList,
@@ -79,6 +81,7 @@ export class TreeViewComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+
       });
 
     this.productsStore
@@ -130,9 +133,9 @@ export class TreeViewComponent implements OnInit {
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
         manufacturer =>
           manufacturer.name.toLowerCase() ===
-            this.unspecifiedManufacturerName.toLowerCase() ||
+          this.unspecifiedManufacturerName.toLowerCase() ||
           manufacturer.name.toLowerCase() ===
-            this.genericManufacturerName.toLowerCase()
+          this.genericManufacturerName.toLowerCase()
       );
 
       // Remove Unspecified or Generic manufacurer from list and retain it
