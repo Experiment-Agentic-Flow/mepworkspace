@@ -32,7 +32,6 @@ export class TicksheetPage {
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
 
   picklistDropDown = browser.element(by.id('groupedSystemsSelectBox'));
-  picklistDropDownEditor = this.picklistDropDown.element(by.css('div > div.dx-dropdowneditor-field-template-wrapper > div > div > div'));
   picklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]')).first();
   allSystemsInPicklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]'));
   picklistDropDownListPopUP = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal "]'));
@@ -151,14 +150,6 @@ export class TicksheetPage {
       allColumnValues.push(columnValue);
     }
     return allColumnValues;
-  }
-
-  async isPicklistDropDownTextBoxBlank(): Promise<boolean> {
-    return await this.picklistDropDownEditor.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
   }
 
   async selectPicklistItem(picklistItemName: string): Promise<void> {
@@ -323,19 +314,17 @@ export class TicksheetPage {
     })
   }
 
-  async getNumberOfSystemsInPicklistDropDown():Promise<number>{
-    return await this.allSystemsInPicklistDropDownList.count();
+  async clickPicklistItemColumn(): Promise<void> {
+    await this.allColumnsInADataRow.get(0).click();
+    await browserWaitUntilVisibilityOf(this.picklistDropDownList, 120000);
   }
 
-  async getAllSystemNameInPicklist():Promise<string[]>{
-    await this.picklistDropDown.click();
-    const allSystemName = [];
-    const noOfSystem = await this.getNumberOfSystemsInPicklistDropDown();
-    for(let i=0;i<noOfSystem-1;i++){
-     const systemName = await this.allSystemsInPicklistDropDownList.get(i).getText();
-     allSystemName.push(systemName)
-    }
-    return allSystemName;
+  async isPicklistItemDisplayed(picklistItemName: string): Promise<boolean> {
+    return await this.getRequiredPicklistItem(picklistItemName).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 }
 

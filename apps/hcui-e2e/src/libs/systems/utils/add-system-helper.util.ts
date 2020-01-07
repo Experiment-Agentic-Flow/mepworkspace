@@ -1,26 +1,28 @@
-import { SystemsPage } from "../pages/systems.page";
-import { browser } from "protractor";
+import { SystemsPage, ItemLists } from "../pages/systems.page";
 
+export async function addSystems(systemNames: string[]): Promise<void> {
+  const systemsPage = new SystemsPage();
 
-export async function addSystems(systemNames: string): Promise<void> {
-    const systemsPage = new SystemsPage();
-    await systemsPage.clickAddSystemButton(systemNames);
-    await systemsPage.selectSystem(systemNames);
+  for (let i = 0; i <= systemNames.length - 1; i++) {
+    await systemsPage.clickAddSystemButton();
+    await systemsPage.selectSystem(systemNames[i]);
     await systemsPage.clickCreateNewSystemButton();
     await systemsPage.saveSelectedSystem();
   }
+}
 
-
-export async function addNewItemList(systemName: string, picklist): Promise<void> {
+export async function addNewCustomSystem(systemName: string, itemList: ItemLists): Promise<void> {
   const systemsPage = new SystemsPage();
-  await systemsPage.typeSelectSystemInputBox(systemName);
-  await systemsPage.clickAddItem();
+
+  await systemsPage.clickAddSystemButton();
+  await systemsPage.enterNewCustomSystemName(systemName);
+  await systemsPage.clickAddItemLink();
   await systemsPage.clickCreateNewSystemButton();
-  await systemsPage.clickItemList();
-  await systemsPage.clickItemListDropDown();    
-  await systemsPage.selectItemList(picklist);  
-  await systemsPage.addthisButton.click();
-  }
+  await systemsPage.clickAddItemListButton();
+  await systemsPage.clickItemListDropDownBox();
+  await systemsPage.selectItemList(itemList);
+  await systemsPage.saveSelectedSystem();
+}
 
 
 
