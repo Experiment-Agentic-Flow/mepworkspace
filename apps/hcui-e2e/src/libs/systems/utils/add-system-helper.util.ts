@@ -40,3 +40,10 @@ export async function addNewItemList(systemName: string, itemList: ItemLists): P
   await systemsPage.selectItemList(itemList);
   await systemsPage.saveSelectedSystem();
 }
+
+export async function removeSystem(systemName: string): Promise<void> {
+  const systemsPage = new SystemsPage();
+
+  await systemsPage.selectSystemForEditing(systemName);
+  await systemsPage.clickRemoveSystemButton();
+}
