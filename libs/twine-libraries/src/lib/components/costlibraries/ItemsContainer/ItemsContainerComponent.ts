@@ -238,7 +238,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            if (!this.library.isSampleLib && !itemRow.item.isNewRow){
+            if (!itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
                     () => {
                         this.onItemRowDeleted(itemRow);
@@ -589,15 +589,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private onSnackbarUndo(data: any) {
         if (data.action == MoreKeys.Delete){
             // Restore soft-deleted
-            if (!this._library.isSampleLib){
-                this.itemService.restore(data.item.id).subscribe(
-                    () => this.onItemRestored(data.item),
-                    // TODO: Call showSnackbarError?
-                    error => console.log("Error restoring item " + data.item.id, error)
-                );
-            } else {
-                this.onItemRestored(data.item);
-            }
+            this.itemService.restore(data.item.id).subscribe(
+                () => this.onItemRestored(data.item),
+                // TODO: Call showSnackbarError?
+                error => console.log("Error restoring item " + data.item.id, error)
+            );
         }
     }
 
