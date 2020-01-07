@@ -5,6 +5,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
+import * as _ from 'lodash';
 
 import {
   Manufacturer,
@@ -65,8 +66,10 @@ export class TreeViewComponent implements OnInit {
     this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(result => {
-        const data = JSON.parse(JSON.stringify(result));
-        console.log(data);
+        // after reading the result from state we must create a deep colone
+        // to add the additional needed data
+        const data = _.cloneDeep(result);
+
         data.manufacturers.forEach(manufacturer => {
           manufacturer.productLineList = sortObjectsArrayByProperties(
             manufacturer.productLineList,
@@ -77,6 +80,7 @@ export class TreeViewComponent implements OnInit {
             productLine.tags = manufacturer.name;
           });
         });
+
         this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
         data.noContent
           ? this.handlerService.noDataError()
