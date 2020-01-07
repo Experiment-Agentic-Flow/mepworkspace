@@ -32,6 +32,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() maxLength: number;
   @Input() disabled: boolean;
   @Input() isReadOnly: boolean = false;
+  @Input() shouldCompactSpaces: boolean = true;
 
   // Event
   @Input() escapeKeyReverts: boolean = false;
@@ -165,10 +166,16 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     // this.input.nativeElement.focus();
   }
 
+  private compactSpaces() {
+    if (this.shouldCompactSpaces) {
+      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+    }
+  }
+
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
-      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
@@ -234,6 +241,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
     if (event.keyCode === Key.Enter) {
       let me = document.activeElement as HTMLInputElement;
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
