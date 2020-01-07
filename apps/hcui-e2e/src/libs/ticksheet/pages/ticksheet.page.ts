@@ -26,7 +26,7 @@ export class TicksheetPage {
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
-  cancelTakeoffButton = browser.element(by.id('btnCancelEdit'));
+  cancelEditButton = browser.element(by.id('btnCancelEdit'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
@@ -232,6 +232,11 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(this.startTakeoffButton,120000);
     await this.startTakeoffButton.click();
     await browserWaitUntilVisibilityOf(this.picklistDropDown, 120000);
+  }
+
+  async clickCancelEditTakeoffButton(): Promise<void> {
+    await browserWaitUntilElementIsClickable(this.cancelEditButton,120000);
+    await this.cancelEditButton.click();
   }
 
   async clickEndTakeoffButton(): Promise<void> {

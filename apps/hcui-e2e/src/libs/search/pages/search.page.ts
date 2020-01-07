@@ -2,6 +2,7 @@ import { browser, by } from "protractor";
 import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { SummaryPage } from '../../summary/pages/summary.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
+import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../libs/common/utils/navigation-helper.util";
 
 export class SearchPage {
 searchTextBox = browser.element(by.id('searchForm')).element(by.css('.dx-texteditor-input'));
@@ -85,12 +86,17 @@ async isButtonEnabled(elementIdentifier: any) {
 }
 
 async isUseSelectedItemButtonDisabled() {
+  const attributeValue = await this.useSelectedItemButton.getAttribute('aria-disabled');
+  return attributeValue;
+  }
+
+/*async isUseSelectedItemButtonDisabled() {
   return expect (await this.useSelectedItemButton.getAttribute('aria-disabled')).toContain('true').then(() => {
     return true;
   }, () => {
     return false;
   })
-}
+}*/
 
 async openSearchWindowBeforeSelectingPicklist(){
   const ticksheetPage = new TicksheetPage();
@@ -140,27 +146,26 @@ async verifyItemInPicklist(){
 
 async addSearchedItemToTakeoff(){
   const ticksheetPage = new TicksheetPage();
-  /*if(ticksheetPage.cancelEditButton.isDisplayed())
-  {
-    await ticksheetPage.cancelEditButton.click();
-  }*/
+  await navigateToSummaryPage();
+  await navigateToTicksheetPage();
   await ticksheetPage.clickStartTakeoffButton();
   await ticksheetPage.selectPicklistItem(searchData.searchInputData.picklistitem);
-  await ticksheetPage.itemDescriptionDropDownList.click();
-  await ticksheetPage.sizeDropDownList.click();
-  //await ticksheetPage.selectItemDescription(searchData.searchInputData.bendDescription);
-  //await ticksheetPage.selectSize(searchData.searchInputData.bendSize);
+  await ticksheetPage.selectItemDescription(searchData.searchInputData.bendDescription);
   await ticksheetPage.enterQuantity(searchData.searchInputData.quantity);
   await ticksheetPage.nextSummaryButton.click();
 }
 
 async verifyMaterialPrice(){
   const summaryPage = new SummaryPage();
-  await summaryPage.getSummaryMaterial().then(() => {
-    return false;
-  }, () => {
+  const actualSummaryMaterail = summaryPage.getSummaryMaterial();
+  if(await actualSummaryMaterail==searchData.searchInputData.expectedSummaryMaterial)
+  {
     return true;
-  })
+  }
+  else
+  {
+    return false;
+  }
 }
 
 async clearSearchResults(){
