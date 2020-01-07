@@ -36,11 +36,17 @@ const getDeletedWbsType = createSelector(
 const getUpdated = createSelector(getSystemwbsesState,
   (state: SystemwbsesState) => state.updated);
 
+const getUpdateError = createSelector(
+  getSystemwbsesState,
+  (state: SystemwbsesState) => state.updateError
+);
+
 export const systemwbsesQuery = {
   getLoaded,
   getError,
   getAllSystemwbses,
   getSelectedWbsTypes,
   getUpdated,
-  getDeletedWbsType
+  getDeletedWbsType,
+  getUpdateError
 };
