@@ -332,7 +332,7 @@ describe(ChipWbsBoxComponent.name, () => {
         fixture.detectChanges();
         expect(component.textInput.focused).toBeFalsy();
     });
-    it(' should create cost center on tab focus', () => {
+    it('should create cost center on tab focus', () => {
         component.textInput.value = 'test';
         component.onTabKeyAddCostCenter({ keyCode: 13 } as KeyboardEvent);
         fixture.detectChanges();
