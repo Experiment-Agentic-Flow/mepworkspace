@@ -73,7 +73,7 @@ describe('Costlibraries Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = costLibrariesReducer(initialState, action);
+      const result = costLibrariesReducer(undefined, action);
 
       expect(result).toBe(initialState);
     });

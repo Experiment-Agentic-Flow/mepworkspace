@@ -28,16 +28,16 @@ export interface LibraryForSpreadsheet extends CostLibrary {
 }
 
 // this model is used to bind the data to the edit and create cost library
-export class CostLibraryViewModel implements CostLibrary {
-  constructor() {
-    this.name = '';
-    this.isOnline = false;
-  }
+// export class CostLibraryViewModel implements CostLibrary {
+//   constructor() {
+//     this.name = '';
+//     this.isOnline = false;
+//   }
 
-  id: string; //uniqueid
-  name: string;
-  isOnline: boolean;
-}
+//   id: string; //uniqueid
+//   name: string;
+//   isOnline: boolean;
+// }
 
 export interface CostLibrariesState {
   // The list is updated everytime libraries are loaded

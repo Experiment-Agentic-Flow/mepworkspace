@@ -9,10 +9,10 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
-import { LoadCostLibraries, CostLibrariesLoaded, CostLibrariesLoadError, CreateCostLibrary, CostLibraryCreated, CostLibraryCreateError, GetLibraryForSpreadsheet, GotLibraryForSpreadsheet, GetLibraryForSpreadsheetError, DeleteCostLibrary, CostLibraryUpdated, UpdateCostLibrary } from './costlibraries.actions';
+import { LoadCostLibraries, CostLibrariesLoaded, CostLibrariesLoadError, CreateCostLibrary, CostLibraryCreated, CostLibraryCreateError, GetLibraryForSpreadsheet, GotLibraryForSpreadsheet, GetLibraryForSpreadsheetError, DeleteCostLibrary, CostLibraryUpdated, UpdateCostLibrary, CostLibraryUpdateError, CostLibraryDeleted, CostLibraryDeleteError } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CostLibrary } from './costlibraries.reducer';
@@ -144,6 +144,76 @@ describe(CostLibrariesEffects.name, () => {
       actions = hot('-a', { a: new GetLibraryForSpreadsheet(<any>{ id: 'costLibrary-id' }) });
 
       expect(effects.getLibraryForSpreadsheet$).toBeObservable(hot('-a', { a: new GetLibraryForSpreadsheetError('error') }));
+    });
+  });
+
+  describe('updateCostLibrary$', () => {
+    beforeEach(() => {
+      const serviceStub: CostLibraryService = <any>{
+        update() { }
+      }
+
+      TestBed.configureTestingModule({
+        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+        providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions), { provide: CostLibraryService, useFactory: () => serviceStub }]
+      });
+
+      effects = TestBed.get(CostLibrariesEffects);
+    });
+
+    it('should work', () => {
+      const serviceStub = TestBed.get(CostLibraryService);
+      const patch = new JsonPatch();
+      const id = '2';
+      spyOn(serviceStub, 'update').and.returnValue(of(id));
+
+      actions = hot('-a-|', { a: new UpdateCostLibrary(id, patch) });
+      expect(effects.updateCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryUpdated() }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(CostLibraryService);
+      const patch = new JsonPatch();
+      const id = '2';
+      const response = cold("#", null, 'Error')
+      spyOn(serviceStub, 'update').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new UpdateCostLibrary(id, patch) });
+      expect(effects.updateCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryUpdateError('Error') }));
+    });
+  });
+
+  describe('deleteCostLibrary$', () => {
+    beforeEach(() => {
+      const serviceStub: CostLibraryService = <any>{
+        delete() { }
+      }
+
+      TestBed.configureTestingModule({
+        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
+        providers: [CostLibrariesEffects, DataPersistence, provideMockActions(() => actions), { provide: CostLibraryService, useFactory: () => serviceStub }]
+      });
+
+      effects = TestBed.get(CostLibrariesEffects);
+    });
+
+    it('should work', () => {
+      const serviceStub = TestBed.get(CostLibraryService);
+      const id = '2';
+      spyOn(serviceStub, 'delete').and.returnValue(of(id));
+
+      actions = hot('-a-|', { a: new DeleteCostLibrary(id) });
+      expect(effects.deleteCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryDeleted(id) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(CostLibraryService);
+      const id = '2';
+      const response = cold("#", null, 'Error')
+      spyOn(serviceStub, 'delete').and.returnValue(response);
+
+      actions = hot('-a-|', { a:new DeleteCostLibrary(id) });
+      expect(effects.deleteCostLibrary$).toBeObservable(hot('-a-|', { a: new CostLibraryDeleteError('Error') }));
     });
   });
 });
