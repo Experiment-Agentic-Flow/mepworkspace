@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
 import { CustomerState, Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
 import {

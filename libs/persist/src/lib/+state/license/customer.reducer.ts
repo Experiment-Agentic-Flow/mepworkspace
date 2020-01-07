@@ -14,9 +14,14 @@ export interface Customer {
 
 type region = 'UK' | 'US' | 'CA';
 export type RegionRecord =  Record<region, string>;
+export enum Region {
+  US = 'United States',
+  UK = 'United Kingdom',
+  CA = 'Canada'
+}
 
 export interface CustomerState {
-  list: Customer[]; // list of Customer; analogous to a sql normalized table 
+  list: Customer[]; // list of Customer; analogous to a sql normalized table
   selectedId?: string; // which Customer record has been selected
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
@@ -109,7 +114,7 @@ export function customerReducer(
     }
 
 
-    
+
   }
   return state;
 }
