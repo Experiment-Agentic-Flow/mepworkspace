@@ -7,6 +7,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;
@@ -36,6 +37,7 @@ describe('PicklistUpdateComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}}
       ]
     })
       .compileComponents();
