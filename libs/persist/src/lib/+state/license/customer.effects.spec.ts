@@ -70,8 +70,8 @@ describe('CustomerEffects', () => {
     });
   });
 
-  describe('loadCustomerSettings$', () => {
-    it('should return a SaveCustomerSettings action with the payload that includes CompanySettings model', () => {
+  describe('loadCompanySettings$', () => {
+    it('should return a LoadCompanySettings action with the payload that includes CompanySettings model', () => {
       const accountId: string = 'testAccountId';
       actions$ = of(new LoadCompanySettings(accountId));
 
@@ -80,13 +80,13 @@ describe('CustomerEffects', () => {
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
       let resultData: any = null;
-      subject.loadCustomerSettings$.subscribe(d => (resultData = d));
+      subject.loadCompanySettings$.subscribe(d => (resultData = d));
 
       expect(resultData).toEqual(new CompanySettingsLoaded(toReturnData));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(subject.loadCustomerSettings$).toBeDefined;
-      expect(subject.loadCustomerSettings$).toBeObservable;
+      expect(subject.loadCompanySettings$).toBeDefined;
+      expect(subject.loadCompanySettings$).toBeObservable;
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
@@ -95,12 +95,12 @@ describe('CustomerEffects', () => {
       const companySettingsService = TestBed.get(CompanySettingsService);
       const error = 'error happened!';
       spyOn(companySettingsService, 'getCompanySettings').and.returnValue(cold('#', {}, error));
-      expect(subject.loadCustomerSettings$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
+      expect(subject.loadCompanySettings$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
     });
   });
 
-  describe('saveCustomerSettings$', () => {
-    it('should return a SaveCustomerSettings action with the setting that were added in the dabatase by the service', () => {
+  describe('saveCompanySettings$', () => {
+    it('should return a CompanySettingsLoaded action with the setting that were added in the dabatase by the service', () => {
       const settings: CompanySettings = {
         region: 'UK',
         tenant: 'customer accountId',
@@ -113,13 +113,13 @@ describe('CustomerEffects', () => {
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
       let resultData: any = null;
-      subject.saveCustomerSettings$.subscribe(d => (resultData = d));
+      subject.saveCompanySettings$.subscribe(d => (resultData = d));
 
       expect(resultData).toEqual(new CompanySettingsLoaded(settings));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(subject.saveCustomerSettings$).toBeDefined;
-      expect(subject.saveCustomerSettings$).toBeObservable;
+      expect(subject.saveCompanySettings$).toBeDefined;
+      expect(subject.saveCompanySettings$).toBeObservable;
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
@@ -128,7 +128,7 @@ describe('CustomerEffects', () => {
       const companySettingsService = TestBed.get(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'addCompanySettings').and.returnValue(cold('#', {}, error));
-      expect(subject.saveCustomerSettings$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
+      expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
     });
   });
 });

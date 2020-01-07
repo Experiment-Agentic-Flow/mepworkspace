@@ -65,7 +65,7 @@ export class CustomerEffects {
   );
 
   @Effect()
-  loadCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCompanySettings, {
+  loadCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCompanySettings, {
     run: (action: LoadCompanySettings, state: CustomerState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
@@ -80,7 +80,7 @@ export class CustomerEffects {
   });
 
   @Effect()
-  saveCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCompanySettings, {
+  saveCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCompanySettings, {
     run: (action: AddCompanySettings, state: CustomerState) => {
       return this.companySettingsService.addCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
