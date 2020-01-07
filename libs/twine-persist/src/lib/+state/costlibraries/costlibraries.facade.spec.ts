@@ -9,10 +9,11 @@ import { NxModule } from '@nrwl/nx';
 
 import { CostLibrariesEffects } from './costlibraries.effects';
 import { CostLibrariesFacade } from './costlibraries.facade';
-import { CostLibrariesLoaded } from './costlibraries.actions';
+import { CostLibrariesLoaded, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
 import { CostLibrariesState, CostLibrary, initialState, costLibrariesReducer } from './costlibraries.reducer';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { JsonPatch } from '../../CrudService';
 
 interface TestSchema {
   costlibraries: CostLibrariesState;
@@ -38,14 +39,14 @@ describe(CostLibrariesFacade.name, () => {
           StoreModule.forFeature('costlibraries', costLibrariesReducer, { initialState }),
           EffectsModule.forFeature([CostLibrariesEffects])
         ],
-        providers: [CostLibrariesFacade, Store, CostLibraryService, { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
+        providers: [CostLibrariesFacade, Store, CostLibraryService, { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
@@ -120,6 +121,60 @@ describe(CostLibrariesFacade.name, () => {
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
 
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('createCostLibrary should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        let costLibrary = createCostlibraries('Product-AAA')
+        facade.createCostLibrary(costLibrary);
+        expect(dispatchSpy).toHaveBeenCalledWith(new CreateCostLibrary(costLibrary));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('getLibraryForSpreadsheet should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.getLibraryForSpreadsheet('1');
+        expect(dispatchSpy).toHaveBeenCalledWith(new GetLibraryForSpreadsheet('1'));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('deleteCostLibrary should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.deleteCostLibrary('2');
+        expect(dispatchSpy).toHaveBeenCalledWith(new DeleteCostLibrary('2'));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
+    it('updateCostLibrary should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const patch = new JsonPatch();
+
+        facade.updateCostLibrary('2', patch);
+        expect(dispatchSpy).toHaveBeenCalledWith(new UpdateCostLibrary('2', patch));
         done();
       } catch (err) {
         done.fail(err);
