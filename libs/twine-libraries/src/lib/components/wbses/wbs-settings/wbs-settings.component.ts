@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
@@ -18,7 +18,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
   templateUrl: './wbs-settings.component.html',
   styleUrls: ['./wbs-settings.component.scss']
 })
-export class WbsSettingsComponent implements OnInit {
+export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChild('wbsTypeNameInput', { static: false }) wbsTypeNameInput: TextInputComponent;
   @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
@@ -104,8 +104,20 @@ export class WbsSettingsComponent implements OnInit {
       }
     });
 
+    this.systemWbsesFacade.updateError$.subscribe(error => {
+      if (error != null && error.status === 409) {
+        this.name.errorCode = 'FieldDataError_WbsAlreadyExists';
+        this.name.focused = true;
+        this.systemWbsesFacade.clearWbsTypeUpdateError();
+      }
+    });
+
     this.name.validateKey = () => this.validateNameKey();
     this.name.validateBlur = () => this.validateNameBlur();
+  }
+
+  ngOnDestroy(): void {
+    this.systemWbsesFacade.clearWbsTypeUpdateError();
   }
 
   get toolTipWbsName() {
