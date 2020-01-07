@@ -11,9 +11,9 @@ import {
   CustomerActionTypes,
   CustomerSelected,
   SelectCurrentCustomer,
-  SaveCustomerSettings,
-  LoadCustomerSettings,
-  AddCustomerSettings
+  CompanySettingsLoaded,
+  LoadCompanySettings,
+  AddCompanySettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
@@ -65,30 +65,30 @@ export class CustomerEffects {
   );
 
   @Effect()
-  loadCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCustomerSettings, {
-    run: (action: LoadCustomerSettings, state: CustomerState) => {
+  loadCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.LoadCompanySettings, {
+    run: (action: LoadCompanySettings, state: CustomerState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
-          return new SaveCustomerSettings(settings);
+          return new CompanySettingsLoaded(settings);
         })
       );
     },
-    onError: (action: LoadCustomerSettings, error) => {
+    onError: (action: LoadCompanySettings, error) => {
       console.error('Error', error);
       return new CustomerLoadError(error);
     }
   });
 
   @Effect()
-  saveCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCustomerSettings, {
-    run: (action: AddCustomerSettings, state: CustomerState) => {
+  saveCustomerSettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCompanySettings, {
+    run: (action: AddCompanySettings, state: CustomerState) => {
       return this.companySettingsService.addCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
-          return new SaveCustomerSettings(settings);
+          return new CompanySettingsLoaded(settings);
         })
       );
     },
-    onError: (action: AddCustomerSettings, error) => {
+    onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
       return new CustomerLoadError(error);
     }

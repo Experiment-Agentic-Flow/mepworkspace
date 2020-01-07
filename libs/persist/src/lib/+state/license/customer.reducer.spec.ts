@@ -1,4 +1,4 @@
-import { CustomerLoaded, SaveCustomerSettings, LoadCustomerSettings, CustomerLoadError } from './customer.actions';
+import { CustomerLoaded, CompanySettingsLoaded, LoadCompanySettings, CustomerLoadError } from './customer.actions';
 import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { CompanySettings } from '../../license/models/company-settings.model';
 
@@ -43,7 +43,7 @@ describe('Customer Reducer', () => {
     const settings: CompanySettings = <any>{
       region: 'UK'
     };
-    const action = new SaveCustomerSettings(settings);
+    const action = new CompanySettingsLoaded(settings);
     const state = <any>{ loaded: true, customer: <any>{}, region: null, isCustomerSettingsPending: true };
 
     const result: CustomerState = customerReducer(state, action);
@@ -53,7 +53,7 @@ describe('Customer Reducer', () => {
   });
 
   it('should set isCustomerSettingsPending to true on LoadCustomerSettings', () => {
-    const action = new LoadCustomerSettings(<any>{});
+    const action = new LoadCompanySettings(<any>{});
     const state = <any>{ loaded: false, customer: <any>{}, region: null, isCustomerSettingsPending: false };
 
     const result: CustomerState = customerReducer(state, action);

@@ -74,19 +74,16 @@ describe('RegionSelectionComponent', () => {
     expect(component.companySettingsModel.tenant).toEqual('testId123');
   });
 
-  it('should set buttonOptions on init', () => {
-    expect(component.buttonOptions).toBeDefined;
-    expect(component.buttonOptions.text).toBeDefined;
-    expect(component.buttonOptions.type).toEqual('default');
-    expect(component.buttonOptions.useSubmitBehavior).toBeTruthy;
-    expect(component.buttonOptions.width).toEqual('150px');
-  });
+  it('should set translated regionsRecord options', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
 
-  it('should set regionsRecord options', () => {
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
     expect(component.regionsRecord).toBeDefined;
-    expect(component.regionsRecord['UK']).toEqual('United Kingdom');
-    expect(component.regionsRecord['US']).toEqual('United States');
-    expect(component.regionsRecord['CA']).toEqual('Canada');
+    expect(translationSpy).toHaveBeenCalledTimes(5);
   });
 
   it('should set regions available for the dropdown', () => {
@@ -98,8 +95,6 @@ describe('RegionSelectionComponent', () => {
     expect(component.selectBoxOptions).toBeDefined;
     expect(component.selectBoxOptions.items).toBeDefined;
     expect(component.selectBoxOptions.items.length).toEqual(component.regions.length);
-    expect(component.selectBoxOptions.displayExpr).toEqual('value');
-    expect(component.selectBoxOptions.valueExpr).toEqual('key');
     expect(component.selectBoxOptions.placeholder).toBeDefined;
     expect(component.selectBoxOptions.readOnly).toBeFalsy;
   });
@@ -116,7 +111,7 @@ describe('RegionSelectionComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectBoxOptions.readOnly).toBeTruthy;
-    expect(translationSpy).toHaveBeenCalledTimes(3);
+    expect(translationSpy).toHaveBeenCalledTimes(6);
   });
 
   it('onRegionSelectionFormSubmit should save the settings and redirect to Estimates ', () => {

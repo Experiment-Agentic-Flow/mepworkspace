@@ -78,7 +78,7 @@ export function customerReducer(
       break;
     }
 
-    case CustomerActionTypes.SaveCustomerSettings: {
+    case CustomerActionTypes.CompanySettingsLoaded: {
       state = {
         ...state,
         region: action.payload.region,
@@ -87,7 +87,7 @@ export function customerReducer(
       break;
     }
 
-    case CustomerActionTypes.LoadCustomerSettings: {
+    case CustomerActionTypes.LoadCompanySettings: {
       state = {
         ...state,
         isCustomerSettingsPending: true

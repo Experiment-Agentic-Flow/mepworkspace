@@ -236,7 +236,7 @@
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
     }
-  }, 
+  },
   "ticksheet": {
     "projectDrawings": "Estimate drawings",
     "noDrawing": "No drawing",
@@ -285,7 +285,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },  
+  },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -331,7 +331,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  },  
+  },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -372,7 +372,7 @@
       "totalLaborFactor": "Total Labour Factor",
       "totalLaborHours": "Total Labour Hours"
     }
-  }, 
+  },
   "status": {
     "draft": "Draft",
     "lost": "Lost",
@@ -380,6 +380,9 @@
     "won": "Won"
   },
   "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected",
     "title": "Please select your region",
