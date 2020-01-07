@@ -37,7 +37,7 @@ export class RegionSelectionComponent implements OnInit {
   };
 
   buttonText: string;
-  
+
   constructor(
     private customerFacade: CustomerFacade,
     private logsFacade: LogsFacade,
@@ -63,11 +63,13 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
-    this.customerFacade.addCustomerSettings(this.companySettingsModel);
-    this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
-      this.logsFacade.saveLog('Region ' + this.companySettingsModel.region + '  was added for the current customer ' + this.companySettingsModel.tenant);
-      this.goToEstimates();
-    });
+    if (this.companySettingsModel.region) {
+      this.customerFacade.addCustomerSettings(this.companySettingsModel);
+      this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
+        this.logsFacade.saveLog('Region ' + this.companySettingsModel.region +'  was added for the current customer ' + this.companySettingsModel.tenant);
+        this.goToEstimates();
+      });
+    }
   }
 
   goToEstimates() {
