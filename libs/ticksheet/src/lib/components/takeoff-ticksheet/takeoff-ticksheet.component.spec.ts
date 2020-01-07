@@ -183,6 +183,7 @@ describe('TakeoffTicksheetComponent', () => {
     startRun() {},
     updateRun(options, metrics) {},
     cancelNewRun() {},
+    runCancelled() {},
     endNewRun() {}
   };
 
@@ -1283,7 +1284,7 @@ describe('TakeoffTicksheetComponent', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.ngOnInit();
-      const spyCancelRun = spyOn(subject.takeoffFacade, 'cancelNewRun');
+      const spyCancelRun = spyOn(subject.takeoffFacade, 'runCancelled');
 
       subject.cancelNewTakeoff();
       expect(spyCancelRun).toHaveBeenCalled();
@@ -1292,10 +1293,11 @@ describe('TakeoffTicksheetComponent', () => {
     it('should end takeoff if endNewTakeoff is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
+      subject.activeDrawing = {id:'mockymockmock'}
       subject.ngOnInit();
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
 
-      subject.endNewTakeoff({});
+      subject.endNewTakeoff({drawingId: ''});
       expect(spyEndRun).toHaveBeenCalled();
     });
 

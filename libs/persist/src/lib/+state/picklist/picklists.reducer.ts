@@ -158,10 +158,12 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
     case PicklistsActionTypes.TakeoffPicklistSelected: {
+      const clearLoaded = action.payload === state.takeoffPicklistId ? false : true;
       state = {
         ...state,
         takeoffPicklistId: action.payload,
-        loadedTakeoffParts: false
+        loadedTakeoffParts: false,
+        listTakeoffParts: clearLoaded ? null : state.listTakeoffParts
       }
       break;
     }

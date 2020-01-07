@@ -85,7 +85,7 @@ const getSelectedTakeoffItem = createSelector(
   getPicklistsState,
   getSelectedTakeoffItemId,
   (state: PicklistsState, itemId: string) =>{
-    if(state.listTakeoffParts.length > 0){
+    if(state.listTakeoffParts && state.listTakeoffParts.length > 0){
       const result = state.listTakeoffParts.find(it => it['id'] === itemId);
       return result ? Object.assign({}, result) : null;
     }
