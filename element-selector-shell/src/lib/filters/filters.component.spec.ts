@@ -42,7 +42,7 @@ describe('FiltersComponent', () => {
         }
       });
     },
-    dispatch() { }
+    dispatch() {}
   };
 
   beforeEach(() => {
@@ -401,7 +401,7 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opene: false, open: () => { } }
+          component: { opene: false, open: () => {} }
         },
         1
       ],
@@ -410,14 +410,14 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: true, open: () => { } }
+          component: { opened: true, open: () => {} }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, open: () => { } }
+          component: { opened: false, open: () => {} }
         },
         0
       ]
