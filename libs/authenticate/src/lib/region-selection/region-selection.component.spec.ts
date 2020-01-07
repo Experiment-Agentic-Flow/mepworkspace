@@ -103,35 +103,28 @@ describe('RegionSelectionComponent', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
 
-    const translocoService = TestBed.get(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate');
-
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component.selectBoxOptions.readOnly).toBeTruthy;
-    expect(translationSpy).toHaveBeenCalledTimes(6);
   });
 
-  it('onRegionSelectionFormSubmit should save the settings and redirect to Estimates ', () => {
+  it('onRegionSelectionFormSubmit should save the settings and redirect to /estimates', () => {
     const customerFacade = TestBed.get(CustomerFacade);
-    const logsFacade = TestBed.get(LogsFacade);
     const router = TestBed.get(Router);
 
     spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
-    const addCustomerSpy = spyOn(customerFacade, 'addCustomerSettings');
-    const saveLogSpy = spyOn(logsFacade, 'saveLog');
     const routerSpy = spyOn(router, 'navigate');
 
+    component.companySettingsModel.region = 'UK';
     component.onRegionSelectionFormSubmit({ preventDefault() {} });
 
-    expect(addCustomerSpy).toHaveBeenCalledTimes(1);
-    expect(saveLogSpy).toHaveBeenCalledTimes(1);
     expect(routerSpy).toHaveBeenCalledTimes(1);
+    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('goToEstimates should navigate to estimates', () => {
+  it('goToEstimates should navigate to /estimates', () => {
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
 
