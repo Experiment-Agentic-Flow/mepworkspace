@@ -6,6 +6,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 let allpicklistsResolveService: AllpicklistsResolveService;
 let storeStub: Store<any>;
 describe('AllpicklistsService', () => {
@@ -28,7 +29,8 @@ describe('AllpicklistsService', () => {
         AllpicklistsResolveService,
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        {provide: PersistConfigService, useValue: {}}
+        {provide: PersistConfigService, useValue: {}},
+        { provide: MepFeatureConfigService, useValue: {}}
       ]
     });
     allpicklistsResolveService = TestBed.get(AllpicklistsResolveService);
