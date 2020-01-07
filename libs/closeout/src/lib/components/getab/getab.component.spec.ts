@@ -3,6 +3,8 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade, GeneralExpensePayloadModel, GeneralExpenseViewModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('GetabComponent', () => {
   let component: GetabComponent;
@@ -53,7 +55,17 @@ describe('GetabComponent', () => {
     get isUkLicenseFlag$() {
       return of(true);
     }
-  }
+  };
+
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
 
   beforeEach(async(() => {
     const closeoutFacade = <any>{
@@ -64,11 +76,12 @@ describe('GetabComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
-      imports: [DevextremeTestDoublesModule],
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
         GetabComponent,
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -92,8 +105,8 @@ describe('GetabComponent', () => {
 
   it('should populate the datasource for ge grid on init', () => {
     const subject: GetabComponent = TestBed.get(GetabComponent);
-    subject.generalExpensePayloadModel = foo;    
-    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;   
+    subject.generalExpensePayloadModel = foo;
+    subject.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
     subject.ngOnInit();
     expect(subject.generalExpensePayloadModel.generalExpenseList).toBeTruthy();
   });
@@ -138,7 +151,7 @@ describe('GetabComponent', () => {
 
     const foo = new GepMock();
     class GelistMock implements GeneralExpenseViewModel{
-      id: string;      
+      id: string;
       estimateId: string;
       generalExpense: string;
       quantity: number;
@@ -163,7 +176,7 @@ describe('GetabComponent', () => {
 
   it('should handle dataSourceDeleting', () => {
     const spy = spyOn(component.saveGeneralExpense, 'emit');
-  
+
     component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList
     component.generalExpensePayloadModel.generalExpenseList.push({
       id: '123',
@@ -191,9 +204,9 @@ describe('GetabComponent', () => {
       generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
-  
+
     }
-  
+
     class GelistMock implements GeneralExpenseViewModel{
       id: string;
       generalExpense: string;
@@ -212,7 +225,7 @@ describe('GetabComponent', () => {
     foo.generalExpenseInitialCost = 1;
     foo.generalExpenseTotalCost = 2;
     foo.generalExpenseList = new Array<GelistMock>();
-  
+
     foo.generalExpenseList = new Array<GelistMock>();
     foo.generalExpenseList.push({
       id: '123' ,
@@ -239,7 +252,7 @@ describe('GetabComponent', () => {
     const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
     const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
     const spy = spyOn(subject.saveGeneralExpense, 'emit');
-    
+
     const key = '123';
 
     const generalExpenseListIndex = subject.generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === key);
@@ -252,7 +265,7 @@ describe('GetabComponent', () => {
     expect(spyconsolidateChanges).toHaveBeenCalled();
   })
 
-  
+
 
   //retired this method but keeping for reference
   // it('should change cell background color with onCellPrepared call', () => {
@@ -311,7 +324,7 @@ describe('GetabComponent', () => {
     component.generalExpensePayloadModel.generalExpenseList = foo.generalExpenseList;
     component.gridRowLength = 4;
     component.added = true;
-  
+
     component.generalExpenseDataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
     const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
 
@@ -320,7 +333,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges();
     // Assert
     expect(conentReadySpy).toHaveBeenCalled();
-    
+
   });
 
 
@@ -343,7 +356,7 @@ describe('GetabComponent', () => {
     foo.generalExpenseInitialCost = 1;
     foo.generalExpenseTotalCost = 2;
     foo.generalExpenseList = new Array<GelistMock>();
-  
+
     foo.generalExpenseList = new Array<GelistMock>();
     foo.generalExpenseList.push({
       id: 'id' ,
@@ -410,8 +423,14 @@ describe('GetabComponent', () => {
 
       expect(component.generalExpenseDataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
+  });
 
-   
+  it('should translate description text on addGeneralExpense()', () => {
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const spy = spyOn(translocoService, 'translate');
+
+    component.addGeneralExpense();
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
-  });
- 
+});

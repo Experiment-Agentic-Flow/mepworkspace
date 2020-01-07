@@ -42,7 +42,7 @@ export class CostLibrariesLoaded implements Action {
 
 export class CreateCostLibrary implements Action {
   readonly type = CostLibrariesActionTypes.CreateCostLibrary;
-  constructor(public payload: CostLibrary) {}
+  constructor(public payload: any) {}
 }
 
 export class CostLibraryCreateError implements Action {
@@ -52,7 +52,7 @@ export class CostLibraryCreateError implements Action {
 
 export class CostLibraryCreated implements Action {
   readonly type = CostLibrariesActionTypes.CostLibraryCreated;
-  constructor(public payload: CostLibrary) {}
+  constructor(public payload: any) {}
 }
 
 export class GetLibraryForSpreadsheet implements Action {
