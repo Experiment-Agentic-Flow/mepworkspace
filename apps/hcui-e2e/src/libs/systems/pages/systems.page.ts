@@ -19,10 +19,10 @@ export class SystemsPage {
     saveChangesButton = browser.element(by.id('btnSaveSystem'));
     cancelSystemButton = browser.element(by.id('btnCancelSystem'));
 
-    hotWaterUKSystem = browser.element(by.cssContainingText('.system-select-name', 'Hot water - Uk'));
-    savedHotWaterUKSystem = browser.element(by.cssContainingText('.static-estimate-name', ' Hot water - Uk'));
-
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+
+    removeThisSystemButton = browser.element(by.id('btnRemoveSystemTop'));
+    removeButtonOnRemoveSystemPopUpDialogue = browser.element(by.cssContainingText('span.dx-button-text','Remove'));
 
     addedSystemsList = browser.element(by.id('main-content')).element(by.tagName('mep-picklist')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
     allAddedSystems = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item"]'));
@@ -67,17 +67,25 @@ export class SystemsPage {
         }).first();
     }
 
-    // async deleteItemList(requiredItemList: ItemLists) {
-    //     await this.getRequiredItemListInEditMode(requiredItemList).element(by.xpath('ancestor::dx-select-box/following-sibling::button[@class="material-remove"]')).element(by.css('i[class^="ticons ticons-trash_outline"]')).click();
-    // }
-    
-
     async clickDeleteItemListButton(itemListNumber: number): Promise<void> {
         await this.allItemListsInSelectedSystem.get(itemListNumber).element(by.css('button[class="material-remove"]')).click();
     }
 
     async getNumberOfItemsInSelectedSystem(): Promise<number> {
         return await this.allItemListsInSelectedSystem.count();
+    }
+
+    async clickRemoveSystemButton(): Promise<void> {
+        await this.removeThisSystemButton.click();
+        await browserWaitUntilElementIsClickable
+    }
+
+    async isRemoveThisSystemButtonClickable(): Promise<boolean> {
+        return await this.removeThisSystemButton.isEnabled().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
     }
 
     async clickAddItemListButton(): Promise<void> {

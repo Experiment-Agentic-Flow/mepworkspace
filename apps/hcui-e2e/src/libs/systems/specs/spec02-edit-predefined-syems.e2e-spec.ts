@@ -86,9 +86,16 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
 
     it('Test06 - ensure that correct system name is displayed when group by Systems on summary page', async () => {
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, Press-TEST', ' Type L Hard Copper Tube PE', '1', 189);
+        await addTakeoffItem('Copper, Type L, Press-TEST', 'Type L Hard Copper Tube PE', '1', 189);
         await navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         await expect(pricedItemsPage.getAllGroupHeadersGroupedByColumn(PricedItemsGridColumns.System)).toEqual(['TEST']);
     })
+
+    it('Test07 - ensure that system cannot be deleted when there is takeoff item associated with the system', async () => {
+        await navigateToSystemsPage();
+        await systemsPage.selectSystemForEditing('TEST');
+        expect(await systemsPage.isRemoveThisSystemButtonClickable()).toBeFalsy();
+    })
+
 })
