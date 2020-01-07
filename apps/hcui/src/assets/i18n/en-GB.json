@@ -235,6 +235,28 @@
       "totalLaborHours": "Total Labour Hours",
       "projectTotal": "Estimate Total"
     },
+    "generalExpenses": {
+      "addGeneralExpense": "Add Overhead",
+      "description": "Description",
+      "quantity": "Quantity",
+      "tax": "Tax",
+      "overhead": "Overhead",
+      "cost": "Cost",
+      "subTotal": "Sub-Total",
+      "markup": "Markup",
+      "deleteGeneralExpense": "Delete Overhead",
+      "geInitialCost": "Overheads Initial Cost",
+      "totalGeneralExpensesCost": "Total Overheads Cost",
+      "geRequiredMessage": "Overhead is a required value",
+      "quantityMessage": "Quantity must be a number between 0 and 1,000,000,000",
+      "quantityRequired": "Quantity is a required value",
+      "taxMessage": "Tax must be a number between 0 and 100",
+      "taxRequired": "Tax is a required value",
+      "overheadMessage": "Overhead must be a number between 0.001 and 99.999",
+      "overheadRequired": "Overhead is a required value",
+      "markupMessage": "Markup must be a number between 0 and 100",
+      "markupRequired": "Markup is a required value"
+    },
     "rentalEquipmentTab":{
       "addRentalEquipment": "Add Prelims",
       "descriptionMessage": "Prelims is a required value",
