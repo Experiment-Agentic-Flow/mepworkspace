@@ -15,9 +15,9 @@ import {
   LoadCustomer,
   CustomerLoaded,
   CustomerSelected,
-  LoadCustomerSettings,
-  SaveCustomerSettings,
-  AddCustomerSettings,
+  LoadCompanySettings,
+  CompanySettingsLoaded,
+  AddCompanySettings,
   CustomerLoadError
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
@@ -73,7 +73,7 @@ describe('CustomerEffects', () => {
   describe('loadCustomerSettings$', () => {
     it('should return a SaveCustomerSettings action with the payload that includes CompanySettings model', () => {
       const accountId: string = 'testAccountId';
-      actions$ = of(new LoadCustomerSettings(accountId));
+      actions$ = of(new LoadCompanySettings(accountId));
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{};
@@ -82,7 +82,7 @@ describe('CustomerEffects', () => {
       let resultData: any = null;
       subject.loadCustomerSettings$.subscribe(d => (resultData = d));
 
-      expect(resultData).toEqual(new SaveCustomerSettings(toReturnData));
+      expect(resultData).toEqual(new CompanySettingsLoaded(toReturnData));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(subject.loadCustomerSettings$).toBeDefined;
@@ -90,7 +90,7 @@ describe('CustomerEffects', () => {
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
-      actions$ = hot('a', { a: new LoadCustomerSettings(<any>{}) });
+      actions$ = hot('a', { a: new LoadCompanySettings(<any>{}) });
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const error = 'error happened!';
@@ -107,7 +107,7 @@ describe('CustomerEffects', () => {
         luckinsIdentifier: '123123123131111111'
       };
 
-      actions$ = of(new AddCustomerSettings(settings));
+      actions$ = of(new AddCompanySettings(settings));
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
@@ -115,7 +115,7 @@ describe('CustomerEffects', () => {
       let resultData: any = null;
       subject.saveCustomerSettings$.subscribe(d => (resultData = d));
 
-      expect(resultData).toEqual(new SaveCustomerSettings(settings));
+      expect(resultData).toEqual(new CompanySettingsLoaded(settings));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(subject.saveCustomerSettings$).toBeDefined;
@@ -123,7 +123,7 @@ describe('CustomerEffects', () => {
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
-      actions$ = hot('a', { a: new AddCustomerSettings(<any>{}) });
+      actions$ = hot('a', { a: new AddCompanySettings(<any>{}) });
 
       const companySettingsService = TestBed.get(CompanySettingsService);
       const error = 'error!';

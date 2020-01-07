@@ -380,6 +380,9 @@
     "won": "Won"
   },
   "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected",
     "title": "Please select your region",

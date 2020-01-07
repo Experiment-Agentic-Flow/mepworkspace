@@ -19,32 +19,25 @@ export class RegionSelectionComponent implements OnInit {
     region: null,
     tenant: null
   };
-
-  buttonOptions = {
-    text: this.translocoService.translate('continue'),
-    type: 'default',
-    useSubmitBehavior: true,
-    elementAttr: { id: 'btnSelectRegion' },
-    width: '150px'
-  };
-
   regionsRecord: RegionRecord = {
-    UK: 'United Kingdom',
-    US: 'United States',
-    CA: 'Canada'
+    UK: this.translocoService.translate('region.UK'),
+    US: this.translocoService.translate('region.US'),
+    CA: this.translocoService.translate('region.CA')
   };
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
-    return { key: regionKey, value: regionValue };
+    return { region: regionKey, localisedRegion: regionValue };
   });
 
   selectBoxOptions = {
     items: this.regions,
-    displayExpr: 'value',
-    valueExpr: 'key',
+    displayExpr: 'localisedRegion',
+    valueExpr: 'region',
     placeholder: this.translocoService.translate('region.selectBoxText'),
     readOnly: false
   };
 
+  buttonText: string;
+  
   constructor(
     private customerFacade: CustomerFacade,
     private logsFacade: LogsFacade,
@@ -53,42 +46,28 @@ export class RegionSelectionComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.customerFacade.selectedCustomer$
-      .pipe(
-        take(1),
-        map((customer: Customer) => {
-          if (customer && customer.accountId) {
-            this.companySettingsModel.tenant = customer.accountId;
-          }
-        })
-      )
-      .subscribe();
-    this.customerFacade.region$
-      .pipe(
-        take(1),
-        map((region: string) => {
-          if (region && region.length > 0) {
-            this.selectBoxOptions.readOnly = true;
-            this.selectBoxOptions.placeholder = this.translocoService.translate('region.selectBoxTextReadOnly');
-          }
-        })
-      )
-      .subscribe();
+    this.customerFacade.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+      if (customer && customer.accountId) {
+        this.companySettingsModel.tenant = customer.accountId;
+      }
+    });
+    this.customerFacade.region$.pipe(take(1)).subscribe((region: string) => {
+      if (region && region.length > 0) {
+        this.selectBoxOptions.readOnly = true;
+        this.selectBoxOptions.placeholder = this.translocoService.translate('region.selectBoxTextReadOnly');
+      }
+    });
+    this.buttonText = this.translocoService.translate('continue');
   }
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
     this.customerFacade.addCustomerSettings(this.companySettingsModel);
-    this.customerFacade.region$
-      .pipe(
-        filter(region => region && region.length > 0),
-        map(() => {
-          this.logsFacade.saveLog('Region ' + this.companySettingsModel.region + '  was added for the current customer ' +  this.companySettingsModel.tenant);
-          this.goToEstimates();
-        })
-      )
-      .subscribe();
+    this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
+      this.logsFacade.saveLog('Region ' + this.companySettingsModel.region + '  was added for the current customer ' + this.companySettingsModel.tenant);
+      this.goToEstimates();
+    });
   }
 
   goToEstimates() {

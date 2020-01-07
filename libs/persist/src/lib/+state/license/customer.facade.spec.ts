@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected, AddCustomerSettings, LoadCustomerSettings } from './customer.actions';
+import { CustomerLoaded, CustomerSelected, AddCompanySettings, LoadCompanySettings } from './customer.actions';
 import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
@@ -193,7 +193,7 @@ describe('CustomerFacade', () => {
       facade.addCustomerSettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(AddCustomerSettings));
+      expect(action).toEqual(jasmine.any(AddCompanySettings));
     });
 
     it('loadCustomerSettings() should dispatch a LoadCustomerSettings action when region is null', () => {
@@ -202,7 +202,7 @@ describe('CustomerFacade', () => {
       facade.loadCustomerSettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(LoadCustomerSettings));
+      expect(action).toEqual(jasmine.any(LoadCompanySettings));
     });
 
     it('loadCustomerSettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
@@ -218,7 +218,7 @@ describe('CustomerFacade', () => {
       facade = new CustomerFacade(store);
       facade.loadCustomerSettings(<any>{});
 
-      expect(dispatchSpy.calls.first()).toBeUndefined;
+      expect(dispatchSpy.calls.first()).not.toHaveBeenCalled();
     });
   });
 });

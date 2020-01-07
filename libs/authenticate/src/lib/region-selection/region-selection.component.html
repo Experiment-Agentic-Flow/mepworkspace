@@ -24,7 +24,13 @@
                   <dxi-item
                     *ngIf="!selectBoxOptions.readOnly"
                     itemType="button"
-                    [buttonOptions]="buttonOptions"
+                    [buttonOptions]="{
+                      text: buttonText,
+                      type: 'default',
+                      useSubmitBehavior: true,
+                      elementAttr: { id: 'btnSelectRegion' },
+                      width: '150px'
+                    }"
                     horizontalAlignment="center"
                   ></dxi-item>
                   <dx-validation-summary></dx-validation-summary>

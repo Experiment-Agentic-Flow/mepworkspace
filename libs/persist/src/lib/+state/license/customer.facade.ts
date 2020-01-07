@@ -10,8 +10,8 @@ import {
   SaveCustomer,
   SelectCurrentCustomer,
   CustomerSelectedError,
-  LoadCustomerSettings,
-  AddCustomerSettings
+  LoadCompanySettings,
+  AddCompanySettings
 } from './customer.actions';
 import { CompanySettings } from '../../license/models/company-settings.model';
 import { take } from 'rxjs/operators';
@@ -45,13 +45,13 @@ export class CustomerFacade {
     this.region$.pipe(take(1)).subscribe(region => {
       if (region == null) {
         //load settings from service only when state value is null
-        this.store.dispatch(new LoadCustomerSettings(accountId));
+        this.store.dispatch(new LoadCompanySettings(accountId));
       }
     });
   }
 
   addCustomerSettings(regionSettings: CompanySettings) {
-    this.store.dispatch(new AddCustomerSettings(regionSettings));
+    this.store.dispatch(new AddCompanySettings(regionSettings));
   }
 
   selectCustomer(customer: Customer) {
