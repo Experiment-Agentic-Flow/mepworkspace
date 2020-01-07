@@ -125,7 +125,7 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
 
       it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
@@ -136,10 +136,10 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
 
-      it('should return /estimate-setup/drawings if not url has been saved', () => {
+      it('should return /estimate-setup if not url has been saved', () => {
         const updatedState = {
           estimates: {
             loaded: true,
@@ -152,7 +152,7 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
     });
 
