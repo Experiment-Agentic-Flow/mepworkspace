@@ -26,6 +26,7 @@ export class TicksheetPage {
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
+  cancelTakeoffButton = browser.element(by.id('btnCancelEdit'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
