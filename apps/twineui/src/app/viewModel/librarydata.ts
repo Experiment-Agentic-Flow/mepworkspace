@@ -30,10 +30,6 @@ export class LibraryDataVM {
     created: Date;
     createdBy: string;
 
-    // TODO: Remove when done sample lib
-    static sampleId = "12345";
-    get isSampleLib(){return this.id == LibraryDataVM.sampleId}
-
     addWbsType(wbsType: WbsTypeVM) {
         // NOTE: Because of the way the ChipPanel handles binding, we need to replace
         // the array in order for it to update.  Should probably fix the ChipPanel to

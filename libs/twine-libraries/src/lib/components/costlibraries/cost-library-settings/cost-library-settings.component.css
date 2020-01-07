@@ -82,3 +82,9 @@ p.card-text {
     font-size: 14px;
     color: black;
 }
+
+.toggle-button {
+    height: 24px; /*28x24*/
+    font-size:26px;
+    /*outline: 0;*/
+}

@@ -4,6 +4,8 @@ import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject } from 'rxjs';
 import { CloseoutFacade, RateType, LicenseFacade } from '@hcworkspace/persist';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EquipmenttabComponent', () => {
   beforeEach(async(() => {
@@ -28,7 +30,7 @@ describe('EquipmenttabComponent', () => {
     TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub });
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
