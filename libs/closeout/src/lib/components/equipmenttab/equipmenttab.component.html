@@ -159,14 +159,14 @@
   <div class="closeout-footer-equipcost">
     <div class="closeout-footer-title"> {{ t('equipmentInitialCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipmentAsync | async)?.equipmentInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{ (currencySymbol$ | async) }}{{(equipment$  | async)?.equipmentInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
     </div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">{{ t('totalEquipmentCost') }}</div>
     <div class="closeout-footer-value">
-      {{ (currencySymbol$ | async) }}{{(equipmentAsync | async)?.equipmentTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      {{ (currencySymbol$ | async) }}{{(equipment$  | async)?.equipmentTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
     </div>
   </div>
 </div>
