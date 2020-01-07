@@ -6,6 +6,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { catchError } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
+import { region } from '../../+state/license/customer.reducer';
 
 @Injectable({
   providedIn: 'root'
@@ -21,7 +22,7 @@ export class CompanySettingsService {
     return this.httpClient.get<CompanySettings>(this.env.companySettingsURI + '/companysettings/' + accountId).pipe(
       catchError((error: Response) => {
         if (error.status === 404) {
-          return of(<CompanySettings>{ region: '' });
+          return of(<CompanySettings>{ region: '' as region });
         } else {
           return this.handleError('get Company Settings', error);
         }

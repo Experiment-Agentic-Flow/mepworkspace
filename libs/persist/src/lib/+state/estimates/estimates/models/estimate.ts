@@ -1,4 +1,4 @@
-import { Region } from "@hcworkspace/persist";
+import { region } from "../../../license/customer.reducer";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
@@ -44,7 +44,7 @@ export interface Estimate {
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
   mcaaLaborChosen: boolean;
-  region: Region;
+  region: region;
   status: estimateStatus;
 }
 
@@ -72,7 +72,7 @@ export class EstimateViewModel implements Estimate {
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
   mcaaLaborChosen: boolean = false;
-  region: Region;
+  region: region;
   status: estimateStatus;
 }
 

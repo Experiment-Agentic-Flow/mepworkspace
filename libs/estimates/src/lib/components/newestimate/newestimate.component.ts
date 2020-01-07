@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, Region, CustomerFacade, draft} from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, region } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -45,7 +45,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
-  region: Region;
+  region: region;
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
@@ -77,8 +77,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
 
-    customerFacade.region$.pipe(
-      take(1)).subscribe((region) => this.region = region);
+    customerFacade.region$.pipe(take(1)).subscribe((region) => this.region = region);
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 

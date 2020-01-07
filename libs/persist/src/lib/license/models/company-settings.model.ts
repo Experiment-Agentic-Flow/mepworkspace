@@ -1,5 +1,7 @@
+import { region } from "../../+state/license/customer.reducer";
+
 export class CompanySettings {
-  region: string;
+  region: region;
   tenant: string;
   luckinsIdentifier: string;
 }
