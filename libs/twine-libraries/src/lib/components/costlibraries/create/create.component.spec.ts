@@ -131,6 +131,13 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
+  it("should create cost library with 100 char length", () => {
+    const nameLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr"
+    component.name.value = nameLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
+  });
+
   it("should create cost library", () => {
     component.name.value = 'test';
 
