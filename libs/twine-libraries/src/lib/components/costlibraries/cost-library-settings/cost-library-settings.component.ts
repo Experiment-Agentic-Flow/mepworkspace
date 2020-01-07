@@ -64,8 +64,6 @@ export class CostLibrarySettingsComponent {
     constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
-        // TODO: Store sample lib in DB?
-        this.idNameLibs[LibraryDataVM.sampleId] = "Sample Cost Library";
     }
 
     ngOnInit() {
@@ -105,6 +103,9 @@ export class CostLibrarySettingsComponent {
     }
 
     validateNameBlur(): boolean {
+        if (!this.name.hasChanges) {
+            return true;
+        }
         if (!TextInputValidator.validateRequired(this.name)) {
             return false;
         }
@@ -230,9 +231,6 @@ export class CostLibrarySettingsComponent {
     }
 
     validateCenterNameBlur(logic: any): boolean {
-        if (!logic.hasChanges) {
-            return true;
-        }
         if (!logic.hasValue) {
             logic.errorCode = 'FieldDataError_FieldIsRequired';
             return false;
