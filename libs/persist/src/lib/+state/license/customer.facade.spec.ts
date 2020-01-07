@@ -11,7 +11,7 @@ import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
 import { CustomerLoaded, CustomerSelected, AddCompanySettings, LoadCompanySettings } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
+import { CustomerState, Customer, initialStateCust, customerReducer, region } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
 import { CompanySettings } from '../../license/models/company-settings.model';
@@ -19,6 +19,7 @@ import { CompanySettings } from '../../license/models/company-settings.model';
 interface TestSchema {
   customer: CustomerState;
 }
+
 
 describe('CustomerFacade', () => {
   const customer: Customer = {
@@ -143,11 +144,10 @@ describe('CustomerFacade', () => {
       }
     });
 
-    it('region$ should return the region provided by selector from store', () => {
-      const region: string = 'US';
+    it('region$ should return the region provided by selector from store', () => {      
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {
-          return of(region);
+          return of('US');
         }
         return EMPTY;
       });
@@ -162,7 +162,7 @@ describe('CustomerFacade', () => {
         emits.push(region);
       });
 
-      expect(emits[0]).toEqual(region);
+      expect(emits[0]).toEqual('US');
     });
 
     it('isCustomerSettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
@@ -206,11 +206,10 @@ describe('CustomerFacade', () => {
     });
 
     it('loadCustomerSettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-      const region: string = 'UK';
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough(); 
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {
-          return of(region);
+          return of('US');
         }
         return EMPTY;
       });
@@ -218,7 +217,7 @@ describe('CustomerFacade', () => {
       facade = new CustomerFacade(store);
       facade.loadCustomerSettings(<any>{});
 
-      expect(dispatchSpy.calls.first()).not.toHaveBeenCalled();
+      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 });

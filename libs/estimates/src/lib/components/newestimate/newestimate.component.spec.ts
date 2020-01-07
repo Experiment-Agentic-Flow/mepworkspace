@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, MeasurementSystem, Region, CustomerFacade, draft } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, MeasurementSystem, CustomerFacade, draft } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -53,7 +53,7 @@ describe('NewestimateComponent', () => {
     }
 
     const customerFacadeStub = {
-     region$: of(Region.US)
+     region$: of('US')
     }
 
     TestBed.configureTestingModule({
@@ -99,7 +99,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
     };
 
@@ -141,7 +141,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
     };
 
@@ -190,7 +190,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
 
     };
@@ -238,7 +238,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
     };
 
@@ -291,7 +291,7 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
     };
 
@@ -405,7 +405,7 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.onFormSubmit({ preventDefault: function () { } });
 
-    expect(Region.US).toEqual(component.estimateViewModel.region);
+    expect('US').toEqual(component.estimateViewModel.region);
   });
 
 

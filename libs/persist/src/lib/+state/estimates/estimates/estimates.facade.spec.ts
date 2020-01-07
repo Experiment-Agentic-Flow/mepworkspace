@@ -22,7 +22,6 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Region } from '../../license/customer.reducer';
 import { Currency, draft } from './models/estimate';
 
 
@@ -57,7 +56,7 @@ describe('EstimatesFacade', () => {
       physicalDrawings: [],
           currency: null,
       mcaaLaborChosen: false,
-      region: Region.US,
+      region: 'US',
       status: draft
     });
   });

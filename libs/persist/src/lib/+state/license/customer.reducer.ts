@@ -12,13 +12,8 @@ export interface Customer {
 	uuid: string;
 }
 
-type region = 'UK' | 'US' | 'CA';
+export type region = 'UK' | 'US' | 'CA';
 export type RegionRecord =  Record<region, string>;
-export enum Region {
-  US = 'United States',
-  UK = 'United Kingdom',
-  CA = 'Canada'
-}
 
 export interface CustomerState {
   list: Customer[]; // list of Customer; analogous to a sql normalized table
@@ -26,7 +21,7 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
-  region: string;
+  region: region;
   customer: Customer;
   isCustomerSettingsPending : boolean
 }
