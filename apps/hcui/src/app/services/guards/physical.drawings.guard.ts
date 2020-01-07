@@ -7,18 +7,18 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class PhysicalDrawingsGuard implements CanActivate {
 
-    constructor(private estimatesFacade: EstimatesFacade, private router: Router) { }
+  constructor(private estimatesFacade: EstimatesFacade, private router: Router) { }
 
-    canActivate(): Observable<boolean> {
-     return this.estimatesFacade.selectedEstimatePhysicalDrawings$.pipe(
-        map(physicalDrawings => {
-          if(physicalDrawings.length > 0) {
-            this.router.navigate(['ticksheet']);
-            return false;
-          }
-          else{
-            return true;
-          }
+  canActivate(): Observable<boolean> {
+    return this.estimatesFacade.selectedEstimatePhysicalDrawings$.pipe(
+      map(physicalDrawings => {
+        if (physicalDrawings.length > 0) {
+          this.router.navigate(['ticksheet']);
+          return false;
+        }
+        else {
+          return true;
+        }
       }));
-    }
+  }
 }
