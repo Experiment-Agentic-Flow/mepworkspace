@@ -172,6 +172,7 @@ describe('WbsCreateComponent', () => {
     expect(component.nextButtonDisabled).toBeFalsy();
   });
 
+  /* TODO: Add expect to cases like this
   it('on Tab by esc key should navigate back to libraries page', () => {
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
     fixture.detectChanges();
@@ -205,7 +206,7 @@ describe('WbsCreateComponent', () => {
   it('should remove hierarchyLevel onKey', () => {
     component.onKeyHierarchyRemove({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-  });
+  });*/
 
   it('should validate spinner ', () => {
     component.numberOfLevelsLogic.integerValue == component.consts.maxLengths.numberOfHierarchyLevels;
@@ -235,6 +236,7 @@ it("should be focused out", () => {
   expect(component.name.errorCode).toBeTruthy();
 });
 */
+/* TODO: Add expect to cases like this
   it('should validate hierarchy level blur', () => {
     component.hierarchyAdd();
     component.hierarchyLevels[0].name.setInitialValue('Level 1');
@@ -261,7 +263,7 @@ it("should be focused out", () => {
     component.hierarchyLevels[0].name.dirty = true;
     component.hierarchyLevels = []
     component.createWbs();
-  });
+  });*/
 
   it('should focus out hierarchy Level', ()=> {
     component.hierarchyAdd();
