@@ -45,13 +45,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
-  statusTypeRecord: statusRecord = {
-    'Draft': 'Draft',
-    'Lost': 'Lost',
-    'Pending': 'Pending',
-    'Won': 'Won'
-  }
-
   region: Region;
 
   @Input() estimateViewModel: EstimateViewModel;
