@@ -4,6 +4,8 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, EquipmentPayloadModel, RateType, LicenseFacade } from '@hcworkspace/persist';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EquipmenttabComponent', () => {
   let foo: EquipmentPayloadModel;
@@ -53,13 +55,23 @@ describe('EquipmenttabComponent', () => {
     delete: true
   });
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    config: {
+      availableLangs: ['en-GB', 'en-US'],
+      defaultLang: 'en-US',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  }
+
   beforeEach(async(() => {
     const closeoutFacade = <any>{
       get equipment$() {
         return of();
       }
     };
-  
+
     const licenseFacadeStub = <any> {
       get isUkLicenseFlag$() {
         return of(true);
@@ -68,11 +80,12 @@ describe('EquipmenttabComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [EquipmenttabComponent],
-      imports: [DevextremeTestDoublesModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
         EquipmenttabComponent,
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     })
       .compileComponents();
@@ -80,17 +93,13 @@ describe('EquipmenttabComponent', () => {
 
   beforeEach(() => {
     fixture = TestBed.createComponent(EquipmenttabComponent);
-    component = fixture.componentInstance;  
-    component.equipmentPayloadModel = foo;  
-    component.dataGrid = <any>{ instance: { 
+    component = fixture.componentInstance;
+    component.equipmentPayloadModel = foo;
+    component.dataGrid = <any>{ instance: {
       columnOption: jasmine.createSpy('columnOption')
       }
     };
 
-    
-
-  
-   
     fixture.detectChanges();
   });
 
@@ -115,8 +124,8 @@ describe('EquipmenttabComponent', () => {
 
   it('should populate the datasource for equipmenet grid on init', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
-    subject.equipmentPayloadModel = foo;    
-    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;   
+    subject.equipmentPayloadModel = foo;
+    subject.equipmentPayloadModel.equipmentList = foo.equipmentList;
     subject.ngOnInit();
     expect(subject.equipmentPayloadModel.equipmentList).toBeTruthy();
   });
@@ -133,7 +142,7 @@ describe('EquipmenttabComponent', () => {
   it('should handle dataSourceDeleting', () => {
 
     const spy = spyOn(component.saveEquipment, 'emit');
-  
+
     component.equipmentPayloadModel.equipmentList = foo.equipmentList
     component.equipmentPayloadModel.equipmentList.push({
       id: '123',
@@ -156,6 +165,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should emit', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
+    const translocoService: TranslocoService = TestBed.get(TranslocoService);
 
     class EquipMock implements EquipmentPayloadModel {
       id: string; estimateId: string;
@@ -181,6 +191,8 @@ describe('EquipmenttabComponent', () => {
     }
     foo.equipmentList = new Array<EqplistMock>();
     const spy = spyOn(subject.saveEquipment, 'emit');
+    const translateSpy = spyOn(translocoService, 'translate');
+
     subject.equipmentPayloadModel = new EquipMock();
     subject.equipmentPayloadModel.equipmentList = new Array<EqplistMock>();
 
@@ -188,11 +200,12 @@ describe('EquipmenttabComponent', () => {
 
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+    expect(translateSpy).toHaveBeenCalledTimes(1);
   })
 
   it('should emit save of equipment payload when a value is changed in the grid', () => {
     const subject: EquipmenttabComponent = TestBed.get(EquipmenttabComponent);
- 
+
     class EquipMock implements EquipmentPayloadModel {
       id: string;
       estimateId: string;
@@ -200,7 +213,7 @@ describe('EquipmenttabComponent', () => {
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
-  
+
     class EqplistMock implements EquipmentViewModel {
       id: '123';
       equipment: string;
@@ -248,7 +261,7 @@ describe('EquipmenttabComponent', () => {
     const spyOnRowUpdating =  spyOn(subject, 'onRowUpdating').and.callThrough();
     const spyconsolidateChanges = spyOn(subject, 'consolidateChanges').and.callThrough();
     const spy = spyOn(subject.saveEquipment, 'emit');
-    
+
     const key = '123';
 
     const equipmentListIndex = subject.equipmentPayloadModel.equipmentList.findIndex(x => x.id === key);
@@ -306,13 +319,13 @@ describe('EquipmenttabComponent', () => {
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const e = { event: {} };
     component = fixture.componentInstance;
-    component.equipmentPayloadModel = foo;    
-    component.equipmentPayloadModel.equipmentList = foo.equipmentList;   
+    component.equipmentPayloadModel = foo;
+    component.equipmentPayloadModel.equipmentList = foo.equipmentList;
     component.gridRowLength = 4;
     component.added = true;
 
     component.dataGrid = <any>{ instance: { totalCount() {}, getCellElement() {},  focus() {}, editCell() {},  columnOption() {}}    };
-     
+
     const conentReadySpy =  spyOn(component, 'onContentReady').and.callThrough();
 
     // Act
@@ -330,7 +343,7 @@ describe('EquipmenttabComponent', () => {
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
-  
+
     class EqplistMock implements EquipmentViewModel {
       id: string;
       equipment: string;
@@ -375,13 +388,13 @@ describe('EquipmenttabComponent', () => {
     expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
 
     foo.equipmentList[0].markup = 3;
-    
+
     component.equipmentPayloadModel = foo;
     expect(component.equipmentPayloadModel.equipmentList[0].overhead).toBe(2);
 
     foo.equipmentList[0].initialTotal = 3;
     component.equipmentPayloadModel = foo;
-    
+
     foo.equipmentList[0].initialTotal = 3;
     component.equipmentPayloadModel = foo;
     expect(component._equipmentPayloadModel.equipmentList[0].initialTotal).toBe(3);
@@ -392,32 +405,32 @@ describe('EquipmenttabComponent', () => {
     expect(component._equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
     expect(component.equipmentPayloadModel.equipmentList[0].adjustedTotal).toBe(3);
   });
- 
+
   describe('ngAfterViewInit', () => {
-    it('should hide tax column for UK license', () => {  
+    it('should hide tax column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false); 
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("tax", "visible", false);
     });
 
-    it('should hide overhead column for UK license', () => {   
+    it('should hide overhead column for UK license', () => {
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false); 
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("overhead", "visible", false);
     });
 
-    it('should NOT hide `overhead` and `tax` columns for US license', () => {  
+    it('should NOT hide `overhead` and `tax` columns for US license', () => {
 
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));   
+      spyOnProperty(licenseFacade, "isUkLicenseFlag$").and.returnValue(of(false));
 
       fixture = TestBed.createComponent(EquipmenttabComponent);
-      component = fixture.componentInstance;       
-      
-      component.equipmentPayloadModel = foo;    
-      component.equipmentPayloadModel.equipmentList = foo.equipmentList;         
-      component.dataGrid = <any>{ instance: { 
+      component = fixture.componentInstance;
+
+      component.equipmentPayloadModel = foo;
+      component.equipmentPayloadModel.equipmentList = foo.equipmentList;
+      component.dataGrid = <any>{ instance: {
           columnOption: jasmine.createSpy('columnOption'),
-        } 
-      };      
+        }
+      };
       fixture.detectChanges();
 
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);

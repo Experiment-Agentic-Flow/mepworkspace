@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { take } from "rxjs/operators";
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-equipmenttab',
   templateUrl: './equipmenttab.component.html',
@@ -58,7 +59,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   gridRowLength: number;
 
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
   }
 
   ngOnInit() {
@@ -96,7 +97,7 @@ export class EquipmenttabComponent implements OnInit, OnDestroy {
   addEquipment() {
     const newEquipment: EquipmentViewModel = {
       id: null,
-      equipment: '[Add Rental Equipment]',
+      equipment: '[' + this.translocoService.translate('closeout.rentalEquipmentTab.addRentalEquipment') + ']',
       quantity: 0,
       rentalLength: 0,
       rateType: RateType.Hourly,
