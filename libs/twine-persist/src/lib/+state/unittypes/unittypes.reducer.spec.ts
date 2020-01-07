@@ -1,4 +1,4 @@
-import { UnittypesLoaded } from './unittypes.actions';
+import { UnittypesLoaded, ClearUnitTypes } from './unittypes.actions';
 import { UnittypesState, initialStateUnitType, unitTypeReducer } from './unittypes.reducer';
 import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
 
@@ -25,12 +25,22 @@ describe('Unittypes Reducer', () => {
       expect(result.typeList.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+
+    it('should clear and back to initial state', () => {
+      const unittypess = [createUnittypes('PRODUCT-AAA'), createUnittypes('PRODUCT-zzz')];
+      const loadAction = new UnittypesLoaded(unittypess);
+      const loadResult: UnittypesState = unitTypeReducer(initialStateUnitType, loadAction);
+
+      const action = new ClearUnitTypes();
+      const result: UnittypesState = unitTypeReducer(loadResult, action);
+      expect(result).toBe(initialStateUnitType);
+    });
   });
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
       const action = {} as any;
-      const result = unitTypeReducer(initialStateUnitType, action);
+      const result = unitTypeReducer(undefined, action);
 
       expect(result).toBe(initialStateUnitType);
     });

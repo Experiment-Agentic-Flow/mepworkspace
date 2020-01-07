@@ -31,8 +31,12 @@ describe('WbsSettingsComponent', () => {
       get getUpdated$() {
         return of([0]);
       },
+      get updateError$() {
+        return of([]);
+      },
       loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {}
+      updateWbsType(id: string, patch: JsonPatch) {},
+      clearWbsTypeUpdateError() {}
     };
 
     const costLibraryServiceStub = <any>{

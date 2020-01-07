@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDe
 import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-getab',
@@ -56,7 +57,7 @@ export class GetabComponent implements OnInit, OnDestroy {
   added = false;
   gridRowLength: number;
 
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
   }
@@ -94,7 +95,7 @@ export class GetabComponent implements OnInit, OnDestroy {
 
     const newGeneralExpense: GeneralExpenseViewModel = {
       id: null,
-      generalExpense: '[Add General Expense]',
+      generalExpense: '[' + this.translocoService.translate('closeout.generalExpenses.addGeneralExpense') + ']',
       quantity: 0,
       cost: 0,
       initialTotal: 0,
