@@ -10,7 +10,10 @@ export const environment = {
   logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftwine.trimbleplatform.com%3A%2Flogin",
   authenticationURI : "https://services.trimbleplatform.com/authentications",
   licenseURI : "https://services.trimbleplatform.com/licenses",
-  estimateURI : "https://services.trimbleplatform.com/estimates",
+  estimateURI : "https://services.trimbleplatform.ninja/estimates/estimate",
+  consumerURI : "https://services.trimbleplatform.ninja/estimates/consumer",
+  picklistURI : "https://services.trimbleplatform.ninja/estimates/picklist/v2",
+  systemURI : "https://services.trimbleplatform.ninja/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
   takeoffURI : "https://services.trimbleplatform.com/takeoffs",
   toolsURI : "toolsuri-goes-here",
@@ -39,5 +42,8 @@ export const environment = {
 
   costLibraryURI: "https://services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://services.trimbleplatform.ninja/units",
-  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns"
+  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns",
+
+  logRocketProjectId: "4ozw0m/twine-stg"
+
 };

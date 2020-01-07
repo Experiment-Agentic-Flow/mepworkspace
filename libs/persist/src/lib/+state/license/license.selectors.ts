@@ -79,7 +79,7 @@ const trialExpired = createSelector(
 
 const featureFlagsAcquired = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.flagsLoaded
+  (state: LicenseState) => !state.featureData ? false : true
 );
 
 const featureFlagData = createSelector(
