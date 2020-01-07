@@ -32,7 +32,7 @@ export class SystemsPage {
     allItemListsInSelectedSystem = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit'));
 
     newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
-    itemListSelector = this.newItemListBox.element(by.id('materialSelector'));
+    itemListDropDownBox = this.newItemListBox.element(by.id('materialSelector'));
     itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
 
@@ -92,8 +92,8 @@ export class SystemsPage {
         await this.addItemListButton.click();
     }
 
-    async clickItemListSelector(): Promise<void> {
-        await this.itemListSelector.click();
+    async clickItemListDropDownBox(): Promise<void> {
+        await this.itemListDropDownBox.click();
         await browserWaitUntilVisibilityOf(this.itemListDropDownList, 120000);
     }
 
@@ -136,9 +136,8 @@ export class SystemsPage {
             ec.urlIs(browser.baseUrl + '/takeoff')), 120000);
     }
 
-    async clickAddSystemButton(systemName): Promise<void> {
+    async clickAddSystemButton(): Promise<void> {
         await this.addSystemButton.click();
-        await browserWaitUntilElementIsClickable(this.getRequiredSystem(systemName), 120000);
     }
 
     async selectSystem(systemName: string): Promise<void> {
