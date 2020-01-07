@@ -6,15 +6,38 @@
   visibility: hidden;
 }
 
+::ng-deep .ng-arrow-wrapper {
+  visibility: hidden;
+}
+
 .nopad{
-  padding-left: 2px;
-  padding-right: 2px;
+  padding: 0;
+}
+
+.add-btn-container {
+  padding:8px;
 }
 
 .add-takeoff-header{
-  background-color: whitesmoke;
-  padding-left: 2px;
-  padding-right: 2px;
+  background-color: #F9F9FB;
+
+}
+
+.add-takeoff-section{
+  border: 1px solid #E2E2E7;
   padding-top: 5px;
   padding-bottom: 5px;
+  height: 32px;
+  padding-left: 2px;
+  padding-right: 2px;
+  height: 32px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #363545;
+  line-height: 17px;
+}
+
+.float-button {
+  position: absolute;
+  left: 450px;
 }

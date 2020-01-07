@@ -14,8 +14,8 @@ import { Guid } from 'guid-typescript';
 
 export class TakeoffService {
 
-  //private useV2: boolean = this.env.useTakeoffV2;
-  private useV2 = false;
+  private useV2: boolean = this.env.useTakeoffV2;
+  //private useV2 = false;
 
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) { }
 

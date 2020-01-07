@@ -91,6 +91,9 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
         if (propName === 'newRun') {
           if(this.newRun && this.newRun.secondaryPayload){
           this.setSelectedValues(this.newRun.secondaryPayload);}
+          else if(!this.newRun){ //newRun was cancelled outside of add takeoff
+            this.resetNewTakeoff();
+          }
         }
 
       }

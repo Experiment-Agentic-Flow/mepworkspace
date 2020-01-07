@@ -99,9 +99,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
 
   notificationPanelPosition = {
     position: 'absolute',
-    top: '55px',
+    top: '75px',
     left: '40%',
-    width: '450px'
+    width: '300px'
   };
 
   tools: Array<CanvasCommand>;
@@ -121,7 +121,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
-
+  runActive$ = this.takeoffFacade.runActive$;
   collapseVisible = true;
 
   constructor(
@@ -160,6 +160,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
+
   }
 
   private streamActiveScale() {
@@ -583,7 +584,13 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.updateRun(request.commandArgs, null);
         break;
       case COMMAND.endRun:
-        this.takeoffFacade.endRun();
+       // this.takeoffFacade.endRun();
+       this.takeoffFacade.endNewRun(true, {
+        drawingId: this.activeDrawing.id,
+        system: true,
+        item: false,
+        size: false
+      });
         break;
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();

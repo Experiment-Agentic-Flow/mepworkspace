@@ -22,7 +22,7 @@
           [calculatedScale]="calculatedScale" (scaleChangedEvent)="onScaleChangedEvent($event)"
           (calibrateScaleEvent)="onCalibrateScaleEvent($event)"
           (calibrateKnownLengthChangedEvent)="onCalibrateKnownLengthChangedEvent($event)"
-          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()" (drawingSelectedEvent)="onDrawingSelected($event)"
+          (cancelCalibrateScaleEvent)="onCancelCalibrateScaleEvent()"
           (loadingEvent)="onTicksheetLoadingEvent($event)" style="height: calc(100% - 40px);"
           [showTakeoffInstructions]="showTakeoffInstructions$ | async"
           [showScaleInstructions]="showScaleInstructions$ | async"
@@ -99,6 +99,15 @@
 
 <div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }" *transloco="let t; read: 'takeoff.footer'">
   <div class="ticksheet-footer-controls">
+    <div class="control-section">
+        <!-- <mep-drawing-select
+        [manageDrawings]="false"
+        [showUploadDrawing]="true"
+        [isDisabled]="runActive$ | async"
+        (drawingSelectedEvent)="onDrawingSelected($event)"
+      >
+      </mep-drawing-select> -->
+    </div>
     <div class="control-section">
       <div class="inner-container grey-border-right" style="height:100%;">
         <div class="control-section-title">{{ t('scale') }}</div>
