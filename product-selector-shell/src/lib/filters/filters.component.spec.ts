@@ -3,13 +3,13 @@
  */
 
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
@@ -79,7 +79,7 @@ describe('FiltersComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        TranslateModule.forRoot(),
+        TranslocoTestingModule,
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
         SharedUtilsPipesMarkTextModule,
@@ -90,13 +90,14 @@ describe('FiltersComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(FiltersComponent);
+
+    component = fixture.componentInstance;
+    fixture.detectChanges();
     // Create the input element. Use a copy of it.
     // TODO: will be refactored in red_margins fix
     inputElement = Object.assign(
       fixture.debugElement.query(By.css('.filters-container')).nativeElement
     );
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   afterEach(() => {

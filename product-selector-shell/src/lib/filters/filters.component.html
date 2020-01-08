@@ -1,11 +1,11 @@
-<div class="filters-container">
+<div class="filters-container" *transloco="let t">
   <div class="dx-field">
     <div class="filter-label">
-      {{ (isPumpSelector ? 'searchPumps' : 'searchValves') | translate }}
+      {{ t(isPumpSelector ? 'searchPumps' : 'searchValves') }}
     </div>
     <div class="search-container">
       <dx-autocomplete
-        placeholder="{{ 'search' | translate }}"
+        placeholder="{{ t('search') }}"
         [dataSource]="suggestionsList"
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
@@ -21,7 +21,7 @@
         ></dxi-button>
       </dx-autocomplete>
       <!-- <dx-text-box
-      placeholder="{{ 'search' | translate }}"
+      placeholder="{{ t('search') }}"
       valueChangeEvent="keyup"
       (onValueChanged)="onSearch($event)"
       showClearButton="true"
@@ -29,7 +29,7 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'category' | translate }}</div>
+    <div class="filter-label">{{ t('category') }}</div>
     <div>
       <dx-select-box
         *ngIf="!showCategoriesLoadingScreen"
@@ -39,9 +39,9 @@
         [dataSource]="categories"
         valueExpr="id"
         displayExpr="name"
-        placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDropdowns($event, categories)"
-        noDataText="{{ 'noResults' | translate }}"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropwdowns($event, categories)"
+        noDataText="{{ t('noResults') }}"
         showClearButton="true"
         (onFocusOut)="resetSearchTextOnCloseDropdown(category)"
         (onClosed)="resetSearchTextOnCloseDropdown(category)"
@@ -69,7 +69,7 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'manufacturers' | translate }}</div>
+    <div class="filter-label">{{ t('manufacturers') }}</div>
     <div>
       <dx-tag-box
         *ngIf="!showManufacturersLoadingScreen"
@@ -77,9 +77,9 @@
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
-        placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDropdowns($event, manufacturers)"
-        noDataText="{{ 'noResults' | translate }}"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
+        noDataText="{{ t('noResults') }}"
         showClearButton="true"
         (onFocusOut)="resetSearchTextOnCloseDropdown(manufacturer)"
         (onClosed)="resetSearchTextOnCloseDropdown(manufacturer)"
@@ -109,15 +109,15 @@
     </div>
   </div>
   <div class="dx-field">
-    <div class="filter-label">{{ 'diameter' | translate }}</div>
+    <div class="filter-label">{{ t('diameter') }}</div>
     <div>
       <dx-select-box
         *ngIf="!showDiametersLoadingScreen"
         #diameter
         [dataSource]="groupedDiameters"
-        placeholder="{{ 'search/select' | translate }}"
-        (onInput)="inputValueChangeForDiameters($event, groupedDiameters)"
-        noDataText="{{ 'noResults' | translate }}"
+        placeholder="{{ t('search/select') }}"
+        (onInput)="inputValueChangeForDiameters($event)"
+        noDataText="{{ t('noResults') }}"
         showClearButton="true"
         (onClosed)="resetSearchTextOnCloseDropdown(diameter)"
         (onFocusOut)="resetSearchTextOnCloseDropdown(diameter)"

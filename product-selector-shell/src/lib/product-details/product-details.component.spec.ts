@@ -5,13 +5,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
   ControlType,
   ConnectionType
 } from '@contentselectorworkspacenew/ps/util';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -36,7 +36,7 @@ describe('ProductDetailsComponent', () => {
       imports: [
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
-        TranslateModule.forRoot({})
+        TranslocoTestingModule,
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();
@@ -52,43 +52,6 @@ describe('ProductDetailsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  using
-    .cases(
-      [ControlType.None, 'None'],
-      [ControlType.Gearbox, 'Gearbox'],
-      [ControlType.Handle, 'Handle'],
-      [ControlType.Wheel, 'Wheel'],
-      [ControlType.Unknown, 'Unknown']
-    )
-    .it(
-      'get control type',
-      (controlType: ControlType, controlTypeExpectedValue: string) => {
-        const controlTyperesult = component.getControlType(controlType);
-
-        expect(controlTyperesult).toBe(controlTypeExpectedValue);
-      }
-    );
-
-  using
-    .cases(
-      [ConnectionType.Flange, 'Flange'],
-      [ConnectionType.InsideGroove, 'InsideGroove'],
-      [ConnectionType.Neutral, 'Neutral'],
-      [ConnectionType.Socket, 'Socket'],
-      [ConnectionType.Weld, 'Weld'],
-      [ConnectionType.Undefined, 'Undefined']
-    )
-    .it(
-      'get connection type',
-      (connectionType: ConnectionType, connectionTypeExpectedValue: string) => {
-        const connectionTypeResult = component.getConnectionType(
-          connectionType
-        );
-
-        expect(connectionTypeResult).toBe(connectionTypeExpectedValue);
-      }
-    );
 
   it('view 3D', () => {
     component.showImage = true;
