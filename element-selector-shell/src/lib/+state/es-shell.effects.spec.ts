@@ -27,10 +27,28 @@ describe('ESEfects', () => {
   let actions$: Observable<any>;
 
   const initialState = {
+    Error: {
+      error: undefined
+    },
+    TreeView: {
+      manufacturers: [],
+      noContent: false,
+      showTreeViewLoading: false
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: {},
+      selectablePropertiesHeader: [],
+      components: [],
+      showSelectablePropertiesLoading: false
+    },
     Filters: {
       discipline: 'test_discipline',
       fitting: 'test_fitting',
-      selectedProductLine: 'test_selectedProductLine'
+      selectedProductLine: 'test_selectedProductLine',
+      fittingsList: ['test-fitting']
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
     }
   };
 
@@ -211,7 +229,7 @@ describe('ESEfects', () => {
       );
     });
 
-  it('treeViewHideLoading$', () => {
+  fit('treeViewHideLoading$', () => {
     actions$ = hot('-a', {
       a: actions.loadManufacturersSuccess({
         manufacturers: [],
@@ -222,7 +240,7 @@ describe('ESEfects', () => {
     expect(esEffects.treeViewHideLoading$).toBeObservable(
       hot('-a', {
         a: actions.showTreeViewLoadingScreen({
-          showTreeViewLoading: false, manufacturers: loadManufacturersResult.manufacturers, noContent: false
+          showTreeViewLoading: false, manufacturers: [], noContent: false
         })
       })
     );

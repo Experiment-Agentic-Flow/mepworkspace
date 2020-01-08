@@ -6,8 +6,7 @@ import { createAction, props } from '@ngrx/store';
 
 import {
   Property,
-  Manufacturer,
-  FilterItem
+  Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
