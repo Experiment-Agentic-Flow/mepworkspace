@@ -22,4 +22,4 @@ import { SharedUtilsPipesVirtualArrayModule } from '@contentselectorworkspacenew
     DataGridLoadingScreenComponent
   ]
 })
-export class SharedLoadingScreenModule {}
+export class SharedLoadingScreenModule { }

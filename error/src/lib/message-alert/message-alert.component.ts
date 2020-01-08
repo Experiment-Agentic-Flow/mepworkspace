@@ -1,6 +1,5 @@
 // Copyright (c) Trimble Inc. All rights reserved.
 import { Component, OnDestroy } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 
@@ -10,28 +9,22 @@ import { ErrorHandlerService } from '../error-service/error-handler.service';
   styleUrls: ['./message-alert.component.scss']
 })
 export class MessageAlertComponent implements OnDestroy {
-  errorName: any;
+  errorName: string;
   errorType: string;
   subError: Subscription;
   subWarning: Subscription;
   toRedirectUrl: string;
-  warningName: any;
+  warningName: string;
   warningType: string;
   emptyString = null;
   keyError: any;
   keyWarning: any;
 
   constructor(
-    public translate: TranslateService,
     private service: ErrorHandlerService
   ) {
     this.toRedirectUrl = window.location.href;
-    translate.addLangs(['en']);
-    translate.setDefaultLang('en');
-    const browserLang = translate.getBrowserLang();
-    translate.use(
-      browserLang.match(/en/) ? browserLang : translate.getDefaultLang()
-    );
+
     this.subWarning = this.service.currentKeyWarning.subscribe(warning => {
       this.keyWarning = warning;
       this.warningName = warning ? warning.name : this.emptyString;

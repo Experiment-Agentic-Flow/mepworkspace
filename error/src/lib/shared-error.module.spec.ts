@@ -2,35 +2,24 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { TestBed, inject } from '@angular/core/testing';
-import { SharedErrorModule, HttpLoaderFactory } from './shared-error.module';
-import {
-  TranslateService,
-  TranslateModule,
-  TranslateLoader
-} from '@ngx-translate/core';
-import { HttpClient } from '@angular/common/http';
+import { SharedErrorModule, } from './shared-error.module';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('SharedErrorModule', () => {
-  let translateService: TranslateService;
+  let translateService: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
         SharedErrorModule,
         HttpClientTestingModule,
-        TranslateModule.forRoot({
-          loader: {
-            provide: TranslateLoader,
-            useFactory: HttpLoaderFactory,
-            deps: [HttpClient]
-          }
-        })
+        TranslocoTestingModule
       ]
     }).compileComponents();
   });
 
-  beforeEach(inject([TranslateService], (service: TranslateService) => {
+  beforeEach(inject([TranslocoService], (service: TranslocoService) => {
     translateService = service;
     translateService.setDefaultLang('en');
   }));
