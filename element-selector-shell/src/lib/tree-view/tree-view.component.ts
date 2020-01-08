@@ -92,7 +92,7 @@ export class TreeViewComponent implements OnInit {
    * Selects item
    * @param event:any
    */
-  selectItem(event) {
+  selectItem(event: any) {
     const itemData = event.itemData;
     if (!itemData.productLineList) {
       this.searchValue = this.emptyString;
@@ -129,8 +129,10 @@ export class TreeViewComponent implements OnInit {
       // find Unspecified manufacturer index
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
         manufacturer =>
-          manufacturer.name === this.unspecifiedManufacturerName ||
-          manufacturer.name === this.genericManufacturerName
+          manufacturer.name.toLowerCase() ===
+            this.unspecifiedManufacturerName.toLowerCase() ||
+          manufacturer.name.toLowerCase() ===
+            this.genericManufacturerName.toLowerCase()
       );
 
       // Remove Unspecified or Generic manufacurer from list and retain it
@@ -150,7 +152,10 @@ export class TreeViewComponent implements OnInit {
         manufacturers.unshift(unspecifiedManufacturer);
       }
       // Rename Unspecified manufacturer
-      if (manufacturers[0].name === this.unspecifiedManufacturerName) {
+      if (
+        manufacturers[0].name.toLowerCase() ===
+        this.unspecifiedManufacturerName.toLowerCase()
+      ) {
         manufacturers[0].name = this.genericManufacturerName;
       }
     }
@@ -178,11 +183,11 @@ export class TreeViewComponent implements OnInit {
           productLine => {
             return (
               productLine.name
-                .toLocaleLowerCase()
+                .toLowerCase()
                 .includes(this.searchValue.toLocaleLowerCase()) ||
               (productLine.tags &&
                 productLine.tags
-                  .toLocaleLowerCase()
+                  .toLowerCase()
                   .includes(this.searchValue.toLocaleLowerCase()))
             );
           }

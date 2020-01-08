@@ -1,30 +1,28 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { TranslateService } from '@ngx-translate/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
+
 import { ElementSelectorShellComponent } from './element-selector-shell.component';
 import { FiltersComponent } from '../filters/filters.component';
 import { PropertiesTableComponent } from '../properties-table/properties-table.component';
 import { TreeViewComponent } from '../tree-view/tree-view.component';
-import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
-import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-
-import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { TranslateModule } from '@ngx-translate/core';
-import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { using } from 'jasmine-test-cases';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
+import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
 describe('ElementSelectorShellComponent', () => {
   let component: ElementSelectorShellComponent;
   let fixture: ComponentFixture<ElementSelectorShellComponent>;
-  let translateService: TranslateService;
   let errorService: ErrorHandlerService;
-  let spyUse: jasmine.Spy;
 
   const storeMock = {
     pipe() {
@@ -45,7 +43,7 @@ describe('ElementSelectorShellComponent', () => {
         TreeViewComponent
       ],
       imports: [
-        TranslateModule.forRoot(),
+        TranslocoTestingModule,
         SharedButtonsModule,
         SharedDevextremeTestDoublesModule,
         SharedLoadingScreenModule
@@ -57,8 +55,7 @@ describe('ElementSelectorShellComponent', () => {
         UtilsService,
         {
           provide: 'msdsApiUrl',
-          useValue:
-            'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/'
+          useValue: ''
         }
       ]
     }).compileComponents();
@@ -66,9 +63,7 @@ describe('ElementSelectorShellComponent', () => {
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    translateService = TestBed.get(TranslateService);
     errorService = TestBed.get(ErrorHandlerService);
-    spyUse = spyOn(translateService, 'use').and.callThrough();
   });
 
   afterEach(() => {
@@ -129,16 +124,6 @@ describe('ElementSelectorShellComponent', () => {
 
     expect(component.trimbleIdSub).toBeNull();
     expect(component.selPropsSub).toBeNull();
-  });
-
-  it('should use default language', () => {
-    spyOn(translateService, 'getBrowserLang').and.returnValue('fr');
-
-    fixture = TestBed.createComponent(ElementSelectorShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(spyUse).toHaveBeenCalledWith(translateService.getDefaultLang());
   });
 
   it('check if there is content or not', () => {

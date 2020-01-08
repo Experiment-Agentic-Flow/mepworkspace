@@ -8,26 +8,24 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { Store } from '@ngrx/store';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
 import { keyEvent, UtilsService } from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Store } from '@ngrx/store';
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
-  let spyUse: jasmine.Spy;
-  let translate: TranslateService;
+  let translate: TranslocoService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -37,7 +35,7 @@ describe('TreeViewComponent', () => {
         SharedLoadingScreenModule,
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
-        TranslateModule.forRoot()
+        TranslocoTestingModule
       ],
       providers: [
         { provide: Store, useValue: TreeViewComponentMocks.store },
@@ -45,16 +43,13 @@ describe('TreeViewComponent', () => {
         ErrorHandlerService
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
 
     service = TestBed.get(ErrorHandlerService);
     fixture.detectChanges();
-    translate = TestBed.get(TranslateService);
-    spyUse = spyOn(translate, 'use');
+    translate = TestBed.get(TranslocoService);
   });
 
   afterEach(() => {
@@ -261,6 +256,11 @@ describe('TreeViewComponent', () => {
       // array contains generic manufacturer (array not sorted)
       [
         TreeViewComponentMocks.genericManufacturerInArray,
+        TreeViewComponentMocks.genericManufacturerInArrayExpected
+      ],
+      // array contains generic manufacturer with lower case (array not sorted)
+      [
+        TreeViewComponentMocks.genericManufacturerInArrayLowerCase,
         TreeViewComponentMocks.genericManufacturerInArrayExpected
       ]
     )

@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, Subject, of, EMPTY } from 'rxjs';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 import {
   categories,
@@ -22,7 +22,7 @@ import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/share
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslateService) {}
+  constructor(private readonly translateService: TranslocoService) { }
 
   loadCategories(): Observable<any> {
     let fittingsMap = new Map<string, Property[]>();
@@ -50,11 +50,16 @@ export class FiltersService {
     }
     const subject = new Subject<any>();
 
-    this.translateService.get(rawCategories).subscribe(translatedCategories => {
+    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
+      const mergedLists = translatedCategories.reduce((result, field, index) => {
+        result[rawCategories[index]] = field;
+        return result;
+      }, {});
+
       rawCategories.map(categoryKey => {
         const category: FilterItem = {
           id: categoryKey,
-          name: translatedCategories[categoryKey]
+          name: mergedLists[categoryKey]
         };
         categoriesList.push(category);
       });
@@ -65,6 +70,7 @@ export class FiltersService {
       );
       subject.next(categoriesList);
     });
+
     return subject.asObservable();
   }
 }
