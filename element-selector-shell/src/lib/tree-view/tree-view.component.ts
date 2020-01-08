@@ -70,18 +70,25 @@ export class TreeViewComponent implements OnInit {
         // to add the additional needed data
         const data = _.cloneDeep(result);
 
-        data.manufacturers.forEach(manufacturer => {
-          manufacturer.productLineList = sortObjectsArrayByProperties(
-            manufacturer.productLineList,
-            nameof<ProductLine>('name')
-          );
-
-          manufacturer.productLineList.forEach(productLine => {
-            productLine.tags = manufacturer.name;
+        if (data.manufacturers && data.manufacturers.length > 0) {
+          data.manufacturers.forEach(manufacturer => {
+            manufacturer.productLineList = sortObjectsArrayByProperties(
+              manufacturer.productLineList,
+              nameof<ProductLine>('name')
+            );
+            if (
+              manufacturer.productLineList &&
+              manufacturer.productLineList.length > 0
+            ) {
+              manufacturer.productLineList.forEach(productLine => {
+                productLine.tags = manufacturer.name;
+              });
+            }
           });
-        });
-
-        this.manufacturers = this.placeGenericManufacturer(data.manufacturers);
+          this.manufacturers = this.placeGenericManufacturer(
+            data.manufacturers
+          );
+        }
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
