@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-select-box', template: '' })
 export class DxSelectBoxTestDoubleComponent {
@@ -21,7 +21,15 @@ export class DxSelectBoxTestDoubleComponent {
   @Input() searchTimeout;
   @Input() minSearchLength;
   @Input() searchExpr;
-  instance = { reset() {} };
+  @Input() opened;
+  @Input() selectedItem;
+  instance = {
+    reset() {},
+    close() {},
+    element() {
+      return undefined;
+    }
+  };
 }
 
 class DxSelectBoxTestDouble {
