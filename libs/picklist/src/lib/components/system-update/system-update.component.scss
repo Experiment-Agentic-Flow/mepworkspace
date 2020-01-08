@@ -151,6 +151,10 @@
   font-size: 14px;	
   font-weight: 600;	
   line-height: 19px;
+  width: 85%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
 
 .edit-pencil {
