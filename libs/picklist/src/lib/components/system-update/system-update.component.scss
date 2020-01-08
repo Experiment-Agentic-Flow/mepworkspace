@@ -1,6 +1,6 @@
 @import '../../../../../../apps/hcui/src/styles/colors';
 
-::ng-deep .system-select-holder input{
+::ng-deep .system-select-holder input {
   color: #363545;
 }
 .disp-block {
@@ -16,56 +16,55 @@
 }
 
 .vi-divider {
-  border-top: 1px solid #E2E2E7;
-  height:10px;
+  border-top: 1px solid #e2e2e7;
+  height: 10px;
 }
 
 .materials-disp {
   color: gray;
-  font-size: smaller;  
+  font-size: smaller;
   text-align: left;
   padding-bottom: 5px;
 }
 
 .materials-edit {
-  color: #8C8B96;
+  color: #8c8b96;
   font-size: 10px;
   text-align: left;
   padding-left: 40px;
-  padding-top:16px; 
+  padding-top: 16px;
   line-height: 14px;
 }
 
-.background-edit{
-  background-color: #F3F3F7 !important;
+.background-edit {
+  background-color: #f3f3f7 !important;
 }
 
-.read-only-view{
-  margin: 0 56px ;
+.read-only-view {
+  margin: 0 56px;
   border-top: 1px #eeeef1 solid;
-  
 }
 
-#btnSaveSystem{
+#btnSaveSystem {
   width: 128px;
 }
 
-.background-view{
-  background: #F5F5F5 !important;
+.background-view {
+  background: #f5f5f5 !important;
 }
 
-#btnAddMaterialNew{
+#btnAddMaterialNew {
   background-color: inherit;
   border: none;
-  color: #005F9E;
+  color: #005f9e;
   font-size: 12px;
   cursor: pointer;
-  padding: 15px 0 24px 44px;  
-  &:hover{
-      text-decoration: underline;
+  padding: 15px 0 24px 44px;
+  &:hover {
+    text-decoration: underline;
   }
-  &:focus{
-      outline: none;
+  &:focus {
+    outline: none;
   }
 }
 
@@ -91,23 +90,20 @@
   padding: 4px 0 4px 16px;
 }
 
-#btnRemoveSystemTop { 
- margin-left: 193px;
+#btnRemoveSystemTop {
+  margin-left: 193px;
 }
-
-
 
 .system-color-type {
-  display: flex;   
+  display: flex;
 }
 
-.system-color-holder{
+.system-color-holder {
   padding-right: 4px;
 }
 
 .edit-body {
   background-color: #f3f3f7;
-  
 }
 
 .system-controls {
@@ -129,14 +125,14 @@
   }
 }
 
-.validation-div{
+.validation-div {
   padding: 10px 178px 0 0;
 }
 
 .update-color-name {
   display: flex;
   align-items: center;
-  padding: 23px 0px 15px 25px
+  padding: 23px 0px 15px 25px;
 }
 
 .color-swatch {
@@ -147,9 +143,9 @@
 }
 
 .static-estimate-name {
-  color: #3E3D4C;
-  font-size: 14px;	
-  font-weight: 600;	
+  color: #3e3d4c;
+  font-size: 14px;
+  font-weight: 600;
   line-height: 19px;
   width: 85%;
   white-space: nowrap;
@@ -163,17 +159,13 @@
   padding-right: 20px;
 }
 
-.add-system-div{
-  height:66px;
+.add-system-div {
+  height: 66px;
   padding: 16px 24px;
-  display: flex;   
-  
-  
+  display: flex;
 }
-
 
 .dx-texteditor.dx-state-readonly {
   opacity: 0.8;
   border: none;
-
 }
