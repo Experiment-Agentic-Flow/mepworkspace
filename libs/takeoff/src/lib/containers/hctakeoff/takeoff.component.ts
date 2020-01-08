@@ -160,7 +160,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(), 'narrow');
       })
     );
-
   }
 
   private streamActiveScale() {
@@ -428,7 +427,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         }
         this.clearNotificationMessage();
         console.log('Run cancelled');
-        if(!event.data.external){
+        if (!event.data.external) {
           this.takeoffFacade.runCancelled();
         }
 
@@ -573,8 +572,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   processCommandRequest(request: CanvasCommandRequest) {
-    //let command = this.toolsService.buildCommand(request);
-    // let command = null;
 
     switch (request.command) {
       case COMMAND.startRun:
@@ -584,19 +581,18 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.updateRun(request.commandArgs, null);
         break;
       case COMMAND.endRun:
-       // this.takeoffFacade.endRun();
-       this.takeoffFacade.endNewRun(true, {
-        drawingId: this.activeDrawing.id,
-        system: true,
-        item: false,
-        size: false
-      });
+        this.takeoffFacade.endNewRun(true, {
+          drawingId: this.activeDrawing.id,
+          system: true,
+          item: false,
+          size: false
+        });
         break;
       case COMMAND.cancelRun:
         this.takeoffFacade.runCancelled();
         break;
       case COMMAND.deleteByTakeoffId:
-        let command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
+        const command = this.toolsService.buildDeleteTakeoffCommand(request.commandArgs);
         this.setActiveCommand(command, request.message);
         break;
       default:
