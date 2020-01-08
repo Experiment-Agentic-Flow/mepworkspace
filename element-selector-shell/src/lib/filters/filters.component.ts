@@ -3,9 +3,8 @@
  */
 
 import { Store, select } from '@ngrx/store';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 
 import * as util from '@contentselectorworkspacenew/es/util';
 import * as fromESShellAction from './../+state/es-shell.actions';
