@@ -28,7 +28,7 @@ describe('AppComponent', () => {
             strictStateImmutability: false,
             strictActionImmutability: false,
             strictStateSerializability: false,
-            strictActionSerializability: false,
+            strictActionSerializability: false
           }
         })
       ],
@@ -37,6 +37,10 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
     app = fixture.debugElement.componentInstance;
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create the app', () => {
