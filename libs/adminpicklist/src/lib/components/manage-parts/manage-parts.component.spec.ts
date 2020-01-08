@@ -8,6 +8,7 @@ import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 @Component({ selector: 'mep-search-item', template: '' })
 class MepSearchItemDoubleComponent {
   @Input() system;
@@ -38,6 +39,7 @@ describe('ManagePartsComponent', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}}
       ]
     }).compileComponents();
   }));

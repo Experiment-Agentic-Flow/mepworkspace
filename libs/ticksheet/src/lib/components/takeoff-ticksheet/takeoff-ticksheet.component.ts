@@ -40,7 +40,6 @@ import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canva
 import { Guid } from 'guid-typescript';
 import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
@@ -158,10 +157,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   searchItemStatus: boolean = false;
   isUKLicense = false;
 
-  featureFlagData$ = this.mepFeatureService.featureFlagData$;
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
 
   constructor(
-    private mepFeatureService: MepFeatureApi,
     private estimatesService: EstimatesFacade,
     public contentDataService: ContentDataService,
     private contentDataFacade: ContentDataFacade,

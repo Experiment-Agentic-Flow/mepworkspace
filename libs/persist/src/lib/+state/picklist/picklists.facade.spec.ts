@@ -18,6 +18,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { initialStateEst, estimatesReducer } from './../estimates/estimates/estimates.reducer';
 import { ItemService } from './../../item/services/item.service';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 interface TestSchema {
   picklists: PicklistsState;
@@ -63,7 +64,8 @@ describe('PicklistsFacade', () => {
         PicklistsFacade,
         { provide: ItemService, useFactory: () => itemServiceStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: LoggerConfigService, useValue: {} }
+        { provide: LoggerConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}}
       ]
       })
       class CustomFeatureModule {}
