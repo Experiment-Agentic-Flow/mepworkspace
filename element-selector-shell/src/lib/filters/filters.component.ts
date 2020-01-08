@@ -38,7 +38,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly filterService: FiltersService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initializeFilters());
