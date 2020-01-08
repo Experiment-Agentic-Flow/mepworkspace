@@ -97,14 +97,14 @@ describe('CosttypesFacade', () => {
           StoreModule.forFeature('costtypes', costtypesReducer, { initialState: initialCostTypeState }),
           EffectsModule.forFeature([CosttypesEffects])
         ],
-        providers: [CosttypesFacade,Store,CosttypeService, { provide: TwinePersistConfigService,useValue: {costLibraryURI:"http://localhost:49792/costlibraries"} }]
+        providers: [CosttypesFacade, Store, CosttypeService, { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
-        imports: [HttpClientModule,NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+        imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
       })
-      class RootModule {}
+      class RootModule { }
       TestBed.configureTestingModule({ imports: [RootModule] });
 
       store = TestBed.get(Store);
@@ -205,6 +205,20 @@ describe('CosttypesFacade', () => {
       }
     });
 
+    it('duplicateCostType should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        let unit = createCosttypes('Product-AAA');
+        facade.duplicateCostType(unit);
+        expect(dispatchSpy).toHaveBeenCalledWith(new DuplicateCostType(unit));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+
     it('deleteCostType should dispatch appropriate action', async done => {
       try {
         const storeStub = TestBed.get(Store);
@@ -243,7 +257,7 @@ describe('CosttypesFacade', () => {
         done.fail(err);
       }
     });
-    
+
     it('clearCostTypes should dispatch appropriate action', async done => {
       try {
         const storeStub = TestBed.get(Store);

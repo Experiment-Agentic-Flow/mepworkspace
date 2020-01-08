@@ -33,7 +33,7 @@ import {
   CostTypeRestored,
   CostTypeRestoreError
 } from './costtypes.actions';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { CosttypeService } from '../../costtypes/services/costtypes.service';
 import { CosttypesState } from './costtypes.reducer';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -52,7 +52,8 @@ describe(CosttypesEffects.name, () => {
       update() {},
       delete() {},
       restore() {},
-      hardDeleteCostType() {}
+      hardDeleteCostType() {},
+      duplicateCostType() {}
     };
     TestBed.configureTestingModule({
       imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -119,18 +120,18 @@ describe(CosttypesEffects.name, () => {
       expect(effects.editCostType$).toBeObservable(hot('-a-|', { a: new CostTypeEdited(costtype) }));
     });
 
-    // it('should emit an appropriate action error', () => {
-    //   const serviceStub = TestBed.get(CosttypeService);
-    //   const costtype = new CostTypeDto();
-    //   const patch = new JsonPatch();
-    //   const response = cold('#', null, { error: 'Error' });
-    //   spyOn(serviceStub, 'update').and.returnValue(response);
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(CosttypeService);
+      const costtype = new CostTypeDto();
+      const patch = new JsonPatch();
+      const response = cold('#', null, { error: 'Error' } as HttpErrorResponse);
+      spyOn(serviceStub, 'update').and.returnValue(response);
 
-    //   actions = hot('-a-|', { a: new CostTypeEdit(costtype,patch) });
-    //   expect(effects.editCostType$).toBeObservable(
-    //     hot('-a-|', { a: new CostTypeEditError({ id: undefined, message: 'Error' }) })
-    //   );
-    // });
+      actions = hot('-a-|', { a: new CostTypeEdit(costtype,patch) });
+      expect(effects.editCostType$).toBeObservable(
+        hot('-a-|', { a: new CostTypeEditError({ id: undefined, error: {error: 'Error'} as HttpErrorResponse }) })
+      );
+    });
   });
 
   describe('deleteCostType$', () => {
@@ -199,6 +200,29 @@ describe(CosttypesEffects.name, () => {
       actions = hot('-a-|', { a: new RestoreCostType(id) });
       expect(effects.restoreCostType$).toBeObservable(
         hot('-a-|', { a: new CostTypeRestoreError('Error') })
+      );
+    });
+  });
+
+  describe('duplicateCostType$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(CosttypeService);
+      const costtype = new CostTypeDto();
+      spyOn(serviceStub, 'duplicateCostType').and.returnValue(of(costtype));
+
+      actions = hot('-a-|', { a: new DuplicateCostType(costtype) });
+      expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicated(costtype) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(CosttypeService);
+      const costtype = new CostTypeDto();
+      const response = cold('#', null, 'Error' );
+      spyOn(serviceStub, 'duplicateCostType').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new DuplicateCostType(costtype) });
+      expect(effects.duplicateCostType$).toBeObservable(
+        hot('-a-|', { a: new CostTypeDuplicateError('Error') })
       );
     });
   });
