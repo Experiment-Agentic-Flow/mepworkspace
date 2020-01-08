@@ -113,7 +113,7 @@
     "symbol-points": {
       "tags": ["scope:shared", "type:feature"]
     },
-    "livecount-custom-elements": {
+    "livecountcustomelements": {
       "tags": ["custom-elements"]
     }
   }
