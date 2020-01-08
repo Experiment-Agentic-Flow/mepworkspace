@@ -9,9 +9,11 @@ const { SpecReporter } = require('jasmine-spec-reporter');
  */
 exports.config = {
   allScriptsTimeout: 11000,
+  SELENIUM_PROMISE_MANAGER: false,
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
-    browserName: 'chrome'
+    browserName: 'chrome',
+    args: ['--headless', '--disable-gpu']
   },
   directConnect: true,
   baseUrl: 'http://localhost:4200/?environment=e2e-testing',
@@ -23,7 +25,7 @@ exports.config = {
   },
   onPrepare() {
     require('ts-node').register({
-      project: require('path').join(__dirname, './tsconfig.json')
+      project: require('path').join(__dirname, './tsconfig.e2e.json')
     });
     jasmine
       .getEnv()
