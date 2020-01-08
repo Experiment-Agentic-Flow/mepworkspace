@@ -59,7 +59,7 @@ export class PropertiesTableComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
     private readonly translate: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.storeSelectableProperties
@@ -111,17 +111,19 @@ export class PropertiesTableComponent implements OnInit {
     let message = this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
-        ? util.noProductLinesMessage
-        : this.dataExist
-          ? util.noResults
-          : util.noDataToDisplay;
+      ? util.noProductLinesMessage
+      : this.dataExist
+      ? util.noResults
+      : util.noDataToDisplay;
 
     if (message === util.emptyString) {
       return message;
     }
-    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
-      message = translatedMessage;
-    });
+    this.translate
+      .selectTranslateObject(message)
+      .subscribe(translatedMessage => {
+        message = translatedMessage;
+      });
 
     return message;
   }
@@ -257,8 +259,8 @@ export class PropertiesTableComponent implements OnInit {
   private getAvailableItems(componentList: DxListComponent) {
     return componentList && componentList.items
       ? componentList.items.filter(item => {
-        return !item.disabled;
-      })
+          return !item.disabled;
+        })
       : [];
   }
 
@@ -308,12 +310,17 @@ export class PropertiesTableComponent implements OnInit {
    */
   private clearPreviousFilters() {
     for (const property of this.properties) {
-      this.selectableProperties[property.propertyName].forEach(
-        selectableProperty => {
-          selectableProperty.disabled = false;
-          selectableProperty.softSelected = false;
-        }
-      );
+      if (
+        this.selectableProperties[property.propertyName] &&
+        this.selectableProperties[property.propertyName].length > 0
+      ) {
+        this.selectableProperties[property.propertyName].forEach(
+          selectableProperty => {
+            selectableProperty.disabled = false;
+            selectableProperty.softSelected = false;
+          }
+        );
+      }
     }
   }
 
@@ -370,7 +377,7 @@ export class PropertiesTableComponent implements OnInit {
       for (const dataList of this.dataLists) {
         const catalogArticle =
           dataList[util.readAttributeSets][util.readCatalogArticle][
-          util.readData
+            util.readData
           ];
         let validDataList = true;
         for (const selectedProperty of this.selectedProperties) {
@@ -424,7 +431,7 @@ export class PropertiesTableComponent implements OnInit {
         for (const dataList of this.dataLists) {
           const catalogArticle =
             dataList[util.readAttributeSets][util.readCatalogArticle][
-            util.readData
+              util.readData
             ];
           let validDataList = true;
           for (const selProperty of this.selectedProperties.filter(
@@ -467,7 +474,7 @@ export class PropertiesTableComponent implements OnInit {
           selectableProperty => selectableProperty.disabled === false
         ).length === 1 &&
         this.selectableProperties[unselectedProperty][0].value !==
-        util.noPropValue
+          util.noPropValue
       ) {
         const softSelectedItem = this.selectableProperties[
           unselectedProperty
@@ -508,7 +515,7 @@ export class PropertiesTableComponent implements OnInit {
     for (const dataList of this.dataLists) {
       const catalogArticle =
         dataList[util.readAttributeSets][util.readCatalogArticle][
-        util.readData
+          util.readData
         ];
 
       let validDataList = true;
@@ -526,10 +533,10 @@ export class PropertiesTableComponent implements OnInit {
         if (
           selecteddItem &&
           selecteddItem.selectedValue.value !==
-          this.service.getJsonProperty(
-            catalogArticle,
-            selectableProperty.propertyName
-          )
+            this.service.getJsonProperty(
+              catalogArticle,
+              selectableProperty.propertyName
+            )
         ) {
           validDataList = false;
         }
@@ -604,9 +611,11 @@ export class PropertiesTableComponent implements OnInit {
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
     let noResultsMessage: string;
-    this.translate.selectTranslateObject(util.noResults).subscribe((translatedText) => {
-      noResultsMessage = translatedText;
-    });
+    this.translate
+      .selectTranslateObject(util.noResults)
+      .subscribe(translatedText => {
+        noResultsMessage = translatedText;
+      });
 
     return !!(
       searchResult &&
@@ -628,10 +637,10 @@ export class PropertiesTableComponent implements OnInit {
       return foundSelectedItem === undefined
         ? true
         : foundSelectedItem.selectedValue === undefined
-          ? true
-          : foundSelectedItem.selectedValue.displayValue === undefined
-            ? true
-            : false;
+        ? true
+        : foundSelectedItem.selectedValue.displayValue === undefined
+        ? true
+        : false;
     }
     return true;
   }
@@ -649,10 +658,10 @@ export class PropertiesTableComponent implements OnInit {
       return foundSelectedItem === undefined
         ? undefined
         : foundSelectedItem.selectedValue === undefined
-          ? undefined
-          : foundSelectedItem.selectedValue.displayValue === undefined
-            ? undefined
-            : foundSelectedItem.selectedValue.displayValue;
+        ? undefined
+        : foundSelectedItem.selectedValue.displayValue === undefined
+        ? undefined
+        : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
   }
