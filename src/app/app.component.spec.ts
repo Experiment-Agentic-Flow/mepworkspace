@@ -23,20 +23,27 @@ describe('AppComponent', () => {
         SharedErrorModule,
         RouterModule.forRoot([]),
         EffectsModule.forRoot([]),
-        StoreModule.forRoot({}, {
-          runtimeChecks: {
-            strictStateImmutability: false,
-            strictActionImmutability: false,
-            strictStateSerializability: false,
-            strictActionSerializability: false,
+        StoreModule.forRoot(
+          {},
+          {
+            runtimeChecks: {
+              strictStateImmutability: false,
+              strictActionImmutability: false,
+              strictStateSerializability: false,
+              strictActionSerializability: false
+            }
           }
-        })
+        )
       ],
       providers: [{ provide: 'msdsApiUrl', useValue: environment.apiUrl }]
     }).compileComponents();
 
     const fixture = TestBed.createComponent(AppComponent);
     app = fixture.debugElement.componentInstance;
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 
   it('should create the app', () => {
