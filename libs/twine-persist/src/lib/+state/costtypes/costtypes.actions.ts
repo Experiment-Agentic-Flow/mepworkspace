@@ -67,7 +67,7 @@ export class CreateCostType implements Action {
 
 export class CostTypeCreated implements Action {
   readonly type = CosttypesActionTypes.CostTypeCreated;
-  constructor(public payload: any) { }
+  constructor(public payload: CostTypeDto) { }
 }
 //Edit costtype
 export class CostTypeEdit implements Action {
@@ -109,7 +109,7 @@ export class DuplicateCostType implements Action {
 
 export class CostTypeDuplicated implements Action {
   readonly type = CosttypesActionTypes.CostTypeDuplicated;
-  constructor(public payload: any) { };
+  constructor(public payload: CostTypeDto) { };
 }
 
 export class CostTypeDuplicateError implements Action {
@@ -153,10 +153,6 @@ export class ClearCostType implements Action {
   readonly type = CosttypesActionTypes.ClearCostType;
 }
 
-export class ClearCostTypeError implements Action {
-  readonly type = CosttypesActionTypes.ClearCostTypeError;
-}
-
 export class ClearCreatedCostType implements Action {
   readonly type = CosttypesActionTypes.ClearCreatedCostType;
 }
@@ -178,7 +174,7 @@ export class CostTypeHardDeleteError implements Action {
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
   | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError | ClearCreatedCostType |
-  RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearCostTypeError | ClearDuplicatedCostType;
+  RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearDuplicatedCostType;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
@@ -205,7 +201,6 @@ export const fromCosttypesActions = {
   ClearRestoredCostType,
   ClearDeletedCostType,
   ClearCostType,
-  ClearCostTypeError,
   ClearDuplicatedCostType,
   ClearCreatedCostType
 };

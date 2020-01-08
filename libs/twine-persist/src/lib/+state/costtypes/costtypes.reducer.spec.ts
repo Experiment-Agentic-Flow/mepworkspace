@@ -17,6 +17,7 @@ import {
 import { CosttypesState, initialCostTypeState, costtypesReducer } from './costtypes.reducer';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { JsonPatch } from '../../CrudService';
+import { HttpErrorResponse } from '@angular/common/http';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe('Costtypes Reducer', () => {
@@ -88,41 +89,42 @@ describe('Costtypes Reducer', () => {
       const costtypess = [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-zzz')];
       const action = new CosttypesLoaded(costtypess);
       const result: CosttypesState = costtypesReducer(initialCostTypeState, action);
-      const selId: string = getCosttypesId(result.list[1]);
 
       expect(result.loaded).toBe(true);
       expect(result.list.length).toBe(2);
-      expect(selId).toBe('PRODUCT-zzz');
 
       const loadActionn = new ClearCostType();
-      const loadResultt: CosttypesState = costtypesReducer(initialCostTypeState, loadActionn);
+      const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
 
-      //expect(loadResultt.).toBe(undefined);
+      expect(loadResultt).toEqual(initialCostTypeState);
     });
 
     it('should create costtype', () => {
-      const costtype = [createCosttypes('PRODUCT-AAA')];
+      const costtype = createCosttypes('PRODUCT-AAA');
       const action = new CostTypeCreated(costtype);
       const result: CosttypesState = costtypesReducer(initialCostTypeState, action);
 
       expect(result.list.length).toBe(1);
+      expect(result.created.id).toBe(costtype.id);
+      expect(result.createdId).toBe(costtype.id);
 
       const loadActionn = new ClearCreatedCostType();
-      const loadResultt: CosttypesState = costtypesReducer(initialCostTypeState, loadActionn);
+      const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
 
-      expect(loadResultt.created).toBe(null);
-      expect(loadResultt.createdId).toBe(null);
+      expect(loadResultt.created).toBeUndefined();
+      expect(loadResultt.createdId).toBeUndefined();
     });
 
     it('should duplicate costtype', () => {
-      const costtype = [createCosttypes('PRODUCT-AAA')];
+      const costtype = createCosttypes('PRODUCT-AAA');
       const action = new CostTypeDuplicated(costtype);
       const result: CosttypesState = costtypesReducer(initialCostTypeState, action);
 
       expect(result.list.length).toBe(1);
+      expect(result.duplicatedId).toBe(costtype.id);
 
       const loadActionn = new ClearDuplicatedCostType();
-      const loadResultt: CosttypesState = costtypesReducer(initialCostTypeState, loadActionn);
+      const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
 
       expect(loadResultt.duplicatedId).toBe(undefined);
     });
@@ -132,50 +134,56 @@ describe('Costtypes Reducer', () => {
       const loadAction = new CosttypesLoaded(costTypes);
       const loadResult: CosttypesState = costtypesReducer(initialCostTypeState, loadAction);
       const deleteId: string = getCosttypesId(loadResult.list[0]);
-
-      expect(loadResult.loaded).toBe(true);
-      expect(loadResult.list.length).toBe(1);
       expect(deleteId).toBe('PRODUCT-AAA');
 
       const action = new CostTypeDeleted(deleteId);
       const result: CosttypesState = costtypesReducer(loadResult, action);
 
       expect(result.list.length).toBe(1);
+      expect(result.list[0].isDeleted).toBeTruthy();
 
       const loadActionn = new ClearDeletedCostType();
       const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
 
-      expect(loadResultt.deletedCostTypeId).toBe(undefined);
+      expect(loadResultt.deletedCostTypeId).toBeUndefined();
     });
 
     it('should update costtype', () => {
-      const costType = [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-ZZZ')];
-      let index = costType.find(i => i.id === 'PRODUCT-AAA');
-      const action = new CostTypeEdited(index);
-      const result: CosttypesState = costtypesReducer(initialCostTypeState, action);
+      const costTypes: CostTypeDto[] = [createCosttypes('PRODUCT-AAA', 'PRODUCT-AAA'), createCosttypes('PRODUCT-ZZZ')];
+      const loadAction = new CosttypesLoaded(costTypes);
+      const loadResult: CosttypesState = costtypesReducer(initialCostTypeState, loadAction);
+      const costType = costTypes[0];
+      costType.name = 'PRODUCT-AA';
+      const action = new CostTypeEdited(costType);
+      const result: CosttypesState = costtypesReducer(loadResult, action);
+      expect(result.list[0].name).toBe('PRODUCT-AA')
 
-      expect(result).toBeTruthy();
+      const costTypeEditErrorAction = new CostTypeEditError({ id: costType.id, error: { error: 'Updated Error' } as HttpErrorResponse });
+      const costTypeEditErrorResult: CosttypesState = costtypesReducer(result, costTypeEditErrorAction);
+      expect(costTypeEditErrorResult.updatedError).toEqual({ costType: costType, error: 'Updated Error' })
+
 
       const loadActionn = new ClearCostTypeEditError();
-      const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
-
-      expect(loadResultt.updatedError).toBe(null);
+      const loadResultt: CosttypesState = costtypesReducer(costTypeEditErrorResult, loadActionn);
+      expect(loadResultt.updatedError).toBeUndefined();
     });
 
     it('should restore costtype', () => {
       const costTypes = [createCosttypes('PRODUCT-AAA')];
       const loadAction = new CosttypesLoaded(costTypes);
       const loadResult: CosttypesState = costtypesReducer(initialCostTypeState, loadAction);
+
+      const deleteAction = new CostTypeDeleted('PRODUCT-AAA');
+      const deleteResult: CosttypesState = costtypesReducer(loadResult, deleteAction);
+      expect(deleteResult.list[0].isDeleted).toBeTruthy();
+
       const restoreId: string = getCosttypesId(loadResult.list[0]);
-
-      expect(loadResult.loaded).toBe(true);
-      expect(loadResult.list.length).toBe(1);
       expect(restoreId).toBe('PRODUCT-AAA');
-
       const action = new CostTypeRestored(loadResult.list[0]);
-      const result: CosttypesState = costtypesReducer(loadResult, action);
+      const result: CosttypesState = costtypesReducer(deleteResult, action);
 
       expect(result.list.length).toBe(1);
+      expect(result.list[0].isDeleted).toBeFalsy();
 
       const loadActionn = new ClearRestoredCostType();
       const loadResultt: CosttypesState = costtypesReducer(result, loadActionn);
@@ -184,19 +192,24 @@ describe('Costtypes Reducer', () => {
     });
 
     it('should do harddelete', () => {
-      const costTypes = [createCosttypes('PRODUCT-AAA')];
+      const costTypes = [createCosttypes('PRODUCT-AAA'), createCosttypes('PRODUCT-BBB')];
       const loadAction = new CosttypesLoaded(costTypes);
       const loadResult: CosttypesState = costtypesReducer(initialCostTypeState, loadAction);
       const deleteId: string = getCosttypesId(loadResult.list[0]);
 
       expect(loadResult.loaded).toBe(true);
-      expect(loadResult.list.length).toBe(1);
+      expect(loadResult.list.length).toBe(2);
       expect(deleteId).toBe('PRODUCT-AAA');
 
       const action = new CostTypeHardDeleted(deleteId);
       const result: CosttypesState = costtypesReducer(loadResult, action);
 
-      expect(result.list.length).toBe(0);
+      expect(result.list.length).toBe(1);
+
+      const actionn = new CostTypeHardDeleted(deleteId);
+      const resultt: CosttypesState = costtypesReducer(result, actionn);
+
+      expect(resultt.list.length).toBe(1);
     });
   });
 
