@@ -20,7 +20,6 @@ import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
-import { DxSelectBoxComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'app-filters',
