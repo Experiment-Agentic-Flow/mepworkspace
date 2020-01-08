@@ -146,6 +146,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   searchItemStatus: boolean = false;
   isUKLicense = false;
 
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
+
   constructor(
     private estimatesService: EstimatesFacade,
     public contentDataService: ContentDataService,
@@ -1052,6 +1054,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.picklistFacade.selectItemSize(sizeId, rowIndex);
     }
   }
+
+  isManuallyChanged(cell) {
+    return cell.data[cell.column.dataField + 'ManuallyChanged'];
+  }
+
 
   ngOnDestroy() {
     if(this.isUKLicense) {

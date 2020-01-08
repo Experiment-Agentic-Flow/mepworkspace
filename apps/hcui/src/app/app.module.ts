@@ -22,7 +22,6 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { DrawingsResolverService } from './services/drawings-resolver.service';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CloseoutModule } from '@hcworkspace/closeout';
 import { SocketsModule } from '@hcworkspace/sockets';
@@ -64,6 +63,7 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
+import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],

@@ -17,11 +17,13 @@
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
       <dxo-scrolling mode="virtual"></dxo-scrolling>
-      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
       <div *transloco="let t; read: 'closeout.laborTab'">
         <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
-          [editorOptions]="{ placeholder: t('indirectLaborTab.addIndirectLabor') }">
+          [editorOptions]="{ placeholder: t('indirectLaborTab.descriptionPlaceholder') }">
           <dxi-validation-rule 
             type="custom" 
             message="{{ t('descriptionRequired') }}"

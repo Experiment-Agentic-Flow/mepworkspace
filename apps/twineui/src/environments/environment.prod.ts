@@ -3,10 +3,10 @@ export const environment = {
   showToasts: false,
   isUnitTestEnvironment : false,
   tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
-  redirectUrl : "https://twine.trimbleplatform.com/login",
+  redirectUrl : "https://prod-twine.trimbleplatform.com/login",
   clientIdQ : "&client_id=",
-  consumerKey : "aq7xKXVZA5rzfYx8poH2XTC17yYa",
-  productId : "763d129c-b42c-492c-b42e-0f87315069e9",
+  consumerKey : "BpkguJEYxn2I_xbBhy8FPU535REa",
+  productId : "47168edb-a886-48f7-9ee0-36f2a6093577",
   logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftwine.trimbleplatform.com%3A%2Flogin",
   authenticationURI : "https://services.trimbleplatform.com/authentications",
   licenseURI : "https://services.trimbleplatform.com/licenses",
@@ -42,5 +42,8 @@ export const environment = {
 
   costLibraryURI: "https://services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://services.trimbleplatform.ninja/units",
-  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns"
+  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns",
+
+  logRocketProjectId: "4ozw0m/twine-stg"
+
 };
