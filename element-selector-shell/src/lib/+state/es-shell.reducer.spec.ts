@@ -290,7 +290,7 @@ describe('ESShell Reducer', () => {
             manufacturers: undefined,
             noContent: undefined
           }),
-          initialTreeViewState.manufacturers
+          undefined
         ],
         [
           // load manufacturer succedded
@@ -311,7 +311,7 @@ describe('ESShell Reducer', () => {
           ESActions.showTreeViewLoadingScreen({
             showTreeViewLoading: false, manufacturers: testManufacturers, noContent: false
           }),
-          initialTreeViewState.manufacturers
+          testManufacturers
         ],
         [
           ESActions.showTreeViewLoadingScreen({
