@@ -20,11 +20,6 @@ import { FiltersService } from './filters.service';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  @ViewChild('fitting', { static: false })
-  fittingDropdown: DxSelectBoxComponent;
-  @ViewChild('discipline', { static: false })
-  disciplineDropdown: DxSelectBoxComponent;
-
   categories = new Array<FilterItem>();
 
   disciplines: FilterItem[] = [];
@@ -147,10 +142,7 @@ export class FiltersComponent implements OnInit {
   /**
    * Resets search text on closing the dropdown
    */
-  resetSearchTextOnCloseDropdown(
-    selectBox: DxSelectBoxComponent,
-    selectedItem: FilterItem
-  ) {
+  resetSearchTextOnCloseDropdown(selectBox: any, selectedItem: FilterItem) {
     const element = selectBox.instance.element();
     if (selectBox.value !== selectedItem.id) {
       selectBox.instance.reset();
@@ -161,9 +153,7 @@ export class FiltersComponent implements OnInit {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
     }
-    if (selectBox.opened) {
-      selectBox.instance.close();
-    }
+    selectBox.instance.close();
   }
 
   /**
@@ -180,7 +170,10 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  public displayRedBorder(event: DxSelectBoxComponent): boolean {
+  /**
+   * Tells if the red border should be displayed for inputs
+   */
+  public displayRedBorder(event: any): boolean {
     if (
       event.instance &&
       event.opened &&
