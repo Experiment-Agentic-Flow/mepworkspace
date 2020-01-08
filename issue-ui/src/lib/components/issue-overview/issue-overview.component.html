@@ -71,7 +71,7 @@
     <div [ngStyle]="{'display': showExtendedInformation ? 'block' : 'none' }" class="extended-info-box">
       <ng-template [ngIf]="grid.selectedRowKeys.length == 0">{{ 'ExtendedInfo_NoIssueSelected' | translate}}</ng-template>
       <ng-template [ngIf]="grid.selectedRowKeys.length > 0">
-        <strong>{{'ExtendedInfo_LongName' | translate}}: </strong> <span [innerHtml]="grid.instance.getSelectedRowsData()[0].longName"></span><br />
+        <!-- <strong>{{'ExtendedInfo_LongName' | translate}}: </strong> <span [innerHtml]="grid.instance.getSelectedRowsData()[0].longName"></span><br /> -->
         <strong>{{'ExtendedInfo_Description' | translate}}: </strong> <span [innerHtml]="grid.instance.getSelectedRowsData()[0].description"></span>
       </ng-template>
     </div>
