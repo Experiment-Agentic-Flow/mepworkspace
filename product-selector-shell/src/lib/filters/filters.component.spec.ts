@@ -23,7 +23,6 @@ import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/sha
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
-
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
@@ -184,7 +183,7 @@ describe('FiltersComponent', () => {
       'test TextBox value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -274,13 +273,13 @@ describe('FiltersComponent', () => {
     });
 
   it('remove margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'remove').and.callFake(() => { });
+    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
     (component as any).removeMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
   });
 
   it('add margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'add').and.callFake(() => { });
+    spyOn(inputElement.classList, 'add').and.callFake(() => {});
 
     (component as any).addMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
@@ -290,28 +289,22 @@ describe('FiltersComponent', () => {
     .cases(
       [
         {
-          event: {
-            keyCode: keyCodes.Tab
-          },
-          component: { opened: false, open: () => { } }
+          event: { keyCode: keyCodes.Tab },
+          component: { opened: false, open: () => {} }
         },
         1
       ],
       [
         {
-          event: {
-            keyCode: keyCodes.Tab
-          },
-          component: { opened: true, open: () => { } }
+          event: { keyCode: keyCodes.Tab },
+          component: { opened: true, open: () => {} }
         },
         0
       ],
       [
         {
-          event: {
-            keyCode: 12
-          },
-          component: { opened: false, open: () => { } }
+          event: { keyCode: 12 },
+          component: { opened: false, open: () => {} }
         },
         0
       ]
@@ -325,7 +318,7 @@ describe('FiltersComponent', () => {
     });
 
   it('test reset search text on close dropdown', () => {
-    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => { });
+    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
 
     component.resetSearchTextOnCloseDropdown();
 
@@ -343,7 +336,7 @@ describe('FiltersComponent', () => {
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -384,7 +377,7 @@ describe('FiltersComponent', () => {
       'test selected manufacturers value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -427,7 +420,7 @@ describe('FiltersComponent', () => {
       'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
