@@ -185,6 +185,11 @@
   },
   "closeout": {
     "totalHours": "Total Hours",
+    "subTotal": "Sub-Total",
+    "tax": "Tax",
+    "overhead": "Overhead",
+    "markup": "Markup",
+    "totalCost": "Total Cost",
     "header": {
       "rentalEquipment": "Rental Equipment",
       "generalExpenses": "General Expenses",
@@ -283,6 +288,18 @@
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
       "totalEquipmentCost": "Total Equipment Cost"
+    },
+    "finalPricingTab": {
+      "material": "Material",
+      "pricedItems": "Priced Items",
+      "view": "View",
+      "quotedItems": "Quoted Items",
+      "adjustment": "Adjustment",
+      "rental": "Rental",
+      "equipment": "Equipment",
+      "general": "General",
+      "expenses": "Expenses",
+      "finalTotalMarkup": "Final Total Markups and Taxes"
     }
   },
   "ticksheet": {

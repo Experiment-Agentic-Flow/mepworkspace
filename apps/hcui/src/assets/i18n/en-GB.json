@@ -185,6 +185,11 @@
   },
   "closeout": {
     "totalHours": "Total Hours",
+    "subTotal": "Sub-Total",
+    "tax": "Tax",
+    "overhead": "Overhead",
+    "markup": "Markup",
+    "totalCost": "Total Cost",
     "header": {
       "rentalEquipment": "Prelims",
       "generalExpenses": "Overheads",
@@ -283,6 +288,18 @@
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Prelims Initial Cost",
       "totalEquipmentCost": "Total Prelims Cost"
+    },
+    "finalPricingTab": {
+      "material": "Material",
+      "pricedItems": "Priced Items",
+      "view": "View",
+      "quotedItems": "Quoted Items",
+      "adjustment": "Adjustment",
+      "rental": " ",
+      "equipment": "Prelims",
+      "general": " ",
+      "expenses": "Overheads",
+      "finalTotalMarkup": "Final Total Markups and Taxes"
     }
   },
   "ticksheet": {
