@@ -9,6 +9,7 @@ import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Discriminator } from '../../model/discriminator.model';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;
@@ -35,6 +36,7 @@ describe('ManagePicklistComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}}
       ]
     })
       .compileComponents();
