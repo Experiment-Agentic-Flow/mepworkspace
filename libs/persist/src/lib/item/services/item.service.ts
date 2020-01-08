@@ -1,4 +1,4 @@
-import { switchMap } from 'rxjs/operators';
+import { switchMap, delay } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
@@ -172,9 +172,17 @@ export class ItemService {
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-    return this.httpClient.get<PricingViewModel>(this.config.consumerURI + '/fittingpricing/' + estimateId + '/' + id.toString() + '/' + key + '/' + size).pipe(
-      catchError(this.handleError('get fitting pricing', null)
-      ));
+
+    if (this.config.useTakeoffV2) {
+      const fakePricing: PricingViewModel = {'fittingId': id, 'price': 0, 'labor': 0, 'itemSize': size, 'key': key};
+
+      return of(fakePricing).pipe( delay(10));
+    }
+    else {
+      return this.httpClient.get<PricingViewModel>(this.config.consumerURI + '/fittingpricing/' + estimateId + '/' + id.toString() + '/' + key + '/' + size).pipe(
+        catchError(this.handleError('get fitting pricing', null)
+        ));
+    }
   }
 
   getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {

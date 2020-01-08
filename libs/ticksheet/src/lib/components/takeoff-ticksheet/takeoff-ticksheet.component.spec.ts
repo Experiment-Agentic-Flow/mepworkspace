@@ -25,10 +25,12 @@ import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
-import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-model';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -135,6 +137,7 @@ class Stub {
 }
 
 describe('TakeoffTicksheetComponent', () => {
+
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let logsFacadeStub: LogsFacade;
@@ -144,6 +147,7 @@ describe('TakeoffTicksheetComponent', () => {
   const store: Store<any> = <any>{
     select: () => {}
   };
+
 
   estimatesStub = <any>{
     selectedEstimates$: of(['123'])
@@ -235,12 +239,13 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   const licenseFacadeStub: LicenseFacade = <any>{
-    isUkLicenseFlag$: of(false)
+    isUkLicenseFlag$: of(false),
+    featureFlagData$: of(new FeatureToggleData())
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [HttpClientTestingModule, FormsModule, DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule, TranslocoLocaleModule.init()],
       declarations: [
         TakeoffTicksheetComponent,
         MepNewItemTestDoubleComponent,

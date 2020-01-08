@@ -322,7 +322,10 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     // switched to use the service directly.
     this.costLibraryService.createCostLibrary(cl).subscribe(
       data => {
-        this.router.navigate([`/libraries/costs/${data.id}`]);
+        // Unit test may not have valid id, so check it out
+        if (data.id) {
+          this.router.navigate([`/libraries/costs/${data.id}`]);
+        }        
       },
       error => {
         if (error.status === 409) {

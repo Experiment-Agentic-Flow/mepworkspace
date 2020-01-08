@@ -13,6 +13,7 @@
                 [isCssNoBorder]="logic.noBorder"
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="false"
+                [shouldCompactSpaces]="logic.shouldCompactSpaces"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()">
     </text-input>
@@ -30,6 +31,7 @@
             overrideCss="true" [isCssNoBorder]="logic.noBorder"
             height="37px" width="100%" menuWidth="100%"
             rightIcon="arrow_drop_down" rightIconIsMaterial="true" iconSize="24px"
+            shouldGetSuggestions="false"
             [searchProvider]="logic.autoCompleteProvider"
             [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
             (suggestionSelected)="logic.onSuggestionSelected($event)"

@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
@@ -21,6 +20,7 @@ describe('IndirectlaborComponent', () => {
   };
 
   beforeEach(async(() => {
+    
     const closeoutFacadeStub = <any> {
       LaborLandingShow(x: boolean) {},
       DirectLaborTotalsShow(x: boolean) {}
@@ -33,6 +33,7 @@ describe('IndirectlaborComponent', () => {
     };
 
     const gridServiceStub = {
+      rowAdded$: of(),
       rowUpdated$: of(),
       rowDeleted$: of(),
       initialize: ()=> {}, 
@@ -41,7 +42,7 @@ describe('IndirectlaborComponent', () => {
       addRow: null
     }
 
-    TestBed.overrideProvider(GridRowManagerService, { useFactory: ()=> gridServiceStub }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [ IndirectlaborComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
@@ -54,7 +55,6 @@ describe('IndirectlaborComponent', () => {
     })
     .compileComponents();
   }));
-
   
   it('should create', () => {
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -77,7 +77,6 @@ describe('IndirectlaborComponent', () => {
 
     // Assert
     expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
-    //[{ id: '1'}]
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async() => {
@@ -184,7 +183,7 @@ describe('IndirectlaborComponent', () => {
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async()=> {
     const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.rowUpdated$ = new ReplaySubject(1);
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
@@ -196,7 +195,7 @@ describe('IndirectlaborComponent', () => {
     await fixture.whenStable();
 
     // Act
-    gridServiceStub.rowUpdated$.next({ id: '1', description: 'item a' }); // New item edited
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'item a' }); // New item edited
 
     // Assert
     expect(emitSpy).toHaveBeenCalledWith({ indirectLaborCrewItemList: [ { id: '1', description: 'item a'}]});

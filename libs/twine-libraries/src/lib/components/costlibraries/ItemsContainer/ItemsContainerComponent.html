@@ -18,7 +18,8 @@
             (fieldChanged)="onItemFieldChanged($event)"
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
-            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+            (itemDuplicated)="onItemDuplicated($event)"
+            (itemExpandedOrCollapsed)="onItemExpandedOrCollapsed($event)"></item-row-container>
         <!-- itemSize matches row height (collapsed, in pixels); 
             Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
             With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem

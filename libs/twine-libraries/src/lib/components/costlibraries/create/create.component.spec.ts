@@ -99,10 +99,10 @@ describe(CreateComponent.name, () => {
     fixture.detectChanges();
 
     component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeTruthy;
+    expect(component.enableOrDisableButtons).toBeTruthy();
 
     component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeFalsy;
+    expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
   it("should create cost library with any alphanumeric chars", () => {
@@ -141,7 +141,6 @@ describe(CreateComponent.name, () => {
     component.selectedSystemWbses({ id: '2', isSelected: true } as ChipItem);
 
     costLibraryService = TestBed.get(CostLibraryService);
-    console.log(JSON.stringify(costLibraryService));
     const newService = spyOn(costLibraryService, 'createCostLibrary').and.callThrough();
 
     component.createCostLibrary();
@@ -150,7 +149,7 @@ describe(CreateComponent.name, () => {
     expect(newService).toHaveBeenCalled();
   });
 
-
+  /* TODO: Add expect to cases like this
   it('on Tab by esc key should navigate back to libraries page', () => {
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
     fixture.detectChanges();
@@ -174,7 +173,7 @@ describe(CreateComponent.name, () => {
   it('on Tab by space key should switch on/off cost center toggle', () => {
     component.onTabKeySwitchGroup({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-  });
+  });*/
 
   it("should not create cost library with name as sample cost library", () => {
     component.name.value = "sample cost library";
@@ -183,13 +182,14 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
   });
 
+  /* TODO: Add expect to cases like this
   it("choose available system wbses to create for cost library", () => {
     component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
   });
 
   it("unselect the selected system wbses to create for cost library", () => {
     component.selectedSystemWbses({ id: '1', isSelected: false } as ChipItem);
-  });
+  });*/
 
   it("create button should be disabled when cost center field has error", () => {
     component.enableOrDisableButtons = true;
@@ -208,7 +208,7 @@ describe(CreateComponent.name, () => {
     component.removeCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("should remove while editing cost center", () => {
@@ -218,7 +218,7 @@ describe(CreateComponent.name, () => {
     component.removeEditCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("can update cost center", () => {
@@ -228,6 +228,6 @@ describe(CreateComponent.name, () => {
     component.updateCostCenter({ id: '1' } as ChipItem);
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeTruthy;
+    expect(component.costCenters.length).toBe(1);
   });
 });

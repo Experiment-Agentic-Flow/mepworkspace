@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -28,7 +28,7 @@ describe('Estimates Selectors', () => {
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
           mcaaLaborChosen: false,
-          status: 'string'
+          status: draft
         });
 
     storeState = {
@@ -125,7 +125,7 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
 
       it('should return the default nav url when an estimate is not selected and estimatesNavigationList does not exist', () => {
@@ -136,10 +136,10 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
 
-      it('should return /estimate-setup/drawings if not url has been saved', () => {
+      it('should return /estimate-setup if not url has been saved', () => {
         const updatedState = {
           estimates: {
             loaded: true,
@@ -152,7 +152,7 @@ describe('Estimates Selectors', () => {
         };
 
         const result = estimatesQuery.getEstimateSetupNavigationUrl(updatedState);
-        expect(result).toEqual('/estimate-setup/drawings');
+        expect(result).toEqual('/estimate-setup');
       });
     });
 
