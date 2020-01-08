@@ -11,7 +11,7 @@ import { TwineCommonModule } from "../../common/twine-common.module";
 import { TestHelper } from "../../../test/TestHelper"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
-import { CostLibraryComponent, LibraryMock } from './cost-library.component';
+import { CostLibraryComponent } from './cost-library.component';
 import { ChipPanelComponent } from '../../components/costlibraries/chip-panel/chip-panel.component';
 import { ChipComponent } from '../../components/costlibraries/chip/ChipComponent';
 import { ItemsContainerComponent } from '../../components/costlibraries/ItemsContainer/ItemsContainerComponent';
@@ -24,15 +24,11 @@ import { WbsRowComponent } from '../../components/costlibraries/wbs-row/wbs-row'
 import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 import { CostLibrarySettingsComponent } from '../../components/costlibraries/cost-library-settings/cost-library-settings.component';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
-import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { LibraryDataVM } from 'apps/twineui/src/app/viewModel/librarydata';
 import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
 import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { CostDto } from 'apps/twineui/src/app/dto/cost';
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -116,69 +112,6 @@ describe(CostLibraryComponent.name, () => {
     const newby = helper.getById(`${ccpId}-${dto.name}-text`) as HTMLElement;
     expect(newby).toBeDefined();
     expect(newby.innerText).toBe(dto.name);
-  });
-
-  it("can toggle Filter w/ simple library", () => {
-    const dto = new LibraryDataDto();
-    dto.id = "54321";
-    dto.name = "Simple Lib";
-    dto.items = [];
-    dto.costCenters = [];
-
-    const names = ["East", "West"];
-    names.forEach(name => {
-      let ccvm = new CostCenterVM();
-      ccvm.id = ccvm.name = name;
-      dto.costCenters.push(ccvm);
-    });
-
-    let item = new ItemDto();
-    item.code = "item1";
-    item.libraryId = dto.id;
-    item.code = "ABC";
-    item.costs = {};
-    dto.items.push(item);
-
-    const cost = new CostDto();
-    cost.code = "ABC";
-    cost.costCenterId = "East";
-
-    item.costs["code1"] = cost;
-
-    const units: UnitDto[] = [];
-    let n = 1;
-    ["Feet", "Yards", "Miles", "Meters", "Kilometers"].forEach(name => {
-      let unit = new UnitDto();
-      unit.name = name;
-      unit.id = "" + n;
-      units.push(unit);
-      n++;
-    });
-
-    var mock = LibraryMock.createMockLibrary("test");
-    component.library = LibraryDataVM.fromDto(dto, mock.systemWbsTypes, mock.systemWbses, mock.systemCostTypes, units);
-    component.setBreadcrumbs(dto.name);
-    fixture.detectChanges();
-
-    expect(component.library.systemCostTypes.length).toBe(7);
-
-    expect(component.showFilter).toBeFalsy();
-    const helper = new TestHelper(fixture.debugElement);
-    helper.cantHaveIds(["fcb0", "fcb1"]);
-
-    component.toggleFilter();
-    fixture.detectChanges();
-
-    // Simple lib has faster render
-    expect(component.showFilter).toBeTruthy();
-    helper.mustHaveIds(["fcb0", "fcb1"]);
-  });
-
-  // Just for code coverage since createMockLibrary introduces lots of code
-  it("can display mock library", () => {
-    LibraryMock.createMockLibrary(LibraryDataVM.sampleId);
-    fixture.detectChanges();
-    expect(component.showFilter).toBeFalsy();
   });
 
   it("can filter by item code with condition", () => {

@@ -29,7 +29,8 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { MepFeatureApi, FeatureToggleData } from '@hcworkspace/mepfeature';
+import { MepFeatureApi } from '@hcworkspace/mepfeature';
+import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-model';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -136,7 +137,7 @@ class Stub {
 }
 
 describe('TakeoffTicksheetComponent', () => {
-  let mepFeatureStub: MepFeatureApi;
+
   let estimatesStub: EstimatesFacade;
   let drawingsFacadeStub: DrawingsFacade;
   let logsFacadeStub: LogsFacade;
@@ -147,9 +148,6 @@ describe('TakeoffTicksheetComponent', () => {
     select: () => {}
   };
 
-  mepFeatureStub = <any> {
-    featureFlagData$: of( { } )
-  };
 
   estimatesStub = <any>{
     selectedEstimates$: of(['123'])
@@ -241,7 +239,8 @@ describe('TakeoffTicksheetComponent', () => {
   };
 
   const licenseFacadeStub: LicenseFacade = <any>{
-    isUkLicenseFlag$: of(false)
+    isUkLicenseFlag$: of(false),
+    featureFlagData$: of(new FeatureToggleData())
   };
 
   beforeEach(async(() => {
@@ -263,7 +262,6 @@ describe('TakeoffTicksheetComponent', () => {
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
         { provide: TicksheetService, useClass: TickSheetStub },
-        { provide: MepFeatureApi, useFactory: () => mepFeatureStub},
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
