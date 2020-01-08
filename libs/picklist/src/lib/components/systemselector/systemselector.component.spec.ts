@@ -13,6 +13,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
@@ -46,6 +47,7 @@ describe('SystemselectorComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: PersistConfigService, useValue: {} },
         { provide: StateService, useValue: contentDataStateServiceStub },
+        { provide: MepFeatureConfigService, useValue: {}},
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
