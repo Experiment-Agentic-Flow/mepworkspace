@@ -236,6 +236,21 @@
         "deleteIndirectLabor": "Delete Indirect Labor"
       }
     },
+    "subcontractorsTab": {
+      "addSubcontractorGroup": "Add Sub-contractor Group",
+      "addGroup": "Add Group",
+      "addQuote": "Add Quote",
+      "lumpSum": "Lump Sum",
+      "using": "Using",
+      "useQuote": "Use Quote",
+      "subTotal": "Sub-Total",
+      "notCalculated": "Not Calculated",
+      "tax": "Tax",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "totalCost": "Total Cost",
+      "nameRequired": "Name is required"
+    },
     "footer": {
       "totalLaborCost": "Total Labor Cost",
       "totalLaborHours": "Total Labor Hours",
