@@ -7,8 +7,7 @@ import { map } from 'rxjs/operators';
 @Injectable()
 export class EstimateSetupPhysicalDrawingGuard implements CanActivate {
 
-  constructor(private estimatesFacade: EstimatesFacade, private router: Router) {
-  }
+  constructor(private estimatesFacade: EstimatesFacade, private router: Router) { }
 
   canActivate(): Observable<boolean> {
     return this.estimatesFacade.selectedEstimatePhysicalDrawings$.pipe(

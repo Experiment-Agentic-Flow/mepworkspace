@@ -70,12 +70,11 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-
-    {   path: 'estimate-setup', 
-        children: [...estimateSetupRoutes, estimateNameRoute], 
-        canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] 
+    {
+        path: 'estimate-setup',
+        children: [...estimateSetupRoutes, estimateNameRoute],
+        canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
     },
-
     {
         path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
         resolve: { TakeoffResolverService }
@@ -85,12 +84,12 @@ const appRoutes: Routes = [
         canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
         resolve: { TakeoffResolverService }
     },
-
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
-    {   path: 'drawings', 
-        children: [...drawingRoutes, estimateNameRoute], 
-        canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], 
-        resolve: [DrawingsResolverService] 
+    {
+        path: 'drawings',
+        children: [...drawingRoutes, estimateNameRoute],
+        canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard],
+        resolve: [DrawingsResolverService]
     },
     { path: 'picklist', redirectTo: '/systems' },
     {
