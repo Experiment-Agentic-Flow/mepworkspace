@@ -32,7 +32,7 @@ describe('ElementSelectorShellComponent', () => {
         components: []
       });
     },
-    dispatch() { }
+    dispatch() {}
   };
   beforeEach(() => {
     TestBed.configureTestingModule({

@@ -67,9 +67,7 @@ describe('PropertiesTableComponent', () => {
 
     jasmine.clock().uninstall();
     jasmine.clock().install();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(PropertiesTableComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -114,7 +112,7 @@ describe('PropertiesTableComponent', () => {
           (component as any).storeSelectableProperties,
           'pipe'
         ).and.returnValue(of(state));
-        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => { });
+        spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
         const spyNoWarning = spyOn(errorService, 'noDisplayDataWarning');
@@ -218,13 +216,16 @@ describe('PropertiesTableComponent', () => {
         component.selectedProductLineId = selectedProductLineId;
         component.dataExist = dataExist;
 
-        spyOn((component as any).translate, 'selectTranslateObject').and.returnValue(
-          of(expectedResult)
-        );
+        spyOn(
+          (component as any).translate,
+          'selectTranslateObject'
+        ).and.returnValue(of(expectedResult));
 
         const result = component.setPlaceholder();
 
-        expect((component as any).translate.selectTranslateObject).toHaveBeenCalledTimes(noOfCalls);
+        expect(
+          (component as any).translate.selectTranslateObject
+        ).toHaveBeenCalledTimes(noOfCalls);
         expect(result).toEqual(expectedResult);
       }
     );
@@ -348,9 +349,10 @@ describe('PropertiesTableComponent', () => {
         listComponent
       );
       spyOn(component, 'noResultsDisplayed').and.callThrough();
-      spyOn((component as any).translate, 'selectTranslateObject').and.returnValue(
-        of('No results')
-      );
+      spyOn(
+        (component as any).translate,
+        'selectTranslateObject'
+      ).and.returnValue(of('No results'));
 
       const result = component.noResultsDisplayed(0);
 
@@ -397,7 +399,7 @@ describe('PropertiesTableComponent', () => {
           }
         },
         {
-          getElementsByClassName(name: string) { }
+          getElementsByClassName(name: string) {}
         },
         1,
         document.createElement('div')
@@ -430,7 +432,7 @@ describe('PropertiesTableComponent', () => {
         if (elementsReturned) {
           spyOn(elementsReturned, 'item').and.returnValue(element);
           if (element) {
-            spyOn(element.classList, 'remove').and.callFake(() => { });
+            spyOn(element.classList, 'remove').and.callFake(() => {});
           }
         }
 
