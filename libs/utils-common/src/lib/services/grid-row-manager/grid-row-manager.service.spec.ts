@@ -525,21 +525,27 @@ describe('Grid Row Manager Service', () => {
         expect((<any[]>subject.dataGrid.dataSource).length).toEqual(0);
       });
 
-      it('should maintain a new row with default values when the current new row is discarded by a delete', () => {
+      it('should re-create a new row with default values when the current new row is not valid and has been deleted', () => {
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-        newRowOptionsStub.newRowData = { id: null, description: null, quantity: 0 };
+        const requiredValidationRule = { type: 'custom', validationCallback: (e) => { return false ;}};
+        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((property)=> {
+          if(property === 'description') return ({ visibleIndex: 0, validationRules: [{requiredValidationRule}] }) 
+          return [];
+        });
+        newRowOptionsStub.newRowData = { id: null, description: null };
         newRowOptionsStub.autoAddNewRow = true;
 
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
-        dataGridStub.instance.onRowPrepared({ rowIndex: 0 });
+        const addedId = subject.dataGrid.dataSource[0].id;
+        dataGridStub.instance.onRowPrepared({ rowIndex: 0, data: { id: addedId } });
+        requiredValidationRule.validationCallback({ data: { id: addedId } });
         subject.dataGrid.dataSource[0].description = 'new row edit';
 
         // Act
-        dataGridStub.instance.onRowRemoved({ key: { inserted: true } })
+        dataGridStub.instance.onRowRemoved({ key: subject.dataGrid.dataSource[0] }) // Grid passes the row data as the key.
 
         // Assert
-        expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null, quantity: 0 }));
-
+        expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null }));
       });
 
       it('should maintain a new row with default values when the current new row is discarded by pressing escape', () => {
@@ -849,7 +855,7 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.deleteRow).toHaveBeenCalledWith(1); // deleteRow takes the row index
     });
 
-    it('should emit the deleted row data once it has been deleted', () => {
+    it('should emit the deleted row data after the row has been removed', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a' },
@@ -883,16 +889,22 @@ describe('Grid Row Manager Service', () => {
 
     it('should remove the new row and NOT emit when deleting a new row that has not passed validation.', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      
+      const requiredValidationRule = { type: 'custom', validationCallback: (e) => { return false ;}};
+        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(() => {
+          return ({ visibleIndex: 0, validationRules: [requiredValidationRule] }) 
+        });
+
+      newRowOptionsStub.newRowData = { description: null };
       subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
       // Act
       const addedId = subject.addRow();
       dataGridStub.instance.onRowPrepared({ rowIndex: 0, data: { id: addedId } });
-      const success = subject.deleteRow(addedId);
+      requiredValidationRule.validationCallback({ data: { id: addedId } }); // Invalidate row
+      dataGridStub.instance.onRowRemoved({ key: subject.dataGrid.dataSource[0] });
 
       // Assert
-      expect(success).toBeTruthy();
-
       const emits = [];
       subject.rowDeleted$.subscribe((deleted) => emits.push(deleted));
       expect(emits.length).toEqual(0);
@@ -920,7 +932,7 @@ describe('Grid Row Manager Service', () => {
 
     });
 
-    it('should NOT emit any deletes when deleting a new row that has not passed validation', () => {
+    it('should NOT emit a delete when deleting a new row that has not passed validation', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
       subject.addRow();
@@ -931,6 +943,25 @@ describe('Grid Row Manager Service', () => {
       const emits = [];
       subject.rowDeleted$.subscribe((deleted) => emits.push(deleted));
       expect(emits.length).toEqual(0);
+    });
+
+    it('should emit a delete when deleting a new row that has passed validation', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      const requiredValidationRule = { type: 'custom', validationCallback: (e) => { return false ;}};
+        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(()=> {
+          return ({ visibleIndex: 0, validationRules: [{requiredValidationRule}] }) 
+        });
+
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
+      const addedId = subject.addRow();
+
+      dataGridStub.instance.onRowPrepared({ rowIndex: 0, data: { id: addedId } });
+      requiredValidationRule.validationCallback({ data: { id: addedId } }); // Make the row valid.
+      dataGridStub.instance.onRowRemoved({ key: subject.dataGrid.dataSource[0] });
+
+      const emits = [];
+      subject.rowDeleted$.subscribe((deleted) => emits.push(deleted));
+      expect(emits.length).toEqual(1);
     });
   });
 

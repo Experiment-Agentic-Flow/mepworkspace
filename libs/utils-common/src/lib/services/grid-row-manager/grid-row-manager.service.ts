@@ -1,13 +1,13 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject } from 'rxjs';
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take, delay } from 'rxjs/operators';
+import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap } from 'rxjs/operators';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
- 
+
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
@@ -57,7 +57,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.cellEditing.pipe(
       takeWhile(_ => this.isAlive),
       filter(cellEdit => cellEdit.rowIndex === this.newRowModel.rowIndex),
-      switchMap(cellEdit => !cellEdit.isEditing ? timer(1000).pipe(take(1), mapTo(true)) : of(false)),
+      switchMap(cellEdit => !cellEdit.isEditing ? timer(250).pipe(take(1), mapTo(true)) : of(false)),
       filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid),
     )
       .subscribe(() => {
@@ -65,7 +65,7 @@ export class GridRowManagerService<T extends { id: string }> {
         this.gridItems.forEach(i => delete i['inserted']);
         this.dataGrid.instance.refresh(); // Neccessary to re-apply sorting.
       });
-    
+
     this.autoEditNewRow.pipe(
       takeWhile(() => this.isAlive),
       filter(() => !this.newRowModel.hasBeenAutoEdited),
@@ -108,13 +108,11 @@ export class GridRowManagerService<T extends { id: string }> {
       // NOTE: We are keyed from the visible index which can start from either 1 or 0 depending on any hidden columns which is inconsistent 
       // and looks to be an issue with how it is being reported.
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
-
       if (config.newRowData[property] === null && columnOptions.validationRules) {
         if (columnOptions.validationRules.some(x => x.type === 'required')) {
           throw (`Validator rules of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
         }
         this.newRowModel.columnInfo[columnOptions.visibleIndex].isRequired = true;
-
         columnOptions.validationRules.filter((rule) => rule.type === 'custom').forEach(rule => {
           const originalCallBack = rule.validationCallback;
           rule.validationCallback = (e) => { // Wrap validation callback so we can bypass as neccessary.
@@ -141,7 +139,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
   }
-  
+
   /**
    * Sets the datasource of the grid. Items will be cloned.
    */
@@ -184,7 +182,7 @@ export class GridRowManagerService<T extends { id: string }> {
    */
   addRow() {
     if (this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) {
-      this.editCell(this.newRowModel.rowIndex,  0);
+      this.editCell(this.newRowModel.rowIndex, 0);
       return;
     }
 
@@ -205,10 +203,11 @@ export class GridRowManagerService<T extends { id: string }> {
    * Remove the row matching the specified id from the grid.
    * */
   deleteRow(id: string) {
+
     const targetIndex = this.rowIndexMap[id];
     if (targetIndex === undefined) return;
 
-    if(this.editingRowIndex !== -1) this.dataGrid.instance.cancelEditData();
+    if (this.editingRowIndex !== -1) this.dataGrid.instance.cancelEditData();
 
     this.dataGrid.instance.deleteRow(targetIndex);
 
@@ -230,7 +229,7 @@ export class GridRowManagerService<T extends { id: string }> {
     if (this.config.autoAddNewRow && this.newRowModel.key && this.editingRowIndex === -1 ||
       this.config.autoAddNewRow && this.newRowModel.key && this.gridItems.length === 1 ||
       !this.config.autoAddNewRow && this.newRowModel.key) {
-        this.autoEditNewRow.next();
+      this.autoEditNewRow.next();
     }
   }
 
@@ -285,7 +284,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onRowRemoved = (e) => {
-    if (e.key['inserted']) {
+    if (e.key['inserted'] && !this.newRowModel.areAllRequiredFieldsValid) {
       this.newRowModel.reset();
       if (this.config.autoAddNewRow) this.addRow();
     }
@@ -323,7 +322,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private editCell(rowIndex, visbleColumnIndex) {
-    this.dataGrid.instance.editCell(Number(rowIndex),  Number(visbleColumnIndex));
+    this.dataGrid.instance.editCell(Number(rowIndex), Number(visbleColumnIndex));
   }
 }
 
@@ -340,7 +339,7 @@ class NewRowModel<T extends { id: string }> {
       /**
        * A required field is one that is specified as part of the defaultData with a null value while also having a custom validator defined to implement the required constraint.
        **/
-      isRequired: boolean; 
+      isRequired: boolean;
       hasPassedRequiredValidation: boolean;
     }
   } = {};
