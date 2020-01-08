@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
-import { map, take } from 'rxjs/operators';
+import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -38,12 +38,13 @@ export class RestEstimateService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    let scheduleItemsFeature = undefined;
-    this.licenseFacade.featureScheduleItems$.pipe(
-      take(1)
-    ).subscribe(f => scheduleItemsFeature = f);
-    const url = this.env.estimateURI + '?copyJobItems=' + !scheduleItemsFeature;
-    return this.httpClient.post<Estimate>(url, estimate);
+    return this.licenseFacade.featureScheduleItems$.pipe(
+      take(1),
+      switchMap(featureScheduleItems => {
+        const url = this.env.estimateURI + '?copyJobItems=' + !featureScheduleItems;
+        return this.httpClient.post<Estimate>(url, estimate);
+      })
+    );
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
