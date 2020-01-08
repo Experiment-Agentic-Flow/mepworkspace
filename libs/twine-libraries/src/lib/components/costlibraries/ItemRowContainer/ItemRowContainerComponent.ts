@@ -222,6 +222,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             setTimeout(() => {
                 // Set tabs' heights
                 this.setTabsHeights();
+                // Focus on icon of expanded row
                 document.getElementById(`${this.id}:expand-collapse`).focus();
             }, 250);
         }
