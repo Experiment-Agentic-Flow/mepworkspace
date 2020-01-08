@@ -62,7 +62,7 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     it('Test03 - ensure that new item list can be added successfully', async () => {
         await navigateToSystemsPage();
         await browser.sleep(2000);
-        await addNewItemList(ItemLists.PVCSCH80SolventCement);
+        await addNewItemList('Chilled Water (Return)',ItemLists.PVCSCH80SolventCement);
         expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toEqual([
             'Copper, Type L, 95/5 Solder',
             'Malleable Iron, Black, 150#, Thread',
