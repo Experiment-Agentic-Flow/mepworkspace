@@ -3,7 +3,9 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
-import { GridRowManagerService } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { GridRowManagerService } from 'libs/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 
 describe('GetabComponent', () => {
 
@@ -33,7 +35,7 @@ describe('GetabComponent', () => {
     TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
-      imports: [DevextremeTestDoublesModule],
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
