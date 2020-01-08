@@ -213,7 +213,6 @@ export class DrawingsPage {
 
     async clickSelectSystemButton(): Promise<void> {
         const systemsPage = new SystemsPage();
-
         await this.selectSystemsButton.click();
         await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
     }

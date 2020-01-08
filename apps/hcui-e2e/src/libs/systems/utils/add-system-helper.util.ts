@@ -32,11 +32,24 @@ export async function deleteItemListsForSelectedSystem(requiredItemList: ItemLis
   }
 }
 
-export async function addNewItemList(itemList: ItemLists): Promise<void> {
+export async function addNewItemList(systemName: string, itemList: ItemLists): Promise<void> {
   const systemsPage = new SystemsPage();
-  await systemsPage.selectSystemForEditing('Chilled Water (Return)');
+  await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.clickAddItemListButton();
   await systemsPage.clickItemListDropDownBox();
+  await systemsPage.selectItemList(itemList);
+  await systemsPage.saveSelectedSystem();
+}
+
+export async function addNewCustomSystem(systemName: string, itemList: ItemLists): Promise<void> {
+  const systemsPage = new SystemsPage();
+
+  await systemsPage.clickAddSystemButton();
+  await systemsPage.enterNewCustomSystemName(systemName);
+  await systemsPage.clickAddItemLink();
+  await systemsPage.clickCreateNewSystemButton();
+  await systemsPage.clickAddItemListButton();
+  await systemsPage.clickItemListDropDownBoxForCustomSystem();
   await systemsPage.selectItemList(itemList);
   await systemsPage.saveSelectedSystem();
 }
@@ -47,3 +60,7 @@ export async function removeSystem(systemName: string): Promise<void> {
   await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.clickRemoveSystemButton();
 }
+
+
+
+
