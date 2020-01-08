@@ -8,7 +8,7 @@ describe('EsElementSelectorShellModule', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [shellModule.EsElementSelectorShellModule]
-    }).compileComponents();
+    });
   });
 
   afterEach(() => {
