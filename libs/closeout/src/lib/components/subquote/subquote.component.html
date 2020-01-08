@@ -1,10 +1,10 @@
-<div class="subquote-holder" [ngClass]="{'is-using' : subContractor.using }">
+<div class="subquote-holder" [ngClass]="{'is-using' : subContractor.using }" *transloco="let t; read: 'closeout'">
   <div class="subquote-name-controls">
     <div *ngIf="!isEditing" class="subcontractor-name" (click)="beginEdit.emit(subContractor)">{{subContractor.name}}</div>
     <div *ngIf="isEditing" class="subcontractor-name">
       <input type="text" [class.error]="!nameEdit.pristine && nameEdit.invalid" data-save="false" required
         pattern=".*\S+.*" mepAutoFocus [(ngModel)]="subContractor.name" #nameEdit="ngModel">
-      <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">Name is required.</div>
+      <div [hidden]="nameEdit.pristine || nameEdit.valid" class="text-danger">{{ t('subcontractorsTab.nameRequired') }}</div>
     </div>
 
     <div class="subquote-icons-tray">
@@ -19,9 +19,9 @@
 
   </div>
 
-  <div class="lump-sum-label">Lump Sum</div>
+  <div class="lump-sum-label">{{ t('subcontractorsTab.lumpSum') }}</div>
   <div class="subquote-lumpsum-using">
-    <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "{{(currencySymbol$ | async)}}#,##0.00"
+  <dx-number-box id="lumpSum" [(value)]="subContractor.lumpSum" format= "{{(currencySymbol$ | async)}}#,##0.00"
       [step]="0" type="fixedPoint" class="numberAlign" (onValueChanged)="updateQuoteValue(subContractor)"
     precision="2" dataType="number" (onFocusIn)="onFocusInAction($event)">
   </dx-number-box>
@@ -29,7 +29,7 @@
     <div class="use-quote-holder">
       <span id="spanUseSubContractorQuote" (click)="useQuoteForSubContractor(subContractor)"
         [ngClass]="{'current-using' : subContractor.using===true}">
-        {{subContractor.using===true ? "Using" : "Use Quote"}}
+        {{subContractor.using===true ? t('subcontractorsTab.using') : t('subcontractorsTab.useQuote') }}
       </span>
     </div>
   </div>

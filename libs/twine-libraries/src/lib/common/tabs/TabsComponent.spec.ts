@@ -63,7 +63,7 @@ describe(TabsComponent.name,
                 helper.mustHaveIds(["tab1", "tab2", "tab3"]);
             });
 
-        it("can tab to 2nd tab", ()=>{
+        xit("can tab to 2nd tab", ()=>{
             let tab1 = new TabComponent(comp);
             tab1.tabTitle = "Tab1";
             tab1.id = "tab1";
