@@ -38,8 +38,7 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
-  ) {
-  }
+  ) {}
 
   /**
    * on init
@@ -63,7 +62,9 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
     this.selPropsSub = this.storeSelProps
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
-        this.numberOfColumns = data.selectablePropertiesHeader.length + 1;
+        this.numberOfColumns = data && data.selectablePropertiesHeader
+          ? data.selectablePropertiesHeader.length + 1
+          : 0;
       });
 
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
