@@ -309,13 +309,13 @@ describe('ESShell Reducer', () => {
         ],
         [
           ESActions.showTreeViewLoadingScreen({
-            showTreeViewLoading: false
+            showTreeViewLoading: false, manufacturers: testManufacturers, noContent: false
           }),
           initialTreeViewState.manufacturers
         ],
         [
           ESActions.showTreeViewLoadingScreen({
-            showTreeViewLoading: true
+            showTreeViewLoading: true, manufacturers: [], noContent: true
           }),
           initialTreeViewState.manufacturers
         ]
