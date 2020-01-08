@@ -417,7 +417,7 @@ export class SystemlevelTablesComponent implements OnInit {
   showConfirmModalData() {
     if (this.wbsTypeDeleteConfirmModal) {
       const data = new ConfirmModalData();
-      data.width = "400px";
+      data.width = "450px";
 
       data.title = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle');
       data.paragraphs = [LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph')];
