@@ -27,9 +27,9 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     StoreModule.forRoot({}, {
       runtimeChecks: {
         strictStateImmutability: true,
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+        strictActionImmutability: true,
+        strictStateSerializability: true,
+        strictActionSerializability: true,
       }
     }),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
