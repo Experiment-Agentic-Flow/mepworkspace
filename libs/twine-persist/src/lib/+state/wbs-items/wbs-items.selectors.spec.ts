@@ -67,13 +67,6 @@ describe('WbsItems Selectors', () => {
       expect(results.length).toBe(0);
     });
 
-    it('getSelectedWbsItems() should return the selected WbsItem', () => {
-      const result = wbsItemsQuery.getSelectedWbsItems(storeState);
-      const selId = getWbsItemsId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = wbsItemsQuery.getLoaded(storeState);
 

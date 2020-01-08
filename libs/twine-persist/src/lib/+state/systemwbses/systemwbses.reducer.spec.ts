@@ -1,4 +1,4 @@
-import { SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, WbsTypeDeleteError } from './systemwbses.actions';
+import { SystemwbsesLoaded, WbsTypeDeleted, ClearWbsTypeError, ClearSelectedWbsTypes, ClearDeletedWbsType, WbsTypeUpdated, WbsTypeCreateError, WbsTypesSelected, WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError } from './systemwbses.actions';
 import { SystemwbsesState, WbsTypeEntity, initialSystemWbsesState, systemwbsesReducer, WbsEntities } from './systemwbses.reducer';
 import { wbsItemsReducer } from '@hcworkspace/twine-persist';
 
@@ -53,16 +53,16 @@ describe('Systemwbses Reducer', () => {
     });
   });
 
- describe('unknown action', () => {
+  describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = systemwbsesReducer(initialSystemWbsesState, action);
+      const result = systemwbsesReducer(undefined, action);
 
       expect(result).toBe(initialSystemWbsesState);
     });
   });
 
-  describe('crud operation', () => {    
+  describe('crud operation', () => {
     it('should check system wbs deleted', () => {
       const systemWbses = [createSystemwbses('PRODUCT-AAA'), createSystemwbses('PRODUCT-zzz')];
       const action = new SystemwbsesLoaded(systemWbses);
@@ -78,7 +78,7 @@ describe('Systemwbses Reducer', () => {
       const systemWbses = [createSystemwbses('PRODUCT-AAA', 'wbsItem 1'), createSystemwbses('PRODUCT-zzz', 'wbsItem 2')];
       const action = new SystemwbsesLoaded(systemWbses);
       const loadResult: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
-      let index = systemWbses.find(i=> i.id === 'PRODUCT-AAA')
+      let index = systemWbses.find(i => i.id === 'PRODUCT-AAA')
 
       const updatedAction = new WbsTypeUpdated(index);
       const result: SystemwbsesState = systemwbsesReducer(loadResult, updatedAction);
@@ -103,9 +103,22 @@ describe('Systemwbses Reducer', () => {
       expect(result.error.type).toBe('create');
     });
 
+    it('should check updated wbs type errors and clear update error', () => {
+      const action = new WbsTypeUpdateError({ id: 'PRODUCT-AAA', message: 'Update System Wbs Error', type: 'update' });
+      const result: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
+      expect(result.updateError).toBeDefined();
+      expect(result.updateError.id).toBe('PRODUCT-AAA');
+      expect(result.updateError.message).toBe('Update System Wbs Error');
+      expect(result.updateError.type).toBe('update');
+
+      const clearAction = new ClearWbsTypeUpdateError();
+      const clearResult: SystemwbsesState = systemwbsesReducer(result, clearAction);
+      expect(clearResult.updateError).toBeNull();
+    });
+
     it('should select the wbs type', () => {
       const systemWbsItems = [createSystemwbses('PRODUCT-AAA'), createSystemwbses('PRODUCT-zzz')];
-      let index = systemWbsItems.find(i=> i.id === 'PRODUCT-AAA')
+      let index = systemWbsItems.find(i => i.id === 'PRODUCT-AAA')
       const action = new WbsTypesSelected(index);
       const result: SystemwbsesState = systemwbsesReducer(initialSystemWbsesState, action);
 

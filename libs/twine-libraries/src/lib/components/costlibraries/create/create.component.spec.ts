@@ -156,7 +156,6 @@ describe(CreateComponent.name, () => {
     expect(newService).toHaveBeenCalled();
   });
 
-  /* TODO: Add expect to cases like this
   it('on Tab by esc key should navigate back to libraries page', () => {
     const spy = spyOn(component, 'cancel');
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);

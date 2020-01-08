@@ -119,7 +119,7 @@ describe('WbsItems Reducer', () => {
   describe('unknown action', () => {
     it('should return the initial state', () => {
       const action = {} as any;
-      const result = wbsItemsReducer(initialStateWbsItems, action);
+      const result = wbsItemsReducer(undefined, action);
       expect(result).toBe(initialStateWbsItems);
     });
   });

@@ -1,5 +1,6 @@
 import { WbsTypeEntities, SystemwbsesPartialState, WbsTypeEntity, WbsEntities, SYSTEMWBSES_FEATURE_KEY } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 // TODO: Fix it
 describe('Systemwbses Selectors', () => {
@@ -26,13 +27,13 @@ describe('Systemwbses Selectors', () => {
       lastModifiedBy: string,
       wbsHierarchyId: string
     ): WbsTypeEntity => ({
-       id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses,lastModified,createdBy,created,isOnline, lastModifiedBy, wbsHierarchyId
+      id, name, code, isJobCostCategory, order, parentWorkBreakDownTypeId, rootWorkBreakDownTypeId, wbses, lastModified, createdBy, created, isOnline, lastModifiedBy, wbsHierarchyId
     });
 
     storeState = {
       systemwbses: {
-        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(),'x',new Date(),false, sampleWbses, 'y', '1'),
-      ],error: ERROR_MSG,
+        wbsTypeList: [createSystemwbses('PRODUCT-AAA', 'PRODUCT-A', '111', false, 1, null, null, new Date(), 'x', new Date(), false, sampleWbses, 'y', '1'),
+        ], error: ERROR_MSG,
         loaded: true,
         updated: undefined,
         selectedWbsTypes: undefined,
@@ -44,16 +45,25 @@ describe('Systemwbses Selectors', () => {
   describe('Systemwbses Selectors', () => {
     it('getAllSystemwbses() should return the list of Systemwbses', () => {
       // For some reason, results=[[], [], []], hence wrong selId
-      const results = systemwbsesQuery.getAllSystemwbses(storeState);
+      let results = systemwbsesQuery.getAllSystemwbses(storeState);
       const selId = getSystemwbsesId(results[0]);
 
       expect(results.length).toBe(1);
       expect(selId).toBe('PRODUCT-AAA');
+
+      storeState = {
+        systemwbses: {
+          ...storeState.systemwbses,
+          loaded: false
+        }
+      }
+
+      results = systemwbsesQuery.getAllSystemwbses(storeState);
+      expect(results.length).toBe(0);
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = systemwbsesQuery.getLoaded(storeState);
-
       expect(result).toBe(true);
     });
 
@@ -87,6 +97,34 @@ describe('Systemwbses Selectors', () => {
       }
       result = systemwbsesQuery.getDeletedWbsType(storeState);
       expect(result).toBe('PRODUCT-AAA');
+    });
+
+    it("getSelectedWbsTypes() should return the current 'selectedWbsTypes' storeState", () => {
+      let result = systemwbsesQuery.getSelectedWbsTypes(storeState);
+      expect(result).toBeUndefined();
+      let wbsType: WbsTypeDto = new WbsTypeDto();
+      storeState = {
+        systemwbses: {
+          ...storeState.systemwbses,
+          selectedWbsTypes: [wbsType]
+        }
+      }
+      result = systemwbsesQuery.getSelectedWbsTypes(storeState);
+      expect(result[0]).toBe(wbsType);
+    });
+
+    it("getUpdateError() should return the current 'updateError' storeState", () => {
+      let result = systemwbsesQuery.getUpdateError(storeState);
+      expect(result).toBeUndefined();
+      let wbsType: WbsTypeDto = new WbsTypeDto();
+      storeState = {
+        systemwbses: {
+          ...storeState.systemwbses,
+          updateError: 'Error'
+        }
+      }
+      result = systemwbsesQuery.getUpdateError(storeState);
+      expect(result).toBe('Error');
     });
   });
 });

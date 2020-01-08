@@ -13,11 +13,12 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { WbsItemsEffects } from './wbs-items.effects';
-import { LoadWbsItems, WbsItemsLoaded, CreateWbsItem, WbsItemCreated, WbsItemDelete, WbsItemDeleted, WbsItemsLoadError, WbsItemDeleteError, WbsItemEdit } from './wbs-items.actions';
+import { LoadWbsItems, WbsItemsLoaded, CreateWbsItem, WbsItemCreated, WbsItemDelete, WbsItemDeleted, WbsItemsLoadError, WbsItemDeleteError, WbsItemEdit, WbsItemEdited } from './wbs-items.actions';
 import { WbsService } from '../../wbses/services/wbs.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { WbsItem } from './wbs-items.reducer';
 import { JsonPatch } from '../../CrudService';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;
@@ -34,7 +35,7 @@ describe('WbsItemsEffects', () => {
       },
       add: (wbsItem: WbsItem) => { },
       delete: () => { },
-      update: () => { },
+      update: (id: string, patch: JsonPatch) => { }
     }
 
     TestBed.configureTestingModule({
@@ -64,6 +65,19 @@ describe('WbsItemsEffects', () => {
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemCreated(<any>{ id: 'wbsItem-id' }) }));
   });
 
+  it('should emit actions for cost library edit, with the payload of the edit cost library', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const editWbsItem = new WbsDto();
+    editWbsItem.id = 'wbsItem-id';
+    const editWbsItemResponse = cold('a', { a: editWbsItem });
+    const editPatch = new JsonPatch();
+    spyOn(serviceStub, 'update').and.callFake((id, patch) => {
+      if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse;
+    });
+    actions = hot('-a', { a: new WbsItemEdit(editWbsItem, editPatch) });
+    expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemEdited(editWbsItem) }));
+  });
+
   it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
     const serviceStub = TestBed.get(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
@@ -90,10 +104,10 @@ describe('WbsItemsEffects', () => {
     expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
   });
 
-  it('should emit an error action when there has been error creating an wbs item', () => {
+  it('should emit an error action when there has been error deleting an wbs item', () => {
     const serviceStub = TestBed.get(WbsService);
-    const createdWbsItemResponse = cold('#', null, 'error');
-    spyOn(serviceStub, 'delete').and.returnValue(createdWbsItemResponse);
+    const deletedWbsItemResponse = cold('#', null, 'error');
+    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsItemResponse);
     actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
     expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleteError('error') }));
   });
