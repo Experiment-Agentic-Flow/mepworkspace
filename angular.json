@@ -1504,7 +1504,7 @@
         }
       }
     },
-    "livecount-custom-elements": {
+    "livecountcustomelements": {
       "projectType": "application",
       "schematics": {
         "@nrwl/angular:component": {
@@ -1530,6 +1530,66 @@
             "scripts": ["canvaslib/mep.canvas.js"]
           },
           "configurations": {
+            "dev": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
+                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "extractCss": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": true,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "outputPath": "dist/apps/livecount-custom-elements/prod",
+              "fileReplacements": [
+                {
+                  "replace": "apps/livecount-custom-elements/src/environments/environment.ts",
+                  "with": "apps/livecount-custom-elements/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "none",
+              "sourceMap": false,
+              "extractCss": false,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": true,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
             "production": {
               "outputPath": "dist/apps/livecount-custom-elements/prod",
               "fileReplacements": [
