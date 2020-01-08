@@ -240,10 +240,11 @@ export class FiltersComponent implements OnInit {
   /**
    * Resets search text on close dropdowns
    */
-  resetSearchTextOnCloseDropdown(element?: any) {
-    if (!element || element.instance.element() === this.currentElement) {
+  resetSearchTextOnCloseDropdown(element: any) {
+    if (element.instance.element() === this.currentElement) {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
+      element.instance.close();
     }
   }
 
@@ -315,7 +316,7 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  public displayRedBorder(event: DxSelectBoxComponent): boolean {
+  public displayRedBorder(event: any): boolean {
     if (
       event.instance &&
       event.opened &&
