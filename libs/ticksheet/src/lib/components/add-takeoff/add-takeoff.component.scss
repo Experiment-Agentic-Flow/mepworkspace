@@ -1,12 +1,12 @@
-::ng-deep .dx-dropdowneditor-overlay .dx-overlay-content {
+:host ::ng-deep .dx-dropdowneditor-overlay .dx-overlay-content {
   min-width: 400px;
 }
 
-::ng-deep .dx-dropdowneditor-icon  {
+:host ::ng-deep .dx-dropdowneditor-icon  {
   visibility: hidden;
 }
 
-::ng-deep .ng-arrow-wrapper {
+:host ::ng-deep .ng-arrow-wrapper {
   visibility: hidden;
 }
 
