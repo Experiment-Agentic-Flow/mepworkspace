@@ -62,4 +62,22 @@ describe(TabsComponent.name,
                 // Must have these
                 helper.mustHaveIds(["tab1", "tab2", "tab3"]);
             });
+
+        xit("can tab to 2nd tab", ()=>{
+            let tab1 = new TabComponent(comp);
+            tab1.tabTitle = "Tab1";
+            tab1.id = "tab1";
+
+            let tab2 = new TabComponent(comp);
+            tab2.tabTitle = "Tab2";
+            tab2.id = "tab2";
+
+            comp.selectTab(tab1);
+            fixture.detectChanges();
+
+            document.getElementById("tab2").focus();
+            fixture.detectChanges();
+
+            expect(tab2.active).toBeTruthy();
+        });
     });

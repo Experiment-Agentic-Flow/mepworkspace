@@ -14,8 +14,7 @@ describe('Unitsystems Selectors', () => {
     });
     storeState = {
       unitsystems: {
-        list: [createUnitsystems('PRODUCT-AAA'), createUnitsystems('PRODUCT-BBB'), createUnitsystems('PRODUCT-CCC')],
-        selectedId: 'PRODUCT-BBB',
+        systemList: [createUnitsystems('PRODUCT-AAA'), createUnitsystems('PRODUCT-BBB'), createUnitsystems('PRODUCT-CCC')],
         error: ERROR_MSG,
         loaded: true
       }
@@ -23,19 +22,22 @@ describe('Unitsystems Selectors', () => {
   });
 
   describe('Unitsystems Selectors', () => {
-    xit('getAllUnitsystems() should return the list of Unitsystems', () => {
-      const results = unitsystemsQuery.getAllUnitsystems(storeState);
+    it('getAllUnitsystems() should return the list of Unitsystems', () => {
+      let results = unitsystemsQuery.getAllUnitsystems(storeState);
       const selId = getUnitsystemsId(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
-    });
 
-    xit('getSelectedUnitsystems() should return the selected Entity', () => {
-      const result = unitsystemsQuery.getSelectedUnitsystems(storeState);
-      const selId = getUnitsystemsId(result);
+      storeState={
+        unitsystems:{
+          ...storeState.unitsystems,
+          loaded: false
+        }
+      }
+      results = unitsystemsQuery.getAllUnitsystems(storeState);
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(results.length).toBe(0);
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {

@@ -216,7 +216,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                         this.setupFormulaLogic(logic);
                     } else if (entry.fieldName === nameof<Item>("takeOffUnit")) {
                         logic.setupUints(this.itemRow.collections.units);
-                    }
+                    } /*else if (entry.fieldName === nameof<Item>("description")) {
+                        // Uncomment to compact spaces in description
+                        logic.shouldCompactSpaces = false;
+                    }*/
                 }
 
                 if (logic) {
