@@ -205,7 +205,7 @@ describe('ESEfects', () => {
       expect(esEffects.treeViewShowLoading$).toBeObservable(
         hot('-a', {
           a: actions.showTreeViewLoadingScreen({
-            showTreeViewLoading: true
+            showTreeViewLoading: true, manufacturers: [], noContent: true
           })
         })
       );
@@ -222,7 +222,7 @@ describe('ESEfects', () => {
     expect(esEffects.treeViewHideLoading$).toBeObservable(
       hot('-a', {
         a: actions.showTreeViewLoadingScreen({
-          showTreeViewLoading: false
+          showTreeViewLoading: false, manufacturers: loadManufacturersResult.manufacturers, noContent: false
         })
       })
     );
