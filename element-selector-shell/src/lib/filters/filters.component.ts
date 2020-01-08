@@ -33,15 +33,12 @@ export class FiltersComponent implements OnInit {
   currentElement: any;
   dropdownContent: any;
   errorData: HttpErrorResponse;
-  noResults = 'noResults';
-  disciplineLabel = 'filters.discipline';
-  fittings = 'filters.fittings';
   isFitting = true;
   inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly filterService: FiltersService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initializeFilters());

@@ -4,12 +4,12 @@
 
 import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import * as fromESState from '../+state/es-shell.reducer';
-import * as fromESActions from '../+state/es-shell.actions';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular';
-import { TranslateService } from '@ngx-translate/core';
+import { TranslocoService } from '@ngneat/transloco';
 
+import * as fromESState from '../+state/es-shell.reducer';
+import * as fromESActions from '../+state/es-shell.actions';
 import * as util from '@contentselectorworkspacenew/es/util';
 import {
   Property,
@@ -44,8 +44,8 @@ export class PropertiesTableComponent implements OnInit {
   isDeselection: boolean;
   selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
-  noResultMessage = 'No results';
   trySelectTimeout: any;
+
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
   readonly diameter = 'Diameter';
@@ -58,8 +58,8 @@ export class PropertiesTableComponent implements OnInit {
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
-    private readonly translate: TranslateService
-  ) {}
+    private readonly translate: TranslocoService
+  ) { }
 
   ngOnInit() {
     this.storeSelectableProperties
@@ -108,13 +108,22 @@ export class PropertiesTableComponent implements OnInit {
    * Set placeholder for lists
    */
   setPlaceholder(): string {
-    return this.showLoadingScreenOnSelectableProperties
+    let message = this.showLoadingScreenOnSelectableProperties
       ? util.emptyString
       : !this.selectedProductLineId
-      ? util.noProductLinesMessage
-      : this.dataExist
-      ? util.noResults
-      : util.noDataToDisplay;
+        ? util.noProductLinesMessage
+        : this.dataExist
+          ? util.noResults
+          : util.noDataToDisplay;
+
+    if (message === util.emptyString) {
+      return message;
+    }
+    this.translate.selectTranslateObject(message).subscribe((translatedMessage) => {
+      message = translatedMessage;
+    });
+
+    return message;
   }
 
   /**
@@ -248,8 +257,8 @@ export class PropertiesTableComponent implements OnInit {
   private getAvailableItems(componentList: DxListComponent) {
     return componentList && componentList.items
       ? componentList.items.filter(item => {
-          return !item.disabled;
-        })
+        return !item.disabled;
+      })
       : [];
   }
 
@@ -361,7 +370,7 @@ export class PropertiesTableComponent implements OnInit {
       for (const dataList of this.dataLists) {
         const catalogArticle =
           dataList[util.readAttributeSets][util.readCatalogArticle][
-            util.readData
+          util.readData
           ];
         let validDataList = true;
         for (const selectedProperty of this.selectedProperties) {
@@ -415,7 +424,7 @@ export class PropertiesTableComponent implements OnInit {
         for (const dataList of this.dataLists) {
           const catalogArticle =
             dataList[util.readAttributeSets][util.readCatalogArticle][
-              util.readData
+            util.readData
             ];
           let validDataList = true;
           for (const selProperty of this.selectedProperties.filter(
@@ -458,7 +467,7 @@ export class PropertiesTableComponent implements OnInit {
           selectableProperty => selectableProperty.disabled === false
         ).length === 1 &&
         this.selectableProperties[unselectedProperty][0].value !==
-          util.noPropValue
+        util.noPropValue
       ) {
         const softSelectedItem = this.selectableProperties[
           unselectedProperty
@@ -499,7 +508,7 @@ export class PropertiesTableComponent implements OnInit {
     for (const dataList of this.dataLists) {
       const catalogArticle =
         dataList[util.readAttributeSets][util.readCatalogArticle][
-          util.readData
+        util.readData
         ];
 
       let validDataList = true;
@@ -517,10 +526,10 @@ export class PropertiesTableComponent implements OnInit {
         if (
           selecteddItem &&
           selecteddItem.selectedValue.value !==
-            this.service.getJsonProperty(
-              catalogArticle,
-              selectableProperty.propertyName
-            )
+          this.service.getJsonProperty(
+            catalogArticle,
+            selectableProperty.propertyName
+          )
         ) {
           validDataList = false;
         }
@@ -594,10 +603,15 @@ export class PropertiesTableComponent implements OnInit {
    */
   noResultsDisplayed(index: number): boolean {
     const searchResult = this.getListComponent(index);
+    let noResultsMessage: string;
+    this.translate.selectTranslateObject(util.noResults).subscribe((translatedText) => {
+      noResultsMessage = translatedText;
+    });
+
     return !!(
       searchResult &&
       searchResult.items.length === 0 &&
-      searchResult.noDataText === this.translate.instant(util.noResults)
+      searchResult.noDataText === noResultsMessage
     );
   }
 
@@ -614,10 +628,10 @@ export class PropertiesTableComponent implements OnInit {
       return foundSelectedItem === undefined
         ? true
         : foundSelectedItem.selectedValue === undefined
-        ? true
-        : foundSelectedItem.selectedValue.displayValue === undefined
-        ? true
-        : false;
+          ? true
+          : foundSelectedItem.selectedValue.displayValue === undefined
+            ? true
+            : false;
     }
     return true;
   }
@@ -635,10 +649,10 @@ export class PropertiesTableComponent implements OnInit {
       return foundSelectedItem === undefined
         ? undefined
         : foundSelectedItem.selectedValue === undefined
-        ? undefined
-        : foundSelectedItem.selectedValue.displayValue === undefined
-        ? undefined
-        : foundSelectedItem.selectedValue.displayValue;
+          ? undefined
+          : foundSelectedItem.selectedValue.displayValue === undefined
+            ? undefined
+            : foundSelectedItem.selectedValue.displayValue;
     }
     return undefined;
   }
