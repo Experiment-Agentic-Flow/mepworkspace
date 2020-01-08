@@ -4,20 +4,20 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TreeViewListLoadingScreenComponent } from './trew-view-simple-list-loading-screen';
+import { ListLoadingScreenComponent } from './list-loading-screen';
 
 describe('LoadingScreenComponent', () => {
-  let component: TreeViewListLoadingScreenComponent;
-  let fixture: ComponentFixture<TreeViewListLoadingScreenComponent>;
+  let component: ListLoadingScreenComponent;
+  let fixture: ComponentFixture<ListLoadingScreenComponent>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TreeViewListLoadingScreenComponent]
+      declarations: [ListLoadingScreenComponent]
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TreeViewListLoadingScreenComponent);
+    fixture = TestBed.createComponent(ListLoadingScreenComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

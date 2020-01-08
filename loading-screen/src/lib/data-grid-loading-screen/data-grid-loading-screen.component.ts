@@ -4,7 +4,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
-  selector: 'contentselectorworkspacenew-infinite-scroll-list-loading-screen',
+  selector: 'contentselectorworkspacenew-data-grid-loading-screen',
   templateUrl: './data-grid-loading-screen.component.html',
   styleUrls: ['./data-grid-loading-screen.component.scss']
 })

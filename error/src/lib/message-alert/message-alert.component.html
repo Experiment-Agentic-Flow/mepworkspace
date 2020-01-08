@@ -1,54 +1,56 @@
-<div
-  [hidden]="!keyError"
-  class="alert alert-dismissible"
-  [ngClass]="errorType"
-  role="alert"
->
-  <i
-    [ngClass]="{
-      'fas fa-exclamation-circle': errorType === 'error',
-      'fa fa-exclamation-triangle': errorType == 'warning'
-    }"
-    aria-hidden="true"
-  ></i>
-
-  <div class="text-message">
-    <span>{{ errorName + '.message' | translate }}</span>
-    <a [attr.href]="toRedirectUrl | translate" class="alert-link">{{
-      errorName + '.linkMessage' | translate
-    }}</a>
-  </div>
-  <button
-    id="alertErrorButton"
-    *ngIf="errorType == 'warning'"
-    type="button"
-    class="close"
-    (click)="closeWebAdressNotFoundWarning()"
-    aria-label="Close"
-    aria-hidden="true"
+<ng-container *transloco="let t">
+  <div
+    *ngIf="keyError"
+    class="alert alert-dismissible"
+    [ngClass]="errorType"
+    role="alert"
   >
-    &times;
-  </button>
-</div>
+    <i
+      [ngClass]="{
+        'fas fa-exclamation-circle': errorType === 'error',
+        'fa fa-exclamation-triangle': errorType == 'warning'
+      }"
+      aria-hidden="true"
+    ></i>
 
-<div
-  [hidden]="!keyWarning"
-  class="alert alert-dismissible"
-  [ngClass]="warningType"
-  role="alert"
->
-  <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-  <div class="text-message">
-    <span>{{ warningName + '.message' | translate }}</span>
+    <div class="text-message">
+      <span>{{ t(errorName + '.message') }}</span>
+      <a [attr.href]="toRedirectUrl" class="alert-link">{{
+        t(errorName + '.linkMessage')
+      }}</a>
+    </div>
+    <button
+      id="alertErrorButton"
+      *ngIf="errorType == 'warning'"
+      type="button"
+      class="close"
+      (click)="closeWebAdressNotFoundWarning()"
+      aria-label="Close"
+      aria-hidden="true"
+    >
+      &times;
+    </button>
   </div>
-  <button
-    id="alertWarningButton"
-    type="button"
-    class="close"
-    aria-label="Close"
-    aria-hidden="true"
-    (click)="closeWarning()"
+
+  <div
+    *ngIf="keyWarning"
+    class="alert alert-dismissible"
+    [ngClass]="warningType"
+    role="alert"
   >
-    &times;
-  </button>
-</div>
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <div class="text-message">
+      <span>{{ t(warningName + '.message') }}</span>
+    </div>
+    <button
+      id="alertWarningButton"
+      type="button"
+      class="close"
+      aria-label="Close"
+      aria-hidden="true"
+      (click)="closeWarning()"
+    >
+      &times;
+    </button>
+  </div>
+</ng-container>

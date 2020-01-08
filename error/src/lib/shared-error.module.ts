@@ -7,14 +7,10 @@ import { MessageAlertComponent } from './message-alert/message-alert.component';
 import { DxToastModule, DxButtonModule } from 'devextreme-angular';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
-import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { HttpClientModule } from '@angular/common/http';
+import { TranslocoModule } from '@ngneat/transloco';
 import { ErrorHandlerService } from './error-service/error-handler.service';
 
-export function HttpLoaderFactory(httpClient: HttpClient) {
-  return new TranslateHttpLoader(httpClient, './assets/i18n/', '.json');
-}
 @NgModule({
   imports: [
     CommonModule,
@@ -23,13 +19,7 @@ export function HttpLoaderFactory(httpClient: HttpClient) {
     NgbModule,
     AngularFontAwesomeModule,
     HttpClientModule,
-    TranslateModule.forRoot({
-      loader: {
-        provide: TranslateLoader,
-        useFactory: HttpLoaderFactory,
-        deps: [HttpClient]
-      }
-    })
+    TranslocoModule
   ],
   declarations: [MessageAlertComponent],
   providers: [ErrorHandlerService],
