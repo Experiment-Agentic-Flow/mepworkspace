@@ -17,7 +17,7 @@ import {
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { PropertyPipe } from '../product-details/product-property.pipe';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
@@ -50,8 +50,8 @@ describe('ProductListComponent', () => {
       imports: [
         SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
-        SharedLoadingScreenModule,
-        TranslateModule.forRoot({})
+        TranslocoTestingModule,
+        SharedLoadingScreenModule
       ],
       providers: [
         {
@@ -161,7 +161,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -177,9 +177,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
 
     component.selectItem(event);
 
@@ -196,7 +196,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
 
     component.selectItem(event);
 

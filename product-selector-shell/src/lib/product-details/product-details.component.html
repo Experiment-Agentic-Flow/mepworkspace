@@ -1,8 +1,6 @@
-<div class="list-height details-container">
+<div class="list-height details-container" *transloco="let t">
   <div class="selected-label">
-    <label>{{
-      (isPumpSelector ? 'selectedPump' : 'selectedValve') | translate
-    }}</label>
+    <label>{{ t(isPumpSelector ? 'selectedPump' : 'selectedValve') }}</label>
   </div>
   <dx-tab-panel
     #tabPanel
@@ -14,16 +12,15 @@
     [swipeEnabled]="false"
   >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
-      <span>{{ tab.name | translate }}</span>
+      <span>{{ t(tab.name) }}</span>
     </div>
 
     <div *dxTemplate="let tab of 'item'">
-      <div class=" prod-container">
-        <div class=" border-b-1 no-margin">
+      <div class="prod-container">
+        <div class="border-b-1 no-margin">
           <div *ngIf="!entity" class="no-selection-container">
             <span class="no-select-text">{{
-              (isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
-                | translate
+              t(isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
             }}</span>
           </div>
           <div *ngIf="entity" class="col-12" draggable="false">
@@ -59,325 +56,41 @@
           showScrollbar="always"
         >
           <div class="row no-margin properties-div">
-            <div class="col-12 no-padding">
-              <div class="grouped-properties">
-                <div class="property-row-container">
+            <div class="col-12 no-padding" *transloco="let t">
+              <div
+                *ngFor="let propertyGroup of properties"
+                class="grouped-properties"
+              >
+                <ng-container *ngFor="let property of propertyGroup">
                   <div
-                    class="col-6 property-label-padding label-text property-line-height"
+                    *ngIf="
+                      isPumpSelector
+                        ? property.pumpDisplayed
+                        : property.valveDisplayed
+                    "
+                    class="property-row-container"
                   >
-                    {{ 'category' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                  >
-                    {{ entity.category | translate }}
-                  </div>
-                </div>
-                <div class="property-row-container">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'manufacturer' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.manufacturerName | productproperty) ===
-                        'Unknown'
-                    }"
-                  >
-                    {{ entity.manufacturerName | productproperty }}
-                  </div>
-                </div>
-                <div class="property-row-container">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'specification' | translate }}
-                  </div>
-                  <div
-                    class="col-6  no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.specification | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.specification | productproperty }}
-                  </div>
-                </div>
-                <div class="property-row-container">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'type' | translate }}
-                  </div>
-                  <div
-                    class="col-6  no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor: (entity.type | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.type | productproperty }}
-                  </div>
-                </div>
-              </div>
-              <div class="grouped-properties">
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{
-                      (isPumpSelector ? 'incomingDiameter' : 'diameter')
-                        | translate
-                    }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.diameter1 | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.diameter1DisplayingValue | productproperty }}
-                  </div>
-                </div>
-                <div *ngIf="isPumpSelector" class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'outgoingDiameter' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.diameter2DisplayingValue | productproperty) ===
-                        'Unknown'
-                    }"
-                  >
-                    {{ entity.diameter2DisplayingValue | productproperty }}
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'portToPort' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom "
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.portToPortLength | productproperty) ===
-                        'Unknown'
-                    }"
-                  >
-                    {{ entity.portToPortLength | productproperty: ' mm' }}
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'connectionType' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                  >
-                    {{
-                      this.getConnectionType(entity.connectionType)
-                        | productproperty
-                    }}
-                  </div>
-                </div>
-                <div *ngIf="!isPumpSelector" class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'controlType' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding  text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (getControlType(entity.controlType)
-                          | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{
-                      this.getControlType(entity.controlType) | productproperty
-                    }}
-                  </div>
-                </div>
-              </div>
-              <div class="grouped-properties">
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'articleNumber' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.articleNumber | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.articleNumber | productproperty }}
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'gtin' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor: (entity.gtin | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.gtin | productproperty }}
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'etim' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                    [ngClass]="{
-                      grayColor: (entity.etim | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.etim | productproperty }}
-                  </div>
-                </div>
-              </div>
-              <div class="grouped-properties">
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'pressureStage' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding property-line-height align-to-bottom"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.pressureStage | productproperty) === 'Unknown'
-                    }"
-                  >
-                    {{ entity.pressureStage | productproperty: 'PN ':true }}
-                  </div>
-                </div>
-                <div *ngIf="isPumpSelector">
-                  <div class="property-row-container ">
                     <div
                       class="col-6 property-label-padding label-text property-line-height"
                     >
-                      {{ 'nominalVolumeFlowRate' | translate }}
+                      {{ t(property.propertyName) }}
                     </div>
                     <div
                       class="col-6 no-padding text-overflow property-line-height align-to-bottom"
+                      [ngClass]="{
+                        grayColor: entity[property.productProperty] === unknown
+                      }"
                       placement="left"
                     >
                       {{
-                        entity.nominalVolumeFlowRate
-                          | productproperty: ' m&#179;/h'
+                        entity[property.productProperty] === unknown ||
+                        property.propertyName === 'category'
+                          ? t(entity[property.productProperty])
+                          : entity[property.productProperty]
                       }}
                     </div>
                   </div>
-                  <div class="property-row-container ">
-                    <div
-                      class="col-6 property-label-padding label-text property-line-height"
-                    >
-                      {{ 'dischargeHeadAtNominalFlowRate' | translate }}
-                    </div>
-                    <div
-                      class="col-6 no-padding text-overflow property-line-heigh align-to-bottom"
-                      placement="left"
-                    >
-                      {{ entity.dischargeHead | productproperty: ' m' }}
-                    </div>
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'temperatureRange' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.minimumMediumTemperature | productproperty) ===
-                          'Unknown' ||
-                        (entity.maximumMediumTemperature | productproperty) ===
-                          'Unknown'
-                    }"
-                  >
-                    {{
-                      entity.minimumMediumTemperature
-                        | productproperty: ' &#8451;'
-                    }}
-                    -
-                    {{
-                      entity.maximumMediumTemperature
-                        | productproperty: ' &#8451;'
-                    }}
-                  </div>
-                </div>
-                <div class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'mdpAt' | translate | productproperty: ' 20&#8451;' }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    [ngClass]="{
-                      grayColor:
-                        (entity.maximumPressureDifference | productproperty) ===
-                        'Unknown'
-                    }"
-                  >
-                    {{
-                      entity.maximumPressureDifference | productproperty: ' bar'
-                    }}
-                  </div>
-                </div>
-                <div *ngIf="isPumpSelector" class="property-row-container ">
-                  <div
-                    class="col-6 property-label-padding label-text property-line-height"
-                  >
-                    {{ 'motorPower' | translate }}
-                  </div>
-                  <div
-                    class="col-6 no-padding text-overflow property-line-height align-to-bottom"
-                    placement="left"
-                  >
-                    {{ entity.motorPower | productproperty: ' watt' }}
-                  </div>
-                </div>
+                </ng-container>
               </div>
             </div>
           </div>

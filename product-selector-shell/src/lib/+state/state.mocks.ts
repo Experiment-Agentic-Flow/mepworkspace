@@ -4,12 +4,12 @@
 
 import {
   ControlType,
-  ConnectionType
+  ConnectionType,
+  Product
 } from '@contentselectorworkspacenew/ps/util';
-import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class StateMocks {
-  static get product() {
+  static get product(): Product {
     return {
       category: 'BALANCINGVALVE',
       manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
@@ -19,28 +19,30 @@ export class StateMocks {
       name: '',
       diameter1Description: '12',
       diameter1DisplayingValue: '12 mm',
-      diameter1: 12,
+      diameter1: '12',
       diameter2Description: '10',
       diameter2DisplayingValue: '10 mm',
-      diameter2: 10,
-      valveAngle: NaN,
+      diameter2: '10',
+      valveAngle: 'unknown',
       portToPortLength: NaN,
+      portToPortLengthDisplayingValue: '-',
       type: 'Pressure regulator, Inside thread 20-80 kPa',
       etim: '-',
-      controlType: ControlType.Unknown,
+      controlType: ControlType.Unknown.toString(),
       specification: '-',
-      pressureStage: NaN,
+      pressureStage: 'unknown',
       image: 'assets/no-image.png',
-      maximumPressureDifference: NaN,
-      minimumMediumTemperature: NaN,
-      maximumMediumTemperature: NaN,
+      maximumPressureDifference: 'unknown',
+      minimumMediumTemperature: '-',
+      maximumMediumTemperature: '-',
+      temperatureRange: '-',
       gtin: '4021343326127',
       articleNumber: '124002A12',
       trimbimUrl: undefined,
-      nominalVolumeFlowRate: 0,
-      connectionType: ConnectionType.Flange,
-      motorPower: 1.1,
-      dischargeHead: 150
+      nominalVolumeFlowRate: '0',
+      connectionType: ConnectionType.Flange.toString(),
+      motorPower: '1.1',
+      dischargeHead: '150'
     };
   }
 

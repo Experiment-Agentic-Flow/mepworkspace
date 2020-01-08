@@ -2,33 +2,33 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { Entity } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { ControlType } from './controlType';
-import { ConnectionType } from './connectionType';
 
 export interface Product extends Entity {
   manufacturerName: string;
   diameter1Description: string;
   diameter1DisplayingValue: string;
-  diameter1: number;
+  diameter1: string;
   diameter2Description: string;
   diameter2DisplayingValue: string;
-  diameter2: number;
-  valveAngle: number;
-  pressureStage: number;
+  diameter2: string;
+  valveAngle: string;
+  pressureStage: string;
   image: string;
-  maximumPressureDifference: number;
-  minimumMediumTemperature: number;
-  maximumMediumTemperature: number;
+  maximumPressureDifference: string;
+  temperatureRange: string;
+  minimumMediumTemperature: string;
+  maximumMediumTemperature: string;
   articleNumber: string;
   gtin: string;
   trimbimUrl: string;
   type: string;
   specification: string;
   portToPortLength: number;
-  controlType: ControlType;
+  portToPortLengthDisplayingValue: string;
+  controlType: string;
   etim: string;
-  nominalVolumeFlowRate: number;
-  connectionType: ConnectionType;
-  motorPower: number;
-  dischargeHead: number;
+  nominalVolumeFlowRate: string;
+  connectionType: string;
+  motorPower: string;
+  dischargeHead: string;
 }

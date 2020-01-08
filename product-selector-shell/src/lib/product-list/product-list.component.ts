@@ -18,6 +18,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { ProductListHelper } from './product-list-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { HttpErrorResponse } from '@angular/common/http';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
   selector: 'app-product-list',
@@ -49,8 +50,34 @@ export class ProductListComponent implements OnInit {
 
   showLoadingScreen = false;
 
+  properties: {
+    propertyName: string;
+    productProperty: string;
+  }[];
+  propertyOfProduct = (name: keyof Product) => name;
+
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
+    // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
+    this.properties = [
+      {
+        propertyName: 'type',
+        productProperty: nameof<Product>('type')
+      },
+      {
+        propertyName: 'manufacturer',
+        productProperty: nameof<Product>('manufacturerName')
+      },
+      {
+        propertyName: 'specification',
+        productProperty: nameof<Product>('specification')
+      },
+      {
+        propertyName: 'articleNumber',
+        productProperty: nameof<Product>('articleNumber')
+      }
+    ];
+
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
