@@ -173,139 +173,121 @@ describe('PSEffects', () => {
     );
   });
 
-  using
-    .cases([
-      actions.loadCategoriesSuccess({
-        categories: ['VALVE', 'THREEWAYVALVE']
-      }),
-      null
-    ])
-    .it('loadDiameters', (actionDispatched, selectedCategory) => {
-      store.setState({
-        ...initialState,
-        Filters: { ...initialState.Filters, selectedCategory }
-      });
-      actions$ = hot('-a', {
-        a: actionDispatched
-      });
-      spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
-        of(StateMocks.diametersSet)
-      );
-
-      expect(psEffects.loadDiameters$).toBeObservable(
-        hot('-a', {
-          a: actions.loadDiametersSuccess({
-            diameters: StateMocks.diametersSet
-          })
-        })
-      );
+  it('loadDiameters', () => {
+    store.setState({
+      ...initialState,
+      Filters: { ...initialState.Filters, selectedCategory: null }
     });
-
-  using
-    .cases([
-      actions.loadCategoriesSuccess({
+    actions$ = hot('-a', {
+      a: actions.loadCategoriesSuccess({
         categories: ['VALVE', 'THREEWAYVALVE']
       })
-    ])
-    .it('loadDiameters - throw error', actionDispatched => {
-      actions$ = hot('-a', {
-        a: actionDispatched
-      });
-
-      spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
-        cold('#', {}, { message: 'Error', stack: {} })
-      );
-
-      expect(psEffects.loadDiameters$).toBeObservable(
-        hot('-(a|)', {
-          a: actions.displayError({ newError: { message: 'Error', stack: {} } })
-        })
-      );
     });
+    spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
+      of(StateMocks.diametersSet)
+    );
 
-  using
-    .cases([
-      actions.loadCategoriesSuccess({
-        categories: ['VALVE', 'THREEWAYVALVE']
-      }),
-      null
-    ])
-    .it('loadManufacturers', (actionDispatched, selectedCategory) => {
-      store.setState({
-        ...initialState,
-        Filters: { ...initialState.Filters, selectedCategory }
-      });
-
-      actions$ = hot('-a', {
-        a: actionDispatched
-      });
-
-      const manufacturers = [
-        {
-          name: 'Belimo',
-          id: 'id2',
-          productLineList: [
-            { id: 'idpl1', name: 'Belimo', manufacturerId: 'id1' }
-          ],
-          categories: new Set<string>(),
-          disabled: false
-        },
-        {
-          name: 'Spirax',
-          id: 'id2',
-          productLineList: [
-            { id: 'idpl1', name: 'Spirax Sarco', manufacturerId: 'id2' }
-          ],
-          categories: new Set<string>(),
-          disabled: false
-        },
-        {
-          name: 'Danfoss',
-          id: 'id3',
-          productLineList: [
-            { id: 'idpl1', name: 'Danfoss', manufacturerId: 'id3' }
-          ],
-          categories: new Set<string>(),
-          disabled: false
-        }
-      ];
-
-      spyOn(
-        (psEffects as any).dataService,
-        'getManufacturersAndProductLines'
-      ).and.returnValue(of(manufacturers));
-
-      expect(psEffects.loadManufacturers$).toBeObservable(
-        hot('-a', {
-          a: actions.loadManufacturersSuccess({
-            manufacturers
-          })
+    expect(psEffects.loadDiameters$).toBeObservable(
+      hot('-a', {
+        a: actions.loadDiametersSuccess({
+          diameters: StateMocks.diametersSet
         })
-      );
-    });
+      })
+    );
+  });
 
-  using
-    .cases([
-      actions.loadCategoriesSuccess({
+  it('loadDiameters - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadCategoriesSuccess({
         categories: ['VALVE', 'THREEWAYVALVE']
       })
-    ])
-    .it('loadManufacturers - throw error', actionDispatched => {
-      actions$ = hot('-a', {
-        a: actionDispatched
-      });
-
-      spyOn(
-        (psEffects as any).dataService,
-        'getManufacturersAndProductLines'
-      ).and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
-
-      expect(psEffects.loadManufacturers$).toBeObservable(
-        hot('-(a|)', {
-          a: actions.displayError({ newError: { message: 'Error', stack: {} } })
-        })
-      );
     });
+
+    spyOn((psEffects as any).dataService, 'getDiameters').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
+    );
+
+    expect(psEffects.loadDiameters$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
+  });
+
+  it('loadManufacturers', () => {
+    store.setState({
+      ...initialState,
+      Filters: { ...initialState.Filters, selectedCategory: null }
+    });
+
+    actions$ = hot('-a', {
+      a: actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      })
+    });
+
+    const manufacturers = [
+      {
+        name: 'Belimo',
+        id: 'id2',
+        productLineList: [
+          { id: 'idpl1', name: 'Belimo', manufacturerId: 'id1' }
+        ],
+        categories: new Set<string>(),
+        disabled: false
+      },
+      {
+        name: 'Spirax',
+        id: 'id2',
+        productLineList: [
+          { id: 'idpl1', name: 'Spirax Sarco', manufacturerId: 'id2' }
+        ],
+        categories: new Set<string>(),
+        disabled: false
+      },
+      {
+        name: 'Danfoss',
+        id: 'id3',
+        productLineList: [
+          { id: 'idpl1', name: 'Danfoss', manufacturerId: 'id3' }
+        ],
+        categories: new Set<string>(),
+        disabled: false
+      }
+    ];
+
+    spyOn(
+      (psEffects as any).dataService,
+      'getManufacturersAndProductLines'
+    ).and.returnValue(of(manufacturers));
+
+    expect(psEffects.loadManufacturers$).toBeObservable(
+      hot('-a', {
+        a: actions.loadManufacturersSuccess({
+          manufacturers
+        })
+      })
+    );
+  });
+
+  it('loadManufacturers - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadCategoriesSuccess({
+        categories: ['VALVE', 'THREEWAYVALVE']
+      })
+    });
+
+    spyOn(
+      (psEffects as any).dataService,
+      'getManufacturersAndProductLines'
+    ).and.returnValue(cold('#', {}, { message: 'Error', stack: {} }));
+
+    expect(psEffects.loadManufacturers$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
+  });
 
   it('setDisableMPropertyOnManufacturersSuccess', () => {
     actions$ = hot('-a', {
@@ -410,11 +392,7 @@ describe('PSEffects', () => {
   using
     .cases(
       [actions.changeCategory({ newCategory: 'VALVE' })],
-      [
-        actions.changeManufacturers({
-          newManufacturers: ['Belimo']
-        })
-      ]
+      [actions.changeManufacturers({ newManufacturers: ['Belimo'] })]
     )
     .it('setDisablePropertyOnDiametersSuccess', actionDispatched => {
       actions$ = hot('-a', {
@@ -433,14 +411,11 @@ describe('PSEffects', () => {
         })
       );
     });
+
   using
     .cases(
       [actions.changeCategory({ newCategory: 'VALVE' })],
-      [
-        actions.changeManufacturers({
-          newManufacturers: ['Belimo']
-        })
-      ]
+      [actions.changeManufacturers({ newManufacturers: ['Belimo'] })]
     )
     .it(
       'setDisablePropertyOnDiametersSuccess - throw error',
@@ -463,6 +438,7 @@ describe('PSEffects', () => {
         );
       }
     );
+
   it('categoriesHideLoadingScreen', () => {
     actions$ = hot('-a', {
       a: actions.loadCategoriesSuccess({ categories: [] })
