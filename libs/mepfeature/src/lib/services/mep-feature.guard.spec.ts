@@ -4,6 +4,7 @@ import { Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { MepFeatureApi} from './../publicapi/MepFeatureApi';
 import { MepFeatureGuard } from './mep-feature.guard';
+import { MepFeatureService } from './rest-feature.service';
 
 describe('MepFeatureGuard', () => {
   let gguard: MepFeatureGuard;
@@ -14,20 +15,20 @@ describe('MepFeatureGuard', () => {
     }
   }
 
-  const appApi: MepFeatureApi = <any> {
-
+  const featureAPI: MepFeatureService = <any> {
     fetchFeatureFlags() {},
     get featureFlagsAcquired$() {return;},
+  }
+
+  const appApi: MepFeatureApi = <any> {
     get sessionAcquired$() {return;},
-
-
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [MepFeatureGuard,
         { provide: MepFeatureApi, useFactory: () => appApi }, 
-        { provide: Router, useClass: RouterStub }
+        { provide: MepFeatureService, useFactory: () => featureAPI }
       ]
     });
     gguard = TestBed.get(MepFeatureGuard);
@@ -38,7 +39,7 @@ describe('MepFeatureGuard', () => {
   }));
 
   it('should wait for flags', async () => {
-    const testFacade = TestBed.get(MepFeatureApi);
+    const testFacade = TestBed.get(MepFeatureService);
     spyOnProperty(testFacade, 'featureFlagsAcquired$').and.returnValue( hot('ek', {e: false, k: true})  );
 
     const expected$ = hot('-d', { d: true });
@@ -47,9 +48,10 @@ describe('MepFeatureGuard', () => {
 
   it('should wait for session', async () => {
     const testFacade = TestBed.get(MepFeatureApi);
+    const mepFeature = TestBed.get(MepFeatureService);
 
     spyOnProperty(testFacade, 'sessionAcquired$').and.returnValue(hot('ek', {e: false, k: true}) );
-    spyOn(testFacade, 'fetchFeatureFlags').and.callFake( () => {});
+    spyOn(mepFeature, 'fetchFeatureFlags').and.callFake( () => {});
     
     const expected$ = hot('-d', { d: true });
 

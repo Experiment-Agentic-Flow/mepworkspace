@@ -150,8 +150,8 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.ClearCreatedUnit: {
       state = {
         ...state,
-        created: null,
-        createdId: null
+        created: undefined,
+        createdId: undefined
       };
       break;
     }

@@ -238,7 +238,7 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
             itemRow = this.itemRows.firstOrDefault(ir => ir.id === itemIdOrRow);     
 
         if (itemRow) {
-            if (!this.library.isSampleLib && !itemRow.item.isNewRow){
+            if (!itemRow.item.isNewRow){
                 this.itemService.delete(itemRow.id).subscribe(
                     () => {
                         this.onItemRowDeleted(itemRow);
@@ -311,26 +311,29 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     }
 
     public onItemExpandedOrCollapsed(changed: {itemRow: ItemRow, isExpanded: boolean}) {
-      this.buildItemRows(this.library.items);
-      /*
-      let test = false;
-      
-      if (test)
-        return;
+        this.buildItemRows(this.library.items);
+        if (!changed.isExpanded) {
+            // Focus on icon of collapsed row
+            setTimeout(() => document.getElementById(`irc${changed.itemRow.id}:expand-collapse`).focus(), 250);
+        }
+        /*
+        let test = false;
+        
+        if (test)
+            return;
 
-      // unfortunately, changes to an expanded item do not get refreshed to the collapsed HTML elments, so we need to clone the item to force angular's hand  
-      if ( ! changed.isExpanded) {
-            const index = this.itemRows.findIndex(ir => ir.id === changed.itemRow.id);
-            if (index >= 0) {
-              const oldItemRow = this.itemRows[index];
-              let comp = ItemFormItemRowComponent.generateElementId(oldItemRow, "");
-                const cloned = new ItemRow(changed.itemRow.item, oldItemRow.collections, oldItemRow.jobCostCategoryWbsItems);
-                Object.assign(cloned, oldItemRow);
-                this.itemRows[index] = cloned;
-            }
-        }*/
+        // unfortunately, changes to an expanded item do not get refreshed to the collapsed HTML elments, so we need to clone the item to force angular's hand  
+        if ( ! changed.isExpanded) {
+                const index = this.itemRows.findIndex(ir => ir.id === changed.itemRow.id);
+                if (index >= 0) {
+                const oldItemRow = this.itemRows[index];
+                let comp = ItemFormItemRowComponent.generateElementId(oldItemRow, "");
+                    const cloned = new ItemRow(changed.itemRow.item, oldItemRow.collections, oldItemRow.jobCostCategoryWbsItems);
+                    Object.assign(cloned, oldItemRow);
+                    this.itemRows[index] = cloned;
+                }
+            }*/
     }
-
 
     public onItemDuplicated(clone: {itemRow: ItemRow, item: Item | CostItem}) {
         if (clone.item instanceof CostItem) {
@@ -589,15 +592,11 @@ export class ItemsContainerComponent implements OnInit,  AfterViewChecked {
     private onSnackbarUndo(data: any) {
         if (data.action == MoreKeys.Delete){
             // Restore soft-deleted
-            if (!this._library.isSampleLib){
-                this.itemService.restore(data.item.id).subscribe(
-                    () => this.onItemRestored(data.item),
-                    // TODO: Call showSnackbarError?
-                    error => console.log("Error restoring item " + data.item.id, error)
-                );
-            } else {
-                this.onItemRestored(data.item);
-            }
+            this.itemService.restore(data.item.id).subscribe(
+                () => this.onItemRestored(data.item),
+                // TODO: Call showSnackbarError?
+                error => console.log("Error restoring item " + data.item.id, error)
+            );
         }
     }
 
