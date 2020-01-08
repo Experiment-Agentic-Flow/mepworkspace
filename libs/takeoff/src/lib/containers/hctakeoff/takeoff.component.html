@@ -97,8 +97,11 @@
 </div>
 
 
-<div class="footer" [ngClass]="{ 'left-panel-padding' : collapseVisible }" *transloco="let t; read: 'takeoff.footer'">
+<div class="footer" *transloco="let t; read: 'takeoff.footer'">
   <div class="ticksheet-footer-controls">
+    <div class="control-section section-totals">
+      <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+    </div>
     <div class="control-section">
       <div class="inner-container grey-border-right" style="height:100%;">
         <div class="control-section-title">{{ t('scale') }}</div>
@@ -140,7 +143,6 @@
     </div>
   </div>
   <div class="pricing-button">
-    <mep-ticksheet-totals [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()"> {{ t('nextSummary') }}
     </button>
   </div>
