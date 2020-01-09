@@ -25,10 +25,10 @@ describe('AppComponent', () => {
         EffectsModule.forRoot([]),
         StoreModule.forRoot({}, {
           runtimeChecks: {
-            strictStateImmutability: false,
-            strictActionImmutability: false,
-            strictStateSerializability: false,
-            strictActionSerializability: false
+            strictStateImmutability: true,
+            strictActionImmutability: true,
+            strictStateSerializability: true,
+            strictActionSerializability: true
           }
         })
       ],
