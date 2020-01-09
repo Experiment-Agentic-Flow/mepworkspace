@@ -11,7 +11,6 @@
     </header>
   </div>
 
-
   <dx-data-grid id="gridIndirectLabor" #indirectLaborGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true">
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
@@ -73,7 +72,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;"
-            (click)="deleteIndirectLabor(data)"" title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" class="btn">
+            (click)="deleteIndirectLabor(data)" title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
           </span>
         </div>
