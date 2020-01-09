@@ -26,8 +26,9 @@ export class MepFeatureService {
       this.featureFlags.next(data);
     })
   }
-  
+
   requestFeatureFlags(): Observable<string[]> {
+    console.log('request feature flags');
     return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
   }
 

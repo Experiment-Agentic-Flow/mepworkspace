@@ -131,6 +131,13 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
+  it("should create cost library with 100 char length", () => {
+    const nameLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr"
+    component.name.value = nameLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
+  });
+
   it("should create cost library", () => {
     component.name.value = 'test';
 
@@ -149,31 +156,30 @@ describe(CreateComponent.name, () => {
     expect(newService).toHaveBeenCalled();
   });
 
-  /* TODO: Add expect to cases like this
   it('on Tab by esc key should navigate back to libraries page', () => {
+    const spy = spyOn(component, 'cancel');
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
-    fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by enter key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by enter key should switch on/off cost center toggle', () => {
+    const spy = spyOn(component, 'setSwitchOnOrOff');
     component.onTabKeySwitchGroup({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should switch on/off cost center toggle', () => {
     component.onTabKeySwitchGroup({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-  });*/
+    expect(spy).toHaveBeenCalled();
+  });
 
   it("should not create cost library with name as sample cost library", () => {
     component.name.value = "sample cost library";
@@ -182,14 +188,17 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
   });
 
-  /* TODO: Add expect to cases like this
-  it("choose available system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
+  it("should select available system wbses to create for cost library", () => {
+    let item = ({ id: '1', isSelected: true } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeTruthy();
   });
 
   it("unselect the selected system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: false } as ChipItem);
-  });*/
+    let item = ({ id: '1', isSelected: false } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeFalsy();
+  });
 
   it("create button should be disabled when cost center field has error", () => {
     component.enableOrDisableButtons = true;
