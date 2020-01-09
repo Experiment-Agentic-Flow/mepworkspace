@@ -46,3 +46,5 @@ export const environment = {
 
   logRocketProjectId: "4ozw0m/twine-stg"
 };
+
+///log rocket account: twine@mxdev.pro
