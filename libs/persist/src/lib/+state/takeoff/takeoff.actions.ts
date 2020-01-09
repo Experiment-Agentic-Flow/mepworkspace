@@ -124,7 +124,7 @@ export class ChangeTakeoffScale implements Action {
 
  export class StartNewRun implements Action {
   readonly type = TakeoffActionTypes.StartNewRun;
-  constructor( public drawingId: string, public options: any ) {}
+  constructor( public drawingId: string, public estimateId, public options: any ) {}
 }
 
  export class NewRunStarted implements Action {

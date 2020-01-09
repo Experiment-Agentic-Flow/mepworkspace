@@ -113,8 +113,8 @@ export class TakeoffFacade {
     this.store.dispatch(new ClearTakeoffCanvasCommand(id));
   }
 
-  startRun(drawingId: string, options?: any) {
-    this.store.dispatch(new StartNewRun(drawingId, options));
+  startRun(drawingId: string, estimateId: string, options?: any) {
+    this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
   updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[]){

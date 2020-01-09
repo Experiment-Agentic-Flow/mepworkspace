@@ -140,7 +140,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
         if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
           if (
-            changedProp.previousValue &&
             JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)
           ) {
             this.currentRotation = 0;
