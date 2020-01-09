@@ -12,7 +12,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
-import { RestFeatureService } from '@hcworkspace/mepfeature';
+import { MepFeatureService } from '@hcworkspace/mepfeature';
 
 const loggerConfig: LoggerConfig = <any>{};
 
@@ -51,7 +51,7 @@ describe('LicenseEffects', () => {
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: RestLicenseService, useValue: mockRestLicenseService },
-        { provide: RestFeatureService, useValue: mockRestFeatureService },
+        { provide: MepFeatureService, useValue: mockRestFeatureService },
         provideMockActions(() => actions)
       ]
     });

@@ -37,6 +37,13 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
 import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
 
+import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
+import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/+state/feature/feature.reducer';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+
+
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
@@ -44,7 +51,7 @@ const env = browserWindow['__environment'] || {}
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
   declarations: [AppComponent, TwineLocComponent],
   providers: [
-
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService }
   ],
   imports: [
     UtilsCommonModule,
@@ -61,6 +68,7 @@ const env = browserWindow['__environment'] || {}
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
+    StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -68,7 +76,9 @@ const env = browserWindow['__environment'] || {}
     AppRoutingModule,
     TwineCommonModule,
     UiCommonModule,
-    MepauthenticateModule.forRoot(<MepAuthConfig>{})
+    FeatureToggleModule,
+    MepauthenticateModule.forRoot(<MepAuthConfig>{}),
+    MepfeatureModule.forRoot(mepFeatureConfig)
   ],
   bootstrap: [AppComponent]
 })

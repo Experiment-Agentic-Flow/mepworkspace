@@ -160,7 +160,8 @@ export class ChipWbsBoxComponent {
         if (input) input.focus();
       }
     }
-
+    setTimeout(() => (document.getElementById(this.id + '-input') as HTMLInputElement).focus(), 250);
+    
     this.onCostCenterRemove.emit(item.id);
   }
 
