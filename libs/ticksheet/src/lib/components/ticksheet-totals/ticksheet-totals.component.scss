@@ -4,11 +4,20 @@
 
 .collapsed-ticksheet-footers {
     width: 449px;
+    height: 100%;
 }
 
 .collapsed-ticksheet-footers .total-holder{
     width: 224px;
     padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.collapsed-ticksheet-footers .total-holder .total-value{
+    margin-top: auto;
+    margin-bottom: auto;
+    height: 24px;
 }
 
 .collapsed-ticksheet-footers .total-holder:first-of-type {
