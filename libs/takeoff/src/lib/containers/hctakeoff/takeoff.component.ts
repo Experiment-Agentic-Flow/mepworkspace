@@ -67,6 +67,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
+  isEditingTicksheet = false;
 
   contextPosition = {
     position: 'absolute',
@@ -156,6 +157,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(),"narrow")
       }
     ));
+
+
   }
 
   private streamActiveScale() {
@@ -718,6 +721,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   expandPanel() {
     this.collapseVisible = true;
     this.takeoffFacade.collapseTicksheetPanel(false);
+  }
+
+  onEditingTicksheet(event) {
+    this.isEditingTicksheet = event;
   }
 
   ngOnDestroy() {
