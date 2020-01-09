@@ -44,5 +44,6 @@ export const environment = {
   unitURI: "https://dev-services.trimbleplatform.ninja/units",
   wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
 
-  logRocketProjectId: "4ozw0m/twine-dev"
+  logRocketProjectId: "bnggrb/twine-localhost"
 };
+///log rocket account: vasistan account
