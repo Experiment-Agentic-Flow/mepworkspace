@@ -262,8 +262,13 @@ export class ChipWbsBoxComponent {
           allowFocus = false;
       });
     }
-    if (allowFocus)
-      this.inputElem.nativeElement.focus();
+    if (allowFocus) {
+      let element = this.inputElem.nativeElement;
+
+      if (element) {
+        element.focus();
+      }
+    }
   }
 
   addingCostCenter() {
@@ -414,7 +419,7 @@ export class ChipWbsBoxComponent {
       if (this.textInput.hasError) {
         // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
         if (this.restoreFocusOnError) {
-          setTimeout(() => me.focus(), 100);
+          setTimeout(() => { if (me) me.focus(); }, 100);
         }
       } else {
         // if there is nowhere to tab to, do the editCompleted
