@@ -99,10 +99,10 @@ describe(CreateComponent.name, () => {
     fixture.detectChanges();
 
     component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeTruthy;
+    expect(component.enableOrDisableButtons).toBeTruthy();
 
     component.setSwitchOnOrOff();
-    expect(component.enableOrDisableButtons).toBeFalsy;
+    expect(component.enableOrDisableButtons).toBeFalsy();
   });
 
   it("should create cost library with any alphanumeric chars", () => {
@@ -131,6 +131,13 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
+  it("should create cost library with 100 char length", () => {
+    const nameLength = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*()_+|}{:?><abcdefghijklmnopqr"
+    component.name.value = nameLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
+  });
+
   it("should create cost library", () => {
     component.name.value = 'test';
 
@@ -141,7 +148,6 @@ describe(CreateComponent.name, () => {
     component.selectedSystemWbses({ id: '2', isSelected: true } as ChipItem);
 
     costLibraryService = TestBed.get(CostLibraryService);
-    console.log(JSON.stringify(costLibraryService));
     const newService = spyOn(costLibraryService, 'createCostLibrary').and.callThrough();
 
     component.createCostLibrary();
@@ -150,30 +156,29 @@ describe(CreateComponent.name, () => {
     expect(newService).toHaveBeenCalled();
   });
 
-
   it('on Tab by esc key should navigate back to libraries page', () => {
+    const spy = spyOn(component, 'cancel');
     component.onKeyUp({ keyCode: Key.Escape } as KeyboardEvent);
-    fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by enter key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should navigate back to libraries page', () => {
     component.onTabKeyEscape({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by enter key should switch on/off cost center toggle', () => {
+    const spy = spyOn(component, 'setSwitchOnOrOff');
     component.onTabKeySwitchGroup({ keyCode: Key.Enter } as KeyboardEvent);
     fixture.detectChanges();
-  });
+    expect(spy).toHaveBeenCalled();
 
-  it('on Tab by space key should switch on/off cost center toggle', () => {
     component.onTabKeySwitchGroup({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
   });
 
   it("should not create cost library with name as sample cost library", () => {
@@ -183,12 +188,16 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
   });
 
-  it("choose available system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: true } as ChipItem);
+  it("should select available system wbses to create for cost library", () => {
+    let item = ({ id: '1', isSelected: true } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeTruthy();
   });
 
   it("unselect the selected system wbses to create for cost library", () => {
-    component.selectedSystemWbses({ id: '1', isSelected: false } as ChipItem);
+    let item = ({ id: '1', isSelected: false } as ChipItem);
+    component.selectedSystemWbses(item);
+    expect(item.isSelected).toBeFalsy();
   });
 
   it("create button should be disabled when cost center field has error", () => {
@@ -208,7 +217,7 @@ describe(CreateComponent.name, () => {
     component.removeCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("should remove while editing cost center", () => {
@@ -218,7 +227,7 @@ describe(CreateComponent.name, () => {
     component.removeEditCostCenter('1');
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeFalsy;
+    expect(component.costCenters.length).toBe(0);
   });
 
   it("can update cost center", () => {
@@ -228,6 +237,6 @@ describe(CreateComponent.name, () => {
     component.updateCostCenter({ id: '1' } as ChipItem);
     fixture.detectChanges();
 
-    expect(component.costCenters).toBeTruthy;
+    expect(component.costCenters.length).toBe(1);
   });
 });

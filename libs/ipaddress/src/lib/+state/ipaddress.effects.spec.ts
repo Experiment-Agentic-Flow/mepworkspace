@@ -5,7 +5,7 @@ import { Observable, of } from 'rxjs';
 import { IpaddressEffects } from './ipaddress.effects';
 import { IpaddressConfig } from '@hcworkspace/ipaddress';
 import { IpaddressConfigService } from '../config/services/ipaddress-config.service';
-import { SessionAcquired } from '@hcworkspace/persist';
+import { SetToken } from '@hcworkspace/persist';
 import { IpaddressLoaded } from './ipaddress.actions';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
@@ -38,7 +38,7 @@ describe('IpaddressEffects', () => {
   });
 
   it('should return an IpaddressLoaded action with the ip address from service', () => {
-    actions$ = of(new SessionAcquired());
+    actions$ = of(new SetToken(<any>{}));
 
     const clientService = TestBed.get(ClientService);
     const ipData = { ip: '1.20.31.22' };

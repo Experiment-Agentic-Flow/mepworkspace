@@ -20,9 +20,9 @@
   font-size: 14pt;
 }
 
-.footer.left-panel-padding{
-  padding-left: 448px;
-}
+// .footer.left-panel-padding{
+//   padding-left: 448px;
+// }
 
 .ticksheet-footer-controls{
   display: flex;
@@ -86,7 +86,8 @@
 }
 
 .expanded-left-panel {
-  height: calc(100% - 44px);
+  height: calc(100% - 118px);
+  border-radius: 0px;
 }
 
 .sidebar-controls{
@@ -123,5 +124,12 @@ mep-takeoff-ticksheet {
 .takeoff-holder {
   margin-bottom: -40px;
   height: calc(100% + 40px);
-  margin-right: -24px;
+  margin-right: 0; //-24px
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+}
+
+.section-totals {
+  border-right: 1px solid #E2E2E7;
 }

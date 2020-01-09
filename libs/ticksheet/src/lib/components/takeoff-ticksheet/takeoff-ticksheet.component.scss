@@ -229,7 +229,7 @@
 }
 
 .takeoff-button-ost {
-  padding: 20px 0px;
+  padding: 0px 0px 20px 0px;
   border-bottom: 1px solid #E2E2E7;
 }
 
@@ -420,6 +420,10 @@
   align-items: center;
   justify-content: center;
   height: 100%;
+}
+
+.edited-cell-value {
+  font-weight: bold;
 }
 
 ::ng-deep #ticksheetGridView dx-select-box#groupedSystemsSelectBox{

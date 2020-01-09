@@ -22,7 +22,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY, Observable } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Currency } from './models/estimate';
+import { Currency, draft } from './models/estimate';
 
 
 interface TestSchema {
@@ -56,7 +56,7 @@ describe('EstimatesFacade', () => {
       physicalDrawings: [],
           currency: null,
       mcaaLaborChosen: false,
-      status: 'Draft'
+      status: draft
     });
   });
 

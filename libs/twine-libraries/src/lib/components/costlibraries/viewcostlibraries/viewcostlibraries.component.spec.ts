@@ -100,18 +100,21 @@ describe(ViewCostLibrariesComponent.name, () => {
 
   it('should display the delete popup', () => {
     const elem = document.getElementById("dialog-box") as HTMLElement;
-    expect(elem).toBeFalsy;
+    expect(elem).toBeNull();
 
+    const spy= spyOn(component, 'showDeletePopup');
     component.moreClicked('delete', library, null);
     fixture.detectChanges();
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
-    expect(elem1).toBeTruthy;
+    expect(elem1).toBeDefined();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should delete cost library', () => {
+    const spy= spyOn(component, 'showCostLibraryDeleteConfirmModal')
     component.showDeletePopup(library);
     fixture.detectChanges();
-    expect(library).toBeFalsy;
+    expect(spy).toHaveBeenCalled();
   });
 
   it('on Tab by space key should navigate to respective Cost Library page', () => {
