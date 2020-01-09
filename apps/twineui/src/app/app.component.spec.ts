@@ -20,6 +20,25 @@ import { PersistConfigService } from '@hcworkspace/persist';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { Key } from 'wijmo/wijmo';
+import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+
+const featureToggleData: any = {
+  Twine_Estimate: true
+};
+
+const menuItems: any = [
+  { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true }
+];
+const featureMenuItems: any = [
+  { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false, featureName: 'Twine_Estimate' }
+];
+const featureFacadeStub = {
+  get featureFlagData$() {
+    return of(featureToggleData);
+  }
+};
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'dx-popover', template: '' })
@@ -59,7 +78,7 @@ describe('AppComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule],
+      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule, FeatureToggleModule],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
@@ -68,7 +87,8 @@ describe('AppComponent', () => {
         { provide: PersistConfigService, useValue: {}},
         { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},
         { provide: MepAuthConfigService, useValue: {}},
-        { provide: LoggerConfigService, useValue: {}}
+        { provide: LoggerConfigService, useValue: {}},
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ]
     }).compileComponents();
   }));
