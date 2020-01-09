@@ -229,7 +229,7 @@ describe('ESEfects', () => {
       );
     });
 
-  fit('treeViewHideLoading$', () => {
+  it('treeViewHideLoading$', () => {
     actions$ = hot('-a', {
       a: actions.loadManufacturersSuccess({
         manufacturers: [],
