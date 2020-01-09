@@ -80,6 +80,9 @@
     background-color: $col_red_dark;
     color: $col_white;
   }
+  &:hover:disabled{
+    color: $col_white;
+  }
 }
 
 //Below was pulled from bootstrap-overrides file in App directory
