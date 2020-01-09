@@ -7,12 +7,7 @@ import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  ControlType,
-  ConnectionType
-} from '@contentselectorworkspacenew/ps/util';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { using } from 'jasmine-test-cases';
 import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
 
@@ -36,7 +31,7 @@ describe('ProductDetailsComponent', () => {
       imports: [
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();

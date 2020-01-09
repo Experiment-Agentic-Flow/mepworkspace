@@ -53,7 +53,7 @@ export class FiltersComponentDataMocks {
       'attributeSets.catalogArticle.data.Diameter1Description': '3/4\'\'',
       'item.data.category': 'VALVE',
       'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-      'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
+      'item.data.productLine': 'e1c23c32-0a5a-4d14-b5f9-7aec66c6c1ac'
     },
     {
       id: '4dd3db8a-416f-46d7-8103-4fdcc337b7d8',

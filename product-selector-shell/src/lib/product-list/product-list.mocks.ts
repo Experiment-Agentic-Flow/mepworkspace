@@ -9,82 +9,23 @@ import {
 
 export class ProductListMocks {
   static get componentResults() {
-    return {
-      id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Pressure regulator, Inside thread 20-80 kPa',
-            manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
-            productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
-            sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
-            category: 'BALANCINGVALVE'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter1: 12,
-            Diameter1Description: '12',
-            GTIN: '4021343326127',
-            ManufacturerArtNo: '124002A12',
-            ManufacturerUrl:
-              'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-            Type: 'Pressure regulator, Inside thread 20-80 kPa'
-          }
-        }
-      }
-    };
+    return productList;
   }
 
   static get componentWithDataNode() {
     return {
-      data: [
-        {
-          id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
-          attributeSets: {
-            item: {
-              data: {
-                name: 'Pressure regulator, Inside thread 20-80 kPa',
-                manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
-                productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
-                sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
-                category: 'BALANCINGVALVE'
-              }
-            },
-            catalogArticle: {
-              data: {
-                Diameter1: 12,
-                Diameter1Description: '12',
-                GTIN: '4021343326127',
-                ManufacturerArtNo: '124002A12',
-                ManufacturerUrl:
-                  'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-                Type: 'Pressure regulator, Inside thread 20-80 kPa'
-              }
-            }
-          }
-        }
-      ]
+      data: [productList]
     };
   }
 
   static get filterStoreMockWithNullSelectedCategory() {
-    return {
-      selectedCategory: undefined,
-      categories: ['VALVE, BALANCINGVALVE'],
-      selectedManufacturers: [],
-      selectedDiameter: 12,
-      searchedWord: ''
-    };
+    return filterStore;
   }
 
   static get filterStoreMockWithSelectedCategory() {
     return {
-      selectedCategory: 'VALVE',
-      categories: ['VALVE, BALANCINGVALVE'],
-      selectedManufacturers: [],
-      selectedDiameter: 12,
-      searchedWord: ''
+      ...filterStore,
+      selectedCategory: 'VALVE'
     };
   }
 
@@ -329,3 +270,37 @@ export class ProductListMocks {
     );
   }
 }
+
+const productList = {
+  id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+  attributeSets: {
+    item: {
+      data: {
+        name: 'Pressure regulator, Inside thread 20-80 kPa',
+        manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
+        productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
+        sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
+        category: 'BALANCINGVALVE'
+      }
+    },
+    catalogArticle: {
+      data: {
+        Diameter1: 12,
+        Diameter1Description: '12',
+        GTIN: '4021343326127',
+        ManufacturerArtNo: '124002A12',
+        ManufacturerUrl:
+          'https://www.sanha.com/en/about-sanha/downloads/brochures/',
+        Type: 'Pressure regulator, Inside thread 20-80 kPa'
+      }
+    }
+  }
+};
+
+const filterStore = {
+  selectedCategory: undefined,
+  categories: ['VALVE, BALANCINGVALVE'],
+  selectedManufacturers: [],
+  selectedDiameter: 12,
+  searchedWord: ''
+};
