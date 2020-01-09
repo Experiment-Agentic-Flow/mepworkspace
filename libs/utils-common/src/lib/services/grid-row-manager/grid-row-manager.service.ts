@@ -314,7 +314,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onKeyDown = (e) => {
-    if (e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex) {
+    if (e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
       this.newRowModel.reset();
       this.gridItems.pop();
 
