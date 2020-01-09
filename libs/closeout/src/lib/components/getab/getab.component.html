@@ -126,11 +126,11 @@
 <div class="closeout-footer" *transloco="let t; read: 'closeout.generalExpenses'">
   <div class="closeout-footer-initialcost">
     <div class="closeout-footer-title"> {{ t('geInitialCost') }}</div>
-    <div class="closeout-footer-value"> {{ currencySymbol$ | async }}{{ (generalExpenseAsync | async)?.generalExpenseInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+    <div class="closeout-footer-value"> {{ currencySymbol$ | async }}{{ (generalExpense$ | async)?.generalExpenseInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
   </div>
 
   <div class="closeout-footer-totalcost">
     <div class="closeout-footer-title">{{ t('totalGeneralExpensesCost') }}</div>
-    <div class="closeout-footer-value"> {{ currencySymbol$ | async }}{{ (generalExpenseAsync | async)?.generalExpenseTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
+    <div class="closeout-footer-value"> {{ currencySymbol$ | async }}{{ (generalExpense$ | async)?.generalExpenseTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
   </div>
 </div>
