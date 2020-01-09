@@ -10,10 +10,10 @@ export const environment = {
   logoutUrl : "https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Ftwine.trimbleplatform.com%3A%2Flogin",
   authenticationURI : "https://services.trimbleplatform.com/authentications",
   licenseURI : "https://services.trimbleplatform.com/licenses",
-  estimateURI : "https://services.trimbleplatform.ninja/estimates/estimate",
-  consumerURI : "https://services.trimbleplatform.ninja/estimates/consumer",
-  picklistURI : "https://services.trimbleplatform.ninja/estimates/picklist/v2",
-  systemURI : "https://services.trimbleplatform.ninja/estimates/system/v2",
+  estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
+  consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
+  picklistURI : "https://services.trimbleplatform.com/estimates/picklist/v2",
+  systemURI : "https://services.trimbleplatform.com/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
   takeoffURI : "https://services.trimbleplatform.com/takeoffs",
   toolsURI : "toolsuri-goes-here",
@@ -26,7 +26,7 @@ export const environment = {
   pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
   mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
-  socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
+  socketsURI : "wss://services.trimbleplatform.com/sockets/ws",
   loggerURI : "",
 
   licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
@@ -40,10 +40,12 @@ export const environment = {
   trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
   ipServiceURI: "https://api.ipify.org?format=json",
 
-  costLibraryURI: "https://services.trimbleplatform.ninja/costlibraries",
-  unitURI: "https://services.trimbleplatform.ninja/units",
-  wbsURI: "https://services.trimbleplatform.ninja/workbreakdowns",
+  costLibraryURI: "https://services.trimbleplatform.com/costlibraries",
+  unitURI: "https://services.trimbleplatform.com/units",
+  wbsURI: "https://services.trimbleplatform.com/workbreakdowns",
 
-  logRocketProjectId: "4ozw0m/twine-stg"
+  logRocketProjectId: "zszmdn/twine-prod"
 
 };
+
+///log rocket account: twine@raj.mxdev.pro
