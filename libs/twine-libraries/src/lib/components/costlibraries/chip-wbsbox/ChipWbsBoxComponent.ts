@@ -196,7 +196,12 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
-
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      if (input) {
+        input.focus()
+      }
+    }, 0);
     this.onEditCostCenterRemove.emit(item.id);
   }
 
