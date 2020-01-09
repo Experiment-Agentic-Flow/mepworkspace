@@ -238,9 +238,10 @@ describe('CostTypeTableComponent', () => {
     component.onUndoDelete(newData);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
+    expect(component.allCostTypes).toContain(newData);
   });
 
-  it('allCostTypes', () => {
+  it('add new cost type row while clicking add button', () => {
     component.addCostType();
     fixture.detectChanges();
     expect(component.hasCostTypeError).toBeTruthy();

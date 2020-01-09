@@ -66,6 +66,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Output() calibrateKnownLengthChangedEvent = new EventEmitter<any>();
   @Output() drawingSelectedEvent = new EventEmitter<any>();
   @Output() loadingEvent = new EventEmitter<any>();
+  @Output() currentlyEditingTicksheet = new EventEmitter<boolean>();
   items: TakeoffPartView[];
   systems: FlatSystemsView[];
   groupedSystems: any;
@@ -348,15 +349,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         if (propName === 'activeCommand') {
           if (!changedProp.currentValue) {
             this.isEditing = false;
+            this.currentlyEditingTicksheet.emit(false);
             this.editIndex = -1;
             this.clearPendingRunValues();
           } else if (changedProp.currentValue.command === 'changeTool') {
             this.isEditing = true;
+            this.currentlyEditingTicksheet.emit(true);
           } else if (
             changedProp.currentValue.command === 'cancelRun' &&
             changedProp.currentValue.command === 'endRun'
           ) {
             this.isEditing = false;
+            this.currentlyEditingTicksheet.emit(false);
             this.editIndex = -1;
             this.clearPendingRunValues();
           }
@@ -502,6 +506,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.canEdit(e)) {
       e.cancel = true;
       e.isEditing = false;
+      this.currentlyEditingTicksheet.emit(false);
     } else {
       //this.editIndex = e.component.getRowIndexByKey(e.key);
 
@@ -589,6 +594,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
     this.isEditing = true;
+    this.currentlyEditingTicksheet.emit(true);
     this.editIndex = 0;
     if (this.activeAuditTrail.length > 1) {
       // Focus on the second cell if this isn't the first takeoff
@@ -650,6 +656,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       command = COMMAND.cancelRun;
     }
     this.isEditing = false;
+    this.currentlyEditingTicksheet.emit(false);
     this.clearPendingRunValues();
 
     if (command) {
@@ -708,6 +715,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   saveData() {
     this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
+    this.currentlyEditingTicksheet.emit(false);
     this.editIndex = -1;
   }
 
@@ -732,6 +740,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.takeoffTicksheetCanvasEvent.emit({ command: command, commandArgs: commandArgs, message: null });
     }
     this.isEditing = false;
+    this.currentlyEditingTicksheet.emit(false);
     this.editIndex = -1;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
   }
@@ -747,6 +756,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.clearPendingRunValues();
       this.isEditing = false;
+      this.currentlyEditingTicksheet.emit(false);
       this.editIndex = -1;
       this.ref.detectChanges();
     }
@@ -806,6 +816,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       this.userQuantityEdit = false;
       this.isEditing = false;
+      this.currentlyEditingTicksheet.emit(false);
       this.editIndex = -1;
       //devnote: endrun is a canvas command instruction
       //so this does not prevent the ticksheet quantity manual

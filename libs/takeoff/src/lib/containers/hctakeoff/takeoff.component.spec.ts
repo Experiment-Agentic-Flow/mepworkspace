@@ -782,4 +782,15 @@ describe('TakeoffComponent', () => {
       expect(translationSpy).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('onEditingTicksheet', () => {
+    it('should change value of isEditingTicksheet', () => {
+      component.isEditingTicksheet = true;
+      component.onEditingTicksheet(false);
+      expect(component.isEditingTicksheet).toBeFalsy();
+
+      component.onEditingTicksheet(true);
+      expect(component.isEditingTicksheet).toBeTruthy();
+    });
+  });
 });
