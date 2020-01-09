@@ -21,10 +21,10 @@
     <dxo-scrolling mode="virtual"></dxo-scrolling>
 
     <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
-    <div *transloco="let t; read: 'closeout.laborTab'">
+    <div *transloco="let t; read: 'closeout'">
       <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="{{ t('descriptionRequired') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.descriptionRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="hours" headerCellTemplate="hoursHeader" cellTemplate="defaultCell"
@@ -32,30 +32,30 @@
         <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
 
         <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-          message="{{ t('indirectLaborTab.hoursMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('indirectLaborTab.hoursRequired') }}"></dxi-validation-rule>
+          message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.hoursRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell" [width]="85"
         [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
         [editorOptions]="{ step:0 }">
         <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{ t('costMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('indirectLaborTab.costRequired') }}"></dxi-validation-rule>
+          message="{{ t('laborTab.costMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.costRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
         <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-          message="{{ t('burdenMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('burdenRequired') }}"></dxi-validation-rule>
+          message="{{ t('laborTab.burdenMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell" width="100"
         [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
         <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{ t('fringeMessage') }}"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="{{ t('fringeRequired') }}"></dxi-validation-rule>
+          message="{{ t('laborTab.fringeMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="precisionTwoCell" width="100">
@@ -70,7 +70,7 @@
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
           <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;"
-            (click)="$event.stopPropagation(); deleteRow(data)" title="{{ t('indirectLaborTab.deleteIndirectLabor') }}" class="btn">
+            (click)="$event.stopPropagation(); deleteRow(data)" title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" class="btn">
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
           </span>
         </div>
@@ -81,15 +81,15 @@
         {{ t('description') }}
       </div>
       <div *dxTemplate="let cell of 'hoursHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('indirectLaborTab.hours') }}
+          {{ t('laborTab.indirectLaborTab.hours') }}
         </div>
       <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
         ({{currencySymbol$ | async}})</div>
-      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('fringe') }}
+      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.fringe') }}
         ({{currencySymbol$ | async}})</div>
-      <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('indirectLaborTab.hourlyCost') }}
+      <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.indirectLaborTab.hourlyCost') }}
         ({{currencySymbol$ | async}})</div>
-      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('burden') }} (%)</div>
+      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.burden') }} (%)</div>
       <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}
         ({{currencySymbol$ | async}})</div>
     </div>

@@ -10,11 +10,11 @@
       <dxo-scrolling mode="virtual" useNative='false' showScrollbar="false"></dxo-scrolling>
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-      <div *transloco="let t; read:'closeout.laborTab'">
+      <div *transloco="let t; read:'closeout'">
         <!-- Column Definitions-->
         <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'">
-          <dxi-validation-rule type="required" message="{{t('descriptionRequired')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -27,21 +27,21 @@
         <dxi-column dataField="cost" headerCellTemplate="costTotalHeader" cellTemplate="precisionTwoCell"
           [allowEditing]="true" [cssClass]="'editable-cell'">
           <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-          message="{{t('costMessage')}}"></dxi-validation-rule>
+          message="{{t('laborTab.costMessage')}}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
           [allowEditing]="true" [cssClass]="'editable-cell'">
           <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-            message="{{t('burdenMessage')}}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{t('burdenRequired')}}"></dxi-validation-rule>
+            message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('laborTab.burdenRequired')}}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell"
           [allowEditing]="true" [cssClass]="'editable-cell'">
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="{{t('fringeMessage')}}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{t('fringeRequired')}}"></dxi-validation-rule>
+          message="{{t('laborTab.fringeMessage')}}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{t('laborTab.fringeRequired')}}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell"
@@ -56,13 +56,13 @@
         </div>
         <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{t('cost')}}
           ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{t('fringe')}}
+        <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.fringe')}}
           ({{currencySymbol$ | async}})</div>
         <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}}
           ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">{{'quantity' | transloco}}</div>
-        <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('burden')}} (%)</div>
+        <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.burden')}} (%)</div>
       </div>
 
       <!-- Cell Templates-->
