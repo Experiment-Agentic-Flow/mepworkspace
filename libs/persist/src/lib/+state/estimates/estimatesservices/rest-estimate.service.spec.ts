@@ -7,7 +7,7 @@ import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('RestEstimateService', () => {
@@ -29,7 +29,8 @@ describe('RestEstimateService', () => {
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         RestEstimateService,
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useFactory: () => config }
+        { provide: PersistConfigService, useFactory: () => config },
+        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
       ]
     });
 
