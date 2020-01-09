@@ -36180,7 +36180,7 @@ var MEPCanvas = (function (self) {
                 var path = self.objects.buildPath(event.path, options);
                 objectsToSave.push(path);
                 self.currentRun = objectsToSave;
-                self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
+              //  self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
             });
 
 
