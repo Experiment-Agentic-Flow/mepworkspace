@@ -66,7 +66,7 @@
       <!-- For TypeScript strings -->
     </div>
     <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" [focusOutHide]="true">
-      <hcworkspace-wbssettings *ngIf="showSettings" [wbsSettingsData]="wbsSettings"></hcworkspace-wbssettings>
+      <hcworkspace-wbssettings #wbsSettingsPanel></hcworkspace-wbssettings>
     </side-panel>
   </div>
 
@@ -90,7 +90,7 @@
     <span hidden id="WbsComponent_DeleteError" i18n="WbsComponent@@DeleteError">Error occured while deleting wbs
       item.</span>
     <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Title"
-      i18n="WbsTypeDeleteCantChangeOnlineWarning@@Title">Cannot take WBS to System-Level Table offline</span>
+      i18n="WbsTypeDeleteCantChangeOnlineWarning@@Title">Cannot take WBS System-Level Table offline</span>
     <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Paragraph"
       i18n="WbsTypeDeleteCantChangeOnlineWarning@@Paragraph">The
       selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
