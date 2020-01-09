@@ -160,8 +160,14 @@ export class ChipWbsBoxComponent {
         if (input) input.focus();
       }
     }
-    setTimeout(() => (document.getElementById(this.id + '-input') as HTMLInputElement).focus(), 250);
-    
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+
+      if (input) {
+        input.focus()
+      }
+    }, 250);
+
     this.onCostCenterRemove.emit(item.id);
   }
 
@@ -190,7 +196,12 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
-
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      if (input) {
+        input.focus()
+      }
+    }, 0);
     this.onEditCostCenterRemove.emit(item.id);
   }
 
@@ -277,7 +288,7 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
-      
+
       let textInput = document.getElementById(this.id + '-input');
       if (textInput)
         textInput.focus();
@@ -291,7 +302,7 @@ export class ChipWbsBoxComponent {
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
-    }   
+    }
     this.textInput.errorCode = '';
     return true;
   }
