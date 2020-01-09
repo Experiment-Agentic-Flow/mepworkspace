@@ -223,7 +223,7 @@ describe('ESEfects', () => {
       expect(esEffects.treeViewShowLoading$).toBeObservable(
         hot('-a', {
           a: actions.showTreeViewLoadingScreen({
-            showTreeViewLoading: true, manufacturers: [], noContent: true
+            showTreeViewLoading: true, manufacturers: [], noContent: false
           })
         })
       );
