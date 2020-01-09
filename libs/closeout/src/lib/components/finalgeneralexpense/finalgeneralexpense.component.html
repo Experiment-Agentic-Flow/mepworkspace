@@ -1,22 +1,22 @@
- <div class="row">
+ <div class="row" *transloco="let t; read: 'closeout'">
   <div class="col-4 grey-border-right">
     <div>
-      <div class="final-pricing-title"> General <br>
-        <div>Expenses <span class="clickable-text view-button" (click)="onViewGeneralExpense()">(View)</span> </div>
+      <div class="final-pricing-title"> {{ t('finalPricingTab.general') }} <br>
+        <div>{{ t('finalPricingTab.expenses') }} <span class="clickable-text view-button" (click)="onViewGeneralExpense()">({{ t('finalPricingTab.view') }})</span> </div>
       </div>
     </div>
   </div>
 
   <div class="col-2">
     <div class="final-pricing-subtotal">
-      <div>Sub-Total</div>
-        <p> {{ generalExpensePricingModel.subtotal | currency: (currencySymbol$ | async) }} </p>
+      <div>{{ t('subTotal') }}</div>
+        <p> {{ currencySymbol$ | async }}{{ generalExpensePricingModel.subtotal | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
     </div>
  </div>
 
   <div class="col-3 grey-border-right">
     <div class="final-pricing-adjustment">
-      <div>Adjustment</div>
+      <div>{{ t('finalPricingTab.adjustment') }}</div>
       <dx-number-box id="adjustment" [(value)]="generalExpensePricingModel.adjustment" format="#0.##%"
         (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
       </dx-number-box>
@@ -25,8 +25,8 @@
 
   <div class="col-3">
     <div class="final-pricing-total">
-      <div>Total</div>
-      <p> {{ generalExpensePricingModel.total | currency: (currencySymbol$ | async) }} </p>
+      <div>{{ 'total' | transloco }}</div>
+      <p> {{ currencySymbol$ | async }}{{ generalExpensePricingModel.total | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }} </p>
     </div>
   </div>
 </div>
