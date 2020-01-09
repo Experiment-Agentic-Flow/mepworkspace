@@ -108,7 +108,7 @@
         <mep-drawing-select
           [manageDrawings]="false"
           [showUploadDrawing]="true"
-          [isDisabled]="isEditingTicksheet"
+          [isDisabled]="isEditingTicksheet || (runActive$ | async)"
           (drawingSelectedEvent)="onDrawingSelected($event)" >
         </mep-drawing-select>
       </div>
