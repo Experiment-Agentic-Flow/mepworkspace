@@ -79,7 +79,7 @@ export class GridRowManagerService<T extends { id: string }> {
       .subscribe(() => {
         this.newRowModel.hasBeenAutoEdited = true;
         const targetIndex = this.config.newRowPosition === 'top' ? 0 : this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(x => x.id === this.newRowModel.key));
-        this.focusCell(targetIndex , 0);
+        this.focusCell(targetIndex, 0);
         this.editCell(targetIndex, 0);
       });
   }
@@ -100,12 +100,11 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('contentReady', this.onContentReady);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-    //this.dataGrid.instance.on('focusedCellChanged', this.onFocusedCellChanged);
 
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
-    this.dataGrid.paging.pageSize = 20; // Increasing this value will slow down the grid performance.
+    this.dataGrid.paging.pageSize = 30; // Increasing this value slows down the grid performance.
     this.dataGrid.repaintChangesOnly = true;
 
     // Add an "inserted" column to allow for sorting the new row at the specified position.
@@ -136,6 +135,7 @@ export class GridRowManagerService<T extends { id: string }> {
               columnInfo.hasPassedRequiredValidation = originalCallBack(e);
               return true; // Always report validation as having passed for a new row to the grid.
             }
+
           }
         });
       }
@@ -195,18 +195,16 @@ export class GridRowManagerService<T extends { id: string }> {
       this.editCell(this.newRowModel.rowIndex, 0);
       return; // Current new row is invalid
     }
-    
+
     // No native way to check for invalid cells. We would need to track this ourselves similar to the new row model but for all rows.
     if (this.dataGrid.instance.getRowElement(this.editingRowIndex) && this.dataGrid.instance.getRowElement(this.editingRowIndex).length === 1 &&
       this.dataGrid.instance.getRowElement(this.editingRowIndex)[0].getElementsByClassName('dx-datagrid-invalid')[0]) {
       return; // Existing row is invalid
     }
-
     this.gridItems.forEach(item => { delete item['inserted'] });
     const item = this.newRowModel.createNewRowData();
     this.gridItems.push(<any>_.cloneDeep(item));
     this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
-
     return item.id;
   }
 
@@ -232,21 +230,21 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onContentReady = (e) => {
-    if(!this.newRowModel) return;
+    if (!this.newRowModel) return;
 
     if (!this.newRowModel.hasScrolledIntoView && this.config.newRowPosition === 'bottom') {
       setTimeout(() => {
         this.newRowModel.hasScrolledIntoView = true;
         var scrollable = e.component.getScrollable();
         scrollable.scrollTo(scrollable.scrollHeight());
-      }, 100);
+      }, 250);
     }
 
-   // Automatically enter the first cell of a new row into edit mode when:
+    // Automatically enter the first cell of a new row into edit mode when:
     // - The row has been automatically inserted at first load.
     // - The row has been automatically inserted and no other rows exist (occurs when a single new row is deleted).
     // - The row has been manually inserted.
-    if ((!this.newRowModel.hasBeenAutoEdited) && 
+    if ((!this.newRowModel.hasBeenAutoEdited) &&
       this.config.autoAddNewRow && this.newRowModel.key && this.editingRowIndex === -1 ||
       this.config.autoAddNewRow && this.newRowModel.key && this.gridItems.length === 1 ||
       !this.config.autoAddNewRow && this.newRowModel.key) {
@@ -261,7 +259,7 @@ export class GridRowManagerService<T extends { id: string }> {
     if (e.isEditing && e.data.id === this.newRowModel.key) {
       this.newRowEditing.next({ id: e.data.id, rowIndex: e.rowIndex, isEditing: true });
     }
-    else if(!e.isEditing && this.editingRowIndex !== -1 && e.data && e.data.id === this.newRowModel.key) {
+    else if (!e.isEditing && this.editingRowIndex !== -1 && e.data && e.data.id === this.newRowModel.key) {
       this.newRowEditing.next({ id: e.data.id, rowIndex: e.rowIndex, isEditing: false });
     }
   }
@@ -269,19 +267,19 @@ export class GridRowManagerService<T extends { id: string }> {
   /**
    * Fires on every cell change where the value was modified except for where the column specifies a custom validator.
   */
- private onRowValidating = (e) => {
-  if (!e.isValid && !e.brokenRules.find(x => !x.isValid)) {
-    e.isValid = true; // Edge case for new row where it is being reported invalid but no rules have actually been broken.
+  private onRowValidating = (e) => {
+    if (!e.isValid && !e.brokenRules.find(x => !x.isValid)) {
+      e.isValid = true; // Edge case for new row where it is being reported invalid but no rules have actually been broken.
+    }
+    else if (!e.isValid) {
+      this.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
+    }
   }
-  else if (!e.isValid) {
-    this.editCell(e.key.rowIndex, e.brokenRules.find(x => !x.isValid).columnIndex);
-  }
-}
 
-   /**
-   * Fires on every cell change if validation was successful.
-   * Note: This event will always fire for a new row that is being edited regardless of if "required" validations have failed as we purposely bypass them.
-   */
+  /**
+  * Fires on every cell change if validation was successful.
+  * Note: This event will always fire for a new row that is being edited regardless of if "required" validations have failed as we purposely bypass them.
+  */
   private onRowUpdating = (e) => {
     // Don't save if this is a new row and all the required fields have not been filled.
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
@@ -310,7 +308,6 @@ export class GridRowManagerService<T extends { id: string }> {
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
-      //this.rowIndexMap[e.key.id] = -1
       this.newRowModel.rowIndex = this.config.newRowPosition === 'top' ? 0 : this.gridItems.length - 1;
       this.deletedRow.next(e.key);
     }
