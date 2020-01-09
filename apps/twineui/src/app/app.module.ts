@@ -40,6 +40,8 @@ import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthentica
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
+import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/+state/feature/feature.reducer';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 
 const browserWindow = window || {};
@@ -66,6 +68,7 @@ const env = browserWindow['__environment'] || {}
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot (reducers, {metaReducers} ),
     EffectsModule.forRoot([OrchestrationEffects]),
+    StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreRouterConnectingModule.forRoot(),
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
@@ -73,6 +76,7 @@ const env = browserWindow['__environment'] || {}
     AppRoutingModule,
     TwineCommonModule,
     UiCommonModule,
+    FeatureToggleModule,
     MepauthenticateModule.forRoot(<MepAuthConfig>{}),
     MepfeatureModule.forRoot(mepFeatureConfig)
   ],
