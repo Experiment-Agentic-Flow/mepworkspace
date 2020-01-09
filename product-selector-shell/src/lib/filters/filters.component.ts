@@ -251,13 +251,11 @@ export class FiltersComponent implements OnInit {
    * Opens list
    */
   openList(event: any) {
-    if (event.event.keyCode === util.keyCodes.Tab) {
-      if (!event.component.opened) {
-        event.component.field().click();
-        this.currentElement = event.element;
-        this.dropdownContent = document.querySelector(util.dropdownContent);
-        this.removeMarginDropdown();
-      }
+    if (event.event.keyCode === util.keyCodes.Tab && !event.component.opened) {
+      event.component.field().click();
+      this.currentElement = event.element;
+      this.dropdownContent = document.querySelector(util.dropdownContent);
+      this.removeMarginDropdown();
     }
   }
 
@@ -316,14 +314,11 @@ export class FiltersComponent implements OnInit {
   }
 
   public displayRedBorder(event: any): boolean {
-    if (
+    return (
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
       !this.inputStartsWith
-    ) {
-      return true;
-    }
-    return false;
+    );
   }
 }
