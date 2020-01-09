@@ -56,6 +56,9 @@ import {
 } from './+state/unitsystems/unitsystems.reducer';
 import { UnitsystemsEffects } from './+state/unitsystems/unitsystems.effects';
 import { UnitsystemsFacade } from './+state/unitsystems/unitsystems.facade';
+import * as fromFeature from './+state/feature/feature.reducer';
+import { FeatureEffects } from './+state/feature/feature.effects';
+import { FeatureFacade } from './+state/feature/feature.facade';
 
 @NgModule({
   imports: [
@@ -79,7 +82,10 @@ import { UnitsystemsFacade } from './+state/unitsystems/unitsystems.facade';
     StoreModule.forFeature(UNITTYPES_FEATURE_KEY, unitTypeReducer, { initialState: unitTypeInitialState }),
     EffectsModule.forFeature([UnittypesEffects]),
     StoreModule.forFeature(UNITSYSTEMS_FEATURE_KEY, unitSystemReducer, { initialState: unitSystemInitialState }),
-    EffectsModule.forFeature([UnitsystemsEffects])
+    EffectsModule.forFeature([UnitsystemsEffects]),
+    EffectsModule.forFeature([UnitsystemsEffects]),
+    StoreModule.forFeature(fromFeature.FEATURE_FEATURE_KEY, fromFeature.featureReducer),
+    EffectsModule.forFeature([FeatureEffects])
   ],
   providers: [
     CostLibrariesFacade,
@@ -88,7 +94,8 @@ import { UnitsystemsFacade } from './+state/unitsystems/unitsystems.facade';
     WbsItemsFacade,
     UnitsFacade,
     UnittypesFacade,
-    UnitsystemsFacade
+    UnitsystemsFacade,
+    FeatureFacade
   ]
 })
 export class TwinePersistModule {
