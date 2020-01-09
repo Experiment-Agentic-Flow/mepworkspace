@@ -21,9 +21,9 @@
       <div *transloco="let t; read: 'closeout'">
         <!-- Column Definitions-->
         <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-          [allowEditing]="true" [editorOptions]="{ placeholder: t('descriptionPlaceholder') }" [cssClass]="'editable-cell'" width="150">
+          [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'" width="150">
           <dxi-validation-rule type="custom"
-            message="{{ t('geRequiredMessage') }}"
+            message="{{ t('generalExpenses.descriptionRequired') }}"
             [validationCallback]="validateNotEmpty">
           </dxi-validation-rule>
         </dxi-column>
