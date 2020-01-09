@@ -4,6 +4,7 @@ import * as _ from 'lodash';
 import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap } from 'rxjs/operators';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
+import { DxiDataGridColumn } from 'devextreme-angular/ui/nested/base/data-grid-column-dxi';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
@@ -113,6 +114,13 @@ export class GridRowManagerService<T extends { id: string }> {
     this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData));
 
     for (const property in config.newRowData) {
+
+    (<any>this.dataGrid.columns[0]).validationRules[0] = { message: '', type: "custom", validationCallback: ()=> { 
+      console.log("calling ours!");  
+      return true;
+      }
+    }
+
       const columnOptions = this.dataGrid.instance.columnOption(property);
       if (!columnOptions || columnOptions.dataField === 'id') continue;
 
@@ -121,10 +129,12 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
       if (config.newRowData[property] === null && columnOptions.validationRules) {
         if (columnOptions.validationRules.some(x => x.type === 'required')) {
-          throw (`Validator rules of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
+          //throw (`Validator rules of type="required" are not supported. Please implement a custom validator rule for column ${property}`);
         }
         this.newRowModel.columnInfo[columnOptions.visibleIndex].isRequired = true;
-        columnOptions.validationRules.filter((rule) => rule.type === 'custom').forEach(rule => {
+        
+        if(columnOptions.validationRules.filter((rule) => rule.type === 'custom').length > 0) {
+          const rule = columnOptions.validationRules.filter((rule) => rule.type === 'custom')[0];
           const originalCallBack = rule.validationCallback;
           rule.validationCallback = (e) => { // Wrap validation callback so we can bypass as neccessary.
             if (e.data.id !== this.newRowModel.key || this.newRowModel.areAllRequiredFieldsValid) {
@@ -135,9 +145,23 @@ export class GridRowManagerService<T extends { id: string }> {
               columnInfo.hasPassedRequiredValidation = originalCallBack(e);
               return true; // Always report validation as having passed for a new row to the grid.
             }
-
           }
-        });
+        }
+        
+        // .forEach(rule => {
+        //   const originalCallBack = rule.validationCallback;
+        //   rule.validationCallback = (e) => { // Wrap validation callback so we can bypass as neccessary.
+        //     if (e.data.id !== this.newRowModel.key || this.newRowModel.areAllRequiredFieldsValid) {
+        //       return originalCallBack(e); // Return the result of the original callback for existing rows or the current new row which has passed validation.
+        //     }
+        //     if (e.data['inserted'] && e.data.id === this.newRowModel.key) {
+        //       const columnInfo = this.newRowModel.columnInfo[columnOptions.visibleIndex];
+        //       columnInfo.hasPassedRequiredValidation = originalCallBack(e);
+        //       return true; // Always report validation as having passed for a new row to the grid.
+        //     }
+        //   }
+          
+        // });
       }
 
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field
@@ -268,6 +292,7 @@ export class GridRowManagerService<T extends { id: string }> {
    * Fires on every cell change where the value was modified except for where the column specifies a custom validator.
   */
   private onRowValidating = (e) => {
+    console.log("row validating");
     if (!e.isValid && !e.brokenRules.find(x => !x.isValid)) {
       e.isValid = true; // Edge case for new row where it is being reported invalid but no rules have actually been broken.
     }
