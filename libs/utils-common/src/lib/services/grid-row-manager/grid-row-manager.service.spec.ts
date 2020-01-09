@@ -6,7 +6,7 @@ describe('Grid Row Manager Service', () => {
   let dataGridStub: {
     instance: {
       addColumn, cancelEditData, columnOption, deleteRow, getCellElement, getRowElement, editCell, focus, refresh,
-      onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared,
+      onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared, getRowIndexByKey,
       onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged
     },
     ngOnDestroy
@@ -21,6 +21,9 @@ describe('Grid Row Manager Service', () => {
     };
     dataGridStub = <any>{
       dataSource: undefined,
+      editing: {},
+      scrolling: {},
+      paging: {},
       instance: {
         on: (name: string, event) => {
           // Hook up the stub with service subscribed events so we can test using the implemented event handlers.
@@ -38,6 +41,7 @@ describe('Grid Row Manager Service', () => {
         deleteRow: () => { },
         getCellElement: () => { },
         getRowElement: () => { return [{ getElementsByClassName() { return ({}) } }] },
+        getRowIndexByKey: () => {},
         editCell: () => { },
         addColumn: () => { },
         columnOption: () => ({ validationRules: [] }),
