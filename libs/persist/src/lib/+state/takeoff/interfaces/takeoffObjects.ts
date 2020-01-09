@@ -28,6 +28,11 @@ export interface AuditTrailRecord {
   laborTotal?: number;
   sortOrder?: Date;
   version?: number;
+  discountMultiplier?: number;
+  netPrice?: number;
+  discountMultiplierManuallyChanged?: boolean;
+  unitLaborManuallyChanged?: boolean;
+  netPriceManuallyChanged?: boolean;
 }
 
 export interface RunIncludes {

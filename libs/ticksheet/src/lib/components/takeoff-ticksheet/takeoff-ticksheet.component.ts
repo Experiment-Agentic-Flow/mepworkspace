@@ -353,7 +353,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             this.editIndex = -1;
             this.clearPendingRunValues();
           } else if (changedProp.currentValue.command === 'changeTool') {
-            this.isEditing = true;
+            //this.isEditing = true;
             this.currentlyEditingTicksheet.emit(true);
           } else if (
             changedProp.currentValue.command === 'cancelRun' &&
@@ -593,7 +593,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   addItem(event) {
     this.tickSheetDataGrid.instance.addRow();
     event.stopPropagation();
-    this.isEditing = true;
+    //this.isEditing = true;
     this.currentlyEditingTicksheet.emit(true);
     this.editIndex = 0;
     if (this.activeAuditTrail.length > 1) {
@@ -1157,7 +1157,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.picklistFacade.resetSelectedPicklist();
     }
 
-    this.takeoffFacade.startRun(this.activeDrawing.id, options);
+    this.takeoffFacade.startRun(this.activeDrawing.id, this.activeDrawing.estimateId, options);
   }
 
   addNewTakeoffSystemChanged(event) {

@@ -27,7 +27,8 @@
                     <mep-add-takeoff
                      [isRunActive]="runActive$ | async"
                      [isRunValid]="runValid$ | async"
-                     [isStartTakeoffAllowed]="isStartTakeoffAllowed$ | async"
+                     [isStartTakeoffAllowed]="(isStartTakeoffAllowed$ | async)"
+                     [isDisabled]="isEditing"
                      [groupedSystems]="groupedSystems"
                      [systems]="systems"
                      [sizes]="sizes$ | async"
@@ -91,6 +92,7 @@
                    [isRunActive]="runActive$ | async"
                    [isRunValid]="runValid$ | async"
                    [isStartTakeoffAllowed]="isStartTakeoffAllowed$ | async"
+                   [isDisabled]="isEditing"
                    [groupedSystems]="groupedSystems"
                    [systems]="systems"
                    [sizes]="sizes$ | async"

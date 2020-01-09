@@ -13,6 +13,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @Input() isRunActive = false;
   @Input() isRunValid = false;
   @Input() busy = false;
+  @Input() isDisabled = false;
   @Input() isStartTakeoffAllowed = false;
   @Input() newRunOptions = null;
 
@@ -94,6 +95,10 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
           else if(!this.newRun){ //newRun was cancelled outside of add takeoff
             this.resetNewTakeoff();
           }
+        }
+
+        if(propName=== 'isDisabled') {
+          console.log(this.isDisabled);
         }
 
       }
