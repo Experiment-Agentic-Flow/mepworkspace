@@ -21,10 +21,10 @@
     <div *transloco="let t; read: 'closeout'">
       <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
-          [editorOptions]="{ placeholder: t('indirectLaborTab.descriptionPlaceholder') }">
+          [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
           <dxi-validation-rule 
             type="custom" 
-            message="{{ t('descriptionRequired') }}"
+            message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}"
             [validationCallback]="validateNotEmpty">
           </dxi-validation-rule>
         </dxi-column>
