@@ -16,7 +16,7 @@
 
 <div class="footer">
   <div class="pricing-button">
-    <mep-ticksheet-totals [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
+    <mep-ticksheet-totals [fullScreenTicksheet]="true" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     <button id="btnNavigateSummary" class="btn btn-primary btn-lg btn-block" (click)="navigateSummary()">{{t('footer.nextSummary')}}
     </button>
   </div>
