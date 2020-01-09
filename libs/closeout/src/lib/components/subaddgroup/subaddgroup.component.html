@@ -1,9 +1,9 @@
 <div class="add-subcontractor-group">
-  <div>
+  <div *transloco="let t; read: 'closeout'">
     <header style="padding-bottom: 8px;">
       <dx-button id="btnAddSubContractorGroup" template="buttonTemplate" text="+ Add Indirect Labor" (onClick)="addSubContractorGroupClick();$event.stopPropagation;">
         <div *dxTemplate="let itemData of 'buttonTemplate'">
-            <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Sub-contractor Group
+            <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('subcontractorsTab.addSubcontractorGroup') }}
         </div>
       </dx-button>
     </header>
