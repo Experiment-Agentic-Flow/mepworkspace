@@ -48,6 +48,7 @@ describe('ESEfects', () => {
       ]
     }
   };
+
   const loadSelectablePropertiesExpectedResult = {
     selectablePropertiesContent: {
       ['Type']: [
