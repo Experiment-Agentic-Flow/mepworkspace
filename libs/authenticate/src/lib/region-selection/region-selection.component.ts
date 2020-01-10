@@ -1,4 +1,12 @@
-import { CustomerFacade, CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
+import {
+  CustomerFacade,
+  CompanySettings,
+  Customer,
+  RegionRecord,
+  LicenseFacade,
+  UKSettings,
+  USSettings
+} from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxFormComponent } from 'devextreme-angular';
@@ -14,11 +22,11 @@ import { TranslocoService } from '@ngneat/transloco';
 export class RegionSelectionComponent implements OnInit {
   @ViewChild(DxFormComponent, { static: true }) regionForm: DxFormComponent;
   companySettingsModel: CompanySettings = {
-    //TODO: change this with the identifier for the current customer
-    luckinsIdentifier: '94940055004600E4989D000059DF01070007B70037AAD559',
     region: null,
-    tenant: null
+    tenant: null,
+    regionSettings: null
   };
+
   regionsRecord: RegionRecord = {
     UK: this.translocoService.translate('region.UK'),
     US: this.translocoService.translate('region.US'),
@@ -37,7 +45,6 @@ export class RegionSelectionComponent implements OnInit {
   };
 
   buttonText: string;
-
   constructor(
     private customerFacade: CustomerFacade,
     private logsFacade: LogsFacade,
@@ -66,7 +73,12 @@ export class RegionSelectionComponent implements OnInit {
     if (this.companySettingsModel.region) {
       this.customerFacade.addCustomerSettings(this.companySettingsModel);
       this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
-        this.logsFacade.saveLog('Region ' + this.companySettingsModel.region +'  was added for the current customer ' + this.companySettingsModel.tenant);
+        this.logsFacade.saveLog(
+          'Region ' +
+            this.companySettingsModel.region +
+            '  was added for the current customer ' +
+            this.companySettingsModel.tenant
+        );
         this.goToEstimates();
       });
     }
