@@ -57,6 +57,4 @@ describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
         await pricedItemsPage.selectAllRows();
         expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })  
-    
-    
 });
