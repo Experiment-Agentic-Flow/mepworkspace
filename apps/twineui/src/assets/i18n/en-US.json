@@ -1,0 +1,36 @@
+{
+  "lastModified": "Last Modified",
+  "lastModifiedBy": "Last Modified By",
+  "createdOn": "Created On",
+  "delete": "Delete",
+  "wbs": {
+    "title": "Wbs System-Level Table",
+    "addButton": "ADD LEVEL {{value}}",
+    "addSuccess": "Wbs Item successfully added.",
+    "hierarchyAppliedTitle": "Hierarchy Levels Applied",
+    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confrim Delete WBS Hierarchy",
+      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+      "cantDeleteDescription": "The selected WBS hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting wbs item.",
+      "cantTakeOfflineTitle": "Cannot take WBS System-Level Table offline",
+      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
+    },
+    "itemsContainer": {
+      "deleteSuccess": "WBS Items successfully deleted."
+    },
+    "itemRowHeader": {
+      "code": "Code",
+      "description": "Description"
+    },
+    "setting": {
+      "title": "WBS Table Sharing",
+      "description": "Allow sharing of Wbs Table",
+      "online": "Online",
+      "offline": "Offline",
+      "hierarchiesTitle": "WBS Hierarchy Levels",
+      "hierarchiesNumberTitle": "Total Number Of Herarchies"
+    }
+  }
+}
