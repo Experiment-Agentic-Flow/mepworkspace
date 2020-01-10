@@ -1142,12 +1142,7 @@
           "options": {
             "main": "libs/twine-libraries/src/test.ts",
             "tsConfig": "libs/twine-libraries/tsconfig.spec.json",
-            "karmaConfig": "libs/twine-libraries/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/twine-libraries/karma.conf.js"
           }
         },
         "lint": {
