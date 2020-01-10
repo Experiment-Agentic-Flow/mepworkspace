@@ -3,11 +3,11 @@
  */
 
 import { AppPage } from './app.po';
-import { browser, logging, protractor } from 'protractor';
+import { browser, logging, protractor, by } from 'protractor';
 
 describe('Node solver App', async () => {
   let page: AppPage;
-  const sleepTime = 500;
+  const sleepTime = 1000;
 
   const backgroundColor = 'background-color';
   const fontStyle = 'font-style';
@@ -76,7 +76,7 @@ describe('Node solver App', async () => {
     await browser.wait(
       EC.elementToBeClickable(firstElement),
       sleepTime,
-      'First element from available solutions is not visible'
+      'First element from available solutions is not clickable'
     );
     await browser
       .actions()
@@ -225,6 +225,45 @@ describe('Node solver App', async () => {
         ].getText()} is not present in ${await elementsFromGridContainer.getText()}`
       );
     }
+  });
+
+  fit('Test 15 - should check if Available Solutions count is equal to actual solutions count.', async () => {
+    const thirdElementIndex = 2;
+    const thirdElement = page
+      .getElementFromGridContainer()
+      .get(thirdElementIndex);
+    await browser.wait(
+      EC.elementToBeClickable(thirdElement),
+      sleepTime,
+      'Third element from available solutions is not clickable'
+    );
+
+    await thirdElement.click();
+    await browser.driver.sleep(sleepTime);
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
+    await browser
+      .actions()
+      .sendKeys(protractor.Key.PAGE_DOWN)
+      .perform();
   });
 
   afterEach(async () => {
