@@ -1,6 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { Router } from '@angular/router';
 import { map, delay, tap } from 'rxjs/operators';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
 import { DrawingsConfig } from '../../config/drawings.config';
@@ -17,7 +16,7 @@ import { ClearToken, AuthState, LicenseFacade } from '@hcworkspace/persist';
 })
 export class DrawingComponent implements OnInit {
   
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private router: Router) {
+  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade) {
     
   }
 
