@@ -1,3 +1,4 @@
+import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
 import {  RegionalSettingsFactory, CompanySettings, UKSettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
@@ -85,6 +86,8 @@ export class CustomerEffects {
     run: (action: AddCompanySettings, state: CustomerState) => {
       return this.companySettingsService.addCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
+          this.logsFacade.saveLog('Region ' + action.payload.region + '  was added for the current customer ' +
+            action.payload.tenant);
           return new CompanySettingsLoaded(settings);
         })
       );
@@ -108,9 +111,9 @@ export class CustomerEffects {
         settings = <UKSettings>regionalSettingsObj;
         //TODO: change this with the identifier for the current customer
         settings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
-      }
+      }      
 
-      action.payload.regionSettings = settings;
+      action.payload.regionSettings = settings;      
       return new AddCompanySettings(action.payload);      
     })
   );
@@ -120,6 +123,7 @@ export class CustomerEffects {
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
     private restlicenseService: RestLicenseService,
-    private companySettingsService: CompanySettingsService
+    private companySettingsService: CompanySettingsService,
+    private logsFacade: LogsFacade
   ) {}
 }
