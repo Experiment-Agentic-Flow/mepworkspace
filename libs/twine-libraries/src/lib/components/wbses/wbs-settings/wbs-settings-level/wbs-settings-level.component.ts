@@ -28,7 +28,7 @@ export class WbsSettingsLevelComponent {
 
   public consts = WbsCreationComponentConsts;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) {}
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   validateHierarchyLevelKey(): boolean {
     if (
@@ -90,7 +90,11 @@ export class WbsSettingsLevelComponent {
         this.validateHierarchyLevelBlur();
 
         if (this.hierarchyLevel.nameLogic.hasError) {
-          this.textInput.input.nativeElement.focus();
+          let element = this.textInput.input.nativeElement;
+
+          if (element) {
+            element.focus();
+          }
         }
       }
 
