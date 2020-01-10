@@ -49,7 +49,7 @@
         </div>
       </div>
       <!-- Canvas -->
-      <mep-canvas [canvasCommand]="activeCommand" [userSettings]="activeUserSettings" [appSettings]="appSettings"
+      <mep-canvas [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
         [activeAnnotations]="activeAnnotations" [activeDrawing]="activeDrawing" [rotationChange]="currentRotation"
         (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
         (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)">

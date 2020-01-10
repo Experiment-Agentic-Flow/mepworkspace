@@ -52,7 +52,6 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     if (this.selection) {
       this.readContext(this.selection, this.tools);
     }
-    console.log('isvalid: '+ this.runValid);
   }
 
   readContext(contextInfo, tools) {

@@ -29434,6 +29434,7 @@ var MEPCanvas = (function(self) {
     selectMode: false,
     takeoffId: null
   };
+  self.runValid = false;
   self.toolProperties = {
     id: null,
     stroke: "#084a91",
@@ -29717,6 +29718,7 @@ var MEPCanvas = (function(self) {
   self.setActiveRevisionId = setActiveRevisionId;
   self.setActiveRevisionName = setActiveRevisionName;
   self.setBackgroundImage = setBackgroundImage;
+  self.setRunValid = setRunValid;
   self.loadAnnotations = loadAnnotations;
   self.loadDrawing = loadDrawing;
   self.rotateDrawing = rotateDrawing;
@@ -29900,6 +29902,10 @@ var MEPCanvas = (function(self) {
   function setActiveLayer(layer) {
     self.activeLayer = layer.name;
     self.activeLayerId = layer.id;
+  }
+
+  function setRunValid(valid) {
+    self.runValid = valid;
   }
 
   function lockCanvas(state) {
@@ -35294,7 +35300,7 @@ var MEPCanvas = (function(self) {
      //   e.originalEvent.bubbles = false;
         if (e.which === self.HOTKEYS.Enter) {
           /* end run */
-          endRun(null, true);
+          if(self.runValid) endRun(null, true);
         } else if (e.which === self.HOTKEYS.Escape) {
           if (objectsToSave.length > 1) {
             e.preventDefault(); //keep esc from reaching the ticksheet
@@ -36530,7 +36536,7 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("key:down", function(e) {
       if (isPointGroup() && e.which === self.HOTKEYS.Enter) {
-        endRun(true); //need to notify the outside world to end the run
+        if(self.runValid) endRun(true); //need to notify the outside world to end the run
       } else if (isPointGroup() && e.which === self.HOTKEYS.Escape) {
         if (objectsToSave.length > 1) {
           undo();

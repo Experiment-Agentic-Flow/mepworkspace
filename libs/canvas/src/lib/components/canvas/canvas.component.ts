@@ -37,6 +37,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() activeDrawing: any;
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
+  @Input() runValid: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -151,6 +152,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
           // this.currentRotation = 0;
           this.processDrawingChange(this.activeDrawing);
+        }
+
+        if(propName === 'runValid'){
+          this.MEPCanvas.setRunValid(changedProp.currentValue);
         }
       }
     }
