@@ -116,7 +116,7 @@ export class GridRowManagerService<T extends { id: string }> {
       const columnOptions = this.dataGrid.instance.columnOption(property);
       if (!columnOptions || columnOptions.dataField === 'id') continue;
 
-      // NOTE:  column Options visible index can start from either 1 or 0 depending on any hidden columns which is inconsistent and looks to be an issue 
+      // NOTE: Column Options visible index can start from either 1 or 0 depending on any hidden columns which is inconsistent and looks to be an issue 
       // with how it is being reported.
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
       if (config.newRowData[property] === null && columnOptions.validationRules) {
@@ -135,7 +135,6 @@ export class GridRowManagerService<T extends { id: string }> {
               columnInfo.hasPassedRequiredValidation = originalCallBack(e);
               return true; // Always report validation as having passed for a new row to the grid.
             }
-
           }
         });
       }
@@ -210,7 +209,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
    * Remove the row matching the specified id from the grid.
-   * */
+   */
   deleteRow(id: string) {
     const targetIndex = this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(item => item.id === id));
     if (targetIndex === undefined) return;

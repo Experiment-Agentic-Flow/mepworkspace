@@ -82,8 +82,8 @@
               <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
             </span>
           </div>
-
         </dxi-column>
+
         <!-- Column Header Templates-->
         <div *dxTemplate="let cell of 'costTotalHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
           ({{currencySymbol$ | async}})</div>
@@ -100,7 +100,6 @@
         <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }} (%)</div>
       </div>
 
-
       <!-- Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
@@ -116,12 +115,9 @@
         [attr.data-test-field]="cell.column.dataField">
         <div style="font-weight: bold;">{{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</div>
       </div>
-
-
     </dx-data-grid>
   </div>
 </div>
-
 
 <div class="closeout-footer" *transloco="let t; read: 'closeout.generalExpenses'">
   <div class="closeout-footer-initialcost">
