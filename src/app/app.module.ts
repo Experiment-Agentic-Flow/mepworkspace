@@ -31,8 +31,8 @@ import { httpLoader } from './transloco.loader';
       runtimeChecks: {
         strictStateImmutability: false,
         strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+        strictStateSerializability: true,
+        strictActionSerializability: true,
       }
     }),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
