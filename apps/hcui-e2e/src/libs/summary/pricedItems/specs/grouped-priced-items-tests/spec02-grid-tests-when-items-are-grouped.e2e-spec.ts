@@ -57,16 +57,4 @@ describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
         await pricedItemsPage.selectAllRows();
         expect(await pricedItemsPage.isApplyDiscountMultiplierButtonDisplayed()).toBeFalsy();
     })  
-    
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec2-grid-tests-when-items-are-grouped.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });
