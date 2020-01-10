@@ -106,7 +106,7 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingsLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browserWaitUntilUrlIs(browser.baseUrl +'/picklist', 120000);
+        await browserWaitUntilUrlIs(browser.baseUrl +'/systems', 120000);
     }
 
     async getContinueWithoutDrawingsLinkText(): Promise<string> {

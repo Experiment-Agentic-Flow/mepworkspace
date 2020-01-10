@@ -131,15 +131,5 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec4-total-price-summary-and-project-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });
