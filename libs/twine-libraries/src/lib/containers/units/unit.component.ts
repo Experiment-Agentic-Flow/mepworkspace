@@ -188,7 +188,7 @@ export class UnitComponent implements OnInit, OnDestroy {
           unitRow.divUnitRow.scrollIntoView();
         }
 
-        if (unitRow.unitInput && unitRow.unitInput.input) {
+        if (unitRow.unitInput && unitRow.unitInput.input && unitRow.unitInput.input.nativeElement) {
           unitRow.unitInput.input.nativeElement.focus();
         }
       }, 0);
