@@ -157,7 +157,7 @@ export class TakeoffEffects {
   @Effect()
   endRun$ = this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
     run: (action: EndNewRun, state: any) => {
-      if (state.takeoff.newRun) {
+      if (state.takeoff.newRun && state.takeoff.runValid) {
         const objectToSave: TakeoffDataModel = {
           groupId: state.takeoff.newRun.groupId,
           itemId: state.takeoff.newRun.itemId,
