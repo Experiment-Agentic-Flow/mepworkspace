@@ -64,7 +64,7 @@
   [takeoffItems]="takeoffItems" (selectedObjectEvent)="onSelectedObjectEvent($event)">
 </mep-selected-object-bar>
 
-<mep-context-menu [tools]="tools" [display]="displayContext" [position]="contextPosition" [selection]="contextInfo"
+<mep-context-menu [tools]="tools" [runValid]="runValid$ | async" [display]="displayContext" [position]="contextPosition" [selection]="contextInfo"
   (contextMenuEvent)="onContextMenuEvent($event)">
 </mep-context-menu>
 

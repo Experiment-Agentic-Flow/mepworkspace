@@ -21,6 +21,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() display: boolean;
   @Input() selection: any;
   @Input() tools: any;
+  @Input() runValid: boolean;
 
   @Output() contextMenuEvent = new EventEmitter<CanvasCommandRequest>();
 
@@ -51,6 +52,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
     if (this.selection) {
       this.readContext(this.selection, this.tools);
     }
+    console.log('isvalid: '+ this.runValid);
   }
 
   readContext(contextInfo, tools) {

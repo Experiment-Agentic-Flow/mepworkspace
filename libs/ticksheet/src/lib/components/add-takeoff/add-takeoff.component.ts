@@ -96,11 +96,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
             this.resetNewTakeoff();
           }
         }
-
-        if(propName=== 'isDisabled') {
-          console.log(this.isDisabled);
-        }
-
       }
     }
   }

@@ -8,7 +8,7 @@
 
 <!--TODO MOVE THESE TEMPLATES INTO THEIR OWN FILES-->
 <ng-template #runActiveTemplate let-contextInfo="selection">
-  <button class="btn btn-primary" id="btnEndRun" (click)="endRun()">End Run</button>
+  <button class="btn btn-primary" *ngIf="runValid" id="btnEndRun" (click)="endRun()">End Run</button>
   <button class="btn btn-primary" id="btnCancelRun" (click)="cancelRun()">Cancel Run</button>
   <!-- <button class="btn btn-primary" [hidden]="!supportsMulti" (click)="multiPageRun()">
     <i class="fa fa-link"></i>Multipage</button> -->

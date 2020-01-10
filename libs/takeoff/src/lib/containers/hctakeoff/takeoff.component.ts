@@ -123,6 +123,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
   runActive$ = this.takeoffFacade.runActive$;
+  runValid$ = this.takeoffFacade.runValid$;
   collapseVisible = true;
 
   constructor(

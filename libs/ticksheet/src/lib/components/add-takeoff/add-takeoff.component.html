@@ -138,6 +138,7 @@
             [step]="0"
             dataType="number"
             (onFocusIn)="onFocusInAction($event)"
+            [disabled]="!newTakeoff.flatId || !newTakeoff.itemId"
           >
           </dx-number-box>
           <label
