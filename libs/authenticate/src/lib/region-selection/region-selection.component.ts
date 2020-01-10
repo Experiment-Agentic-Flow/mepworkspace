@@ -47,7 +47,6 @@ export class RegionSelectionComponent implements OnInit {
   buttonText: string;
   constructor(
     private customerFacade: CustomerFacade,
-    private logsFacade: LogsFacade,
     private router: Router,
     private translocoService: TranslocoService
   ) {}
@@ -73,12 +72,6 @@ export class RegionSelectionComponent implements OnInit {
     if (this.companySettingsModel.region) {
       this.customerFacade.addCustomerSettings(this.companySettingsModel);
       this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
-        this.logsFacade.saveLog(
-          'Region ' +
-            this.companySettingsModel.region +
-            '  was added for the current customer ' +
-            this.companySettingsModel.tenant
-        );
         this.goToEstimates();
       });
     }
