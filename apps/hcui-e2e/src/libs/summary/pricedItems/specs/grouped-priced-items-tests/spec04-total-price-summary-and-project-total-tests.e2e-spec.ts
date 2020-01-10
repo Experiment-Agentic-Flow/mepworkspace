@@ -130,5 +130,4 @@ describe('Spec04 - Grouped Priced Items - Total price summary Tests', () => {
         const displayedProjectTotal = await pricedItemsPage.getProjectTotal();
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
-
 });

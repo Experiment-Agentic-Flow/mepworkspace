@@ -43,30 +43,7 @@ describe('Orchestration effects', () => {
     expect(service).toBeTruthy();
   }));
 
-  describe('navigateToDrawings$', () => {
-    it('should redirect to estimate-setup/drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is true', () => {
-      const router = TestBed.get(Router);
-      spyOn(router, 'navigate');
-
-
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(true);
-
-
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected, b: true });
-      const emits = [];
-
-      const subject = TestBed.get(OrchestrationEffects);
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
-      getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([estimateSelected, true]);
-
-      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: true } });
-    });
-
+  describe('navigateToEstimateSetup$', () => {
     it('should redirect to estimate-setup/drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is true', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
@@ -75,16 +52,11 @@ describe('Orchestration effects', () => {
       licenseFacade.featureScheduleItems$ = of(true);
 
       const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateCreated, b: true });
-      const emits = [];
+      actions$ = hot('--a', { a: estimateCreated });
 
       const subject = TestBed.get(OrchestrationEffects);
-
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
+      subject.navigateToEstimateSetup$.subscribe();
       getTestScheduler().flush();
-
-      expect(emits[0]).toEqual([estimateCreated, true]);
 
       expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
     });
@@ -93,45 +65,34 @@ describe('Orchestration effects', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
 
-
       const licenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.featureScheduleItems$ = of(false);
 
-
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('--a', { a: estimateSelected, b: false });
-      const emits = [];
+      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
+      actions$ = hot('--a', { a: estimateSelected });
 
       const subject = TestBed.get(OrchestrationEffects);
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
+      subject.navigateToEstimateSetup$.subscribe();
       getTestScheduler().flush();
 
-      expect(emits[0]).toEqual([estimateSelected, false]);
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
+  });
 
-    it('should redirect to drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is false', () => {
+  describe('navigateToDrawings$', () => {
+    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
 
-      const licenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.featureScheduleItems$ = of(false);
-
-      const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('--a', { a: estimateCreated, b: false });
-      const emits = [];
+      const estimateSelected: EstimateSelected = new EstimateSelected('id');
+      actions$ = hot('--a', { a: estimateSelected });
 
       const subject = TestBed.get(OrchestrationEffects);
 
-
-      subject.navigateToDrawings$.subscribe(e => emits.push(e));
+      subject.navigateToDrawings$.subscribe();
       getTestScheduler().flush();
 
-      expect(emits[0]).toEqual([estimateCreated, false]);
-
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
     });
   });
 
@@ -331,9 +292,6 @@ describe('Orchestration effects', () => {
     });
 
   });
-
-
-
 });
 
 

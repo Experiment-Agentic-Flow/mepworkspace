@@ -26,6 +26,7 @@ export class TicksheetPage {
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddItem'));
+  cancelEditButton = browser.element(by.id('btnCancelEdit'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
@@ -72,7 +73,7 @@ export class TicksheetPage {
   itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
   itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
-  itemDescriptionEnterItem = browser.element(by.css('[placeholder="Enter Item"][bindlabel="itemName"]'));
+  itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
 
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
@@ -223,6 +224,11 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
     await this.startTakeoffButton.click();
     await browserWaitUntilVisibilityOf(this.picklistDropDown, 120000);
+  }
+
+  async clickCancelEditTakeoffButton(): Promise<void> {
+    await browserWaitUntilElementIsClickable(this.cancelEditButton,120000);
+    await this.cancelEditButton.click();
   }
 
   async clickEndTakeoffButton(): Promise<void> {

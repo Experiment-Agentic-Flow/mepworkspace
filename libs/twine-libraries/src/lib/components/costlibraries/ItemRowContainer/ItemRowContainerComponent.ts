@@ -4,7 +4,7 @@ import { Expanded } from "../ItemsContainer/ItemsContainerComponent";
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
-import { CostVM as CostItem} from "apps/twineui/src/app/viewModel/cost";
+import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
@@ -17,8 +17,8 @@ import { Subject, Observable, Subscription } from "rxjs";
 import { Key } from "wijmo/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
-import { nameof } from "../../../utils/nameof"; 
-import { ItemFieldNames } from 'apps/twineui/src/app/dto/item'; 
+import { nameof } from "../../../utils/nameof";
+import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 
 @Component({
     selector: "item-row-container",
@@ -39,15 +39,15 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     @Input() itemRow: ItemRow;
     @Input() hidden: boolean;
     //@Input() item: Item;
-    @Input() itemColumnInfos: {fieldName: string, width: string}[];  //optional
-    @Input() testItemUniqueItemCode: {exists: (value: string) => boolean};
-    @Input() updated$: Observable<ItemUpdate<Item>>;    
-    @Output() fieldChanged = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object}>();
-    @Output() itemAdded = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
-    @Output() itemDeleted = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
-    @Output() itemDuplicated = new EventEmitter<{itemRow: ItemRow, item: Item | CostItem}>();
-    @Output() itemExpandedOrCollapsed = new EventEmitter<{itemRow: ItemRow, isExpanded: boolean}>();
-    
+    @Input() itemColumnInfos: { fieldName: string, width: string }[];  //optional
+    @Input() testItemUniqueItemCode: { exists: (value: string) => boolean };
+    @Input() updated$: Observable<ItemUpdate<Item>>;
+    @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object }>();
+    @Output() itemAdded = new EventEmitter<{ itemRow: ItemRow, item: Item | CostItem }>();
+    @Output() itemDeleted = new EventEmitter<{ itemRow: ItemRow, item: Item | CostItem }>();
+    @Output() itemDuplicated = new EventEmitter<{ itemRow: ItemRow, item: Item | CostItem }>();
+    @Output() itemExpandedOrCollapsed = new EventEmitter<{ itemRow: ItemRow, isExpanded: boolean }>();
+
     collapseChildWbsLists: Subject<any> = new Subject();
 
     public menuItems: DropdownItem[] = [];
@@ -62,7 +62,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         if (!this.selectedChipWbsTypes)
             return this._hierWbses;
 
-        this.selectedChipWbsTypes.forEach (wt => {
+        this.selectedChipWbsTypes.forEach(wt => {
             //if wt has no, or only one child wbs type, this is a flat type
             let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
 
@@ -82,14 +82,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         if (!this.selectedChipWbsTypes)
             return this._flatWbses;
 
-        this.selectedChipWbsTypes.forEach (wt => {
+        this.selectedChipWbsTypes.forEach(wt => {
             //if wt has no, or only one child wbs type, this is a flat type
             let child = this.library.systemWbsTypes.find(cwt => cwt.parentId == wt.id);
 
             if (child)
                 child = this.library.systemWbsTypes.find(cwt => cwt.parentId == child.id);
 
-            if (! child)
+            if (!child)
                 this._flatWbses.push(wt);
         });
 
@@ -106,12 +106,12 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     ngOnChanges(changes: SimpleChanges) {
         //console.log("ItemRowContainerComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
         //if (Object.keys(changes).any(key => key == this.nameof<ItemRowContainerComponent>("itemRow")))
-            this.initFromInputs();
-        
+        this.initFromInputs();
+
         if (changes[nameof<ItemRowContainerComponent>("updated$")])
             this.initFromUpdated();
 
-        if (changes["itemRow"] && changes["itemRow"].currentValue){
+        if (changes["itemRow"] && changes["itemRow"].currentValue) {
             this.menuItems.clear();
 
             let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
@@ -124,19 +124,19 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             menuItem.disabled = this.itemRow.item.pendingDelete;
             this.menuItems.push(menuItem);
 
-            if (this.isExpanded){
+            if (this.isExpanded) {
                 setTimeout(() => this.setTabsHeights(), 350);
             }
         }
     }
- 
+
     ngOnDestroy() {
         this.unsubscribeUpdated();
     }
 
     // convenient property via getter
     public get item(): Item {
-      return this.itemRow ? this.itemRow.item : undefined; 
+        return this.itemRow ? this.itemRow.item : undefined;
     }
 
 
@@ -146,15 +146,15 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     unsubscribeUpdated() {
         // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
         if (this._updatedSubscription) {
-            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription.unsubscribe();
             this._updatedSubscription = undefined;
         }
     }
 
     initFromUpdated() {
-      this.unsubscribeUpdated();
-      
-        if  ( ! this.updated$)
+        this.unsubscribeUpdated();
+
+        if (!this.updated$)
             return;
 
         this._updatedSubscription = this.updated$.subscribe(update => {
@@ -164,9 +164,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                 }
             }
         },
-        error => {
-            console.log(error);
-        });
+            error => {
+                console.log(error);
+            });
     }
 
     get id() {
@@ -194,13 +194,13 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 
     onExpandCollapseClick() {
-        if (this.itemRow.item.isNewRow || this.itemRow.errorIds.length){
+        if (this.itemRow.item.isNewRow || this.itemRow.errorIds.length) {
             return;
         }
-        
+
         //this.isExpanded = !this.isExpanded;
         //this.selected.item = this.isExpanded ? this.item : null;
-        const expanding =  ! this.expanded.itemRow;
+        const expanding = !this.expanded.itemRow;
         if (expanding) {
             //let div = document.getElementById("items-list");
             //let scrollTop = div.scrollTop;
@@ -215,14 +215,19 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             //this.expanded.itemRow.isExpanded = true;
             this.rowHelper.hilitingRow = this.item;
             //this.itemRowService.expandedItemRow = this.itemRow;
-            if (this.itemExpandedOrCollapsed){
-                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: true});
+            if (this.itemExpandedOrCollapsed) {
+                this.itemExpandedOrCollapsed.emit({ itemRow: this.itemRow, isExpanded: true });
             }
 
             setTimeout(() => {
                 // Set tabs' heights
                 this.setTabsHeights();
-                document.getElementById(`${this.id}:expand-collapse`).focus();
+                // Focus on icon of expanded row
+                let element = document.getElementById(`${this.id}:expand-collapse`);
+
+                if (element) {
+                    element.focus();
+                }
             }, 250);
         }
         else {
@@ -230,16 +235,16 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
             //this.itemRowService.collapsedRow = this.expanded.itemRow;
             //this.expanded.itemRow.isExpanded = false;
             this.expanded.itemRow = null;
-            if (this.itemExpandedOrCollapsed){
-                this.itemExpandedOrCollapsed.emit({itemRow: this.itemRow, isExpanded: false});
+            if (this.itemExpandedOrCollapsed) {
+                this.itemExpandedOrCollapsed.emit({ itemRow: this.itemRow, isExpanded: false });
             }
         }
     }
 
-    onResize() { 
+    onResize() {
         // TODO: Throttle resize events 
-        if (this.isExpanded) 
-            setTimeout(() => this.setTabsHeights(), 250); 
+        if (this.isExpanded)
+            setTimeout(() => this.setTabsHeights(), 250);
     }
 
     get allCostsCentersAreUnselected(): boolean {
@@ -247,8 +252,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         if (this.itemRow.collections.costCenters && this.itemRow.collections.costCenters.length > 0) {
             // yes, are no cost item rows being displayed?
             if (this.itemRow.costItems.length == 0) {
-                  // none are displayed, check if there are any costs for this item
-                  if (this.itemRow.item.costs && Object.keys(this.itemRow.item.costs).length > 0) {
+                // none are displayed, check if there are any costs for this item
+                if (this.itemRow.item.costs && Object.keys(this.itemRow.item.costs).length > 0) {
                     return true;  // filters must all be unselected
                 }
             }
@@ -278,14 +283,14 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
         const client = window.innerHeight;
         let div = document.getElementById(id1);
-        
+
         if (div !== undefined && div !== null) {
             const top = div.getBoundingClientRect().top;
 
             //the bottom should be 32 pixels up from the bottom of the interior of the browser window
             const height = Math.max(0, client - top - 32);
             div.style.height = height + "px";
-            
+
             // Apply same height to the other tab even if it's hidden
             div = document.getElementById(id2);
             if (div !== undefined && div !== null) {
@@ -330,7 +335,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                 lib.items[key] = item;
             }
         }
-    
+
         return lib;
     }
 
@@ -378,44 +383,44 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
     }
 */
     // rewrite of saveChanges above to receive changes object
-/*
-    saveChange2(item: Item, changes: object) {
-        const fieldNamesOfChanges = Object.keys(changes);
-        if (fieldNamesOfChanges.length > 0) {
-            const values = {id: this.item.id};
-            Object.assign(values, changes);
-            //save to db
-            // Controller's PartialUpdate doesn't return data
-            // TODO: Construct JsonPatch from changes before calling new update()
-            this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
-                const itemReturned = data;
-                fieldNamesOfChanges.forEach(fieldName => {
-                    const before = item[fieldName];
-                    const after = changes[fieldName];
-
-                    console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
-                    
-                    // update the item with the successful change
-                    item[fieldName] = after;
+    /*
+        saveChange2(item: Item, changes: object) {
+            const fieldNamesOfChanges = Object.keys(changes);
+            if (fieldNamesOfChanges.length > 0) {
+                const values = {id: this.item.id};
+                Object.assign(values, changes);
+                //save to db
+                // Controller's PartialUpdate doesn't return data
+                // TODO: Construct JsonPatch from changes before calling new update()
+                this.itemUpdateSub = this.itemService.update(values).subscribe(data => {
+                    const itemReturned = data;
+                    fieldNamesOfChanges.forEach(fieldName => {
+                        const before = item[fieldName];
+                        const after = changes[fieldName];
+    
+                        console.log("changed " + fieldName + " from \"" + before + "\" to \"" + after + "\"");
+                        
+                        // update the item with the successful change
+                        item[fieldName] = after;
+                    });
+                },
+                error => {
+                    //revert the value
+                    //this.item[field] = before;
+                    //TODO: let user know
+                    console.log("error updating item " + error);
                 });
-            },
-            error => {
-                //revert the value
-                //this.item[field] = before;
-                //TODO: let user know
-                console.log("error updating item " + error);
-            });
+            }
         }
-    }
-*/
+    */
     moreClicked(key: string) {
-        if (key == MoreKeys.Duplicate){
+        if (key == MoreKeys.Duplicate) {
             // Don't disable menu since duplicate is similar to add and not destructive
-            this.itemDuplicated.emit({itemRow: this.itemRow, item: this.item});
-        } else if (key == MoreKeys.Delete){
+            this.itemDuplicated.emit({ itemRow: this.itemRow, item: this.item });
+        } else if (key == MoreKeys.Delete) {
             this.item.pendingDelete = true;
             this.menuItems[0].disabled = this.menuItems[1].disabled = true;
-            this.itemDeleted.emit({itemRow: this.itemRow, item: this.item});
+            this.itemDeleted.emit({ itemRow: this.itemRow, item: this.item });
         }
     }
 
@@ -430,38 +435,38 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         itemRow.costItemUpdated(costItem, values);
 
 
-        this.fieldChanged.emit({itemRow: itemRow, item: costItem, values: values});
+        this.fieldChanged.emit({ itemRow: itemRow, item: costItem, values: values });
     }
 
     grandCostItemFieldChanged(itemRow: ItemRow, grandCostItem: GrandCostItem, values: object) {
-        this.fieldChanged.emit({itemRow: itemRow, item: grandCostItem, values: values});
+        this.fieldChanged.emit({ itemRow: itemRow, item: grandCostItem, values: values });
     }
 
     itemWasCreated() {
-        this.menuItems[0].visible = true;      
+        this.menuItems[0].visible = true;
     }
 
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     //costItemAdded(itemRow: ItemRow, costType: CostType) {
-        // const costItem = new CostItem();
-        // costItem.costType = costType;
-        // itemRow.item.costs[costType.code] = costItem;
-        
-        // this.applyCostItemsChange(itemRow);
+    // const costItem = new CostItem();
+    // costItem.costType = costType;
+    // itemRow.item.costs[costType.code] = costItem;
 
-        // this.itemAdded.emit({itemRow: itemRow, item: costItem});
+    // this.applyCostItemsChange(itemRow);
+
+    // this.itemAdded.emit({itemRow: itemRow, item: costItem});
     //}
-    
+
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
     //costItemRemoved(itemRow: ItemRow, costType: CostType) {
-        // const costItemToRemove = itemRow.item.costs[costType.code];
-        // delete(itemRow.item.costs[costType.code]);
+    // const costItemToRemove = itemRow.item.costs[costType.code];
+    // delete(itemRow.item.costs[costType.code]);
 
-        //  // TODO save the change to persist
-        //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
-        //  this.applyCostItemsChange(itemRow);
+    //  // TODO save the change to persist
+    //  alert(`pretend we saved-to-persist the removal of the CostType '${costType.name}' of the item '${itemRow.item.description}'`); 
+    //  this.applyCostItemsChange(itemRow);
 
-        //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
+    //  this.itemDeleted.emit({itemRow: itemRow, item: costItemToRemove});
     //}
 
     private applyCostItemsChange(itemRow: ItemRow) {
@@ -477,21 +482,21 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         //         itemRow.cloneCostsToCostCenter(itemRow.item.costs, cc);
         //     });
         // }
-        
+
         this.itemRow.loadItemRowCostItems();//costItems);
     }
 
     itemFieldChanged(itemRow: ItemRow, change: object) {
         //this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, fieldName: fieldName});
         //this.saveChange2(itemRow.item, values);
-        
+
         const values = change["values"];
         const fieldName = values["fieldName"];
-        
-        if (fieldName === nameof<Item>("id")){
+
+        if (fieldName === nameof<Item>("id")) {
             this.itemWasCreated();
             // Relay the message
-            this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
+            this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
             // TODO: Disable inputs if pending delete/duplicate?
         } else {
             // Reset height, esp. when adding first CT
@@ -500,7 +505,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
                 setTimeout(() => this.setTabsHeights(), 150);
             }
             // Relay the message
-            this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
+            this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
         }
     }
 
@@ -512,20 +517,20 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         const assign = {};
         assign[wbsItem.wbsType.code] = wbsItem;
         values[wbsesFieldName] = assign;
-        this.fieldChanged.emit({itemRow: itemRow, item: itemRow.item, values: values});
+        this.fieldChanged.emit({ itemRow: itemRow, item: itemRow.item, values: values });
     }
 
     onMouseEnter() {
-        if ( ! this.isExpanded)
+        if (!this.isExpanded)
             this.rowHelper.hoveringRow = this.item;
     }
 
     onMouseLeave() {
-        if ( ! this.isExpanded)
+        if (!this.isExpanded)
             this.rowHelper.hoveringRow = undefined;
     }
 
-    get bgColor(){
+    get bgColor() {
         if (this.isExpanded)
             return RowHelperColors.default;
         if (this.rowHelper.isHiliting(this.item))

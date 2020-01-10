@@ -142,10 +142,6 @@ export class SystemhostComponent implements OnInit {
   }
 
   validateCallBackSystemNotTaken(e) {
-    if (!this.systemSetupViewModel.id) {
-      this.systemSetupViewModel.id = Guid.create().toString();
-    }
-
     const result = this.beforeSavingSystem(e.value, this.systemSetupViewModel.id);
     e.isValid = result;
     return e.isValid;

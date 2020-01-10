@@ -20,6 +20,7 @@ export class EstimatesPage {
     deleteButtonOnDeleteEstimateDialogue = this.deleteEstimatePopUp.element(by.cssContainingText('span.dx-button-text', 'Delete'));
     selectedEstimateName = browser.element(by.id('estimate-name-header')).element(by.css('[data-test="selected-estimate-name"]'));
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
+    measurementUnitsRadioButtons = browser.element(by.css(".dx-radiogroup"));
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
@@ -133,6 +134,14 @@ export class EstimatesPage {
 
     async isLabourUnitsDisplayed(): Promise<boolean> {
         return await this.labourUnitsDropDown.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async isMeasurementUnitsDisplayed(): Promise<boolean> {
+        return await this.measurementUnitsRadioButtons.isDisplayed().then(() => {
             return true;
         }, () => {
             return false;

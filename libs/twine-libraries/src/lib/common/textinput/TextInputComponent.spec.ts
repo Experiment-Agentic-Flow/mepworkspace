@@ -95,4 +95,16 @@ describe(TextInputComponent.name, () => {
     helper.mustHaveIds([`${comp.id}Error`]);
     expect(comp.cssBorderBottom).toBe(BaseInputLogic.errorBorderBottom);
   });
+
+  it("can compact spaces", () => {
+    expect(comp.shouldCompactSpaces).toBeTruthy();
+
+    comp.onFocus();
+    comp.textInput.value = "a  b ";
+    comp.onFocusOut();
+    fixture.detectChanges();
+
+    expect(comp.textInput.hasChanges).toBeTruthy();
+    expect(comp.textInput.value).toBe("a b");
+  });
 });

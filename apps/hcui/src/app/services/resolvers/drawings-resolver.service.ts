@@ -3,25 +3,21 @@ import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@a
 import { of, throwError, merge, zip, combineLatest } from 'rxjs';
 import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
 import { Actions, ofType } from '@ngrx/effects';
-import { mapTo, switchMapTo, tap, filter, switchMap, take, race, finalize, map } from 'rxjs/operators';
-import { EstimatesActionTypes } from '@hcworkspace/persist';
+import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
 
 @Injectable()
 export class DrawingsResolverService implements Resolve<boolean> {
 
-  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router) {
-
-  }
+  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
-    
     this.drawingsFacade.loadAll();
     this.drawingsFacade.loadAllScales();
 
-    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = { } }  = this.router.getCurrentNavigation();
-    
-    if (!waitForResolver) { return of(true); }
+    const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
+
+    if (!waitForResolver) return of(true);
 
     const success$ = zip(
       this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoaded)),
@@ -31,7 +27,7 @@ export class DrawingsResolverService implements Resolve<boolean> {
       filter(([drawingsLoaded, scalesLoaded]) => drawingsLoaded && scalesLoaded),
       switchMapTo(this.drawingsFacade.allDrawings$),
       map((drawings) => {
-        if(drawings.filter(x => x.isDigitalDrawing).length > 0) {
+        if (drawings.filter(x => x.isDigitalDrawing).length > 0) {
           this.router.navigate(['takeoff']);
         } else {
           this.router.navigate(['ticksheet']);

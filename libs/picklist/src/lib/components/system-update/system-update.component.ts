@@ -17,7 +17,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
   isHovering: boolean;
-  scrolledCancelBtn = false;
+  scrolledRemoveBtn = false;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
 
@@ -34,11 +34,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   ngAfterContentChecked() {
-    if (this.isUpdate && !this.scrolledCancelBtn) {
-      const cancelBtn = document.getElementById('btnCancelSystem');
-      if (cancelBtn) {
-        this.scrolledCancelBtn = true;
-        cancelBtn.scrollIntoView();
+    if (this.isUpdate && !this.scrolledRemoveBtn) {
+      const removeButton = document.getElementById('btnRemoveSystemTop');
+      if (removeButton) {
+        this.scrolledRemoveBtn = true;
+        removeButton.scrollIntoView({ behavior: "smooth", block: 'center' });
       }
     }
   }
@@ -67,7 +67,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   onSaveSystem(e) {
-    this.scrolledCancelBtn = false;
+    this.scrolledRemoveBtn = false;
 
     const systemNameValidator = e.validationGroup.validate();
 
@@ -90,7 +90,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   onCancel(e) {
     e.stopPropagation();
     this.isHovering = true;
-    this.scrolledCancelBtn = false;
+    this.scrolledRemoveBtn = false;
 
     //  original values were getting lost on successive edits
     //  this.configuredSystem = this.configuredSystemCopy;
