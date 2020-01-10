@@ -1,3 +1,4 @@
+import {  RegionalSettingsFactory, CompanySettings, UKSettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -13,12 +14,12 @@ import {
   SelectCurrentCustomer,
   CompanySettingsLoaded,
   LoadCompanySettings,
-  AddCompanySettings
+  AddCompanySettings,
+  BuildRegionalSettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
-import { CompanySettings } from '../../license/models/company-settings.model';
 
 @Injectable()
 export class CustomerEffects {
@@ -93,6 +94,27 @@ export class CustomerEffects {
       return new CustomerLoadError(error);
     }
   });
+
+  @Effect()
+  buildRegionalSettings$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.BuildRegionalSettings),
+    map((action: BuildRegionalSettings) => {  
+      const regionalSettingsFactory = new RegionalSettingsFactory();
+      
+      let regionalSettingsObj = regionalSettingsFactory.buildSettings(action.payload.region);
+      let settings = null;
+
+      if(regionalSettingsObj instanceof UKSettings){
+        settings = <UKSettings>regionalSettingsObj;
+        //TODO: change this with the identifier for the current customer
+        settings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
+      }
+
+      action.payload.regionSettings = settings;
+      return new AddCompanySettings(action.payload);      
+    })
+  );
+
 
   constructor(
     private actions$: Actions,

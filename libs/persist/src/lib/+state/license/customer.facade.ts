@@ -9,7 +9,7 @@ import {
   SelectCurrentCustomer,
   CustomerSelectedError,
   LoadCompanySettings,
-  AddCompanySettings
+  BuildRegionalSettings
 } from './customer.actions';
 import { CompanySettings } from '../../license/models/company-settings.model';
 import { take } from 'rxjs/operators';
@@ -48,8 +48,8 @@ export class CustomerFacade {
     });
   }
 
-  addCustomerSettings(regionSettings: CompanySettings) {
-    this.store.dispatch(new AddCompanySettings(regionSettings));
+  addCustomerSettings(regionSettings: CompanySettings){
+    this.store.dispatch(new BuildRegionalSettings(regionSettings));
   }
 
   selectCustomer(customer: Customer) {
