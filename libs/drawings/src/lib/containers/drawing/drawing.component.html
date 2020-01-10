@@ -32,7 +32,7 @@
   </div>
 
   <div class="text-center" *ngIf="showContinueWithoutDrawings$ | async">
-    <a id="no-drawings-systems-link" href="javascript:void(0)" class="action-link" (click)="continueWithoutDrawings()">{{ 'drawings.continueWithoutDrawings' | transloco }}</a>
+    <a id="no-drawings-systems-link" class="action-link" [routerLink]="(scheduleItemsFeatureFlag$ | async) ? ['/estimate-setup/scheduleitems'] : ['/systems']">{{ 'drawings.continueWithoutDrawings' | transloco }}</a>
   </div>
 
   <div class="footer">
