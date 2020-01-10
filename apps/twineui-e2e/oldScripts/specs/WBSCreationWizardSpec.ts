@@ -6,7 +6,7 @@ import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { Common } from '../utils/common.util';
 import { Libraries } from "../pageObjects/librariesPage";
 import { NavigationHelper } from '../utils/navigationHelper.util';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 
 const loginPage = new LoginPage();
 const jsonCommon = require('../testData/commonData.json')

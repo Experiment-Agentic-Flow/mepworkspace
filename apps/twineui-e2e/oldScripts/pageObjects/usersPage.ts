@@ -5,7 +5,7 @@ import { RolesPermissions } from "./rolesPermissionsPage";
 import { NavigationHelper } from "../utils/navigationHelper.util";
 import { Common } from "../utils/common.util";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { CompanyDivisions } from "./divisionsCompanySettingsPage";
 
 

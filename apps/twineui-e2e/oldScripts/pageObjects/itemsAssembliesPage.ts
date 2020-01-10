@@ -1,8 +1,8 @@
 import { element, by, browser, protractor } from "protractor";
 import { Common } from "../utils/common.util";
-import { Libraries } from "../pageObjects/librariesPage";
+import { Libraries } from "./librariesPage";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
-import { MyGlobals } from '../../../twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 
 const common = new Common();
 const jsonItemsAssemblies = require('../testData/itemsAssembliesData.json');

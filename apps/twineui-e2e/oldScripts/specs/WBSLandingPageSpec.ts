@@ -1,7 +1,7 @@
 import { WBSCreationWizard } from "../pageObjects/wbsCreationWizardPage";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { WBSLandingPage } from "../pageObjects/wbsLandingPage";
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { LoginPage } from "../pageObjects/loginPage";
 import { NavigationHelper } from "../utils/navigationHelper.util";
 import { browser, protractor } from "protractor";

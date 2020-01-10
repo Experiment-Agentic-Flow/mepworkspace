@@ -1,9 +1,9 @@
 import { browser, element, by } from 'protractor';
 import { Common } from '../utils/common.util';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
-import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
+import { MyGlobals } from "../../globals";
+import { PrimaryProjectPage } from './primaryProjectPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
-import { EstimateLayoutPage } from '../pageObjects/estimateLayoutPage';
+import { EstimateLayoutPage } from './estimateLayoutPage';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { DashboardPage } from './dashboardPage';
 

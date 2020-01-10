@@ -7,7 +7,7 @@ import { ProjectInventory } from "../pageObjects/projectInventoryPage";
 import { Common } from "../utils/common.util";
 import { CreateNewProject } from '../pageObjects/createNewProjectPage';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 
 const loginPage = new LoginPage();
 const params = browser.params;

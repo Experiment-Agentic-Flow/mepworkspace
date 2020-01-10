@@ -7,7 +7,7 @@ import { NavigationHelper } from '../utils/navigationHelper.util';
 import { CreateNewProject } from '../pageObjects/createNewProjectPage';
 import { CreateNewEstimatePage } from '../pageObjects/createNewEstimatePage';
 import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { ProjectInventory } from "../pageObjects/projectInventoryPage";
 
 const loginPage = new LoginPage();

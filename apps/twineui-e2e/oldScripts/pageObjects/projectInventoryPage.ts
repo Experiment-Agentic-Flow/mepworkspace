@@ -1,7 +1,7 @@
 import { browser, by, element, protractor } from 'protractor';
-import { DashboardPage } from '../pageObjects/dashboardPage'
+import { DashboardPage } from './dashboardPage'
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 const dashboardPage = new DashboardPage();
 const browserWaitHelper = new BrowserWaitHelper();
 

@@ -1,6 +1,6 @@
 import { element, by, browser } from "protractor";
 import { Common } from "../utils/common.util";
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 
 const common = new Common();

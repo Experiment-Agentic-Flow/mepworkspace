@@ -8,7 +8,7 @@ import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';
 import { Libraries } from '../pageObjects/librariesPage';
 import { CostTypeTable } from '../pageObjects/costTypesTablePage';
 // import { UnitsTable } from '../pageObjects/unitsTablePage';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 import { CostLibraryCreationWizard } from "../pageObjects/costLibraryCreationWizard";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 

@@ -1,6 +1,6 @@
 import { browser, by, element, protractor } from 'protractor';
 import { Common } from "../utils/common.util";
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 

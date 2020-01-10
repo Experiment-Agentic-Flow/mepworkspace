@@ -1,7 +1,7 @@
 import { browser, by, element } from 'protractor';
-import { PrimaryProjectPage } from '../pageObjects/primaryProjectPage';
+import { PrimaryProjectPage } from './primaryProjectPage';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { Common } from '../utils/common.util';
 
 const jsonLeftNav = require('../testData/leftNavigationPanelData.json');
