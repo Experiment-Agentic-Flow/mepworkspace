@@ -203,7 +203,12 @@ export class SystemlevelTablesComponent implements OnInit {
       const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
-      this.myScrollContainer.nativeElement.focus();
+
+      let containerElement = this.myScrollContainer.nativeElement;
+
+      if (containerElement) {
+        containerElement.focus();
+      }
 
       if (ltype.type !== 'wbsType') {
         setTimeout(() => {
@@ -386,7 +391,10 @@ export class SystemlevelTablesComponent implements OnInit {
   }
 
   status(item: any, expandCollapseIcon: HTMLElement) {
-    expandCollapseIcon.focus();
+    if (expandCollapseIcon) {
+      expandCollapseIcon.focus();
+    }
+
     return (item.status = !item.status);
   }
 
