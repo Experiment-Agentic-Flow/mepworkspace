@@ -85,6 +85,4 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
         await pricedItemsPage.collapseGroups('Tee');
     })
-
-    
 });
