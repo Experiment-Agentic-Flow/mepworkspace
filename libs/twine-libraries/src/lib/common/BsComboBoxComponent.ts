@@ -136,7 +136,11 @@ export class BsComboBoxComponent extends BaseDropdown {
       this.onItem.next(item.key);
     }
 
-    document.getElementById(this.id + 'Button').focus();
+    let button = document.getElementById(this.id + 'Button')
+
+    if (button) {
+      button.focus();
+    }
 
     if (item.text != undefined) {
       this.isError = false;
