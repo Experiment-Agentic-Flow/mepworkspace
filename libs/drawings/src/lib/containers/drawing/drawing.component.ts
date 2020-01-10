@@ -63,14 +63,6 @@ export class DrawingComponent implements OnInit {
   fileUploadStarted() {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value +1);
   }
-
-  continueWithoutDrawings() {
-    // HON-2698: determine if 'schedule items' feature set, route accordingly
-    this.scheduleItemsFeatureFlag$.subscribe(scheduleItemsFeatureFlag => {
-      const newPath = scheduleItemsFeatureFlag ? 'estimate-setup/scheduleitems' : 'systems';
-      this.router.navigate([newPath], { state: { waitForResolver: false } });
-    })
-  }
   
   ngOnInit() {
     this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
