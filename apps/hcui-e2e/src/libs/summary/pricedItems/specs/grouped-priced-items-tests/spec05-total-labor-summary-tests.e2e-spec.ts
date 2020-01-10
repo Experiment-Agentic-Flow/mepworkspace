@@ -127,15 +127,5 @@ describe('Spec05 - Grouped Priced Items - Total labor summary Tests', () => {
         expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec5-total-labor-summary-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+   
 });
