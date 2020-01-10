@@ -14,11 +14,11 @@ export class AppPage {
   }
 
   getAvailableSolutionsLabel() {
-    return element(by.className('filter-label')).getText();
+    return element(by.className('filter-label'));
   }
 
   getSelectedSolutionLabel() {
-    return element(by.className('selected-label')).getText();
+    return element(by.className('selected-label'));
   }
 
   getGridContainer() {
@@ -27,5 +27,56 @@ export class AppPage {
 
   getElementFromGridContainer() {
     return this.getGridContainer().all(by.className('dx-row'));
+  }
+
+  getPropertiesFromGridContainer(index: any) {
+    return this.getElementFromGridContainer()
+      .get(index)
+      .element(by.className('desc-container'));
+  }
+
+  getNoSelectTextSpan() {
+    return element(by.className('no-select-text'));
+  }
+
+  getTextFromNoSelectTextSpan() {
+    return this.getNoSelectTextSpan().getText();
+  }
+
+  getConnectButton() {
+    return element(by.className('ok_button'));
+  }
+
+  getCancelButton() {
+    return element(by.className('cancel_button'));
+  }
+
+  getConnectButtonText() {
+    return this.getConnectButton().getText();
+  }
+
+  getCancelButtonText() {
+    return this.getCancelButton().getText();
+  }
+
+  getConnectButtonEnabledProperty() {
+    return this.getConnectButton().isEnabled();
+  }
+
+  getCancelButtonEnabledProperty() {
+    return this.getCancelButton().isEnabled();
+  }
+
+  getSolutionDetailContainer() {
+    return element(by.className('solution-details')).element(
+      by.className('solution-container')
+    );
+  }
+
+  getPropertyValuesFromDetailArea(index: any) {
+    return this.getSolutionDetailContainer()
+      .all(by.className('flex-row'))
+      .get(index)
+      .all(by.className('prop-description'));
   }
 }

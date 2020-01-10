@@ -19,6 +19,7 @@ exports.config = {
   baseUrl: 'http://localhost:4200/?environment=e2e-testing',
   framework: 'jasmine',
   jasmineNodeOpts: {
+    allScriptsTimeout: 30000,
     showColors: true,
     defaultTimeoutInterval: 30000,
     print: function() {}
@@ -30,5 +31,16 @@ exports.config = {
     jasmine
       .getEnv()
       .addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
+    let globals = require('protractor');
+    let browser = globals.browser;
+    browser
+      .manage()
+      .window()
+      .maximize();
+    browser
+      .manage()
+      .timeouts()
+      .implicitlyWait(10000);
+    browser.ignoreSynchronization = true;
   }
 };
