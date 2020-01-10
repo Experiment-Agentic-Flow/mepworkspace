@@ -1,7 +1,7 @@
 import { browser, element, by } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
-import { CreateNewProject } from '../pageObjects/createNewProjectPage';
+import { MyGlobals } from "../../globals";
+import { CreateNewProject } from './createNewProjectPage';
 import { Common } from '../utils/common.util';
 
 const jsonPrimaryProjectPage = require('../testData/primaryProjectPageData.json');

@@ -1,7 +1,7 @@
 import { browser, ElementFinder, element, by, protractor } from 'protractor';
 import * as moment from 'moment'
 import { BrowserWaitHelper } from './browserWaitHelper.util';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 
 let myGlobals = new MyGlobals();
 const browserWaitHelper = new BrowserWaitHelper();

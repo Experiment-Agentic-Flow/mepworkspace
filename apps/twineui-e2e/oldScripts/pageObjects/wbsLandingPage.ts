@@ -1,7 +1,7 @@
 import { element, by, browser, protractor } from "protractor";
 import { BrowserWaitHelper } from "../utils/browserWaitHelper.util";
 import { Libraries } from "./librariesPage";
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { Common } from "../utils/common.util";
 
 const browserWaitHelper = new BrowserWaitHelper();

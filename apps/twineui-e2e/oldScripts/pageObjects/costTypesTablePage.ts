@@ -2,7 +2,7 @@ import { element, by, browser, protractor } from "protractor";
 import { MyGlobals } from '../../globals';
 import { CompanyDivisions } from './divisionsCompanySettingsPage';
 import { Common } from "../utils/common.util";
-import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
+import { ItemsAssemblies } from "./itemsAssembliesPage";
 
 const jsonCostTypesTable = require('../testData/costTypesTableData.json');
 const jsonCommonData = require('../testData/commonData.json');

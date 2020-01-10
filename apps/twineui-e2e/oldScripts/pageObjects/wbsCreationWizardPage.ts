@@ -1,7 +1,7 @@
 import { element, by, browser, promise } from 'protractor';
 import { protractor } from 'protractor/built/ptor';
 import { Common } from '../utils/common.util';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { SystemLevelTables } from './systemLevelTable';
 import { NavigationHelper } from '../utils/navigationHelper.util';

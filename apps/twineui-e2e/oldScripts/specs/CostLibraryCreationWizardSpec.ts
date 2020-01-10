@@ -7,7 +7,7 @@ import { browser } from "protractor";
 import { LoginPage } from "../pageObjects/loginPage";
 import { protractor } from "protractor/built/ptor";
 import { LeftNavigationPanel } from '../pageObjects/leftNavigationPanel';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 import { ItemsAssemblies } from "../pageObjects/itemsAssembliesPage";
 import { SystemLevelTables } from "../pageObjects/systemLevelTable";
 import { WBSCreationWizard } from '../pageObjects/wbsCreationWizardPage';

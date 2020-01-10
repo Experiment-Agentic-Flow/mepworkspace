@@ -1,6 +1,6 @@
 import { element, by } from "protractor";
 import { Common } from '../utils/common.util';
-import { MyGlobals } from "../../../../apps/twineui-e2e/globals";
+import { MyGlobals } from "../../globals";
 
 const common = new Common();
 const jsonDashboard = require('../testData/dashboardData.json')

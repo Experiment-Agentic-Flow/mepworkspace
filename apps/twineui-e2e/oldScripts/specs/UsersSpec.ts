@@ -6,7 +6,7 @@ import { UsersPage } from '../pageObjects/usersPage'
 import { protractor } from 'protractor/built/ptor';
 import { RolesPermissions } from '../pageObjects/rolesPermissionsPage';
 import { Common } from '../utils/common.util';
-import { MyGlobals } from '../../../../apps/twineui-e2e/globals';
+import { MyGlobals } from '../../globals';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.util';
 import { NavigationHelper } from '../utils/navigationHelper.util';
 import { CompanyDivisions } from '../pageObjects/divisionsCompanySettingsPage';
