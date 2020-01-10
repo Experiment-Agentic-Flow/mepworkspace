@@ -31,22 +31,21 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
-
+    
     const hasFinishedDeleting$ = this.picklistFacade.allPicklists$.pipe(
-      skip(1),
-      distinctUntilChanged((previous, latest) => latest.length < previous.length),
+      distinctUntilChanged((previous, latest) => latest.length === previous.length),
       mapTo(true)
     )
     
     const hasFinishedCreating$ = this.creating$.pipe(
       distinctUntilChanged(), 
-      map(creating => !creating)
+      map(creating => !creating),
     );
-    const hasUserCancelled$ = this.isModifyingSystem$.pipe(
+    const hasUserCancelled$ = this.isModifyingSystem$.pipe(   
       map(modifying => !modifying)
     );
 
-    this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$)
+    this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
   }
 
   ngOnInit() {

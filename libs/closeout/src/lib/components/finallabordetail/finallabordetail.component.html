@@ -1,18 +1,18 @@
 <!-- <p>
   finallabordetail works!
 </p> -->
-<div class="grey-border-bottom">
+<div class="grey-border-bottom" *transloco="let t; read: 'closeout'">
   <div class="row line-item grey-border-bottom">
     <div class="col-10">
       <div class="line-item-title">
-        <span>Direct Labor <span class="clickable-text view-button" (click)="onViewDirectLabor()">(View)</span></span>
+        <span>{{ t('laborTab.directLabor') }} <span class="clickable-text view-button" (click)="onViewDirectLabor()">({{ t('finalPricingTab.view') }})</span></span>
       </div>
     </div>
 
     <div class="col-2">
       <div class="line-item-total">
-        <div>Total Cost</div>
-        <p> {{(laborPricing | async)?.directLaborTotalCost  | currency: (currencySymbol$ | async)}}</p>
+        <div>{{ t('totalCost') }}</div>
+        <p> {{ currencySymbol$ | async }}{{(laborPricing | async)?.directLaborTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</p>
       </div>
     </div>
   </div>
@@ -20,14 +20,14 @@
   <div class="row line-item grey-border-bottom">
     <div class="col-10">
       <div class="line-item-title">
-        <span>Breakdown Factoring <span class="clickable-text view-button" (click)="onViewBreakdownFactoring()">(View)</span></span>
+        <span>{{ t('laborTab.breakdownFactoring') }} <span class="clickable-text view-button" (click)="onViewBreakdownFactoring()">({{ t('finalPricingTab.view') }})</span></span>
       </div>
     </div>
 
     <div class="col-2">
       <div class="line-item-total">
-        <div>Total Cost</div>
-        <p> {{(laborPricing | async)?.breakdownFactoringTotalCost  | currency: (currencySymbol$ | async)}}</p>
+        <div>{{ t('totalCost') }}</div>
+        <p> {{ currencySymbol$ | async }}{{(laborPricing | async)?.breakdownFactoringTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</p>
       </div>
     </div>
   </div>
@@ -35,14 +35,14 @@
   <div class="row line-item">
     <div class="col-10">
       <div class="line-item-title">
-        <span>Indirect Labor <span class="clickable-text view-button" (click)="onViewIndirectLabor()">(View)</span></span>
+        <span>{{ t('laborTab.indirectLabor') }} <span class="clickable-text view-button" (click)="onViewIndirectLabor()">({{ t('finalPricingTab.view') }})</span></span>
       </div>
     </div>
 
     <div class="col-2">
       <div class="line-item-total">
-        <div>Total Cost</div>
-        <p> {{(laborPricing | async)?.indirectLaborTotalCost  | currency: (currencySymbol$ | async)}}</p>
+        <div>{{ t('totalCost') }}</div>
+        <p> {{ currencySymbol$ | async }}{{(laborPricing | async)?.indirectLaborTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</p>
       </div>
     </div>
   </div>
