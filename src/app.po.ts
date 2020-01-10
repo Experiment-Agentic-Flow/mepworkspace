@@ -25,6 +25,10 @@ export class AppPage {
     return element(by.id('gridContainer'));
   }
 
+  getScrollableContainer() {
+    return element(by.className('dx-scrollable-scroll-content'));
+  }
+
   getElementFromGridContainer() {
     return this.getGridContainer().all(by.className('dx-row'));
   }
@@ -78,5 +82,10 @@ export class AppPage {
       .all(by.className('flex-row'))
       .get(index)
       .all(by.className('prop-description'));
+  }
+  getLastRowElement() {
+    return this.getGridContainer()
+      .all(by.css('dx-row-lines'))
+      .last();
   }
 }
