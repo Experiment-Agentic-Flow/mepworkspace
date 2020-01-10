@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
@@ -6,7 +6,7 @@ import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -28,7 +28,8 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService) { }
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
@@ -93,6 +94,14 @@ export class WbsComponent implements OnInit, OnDestroy {
         }
       }
     });
+
+    this.translation.langChanges$.subscribe(
+      () => {
+        if (this.wbsTypeData) {
+          this.setBreadcrumbs(this.wbsTypeData.name);
+        }
+      }
+    )
   }
 
   ngOnDestroy() {
@@ -133,7 +142,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
     // TODO: Use right path if other than libraries
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Wbses'), '/libraries/wbsType']);
+    this.breadcrumbItems.push([this.translation.translate('wbs.breadcrumbTitle'), '/libraries/wbsType']);
     this.breadcrumbItems.push([libName, '']);
   }
 
@@ -189,12 +198,12 @@ export class WbsComponent implements OnInit, OnDestroy {
     this.showSettings = false;
     let wbs = this.allWbses.find(wbs => wbs.wbsHasError);
 
-    if(wbs){
+    if (wbs) {
       wbs.setFocusOnErrorElement();
     }
   }
 
-  onScroll(event: MouseEvent) {
+  onScroll() {
     // TwineCommon.hideDropdownOnScroll();
     // event.stopPropagation();
   }
