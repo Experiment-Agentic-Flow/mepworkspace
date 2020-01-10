@@ -1059,7 +1059,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {
-    if(this.isUKLicense) {
+    // used to make the difference between luckins items and custom items
+    let regexp = new RegExp('^cust_(\{{0,1}([0-9a-fA-F]){8}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){4}-([0-9a-fA-F]){12}\}{0,1})$');
+    let isCustomItem = regexp.test(fittingEntryId);
+
+    if(this.isUKLicense && !isCustomItem) {
       this.fetchPriceForLuckinsItems(fittingEntryId);
     } else {
       this.picklistFacade.selectItemSize(sizeId, rowIndex);
