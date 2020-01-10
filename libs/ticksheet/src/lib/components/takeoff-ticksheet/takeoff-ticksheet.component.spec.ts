@@ -909,27 +909,28 @@ describe('TakeoffTicksheetComponent', () => {
       expect(drawingSelect.manageDrawings).toBeFalsy();
     });
 
-    it('should disable the manage drawings options for the drawing selector when in graphical takeoff', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      takeoffFacade.isTicksheetCollapsed$ = of(true);
-      // takeoffFacade.allTakeoff$ = of(<any>[]);
+    //drawing select has been moved off this component during graphical takeoff
+    // it('should disable the manage drawings options for the drawing selector when in graphical takeoff', async () => {
+    //   const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    //   takeoffFacade.isTicksheetCollapsed$ = of(true);
+    //   // takeoffFacade.allTakeoff$ = of(<any>[]);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
-      drawingsFacade.selectedDrawing$ = of();
-      drawingsFacade.activeDrawingScale$ = of(undefined);
+    //   const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    //   drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
+    //   drawingsFacade.selectedDrawing$ = of();
+    //   drawingsFacade.activeDrawingScale$ = of(undefined);
 
-      const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      testFixture.componentInstance.enableOST = true;
-      testFixture.detectChanges();
-      await testFixture.whenStable();
+    //   const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    //   testFixture.componentInstance.enableOST = true;
+    //   testFixture.detectChanges();
+    //   await testFixture.whenStable();
 
-      const drawingSelect = testFixture.debugElement
-        .query(By.directive(DrawingSelectComponent))
-        .injector.get(DrawingSelectComponent);
+    //   const drawingSelect = testFixture.debugElement
+    //     .query(By.directive(DrawingSelectComponent))
+    //     .injector.get(DrawingSelectComponent);
 
-      expect(drawingSelect.manageDrawings).toBeFalsy();
-    });
+    //   expect(drawingSelect.manageDrawings).toBeFalsy();
+    // });
   });
 
   describe('showUploadDrawing$', () => {
