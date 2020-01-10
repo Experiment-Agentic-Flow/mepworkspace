@@ -6,6 +6,9 @@ import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
 import { takeWhile, switchMap, mapTo } from 'rxjs/operators';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
+import { map } from 'rxjs/operators';
+import DataSource from 'devextreme/data/data_source';
+import { Guid } from 'guid-typescript';
 
 export class LocalizedQuantityType {
   id: string;
@@ -24,8 +27,9 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   translator: any;
   showBusy$;
   dataSource: ScheduleItem[];
-  itemTypes: string[] = ['Equipment'];
   quantityTypes: LocalizedQuantityType[] = [];
+  itemTypesDataSource: DataSource;
+  itemTypes = [{name: 'Equipment',id: "test"}];
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -43,6 +47,8 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       .subscribe(items => {
         this.dataSource = [...items];
       });
+
+    this.itemTypesDataSource = new DataSource(this.itemTypes);
 
     this.quantityTypes = this.getQuantityTypes();
   }
@@ -68,6 +74,19 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     }
 
     this.gridService.initialize(this.dataGrid, config, this.dataSource);
+  }
+
+  addNewItemType(data) {
+    if (data.text) {
+      const newGuid = Guid.create().toString();
+      const newItem = {
+        name: data.text,
+        id: newGuid
+      };
+      this.itemTypesDataSource.store().insert(newItem);
+      this.itemTypesDataSource.load();
+      data.customItem = newItem;
+    }
   }
 
   deleteRow = (e) => {
