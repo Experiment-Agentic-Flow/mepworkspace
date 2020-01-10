@@ -140,15 +140,5 @@ describe('Spec08 - Grouped Priced Items - Multi level grouping and total labor s
         expect(displayedLaborTotal).toEqual(expectedLaborTotal + ' hrs');
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec8-total-labor-summary-and-multi-level-grouping-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+   
 });

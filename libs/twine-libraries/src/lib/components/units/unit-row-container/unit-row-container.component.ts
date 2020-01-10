@@ -537,8 +537,12 @@ export class UnitRowContainerComponent implements OnInit {
       if (this.unitRowPageX && this.unitRowPageX && focusNeeded) {
         setTimeout(() => {
           let element = (document.elementFromPoint(this.unitRowPageX, this.unitRowPageY) as HTMLElement);
-          element.click();
-          element.focus();
+
+          if (element) {
+            element.click();
+            element.focus();
+          }
+          
           this.unitRowPageX = undefined;
           this.unitRowPageY = undefined;
         }, 0)
