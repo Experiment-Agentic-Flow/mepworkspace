@@ -85,7 +85,7 @@ export class WbsRowComponent {
 
                     if (rcCombo.bottom + 100 > rcTab.bottom) {
                         //drop up!
-                        let bottomPosition = rcCombo.height;
+                        let bottomPosition = rcCombo.height - 4;
                         return bottomPosition + "px";
                     }
                     
