@@ -165,21 +165,22 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       break;
     }
     case TakeoffActionTypes.NewRunUpdated: {
-      const options = action.options;
-      const metrics = action.canvasMetrics;
+      if (state.newRun) {
+        const options = action.options;
+        const metrics = action.canvasMetrics;
 
-      const newRun = state.newRun;
-      newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
-      newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-      const valid = validateRun(newRun.secondaryPayload);
+        const newRun = state.newRun;
+        newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
+        newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
+        const valid = validateRun(newRun.secondaryPayload);
 
-      state = {
-        ...state,
-        newRun: newRun,
-        runActive: true,
-        runValid: valid
-      };
-
+        state = {
+          ...state,
+          newRun: newRun,
+          runActive: true,
+          runValid: valid
+        };
+      }
       break;
     }
     case TakeoffActionTypes.NewRunEnded: {
