@@ -354,7 +354,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             this.clearPendingRunValues();
           } else if (changedProp.currentValue.command === 'changeTool') {
             //this.isEditing = true;
-            this.currentlyEditingTicksheet.emit(true);
+           // this.currentlyEditingTicksheet.emit(true);
           } else if (
             changedProp.currentValue.command === 'cancelRun' &&
             changedProp.currentValue.command === 'endRun'
@@ -509,7 +509,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.currentlyEditingTicksheet.emit(false);
     } else {
       //this.editIndex = e.component.getRowIndexByKey(e.key);
-
+      this.currentlyEditingTicksheet.emit(true);
       this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
       const target = e.data.itemId;
 
