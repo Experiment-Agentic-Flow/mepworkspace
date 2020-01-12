@@ -166,15 +166,5 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         expect(await worksheet.getRow(6).getCell(9).value).toEqual(null);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec12-export-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });

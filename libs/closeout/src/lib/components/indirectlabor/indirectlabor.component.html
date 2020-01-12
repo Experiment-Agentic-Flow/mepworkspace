@@ -19,7 +19,8 @@
       <dxo-texts confirmDeleteMessage=""></dxo-texts>
     </dxo-editing>
     <div *transloco="let t; read: 'closeout'">
-      <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
+        <!-- Column Definitions-->
+        <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
           [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
           <dxi-validation-rule 
@@ -63,7 +64,6 @@
       <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="precisionTwoCell" width="100">
       </dxi-column>
 
-
       <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
         [allowEditing]="false" alignment="right">
       </dxi-column>
@@ -76,8 +76,8 @@
             <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
           </span>
         </div>
-
       </dxi-column>
+
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
         {{ t('description') }}
@@ -117,7 +117,5 @@
       <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
       </div>
     </div>
-
   </dx-data-grid>
-
 </div>

@@ -50,7 +50,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
             return "2px solid #009AD9";
         else if (!this.isCssNoBorder)
             return "1px solid #EAEAEF";
-        
+
         return "none";
     }
 
@@ -78,7 +78,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
 
     // Its first call is before ngOnInit's
     ngOnChanges(changes: SimpleChanges) {
-        if (changes.itemsSource && changes.itemsSource.currentValue){
+        if (changes.itemsSource && changes.itemsSource.currentValue) {
             this.items = BsBaseItem.sourceToItems(this.itemsSource, (text: string) => new BsBaseItem(text), this.textPath, this.keyPath);
         }
     }
@@ -103,16 +103,21 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
     onClick() {
         this.isError = false;
     }
-    
+
     // Still needed?
     onFocusOut() {
         if (!this.hasError) {
             this.focused = false;
             this.focusout.emit();
         } else {
-            document.getElementById(this.id).focus();
+            let element = document.getElementById(this.id);
+
+            if (element) {
+                element.focus();
+            }
+
             this.focused = true;
-            if (event){
+            if (event) {
                 event.preventDefault();
                 event.stopPropagation();
             }
@@ -139,7 +144,7 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown {
             this.selectedText = commaTextList.substring(2);
         }
     }
-    
+
     checkBoxClicked(key: string) {
         if (this.checkedItemIds) {
             const index = this.checkedItemIds.indexOf(key);

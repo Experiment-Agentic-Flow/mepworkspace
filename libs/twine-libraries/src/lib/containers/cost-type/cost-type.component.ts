@@ -69,7 +69,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         let costType = this.allCostTypes.find(ct => ct.costType.id === this.duplicatedCostTypeId);
         if (costType) {
           setTimeout(() => {
-            costType.nameInput.input.nativeElement.focus();
+            let element = costType.nameInput.input.nativeElement;
+
+            if (element) {
+              element.focus();
+            }
           }, 0)
         }
         this.costtypefacade.clearDuplicatedCostType();

@@ -21,7 +21,6 @@
 
       <div *transloco="let t; read:'closeout'">
         <!-- Column Definitions-->
-
         <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
@@ -104,6 +103,7 @@
             </span>
           </div>
         </dxi-column>
+
         <!-- Column Header Templates-->
         <div *dxTemplate="let cell of 'rentalLengthHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{ t('rentalEquipmentTab.rentalLength') }}
@@ -149,7 +149,6 @@
         [attr.data-test-field]="cell.column.dataField">
         {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
       </div>
-
     </dx-data-grid>
   </div>
 </div>
