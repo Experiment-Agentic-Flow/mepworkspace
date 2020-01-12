@@ -452,7 +452,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
         this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
 
-        this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
+       // this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
         // if (this.initNewRun) {
         //   this.initNewRun = false;
         //   this.runPending = true;
@@ -950,12 +950,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         setValueMethod(value);
         this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
       }
-      if (ekp.data.quantity === 0) {
-        //start a new run if quantity is 0 and size has been changed
-        this.initNewRun = true;
-        this.newRunInfo = ekp;
-        this.loadingEvent.emit(true);
-      }
+    //   if (ekp.data.quantity === 0) {
+    //     //start a new run if quantity is 0 and size has been changed
+    //  //   this.initNewRun = true;
+    //  //   this.newRunInfo = ekp;
+    //     this.loadingEvent.emit(true);
+    //   }
     } else {
       ekp.data.isValid = false;
       return;
