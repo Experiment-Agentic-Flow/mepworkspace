@@ -1,7 +1,8 @@
-import { element, by } from "protractor";
+import { element, by, protractor, promise } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
+import { CLGlobals } from "../../globals/cost-library-global";
 
 const jsonCommon = require('../../common/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -16,24 +17,20 @@ export class CostLibraryCreationPage {
   costLibraryName = element(by.id('name'));
   namebar = element(by.id("nameBar"));
   nameError = element(by.id("nameError"));
-  escIcon = element(by.css("i[class='ticons ticons-content_close close-button']"));
+  escButton = element(by.css("i[class='ticons ticons-content_close close-button']"));
   escText = element(by.id("esc-text"));
   nameLabel = element(by.id("nameLabel"));
   wbsLabel = element(by.id("cl-wizard-wbs-title"));
   multiPricingLabel = element(by.id("multi-pricing-title"));
-  multiPricingToggleButton = element(by.id("cost-center-toggle-button"));
+  multiPricingToggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
   multiPricingHintText = element(by.id("enable-multi-pricing"));
 
   public async isCreateButtonEnabled(): Promise<boolean> {
-    return await this.createButton.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+    return await this.createButton.isEnabled();
   };
 
   public async isEscButtonDisplayed(): Promise<boolean> {
-    return await this.escIcon.isDisplayed().then(() => {
+    return await this.escButton.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -73,7 +70,7 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostLibraryName(): Promise<string> {
-    return await this.costLibraryName.getAttribute('ng-reflect-model');
+    return CLGlobals.costLibraryName = await this.costLibraryName.getText();
   };
 
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
@@ -81,12 +78,12 @@ export class CostLibraryCreationPage {
 
     if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else {
       return false;
     }
@@ -97,12 +94,12 @@ export class CostLibraryCreationPage {
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else {
       return false;
     }
@@ -110,22 +107,22 @@ export class CostLibraryCreationPage {
 
   public async isNameFieldBorderBottomWhite(): Promise<boolean> {
     let result = await this.namebar.getCssValue("border-bottom-color");
-
+    
     if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else {
       return false;
     }
   };
 
   public async enterCostLibraryname(name: string): Promise<void> {
-    await this.costLibraryName.clear();
+    await this.clearCostLibraryName();
     await this.costLibraryName.sendKeys(name);
   };
 
@@ -133,14 +130,43 @@ export class CostLibraryCreationPage {
     return await this.nameError.getText();
   };
 
-  public async clickOnNameField(): Promise<void> {
+  public async clickNameField(): Promise<void> {
     await this.costLibraryName.click();
   };
 
-  public async clickOnEscButton(): Promise<void> {
-    await this.escIcon.click();
+  public async clickEscButton(): Promise<void> {
+    await browserWaitUntilVisibilityOf(this.escButton, CostLibraryCreationPage.timeout);
+    await this.escButton.click();
+  };
+
+  public async pressOnEscKey(): Promise<void> {
+    await this.costLibraryName.sendKeys(protractor.Key.ESCAPE);
+    await this.escButton.click();
     await pageScrollBottom();
     await browserWaitUntilVisibilityOf(systemLevelTablePage.newTablebutton, CostLibraryCreationPage.timeout);
   };
 
-}
+  public async multiDimensionalToggleIsDisable(): Promise<string> {
+    return await this.multiPricingToggleButton.getAttribute('class')
+  };
+
+  public async clearCostLibraryName(): Promise<void> {
+    await this.costLibraryName.click();
+
+    for (let i = 101; i > 0; i--) {
+      await this.costLibraryName.sendKeys(protractor.Key.BACK_SPACE);
+    };
+  };
+
+  public async doesKeystrokeStopsOnReachingMaxLengthPlusOne(): Promise<boolean> {
+    await this.getCostLibraryName();
+    if (CLGlobals.costLibraryName.length === 101) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+};

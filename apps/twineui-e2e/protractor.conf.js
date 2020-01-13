@@ -35,8 +35,12 @@ exports.config = {
         // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
         // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
-        './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
-        './src/**/specs/spec4-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec2-CL-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-CL-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
+        './src/**/specs/spec5-min-length-test.e2e-spec.ts'
     ],
 
     suites: {

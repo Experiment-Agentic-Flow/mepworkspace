@@ -1,5 +1,4 @@
-import { protractor } from "protractor/built/ptor";
-import { browser } from "protractor";
+import { browser, protractor } from "protractor";
 
 export async function waitForTextToBePresentInElement(ele, txt) {
   const EC = protractor.ExpectedConditions;
