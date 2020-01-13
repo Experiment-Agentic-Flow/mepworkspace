@@ -17,4 +17,12 @@ export class LibrariesPage {
     await this.addCostLibraryButton.click();
     await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCLCreationData.titles.pageTitle);
   };
+
+  public async isAddCostLibraryButtonDisplayed(): Promise<boolean> {
+    return await this.addCostLibraryButton.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
 }
