@@ -20,6 +20,7 @@ export class TreeViewComponentMocks {
     selectedItemId: 0,
     deselectElement() {}
   };
+
   static get store() {
     return {
       pipe() {
@@ -27,7 +28,7 @@ export class TreeViewComponentMocks {
           manufacturers: []
         });
       },
-      dispatch() {}
+      dispatch() {} 
     };
   }
 
@@ -358,6 +359,7 @@ export class TreeViewComponentMocks {
       }
     ];
   }
+
   static get genericManufacturerInArrayLowerCase() {
     return [
       {
