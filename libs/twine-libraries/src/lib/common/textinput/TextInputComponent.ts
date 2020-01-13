@@ -108,7 +108,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return '#363545';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef) {}
+  constructor(private changeDetectionRef: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -125,7 +125,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return this._title;
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ngAfterViewInit() {
     this.initialized.emit();
@@ -271,7 +271,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 index = 0;
               }
 
-              (focusable[index] as HTMLElement).focus();
+              let element = focusable[index] as HTMLElement;
+
+              if (element) {
+                element.focus();
+              }
             }
           }
         }

@@ -1,11 +1,10 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { BehaviorSubject, combineLatest, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
-import { map, takeWhile, switchMap, mapTo, tap } from 'rxjs/operators';
-import { Guid } from 'guid-typescript';
+import { takeWhile, switchMap, mapTo } from 'rxjs/operators';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 export class LocalizedQuantityType {
@@ -78,6 +77,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   validateNotEmpty = (e) => {
     const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
     return isValid;
+  }
+
+  validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
+    return !e.data.symbol || !(<ScheduleItem[]>this.dataGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
   }
 
   onKeyPress = (e) => {

@@ -168,15 +168,5 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec10-ungrouping-and-total-price-summary-project-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });
