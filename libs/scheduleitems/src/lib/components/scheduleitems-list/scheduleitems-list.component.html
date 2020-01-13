@@ -1,5 +1,5 @@
 <div class="scheduleitems-list" data-test="scheduleitems-list" *transloco="let t; read:'scheduleitems'">
-  <div class="scheduleitems-list-grid-holder" [mepBusy]="showBusy$ | async" mepBusySize="large">
+  <div class="scheduleitems-list-grid-holder">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true"
       [columnMinWidth]="40" noDataText="{{ t('noItems') }}">
@@ -35,15 +35,19 @@
         </dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader"
+      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader"
         [cssClass]="'editable-cell'" [width]="150"
-        [editorOptions]="{maxLength: 100, placeholder: t('itemTypePlaceholder') }"
-        editCellTemplate="itemTypesTemplate"
-        >
-        
+        [editorOptions]="lookupColumnOptions"
+        [showEditorAlways]="true">
+        <dxo-lookup
+          [dataSource]="itemTypesDataSource"
+          valueExpr="id"
+          displayExpr="name">
+        </dxo-lookup>
+        <dxi-validation-rule type="required" message="item Type required"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
+      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell" 
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.000', step:0, onKeyPress: onKeyPress }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
@@ -87,16 +91,6 @@
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
-      </div>
-      <div *dxTemplate="let item of 'itemTypesTemplate'" >
-        <dx-select-box #selectBox
-          [dataSource]="itemTypesDataSource"
-          [acceptCustomValue]="true"
-          valueExpr="id" 
-          (onValueChanged)="onValueChanged($event)"
-          displayExpr="name"
-          (onCustomItemCreating)="addNewItemType($event)">
-        </dx-select-box>
       </div>
 
     </dx-data-grid>
