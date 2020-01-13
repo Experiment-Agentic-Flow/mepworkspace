@@ -28,7 +28,7 @@ export class TreeViewComponentMocks {
           manufacturers: []
         });
       },
-      dispatch() {} 
+      dispatch() {}
     };
   }
 
