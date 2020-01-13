@@ -34,13 +34,6 @@ describe('Scheduleitems Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
-    it('getSelectedScheduleitems() should return the selected item', () => {
-      const result = scheduleitemsQuery.getSelectedScheduleitems(storeState);
-      const selId = getScheduleitemsId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = scheduleitemsQuery.getLoaded(storeState);
 
