@@ -47,6 +47,8 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
       return [...allItems];
     }));
 
+    this.itemTypesDataSource = new DataSource(this.itemTypes);
+    
     this.lookupColumnOptions = {
       maxLength: 100, 
       placeholder: translocoService.translateObject('itemTypePlaceholder'),
@@ -59,13 +61,13 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
             id: newGuid
           };
           this.itemTypesDataSource.store().insert(newItem);
-        this.itemTypesDataSource.load();
+          this.itemTypesDataSource.load();
           e.customItem = newItem;
         }
       }
     } 
 
-    this.itemTypesDataSource = new DataSource(this.itemTypes);
+  
     this.quantityTypes = this.getQuantityTypes();
   }
 
