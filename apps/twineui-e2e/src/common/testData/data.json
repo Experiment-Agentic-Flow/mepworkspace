@@ -4,12 +4,15 @@
     "input30Characters" : "abcdefghijklmnopqrstuvwxyzabcd",
     "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
     "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
+    "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
+    "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr"
   },
 
   "errorString": {
     "maxLength30char": "This field must be no more than 30 characters long",
     "maxLength35char": "This field must be no more than 35 characters long",
+    "maxLength100char": "This field must be no more than 100 characters long",
     "minLength3Char": "This field must be at least 3 characters long",
     "requiredField": "This field is required"
   },
@@ -17,7 +20,7 @@
   "borderBottomRgb": {
     "blueBorderBottom": "rgb(0, 154, 217)",
     "redBorderBottom": "rgb(231, 43, 45)",
-    "whiteBorderBottom": "rgb(255, 255, 255)",
+    "whiteBorderBottom": "rgba(234, 234, 239, 1)",
     "greyBorderBottom": "rgb(157, 157, 166)"
   },
 

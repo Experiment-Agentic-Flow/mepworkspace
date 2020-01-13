@@ -21,6 +21,12 @@
 
   "expectedText": {
     "defaultCLName": "Cost Library"
+  },
+
+  "toggleEnableDisable":{
+    "ToggleDisable": "ticons ticons-toggle_off",
+    "toggleEnable" : "ticons ticons-toggle_on"
+
   }
 
 }
