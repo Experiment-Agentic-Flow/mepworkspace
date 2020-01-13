@@ -33,8 +33,8 @@ export class FiltersComponent implements OnInit {
   groupedDiameters: DataSource;
   diametersList: Array<Value>;
 
-  currentEvent: DOMTokenList;
-  dropdownContent: DOMTokenList;
+  currentElement: any;
+  dropdownContent: any;
   currentCategory: string;
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
@@ -50,6 +50,7 @@ export class FiltersComponent implements OnInit {
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
+  inputStartsWith = true;
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
@@ -205,17 +206,16 @@ export class FiltersComponent implements OnInit {
    * Input value change for dropdowns (categories and manufacturers)
    */
   inputValueChangeForDropdowns(event: any, items: any[]) {
-    this.currentEvent = event.element.classList;
-    this.dropdownContent = document.querySelector(
-      util.dropdownContent
-    ).classList;
-    const startsWith = items.some(a =>
+    event.component.open();
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
+    this.inputStartsWith = items.some(a =>
       a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
-    if (startsWith) {
-      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+    if (this.inputStartsWith) {
+      this.removeMarginDropdown();
     } else {
-      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.addMarginDropdown();
     }
   }
 
@@ -223,35 +223,39 @@ export class FiltersComponent implements OnInit {
    * Inputs value change for diameters
    */
   inputValueChangeForDiameters(event: any) {
-    this.currentEvent = event.element.classList;
-    this.dropdownContent = document.querySelector(
-      util.dropdownContent
-    ).classList;
-    const startsWith = this.diametersList.some(a =>
+    event.component.open();
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
+    this.inputStartsWith = this.diametersList.some(a =>
       a.value.includes(event.event.target.value.toUpperCase())
     );
-    if (startsWith) {
-      this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+    if (this.inputStartsWith) {
+      this.removeMarginDropdown();
     } else {
-      this.addMarginDropdown(this.currentEvent, this.dropdownContent);
+      this.addMarginDropdown();
     }
   }
 
   /**
    * Resets search text on close dropdowns
    */
-  resetSearchTextOnCloseDropdown() {
-    this.removeMarginDropdown(this.currentEvent, this.dropdownContent);
+  resetSearchTextOnCloseDropdown(element: any) {
+    if (element.instance.element() === this.currentElement) {
+      this.inputStartsWith = true;
+      this.removeMarginDropdown();
+      element.instance.close();
+    }
   }
 
   /**
    * Opens list
    */
   openList(event: any) {
-    if (event.event.keyCode === util.keyCodes.Tab) {
-      if (!event.component.opened) {
-        event.component.open();
-      }
+    if (event.event.keyCode === util.keyCodes.Tab && !event.component.opened) {
+      event.component.field().click();
+      this.currentElement = event.element;
+      this.dropdownContent = document.querySelector(util.dropdownContent);
+      this.removeMarginDropdown();
     }
   }
 
@@ -288,26 +292,33 @@ export class FiltersComponent implements OnInit {
   /**
    * Remove all margins from dropdown
    */
-  private removeMarginDropdown(
-    currentEvent: DOMTokenList,
-    dropdownContent: DOMTokenList
-  ) {
-    if (currentEvent) {
-      currentEvent.remove(util.redMarginDropdown);
-      dropdownContent.remove(util.redMarginDropdown, util.noTopMarginDropdown);
+  private removeMarginDropdown() {
+    if (this.currentElement) {
+      this.dropdownContent.classList.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
   }
 
   /**
    * Add margins to dropdown
    */
-  private addMarginDropdown(
-    currentEvent: DOMTokenList,
-    dropdownContent: DOMTokenList
-  ) {
-    if (currentEvent) {
-      currentEvent.add(util.redMarginDropdown);
-      dropdownContent.add(util.redMarginDropdown, util.noTopMarginDropdown);
+  private addMarginDropdown() {
+    if (this.currentElement) {
+      this.dropdownContent.classList.add(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
+  }
+
+  public displayRedBorder(event: any): boolean {
+    return (
+      event.instance &&
+      event.opened &&
+      this.currentElement === event.instance.element() &&
+      !this.inputStartsWith
+    );
   }
 }

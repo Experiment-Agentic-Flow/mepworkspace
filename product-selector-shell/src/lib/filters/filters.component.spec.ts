@@ -74,6 +74,8 @@ describe('FiltersComponent', () => {
     }
   };
 
+  const fieldMock = { click: () => {} };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -219,6 +221,9 @@ describe('FiltersComponent', () => {
 
         // Create the event.
         const event = {
+          component: {
+            open: () => {}
+          },
           element: {
             classList: inputElement.classList
           },
@@ -236,8 +241,12 @@ describe('FiltersComponent', () => {
         component.inputValueChangeForDropdowns(event, testCategories);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContent.length).toEqual(expectedLength);
+        expect(component.currentElement.classList.length).toEqual(
+          expectedLength
+        );
+        expect(component.dropdownContent.classList.length).toEqual(
+          expectedLength
+        );
       }
     );
 
@@ -249,6 +258,9 @@ describe('FiltersComponent', () => {
 
       // Create the event.
       const event = {
+        component: {
+          open: () => {}
+        },
         element: {
           classList: inputElement.classList
         },
@@ -268,8 +280,10 @@ describe('FiltersComponent', () => {
       component.inputValueChangeForDiameters(event);
 
       const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentEvent.length).toEqual(expectedLength);
-      expect(component.dropdownContent.length).toEqual(expectedLength);
+      expect(component.currentElement.classList.length).toEqual(expectedLength);
+      expect(component.dropdownContent.classList.length).toEqual(
+        expectedLength
+      );
     });
 
   it('remove margin dropdown with null event', () => {
@@ -290,40 +304,76 @@ describe('FiltersComponent', () => {
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: false, open: () => {} }
+          component: { opened: false, field: () => fieldMock }
         },
         1
       ],
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: true, open: () => {} }
+          component: { opened: true, field: () => fieldMock }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, open: () => {} }
+          component: { opened: false, field: () => fieldMock }
         },
         0
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
-      spyOn(event.component, 'open');
+      spyOn(event.component.field(), 'click');
       component.openList(event);
       fixture.detectChanges();
 
-      expect(event.component.open).toHaveBeenCalledTimes(expectedNumberOfCalls);
+      expect(event.component.field().click).toHaveBeenCalledTimes(
+        expectedNumberOfCalls
+      );
     });
 
-  it('test reset search text on close dropdown', () => {
-    spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
+  using
+    .cases(
+      [
+        {
+          currentElement: 1,
+          element: {
+            instance: {
+              element: () => {
+                return 1;
+              },
+              close: () => {}
+            }
+          }
+        },
+        1
+      ],
+      [
+        {
+          currentElement: 1,
+          element: {
+            instance: {
+              element: () => {
+                return 0;
+              },
+              close: () => {}
+            }
+          }
+        },
+        0
+      ]
+    )
+    .it('test reset search text on close dropdown', (input, callTimes) => {
+      component.currentElement = input.currentElement;
+      spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
 
-    component.resetSearchTextOnCloseDropdown();
+      component.resetSearchTextOnCloseDropdown(input.element);
 
-    expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(1);
-  });
+      expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(
+        callTimes
+      );
+    });
 
   using
     .cases(
@@ -435,4 +485,46 @@ describe('FiltersComponent', () => {
         );
       }
     );
+
+  using
+    .cases(
+      [
+        {
+          event: {
+            opened: true,
+            instance: {
+              element: () => {
+                return 1;
+              }
+            }
+          },
+          element: 1,
+          startsWith: false
+        },
+        true
+      ],
+      [
+        {
+          event: {
+            opened: true,
+            instance: {
+              element: () => {
+                return 1;
+              }
+            }
+          },
+          element: 0,
+          startsWith: false
+        },
+        false
+      ]
+    )
+    .it('testDisplayRedBorder', (input, expectedResult) => {
+      component.currentElement = input.element;
+      component.inputStartsWith = input.startsWith;
+
+      const result = (component as any).displayRedBorder(input.event);
+
+      expect(result).toEqual(expectedResult);
+    });
 });
