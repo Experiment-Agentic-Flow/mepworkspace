@@ -40,10 +40,11 @@
         valueExpr="id"
         displayExpr="name"
         placeholder="{{ t('search/select') }}"
-        (onInput)="inputValueChangeForDropwdowns($event, categories)"
+        (onInput)="inputValueChangeForDropdowns($event, categories)"
         noDataText="{{ t('noResults') }}"
         showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(category)"
+        (onClosed)="resetSearchTextOnCloseDropdown(category)"
         (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
@@ -52,6 +53,7 @@
         [minSearchLength]="minSearchLengthOption"
         [value]="currentCategory"
         (onValueChanged)="selectCategory($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(category) }"
       >
       </dx-select-box>
       <div
@@ -76,10 +78,11 @@
         displayExpr="name"
         valueExpr="id"
         placeholder="{{ t('search/select') }}"
-        (onInput)="inputValueChangeForDropwdowns($event, manufacturers)"
+        (onInput)="inputValueChangeForDropdowns($event, manufacturers)"
         noDataText="{{ t('noResults') }}"
         showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(manufacturer)"
+        (onClosed)="resetSearchTextOnCloseDropdown(manufacturer)"
         (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
@@ -91,6 +94,7 @@
         [showDropDownButton]="true"
         [value]="currentManufacturers"
         (onValueChanged)="selectManufacturers($event)"
+        [ngClass]="{ 'red-margins': displayRedBorder(manufacturer) }"
       ></dx-tag-box>
       <div
         *ngIf="showManufacturersLoadingScreen"
@@ -115,7 +119,8 @@
         (onInput)="inputValueChangeForDiameters($event)"
         noDataText="{{ t('noResults') }}"
         showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdown()"
+        (onClosed)="resetSearchTextOnCloseDropdown(diameter)"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(diameter)"
         (onKeyUp)="openList($event)"
         [searchEnabled]="true"
         [searchMode]="searchModeOption"
@@ -125,6 +130,7 @@
         (onValueChanged)="selectDiameter($event)"
         [grouped]="true"
         displayExpr="value"
+        [ngClass]="{ 'red-margins': displayRedBorder(diameter) }"
       ></dx-select-box>
       <div
         *ngIf="showDiametersLoadingScreen"
