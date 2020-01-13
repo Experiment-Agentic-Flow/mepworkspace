@@ -200,15 +200,5 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
         expect(worksheet.getRow(5).getCell(12).value).toEqual(expectedTotalPriceSummaryForGroup2);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec13-export-total-price-summary-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });
