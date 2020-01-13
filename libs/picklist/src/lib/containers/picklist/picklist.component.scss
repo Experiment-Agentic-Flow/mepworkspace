@@ -20,8 +20,17 @@
 
 .card-body-main {
   background-color: #f9f9fb;
-  min-height: 395px;
 }
+
+.background-edit{
+  background-color: #F3F3F7 !important;
+}
+
+.background-view{
+  background: #F5F5F5 !important;
+}
+
+
 
 #txtSystemPicklists {
   width: 542px;
@@ -44,14 +53,14 @@
   text-align: center;
 }
 
-.card-outer-body{
+.card-outer-body {
   padding: 24px;
 }
 
 .card-inner-body {
   border: 1px solid #e2e2e7;
-  min-height: 593px;  
- 
+  min-height: 593px; 
+  background-color: #F3F3F7 !important;
 }
 
 .card-body {

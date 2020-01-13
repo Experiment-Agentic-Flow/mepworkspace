@@ -98,8 +98,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.costTypeService.getAllCostTypes(),
         this.unitService.get<UnitDto[]>()
       ]).subscribe(
-        ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) =>
-        {
+        ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) => {
           const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
           WbsTypeVM.buildHierarchy(systemWbsTypes);
 
@@ -128,7 +127,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([LocalizationManager.getElementText("Generic_CostLibraries"), "/libraries"]);
     this.breadcrumbItems.push([libName, ""]);*/
     this.setFilterSource();
-    document.getElementById("add-itemButton").focus();
+
+    let element = document.getElementById("add-itemButton");
+
+    if (element) {
+      element.focus();
+    }
   }
 
   navigateTo(url: string) {
@@ -142,7 +146,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   // May not needed if receiving SignalR for ME
-  onLibraryUpdated(value: {library: LibraryDataDto, fieldName: string, extra?: any}){
+  onLibraryUpdated(value: { library: LibraryDataDto, fieldName: string, extra?: any }) {
     switch (value.fieldName) {
       case nameof<LibraryDataDto>("name"):
         this.library.name = /*this.breadcrumbItems[1][0] =*/ value.library.name;
@@ -162,10 +166,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
             let ccVM = CostCenterVM.fromDto(ccDto);
             this.library.costCenters.push(ccVM);
             // Tell CC panel
-            this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: ccVM});
+            this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: ccVM });
             // and items
-            if (this.library.costCenters.length == 1)
-            {
+            if (this.library.costCenters.length == 1) {
               this.itemsContainerComponent.costCenterAdded(ccVM);
               this.itemsContainerComponent.costCenterSwitched(ccVM, undefined);
             }
@@ -179,7 +182,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         break;
     }
 
-    if (value.library){
+    if (value.library) {
       this.library.lastModified = value.library.lastModified;
       this.library.lastModifiedBy = value.library.lastModifiedBy;
     }
@@ -235,27 +238,27 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       // Filter to those wbs types that contain the string value (case insensitive).
       .filter(swt => swt.name.toLowerCase().includes(value))
       // Filter out the job cost category types
-      .filter(swt => ! swt.isJobCostCategory)
+      .filter(swt => !swt.isJobCostCategory)
       // Filter out offline types
       .filter(swt => swt.isOnline)
       // Filter out children of hierarchical types
-      .filter(swt => ! swt.parent);
+      .filter(swt => !swt.parent);
 
-      if(suggestions.length > 0) {
-        return suggestions.sort((a, b) => a.name.localeCompare(b.name));
-      }
+    if (suggestions.length > 0) {
+      return suggestions.sort((a, b) => a.name.localeCompare(b.name));
+    }
 
-      var noResults = new WbsTypeVM();
-      noResults.id = undefined;
-      noResults.name = "No matches found";
+    var noResults = new WbsTypeVM();
+    noResults.id = undefined;
+    noResults.name = "No matches found";
 
-      return [noResults];
+    return [noResults];
   }
 
   private _chipCostCenters: CostCenterVM[];
 
   getChipCostCenters(): CostCenterVM[] {
-    if (this.library && this.library.costCenters && ! this._chipCostCenters){
+    if (this.library && this.library.costCenters && !this._chipCostCenters) {
       // Make a shallow copy
       this._chipCostCenters = this.library.costCenters.slice();
     }
@@ -271,7 +274,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     //return this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
 
     //so...
-    if (this.library && this.library.wbsTypes && ! this._chipWbsTypes)
+    if (this.library && this.library.wbsTypes && !this._chipWbsTypes)
       this._chipWbsTypes = this.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
 
     return this._chipWbsTypes;
@@ -282,7 +285,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onWbsTypeAdd(addMe: WbsTypeVM | undefined) {
-    if(!addMe || addMe.id == undefined) {
+    if (!addMe || addMe.id == undefined) {
       this.chipPanelService.doneAdding.emit("panelWbsTypes");
       return;
     }
@@ -300,18 +303,22 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       .subscribe(
         (data: LibraryDataDto) => {
           this.library.addWbsType(addMe);
-          this.chipPanelService.chipAdded.emit({panelId: "panelWbsTypes", vm: addMe});
+          this.chipPanelService.chipAdded.emit({ panelId: "panelWbsTypes", vm: addMe });
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
           this._chipWbsTypes = undefined;
-          
+
           // we are making an assumption here that newly added chips are set to "selected" when added
           this.selectedChipWbsTypes.push(addMe);
           this.pendingAddWbsTypeIds.remove(addMe.id);
 
           // Focus on Add WBS
-          document.getElementById("panelWbsTypesAddButton").focus();
+          let element = document.getElementById("panelWbsTypesAddButton");
+
+          if (element) {
+            element.focus();
+          }
         },
         err => {
           this.chipPanelService.doneAdding.emit("panelWbsTypes");
@@ -340,17 +347,17 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     // TODO: API removes WBS items of id; may use different end point
     this.costLibraryService
-    .update(this.library.id, patch)
-    .subscribe(
+      .update(this.library.id, patch)
+      .subscribe(
         (data: LibraryDataDto) => {
           this.selectedChipWbsTypes.findAndRemove(wt => wt.id == id);
-          this.chipPanelService.chipRemoved.emit({panelId: "panelWbsTypes", dataId: id});
+          this.chipPanelService.chipRemoved.emit({ panelId: "panelWbsTypes", dataId: id });
           this.library.lastModified = data.lastModified;
           this.library.lastModifiedBy = data.lastModifiedBy;
           this._chipWbsTypes = undefined;
         },
         err => console.log(err) // TODO: Handle error correctly.
-    );
+      );
   }
 
   selectedChipWbsTypes: WbsTypeVM[] = [];
@@ -366,7 +373,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.selectedChipWbsTypes.push(wt);
       }
     }
-    
+
     // For expanded row to resize tabs
     if (this.itemsContainerComponent.expanded.isExpanded) {
       window.dispatchEvent(new Event('resize'));
@@ -404,19 +411,19 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   onCostCenterEditorFocusOut() {
-    if (!this.costCenterInput.hasError){
+    if (!this.costCenterInput.hasError) {
       this.chipPanelService.doneAdding.emit("panelCostCenters");
     }
   }
 
   // public for testing
-  costCenterAdded(dto: CostCenterDto){
+  costCenterAdded(dto: CostCenterDto) {
     let vm = CostCenterVM.fromDto(dto);
     this.library.costCenters.push(vm);
     // Required for update
     this._chipCostCenters = undefined;
 
-    this.chipPanelService.chipAdded.emit({panelId: "panelCostCenters", vm: vm});
+    this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: vm });
     this.addingCostCenter = false;
     this.itemsContainerComponent.costCenterAdded(vm);
   }
@@ -450,7 +457,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           //this._chipCostCenters = undefined;
           this.itemsContainerComponent.costCenterDeleted(cc.name);
 
-          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: id});
+          this.chipPanelService.chipRemoved.emit({ panelId: "panelCostCenters", dataId: id });
           this.getLastModified();
         },
         error => console.log("Error deleting cost center", error)
@@ -462,7 +469,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.library.costCenters.remove(cc);
           // But update here
           this._chipCostCenters = undefined;
-          this.chipPanelService.chipRemoved.emit({panelId: "panelCostCenters", dataId: cc.id});
+          this.chipPanelService.chipRemoved.emit({ panelId: "panelCostCenters", dataId: cc.id });
           this.itemsContainerComponent.costCenterSwitched(undefined, cc.name);
           this.getLastModified();
         },
@@ -471,7 +478,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  validateCostCenterInputKey(){
+  validateCostCenterInputKey() {
     if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
       this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
@@ -546,7 +553,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  importTestData () {
+  importTestData() {
     this.wbsTypeService.get().subscribe(
       data => {
         let wbsTypes = data as WbsTypeDto[];
@@ -563,7 +570,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       });
   }
 
-  private async importTestWbses () {
+  private async importTestWbses() {
     //create a 4 level csi type hierarchy
     var hier4 = ["CSI", "Div", "Maj", "Min", "Sec"];
     var wbsTypes: WbsTypeDto[] = [];
@@ -618,7 +625,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   private costTypesWithNone: CostTypeVM[] = [];
   private static readonly noneCtId = "0";
 
-  private setFilterSource(){
+  private setFilterSource() {
     // Library is loaded already
     this.dataItemCode = new FilterSource("code", LocalizationManager.getElementText("Filter_Item_Code"));
     // May just use item codes now that they're unique in a library
@@ -629,7 +636,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.dataItemCode.useCondition = true;
     this.dataItemCode.condition = new fc.NoneCondition();
     this.dataItemCode.isDataNullable = false;
-    
+
     this.dataCostCategory = new FilterSource("costs", LocalizationManager.getElementText("Filter_Cost_Category"));
     // Use CostType.name as display by default
     this.dataCostCategory.filterFunc = CostLibraryComponent.filterByCostCategory;
@@ -660,7 +667,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.dataCostCategory.source = this.costTypesWithNone;
     if (initSource) {
-      this.dataCostCategory.initDisplaySource(); 
+      this.dataCostCategory.initDisplaySource();
     }
   }
 
@@ -677,7 +684,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
       }
 
       // Apply condition to above true results
-      if (result && condition && condition.type != fc.FilterConditionTypes.None){
+      if (result && condition && condition.type != fc.FilterConditionTypes.None) {
         result = result && condition.eval(item["code"]);
       }
 
@@ -689,15 +696,15 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   static filterByCostCategory(item: any, columnName: string, filterColumnValues: any[]): boolean {
-    let costs: {[costTypeCode: string] : CostVM} = item[columnName];
+    let costs: { [costTypeCode: string]: CostVM } = item[columnName];
 
     if (Object.keys(costs).length > 0) {
       // ItemVM.costs is a dictionary, so loop thru it. Example:
       // filterColumnValues has CT ID 3 and 5, and costs has 3 and 4
       // then found
-      for (let prop in costs){
+      for (let prop in costs) {
         let cost: CostVM = costs[prop];
-        if (filterColumnValues.includes(cost.costType.id)){
+        if (filterColumnValues.includes(cost.costType.id)) {
           return true;
         }
       }
@@ -708,50 +715,49 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
 
-  onItemFieldChanged(change: object)
-  {
+  onItemFieldChanged(change: object) {
     this.getLastModified();
     const values = change["values"];
     const fieldName = values["fieldName"];
 
-    if (fieldName == "id"){
+    if (fieldName == "id") {
       const item = change["item"];
       this.dataItemCode.addItem(item);
 
       // Since dataItemCode uses library.items as its source, add the item to recordSrc backup
-      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc) {
         const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
         if (!target)
-            this.dataItemCode.filterComponent.originalRecordSrc.push(item);
+          this.dataItemCode.filterComponent.originalRecordSrc.push(item);
       }
 
       if (values["restored"] != undefined) {
         this.updateItemCostTypesForFilter();
       }
     }
-    else if (fieldName == ItemFieldNames.code){
+    else if (fieldName == ItemFieldNames.code) {
       const filter = this.dataItemCode.dispalySource.firstOrDefault(it => it.text === values["oldValue"]);
       if (filter) {
-          filter.text = values[ItemFieldNames.code];
+        filter.text = values[ItemFieldNames.code];
       }
     } else if (fieldName == ItemFieldNames.costTypes) {
       this.updateItemCostTypesForFilter();
     }
   }
 
-  onItemDeleted(item: ItemVM){
+  onItemDeleted(item: ItemVM) {
     this.getLastModified();
     this.updateItemCostTypesForFilter();
 
     const filter = this.dataItemCode.dispalySource.firstOrDefault(f => f.text === item.code);
-    if (filter){
+    if (filter) {
       // Remove its filter
       this.dataItemCode.dispalySource.remove(filter);
 
       // Since data1 uses library.items as its source, remove the item from recordSrc backup
-      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc){
+      if (this.dataItemCode.filterComponent && this.dataItemCode.filterComponent.originalRecordSrc) {
         const target = this.dataItemCode.filterComponent.originalRecordSrc.firstOrDefault(rs => rs.id == item.id);
-        if (target){
+        if (target) {
           this.dataItemCode.filterComponent.originalRecordSrc.remove(target);
         }
       }

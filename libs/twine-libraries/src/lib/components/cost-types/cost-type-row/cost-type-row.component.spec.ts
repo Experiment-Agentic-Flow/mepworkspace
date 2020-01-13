@@ -247,7 +247,7 @@ describe('CostTypeRowComponent', () => {
     expect(costTypeFacade.deleteCostType).toHaveBeenCalled();
   });
 
-  it('should focus out of cost type field', () => {
+  it('should display error when focus out of cost type field', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     component.costType.costType.id = undefined;
@@ -361,18 +361,6 @@ describe('CostTypeRowComponent', () => {
     component.applyChanges()
     expect(updateCostTypeSpy).toHaveBeenCalled();
   });
-  
-  // it('should validate duplicate cost type name', () => {
-  //   component.costType = new EditingCostTypeRow();
-  //   component.costType.costType = new CostTypeVM();
-  //   let template = allCostTypeDtos.find(x => x.id === '1');
-  //   component.costType.costTypeTemplate = template;
-  //   component.costType.costType.id = undefined;
-  //   component.costType.nameLogic.value = 'Labor';
-  //   component.allCostTypes = allCostTypes;
-  //   component.validateNameBlur();
-  //   expect(component.costType.nameLogic.errorCode).toBeTruthy();
-  // });
 
   it('showCostTypeCantChangeModal', () => {
     const data = new BaseModalData();

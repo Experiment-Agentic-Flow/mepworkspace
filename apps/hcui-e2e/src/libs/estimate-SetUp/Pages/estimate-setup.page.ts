@@ -2,7 +2,7 @@ import { browser, by, ExpectedConditions, protractor, promise } from 'protractor
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
 import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
 
-export class EstimateSetUp {
+export class EstimateSetUpPage {
 
   estimateSetUpLink = browser.element(by.id('Estimate Setup'));
   drawingsLink = browser.element(by.id('Drawings'));
@@ -10,27 +10,35 @@ export class EstimateSetUp {
   systemsLink = browser.element(by.id('Systems'));
   backToEstimateLink = browser.element(by.id('btnBackEstimates'));
 
-  async clickEstimateSetUpLink():Promise<void> {
+  async clickEstimateSetUpLink(): Promise<void> {
     await this.estimateSetUpLink.click();
     browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
   }
 
-  async clickDrawingsLink() :Promise<void> {
+  async clickDrawingsLink(): Promise<void> {
     await this.drawingsLink.click();
     browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/drawings', 12000);
-    }
- 
-  async clickScheduleItemsLink() :Promise<void>{
-    await this.scheduleItemsLink.click();
-    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems',12000);
-  }  
-
-  async clickSystemsLink():Promise<void>{
-    await this.systemsLink.click();
-    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems' ,12000);
   }
 
-  async clickBackToEstimateLink() :Promise<void>{
+  async isDrawingsTabPresent(): Promise<boolean> {
+    return await this.drawingsLink.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async clickScheduleItemsLink(): Promise<void> {
+    await this.scheduleItemsLink.click();
+    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/scheduleitems', 12000);
+  }
+
+  async clickSystemsLink(): Promise<void> {
+    await this.systemsLink.click();
+    browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems', 12000);
+  }
+
+  async clickBackToEstimateLink(): Promise<void> {
     await this.backToEstimateLink.click();
   }
 

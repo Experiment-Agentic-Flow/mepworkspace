@@ -1,9 +1,9 @@
 <div [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1" (focus)="wbsItemRowFocus($event, true)"
   (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)" #wbsRowItem>
-  <div class="col">
+  <div class="col-auto" style="width: calc(100% - 127px);">
     <div class="row align-items-center">
-      <div class="col-2">
+      <div class="col-2 pt-1">
         <div class="row align-items-center">
           <div class="col-auto"
             [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
@@ -26,7 +26,7 @@
           </div>
         </div>
       </div>
-      <div class="col-4 pl-2 text-left"  style= "cursor: text;">
+      <div class="col-4 pl-2 text-left text-truncate"  style= "cursor: text;">
         <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowCode">
           <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code'" bind-placeHolder="'Specify code...'"
             [disabled]="isDisabled"
@@ -41,7 +41,7 @@
           <span class="wbs-row-label"> {{ wbs?.code }} </span>
         </ng-template>
       </div>
-      <div class="col-6 pl-2 text-left"  style= "cursor: text;">
+      <div class="col-6 pl-2 text-left text-truncate"  style= "cursor: text;">
         <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowDescription">
           <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc'"
             bind-placeHolder="'Add description...'" [disabled]="isDisabled"

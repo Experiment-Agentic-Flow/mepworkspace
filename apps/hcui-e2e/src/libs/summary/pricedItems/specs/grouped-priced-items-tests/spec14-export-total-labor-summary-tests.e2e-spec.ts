@@ -195,15 +195,5 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         expect(worksheet.getRow(5).getCell(13).value).toEqual(expectedTotalLaborSummaryForGroup2);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec14-export-total-labor-summary-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });

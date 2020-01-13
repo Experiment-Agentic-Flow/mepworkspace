@@ -24,20 +24,24 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     done();
   });
 
-  it('Test 01 Ensure labour units drop down not displayed in create estimate screen', async () => {
+  it('Test 001 Ensure labour units drop down not displayed in create estimate screen', async () => {
     await estimatesPage.navigate();
     await clickCreateEstimateOrCreateFirstEstimateButton();
     expect(await estimatesPage.isLabourUnitsDisplayed()).toBe(false);
+  });
+
+  it('Test 002 Ensure measurement units radio buttons are not displayed in create estimate screen', async () => {
+    expect(await estimatesPage.isMeasurementUnitsDisplayed()).toBe(false);
     await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test 02 Ensure default US systems not displayed in systems screen', async () => {
+  it('Test 003 Ensure default US systems not displayed in systems screen', async () => {
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
   });
 
-  it('Test 3 - Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
+  it('Test 004 - Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
     await systemsPage.clickBeginTakeoffButton();
     await takeoffPage.hasPageLoaded();
     await ticksheetPage.clickStartTakeoffButton();

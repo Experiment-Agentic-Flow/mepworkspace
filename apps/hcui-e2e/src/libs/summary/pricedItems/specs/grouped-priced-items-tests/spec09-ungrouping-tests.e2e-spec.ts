@@ -120,15 +120,5 @@ describe('Spec09 - Grouped Priced Items - Ungrouping Tests', () => {
         expect(await pricedItemsPage.getNumberOfAllDataRows()).toEqual(3);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec9-ungrouping-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });
