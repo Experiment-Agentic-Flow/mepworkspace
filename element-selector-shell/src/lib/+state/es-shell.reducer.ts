@@ -13,8 +13,7 @@ import * as ESActions from './es-shell.actions';
 
 import {
   Property,
-  Manufacturer,
-  FilterItem
+  Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
 
@@ -206,17 +205,17 @@ const treeViewReducer = createReducer(
     ESActions.loadManufacturersSuccess,
     (state, { manufacturers, noContent }): TreeViewState => ({
       ...state,
-      manufacturers: manufacturers ? manufacturers : [],
+      manufacturers,
       noContent
     })
   ),
   on(
     ESActions.showTreeViewLoadingScreen,
-    (state, { showTreeViewLoading }): TreeViewState => ({
+    (state, { showTreeViewLoading, manufacturers, noContent }): TreeViewState => ({
       ...state,
       showTreeViewLoading,
-      manufacturers: showTreeViewLoading ? [] : state.manufacturers,
-      noContent: showTreeViewLoading ? false : state.noContent
+      manufacturers,
+      noContent
     })
   )
 );

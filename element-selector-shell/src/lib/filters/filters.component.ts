@@ -3,9 +3,8 @@
  */
 
 import { Store, select } from '@ngrx/store';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DxSelectBoxComponent } from 'devextreme-angular/ui/select-box';
 
 import * as util from '@contentselectorworkspacenew/es/util';
 import * as fromESShellAction from './../+state/es-shell.actions';
@@ -20,11 +19,6 @@ import { FiltersService } from './filters.service';
   styleUrls: ['./filters.component.scss']
 })
 export class FiltersComponent implements OnInit {
-  @ViewChild('fitting', { static: false })
-  fittingDropdown: DxSelectBoxComponent;
-  @ViewChild('discipline', { static: false })
-  disciplineDropdown: DxSelectBoxComponent;
-
   categories = new Array<FilterItem>();
 
   disciplines: FilterItem[] = [];
@@ -35,16 +29,15 @@ export class FiltersComponent implements OnInit {
   currentDiscipline: FilterItem;
   currentFitting: FilterItem;
   showDataBeforeSearchOption = false;
-  currentFittingEvent: DOMTokenList;
-  currentDisciplineEvent: DOMTokenList;
-  dropdownContentDiscipline: DOMTokenList;
-  dropdownContentFitting: DOMTokenList;
+  currentElement: any;
+  dropdownContent: any;
   errorData: HttpErrorResponse;
   isFitting = true;
+  inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private readonly filterService: FiltersService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initializeFilters());
@@ -120,28 +113,22 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Inputs value changefor disciplines
+   * Input value change
    */
-  inputValueChangeforDisciplines(event: any) {
-    this.currentDisciplineEvent = event.element.classList;
+  inputValueChange(event: any, items: FilterItem[]) {
+    event.component.open();
 
-    this.dropdownContentDiscipline = document.querySelector(
-      util.dropdownContent
-    ).classList;
+    this.currentElement = event.element;
+    this.dropdownContent = document.querySelector(util.dropdownContent);
 
-    const startsWith = this.disciplines.some(a =>
+    this.inputStartsWith = items.some(a =>
       a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
     );
 
-    if (startsWith) {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
+    if (this.inputStartsWith) {
+      this.removeMarginDropdown();
     } else {
-      this.currentDisciplineEvent.add(util.redMarginDropdown);
-      this.dropdownContentDiscipline.add(
+      this.dropdownContent.classList.add(
         util.redMarginDropdown,
         util.noTopMarginDropdown
       );
@@ -149,77 +136,55 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Inputs value changefor fittings
+   * Resets search text on closing the dropdown
    */
-  inputValueChangeforFittings(event: any) {
-    this.currentFittingEvent = event.element.classList;
-
-    this.dropdownContentFitting = document.querySelector(
-      util.dropdownContent
-    ).classList;
-
-    const startsWith = this.categories.some(a =>
-      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
-    );
-
-    if (startsWith) {
-      this.currentFittingEvent.remove(util.redMarginDropdown);
-      this.dropdownContentFitting.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    } else {
-      this.currentFittingEvent.add(util.redMarginDropdown);
-      this.dropdownContentFitting.add(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
+  resetSearchTextOnCloseDropdown(selectBox: any, selectedItem: FilterItem) {
+    const element = selectBox.instance.element();
+    if (selectBox.value !== selectedItem.id) {
+      selectBox.instance.reset();
+      selectBox.value = selectedItem.id;
+      selectBox.selectedItem = selectedItem;
     }
+    if (!element || this.currentElement === element) {
+      this.inputStartsWith = true;
+      this.removeMarginDropdown();
+    }
+    selectBox.instance.close();
   }
 
-  /**
-   * Resets search text on close dropdown discipline
-   */
-  resetSearchTextOnCloseDropdownDiscipline() {
-    if (this.disciplineDropdown.value !== this.currentDiscipline.id) {
-      this.disciplineDropdown.instance.reset();
-      this.disciplineDropdown.value = this.currentDiscipline.id;
-      this.disciplineDropdown.selectedItem = this.currentDiscipline;
-    }
-    if (this.currentDisciplineEvent) {
-      this.currentDisciplineEvent.remove(util.redMarginDropdown);
-      this.dropdownContentDiscipline.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    }
-  }
-
-  /**
-   * Resets search text on close dropdown fitting
-   */
-  resetSearchTextOnCloseDropdownFitting() {
-    if (this.fittingDropdown.value !== this.currentFitting.id) {
-      this.fittingDropdown.instance.reset();
-      this.fittingDropdown.value = this.currentFitting.id;
-      this.fittingDropdown.selectedItem = this.currentFitting;
-    }
-    if (this.currentFittingEvent) {
-      this.currentFittingEvent.remove(util.redMarginDropdown);
-      this.dropdownContentFitting.remove(
-        util.redMarginDropdown,
-        util.noTopMarginDropdown
-      );
-    }
-  }
   /**
    * Opens list
    */
   openList(event: any) {
-    if (event.event.keyCode === util.keyCodes.Tab) {
-      if (!event.component.opened) {
-        event.component.open();
-      }
+    if (event.event.keyCode === util.keyCodes.Tab && !event.component.opened) {
+      event.component.field().click();
+      this.currentElement = event.element;
+      this.dropdownContent = document.querySelector(util.dropdownContent);
+      this.removeMarginDropdown();
+    }
+  }
+
+  /**
+   * Tells if the red border should be displayed for inputs
+   */
+  public displayRedBorder(event: any): boolean {
+    return (
+      event.instance &&
+      event.opened &&
+      this.currentElement === event.instance.element() &&
+      !this.inputStartsWith
+    );
+  }
+
+  /**
+   * Remove all margins from dropdown
+   */
+  private removeMarginDropdown() {
+    if (this.currentElement) {
+      this.dropdownContent.classList.remove(
+        util.redMarginDropdown,
+        util.noTopMarginDropdown
+      );
     }
   }
 }
