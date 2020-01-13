@@ -67,14 +67,14 @@
             </div>
           </div>
 
-          <div class="drawing-select-holder-ost" *ngIf="enableOST" style="display: none;">
+          <!-- <div class="drawing-select-holder-ost" *ngIf="enableOST" style="display: none;">
             <mep-drawing-select
               [manageDrawings]="isManageDrawingsAllowed$ | async"
               [showUploadDrawing]="showUploadDrawing$ | async"
               [isDisabled]="isEditing"
               (drawingSelectedEvent)="onDrawingSelected($event)" >
             </mep-drawing-select>
-          </div>
+          </div> -->
 
           <div class="takeoff-button-ost" *ngIf="enableOST">
             <button
