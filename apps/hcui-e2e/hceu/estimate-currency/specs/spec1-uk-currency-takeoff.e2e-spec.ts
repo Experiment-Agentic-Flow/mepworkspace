@@ -6,7 +6,7 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in takeoff screen', () => {
-  const estimateName = generateUniqueName('UK login e2e takeoff');
+  const estimateName = generateUniqueName('UK currency localisation takeoff');
   const takeoffPage = new TakeoffPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
