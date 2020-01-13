@@ -105,6 +105,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     return isValid;
   }
 
+  validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
+    return !e.data.symbol || !(<ScheduleItem[]>this.dataGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
+  }
+
   onKeyPress = (e) => {
     if (e.event.key === 46) {  // Delete key
       e.event.preventDefault();
