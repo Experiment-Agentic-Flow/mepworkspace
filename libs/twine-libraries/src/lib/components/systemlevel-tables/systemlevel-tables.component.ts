@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../common/BaseDropdown';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SystemwbsesFacade, WbsTypeEntity } from '@hcworkspace/twine-persist';
@@ -16,6 +15,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-systemlevel-tables',
@@ -42,16 +42,16 @@ export class SystemlevelTablesComponent implements OnInit {
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
-  getElementText = LocalizationManager.getElementText;
+  // getElementText = LocalizationManager.getElementText;
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',
-      name: 'Cost Types',
+      name: this.translation.translate('libraries.systemLevelTables.tableName.costTypes'),
       status: true,
       elements: [
         {
           id: '',
-          name: 'Cost Type Table',
+          name: this.translation.translate('libraries.systemLevelTables.tableName.costTypeTable'),
           createdBy: '',
           lastModified: '',
           action: 'newPage',
@@ -64,17 +64,17 @@ export class SystemlevelTablesComponent implements OnInit {
     {
       type: 'wbsType',
       status: true,
-      name: 'Work Breakdown Structures (WBS)',
+      name: this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'),
       elements: []
     },
     {
       type: 'units',
       status: true,
-      name: 'Units',
+      name: this.translation.translate('libraries.systemLevelTables.tableName.units'),
       elements: [
         {
           id: '',
-          name: 'Units Table',
+          name: this.translation.translate('libraries.systemLevelTables.tableName.unitsTable'),
           createdBy: '',
           lastModified: '',
           action: 'newPage',
@@ -105,7 +105,8 @@ export class SystemlevelTablesComponent implements OnInit {
     private readonly router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryService: CostLibraryService,
-    private readonly _snackbarService: SnackbarService
+    private readonly _snackbarService: SnackbarService,
+    private translation: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -145,9 +146,7 @@ export class SystemlevelTablesComponent implements OnInit {
 
     this.systemWbsesFacade.deletedWbsType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
-        this.showSnackbar(
-          'SystemLevelTablesComponent_WbsTypeDeleted',
-          [],
+        this.showSnackbar(this.translation.translate('libraries.systemLevelTables.snackBar.successfullyDeleted'),
           SnackbarEntryActionType.None
         );
       }
@@ -158,7 +157,7 @@ export class SystemlevelTablesComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    let item = new DropdownItem(this.getElementText('SystemLevelTableComponent_WorkBreakdownStructure'));
+    let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
     item.action = () => {
       this.systemWbsesFacade.clearSelectedWbsTypes();
       this.router.navigate([`/libraries/wbs/create`]);
@@ -187,15 +186,15 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
     */
 
-    let onlineItem = new DropdownItem(LocalizationManager.getElementText('Enable WBS Table Sharing'));
+    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
     onlineItem.key = WbsMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
-    let offlineItem = new DropdownItem(LocalizationManager.getElementText('Disable WBS Table Sharing'));
+    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
     offlineItem.key = WbsMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
-    let deleteItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    let deleteItem = new DropdownItem(this.translation.translate('delete'));
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
 
@@ -348,12 +347,12 @@ export class SystemlevelTablesComponent implements OnInit {
       data.modalClass = "modal-lg";
       data.width = "560px";
 
-      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Title');
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteWbsTitle');
       data.paragraphs = [
-        LocalizationManager.getElementText('WbsTypeDeleteCantDeleteWarning_Paragraph')
+        this.translation.translate('libraries.systemLevelTables.modalPopup.cantDeleteWbsDescription')
       ];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.wbsTypeCantDeleteModal.init(data);
       this.wbsTypeCantDeleteModal.show();
@@ -366,12 +365,12 @@ export class SystemlevelTablesComponent implements OnInit {
       data.modalClass = "modal-lg";
       data.width = "560px";
 
-      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineTitle');
       data.paragraphs = [
-        LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')
+        this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineDescription')
       ];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.wbsTypeCantChangeOnlineModal.init(data);
       this.wbsTypeCantChangeOnlineModal.show();
@@ -427,14 +426,14 @@ export class SystemlevelTablesComponent implements OnInit {
       const data = new ConfirmModalData();
       data.width = "450px";
 
-      data.title = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle');
-      data.paragraphs = [LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph')];
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationTitle');
+      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription')];
 
-      data.inputLabel = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator');
-      data.confirmText = LocalizationManager.getElementText("SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText").toLocaleLowerCase();
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
+      data.confirmText = this.translation.translate('delete');
 
-      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-      data.okText = LocalizationManager.getElementText('SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText');
+      data.cancelText = this.translation.translate('cancel');
+      data.okText = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
 
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
@@ -452,14 +451,13 @@ export class SystemlevelTablesComponent implements OnInit {
   // Snackbar stuff
   public showSnackbar(
     messageId: string,
-    messageArgs: string[],
     actionType: SnackbarEntryActionType,
     messageType = SnackbarEntryMessageType.Success
   ) {
     this._snackbarService.show(
       SystemlevelTablesComponent.constRouter,
       messageType,
-      LocalizationManager.getElementText(messageId, messageArgs),
+      messageId,
       actionType
     );
   }
