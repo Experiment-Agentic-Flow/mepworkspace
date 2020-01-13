@@ -7,7 +7,7 @@ export class ScheduleItem {
   id: string;
   symbol: string;
   description: string;
-  itemType: string;
+  itemTypeId: string;
   labor: number;
   price: number;
   quantityType: QuantityType;
@@ -22,7 +22,7 @@ export const newScheduleItem: ScheduleItem = {
   id: '',
   symbol: '',
   description: '',
-  itemType: '',
+  itemTypeId: undefined,
   labor: 0.000,
   price: 0.00,
   quantityType: QuantityType.countBased
