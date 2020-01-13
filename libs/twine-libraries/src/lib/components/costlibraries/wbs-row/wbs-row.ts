@@ -71,6 +71,39 @@ export class WbsRowComponent {
         }
     }
 
+    private dropUpOrDown(wbsComboId: string) : string {
+        let elm = document.getElementById(wbsComboId);
+        
+        if (elm) {
+            let rcCombo = elm.getBoundingClientRect();
+
+            //find the parent tab container
+            let tab = elm;
+            while (tab) {
+                if (tab.id.indexOf("tab2content") >= 0) {
+                    let rcTab = tab.getBoundingClientRect();
+
+                    if (rcCombo.bottom + 100 > rcTab.bottom) {
+                        //drop up!
+                        let bottomPosition = rcCombo.height - 4;
+                        return bottomPosition + "px";
+                    }
+                    
+                    //drop down!
+                    return null;
+                }
+                
+                tab = tab.parentElement;
+            }
+        }
+
+        //drop down!
+        //Actually we should never get here.
+        //If we get here it means the html has been restructured in such a way that there
+        //is no parent tab2content element, there is something wrong with the combobox id passed in.
+        return null;
+    }
+
     // Snackbar stuff
     public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any = undefined) {
         this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => {}, data);

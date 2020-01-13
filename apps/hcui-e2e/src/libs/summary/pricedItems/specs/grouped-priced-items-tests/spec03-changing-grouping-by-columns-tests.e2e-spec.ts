@@ -85,16 +85,4 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
         await pricedItemsPage.collapseGroups('Tee');
     })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec3-changing-grouping-by-columns-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });

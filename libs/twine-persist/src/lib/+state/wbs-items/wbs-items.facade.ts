@@ -12,7 +12,6 @@ import { JsonPatch } from '../../CrudService';
 export class WbsItemsFacade {
   loaded$ = this.store.pipe(select(wbsItemsQuery.getLoaded));
   allWbsItems$ = this.store.pipe(select(wbsItemsQuery.getAllWbsItems));
-  selectedWbsItems$ = this.store.pipe(select(wbsItemsQuery.getSelectedWbsItems));
   getCreated$ = this.store.pipe(select(wbsItemsQuery.getCreated));
   createdId$ = this.store.pipe(select(wbsItemsQuery.getCreatedId));
   getUpdated$ = this.store.pipe(select(wbsItemsQuery.getUpdated));

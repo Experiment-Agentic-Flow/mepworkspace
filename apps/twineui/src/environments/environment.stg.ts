@@ -46,3 +46,5 @@ export const environment = {
   logRocketProjectId: "4ozw0m/twine-stg",
   companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings"  
 };
+
+///log rocket account: twine@mxdev.pro

@@ -10,8 +10,8 @@ export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
  *  Note: replace if already defined in another module
  */
 
- // TODO: (ED - 061719) Need to rectify these with the LibraryDataDto objects. 
- // Did we decide CostLibrary needed to be in the store?  Not sure it does. 
+ // TODO: (ED - 061719) Need to rectify these with the LibraryDataDto objects.
+ // Did we decide CostLibrary needed to be in the store?  Not sure it does.
 
 /* tslint:disable:no-empty-interface */
 export interface CostLibrary {
@@ -28,16 +28,16 @@ export interface LibraryForSpreadsheet extends CostLibrary {
 }
 
 // this model is used to bind the data to the edit and create cost library
-export class CostLibraryViewModel implements CostLibrary {
-  constructor() {
-    this.name = '';  
-    this.isOnline = false;
-  }
+// export class CostLibraryViewModel implements CostLibrary {
+//   constructor() {
+//     this.name = '';
+//     this.isOnline = false;
+//   }
 
-  id: string; //uniqueid
-  name: string;
-  isOnline: boolean;
-}
+//   id: string; //uniqueid
+//   name: string;
+//   isOnline: boolean;
+// }
 
 export interface CostLibrariesState {
   // The list is updated everytime libraries are loaded
@@ -47,7 +47,7 @@ export interface CostLibrariesState {
   // Spreadsheet of clicked library; must be updated along w/ the library
   spreadsheet?: LibraryForSpreadsheet;
   // Which library is just created? It's different than selectedId
-  createdId?: string | number; 
+  createdId?: string | number;
 }
 
 export interface CostLibrariesPartialState {
@@ -102,38 +102,10 @@ export function costLibrariesReducer(
       const index = state.costLibraryList.findIndex(cl => cl.id === action.id);
       const oldLibs = [...state.costLibraryList];
       oldLibs.splice(index, 1);
-      
+
       state = {
         ...state,
         costLibraryList: oldLibs,
-      };
-      break;
-    }
-    case CostLibrariesActionTypes.UpdateCostLibrary: {
-      // Update the library
-      let index = state.costLibraryList.findIndex(x => x.id === action.id);
-      const library = state.costLibraryList[index];
-      const updatedLibrary = {
-        ...library,
-        // TODO: Copy updated props or phase out +state/costlibraries
-        //...action.payload
-      };
-
-      const costLibraryList = [...state.costLibraryList];
-      costLibraryList[index] = updatedLibrary;
-
-      // Update its spreadsheet
-      const updatedSpreadsheet = {
-        ...state.spreadsheet,
-        // TODO: Copy updated props or phase out +state/costlibraries
-        //...action.payload
-      };
-
-      // Put them back together
-      state = {
-        ...state,
-        costLibraryList: costLibraryList,
-        spreadsheet: updatedSpreadsheet
       };
       break;
     }

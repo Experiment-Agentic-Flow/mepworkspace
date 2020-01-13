@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 
 describe('SystemhostlistComponent', () => {
@@ -35,6 +36,7 @@ describe('SystemhostlistComponent', () => {
       ],
       providers: [
         {provide: PersistConfigService, useValue: {}},
+        { provide: MepFeatureConfigService, useValue: {}},
         { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) }
       ]

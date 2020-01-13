@@ -2,7 +2,7 @@ import { TestBed, async } from '@angular/core/testing';
 import { HttpClientModule } from "@angular/common/http"
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -10,35 +10,115 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot } from '@nrwl/nx/testing';
+import { hot, cold } from '@nrwl/nx/testing';
 
 import { WbsItemsEffects } from './wbs-items.effects';
-import { LoadWbsItems, WbsItemsLoaded } from './wbs-items.actions';
+import { LoadWbsItems, WbsItemsLoaded, CreateWbsItem, WbsItemCreated, WbsItemDelete, WbsItemDeleted, WbsItemsLoadError, WbsItemDeleteError, WbsItemEdit, WbsItemEdited } from './wbs-items.actions';
 import { WbsService } from '../../wbses/services/wbs.service';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { WbsItem } from './wbs-items.reducer';
+import { JsonPatch } from '../../CrudService';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 describe('WbsItemsEffects', () => {
   let actions: Observable<any>;
   let effects: WbsItemsEffects;
 
   beforeEach(() => {
-    const serviceStub: WbsService = <any> {
-      add() {}
+
+    const mockWbsService = jasmine.createSpyObj('WbsService', ['getWbses']);
+    mockWbsService.getWbses.and.returnValue(of([]));
+
+    const serviceStub: WbsService = <any>{
+      getWbses() {
+        return of([]);
+      },
+      add: (wbsItem: WbsItem) => { },
+      delete: () => { },
+      update: (id: string, patch: JsonPatch) => { }
     }
 
     TestBed.configureTestingModule({
-      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), HttpClientTestingModule],
       providers: [WbsItemsEffects, DataPersistence, provideMockActions(() => actions),
-        { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]
+        { provide: WbsService, useFactory: () => serviceStub },
+        { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costlibraries" } }]
     });
 
     effects = TestBed.get(WbsItemsEffects);
   });
 
-  // TODO: Make it pass
-  xdescribe('loadWbsItems$', () => {
+  describe('loadWbsItems$', () => {
     it('should work', () => {
       actions = hot('-a-|', { a: new LoadWbsItems() });
       expect(effects.loadWbsItems$).toBeObservable(hot('-a-|', { a: new WbsItemsLoaded([]) }));
     });
   });
+
+  it('should emit actions for cost library created, with the payload of the created cost library', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
+    spyOn(serviceStub, 'add').and.callFake((wbsItem) => {
+      if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse;
+    });
+    actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
+    expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemCreated(<any>{ id: 'wbsItem-id' }) }));
+  });
+
+  it('should emit actions for cost library edit, with the payload of the edit cost library', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const editWbsItem = new WbsDto();
+    editWbsItem.id = 'wbsItem-id';
+    const editWbsItemResponse = cold('a', { a: editWbsItem });
+    const editPatch = new JsonPatch();
+    spyOn(serviceStub, 'update').and.callFake((id, patch) => {
+      if (id === 'wbsItem-id' && patch === editPatch) return editWbsItemResponse;
+    });
+    actions = hot('-a', { a: new WbsItemEdit(editWbsItem, editPatch) });
+    expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemEdited(editWbsItem) }));
+  });
+
+  it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
+    spyOn(serviceStub, 'delete').and.callFake((wbsItem) => {
+      if (wbsItem.id === 'wbsItem-id') return deletedWbsItemResponse;
+    });
+    actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
+    expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleted(<any>{ id: 'wbsItem-id' }) }));
+  });
+
+  it('should emit an error action when there has been error loading wbs items', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const loadedWbsItemResponse = cold('#', null, 'error');
+    spyOn(serviceStub, 'getWbses').and.returnValue(loadedWbsItemResponse);
+    actions = hot('-a', { a: new LoadWbsItems() });
+    expect(effects.loadWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
+  });
+
+  it('should emit an error action when there has been error creating an wbs item', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const createdWbsItemResponse = cold('#', null, 'error');
+    spyOn(serviceStub, 'add').and.returnValue(createdWbsItemResponse);
+    actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
+    expect(effects.createWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
+  });
+
+  it('should emit an error action when there has been error deleting an wbs item', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const deletedWbsItemResponse = cold('#', null, 'error');
+    spyOn(serviceStub, 'delete').and.returnValue(deletedWbsItemResponse);
+    actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
+    expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleteError('error') }));
+  });
+
+  it('should emit an error action when there has been error creating an wbs item', () => {
+    const serviceStub = TestBed.get(WbsService);
+    const patch = new JsonPatch();
+    const editedWbsItemResponse = cold('#', null, 'error');
+    spyOn(serviceStub, 'update').and.returnValue(editedWbsItemResponse);
+    actions = hot('-a', { a: new WbsItemEdit(<any>{ id: 'wbsItem-id' }, patch) });
+    expect(effects.editWbsItems$).toBeObservable(hot('-a', { a: new WbsItemsLoadError('error') }));
+  });
+
 });
