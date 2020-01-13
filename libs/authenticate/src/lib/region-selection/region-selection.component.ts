@@ -7,12 +7,14 @@ import {
   UKSettings,
   USSettings
 } from '@hcworkspace/persist';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxFormComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take, map, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-region-selection',
@@ -20,7 +22,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./region-selection.component.scss']
 })
 export class RegionSelectionComponent implements OnInit {
-  @ViewChild(DxFormComponent, { static: true }) regionForm: DxFormComponent;
+  @ViewChild('regionSelectBox', { static: true }) regionSelectBox: DxiItemComponent
   companySettingsModel: CompanySettings = {
     region: null,
     tenant: null,
@@ -36,15 +38,9 @@ export class RegionSelectionComponent implements OnInit {
     return { region: regionKey, localisedRegion: regionValue };
   });
 
-  selectBoxOptions = {
-    items: this.regions,
-    displayExpr: 'localisedRegion',
-    valueExpr: 'region',
-    placeholder: this.translocoService.translate('region.selectBoxText'),
-    readOnly: false
-  };
-
+  regionSubscription: Subscription;
   buttonText: string;
+  isRegionSaved: boolean = false;
   constructor(
     private customerFacade: CustomerFacade,
     private router: Router,
@@ -56,25 +52,30 @@ export class RegionSelectionComponent implements OnInit {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
-    });
-    this.customerFacade.region$.pipe(take(1)).subscribe((region: string) => {
-      if (region && region.length > 0) {
-        this.selectBoxOptions.readOnly = true;
-        this.selectBoxOptions.placeholder = this.translocoService.translate('region.selectBoxTextReadOnly');
-      }
-    });
+    });   
     this.buttonText = this.translocoService.translate('continue');
   }
-
+  ngAfterViewInit(){
+    this.customerFacade.region$.pipe(take(1)).subscribe((region: string) => {
+      if (region && region.length > 0) {
+        this.regionSelectBox.instance.readOnly = this.isRegionSaved = true;
+        this.regionSelectBox.instance.placeholder = this.translocoService.translate('region.selectBoxTextReadOnly');
+      }
+    });
+  }
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
     if (this.companySettingsModel.region) {
       this.customerFacade.addCompanySettings(this.companySettingsModel);
-      this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
+     this.regionSubscription =  this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
         this.goToEstimates();
       });
     }
+  }
+
+  ngOnDestroy(){
+    this.regionSubscription.unsubscribe();
   }
 
   goToEstimates() {

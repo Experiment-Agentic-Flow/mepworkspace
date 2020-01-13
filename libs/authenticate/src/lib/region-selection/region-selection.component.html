@@ -13,16 +13,22 @@
                 <dx-form [formData]="companySettingsModel" [showValidationSummary]="true" validationGroup="regionData">
                   <dxi-item
                     #regionSelectBox
+                    id="regionSelectBox"
                     dataField="region"
                     cssClass="form-row"
                     editorType="dxSelectBox"
-                    [editorOptions]="selectBoxOptions"
+                    [editorOptions]="{
+                        items: regions,
+                        displayExpr: 'localisedRegion',
+                        valueExpr: 'region',
+                        readOnly: isRegionSaved
+                    }"
                   >
                     <dxo-label [visible]="false"></dxo-label>
                     <dxi-validation-rule type="required" message="{{ t('validationMessage') }}"></dxi-validation-rule>
                   </dxi-item>
                   <dxi-item
-                    *ngIf="!selectBoxOptions.readOnly"
+                    *ngIf="!isRegionSaved"
                     itemType="button"
                     [buttonOptions]="{
                       text: buttonText,
@@ -37,7 +43,7 @@
                 </dx-form>
               </form>
               <dx-button
-                *ngIf="selectBoxOptions.readOnly"
+                *ngIf="isRegionSaved"
                 id="btnContinue"
                 type="default"
                 text="{{ 'continue' | transloco }}"
