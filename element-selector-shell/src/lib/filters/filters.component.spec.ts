@@ -15,7 +15,10 @@ import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { keyCodes, UtilsService } from '@contentselectorworkspacenew/es/util';
-import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import {
+  SharedDevextremeTestDoublesModule,
+  DxSelectBoxTestDoubleComponent
+} from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -44,6 +47,8 @@ describe('FiltersComponent', () => {
     },
     dispatch() {}
   };
+
+  const fieldMock = { click: () => {} };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -231,6 +236,9 @@ describe('FiltersComponent', () => {
             target: {
               value: targetValue
             }
+          },
+          component: {
+            open: () => {}
           }
         };
 
@@ -238,11 +246,13 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeforDisciplines(event);
+        component.inputValueChange(event, component.disciplines);
 
         const expectedLength = initialClassListLength + adjustEventClassList;
-        expect(component.currentDisciplineEvent.length).toEqual(expectedLength);
-        expect(component.dropdownContentDiscipline.length).toEqual(
+        expect(component.currentElement.classList.length).toEqual(
+          expectedLength
+        );
+        expect(component.dropdownContent.classList.length).toEqual(
           expectedLength
         );
       }
@@ -274,6 +284,9 @@ describe('FiltersComponent', () => {
           target: {
             value: targetValue
           }
+        },
+        component: {
+          open: () => {}
         }
       };
 
@@ -281,118 +294,165 @@ describe('FiltersComponent', () => {
         return inputElement;
       });
 
-      component.inputValueChangeforFittings(event);
+      component.inputValueChange(event, component.categories);
 
       const expectedLength = initialClassListLength + adjustEventClassList;
-      expect(component.currentFittingEvent.length).toEqual(expectedLength);
-      expect(component.dropdownContentFitting.length).toEqual(expectedLength);
+      expect(component.currentElement.classList.length).toEqual(expectedLength);
+      expect(component.dropdownContent.classList.length).toEqual(
+        expectedLength
+      );
     });
 
   using
     .cases(
-      ['testDiscipline_1', 'Piping', false],
-      ['testDiscipline_1', 'Piping', false],
-      ['testDiscipline_1', 'Piping', true],
-      ['testDiscipline_1', 'Piping', true]
+      [
+        {
+          dropdownValue: 'testDiscipline_1',
+          disciplineName: 'testDiscipline_1',
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+        },
+        0
+      ],
+      [
+        {
+          dropdownValue: 'testDiscipline_1',
+          disciplineName: 'testDiscipline_1',
+          dropdownElement: undefined
+        },
+        1
+      ],
+      [
+        {
+          dropdownValue: 'testDiscipline_1',
+          disciplineName: 'testDiscipline_2',
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+        },
+        0
+      ],
+      [
+        {
+          dropdownValue: 'testDiscipline_1',
+          disciplineName: 'testDiscipline_2',
+          dropdownElement: undefined
+        },
+        1
+      ]
     )
     .it(
       'resetSearchTextOnCloseDropdownDiscipline',
-      (dropdownValue, disciplineName, noEvent) => {
-        component.disciplineDropdown.value = dropdownValue;
-        component.currentDiscipline.name = disciplineName;
-        component.disciplineDropdown.selectedItem = component.currentDiscipline;
-
+      (input, expectedCallTimes) => {
         // Set the input data
-        (component as any).currentDisciplineEvent = inputElement.classList;
-        (component as any).dropdownContentDiscipline = inputElement.classList;
-        spyOn(
-          (component as any).currentDisciplineEvent,
-          'remove'
-        ).and.callThrough();
-        spyOn(component.disciplineDropdown.instance, 'reset');
+        component.isFitting = false;
+        component.currentDiscipline = {
+          id: input.disciplineName,
+          name: input.disciplineName
+        };
+        (component as any).dropdownContent = document.querySelector(
+          util.dropdownContent
+        );
+        fixture.detectChanges();
 
-        if (noEvent) {
-          (component as any).currentDisciplineEvent = undefined;
-        }
+        const disciplineDropdownMock = new DxSelectBoxTestDoubleComponent();
+        disciplineDropdownMock.value = input.dropdownValue;
+        disciplineDropdownMock.selectedItem = component.currentDiscipline;
+
+        spyOn(component as any, 'removeMarginDropdown');
+        spyOn(disciplineDropdownMock.instance, 'reset');
+        spyOn(disciplineDropdownMock.instance, 'element').and.returnValue(
+          input.dropdownElement
+        );
 
         // Call method
-        component.resetSearchTextOnCloseDropdownDiscipline();
-
-        // Validate
-        expect(component.disciplineDropdown.value).toEqual(
-          component.currentDiscipline.name
-        );
-        expect(component.disciplineDropdown.selectedItem).toEqual(
+        component.resetSearchTextOnCloseDropdown(
+          disciplineDropdownMock,
           component.currentDiscipline
         );
 
-        if (!noEvent) {
-          expect(
-            (component as any).currentDisciplineEvent.remove
-          ).toHaveBeenCalled();
-          expect(
-            (component as any).dropdownContentDiscipline.remove
-          ).toHaveBeenCalled();
-        }
-        const callTimes = dropdownValue === disciplineName ? 0 : 1;
-        expect(
-          component.disciplineDropdown.instance.reset
-        ).toHaveBeenCalledTimes(callTimes);
+        // Validate
+        expect(disciplineDropdownMock.value).toEqual(
+          component.currentDiscipline.id
+        );
+        expect(disciplineDropdownMock.selectedItem).toEqual(
+          component.currentDiscipline
+        );
+        expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(
+          expectedCallTimes
+        );
       }
     );
 
   using
     .cases(
-      ['testFitting_1', 'testFitting_1', false],
-      ['testFitting_1', 'testFitting_2', false],
-      ['testFitting_1', 'testFitting_1', true],
-      ['testFitting_1', 'testFitting_2', true]
+      [
+        {
+          dropdownValue: 'testFitting_1',
+          fittingName: 'testFitting_1',
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+        },
+        0
+      ],
+      [
+        {
+          dropdownValue: 'testFitting_1',
+          fittingName: 'testFitting_1',
+          dropdownElement: undefined
+        },
+        1
+      ],
+      [
+        {
+          dropdownValue: 'testFitting_1',
+          fittingName: 'testFitting_2',
+          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+        },
+        0
+      ],
+      [
+        {
+          dropdownValue: 'testFitting_1',
+          fittingName: 'testFitting_2',
+          dropdownElement: undefined
+        },
+        1
+      ]
     )
-    .it(
-      'resetSearchTextOnCloseDropdownFitting',
-      (dropdownValue, fittingName, noEvent) => {
-        component.isFitting = true;
-        component.currentFitting = { id: fittingName, name: fittingName };
-        fixture.detectChanges();
+    .it('resetSearchTextOnCloseDropdownFitting', (input, expectedCallTimes) => {
+      // Set the input data
+      component.isFitting = true;
+      component.currentFitting = {
+        id: input.fittingName,
+        name: input.fittingName
+      };
+      (component as any).dropdownContent = document.querySelector(
+        util.dropdownContent
+      );
+      fixture.detectChanges();
 
-        component.fittingDropdown.value = dropdownValue;
-        component.fittingDropdown.selectedItem = component.currentFitting;
+      const fittingDropdownMock = new DxSelectBoxTestDoubleComponent();
+      fittingDropdownMock.value = input.dropdownValue;
+      fittingDropdownMock.selectedItem = component.currentFitting;
 
-        // Set the input data
-        (component as any).currentFittingEvent = inputElement.classList;
-        (component as any).dropdownContentFitting = inputElement.classList;
+      spyOn(component as any, 'removeMarginDropdown');
+      spyOn(fittingDropdownMock.instance, 'reset');
+      spyOn(fittingDropdownMock.instance, 'element').and.returnValue(
+        input.dropdownElement
+      );
 
-        spyOn(
-          (component as any).currentFittingEvent,
-          'remove'
-        ).and.callThrough();
-        spyOn(component.fittingDropdown.instance, 'reset');
+      // Call method
+      component.resetSearchTextOnCloseDropdown(
+        fittingDropdownMock,
+        component.currentFitting
+      );
 
-        if (noEvent) {
-          (component as any).currentFittingEvent = undefined;
-        }
-
-        // Call method
-        component.resetSearchTextOnCloseDropdownFitting();
-
-        // Validate
-        expect(component.fittingDropdown.value).toEqual(
-          component.currentFitting.id
-        );
-        expect(component.fittingDropdown.selectedItem).toEqual(
-          component.currentFitting
-        );
-
-        if (!noEvent) {
-          expect(
-            (component as any).currentFittingEvent.remove
-          ).toHaveBeenCalled();
-          expect(
-            (component as any).dropdownContentFitting.remove
-          ).toHaveBeenCalled();
-        }
-      }
-    );
+      // Validate
+      expect(fittingDropdownMock.value).toEqual(component.currentFitting.id);
+      expect(fittingDropdownMock.selectedItem).toEqual(
+        component.currentFitting
+      );
+      expect((component as any).removeMarginDropdown).toHaveBeenCalledTimes(
+        expectedCallTimes
+      );
+    });
 
   using
     .cases(
@@ -401,7 +461,12 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opene: false, open: () => {} }
+          component: {
+            opened: false,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         1
       ],
@@ -410,23 +475,77 @@ describe('FiltersComponent', () => {
           event: {
             keyCode: keyCodes.Tab
           },
-          component: { opened: true, open: () => {} }
+          component: {
+            opened: true,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, open: () => {} }
+          component: {
+            opened: false,
+            field: () => {
+              return fieldMock;
+            }
+          }
         },
         0
       ]
     )
     .it('test if dropdown opens on key up', (event, expectedNumberOfCalls) => {
-      spyOn(event.component, 'open');
+      spyOn(event.component.field(), 'click');
       component.openList(event);
       fixture.detectChanges();
 
-      expect(event.component.open).toHaveBeenCalledTimes(expectedNumberOfCalls);
+      expect(event.component.field().click).toHaveBeenCalledTimes(
+        expectedNumberOfCalls
+      );
+    });
+
+  using
+    .cases(
+      [
+        {
+          event: {
+            opened: true,
+            instance: {
+              element: () => {
+                return 1;
+              }
+            }
+          },
+          element: 1,
+          startsWith: false
+        },
+        true
+      ],
+      [
+        {
+          event: {
+            opened: true,
+            instance: {
+              element: () => {
+                return 1;
+              }
+            }
+          },
+          element: 0,
+          startsWith: false
+        },
+        false
+      ]
+    )
+    .it('testDisplayRedBorder', (input, expectedResult) => {
+      component.currentElement = input.element;
+      component.inputStartsWith = input.startsWith;
+
+      const result = (component as any).displayRedBorder(input.event);
+
+      expect(result).toEqual(expectedResult);
     });
 });

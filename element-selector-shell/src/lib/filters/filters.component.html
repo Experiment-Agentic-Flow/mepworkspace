@@ -11,6 +11,7 @@
         [disabled]="disciplines.length === 1"
         #discipline
         class="input"
+        [ngClass]="{ 'red-margins': displayRedBorder(discipline) }"
         id="disciplineClearButton"
         placeholder="{{ t('search/select') }}"
         [dataSource]="disciplines"
@@ -23,10 +24,15 @@
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
         (onItemClick)="selectDiscipline($event)"
-        (onInput)="inputValueChangeforDisciplines($event)"
+        (onInput)="inputValueChange($event, disciplines)"
         noDataText="{{ t('noResults') }}"
         showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdownDiscipline()"
+        (onFocusOut)="
+          resetSearchTextOnCloseDropdown(discipline, currentDiscipline)
+        "
+        (onClosed)="
+          resetSearchTextOnCloseDropdown(discipline, currentDiscipline)
+        "
         (onKeyUp)="openList($event)"
       ></dx-select-box>
     </div>
@@ -41,6 +47,7 @@
     <div class="dx-field-value">
       <dx-select-box
         class="input"
+        [ngClass]="{ 'red-margins': displayRedBorder(fitting) }"
         #fitting
         placeholder="{{ t('search/select') }}"
         id="fiitingClearButton"
@@ -56,9 +63,10 @@
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
         (onItemClick)="selectFitting($event)"
-        (onInput)="inputValueChangeforFittings($event)"
+        (onInput)="inputValueChange($event, categories)"
         showClearButton="true"
-        (onClosed)="resetSearchTextOnCloseDropdownFitting()"
+        (onFocusOut)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
+        (onClosed)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"
         (onKeyUp)="openList($event)"
       >
       </dx-select-box>
