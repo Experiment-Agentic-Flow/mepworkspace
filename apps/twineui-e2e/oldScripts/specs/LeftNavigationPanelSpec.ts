@@ -30,7 +30,7 @@ describe('Verify left navigation panel', () => {
         loginPage.login(params.username, params.password);
         browserWaitHelper.waitForElement(dashboardPage.dashboardHeader);
         expect(dashboardPage.dashboardHeader.isDisplayed).toBeTruthy();
-    })
+    });
 
     it('Verify the default UX of left navigation menu', () => {
         leftNavigationPanel.verifyUXOfLeftNavPanelInDefaultState();
