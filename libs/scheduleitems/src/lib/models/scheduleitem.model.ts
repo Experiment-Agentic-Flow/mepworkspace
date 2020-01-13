@@ -13,6 +13,11 @@ export class ScheduleItem {
   quantityType: QuantityType;
 }
 
+export class ScheduleItemType {
+  id: string;
+  name: string;
+}
+
 export const newScheduleItem: ScheduleItem = {
   id: '',
   symbol: '',
