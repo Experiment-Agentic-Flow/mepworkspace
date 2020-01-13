@@ -49,6 +49,16 @@
   width: 36px;
 }
 
+.ticksheet-footer-controls .control-section.current-drawing-select .inner-container {
+  padding-right: 0px;
+}
+
+.ticksheet-footer-controls .control-section.footer-scales .footer-scale-display {
+  font-weight: bold;
+  height: calc(100% - 15px);
+  display: flex;
+  align-items: center;
+} 
 
 .footer .pricing-button{
   margin-left: 0;
