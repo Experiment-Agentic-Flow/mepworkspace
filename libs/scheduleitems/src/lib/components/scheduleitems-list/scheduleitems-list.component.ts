@@ -39,7 +39,11 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       console.dir(x);
     });
 
-    this.scheduleitemsFacade.allScheduleitems$.pipe(
+    this.scheduleitemsFacade.scheduleItemTypes$.subscribe((itemTypes) => {
+      this.itemTypesDataSource = itemTypes;
+    });
+
+    this.scheduleitemsFacade.allScheduleItems$.pipe(
       take((1)),
     )
       .subscribe(items => {

@@ -63,7 +63,7 @@ describe('ScheduleItemsListComponent', () => {
 
   it('should create', () => {
     const facade: ScheduleitemsFacade = TestBed.get(ScheduleitemsFacade);
-    facade.allScheduleitems$ = of(<any>[]);
+    facade.allScheduleItems$ = of(<any>[]);
 
     expect(component).toBeTruthy();
   });
