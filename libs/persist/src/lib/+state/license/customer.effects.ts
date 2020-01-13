@@ -1,5 +1,5 @@
 import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
-import {  RegionalSettingsFactory, CompanySettings, UKSettings } from './../../license/models/company-settings.model';
+import {  CompanySettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -102,18 +102,8 @@ export class CustomerEffects {
   buildRegionalSettings$ = this.actions$.pipe(
     ofType(CustomerActionTypes.BuildRegionalSettings),
     map((action: BuildRegionalSettings) => {  
-      const regionalSettingsFactory = new RegionalSettingsFactory();
-      
-      let regionalSettingsObj = regionalSettingsFactory.buildSettings(action.payload.region);
-      let settings = null;
-
-      if(regionalSettingsObj instanceof UKSettings){
-        settings = <UKSettings>regionalSettingsObj;
-        //TODO: change this with the identifier for the current customer
-        settings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
-      }      
-
-      action.payload.regionSettings = settings;      
+      const regionalSettingsFactory = new RegionalSettingsFactory();      
+      action.payload.regionSettings = regionalSettingsFactory.buildSettings(action.payload.region); 
       return new AddCompanySettings(action.payload);      
     })
   );

@@ -11,7 +11,7 @@ import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
 import { CustomerLoaded, CustomerSelected, AddCompanySettings, LoadCompanySettings } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer, region } from './customer.reducer';
+import { CustomerState, Customer, initialStateCust, customerReducer, Region } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
 import { CompanySettings } from '../../license/models/company-settings.model';
