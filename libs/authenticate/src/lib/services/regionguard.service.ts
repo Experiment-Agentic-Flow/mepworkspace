@@ -23,7 +23,7 @@ export class RegionGuardService implements CanActivate {
           return of(true);
         } else {
           if (!isCustomerSettingsPending) {
-            this.customerFacade.loadCustomerSettings(customer.accountId);
+            this.customerFacade.loadCompanySettings(customer.accountId);
           }
           return this.customerFacade.region$.pipe(
             filter(region => region != null),

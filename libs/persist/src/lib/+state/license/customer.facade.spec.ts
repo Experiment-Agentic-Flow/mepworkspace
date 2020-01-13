@@ -187,25 +187,25 @@ describe('CustomerFacade', () => {
       expect(emits[0]).toEqual(isWaitingForSettings);
     });
 
-    it('addCustomerSettings() should dispatch a AddCustomerSettings action', () => {
+    it('addCompanySettings() should dispatch a AddCustomerSettings action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.addCustomerSettings(<any>{});
+      facade.addCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(AddCompanySettings));
     });
 
-    it('loadCustomerSettings() should dispatch a LoadCustomerSettings action when region is null', () => {
+    it('loadCompanySettings() should dispatch a LoadCustomerSettings action when region is null', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.loadCustomerSettings(<any>{});
+      facade.loadCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(LoadCompanySettings));
     });
 
-    it('loadCustomerSettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
+    it('loadCompanySettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough(); 
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {
@@ -215,7 +215,7 @@ describe('CustomerFacade', () => {
       });
 
       facade = new CustomerFacade(store);
-      facade.loadCustomerSettings(<any>{});
+      facade.loadCompanySettings(<any>{});
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });

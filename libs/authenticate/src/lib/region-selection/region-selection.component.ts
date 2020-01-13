@@ -70,7 +70,7 @@ export class RegionSelectionComponent implements OnInit {
     e.preventDefault();
 
     if (this.companySettingsModel.region) {
-      this.customerFacade.addCustomerSettings(this.companySettingsModel);
+      this.customerFacade.addCompanySettings(this.companySettingsModel);
       this.customerFacade.region$.pipe(filter(region => region && region.length > 0)).subscribe(() => {
         this.goToEstimates();
       });
