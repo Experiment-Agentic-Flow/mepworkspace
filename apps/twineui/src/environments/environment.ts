@@ -44,7 +44,7 @@ export const environment = {
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
 
-  costLibraryURI: "http://localhost:59792/costlibraries",
+  costLibraryURI: "http://localhost:49992/costlibraries",
   unitURI: "http://localhost:59791/units",
   wbsURI: "http://localhost:60888/workbreakdowns",
 

@@ -3,6 +3,8 @@
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
   "delete": "Delete",
+  "owner": "Owner",
+  "cancel": "Cancel",
   "wbs": {
     "title": "Wbs System-Level Table",
     "addButton": "ADD LEVEL {{value}}",
@@ -10,7 +12,7 @@
     "hierarchyAppliedTitle": "Hierarchy Levels Applied",
     "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
     "modalPopup": {
-      "deleteConfirmationTitle": "Confrim Delete WBS Hierarchy",
+      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
       "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
       "cantDeleteDescription": "The selected WBS hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
       "deleteError": "Error occured while deleting wbs item.",
@@ -31,6 +33,30 @@
       "offline": "Offline",
       "hierarchiesTitle": "WBS Hierarchy Levels",
       "hierarchiesNumberTitle": "Total Number Of Herarchies"
+    }
+  },
+  "libraries": {
+    "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "costLibraries": {
+      "title": "COST LIBRARIES",
+      "addButton": "ADD COST LIBRARY",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "Enable Library Sharing",
+          "disableSharing": "Disable Library Sharing"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "Confirm Delete Cost Library",
+          "deleteConfirmationDescription": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+          "deleteText": "Type \"delete\" to confirm "
+        },
+        "snackBar": {
+          "successfullyDeleted": "Cost library successfully deleted",
+          "successfullySetToOnline": "Cost library successfully set to online",
+          "successfullySetToOffline": "Cost library successfully set to offline"
+        }
+      }
     }
   }
 }
