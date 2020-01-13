@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, region } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, Region } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -45,7 +45,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
-  region: region;
+  region: Region;
 
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
