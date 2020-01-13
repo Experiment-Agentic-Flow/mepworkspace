@@ -78,7 +78,6 @@ describe('ProductListComponent', () => {
     .cases(
       [
         valvesCategories[0],
-
         of(ProductListMocks.manufacturersList),
         of(false),
         2,
@@ -161,7 +160,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -177,9 +176,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -196,7 +195,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
