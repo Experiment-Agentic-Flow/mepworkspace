@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 
@@ -12,7 +12,12 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as fromESShellAction from './../+state/es-shell.actions';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { TreeViewDirective } from '@contentselectorworkspacenew/es/util';
+import {
+  eventType,
+  focusedTreeNode,
+  stateFocused,
+  treeViewNodeLeaf
+} from '@contentselectorworkspacenew/es/util';
 import {
   keyCodes,
   keyEvent,
@@ -30,13 +35,6 @@ import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/share
   styleUrls: ['./tree-view.component.scss']
 })
 export class TreeViewComponent implements OnInit {
-  @ViewChild(TreeViewDirective, { static: false })
-  treeViewDirective: TreeViewDirective;
-
-  get TreeViewDirective() {
-    return this.treeViewDirective;
-  }
-
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
@@ -57,6 +55,8 @@ export class TreeViewComponent implements OnInit {
   };
   selectedProductLine = this.emptyProductLine;
   searchValue = this.emptyString;
+  selectedRowElement: any;
+  private isSelection = false;
 
   /**
    * on init
@@ -92,6 +92,10 @@ export class TreeViewComponent implements OnInit {
     this.productsStore
       .pipe(select(fromESState.getTreeViewLoadingScreen))
       .subscribe(showState => {
+        if (showState) {
+          this.manufacturers = [];
+          this.deselectElement();
+        }
         this.showLoadingScreenOnTreeView = showState;
       });
   }
@@ -175,15 +179,15 @@ export class TreeViewComponent implements OnInit {
    * If only one productline is in the list, it is selected on enter press
    * @param event: any
    */
-  tryToSelect(focusOut = false) {
+  tryToSelect(treeView: any, focusOut = false) {
     if (this.searchValue !== this.emptyString || !focusOut) {
       if (
         this.searchValue === this.emptyString &&
         this.manufacturers.length === 1 &&
         this.manufacturers[0].productLineList.length === 1
       ) {
-        this.TreeViewDirective.treeView.instance.expandAll();
-        this.TreeViewDirective.selectLast();
+        treeView.instance.expandAll();
+        this.selectLast();
       }
       const result = [];
       for (const manufacturer of this.manufacturers) {
@@ -209,7 +213,6 @@ export class TreeViewComponent implements OnInit {
 
       // if there is only one item left, select it
       if (result.length === 1) {
-        this.TreeViewDirective.selectedItemId = result[0].id;
         this.selectItem({ itemData: result[0] });
       }
     }
@@ -241,7 +244,7 @@ export class TreeViewComponent implements OnInit {
       if (event.event.type === keyEvent.KeyUp) {
         this.passFocus();
       }
-      this.TreeViewDirective.deselectElement({
+      this.deselectElement({
         itemElement: document.getElementsByClassName(selectedClassName).item(0)
       });
     }
@@ -289,5 +292,122 @@ export class TreeViewComponent implements OnInit {
         manufacturer => manufacturer.productLineList.length > 0
       ) === undefined
     );
+  }
+
+  /**
+   * On clicking an item, select the item, expand/collapse if it's a manufacturer or select/deselect the item if it's a ProductLine.
+   * @param event any
+   */
+  onItemClick(event: any) {
+    this.selectItem(event);
+
+    if (!event.node.expanded) {
+      event.component.expandItem(event.node.key);
+    } else {
+      event.component.collapseItem(event.node.key);
+    }
+
+    if (!event.itemData.productLineList) {
+      const isSelected =
+        (!this.selectedRowElement ||
+          !this.selectedRowElement.itemData ||
+          this.selectedRowElement.itemData.id !== event.itemData.id) &&
+        !event.itemElement.className.includes(selectedClassName);
+
+      if (isSelected) {
+        if (this.selectedRowElement) {
+          this.deselectElement();
+        }
+        this.selectedRowElement = event;
+        this.selectedRowElement.itemElement.classList.add(selectedClassName);
+        this.isSelection = true;
+      } else {
+        this.deselectElement(event);
+      }
+    } else if (event.event.type === eventType.DxClick) {
+      // first item is on position 1 in elements list
+      const firstFocusedItem = 0;
+      const elements = document.getElementsByClassName(focusedTreeNode);
+      elements.item(firstFocusedItem).classList.remove(stateFocused);
+    }
+  }
+
+  /**
+   * When list source changes, deselect element.
+   */
+  onItemsChange() {
+    if (this.selectedRowElement) {
+      this.deselectElement();
+    }
+  }
+
+  /**
+   * When items are rendered, applies the style for the selected item
+   * @param event any
+   */
+  onItemRendered(event: any) {
+    const isSelected =
+      (event &&
+        this.selectedRowElement &&
+        event.itemData.id === this.selectedRowElement.itemData.id) ||
+      (this.selectedProductLine.id &&
+        this.selectedProductLine.id === event.itemData.id);
+
+    if (isSelected) {
+      event.itemElement.classList.add(selectedClassName);
+      this.selectedRowElement = event;
+    }
+
+    if (this.selectedRowElement) {
+      this.isSelection = false;
+    }
+  }
+
+  /**
+   * Deselect item on search value change
+   */
+  onSearchValueChange() {
+    if (!this.isSelection && this.selectedRowElement) {
+      this.deselectElement();
+    }
+  }
+
+  /**
+   * Deselects element.
+   * In case the selection was made by pressing enter or losing focus,
+   * we can't asign the event ot the selectedItem, so we use the event param.
+   * @param event? any
+   */
+  deselectElement(event?: any): void {
+    if (event && event.itemElement) {
+      event.itemElement.classList.remove(selectedClassName);
+
+      if (event.itemElement.parentElement) {
+        event.itemElement.parentElement.classList.remove(stateFocused);
+      }
+    } else if (this.selectedRowElement && this.selectedRowElement.itemElement) {
+      this.selectedRowElement.itemElement.classList.remove(selectedClassName);
+
+      if (this.selectedRowElement.itemElement.parentElement) {
+        this.selectedRowElement.itemElement.parentElement.classList.remove(
+          stateFocused
+        );
+      }
+    }
+    this.selectedRowElement = undefined;
+  }
+
+  /**
+   * Selectes last element.
+   * Should be used only when there is 1 item left in the list
+   * and the the selection was made by key press
+   */
+  selectLast(): void {
+    const lastElement = document
+      .getElementsByClassName(treeViewNodeLeaf)
+      .item(0)
+      .getElementsByClassName(treeViewItem);
+    lastElement.item(0).classList.add(selectedClassName);
+    this.selectedRowElement = { itemElement: lastElement.item(0) };
   }
 }
