@@ -35,12 +35,19 @@
 
       <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="150"
-        [editorOptions]="{maxLength: 100, placeholder: t('itemTypePlaceholder') }">
-        <dxo-lookup [dataSource]="itemTypes"></dxo-lookup>
-        <!-- <dxi-validation-rule type="required" message="{{ t('itemTypeRequiredValidation') }}"></dxi-validation-rule> -->
+        [editorOptions]="lookupColumnOptions"
+        [showEditorAlways]="true">
+        <dxo-lookup
+          [dataSource]="itemTypes"
+          valueExpr="id" 
+          displayExpr="text"
+         
+          >
+        </dxo-lookup>
+        
       </dxi-column>
 
-      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
+      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell" 
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.000', step:0 }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
@@ -84,6 +91,9 @@
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
+
+    
+
     </dx-data-grid>
   </div>
 </div>

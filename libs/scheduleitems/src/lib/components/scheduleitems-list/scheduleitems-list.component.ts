@@ -5,6 +5,8 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
 import { map } from 'rxjs/operators';
+import DataSource from 'devextreme/data/data_source';
+import { Guid } from 'guid-typescript';
 
 export class LocalizedQuantityType {
   id: string;
@@ -23,13 +25,16 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
   added = false;
   gridRowLength: number;
   isValid = true;
-
+  itemTypesDataSource: DataSource;
   showBusy$ = new BehaviorSubject(false);
   public dataSource$: Observable<ScheduleItem[]>;
-  itemTypes: string[] = ['Equipment'];
+  itemTypes = [{text: 'Equipment',id: "11111"}];
   quantityTypes: LocalizedQuantityType[] = [];
+  lookupColumnOptions;
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
+
+  
 
   constructor(private scheduleitemsFacade: ScheduleitemsFacade, private translocoService: TranslocoService) {
     this.translator = translocoService.translateObject('scheduleitems');
@@ -42,6 +47,25 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
       return [...allItems];
     }));
 
+    this.lookupColumnOptions = {
+      maxLength: 100, 
+      placeholder: translocoService.translateObject('itemTypePlaceholder'),
+      acceptCustomValue: true,
+      onCustomItemCreating: (e) => {
+        if (e.text) {
+          const newGuid = Guid.create().toString();
+          const newItem = {
+            text: e.text,
+            id: newGuid
+          };
+          this.itemTypesDataSource.store().insert(newItem);
+        this.itemTypesDataSource.load();
+          e.customItem = newItem;
+        }
+      }
+    } 
+
+    this.itemTypesDataSource = new DataSource(this.itemTypes);
     this.quantityTypes = this.getQuantityTypes();
   }
 
@@ -90,6 +114,10 @@ export class ScheduleItemsListComponent implements OnInit, AfterViewInit {
         }
       }
     }
+  }
+
+  addNewItemType(e) {
+    
   }
 
   onInitNewRow(e) {
