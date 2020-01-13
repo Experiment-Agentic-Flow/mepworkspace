@@ -3,6 +3,8 @@
   "lastModifiedBy": "nl - Last Modified By",
   "createdOn": "nl - Created On",
   "delete": "nl - Delete",
+  "owner": "nl - Owner",
+  "cancel": "nl - Cancel",
   "wbs": {
     "title": "nl - Wbs System-Level Table",
     "addButton": "nl - ADD LEVEL {{value}}",
@@ -31,6 +33,30 @@
       "offline": "nl - Offline",
       "hierarchiesTitle": "nl - WBS Hierarchy Levels",
       "hierarchiesNumberTitle": "nl - Total Number Of Herarchies"
+    }
+  },
+  "libraries": {
+    "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "costLibraries": {
+      "title": "nl - COST LIBRARIES",
+      "addButton": "nl - ADD COST LIBRARY",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "nl - Enable Library Sharing",
+          "disableSharing": "nl - Disable Library Sharing"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "nl - Confirm Delete Cost Library",
+          "deleteConfirmationDescription": "nl - Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+          "deleteText": "nl - Type \"delete\" to confirm "
+        },
+        "snackBar": {
+          "successfullyDeleted": "nl - Cost library successfully deleted",
+          "successfullySetToOnline": "nl - Cost library successfully set to online",
+          "successfullySetToOffline": "nl - Cost library successfully set to offline"
+        }
+      }
     }
   }
 }
