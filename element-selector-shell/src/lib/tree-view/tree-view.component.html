@@ -11,9 +11,9 @@
     }"
     valueChangeEvent="keyup"
     [showClearButton]="true"
-    (onEnterKey)="tryToSelect(false)"
+    (onEnterKey)="tryToSelect(treeView)"
     [(value)]="searchValue"
-    (onFocusOut)="tryToSelect(true)"
+    (onFocusOut)="tryToSelect(treeView, true)"
     (onKeyDown)="keyDownEvent($event)"
     placeholder="{{ t('search/select') }}"
     [focusStateEnabled]="!noProductLinesDisplayed()"
@@ -32,6 +32,7 @@
   <dx-tree-view
     id="tree-view-list"
     class="tree"
+    #treeView
     [items]="manufacturers"
     [animationEnabled]="false"
     [searchValue]="searchValue"
@@ -39,13 +40,14 @@
     itemsExpr="productLineList"
     displayExpr="name"
     [searchExpr]="['name', 'tags']"
-    (onItemClick)="selectItem($event)"
+    (onItemClick)="onItemClick($event)"
+    (onItemRendered)="onItemRendered($event)"
+    (searchValueChange)="onSearchValueChange()"
     [noDataText]="
       showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
     "
     (itemsChange)="resetList()"
     [focusStateEnabled]="!noProductLinesDisplayed()"
-    appTreeViewDirective
   ></dx-tree-view>
   <contentselectorworkspacenew-list-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
