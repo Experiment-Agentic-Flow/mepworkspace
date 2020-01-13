@@ -32,8 +32,9 @@
       <dxi-column dataField="itemType" headerCellTemplate="itemTypeHeader"
         [cssClass]="'editable-cell'" [width]="150"
         [editorOptions]="{maxLength: 100, placeholder: t('itemTypePlaceholder') }"
-        editCellTemplate="itemTypesTemplate">
-        <dxo-lookup [dataSource]="itemTypes"></dxo-lookup>
+        editCellTemplate="itemTypesTemplate"
+        >
+        
       </dxi-column>
 
       <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
@@ -86,6 +87,7 @@
           [dataSource]="itemTypesDataSource"
           [acceptCustomValue]="true"
           valueExpr="id" 
+          (onValueChanged)="onValueChanged($event)"
           displayExpr="name"
           (onCustomItemCreating)="addNewItemType($event)">
         </dx-select-box>

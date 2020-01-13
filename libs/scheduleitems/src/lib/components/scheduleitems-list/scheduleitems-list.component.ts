@@ -6,9 +6,10 @@ import { ScheduleItem, QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleitemsFacade } from '../../+state/scheduleitems/scheduleitems.facade';
 import { takeWhile, switchMap, mapTo } from 'rxjs/operators';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { map } from 'rxjs/operators';
+
 import DataSource from 'devextreme/data/data_source';
 import { Guid } from 'guid-typescript';
+import { THIS_EXPR } from '@angular/compiler/src/output/output_ast';
 
 export class LocalizedQuantityType {
   id: string;
@@ -30,6 +31,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   quantityTypes: LocalizedQuantityType[] = [];
   itemTypesDataSource: DataSource;
   itemTypes = [{name: 'Equipment',id: "test"}];
+  selectedValue = "";
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -50,6 +52,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
 
     this.itemTypesDataSource = new DataSource(this.itemTypes);
 
+
     this.quantityTypes = this.getQuantityTypes();
   }
 
@@ -58,6 +61,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onValueChanged (e) {
+     this.selectedValue = e.value;
   }
 
   ngAfterViewInit() {
@@ -76,16 +83,16 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     this.gridService.initialize(this.dataGrid, config, this.dataSource);
   }
 
-  addNewItemType(data) {
-    if (data.text) {
+  addNewItemType(e) {
+    if (e.text) {
       const newGuid = Guid.create().toString();
       const newItem = {
-        name: data.text,
+        name: e.text,
         id: newGuid
       };
+      e.customItem = newItem;
       this.itemTypesDataSource.store().insert(newItem);
       this.itemTypesDataSource.load();
-      data.customItem = newItem;
     }
   }
 
