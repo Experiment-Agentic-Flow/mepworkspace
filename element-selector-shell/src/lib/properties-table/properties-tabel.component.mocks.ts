@@ -903,7 +903,7 @@ export class PropertiesTableComponentMocks {
         },
         {
           ...this.testDiameter15WithSortingValue,
-           disabled: true
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
@@ -933,7 +933,7 @@ export class PropertiesTableComponentMocks {
       Diameter1Description: [
         {
           ...this.testDiameter15WithSortingValue,
-          disabled: true,
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,

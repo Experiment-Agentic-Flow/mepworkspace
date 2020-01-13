@@ -6,8 +6,7 @@ import {
   typeTranslateKey,
   searchModeContains,
   incomingDiameterTranslateKey,
-  outgoingDiameterTranslateKey,
-  diameterTranslateKey
+  outgoingDiameterTranslateKey
 } from './util-data';
 import { SelectableProperties } from './selectable-properties';
 import { MeasureUnit } from './measure-unit';
@@ -16,67 +15,45 @@ export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
     return {
       Diameter1Description: [
+        this.testDiameter1Description16,
         {
-          disabled: false,
-          displayValue: '16',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
-          value: '16'
-        },
-        {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: '50',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
           sortingValue: '50',
           value: '50'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: '60',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
           value: '60'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: '89',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
           sortingValue: '89',
           value: '89'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: 'Flexible Pipe',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
           value: 'Flexible Pipe'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: 'Pipe',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
           value: 'Pipe'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: '1mm',
           measureUnit: MeasureUnit.mm,
-          softSelected: false,
           sortingValue: '1',
           value: '1mm'
         },
         {
-          disabled: false,
+          ...this.testDiameter1Description16,
           displayValue: 'DN 15',
           measureUnit: MeasureUnit.DN,
-          softSelected: false,
           sortingValue: '15',
           value: 'DN15'
         }
@@ -114,106 +91,84 @@ export class UtilServiceMocks {
 
   static get components() {
     return [
+      this.testRoundCoverDiam16,
       {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
-        attributeSets: {
-          catalogArticle: {
-            data: {
-              Diameter1: undefined,
-              Diameter1Description: '16',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
-            }
-          }
-        }
-      },
-      {
+        ...this.testRoundCoverDiam16,
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           catalogArticle: {
             data: {
               Diameter1: '89',
-              Diameter1Description: '89',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: '89'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: 'Pipe',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: 'Pipe'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: 'cbc06130-3e39-43f2-b3bf-bb90dacf8f26',
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: 'Flexible Pipe',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: 'Flexible Pipe'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: '60',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: '60'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           catalogArticle: {
             data: {
               Diameter1: '50',
-              Diameter1Description: '50',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: '50'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           catalogArticle: {
             data: {
               Diameter1: '15',
-              Diameter1Description: 'DN15',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: 'DN15'
             }
           }
         }
       },
       {
+        ...this.testRoundCoverDiam16,
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           catalogArticle: {
             data: {
               Diameter1: '1',
-              Diameter1Description: '1mm',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              Diameter1Description: '1mm'
             }
           }
         }
@@ -234,11 +189,13 @@ export class UtilServiceMocks {
         Type: [
           {
             disabled: false,
-            displayValue: 'Cover',
+            displayValue: this.testRoundCoverDiam16.attributeSets.catalogArticle
+              .data.Type,
             measureUnit: 0,
             softSelected: false,
             sortingValue: undefined,
-            value: 'Cover'
+            value: this.testRoundCoverDiam16.attributeSets.catalogArticle.data
+              .Type
           }
         ],
         Diameter1Description:
@@ -329,4 +286,27 @@ export class UtilServiceMocks {
       component: undefined
     };
   }
+
+  private static readonly testDiameter1Description16 = {
+    disabled: false,
+    displayValue: '16',
+    measureUnit: MeasureUnit.none,
+    softSelected: false,
+    sortingValue: undefined,
+    value: '16'
+  };
+
+  private static readonly testRoundCoverDiam16 = {
+    id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+    attributeSets: {
+      catalogArticle: {
+        data: {
+          Diameter1: undefined,
+          Diameter1Description: '16',
+          Subcategory: 'ROUNDED',
+          Type: 'Cover'
+        }
+      }
+    }
+  };
 }
