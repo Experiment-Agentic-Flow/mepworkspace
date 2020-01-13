@@ -5,6 +5,9 @@
   "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
+  "online": "Online",
+  "offline": "Offline",
+  "ok": "OK",
   "wbs": {
     "title": "Wbs System-Level Table",
     "addButton": "ADD LEVEL {{value}}",
@@ -56,6 +59,35 @@
           "successfullySetToOnline": "Cost library successfully set to online",
           "successfullySetToOffline": "Cost library successfully set to offline"
         }
+      }
+    },
+    "systemLevelTables": {
+      "title": "SYSTEM-LEVEL TABLES",
+      "name": "Name",
+      "status": "Status",
+      "newTable": "NEW TABLE",
+      "tableName": {
+        "costTypeTable": "Cost Type Table",
+        "wbsTable": "Work Breakdown Structures (WBS)",
+        "unitsTable": "Units Table",
+        "costTypes": "Cost Types",
+        "units": "Units"
+      },
+      "modalPopup": {
+        "cantDeleteWbsTitle": "Cannot Delete WBS System-Level Table",
+        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantChangeWbsOfflineTitle": "Cannot take WBS System-Level Table offline",
+        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
+        "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
+        "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+        "deleteText": "Type \"delete\" to confirm"
+      },
+      "moreButton": {
+        "enableSharing": "Enable WBS Table Sharing",
+        "disableSharing": "Disable WBS Table Sharing"
+      },
+      "snackBar": {
+        "successfullyDeleted": "WBS successfully deleted"
       }
     }
   }
