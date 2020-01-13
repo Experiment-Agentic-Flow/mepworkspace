@@ -24,8 +24,10 @@
         <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
           [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
           [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
-          <dxi-validation-rule type="custom" message="{{ t('rentalEquipmentTab.descriptionRequired') }}"
-            [validationCallback]="validateNotEmpty">
+
+          <dxi-validation-rule 
+            type="required" 
+            message="{{ t('rentalEquipmentTab.descriptionRequired') }}">
           </dxi-validation-rule>
         </dxi-column>
 

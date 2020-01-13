@@ -503,25 +503,6 @@ describe('Grid Row Manager Service', () => {
         expect(subject.dataGrid.dataSource[1]).toEqual(jasmine.objectContaining({ description: null }));
       });
 
-      it('should re-create a new row with default values when the current invalid new row is discarded by pressing escape', () => {
-        const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-        dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(({ visibleIndex: 0, validationRules: [{ type: 'required' }] }));
-        newRowOptionsStub.newRowData = { description: null };
-        newRowOptionsStub.autoAddNewRow = true;
-
-        subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
-        const addedRowData = subject.dataGrid.dataSource[0];
-        dataGridStub.instance.onRowPrepared({ isEditing: true, data: addedRowData, rowIndex: 0 });
-        addedRowData.description = 'new row edit';
-
-        // Act
-        dataGridStub.instance.onKeyDown({ event: { key: 'Escape' } });
-
-        // Assert
-        expect((<any[]>subject.dataGrid.dataSource).length).toEqual(1);
-        expect(subject.dataGrid.dataSource[0]).toEqual(jasmine.objectContaining({ description: null }));
-      });
-
       it('should automatically add another new row with default values AFTER the current new row has been emitted', () => {
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
@@ -803,11 +784,12 @@ describe('Grid Row Manager Service', () => {
       expect(success).toEqual('1');
     });
 
-    it('should ONLY reset a new row when pressing "Escape" Key and the user is editing a new row that is not valid', () => {
+    it('should remove a new row on pressing the "Escape" Key when editing a new row which is not valid', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(() => {
         return ({ visibleIndex: 0, validationRules: [{ type: 'required' }] })
       });
+      newRowOptionsStub.autoAddNewRow = false;
       newRowOptionsStub.newRowData = { description: null }
       newRowOptionsStub.newRowPosition = 'bottom';
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: '1', description: 'existing-item' }]);
@@ -827,6 +809,26 @@ describe('Grid Row Manager Service', () => {
 
       // Act - New row with Escape Key
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 1, data: newRowData });
+      dataGridStub.instance.onKeyDown({ event: { key: 'Escape' } });
+      expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
+
+    });
+
+    it('should NOT remove the new row on pressing the "Escape" Key when auto add mode is enabled', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake(() => {
+        return ({ visibleIndex: 0, validationRules: [{ type: 'required' }] })
+      });
+      newRowOptionsStub.autoAddNewRow = true;
+      newRowOptionsStub.newRowData = { description: null }
+      newRowOptionsStub.newRowPosition = 'bottom';
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
+
+      subject.addRow();
+      const newRowData = subject.dataGrid.dataSource[0];
+
+      // Act - New row with Escape Key
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: newRowData });
       dataGridStub.instance.onKeyDown({ event: { key: 'Escape' } });
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
 
