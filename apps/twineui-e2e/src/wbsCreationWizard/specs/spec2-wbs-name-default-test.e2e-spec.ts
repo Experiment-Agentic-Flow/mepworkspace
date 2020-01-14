@@ -23,11 +23,11 @@ describe("WBS name field validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - By default, WBS should have a name", async () => {
+  it("Test02 - By default, WBS should have a name @smoke", async () => {
     expect(await wbsCreationPage.getWBSName()).toBe(jsonWBSCreationData.expectedText.defaultWBSName);
   });
 
-  it("Test03 - By default, the create button should be in the enabled state", async () => {
+  it("Test03 - By default, the create button should be in the enabled state @smoke", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 

@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan@trimble.com',
-        password: 'Welcome@987',
+        username: 'twine@poovin.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -35,8 +35,10 @@ exports.config = {
         // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
         // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
-        './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
-        './src/**/specs/spec4-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts'
     ],
 
     suites: {
