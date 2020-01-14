@@ -33,7 +33,8 @@ export class LaborComponent implements OnInit, OnDestroy {
   alive = true;
   paramObj = {};
 
-  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) { }
+  constructor(private closeoutFacade: CloseoutFacade,  private route: ActivatedRoute) { 
+  }
 
   ngOnInit() {
   this.closeoutFacade.DirectLaborTotalsShow(false);
