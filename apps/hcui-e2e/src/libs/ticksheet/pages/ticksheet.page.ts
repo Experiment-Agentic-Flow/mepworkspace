@@ -37,6 +37,11 @@ export class TicksheetPage {
   allSystemsInPicklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]'));
   picklistDropDownListPopUP = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal "]'));
 
+  drawingsTitle = browser.element(by.css('.title-drawings'));
+  labourHeader = browser.element(by.css('[data-test-header="unitLabor"]'));
+  totalLabourHeader = browser.element(by.css('[data-test-header="laborTotal"]'));
+  takeoffLabour = browser.element.all(by.css('.total-title')).first();
+
   getRequiredPicklistItem(picklistItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + picklistItem + '"]'));
   }
@@ -330,7 +335,22 @@ export class TicksheetPage {
       return true;
     },()=>{
       return false;
-    })
+    });
+  }
+  async getDrawingsTitle(): Promise<string> {
+    return await this.drawingsTitle.getText();
+  }
+
+  async getLabourHeader(): Promise<string> {
+    return await this.labourHeader.getText();
+  }
+
+  async getTotalLabour(): Promise<string> {
+    return await this.totalLabourHeader.getText();
+  }
+
+  async getTakeoffLabour(): Promise<string> {
+    return await this.takeoffLabour.getText();
   }
 }
 

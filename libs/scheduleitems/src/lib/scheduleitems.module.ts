@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
@@ -12,6 +12,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from './+state/schedule-items/schedule-items.facade';
 import { ScheduleItemEffects } from './+state/schedule-items/schedule-items.effects';
 import { SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer } from './+state/schedule-items/schedule-items.reducer';
+import { ScheduleItemConfig } from './config/scheduleitem.config';
 
 export const scheduleItemsRoutes: Route[] = [
   { 
@@ -33,4 +34,11 @@ export const scheduleItemsRoutes: Route[] = [
   declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
   providers: [ScheduleItemsFacade]
 })
-export class ScheduleItemsModule {}
+export class ScheduleItemsModule {
+  static forRoot(config: ScheduleItemConfig): ModuleWithProviders {
+    return {
+      ngModule: ScheduleItemsModule,
+      providers: [{ provide: ScheduleItemConfig, useValue: config }]
+    };
+  }
+}
