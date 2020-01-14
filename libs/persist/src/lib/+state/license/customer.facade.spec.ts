@@ -17,6 +17,7 @@ import { customerQuery } from './customer.selectors';
 import { CompanySettings } from '../../license/models/company-settings.model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
+import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 
 interface TestSchema {
   customer: CustomerState;
@@ -60,6 +61,10 @@ describe('CustomerFacade', () => {
     }
   };
 
+  const regionalSettingsServiceStub: RegionalSettingsService = <any>{
+    buildSettings(): any {},   
+  };
+
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
   };
@@ -90,6 +95,7 @@ describe('CustomerFacade', () => {
           CustomerFacade,
           { provide: RestLicenseService, useValue: mockRestLicenseService },
           { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+          { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
           { provide: LogsFacade, useFactory: () => logsFacadeStub },
           { provide: Router, useFactory: () => router }
         ]

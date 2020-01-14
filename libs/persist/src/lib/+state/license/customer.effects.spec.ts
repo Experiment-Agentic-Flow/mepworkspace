@@ -27,6 +27,7 @@ import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CompanySettings } from '../../license/models/company-settings.model';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
+import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 
 describe('CustomerEffects', () => {
   const customer: Customer = {
@@ -53,6 +54,10 @@ describe('CustomerEffects', () => {
     addCompanySettings: function() {}
   };
 
+  const regionalSettingsServiceStub: RegionalSettingsService = <any>{
+    buildSettings(): any {},   
+  };
+
   const logsFacadeStub: LogsFacade = <any>{
     saveLog(): any {}
   };
@@ -69,6 +74,7 @@ describe('CustomerEffects', () => {
         DataPersistence,
         { provide: RestLicenseService, useValue: mockRestLicenseService },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+        { provide: RegionalSettingsService, useFactory: () => regionalSettingsServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
