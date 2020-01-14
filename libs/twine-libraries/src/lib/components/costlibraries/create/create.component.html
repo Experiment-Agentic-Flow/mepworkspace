@@ -1,11 +1,11 @@
-<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
+<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;" *transloco= "let tw; read:'createCL'">
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 11px 14px;">
       <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)" tabindex="0"></i>
     </div>
   </div>
   <div class="d-flex flex-row-reverse bd-highlight">
-    <div id="esc-text" class="esc-text" (click)="cancel()">Esc</div>
+    <div id="esc-text" class="esc-text" (click)="cancel()">{{'createCL.esctext'| transloco }}</div>
   </div>
 
   <!-- For 2-Screen Wizard, put this back to div: [ngSwitch]="step"-->
@@ -18,7 +18,7 @@
     <!-- 2-Screen: *ngSwitchCase="1"-->
     <div>
       <div class="centerVertical">
-        <div id="wizard1-title" class="create-new-costlibrary center-item">{{ nomenclature.wizard1Title }}</div>
+        <div id="wizard1-title" class="create-new-costlibrary center-item">{{ 'createCL.titleCLWiz' | transloco }}</div>
       </div>
       <!-- 2-Screen
       <div>
@@ -33,9 +33,8 @@
           [id]="'name'" #nameEditor
           [textInput]="name"
           [includeMagicLabel]="true"
-          label="Cost Library Name"
-          i18n-bind-label="Cost Library Name Label@@CostLibraryCreationComponent_CostLibraryNameLabel"
-          placeHolder="Cost Library Name"
+          label="{{tw('cllabel')}}"
+          placeHolder="{{tw('clplaceholder')}}"
           [maxLength]="consts.maxLengths.costLibraryName + 1"
           [isCssTextInput]="true"
           (initialized)="nameEditor.autoFocus(false)"
@@ -53,7 +52,7 @@
           [itemsSource]="systemWbses"
           [selectedWbsIds]="selectedWbsIds"
           style="width: 100%"
-          wbsBoxTitle="Choose Work Breakdown Structures (WBS)"
+          wbsBoxTitle="{{tw('clchipwbs')}}"
           (selectedWbs)="selectedSystemWbses($event)"
         ></chip-wbsbox>
       </div>
@@ -62,8 +61,8 @@
         [ngClass]="enableOrDisableButtons ? 'enable-margin' : 'disable-margin'"
       >
         <div class="flex-column" style="padding-left: 5px; cursor: default">
-          <div id="multi-pricing-title" class="cost-center-content">{{ nomenclature.enableMultiDimentional }}</div>
-          <div id="enable-multi-pricing" class="multi-pricing-on">{{ nomenclature.multiPricingOn }}</div>
+          <div id="multi-pricing-title" class="cost-center-content">{{ 'createCL.enablemultidimension' | transloco }}</div>
+          <div id="enable-multi-pricing" class="multi-pricing-on">{{ 'createCL.mulipricingon' | transloco }}</div>
         </div>
         <div class="flex-column">
           <div id="cost-center-toggle-button" (click)="setSwitchOnOrOff()" tabindex="0"
@@ -94,7 +93,7 @@
           (onCostCenterRemove)="removeCostCenter($event)"
           (onEditCostCenterRemove)="removeEditCostCenter($event)"
           (onErrorValidator)="hasCostCenterError = $event"
-          placeHolder="Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
+          placeHolder="{{tw('costcenterplaceholder')}}"
           style="width: 100%"
         >
         </chip-wbsbox>
@@ -262,8 +261,7 @@
           width="180px"
           height="44px"
           id="create"
-          text="CREATE"
-          i18n-text="Create page button label@@CostLibraryCreationComponent_CreateButton"
+          text= "{{tw('createButton')}}"
           title="Create"
           i18n-title="Create page aria label for arrow@@CostLibraryCreationComponent_CreateArrowAriaLabel"
           [svgIcon]="'wizard:rightarrow'"
