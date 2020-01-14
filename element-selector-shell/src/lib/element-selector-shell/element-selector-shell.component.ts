@@ -16,7 +16,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
   templateUrl: './element-selector-shell.component.html',
   styleUrls: ['./element-selector-shell.component.scss']
 })
-export class ElementSelectorShellComponent implements OnInit, OnDestroy {
+export class ElementSelectorShellComponent implements OnInit {
   primaryButtonTextName: string;
   enablePrimaryButton = true;
   foundTrimbleId = '';
@@ -46,9 +46,18 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.setPrimaryButtonText();
 
-    this.trimbleIdSub = this.storeTrimbleId
+    this.setPrimaryButtonText();
+    this.setTrimbleId();
+    this.setNumberOfPropertyColumns();
+    this.setError();
+  }
+
+  /**
+   * Sets trimble id
+   */
+  setTrimbleId() {
+    this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
@@ -58,15 +67,26 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
           error_code: this.currentError
         });
       });
+  }
 
-    this.selPropsSub = this.storeSelProps
+  /**
+   * Sets number of property columns
+   */
+  setNumberOfPropertyColumns() {
+    this.storeSelProps
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
-        this.numberOfColumns = data && data.selectablePropertiesHeader
-          ? data.selectablePropertiesHeader.length + 1
-          : 0;
+        this.numberOfColumns =
+          data && data.selectablePropertiesHeader
+            ? data.selectablePropertiesHeader.length + 1
+            : 0;
       });
+  }
 
+  /**
+   * Sets error
+   */
+  setError() {
     this.storeError.pipe(select(fromESState.getError)).subscribe(data => {
       this.currentError = data ? JSON.stringify(data) : null;
       this.parsedValue = JSON.stringify({
@@ -81,18 +101,6 @@ export class ElementSelectorShellComponent implements OnInit, OnDestroy {
       }
       this.handlerService.handleError(data);
     });
-  }
-
-  /**
-   * on destroy
-   */
-  ngOnDestroy() {
-    if (this.trimbleIdSub) {
-      this.trimbleIdSub.unsubscribe();
-    }
-    if (this.selPropsSub) {
-      this.selPropsSub.unsubscribe();
-    }
   }
 
   /**
