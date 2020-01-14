@@ -1,7 +1,63 @@
-import { browser, by } from "protractor";
+import { browser, by, ElementFinder, protractor, ElementArrayFinder } from "protractor";
+
+export enum ScheduleItemsGridColumns {
+  Symbol = "symbol",
+  Description = "description",
+  ItemType = "itemType",
+  Labor = "labor",
+  Price = "price",
+  QuantityIs = "quantityType",
+};
 
 export class ScheduleItemsPage {
   scheduleItemsGrid = browser.element(by.id('scheduleItemsGrid'));
   scheduleItemsTable = this.scheduleItemsGrid.element(by.css('div[class^="dx-datagrid-rowsview "]')).element(by.css('table[class^="dx-datagrid-table "]')).element(by.tagName('tbody'));
   allDataRows = this.scheduleItemsTable.all(by.css('tr[class^="dx-row dx-data-row "]'));
+
+  getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRows.get(rowNumber); }
+  getAllColumnsInARow(rowNumber: number): ElementArrayFinder { return this.getRequiredRow(rowNumber).all(by.tagName('td')); }
+  getGridInputBox(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
+    if (column === ScheduleItemsGridColumns.Symbol) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(0).element(by.css('input[class="dx-texteditor-input"]'));
+    } else if (column === ScheduleItemsGridColumns.Description) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(1).element(by.css('input[class="dx-texteditor-input"]'));
+    } else if (column === ScheduleItemsGridColumns.ItemType) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(2).element(by.css('input[class="dx-texteditor-input"]'));
+    } else if (column === ScheduleItemsGridColumns.Labor) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(3).element(by.css('input[class="dx-texteditor-input"]'));
+    } else if (column === ScheduleItemsGridColumns.Price) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(4).element(by.css('input[class="dx-texteditor-input"]'));
+    } else if (column === ScheduleItemsGridColumns.QuantityIs) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(5).element(by.css('input[class="dx-texteditor-input"]'));
+    }
+  }
+  getGridCell(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
+    return this.scheduleItemsTable.all(by.css('[data-test-field="'+column+'"]')).get(rowNumber);
+  }
+
+  async clearGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    await this.clickGridCell(rowNumber, column);
+    await this.getGridInputBox(rowNumber, column).clear();
+  }
+
+  async clickGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    await this.getGridCell(rowNumber, column).click();
+  }
+
+  async getNumberOfAllDataRows(): Promise<number> {
+    return this.allDataRows.count();
+  }
+
+  async enterNewValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns, value: string): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).clear();
+    await this.getGridInputBox(rowNumber, column).sendKeys(value);
+  }
+
+  async tabToNextCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
+  }
+
+  async acceptNewGridValueUsingEnterKey(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
+  }
 }
