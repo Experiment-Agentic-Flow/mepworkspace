@@ -1,4 +1,4 @@
-import { LoginPage } from "../../../src/pageObjects/loginPage";
+import { LoginPage } from "../../../oldScripts/pageObjects/loginPage";
 import { TwineNavigationHelperUtil } from "../../commonUtils/twine-navigation-helper.util";
 import { CostLibraryPage } from "../../costLibrary/pages/cost-library.page";
 import { LibrariesPage } from "../pages/libraries.page";

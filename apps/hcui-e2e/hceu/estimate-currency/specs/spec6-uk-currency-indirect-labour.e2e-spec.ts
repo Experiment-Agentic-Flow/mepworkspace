@@ -7,7 +7,7 @@ import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/clos
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in indirect labour screen', () => {
-  const estimateName = generateUniqueName('UK login e2e indirect labor');
+  const estimateName = generateUniqueName('UK currency localisation indirect labor');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();

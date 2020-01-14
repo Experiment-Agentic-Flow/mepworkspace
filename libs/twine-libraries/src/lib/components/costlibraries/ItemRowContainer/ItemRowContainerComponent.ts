@@ -266,37 +266,59 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         let id1 = `${this.id}-tab1content`;
         let id2 = `${this.id}-tab2content`;
 
-        if (this.tabsComp) {
-            let index = -1;
-            for (let i = 0; i < this.tabsComp.tabs.length; i++) {
-                if (this.tabsComp.tabs[i].active) {
-                    index = i;
-                    break;
-                }
-            }
-            if (index == 1) {
-                const tmp = id1;
-                id1 = id2;
-                id2 = tmp;
-            }
-        }
+        if (! this.tabsComp)
+            return;
 
         const client = window.innerHeight;
-        let div = document.getElementById(id1);
+        let height = 0;
 
+        //costs tab
+        let costdiv = document.getElementById(id1);
+
+        //account for if there is no tab1content
+        if (!costdiv) {
+            id1 = `${this.id}-nocost`;
+            costdiv = document.getElementById(id1);
+        }
+
+        //wbs tab
+        let wbsdiv = document.getElementById(id2);
+
+        //account for if there is no tab2content
+        if (!wbsdiv) {
+            id1 = `${this.id}-nobws`;
+            wbsdiv = document.getElementById(id1);
+        }
+        if (!wbsdiv) {
+            id1 = `${this.id}-nobwstypes`;
+            wbsdiv = document.getElementById(id1);
+        }
+
+        //the active tab div
+        let div: HTMLElement = null;
+
+        //only measure the active tab div
+        if (this.tabsComp.tabs[0].active) {
+            div = costdiv;
+        }
+        else {
+            div = wbsdiv;
+        }
+
+        //measure the active tab
         if (div !== undefined && div !== null) {
             const top = div.getBoundingClientRect().top;
 
             //the bottom should be 32 pixels up from the bottom of the interior of the browser window
-            const height = Math.max(0, client - top - 32);
-            div.style.height = height + "px";
-
-            // Apply same height to the other tab even if it's hidden
-            div = document.getElementById(id2);
-            if (div !== undefined && div !== null) {
-                div.style.height = height + "px";
-            }
+            height = Math.max(0, client - top - 32);
         }
+
+        //set both tab heights to the measured height
+        if (costdiv && div)
+            costdiv.style.height = height + "px";
+
+        if (wbsdiv && div)
+            wbsdiv.style.height = height + "px";
     }
 
     setCollapseExpandState(isExpanded: boolean) {
