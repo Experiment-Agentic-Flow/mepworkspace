@@ -2,6 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+// TO_DO_RAI check uncomment them
+
 // import { PropertyPipe } from './product-property.pipe';
 // import { using } from 'jasmine-test-cases';
 // import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
