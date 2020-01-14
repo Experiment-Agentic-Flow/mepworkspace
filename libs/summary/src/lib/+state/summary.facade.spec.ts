@@ -2,18 +2,18 @@ import { Store, MemoizedSelector } from '@ngrx/store';
 import { SummaryFacade } from './summary.facade';
 import { SummaryState, SUMMARY_FEATURE_KEY } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { 
-  LoadSummary, 
-  UpdatePricedItemDiscountMultiplier, 
-  UpdatePricedItemNetPrice, 
-  UpdatePricedItemLaborHours, 
+import {
+  LoadSummary,
+  UpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemLaborHours,
   UpdateSelectedPricedItems,
-  BulkUpdatePricedItemDiscountMultiplier, 
-  SaveSummary, 
-  ApplyPricingUpdate, 
-  UpdatePricedItemVendor} from './summary.actions';
+  BulkUpdatePricedItemDiscountMultiplier,
+  SaveSummary,
+  ApplyPricingUpdate,
+  UpdatePricedItemVendor,
+  ApplyPricingUpdateWithPayload} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-import { cold } from 'jasmine-marbles';
 
 
 describe('SummaryFacade', () => {
@@ -73,12 +73,12 @@ describe('SummaryFacade', () => {
     const selectedItems = ['priced item 1', 'priced item 2'];
 
     spyOn(storeStub, 'select').and.callFake((selector) => {
-      if(selector === summaryQuery.getSelectedPricedItemIds) { 
+      if(selector === summaryQuery.getSelectedPricedItemIds) {
         return of(selectedItems);
     }});
 
     const subject = new SummaryFacade(<any>storeStub);
-    
+
     subject.selectedPricedItemIds$.subscribe(data => {
       expect(data).toEqual(<any>selectedItems);
       done();
@@ -189,7 +189,7 @@ describe('SummaryFacade', () => {
 
   it('applyPricingUpdate should dispatch an ApplyPricingUpdate action', () => {
 
-    const store = <any>{ 
+    const store = <any>{
       select() { return EMPTY; },
     }
 
@@ -212,4 +212,13 @@ describe('SummaryFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
   });
 
+  it('applyPricingUpdatewithPayload should dispatch an ApplyPricingUpdateWithPayload action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.applyPricingUpdatewithPayload(<any>{});
+
+    expect(dispatchSpy).toHaveBeenCalledWith(new ApplyPricingUpdateWithPayload(<any>{}));
+  });
 });

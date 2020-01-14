@@ -2,18 +2,30 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor } from './summary.actions';
+import {
+  LoadSummary,
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemLaborHours,
+  UpdateSelectedPricedItems,
+  BulkUpdatePricedItemDiscountMultiplier,
+  SaveSummary,
+  ApplyPricingUpdate,
+  UpdatePricedItemVendor,
+  ApplyPricingUpdateWithPayload
+} from './summary.actions';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { LuckinsItemPriceUpdate } from '@hcworkspace/content-data';
+
 @Injectable()
 export class SummaryFacade {
-  
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
   priceUpdateStatus$ = this.store.select(summaryQuery.getPriceUpdateStatus);
   selectedPricedItemIds$ = this.store.select(summaryQuery.getSelectedPricedItemIds);
   vendors$ = this.store.select(summaryQuery.getVendors);
-  
+
   constructor(private store: Store<SummaryPartialState>) {}
 
   loadSummary() {
@@ -32,7 +44,7 @@ export class SummaryFacade {
     this.store.dispatch(new BulkUpdatePricedItemDiscountMultiplier({ discountMultiplier }));
   }
 
-  updatePricedItemNetPrice(ids: string[], netPrice : number) {
+  updatePricedItemNetPrice(ids: string[], netPrice: number) {
     this.store.dispatch(new UpdatePricedItemNetPrice({ ids, netPrice }));
   }
 
@@ -52,4 +64,7 @@ export class SummaryFacade {
     this.store.dispatch(new ApplyPricingUpdate());
   }
 
+  applyPricingUpdatewithPayload(itemsPriceUpdates: LuckinsItemPriceUpdate[]) {
+    this.store.dispatch(new ApplyPricingUpdateWithPayload(itemsPriceUpdates));
+  }
 }

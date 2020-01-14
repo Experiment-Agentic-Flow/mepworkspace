@@ -10,6 +10,8 @@ import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ContentDataFacade } from '@hcworkspace/content-data';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
@@ -21,6 +23,15 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     @Output() actionClicked = new EventEmitter<any>();
   }
 
+  const licenseFacadeStub = <any> {
+    isUkLicenseFlag$: of()
+  };
+
+  const contentDataFacadeStub = <any> {
+    datePriceUpdateAvailable$: of(),
+    priceUpdatesAvailable$: of()
+  }
+
   describe('PriceUpdateInformationBoxComponent', () => {
 
   beforeEach(async(() => {
@@ -29,7 +40,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
         { provide: StateService, useFactory: () => ({}) },
-        { provide: SummaryFacade, useFactory: () => ({ }) }
+        { provide: SummaryFacade, useFactory: () => ({ }) },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub }
       ]
     })
     .compileComponents();
@@ -58,10 +71,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
     it('should always display the price update notification box once a pricing update has occured', () => {
       const stateService = TestBed.get(StateService);
-      stateService.isPriceUpdateAvailable$ = new BehaviorSubject(true);
+      stateService.isPriceUpdateAvailable$ = of(true);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+      contentDataFacade.isPriceUpdatesAvailable$ = of(false);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -72,7 +91,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
       expect(infoBoxStub.visible).toBeTruthy();
 
-      stateService.isPriceUpdateAvailable$.next(false);
+      stateService.isPriceUpdateAvailable$ = of(false);
       fixture.detectChanges();
 
       infoBoxStub = fixture.debugElement
@@ -106,6 +125,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+      contentDataFacade.datePriceUpdateAvailable$ = of(null);
+
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
@@ -123,6 +148,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+      contentDataFacade.datePriceUpdateAvailable$ = of(null);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();

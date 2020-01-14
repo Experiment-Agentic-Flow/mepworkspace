@@ -17,6 +17,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { ContentDataFacade } from "@hcworkspace/content-data";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -66,7 +67,9 @@ describe('Priced items component', () => {
       updatePricedItemLaborHours(id, value) { },
       updatePricedItemVendor(id, value) { },
       updateSelectedPricedItems(ids) { },
-      saveSummary(){}
+      saveSummary(){},
+      applyPricingUpdatewithPayload() {},
+      applyPricingUpdate() {}
     };
 
 
@@ -82,10 +85,14 @@ describe('Priced items component', () => {
     }
 
     const licenseFacadeStub = <any> {
-      get isUkLicenseFlag$() {
-        return of(false);
-      }
+      isUkLicenseFlag$: of(false)
     };
+
+    const contentDataFacadeStub = <any> {
+      priceUpdatesResults$: of(),
+      cancelCheckForPriceUpdate() {},
+      checkForPriceUpdate() {}
+    }
 
     TestBed.configureTestingModule({
       declarations: [
@@ -105,7 +112,8 @@ describe('Priced items component', () => {
         { provide: StateService, useValue: { userId$: of() } },
         { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -1450,5 +1458,74 @@ describe('Priced items component', () => {
     fixture.detectChanges();
 
     expect(component.countryCode).toEqual("en-US");
+  });
+
+  describe('applyPricingUpdate', () => {
+    it('should call summaryFacade.applyPricingUpdatewithPayload when there is a UK license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(true);
+
+      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+      contentDataFacade.priceUpdatesResults$ = of([<any>{ price: 12}]);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdatewithPayload');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applyPricingUpdate();
+
+      expect(spyOnApplyPricingUpdate).toHaveBeenCalledWith([<any>{ price: 12}]);
+    });
+
+    it('should call summaryFacade.applyPricingUpdate when there is a US license', () => {
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = of(false);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdate');
+
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.applyPricingUpdate();
+
+      expect(spyOnApplyPricingUpdate).toHaveBeenCalled();
+    });
+  });
+
+  it('should call contentDataFacade.cancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () =>{
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnCancelCheckForPriceUpdate = spyOn(contentDataFacade, 'cancelCheckForPriceUpdate');
+
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnDestroy();
+
+    expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
+  });
+
+  it('should call contentDataFacade.checkForPriceUpdate when summary is loaded', () =>{
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).toHaveBeenCalledWith([<any>{tsiItemCode: '1234', price: 12}]);
   })
 });

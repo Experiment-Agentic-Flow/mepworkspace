@@ -4,6 +4,7 @@ import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
@@ -21,7 +22,10 @@ export enum ContentDataActionTypes {
   CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails',
   FetchPriceForLuckinsItems = '[ContentData] FetchPriceForLuckinsItems',
   PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded',
-  UnloadPricing = '[ContentData] UnloadPricing'
+  UnloadPricing = '[ContentData] UnloadPricing',
+  CheckForPriceUpdates = '[ContentData] CheckForPriceUpdates',
+  PriceUpdatesLoaded = '[ContentData] PriceUpdatesLoaded',
+  CancelCheckForPriceUpdates = '[ContentData] CancelCheckForPriceUpdates'
 }
 
 export class LoadContentData implements Action {
@@ -104,6 +108,21 @@ export class UnloadPricing implements Action {
   constructor() {}
 }
 
+export class CheckForPriceUpdates implements Action {
+  readonly type = ContentDataActionTypes.CheckForPriceUpdates;
+  constructor(public payload: LuckinsItemPriceUpdate[]) {}
+}
+
+export class PriceUpdatesLoaded implements Action {
+  readonly type = ContentDataActionTypes.PriceUpdatesLoaded;
+  constructor(public payload: LuckinsItemPriceUpdate[]) {}
+}
+
+export class CancelCheckForPriceUpdates implements Action {
+  readonly type = ContentDataActionTypes.CancelCheckForPriceUpdates;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -120,7 +139,10 @@ export type ContentDataAction =
   | CancelLoadItemDetails
   | FetchPriceForLuckinsItems
   | PriceForLuckinsItemsLoaded
-  | UnloadPricing;
+  | UnloadPricing
+  | CheckForPriceUpdates
+  | PriceUpdatesLoaded
+  | CancelCheckForPriceUpdates;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -138,5 +160,8 @@ export const fromContentDataActions = {
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
   PriceForLuckinsItemsLoaded,
-  UnloadPricing
+  UnloadPricing,
+  CheckForPriceUpdates,
+  PriceUpdatesLoaded,
+  CancelCheckForPriceUpdates
 };

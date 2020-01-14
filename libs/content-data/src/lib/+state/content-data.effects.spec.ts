@@ -4,7 +4,8 @@ import {
   SearchResultsViewModel,
   DataFilter,
   LuckinsFittingViewModel,
-  LuckinsSearchResultsViewModel
+  LuckinsSearchResultsViewModel,
+  LuckinsItemPriceUpdate
 } from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
@@ -27,7 +28,9 @@ import {
   LoadDataSourceItems,
   DataSourceItemsLoaded,
   FetchPriceForLuckinsItems,
-  PriceForLuckinsItemsLoaded
+  PriceForLuckinsItemsLoaded,
+  CheckForPriceUpdates,
+  PriceUpdatesLoaded
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 
@@ -41,7 +44,8 @@ describe('ContentDataEffects', () => {
     getGridColumns: function() {},
     getItemDetails(id): any {},
     getDataSourceItems: () => {},
-    fetchDataPrice: () => {}
+    fetchDataPrice: () => {},
+    checkForPriceUpdate: () => {}
   };
 
   beforeEach(() => {
@@ -164,7 +168,7 @@ describe('ContentDataEffects', () => {
       const serviceSpy = spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(of(initialPrice));
 
       let resultPrice: any[] = [];
-      subject.fetchPriceForLuckinsItems$.subscribe(result => (resultPrice.push(result)));
+      subject.fetchPriceForLuckinsItems$.subscribe(result => resultPrice.push(result));
 
       expect(resultPrice[0]).toEqual(new PriceForLuckinsItemsLoaded(initialPrice));
       expect(resultPrice.length).toEqual(1);
@@ -180,6 +184,30 @@ describe('ContentDataEffects', () => {
       spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.fetchPriceForLuckinsItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
+    });
+  });
+
+  describe('checkForPriceUpdates$', () => {
+    it('should return a PriceUpdatesLoaded action with payload', () => {
+      actions$ = of(new CheckForPriceUpdates(<any>{}));
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      spyOn(contentDataServiceStub, 'checkForPriceUpdate').and.returnValue(of(<any>{}));
+
+      let resultPriceUpdates: any[] = [];
+      subject.checkForPriceUpdates$.subscribe(result => resultPriceUpdates.push(result));
+
+      expect(resultPriceUpdates[0]).toEqual(new PriceUpdatesLoaded(<any>{}));
+      expect(resultPriceUpdates.length).toEqual(1);
+    });
+
+    it('should emit a ContentDataLoadError when an error occurs', () => {
+      actions$ = hot('a', { a: new CheckForPriceUpdates(<any>{}) });
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      spyOn(contentDataServiceStub, 'checkForPriceUpdate').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.checkForPriceUpdates$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
     });
   });
 });

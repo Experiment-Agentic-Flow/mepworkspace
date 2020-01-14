@@ -1,3 +1,4 @@
+import { LuckinsItemPriceUpdate } from '@hcworkspace/content-data';
 import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import {
   ContentDataLoaded,
@@ -8,7 +9,9 @@ import {
   DataSourceItemsLoaded,
   PriceForLuckinsItemsLoaded,
   FetchPriceForLuckinsItems,
-  UnloadPricing
+  UnloadPricing,
+  CheckForPriceUpdates,
+  PriceUpdatesLoaded
 } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
@@ -130,6 +133,37 @@ describe('ContentData Reducer', () => {
       const result: ContentDataState = contentDataReducer(previousState, action);
 
       expect(result.price).toBe(null);
+    });
+
+    it('should clear the priceUpdates on CheckForPriceUpdates', () => {
+      const previousState: ContentDataState = <any>{
+        priceUpdates: [<any>{}],
+        priceUpdatesLoaded: true
+      };
+
+      const action = new CheckForPriceUpdates(<any>{});
+      const result: ContentDataState = contentDataReducer(previousState, action);
+
+      expect(result.priceUpdates.length).toBe(0);
+      expect(result.priceUpdatesLoaded).toBe(false);
+    });
+
+    it('should return the priceUpdates on PriceUpdatesLoaded', () => {
+      const previousState: ContentDataState = <any>{
+        priceUpdates: [],
+        priceUpdatesLoaded: false
+      };
+
+      const priceUpdates: LuckinsItemPriceUpdate = <any>{
+        price: 12
+      };
+
+      const action = new PriceUpdatesLoaded([priceUpdates]);
+      const result: ContentDataState = contentDataReducer(previousState, action);
+
+      expect(result.priceUpdates).toEqual([priceUpdates]);
+      expect(result.priceUpdates.length).toBe(1);
+      expect(result.priceUpdatesLoaded).toBe(true);
     });
   });
 

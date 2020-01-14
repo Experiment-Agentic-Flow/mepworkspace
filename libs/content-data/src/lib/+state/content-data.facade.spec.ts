@@ -13,14 +13,17 @@ import {
   CancelLoadPaging,
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
-  UnloadPricing
+  UnloadPricing,
+  CheckForPriceUpdates,
+  CancelCheckForPriceUpdates
 } from './content-data.actions';
 import { ContentDataState, ContentDataPartialState } from './content-data.reducer';
 import {
   FittingDataFilter,
   ContentDataService,
   contentDataQuery,
-  LuckinsFittingViewModel
+  LuckinsFittingViewModel,
+  LuckinsItemPriceUpdate
 } from '@hcworkspace/content-data';
 import { of } from 'rxjs/internal/observable/of';
 import { take } from 'rxjs/operators';
@@ -31,7 +34,9 @@ describe('ContentDataFacade', () => {
     list: [],
     showSearchResults: false,
     loaded: false,
-    price: null
+    price: null,
+    priceUpdatesLoaded: false,
+    priceUpdates: []
   };
 
   let contentDataService: ContentDataService = <any>{
@@ -332,5 +337,86 @@ describe('ContentDataFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
 
     expect(action).toEqual(jasmine.any(UnloadPricing));
+  });
+
+  it('isPriceUpdatesAvailable$ should return true if the price updates are available', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contentDataQuery.getLuckinsPriceUpdatesAvailable) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const service = TestBed.get(ContentDataService);
+    const facade = new ContentDataFacade(store, service);
+
+    const emits = [];
+    facade.isPriceUpdatesAvailable$.subscribe(updateAvaiable => {
+      emits.push(updateAvaiable);
+    });
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('priceUpdatesResults$ should return the price updates that are available', () => {
+    const priceUpdates: LuckinsItemPriceUpdate[] = <any>{};
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contentDataQuery.getLuckinsPriceUpdates) {
+        return of(priceUpdates);
+      }
+      return EMPTY;
+    });
+
+    const service = TestBed.get(ContentDataService);
+    const facade = new ContentDataFacade(store, service);
+
+    const emits = [];
+    facade.priceUpdatesResults$.subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits).toEqual([priceUpdates]);
+  });
+
+  it('datePriceUpdateAvailable$ should return the price effective date', () => {
+    const priceEffectiveDate: Date = <any>{};
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contentDataQuery.getDatePriceUpdateAvailable) {
+        return of(priceEffectiveDate);
+      }
+      return EMPTY;
+    });
+
+    const service = TestBed.get(ContentDataService);
+    const facade = new ContentDataFacade(store, service);
+
+    const emits = [];
+    facade.datePriceUpdateAvailable$.subscribe(date => {
+      emits.push(date);
+    });
+
+    expect(emits[0]).toEqual(priceEffectiveDate);
+  });
+
+  it('checkForPriceUpdate should dispatch a CheckForPriceUpdates action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.checkForPriceUpdate(<any>{});
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(CheckForPriceUpdates));
+  });
+
+  it('cancelCheckForPriceUpdate should dispatch a CancelCheckForPriceUpdates action', () => {
+    const service = TestBed.get(ContentDataService);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const subject = new ContentDataFacade(store, service);
+
+    subject.cancelCheckForPriceUpdate();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(jasmine.any(CancelCheckForPriceUpdates));
   });
 });

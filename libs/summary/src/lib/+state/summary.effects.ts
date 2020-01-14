@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess, ApplyPricingUpdateWithPayload } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, mapTo, concatMap, take, mergeMap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -66,6 +66,23 @@ export class SummaryEffects {
     },
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog('Error applying price updates', 'error');
+      return new ApplyPricingUpdateError(error);
+    }
+  });
+
+  @Effect()
+  applyPricingUpdateWithPayload$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdateWithPayload, {
+    run: (action: ApplyPricingUpdateWithPayload) => {
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap((estimateId) => {
+          return this.summaryService.applyPricingUpdatesForLuckinsItems(estimateId, action.payload).pipe(mapTo(estimateId))
+        }),
+        mergeMap((estimateId) => [new ApplyPricingUpdateSuccess(estimateId), new LoadSummary()])
+      );
+    },
+    onError: (action: ApplyPricingUpdateWithPayload, error) => {
+      this.logsFacade.saveLog('Error applying price updates with payload', 'error');
       return new ApplyPricingUpdateError(error);
     }
   });
