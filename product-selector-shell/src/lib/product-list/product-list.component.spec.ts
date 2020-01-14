@@ -205,6 +205,7 @@ describe('ProductListComponent', () => {
     );
   });
 
+  // TO_DO_RAI check this tests
   // Unable to test results
   // using
   //   .cases(
