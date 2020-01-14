@@ -164,20 +164,24 @@ describe('Node solver App - advanced tests', async () => {
     );
   });
 
-  // it('Test 06 - should display image in detail area', async () => {
-  //   const thirdElementIndex = 2;
-  //   const thirdElement = page
-  //     .getElementFromGridContainer()
-  //     .get(thirdElementIndex);
-  //   await browser.wait(
-  //     EC.elementToBeClickable(thirdElement),
-  //     sleepTime,
-  //     'Third element from available solutions is not clickable'
-  //   );
+  it('Test 06 - should display image in detail area', async () => {
+    const thirdElementIndex = 2;
+    const thirdElement = page
+      .getElementFromGridContainer()
+      .get(thirdElementIndex);
+    await browser.wait(
+      EC.elementToBeClickable(thirdElement),
+      sleepTime,
+      'Third element from available solutions is not clickable'
+    );
 
-  //   await thirdElement.click();
-
-  // });
+    await thirdElement.click();
+    await browser.wait(
+      EC.presenceOf(page.getImageFromDetailArea()),
+      sleepTime,
+      'Image is not present in detail area.'
+    );
+  });
 
   afterEach(async () => {
     // Assert that there are no errors emitted from the browser

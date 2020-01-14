@@ -103,4 +103,8 @@ export class AppPage {
   getNoDataToDisplayLabel() {
     return element(by.className('dx-datagrid-nodata'));
   }
+
+  getImageFromDetailArea() {
+    return element(by.className('solution-details')).element(by.tagName('img'));
+  }
 }
