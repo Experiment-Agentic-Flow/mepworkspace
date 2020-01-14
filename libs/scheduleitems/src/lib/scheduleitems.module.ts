@@ -9,12 +9,15 @@ import { ScheduleItemsListComponent } from './components/scheduleitems-list/sche
 import { DxDataGridModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromScheduleitems from './+state/scheduleitems/scheduleitems.reducer';
-import { ScheduleitemsEffects } from './+state/scheduleitems/scheduleitems.effects';
-import { ScheduleitemsFacade } from './+state/scheduleitems/scheduleitems.facade';
+import { ScheduleItemsResolver } from './services/schedule-items.resolver';
+import { ScheduleItemsFacade } from './+state/schedule-items/schedule-items.facade';
+import { ScheduleItemEffects } from './+state/schedule-items/schedule-items.effects';
+import { SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer } from './+state/schedule-items/schedule-items.reducer';
 
 export const scheduleItemsRoutes: Route[] = [
-  { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard], 
+    resolve: [ScheduleItemsResolver] 
+  }
 ];
 
 @NgModule({
@@ -25,10 +28,10 @@ export const scheduleItemsRoutes: Route[] = [
     DxButtonModule,
     DxDataGridModule,
     DxSelectBoxModule,
-    StoreModule.forFeature(fromScheduleitems.SCHEDULEITEMS_FEATURE_KEY, fromScheduleitems.reducer),
-    EffectsModule.forFeature([ScheduleitemsEffects])
+    StoreModule.forFeature(SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer),
+    EffectsModule.forFeature([ScheduleItemEffects])
   ],
   declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
-  providers: [ScheduleitemsFacade]
+  providers: [ScheduleItemsFacade, ScheduleItemsResolver]
 })
 export class ScheduleItemsModule {}
