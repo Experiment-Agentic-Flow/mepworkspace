@@ -2,7 +2,7 @@
     <form>
         <div class="systemHostDiv">
 
-            <div class="add-system-div background-edit" *ngIf="!saved">
+            <div class="add-system-div background-edit bottom-border" *ngIf="!saved">
                 <div class="system-color-holder">
                     <mep-colorselector [systemColor]="systemSetupViewModel.color"
                         (selectedColor)="onColorChange($event)">
@@ -24,7 +24,7 @@
             </div>
 
             <div *ngIf="saved">
-                <div class="add-system-div border-bottom background-view" >
+                <div class="add-system-div">
                     <div class="system-color-type">
                         <div class="system-color-holder">
                             <mep-colorselector [systemColor]="systemSetupViewModel.color"

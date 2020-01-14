@@ -19,7 +19,8 @@
 }
 
 .card-body-main {
-  background-color: #f9f9fb;
+  background-color: #F9F9FB;
+  border-top: solid 1px #E2E2E7 ; 
 }
 
 .background-edit{
@@ -29,7 +30,6 @@
 .background-view{
   background: #F5F5F5 !important;
 }
-
 
 
 #txtSystemPicklists {
@@ -57,10 +57,15 @@
   padding: 24px;
 }
 
+.empty-space{
+  background-color: #F9F9FB !important;
+  border-top: solid 1px #E2E2E7;
+}
+
 .card-inner-body {
-  border: 1px solid #e2e2e7;
+  border: 1px solid #e2e2e7;   
   min-height: 593px; 
-  background-color: #F3F3F7 !important;
+  background-color: #F9F9FB !important;
 }
 
 .card-body {
@@ -127,4 +132,16 @@
     height: 32px;
     min-height: 32px;
   }
+}
+
+.top-border{
+  border-top: solid 1px #E2E2E7 ;
+}
+
+.bottom-border{
+  border-bottom: solid 1px #E2E2E7 ;
+}
+
+.bottom-border-none{
+  border-bottom: none;
 }
