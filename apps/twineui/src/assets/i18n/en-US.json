@@ -60,7 +60,7 @@
     "wbsnameplaceholder": "Work Breakdown Structure (WBS) Name",
     "wbscreateinfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsspinnerlabel": "WBS Hierarchy Levels",
-    "createButtonwbs": "CREATE",
+    "createButtonwbs": "CREATE"
     
   },
   "libraries": {
@@ -135,7 +135,7 @@
       "CostCategoryCantChangeWarningParagraph": "Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
       "CostTypeCantChangeWarningTitle": "Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
-      "deleteText": "Type \"delete\" to confirm ",
+      "deleteText": "Type \"delete\" to confirm "
     }
   }
 }
