@@ -21,13 +21,13 @@ describe("Blank WBS name validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - Upon clearing the WBS name no error message should be displayed", async () => {
-    browser.sleep(3000);
+  it("Test01 - Upon clearing the WBS name no error message should be displayed @smoke", async () => {
+    await browser.sleep(3000);
     await wbsCreationPage.clearTheWBSName();
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - The user should not be allowed to tab out from the WBS name field by leaving it blank", async () => {
+  it("Test02 - The user should not be allowed to tab out from the WBS name field by leaving it blank @smoke", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
@@ -36,7 +36,7 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 
-  it("Test04 - Create button should be in the disabled state when there is an error in the WBS name field", async () => {
+  it("Test04 - Create button should be in the disabled state when there is an error in the WBS name field @smoke", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
