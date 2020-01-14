@@ -9,7 +9,7 @@
         <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
           id="btnAddSystem"></dx-button>
       </div>
-      <div class="card-body-main">
+      <div class="card-body-main" [ngClass]="{'bottom-border': systemSetupViewModelsForEstimateCopy.length > 0}">  
         <div *ngIf="newSystemAddVisible">
           <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
             (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
@@ -18,11 +18,13 @@
           </mep-systemhost>
         </div>
 
-        <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
-          [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
-          [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
-          (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
-        </mep-systemhostlist>
+        <div *ngIf="systemSetupViewModelsForEstimateCopy.length > 0">
+          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
+            [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
+            [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
+            (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
+          </mep-systemhostlist>
+        </div>
       </div>
     </div>
   </div>
