@@ -16,7 +16,7 @@ exports.config = {
     args: ['--headless', '--disable-gpu']
   },
   directConnect: true,
-  baseUrl: 'http://localhost:4200/?environment=e2e-testing',
+  baseUrl: 'http://localhost:4200/',
   framework: 'jasmine',
   jasmineNodeOpts: {
     allScriptsTimeout: 30000,
