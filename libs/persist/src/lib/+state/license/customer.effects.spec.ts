@@ -1,3 +1,4 @@
+import { UKSettings } from './../../license/models/company-settings.model';
 import { CompanySettingsService } from './../../license/services/company-settings.service';
 import { Customer } from './customer.reducer';
 import { TestBed } from '@angular/core/testing';
@@ -9,7 +10,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
-import { hot, cold } from '@nrwl/nx/testing';
+import { hot, cold, getTestScheduler } from '@nrwl/nx/testing';
 import { CustomerEffects } from './customer.effects';
 import {
   LoadCustomer,
@@ -18,10 +19,14 @@ import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   AddCompanySettings,
-  CustomerLoadError
+  CustomerLoadError,
+  CompanySettingsLoadedSuccess,
+  BuildRegionalSettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CompanySettings } from '../../license/models/company-settings.model';
+import { Router } from '@angular/router';
+import { LogsFacade } from '@hcworkspace/logger';
 
 describe('CustomerEffects', () => {
   const customer: Customer = {
@@ -48,6 +53,14 @@ describe('CustomerEffects', () => {
     addCompanySettings: function() {}
   };
 
+  const logsFacadeStub: LogsFacade = <any>{
+    saveLog(): any {}
+  };
+
+  const router: Router = <any>{
+    navigate() {}
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -56,6 +69,8 @@ describe('CustomerEffects', () => {
         DataPersistence,
         { provide: RestLicenseService, useValue: mockRestLicenseService },
         { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$)
       ]
     });
@@ -71,7 +86,7 @@ describe('CustomerEffects', () => {
   });
 
   describe('loadCompanySettings$', () => {
-    it('should return a LoadCompanySettings action with the payload that includes CompanySettings model', () => {
+    it('should return a CompanySettingsLoaded action with the payload result from the service', () => {
       const accountId: string = 'testAccountId';
       actions$ = of(new LoadCompanySettings(accountId));
 
@@ -83,10 +98,7 @@ describe('CustomerEffects', () => {
       subject.loadCompanySettings$.subscribe(d => (resultData = d));
 
       expect(resultData).toEqual(new CompanySettingsLoaded(toReturnData));
-
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(subject.loadCompanySettings$).toBeDefined;
-      expect(subject.loadCompanySettings$).toBeObservable;
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
@@ -100,11 +112,14 @@ describe('CustomerEffects', () => {
   });
 
   describe('saveCompanySettings$', () => {
-    it('should return a CompanySettingsLoaded action with the setting that were added in the dabatase by the service', () => {
+    it('should return CompanySettingsLoaded and CompanySettingsLoadedSuccess actions', () => {
+      const ukSettings: UKSettings = {
+        luckinsIdentifier: '1222222222222'
+      };
       const settings: CompanySettings = {
         region: 'UK',
         tenant: 'customer accountId',
-        luckinsIdentifier: '123123123131111111'
+        regionSettings: ukSettings
       };
 
       actions$ = of(new AddCompanySettings(settings));
@@ -112,14 +127,14 @@ describe('CustomerEffects', () => {
       const companySettingsService = TestBed.get(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'addCompanySettings').and.returnValue(of(settings));
 
-      let resultData: any = null;
-      subject.saveCompanySettings$.subscribe(d => (resultData = d));
+      let resultActions = [];
+      subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
 
-      expect(resultData).toEqual(new CompanySettingsLoaded(settings));
+      expect(resultActions.length).toEqual(2);
+      expect(resultActions[0]).toEqual(new CompanySettingsLoaded(settings));
+      expect(resultActions[1]).toEqual(new CompanySettingsLoadedSuccess(settings));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(subject.saveCompanySettings$).toBeDefined;
-      expect(subject.saveCompanySettings$).toBeObservable;
     });
 
     it('should emit a CustomerLoadError when an error happens', () => {
@@ -129,6 +144,37 @@ describe('CustomerEffects', () => {
       const error = 'error!';
       spyOn(companySettingsService, 'addCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new CustomerLoadError(error) }));
+    });
+  });
+
+  describe('buildRegionalSettings$', () => {
+    it('should return a AddCompanySettings action with a CompanySettings payload', () => {
+      const companySettings: CompanySettings = {
+        region: 'UK',
+        tenant: 'customer accountId',
+        regionSettings: null
+      };
+
+      actions$ = of(new BuildRegionalSettings(companySettings));
+
+      let resultData: any = null;
+      subject.buildRegionalSettings$.subscribe(d => (resultData = d));
+
+      expect(resultData).toEqual(new AddCompanySettings(companySettings));
+    });
+  });
+
+  describe('navigateToEstimates$', () => {
+    it('should navigate to estimates when CompanySettingsLoadedSuccess is dispatched', () => {
+      actions$ = of(new CompanySettingsLoadedSuccess(<any>{ region: 'US' }));
+      const logsFacadeSpy = spyOn(TestBed.get(LogsFacade), 'saveLog');
+      const routerSpy = spyOn(TestBed.get(Router), 'navigate');
+
+      subject.navigateToEstimates$.subscribe();
+      getTestScheduler().flush();
+
+      expect(logsFacadeSpy).toHaveBeenCalled;
+      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 });

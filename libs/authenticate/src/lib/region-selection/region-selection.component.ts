@@ -4,6 +4,7 @@ import { take, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-region-selection',
@@ -32,7 +33,7 @@ export class RegionSelectionComponent implements OnInit {
   buttonText: string;
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
-  constructor(private customerFacade: CustomerFacade, private translocoService: TranslocoService) {}
+  constructor(private customerFacade: CustomerFacade, private router: Router, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
@@ -62,5 +63,9 @@ export class RegionSelectionComponent implements OnInit {
   ngOnDestroy() {
     this.regionSubscription.unsubscribe();
     this.customerSubscription.unsubscribe();
+  }
+
+  goToEstimates() {
+    this.router.navigate(['estimates']);
   }
 }

@@ -1,6 +1,10 @@
 import { Region } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
+import { Injectable } from '@angular/core';
 
+@Injectable({
+  providedIn: 'root'
+})
 export class RegionalSettingsFactoryService {
   public buildSettings(region: Region): UKSettings | USSettings | CASettings {
     switch (region) {
@@ -22,3 +26,4 @@ export class RegionalSettingsFactoryService {
     }
   }
 }
+

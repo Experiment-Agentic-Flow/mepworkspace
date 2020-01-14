@@ -39,7 +39,7 @@ describe('RegionSelectionComponent', () => {
     get region$() {
       return of(null);
     },
-    addCustomerSettings() {}
+    addCompanySettings() {}
   };
 
   beforeEach(async(() => {
@@ -67,9 +67,7 @@ describe('RegionSelectionComponent', () => {
 
   it('should set companySettingsModel default values on init', () => {
     expect(component.companySettingsModel).toBeDefined;
-    expect(component.companySettingsModel.luckinsIdentifier).toEqual(
-      '94940055004600E4989D000059DF01070007B70037AAD559'
-    );
+    expect(component.companySettingsModel.regionSettings).toBeNull();
     expect(component.companySettingsModel.region).toBeNull();
     expect(component.companySettingsModel.tenant).toEqual('testId123');
   });
@@ -86,20 +84,14 @@ describe('RegionSelectionComponent', () => {
     expect(translationSpy).toHaveBeenCalledTimes(5);
   });
 
-  it('should set regions available for the dropdown', () => {
+  it('should populate selectBox options on init', () => {
     expect(component.regions).toBeDefined;
     expect(component.regions.length).toEqual(3);
+    expect(component.buttonText).toBeDefined;
+    expect(component.selectBoxPlaceholder).toBeDefined;
   });
 
-  it('should set selectBoxOptions on init', () => {
-    expect(component.selectBoxOptions).toBeDefined;
-    expect(component.selectBoxOptions.items).toBeDefined;
-    expect(component.selectBoxOptions.items.length).toEqual(component.regions.length);
-    expect(component.selectBoxOptions.placeholder).toBeDefined;
-    expect(component.selectBoxOptions.readOnly).toBeFalsy;
-  });
-
-  it('should make readOnly selectBox and change placeholder text for defined region on init', () => {
+  it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
 
@@ -107,21 +99,18 @@ describe('RegionSelectionComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.selectBoxOptions.readOnly).toBeTruthy;
+    expect(component.isRegionSaved).toBeTruthy;
+    expect(component.selectBoxPlaceholder).toBeDefined;
   });
 
-  it('onRegionSelectionFormSubmit should save the settings and redirect to /estimates', () => {
+  it('onRegionSelectionFormSubmit should call facade.addCompanySettings() ', () => {
     const customerFacade = TestBed.get(CustomerFacade);
-    const router = TestBed.get(Router);
-
-    spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
-    const routerSpy = spyOn(router, 'navigate');
+    const facadeSpy = spyOn(customerFacade, 'addCompanySettings');
 
     component.companySettingsModel.region = 'UK';
     component.onRegionSelectionFormSubmit({ preventDefault() {} });
 
-    expect(routerSpy).toHaveBeenCalledTimes(1);
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+    expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);
   });
 
   it('goToEstimates should navigate to /estimates', () => {
