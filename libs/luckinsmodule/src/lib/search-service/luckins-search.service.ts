@@ -8,7 +8,8 @@ import {
   LuckinsSearchResultsViewModel,
   LuckinsFittingViewModel,
   LuckinsDataFilter,
-  LuckinsItemPriceViewModel
+  LuckinsItemPriceViewModel,
+  LuckinsItemPriceUpdate
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 
@@ -67,6 +68,12 @@ export class LuckinsSearchService {
     return this.httpClient
       .get<string>(this.luckinsConfig.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
+  }
+
+  checkForPriceUpdate(pricedItems: LuckinsItemPriceUpdate[]): Observable<LuckinsItemPriceUpdate[]> {
+    return this.httpClient
+      .post(this.luckinsConfig.luckinsURI + '/luckins/checkForPriceUpdate', pricedItems)
+      .pipe(catchError(error => this.handleError('get Luckins checkForPriceUpdate', error)));
   }
 
   private handleError(operation, error): Observable<any> {

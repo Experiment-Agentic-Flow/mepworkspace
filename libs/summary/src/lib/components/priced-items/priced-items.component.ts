@@ -14,6 +14,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
+import { ContentDataFacade } from "@hcworkspace/content-data";
 
 interface GroupRowInfo {
   key: string[],
@@ -67,6 +68,8 @@ export class PricedItemsComponent implements OnDestroy {
   currencySymbol$: Observable<string>;
   countryCode: string;
 
+  isUKLicense = false;
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
   get selectedPricedItems$() {
@@ -87,7 +90,8 @@ export class PricedItemsComponent implements OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade) {
+    private licenseFacade: LicenseFacade,
+    private contentDataFacade: ContentDataFacade) {
 
      this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
@@ -155,11 +159,18 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
       if (isUKLicense) {
+        this.isUKLicense = true;
         this.countryCode = "en-GB";
       } else {
         this.countryCode = "en-US";
       }
     });
+
+    this.summaryFacade.summary$.pipe(takeWhile(() =>this.alive)).subscribe(summary => {
+      if(summary != null) {
+        this.contentDataFacade.checkForPriceUpdate(summary.pricedItems.map(item => (<any>{tsiItemCode: item.fittingId, price: item.price})));
+      }
+    })
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
@@ -384,7 +395,11 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   applyPricingUpdate() {
-    this.summaryFacade.applyPricingUpdate();
+    if(this.isUKLicense){
+      this.contentDataFacade.priceUpdatesResults$.pipe(take(1)).subscribe(result => this.summaryFacade.applyPricingUpdatewithPayload(result));
+    } else {
+      this.summaryFacade.applyPricingUpdate();
+    }
   }
 
   clearFilter() {
@@ -464,5 +479,9 @@ export class PricedItemsComponent implements OnDestroy {
   ngOnDestroy() {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
+
+    if(this.isUKLicense) {
+      this.contentDataFacade.cancelCheckForPriceUpdate();
+    }
   }
 }

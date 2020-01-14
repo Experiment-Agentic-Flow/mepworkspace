@@ -4,12 +4,17 @@ import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary } from "../models/takeoff-summary.model";
+import { LogsFacade } from "@hcworkspace/logger";
 
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
   // e.g. using chai.
   expect(actual).toEqual(expected);
 });
+
+let logsFacadeStub: LogsFacade = <any>{
+  saveLog() {}
+};
 
 describe('Summary Services', () => {
   beforeEach(() => {
@@ -19,7 +24,8 @@ describe('Summary Services', () => {
       ],
       providers: [
         SummaryService,
-        { provide: SummaryConfig, useValue: {  } }
+        { provide: SummaryConfig, useValue: {  } },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub }
       ]
     });
   });
@@ -108,6 +114,56 @@ describe('Summary Services', () => {
       req.flush('');
 
       expect(hasEmitted).toBeTruthy();
+    });
+  });
+
+  describe('applyPricingUpdatesForLuckinsItems()', () => {
+    it('should call applyPricingUpdatesForLuckinsItems() and httpClient post with correct URL.', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+
+      subject.applyPricingUpdatesForLuckinsItems(estimateId, priceItemsToUpdate).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.pricingUpdateURI + '/PriceUpdate/' + estimateId, priceItemsToUpdate);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+    });
+
+    it('should catchError when the httpClient POST throws an error for applyPricingUpdatesForLuckinsItems', () => {
+      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: SummaryService = TestBed.get(SummaryService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+      let errors = [];
+      subject.applyPricingUpdatesForLuckinsItems(estimateId, priceItemsToUpdate).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne('http://priceupdate.service/PriceUpdate/' + estimateId, priceItemsToUpdate);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${config.pricingUpdateURI + '/PriceUpdate/' + estimateId}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`apply pricing updates for Luckins items failed: ${expectedError}`, 'error');
     });
   });
 });

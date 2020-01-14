@@ -15,12 +15,14 @@ import {
   DataSourceItemsLoaded,
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
-  PriceForLuckinsItemsLoaded
+  PriceForLuckinsItemsLoaded,
+  CheckForPriceUpdates,
+  PriceUpdatesLoaded,
+  CancelCheckForPriceUpdates
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
 @Injectable()
 export class ContentDataEffects {
   @Effect()
@@ -104,8 +106,24 @@ export class ContentDataEffects {
     )
   );
 
-  constructor(
-    private actions$: Actions,
-    private contentDataService: ContentDataService
-  ) {}
+  @Effect()
+  checkForPriceUpdates$ = this.actions$.pipe(
+    ofType<CheckForPriceUpdates | CancelCheckForPriceUpdates>(
+      ContentDataActionTypes.CheckForPriceUpdates,
+      ContentDataActionTypes.CancelCheckForPriceUpdates
+    ),
+    switchMap(action =>
+      action.type === ContentDataActionTypes.CancelCheckForPriceUpdates
+        ? of()
+        : this.contentDataService.checkForPriceUpdate(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new PriceUpdatesLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
+    )
+  );
+
+  constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }
