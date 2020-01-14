@@ -1,0 +1,45 @@
+import { NgModule, ModuleWithProviders } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Route } from '@angular/router';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { ScheduleItemsComponent } from './containers/schedule-items/schedule-items.component';
+import { TranslocoModule } from '@ngneat/transloco';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { ScheduleItemsListComponent } from './components/schedule-items-list/scheduleitems-list.component';
+import { DxDataGridModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { ScheduleItemsFacade } from './+state/schedule-items/schedule-items.facade';
+import { ScheduleItemsEffects } from './+state/schedule-items/schedule-items.effects';
+import { SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer } from './+state/schedule-items/schedule-items.reducer';
+import { ScheduleItemsService } from './services/schedule-items.service';
+import { ScheduleItemsConfig } from './config/schedule-items.config';
+
+export const scheduleItemsRoutes: Route[] = [
+  { 
+    path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard]
+  }
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    UtilsCommonModule,
+    DxButtonModule,
+    DxDataGridModule,
+    DxSelectBoxModule,
+    StoreModule.forFeature(SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer),
+    EffectsModule.forFeature([ScheduleItemsEffects])
+  ],
+  declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
+  providers: [ScheduleItemsFacade, ScheduleItemsService]
+})
+export class ScheduleItemsModule {
+  static forRoot(config: ScheduleItemsConfig): ModuleWithProviders {
+    return {
+      ngModule: ScheduleItemsModule,
+      providers: [{ provide: ScheduleItemsConfig, useValue: config }]
+    };
+  }
+}

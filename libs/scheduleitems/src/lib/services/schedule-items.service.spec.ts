@@ -1,3 +1,0 @@
-describe('Schedule Items Service', ()=> {
-  
-});

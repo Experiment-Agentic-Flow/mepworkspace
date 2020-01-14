@@ -1,0 +1,14 @@
+import { Injectable, Inject } from "@angular/core";
+import { Observable } from "rxjs";
+import { HttpClient } from "@angular/common/http";
+import { ScheduleItem } from "../models/schedule-item.model";
+import { ScheduleItemsConfig } from "../config/schedule-items.config";
+
+@Injectable()
+export class ScheduleItemsService {
+  constructor(@Inject(ScheduleItemsConfig) private config: ScheduleItemsConfig, private httpClient: HttpClient) { }
+
+  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
+    return this.httpClient.post<ScheduleItem>(this.config.scheduleItemV2_URI + '/addscheduleitem', scheduleItem);
+  }
+}
