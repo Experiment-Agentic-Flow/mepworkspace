@@ -102,6 +102,7 @@
                    [selectedItem]="selectedItem$ | async"
                    [selectedSize]="selectedSize$ | async"
                    [newRun]="newRun$ | async"
+                   [busy]="isGettingPricing$ | async"
 
                    (onStartNewTakeoff)="startNewTakeoff()"
                    (onCancelNewTakeoff)="cancelNewTakeoff()"

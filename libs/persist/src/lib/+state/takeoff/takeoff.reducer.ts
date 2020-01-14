@@ -169,7 +169,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const options = action.options;
         const metrics = action.canvasMetrics;
 
-        const newRun = state.newRun;
+        const newRun = {...state.newRun};
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
         const valid = validateRun(newRun.secondaryPayload);
