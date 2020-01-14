@@ -17,7 +17,6 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
-import { TranslocoService } from '@ngneat/transloco';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -80,7 +79,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public firstStep;
   public lastStep;
 
-  constructor(private router: Router,    private translation: TranslocoService, private systemWbsesFacade: SystemwbsesFacade) {
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
     // current design will be single-panel, just the second one
     this.firstStep = 2;
     this.lastStep = 2;
