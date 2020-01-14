@@ -21,6 +21,8 @@ import { ItemFormItemRowComponent } from "./item-form-item-row/item-form-item-ro
 import { ItemFormCostRowComponent } from "./item-form-cost-row/item-form-cost-row.component"
 import { ItemFormGrandRowComponent } from "./item-form-grand-row/item-form-grand-row.component"
 import { WbsRowComponent } from './wbs-row/wbs-row';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CostLibrariesComponent.name, () => {
   let component: CostLibrariesComponent;
@@ -36,7 +38,8 @@ describe(CostLibrariesComponent.name, () => {
         ItemFormGrandRowComponent,
         ItemFormCostRowComponent,
       ],
-      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, BrowserModule, StoreModule.forRoot({}), ScrollDispatchModule],
+      imports: [RouterTestingModule, MatIconModule, TwineCommonModule, FormsModule, BrowserModule, TranslocoTestingModule,
+        TranslocoLocaleModule.init(), StoreModule.forRoot({}), ScrollDispatchModule],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
       { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     })

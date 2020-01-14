@@ -23,6 +23,8 @@ import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplate, CostTypeTemplates } from './cost-type-templates';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;
@@ -160,7 +162,7 @@ describe('CostTypeRowComponent', () => {
         CostTypeTableComponent,
         NonCostTypesDeletedPipe
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
       { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
       { provide: CosttypeService, useFactory: () => costTypeServiceStub }]
@@ -306,11 +308,11 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     let template = allCostTypeDtos.find(x => x.id === '1');
-  
+
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Material';
- 
+
     let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(undefined));
 
@@ -329,11 +331,11 @@ describe('CostTypeRowComponent', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
     let template = allCostTypeDtos.find(x => x.id === '1');
-  
+
     component.costType.costTypeTemplate = template;
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
- 
+
     let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
     component.saveOrUpdate();
@@ -346,13 +348,13 @@ describe('CostTypeRowComponent', () => {
     expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
-  it('applyChanges - Update CT', () => { 
+  it('applyChanges - Update CT', () => {
     component.allCostTypes = allCostTypes;
     const facadeStub = TestBed.get(CosttypesFacade);
     component.costType.nameLogic.value = 'test';
     component.costType.costType.loadFromDto(allCostTypeDtos[1]);
 
-    let template = allCostTypeDtos.find(x => x.id === '1');  
+    let template = allCostTypeDtos.find(x => x.id === '1');
     component.costType.costTypeTemplate = template;
     const costTypeDto = component.costType.toCostTypeVM().toDto();
     CostTypeTemplates.copyTemplate(costTypeDto, component.costType.costTypeTemplate);

@@ -19,6 +19,8 @@ import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitsRowContainerComponent', () => {
   let component: UnitRowContainerComponent;
@@ -145,6 +147,8 @@ describe('UnitsRowContainerComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [UnitRowContainerComponent, UnitRowExpandedComponent],

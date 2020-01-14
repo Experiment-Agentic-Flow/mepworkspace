@@ -42,7 +42,7 @@ export class SystemlevelTablesComponent implements OnInit {
   menuItems: DropdownItem[] = [];
   wbsType: WbsTypeDto;
   moreMenuItems: DropdownItem[] = [];
-  // getElementText = LocalizationManager.getElementText;
+  getElementText = this.translation.translate;
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',

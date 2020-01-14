@@ -14,12 +14,12 @@
   "wbs": {
     "title": "nl - Wbs System-Level Table",
     "addButton": "nl - ADD LEVEL {{value}}",
-    "addSuccess": "nl - Wbs Item successfully added.",
     "hierarchyAppliedTitle": "nl - Hierarchy Levels Applied",
     "breadcrumbTitle": "nl - WORK BREAKDOWN STRUCTURES",
     "modalPopup": {
       "deleteConfirmationTitle": "nl - Confrim Delete WBS Hierarchy",
       "deleteConfirmationDescription": "nl - Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+      "cantDeleteTitle": "nl - WBS Hierarchy Cannot be Deleted",
       "cantDeleteDescription": "nl - The selected WBS hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
       "deleteError": "nl - Error occured while deleting wbs item.",
       "cantTakeOfflineTitle": "nl - Cannot take WBS System-Level Table offline",
@@ -30,15 +30,19 @@
     },
     "itemRowHeader": {
       "code": "nl - Code",
-      "description": "nl - Description"
+      "description": "nl - Description",
+      "codePlaceholder": "nl - Specify code...",
+      "descriptionPlaceholder": "nl - Add description...",
+      "addSuccess": "nl - Wbs Item successfully added."
     },
     "setting": {
+      "namePlaceholder": "nl - Enter a name...",
       "title": "nl - WBS Table Sharing",
       "description": "nl - Allow sharing of Wbs Table",
       "online": "nl - Online",
       "offline": "nl - Offline",
       "hierarchiesTitle": "nl - WBS Hierarchy Levels",
-      "hierarchiesNumberTitle": "nl - Total Number Of Herarchies"
+      "hierarchiesNumberTitle": "nl - Total Number Of Hierarchies"
     }
   },
   "createCL": {

@@ -20,6 +20,8 @@ import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;
@@ -164,6 +166,8 @@ describe('UnitComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, NonDeletedPipe],
@@ -431,7 +435,7 @@ describe('UnitComponent', () => {
     expect(component.allUnits.length).toBe(1);;
   })
 
-  //Some weirdness happening not calling both function in setTimeout. So i seperated it. 
+  //Some weirdness happening not calling both function in setTimeout. So i seperated it.
   it('should check add unit- mock editing unit row to check scrollIntoView', () => {
     component.allUnits = [];
     let newUnit = allUnits[0];
