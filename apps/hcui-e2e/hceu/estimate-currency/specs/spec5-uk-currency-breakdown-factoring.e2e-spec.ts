@@ -7,7 +7,7 @@ import { CloseoutBreakdownFactoringPage } from "../../../src/libs/closeout/pages
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in breakdown refactoring screen', () => {
-  const estimateName = generateUniqueName('UK login e2e breakdown factoring');
+  const estimateName = generateUniqueName('UK currency localisation breakdown factoring');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutBreakdownFactoringPage = new CloseoutBreakdownFactoringPage();

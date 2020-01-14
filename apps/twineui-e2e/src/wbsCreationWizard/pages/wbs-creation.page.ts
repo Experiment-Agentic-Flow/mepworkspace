@@ -21,6 +21,7 @@ export class WBSCreationPage {
   plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
   createButton = element(by.id("createButton"));
   escButton = element(by.css("i[class='ticons ticons-content_close close-button']"));
+  escButtonText = element(by.id("esc-text"));
 
   public async clickCreateButton() {
     await this.createButton.click();
@@ -28,7 +29,7 @@ export class WBSCreationPage {
   };
 
   public async enterNewWBSName(newName: string = generateUniqueName()) {
-    await this.wbsName.clear();
+    await this.clearTheWBSName();
     await this.wbsName.sendKeys(newName);
   };
 
@@ -43,19 +44,27 @@ export class WBSCreationPage {
 
   public async clearTheWBSName() {
     await this.wbsName.click();
+
     for (let i = 36; i > 0; i--) {
       await this.wbsName.sendKeys(protractor.Key.BACK_SPACE);
     }
   };
 
+  public async clearTheWBSLevelsCount() {
+    await this.wbsName.click();
+
+    for (let i = 1; i > 0; i--) {
+      await this.wbsHierarchyLevelsInput.sendKeys(protractor.Key.BACK_SPACE);
+    }
+  };
+
   public async enterWBSLevelCount(value: number) {
-    await this.clearTheWBSName();
+    await this.clearTheWBSLevelsCount();
     await this.wbsHierarchyLevelsInput.sendKeys(value, protractor.Key.TAB);
   };
 
   public async getWBSLevelsCount(): Promise<number> {
     let result = await this.wbsHierarchyLevelsInput.getAttribute("ng-reflect-model");
-
     return WBSGlobals.appliedWBSLevels = await Number.parseInt(result);
   };
 
@@ -70,11 +79,7 @@ export class WBSCreationPage {
   };
 
   public async isCreateButtonEnabled(): Promise<boolean> {
-    return await this.createButton.isEnabled().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
+    return await this.createButton.isEnabled();
   };
 
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
@@ -122,6 +127,10 @@ export class WBSCreationPage {
     else {
       return false;
     }
+  };
+
+  public async getEscButtonText(): Promise<string> {
+    return await this.escButtonText.getText();
   };
 
 }

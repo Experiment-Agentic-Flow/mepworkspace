@@ -1,6 +1,9 @@
 {
   "textInput": {
+    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
+    "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
     "singleChar": "C",
+    "leadingTrailingSpace" : "  Twine  Est  ",
     "input30Characters" : "abcdefghijklmnopqrstuvwxyzabcd",
     "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
     "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
@@ -29,5 +32,10 @@
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",
     "greyBorderBottom": "rgba(157, 157, 166, 1)"
+  },
+
+  "expectedText": {
+    "escButtonText": "Esc",
+    "leadingTrailingSpace": "Twine Est"
   }
 }
