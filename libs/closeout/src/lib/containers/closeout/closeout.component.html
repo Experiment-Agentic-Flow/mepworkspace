@@ -34,11 +34,12 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)" [equipmentPayloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (save)="onSaveEquipment($event)" 
+        [payloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">
-        <mep-getab [currencySymbol$]="currencySymbol$" (saveGeneralExpense)="onSaveGeneralExpense($event)" [generalExpensePayloadModel]="updatedGeneralExpensePayload">
+        <mep-getab [currencySymbol$]="currencySymbol$" (save)="onSaveGeneralExpense($event)" [payloadModel]="updatedGeneralExpensePayload">
         </mep-getab>
       </div>
 
