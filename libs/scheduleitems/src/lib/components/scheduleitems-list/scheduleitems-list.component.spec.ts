@@ -1,11 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { ScheduleItemsListComponent } from './scheduleitems-list.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { Directive, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
-import { QuantityType, ScheduleItem } from '../../models/scheduleitem.model';
+import { QuantityType } from '../../models/scheduleitem.model';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 
 describe('ScheduleItemsListComponent', () => {
@@ -17,6 +16,7 @@ describe('ScheduleItemsListComponent', () => {
       loadAll() { }
     };
     const gridServiceStub = {
+      rowAdded$: of(),
       rowUpdated$: of(),
       rowDeleted$: of(),
       initialize: () => { },
@@ -55,8 +55,7 @@ describe('ScheduleItemsListComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should configure the grid so that new rows are automatically added to the bottom of the grid.', () => {
-
+  it('should configure the grid so that new rows are automatically added to the bottom of the grid', () => {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -70,8 +69,7 @@ describe('ScheduleItemsListComponent', () => {
     expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ autoAddNewRow: true }));
   });
 
-  it('should provide the grid service with the schedule items grid instance.', () => {
-
+  it('should provide the grid service with the schedule items grid instance', () => {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 

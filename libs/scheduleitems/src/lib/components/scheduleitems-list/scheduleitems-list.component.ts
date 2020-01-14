@@ -1,10 +1,9 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { of, BehaviorSubject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType, ScheduleItemType } from '../../models/scheduleitem.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 export class LocalizedQuantityType {
@@ -65,6 +64,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     }
 
     this.quantityTypes = this.getQuantityTypes();
+
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.saveNewSchedleItem(addedItem);
+    });
   }
 
   ngOnInit() {
@@ -102,6 +105,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     if (e.event.key === 46) {  // Delete key
       e.event.preventDefault();
     }
+  }
+
+  private saveNewSchedleItem(addedItem: ScheduleItem) {
+    this.scheduleItemsFacade.saveScheduleitem(addedItem);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {

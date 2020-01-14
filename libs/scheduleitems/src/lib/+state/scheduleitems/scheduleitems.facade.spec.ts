@@ -1,51 +1,28 @@
-import { NgModule } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { ScheduleitemsEffects } from './scheduleitems.effects';
 import { ScheduleitemsFacade } from './scheduleitems.facade';
-
-import { ScheduleitemsState, initialState, reducer } from './scheduleitems.reducer';
-
-interface TestSchema {
-  scheduleitems: ScheduleitemsState;
-}
+import { SaveScheduleitem } from './scheduleitems.actions';
+import { TestBed } from '@angular/core/testing';
+import { ScheduleitemsPartialState } from './scheduleitems.reducer';
+import { Store } from '@ngrx/store';
 
 describe('ScheduleitemsFacade', () => {
-  let facade: ScheduleitemsFacade;
-  let store: Store<TestSchema>;
-  let createScheduleitems;
+  let storeStub: MockStore<ScheduleitemsPartialState>;
 
   beforeEach(() => {
-    createScheduleitems = (id: string, name = '') => ({
-      id,
-      name: name || `name-${id}`
+    TestBed.configureTestingModule({
+      providers: [provideMockStore()]
     });
+
+    storeStub = TestBed.get(Store);
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('scheduleitems', reducer, { initialState }),
-          EffectsModule.forFeature([ScheduleitemsEffects])
-        ],
-        providers: [ScheduleitemsFacade]
-      })
-      class CustomFeatureModule {}
+  it('saveScheduleitem should dispatch a saveScheduleitem action', () => {
+    const facade = new ScheduleitemsFacade(storeStub);
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
 
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+    facade.saveScheduleitem(<any>{ id: 'scheduleitem-id' });
 
-      store = TestBed.get(Store);
-      facade = TestBed.get(ScheduleitemsFacade);
-    });
+    expect(dispatchSpy).toHaveBeenCalledWith(new SaveScheduleitem(<any>{ id: 'scheduleitem-id' }));
   });
 });
