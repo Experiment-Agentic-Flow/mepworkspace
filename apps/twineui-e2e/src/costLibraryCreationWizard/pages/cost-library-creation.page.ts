@@ -2,8 +2,10 @@ import { element, by } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonClCreation = require('../../costLibraryCreationWizard/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
@@ -23,6 +25,9 @@ export class CostLibraryCreationPage {
   multiPricingLabel = element(by.id("multi-pricing-title"));
   multiPricingToggleButton = element(by.id("cost-center-toggle-button"));
   multiPricingHintText = element(by.id("enable-multi-pricing"));
+  addNewCCtext = element(by.id("add-new-cost-center-text"));
+  costCenterTextInput = element(by.id("cl-wizard-costcenter-input"));
+  wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
 
   public async isCreateButtonEnabled(): Promise<boolean> {
     return await this.createButton.isEnabled().then(() => {
@@ -124,9 +129,14 @@ export class CostLibraryCreationPage {
     }
   };
 
-  public async enterCostLibraryname(name: string): Promise<void> {
+  public async enterCostLibraryname(): Promise<void> {
     await this.costLibraryName.clear();
-    await this.costLibraryName.sendKeys(name);
+    await this.costLibraryName.sendKeys(generateUniqueName());
+  };
+
+  public async enterCostCentername(): Promise<void> {
+    await this.costCenterTextInput.clear();
+    await this.costCenterTextInput.sendKeys(jsonClCreation.inputText.costCenterName);
   };
 
   public async getNameErrorString(): Promise<string> {
@@ -141,6 +151,22 @@ export class CostLibraryCreationPage {
     await this.escIcon.click();
     await pageScrollBottom();
     await browserWaitUntilVisibilityOf(systemLevelTablePage.newTablebutton, CostLibraryCreationPage.timeout);
+  };
+
+  public async clickMultiPricingToggle(): Promise<void> {
+    await this.multiPricingToggleButton.click();
+  };
+
+  public async clickOnWBSChip(): Promise<void> {
+    await this.wbschips.first().click();
+  };
+
+  public async clickOnAddNewCostCenter(): Promise<void> {
+    await this.addNewCCtext.click();
+  };
+
+  public async clickOnCreateButton(): Promise<void> {
+    await this.createButton.click();
   };
 
 }

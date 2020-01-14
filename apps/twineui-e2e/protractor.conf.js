@@ -38,7 +38,15 @@ exports.config = {
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
         // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-new-item-row-test.e2e-spec.ts',
+        // './src/**/specs/spec3-item-code-allowed-characters-validations.test.e2e-spec.ts',
+        './src/**/specs/spec4-item-code-duplication-validations.test.e2e-spec.ts',
+
+
+
+
     ],
 
     suites: {

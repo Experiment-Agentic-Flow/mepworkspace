@@ -1,0 +1,160 @@
+import { element, by, protractor } from "protractor";
+import { ItemsGlobals } from "../../globals/items-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+
+const jsonCommon = require('../../common/testData/data.json');
+const jsonItems = require('../../items/testData/data.json');
+
+export class ItemsPage {
+  static timeout = 30000;
+
+  gearIcon = element(by.id("settingsButton"));
+  costLibraryName = element(by.id("bcrumb1"));
+  addItemButton = element(by.css("primary-button[id='add-item']"));
+  itemCodeBar = element.all(by.css("div[id*='codeBar']"));
+  itemCodeInputText = element.all(by.css("input[id*=':code']"));
+  itemRow = element.all(by.css("div[class='item-row-container']"));
+  itemCodeError = element(by.id("item--codeError"));
+  newItemRowExpanded = element(by.css("div[class='item-row-container'][id*='ircundefinedexp']"));
+  moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
+  moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
+  moreButtonDropDownList = element.all(by.css("ul[id='List']"));
+  deleteOption = element.all(by.css("a[title='Delete']"));
+
+
+  public async isNewItemRowDisplayed(): Promise<boolean> {
+    return await this.itemRow.first().isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isDeleteOptionDisplayed(): Promise<boolean> {
+    return await this.itemRow.first().isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getDropDownListItemTextOfNewlyAddedItemRow(): Promise<string> {
+    return await this.moreButtonDropDownList.first().getText();
+  };
+
+  public async isNewItemRowDisplayedInExpandedState(): Promise<boolean> {
+    return await this.newItemRowExpanded.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isItemCodeFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.itemCodeBar.getCssValue("border-bottom");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isItemCodeFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.itemCodeBar.getCssValue("border-bottom");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getItemCodeErrorString(): Promise<string> {
+    return await this.itemCodeError.getText();
+  };
+
+  public async isAddItemButtonInFocus(): Promise<boolean> {
+    let result = await this.addItemButton.getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.addItemButtonFocussed) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgb.addItemButtonFocussed) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async clickAddItemButton(): Promise<void> {
+    await this.addItemButton.click();
+  };
+
+  public async clickCostLibraryName(): Promise<void> {
+    await this.costLibraryName.click();
+  };
+
+  public async getAddItemButtonText(): Promise<string> {
+    return await this.addItemButton.getText();
+  };
+
+  public async clickMoreButtonOfNewlyAddedItemRow(): Promise<void> {
+    await this.moreButton.first().click();
+  };
+
+  async retrieveItemRowCount(): Promise<number> {
+    await this.itemRow.count().then((count) => {
+      ItemsGlobals.retrievedCount = count;
+    })
+    return ItemsGlobals.retrievedCount;
+  }
+
+  async retrieveItemRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
+    await this.retrieveItemRowCount().then(() => {
+      ItemsGlobals.itemRowCountBeforeAdditionDeletionDuplication = ItemsGlobals.retrievedCount;
+    })
+    return ItemsGlobals.itemRowCountBeforeAdditionDeletionDuplication;
+  }
+
+  async retrieveItemRowCountAfterAdditionDeletionDuplication(): Promise<number> {
+    await this.retrieveItemRowCount().then(() => {
+      ItemsGlobals.itemRowCountAfterAdditionDeletionDuplication = ItemsGlobals.retrievedCount + 1;
+    })
+    return ItemsGlobals.itemRowCountAfterAdditionDeletionDuplication;
+  }
+
+  
+  public async clearTheItemCodeField() {
+    await this.itemCodeInputText.click();
+
+    for (let i = 31; i > 0; i--) {
+      await this.itemCodeInputText.sendKeys(protractor.Key.BACK_SPACE);
+    }
+  };
+
+  public async enterNewItemCode(itemCode: string = generateUniqueName()) {
+    await this.clearTheItemCodeField();
+    await this.itemCodeInputText.sendKeys(itemCode);
+  };
+
+  public async getItemCode(): Promise<string> {
+    return ItemsGlobals.itemCode = await this.itemCodeInputText.getText();
+  };
+
+};
