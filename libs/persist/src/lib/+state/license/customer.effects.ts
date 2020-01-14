@@ -1,10 +1,11 @@
+import { mergeMap, tap } from 'rxjs/operators';
 import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
-import {  CompanySettings } from './../../license/models/company-settings.model';
+import { CompanySettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { CustomerState } from './customer.reducer';
-import { map, switchMap} from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 import {
   LoadCustomer,
@@ -16,12 +17,14 @@ import {
   CompanySettingsLoaded,
   LoadCompanySettings,
   AddCompanySettings,
-  BuildRegionalSettings
+  BuildRegionalSettings,
+  CompanySettingsLoadedSuccess
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
 import { RegionalSettingsFactoryService } from '../../license/services/regional-settings-factory.service';
+import { Router } from '@angular/router';
 
 @Injectable()
 export class CustomerEffects {
@@ -85,13 +88,14 @@ export class CustomerEffects {
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCompanySettings, {
     run: (action: AddCompanySettings, state: CustomerState) => {
-      return this.companySettingsService.addCompanySettings(action.payload).pipe(
-        map((settings: CompanySettings) => {
-          this.logsFacade.saveLog('Region ' + action.payload.region + '  was added for the current customer ' +
-            action.payload.tenant);
-          return new CompanySettingsLoaded(settings);
-        })
-      );
+      return this.companySettingsService
+        .addCompanySettings(action.payload)
+        .pipe(
+          mergeMap((companySettings: CompanySettings) => [
+            new CompanySettingsLoaded(companySettings),
+            new CompanySettingsLoadedSuccess(companySettings)
+          ])
+        );
     },
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);
@@ -102,19 +106,32 @@ export class CustomerEffects {
   @Effect()
   buildRegionalSettings$ = this.actions$.pipe(
     ofType(CustomerActionTypes.BuildRegionalSettings),
-    map((action: BuildRegionalSettings) => {  
-      const regionalSettingsFactory = new RegionalSettingsFactoryService();      
-      action.payload.regionSettings = regionalSettingsFactory.buildSettings(action.payload.region); 
-      return new AddCompanySettings(action.payload);      
+    map((action: BuildRegionalSettings) => {
+      const regionalSettingsFactory = new RegionalSettingsFactoryService();
+      action.payload.regionSettings = regionalSettingsFactory.buildSettings(action.payload.region);
+      return new AddCompanySettings(action.payload);
     })
   );
 
+  @Effect({ dispatch: false })
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.CompanySettingsLoadedSuccess),
+    tap((action: CompanySettingsLoadedSuccess) => {
+      if (action.payload.region && action.payload.region.length > 0) {
+        this.logsFacade.saveLog(
+          'Region ' + action.payload.region + '  was added for the current customer ' + action.payload.tenant
+        );
+        this.router.navigate(['estimates']);
+      }
+    })
+  );
 
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<CustomerState>,
     private restlicenseService: RestLicenseService,
     private companySettingsService: CompanySettingsService,
-    private logsFacade: LogsFacade
+    private logsFacade: LogsFacade,
+    private router: Router
   ) {}
 }
