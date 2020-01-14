@@ -16,7 +16,6 @@ import {
   UtilsService
 } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
-import { NxModule } from '@nrwl/nx';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -115,7 +114,6 @@ describe('ESEfects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        NxModule.forRoot(),
         EffectsModule.forRoot([]),
         TranslocoTestingModule
       ],
@@ -223,7 +221,9 @@ describe('ESEfects', () => {
       expect(esEffects.treeViewShowLoading$).toBeObservable(
         hot('-a', {
           a: actions.showTreeViewLoadingScreen({
-            showTreeViewLoading: true, manufacturers: [], noContent: false
+            showTreeViewLoading: true,
+            manufacturers: [],
+            noContent: false
           })
         })
       );
@@ -240,7 +240,9 @@ describe('ESEfects', () => {
     expect(esEffects.treeViewHideLoading$).toBeObservable(
       hot('-a', {
         a: actions.showTreeViewLoadingScreen({
-          showTreeViewLoading: false, manufacturers: [], noContent: false
+          showTreeViewLoading: false,
+          manufacturers: [],
+          noContent: false
         })
       })
     );
