@@ -2,7 +2,7 @@ import { ScheduleItemsState, scheduleItemsReducer } from "./schedule-items.reduc
 import * as ScheduleItemActions from './schedule-items.actions';
 import { QuantityType } from "../../models/scheduleitem.model";
 
-fdescribe('Schedule Items Reducer', () => {
+describe('Schedule Items Reducer', () => {
 
   beforeEach(() => {
   });
