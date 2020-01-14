@@ -18,7 +18,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PropertyPipe } from '../product-details/product-property.pipe';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
@@ -46,7 +45,7 @@ describe('ProductListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductListComponent, PropertyPipe],
+      declarations: [ProductListComponent],
       imports: [
         SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
