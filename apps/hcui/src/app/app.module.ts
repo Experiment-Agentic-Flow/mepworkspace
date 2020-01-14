@@ -60,11 +60,11 @@ import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
-import { scheduleItemConfig } from './module-configs/scheduleitem.config';
+import { scheduleItemConfig } from './module-configs/schedule-items.config';
+import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],

@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { StateService } from "@hcworkspace/scheduleitems";
+import { StateService } from "@hcworkspace/schedule-items";
 import { EstimatesFacade } from "@hcworkspace/persist";
 import { Observable } from "rxjs";
 
