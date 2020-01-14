@@ -14,6 +14,7 @@ import {
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -64,7 +65,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
     wizard2Title: 'WORKING WITH ADDING COST LIBRARY ITEMS',
-    enableMultiDimentional: 'Enable multi-dimensional pricing for items',
+    enableMultiDimensional: 'Enable multi-dimensional pricing for items',
     multiPricingOn:
       'By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences',
     formViewTitle: 'Work in Form View',
@@ -79,7 +80,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private translation: TranslocoService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
