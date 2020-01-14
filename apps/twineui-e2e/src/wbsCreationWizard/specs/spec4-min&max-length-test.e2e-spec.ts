@@ -17,37 +17,44 @@ describe("Max length validations", () => {
   });
 
   afterAll(async () => {
-
+    await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - WBS name field has to accept upto 35 characters", async () => {
+  it("Test01 - Make sure that WBS name field has no min length restrictions", async () => {
+    await browser.sleep(3000);
+    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.singleChar);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(false);
+  });
+
+  it("Test02 - WBS name field has to accept upto 35 characters", async () => {
     await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input35Characters);
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - WBS name field must be no more than 35 characters long", async () => {
+  it("Test03 - WBS name field must be no more than 35 characters long", async () => {
     await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input36Characters);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the max length error string", async () => {
+  it("Test04 - Verify the max length error string", async () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
-  it("Test04 - Create button should be in the disabled state", async () => {
+  it("Test05 - Create button should be in the disabled state", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
-  it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
+  it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
     expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
   });
 
-  it("Test06 - On clearing the 36th character max length error message has to disappear", async () => {
+  it("Test07 - On clearing the 36th character max length error message has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+  it("Test08 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
