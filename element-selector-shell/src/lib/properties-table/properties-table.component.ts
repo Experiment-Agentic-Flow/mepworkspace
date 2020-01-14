@@ -7,6 +7,7 @@ import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import * as _ from 'lodash';
 
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
@@ -64,7 +65,9 @@ export class PropertiesTableComponent implements OnInit {
   ngOnInit() {
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
-      .subscribe(data => {
+      .subscribe(result => {
+        const data = _.cloneDeep(result);
+
         this.properties = data.selectablePropertiesHeader;
         this.selectableProperties = data.selectablePropertiesContent;
         this.dataLists = data.components;

@@ -5,6 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
+import * as _ from 'lodash';
 
 import {
   Manufacturer,
@@ -39,7 +40,7 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) {}
+  ) { }
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
@@ -64,7 +65,11 @@ export class TreeViewComponent implements OnInit {
   ngOnInit() {
     this.productsStore
       .pipe(select(fromESState.getManufacturers))
-      .subscribe(data => {
+      .subscribe(result => {
+        // after reading the result from state we must create a deep colone
+        // to add the additional needed data
+        const data = _.cloneDeep(result);
+
         if (data.manufacturers && data.manufacturers.length > 0) {
           data.manufacturers.forEach(manufacturer => {
             manufacturer.productLineList = sortObjectsArrayByProperties(
@@ -87,6 +92,7 @@ export class TreeViewComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+
       });
 
     this.productsStore
@@ -142,9 +148,9 @@ export class TreeViewComponent implements OnInit {
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
         manufacturer =>
           manufacturer.name.toLowerCase() ===
-            this.unspecifiedManufacturerName.toLowerCase() ||
+          this.unspecifiedManufacturerName.toLowerCase() ||
           manufacturer.name.toLowerCase() ===
-            this.genericManufacturerName.toLowerCase()
+          this.genericManufacturerName.toLowerCase()
       );
 
       // Remove Unspecified or Generic manufacurer from list and retain it
