@@ -5,7 +5,7 @@ import { Injectable } from '@angular/core';
 @Injectable({
   providedIn: 'root'
 })
-export class RegionalSettingsFactoryService {
+export class RegionalSettingsService {
   public buildSettings(region: Region): UKSettings | USSettings | CASettings {
     switch (region) {
       case 'UK': {

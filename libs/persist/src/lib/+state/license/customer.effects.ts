@@ -23,8 +23,8 @@ import {
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
-import { RegionalSettingsFactoryService } from '../../license/services/regional-settings.service';
 import { Router } from '@angular/router';
+import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 
 @Injectable()
 export class CustomerEffects {
@@ -107,8 +107,7 @@ export class CustomerEffects {
   buildRegionalSettings$ = this.actions$.pipe(
     ofType(CustomerActionTypes.BuildRegionalSettings),
     map((action: BuildRegionalSettings) => {
-      const regionalSettingsFactory = new RegionalSettingsFactoryService();
-      action.payload.regionSettings = regionalSettingsFactory.buildSettings(action.payload.region);
+      action.payload.regionSettings = this.regionalSettingsService.buildSettings(action.payload.region);
       return new AddCompanySettings(action.payload);
     })
   );
@@ -131,6 +130,7 @@ export class CustomerEffects {
     private dataPersistence: DataPersistence<CustomerState>,
     private restlicenseService: RestLicenseService,
     private companySettingsService: CompanySettingsService,
+    private regionalSettingsService: RegionalSettingsService,
     private logsFacade: LogsFacade,
     private router: Router
   ) {}
