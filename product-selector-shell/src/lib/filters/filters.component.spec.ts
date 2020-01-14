@@ -92,8 +92,6 @@ describe('FiltersComponent', () => {
 
     component = fixture.componentInstance;
     fixture.detectChanges();
-    // Create the input element. Use a copy of it.
-    // TODO: will be refactored in red_margins fix
     inputElement = document.createElement(FiltersComponentDataMocks.divElement);
   });
 
