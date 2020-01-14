@@ -136,5 +136,37 @@
       "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "Type \"delete\" to confirm "
     }
+  },
+  "units": {
+    "title": "Units System-Level Table",
+    "breadcrumbTitle": "UNITS",
+    "breadcrumbTableName": "UNITS TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Unit successfully added",
+    "deleteSuccess": "Unit successfully deleted",
+    "unitPlaceHolder": "Specify Unit...",
+    "aliasesPlaceHolder": "Separate Multiple aliases with commas...",
+    "descriptionPlaceHolder": "Specify Description...",
+    "unitsTableHeader": {
+      "unit": "Unit",
+      "aliases": "Aliases",
+      "description": "Description",
+      "type": "Type",
+      "system": "System"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "Cannot Delete Unit",
+      "cantDeleteUnitParagraph": "The selected unit is currently being used by other units and cannot be deleted."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "Converting units",
+      "convertingUnitsDescription": "If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this will ensure units are converted seamlessly between the two systems.",
+      "conversionUnitLable": "Default Conversion Unit",
+      "conversionFactorsTitle": "Unique Conversion Factors",
+      "conversionFactorsDescription": "If You need to define unique conversion factors for the unit, specify the unique conversion factors to be applied.",
+      "convertFrom": "Convert From",
+      "convertTo": "Convert To",
+      "conversionPlaceHolder": "Specify conversion value..."
+    }
   }
 }

@@ -136,5 +136,37 @@
       "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "nl - Type \"delete\" to confirm "
     }
+  },
+  "units": {
+    "title": "nl - Units System-Level Table",
+    "breadcrumbTitle": "nl - UNITS",
+    "breadcrumbTableName": "nl - UNITS TABLE",
+    "addButton": "nl - ADD",
+    "addSuccess": "nl - Unit successfully added",
+    "deleteSuccess": "nl - Unit successfully deleted",
+    "unitPlaceHolder": "nl - Specify Unit...",
+    "aliasesPlaceHolder": "nl - Separate Multiple aliases with commas...",
+    "descriptionPlaceHolder": "nl - Specify Description...",
+    "unitsTableHeader": {
+      "unit": "nl - Unit",
+      "aliases": "nl - Aliases",
+      "description": "nl - Description",
+      "type": "nl - Type",
+      "system": "nl - System"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "nl - Cannot Delete Unit",
+      "cantDeleteUnitParagraph": "nl - The selected unit is currently being used by other units and cannot be deleted."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "nl - Converting units",
+      "convertingUnitsDescription": "nl - If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this will ensure units are converted seamlessly between the two systems.",
+      "conversionUnitLable": "nl - Default Conversion Unit",
+      "conversionFactorsTitle": "nl - Unique Conversion Factors",
+      "conversionFactorsDescription": "nl - If You need to define unique conversion factors for the unit, specify the unique conversion factors to be applied.",
+      "convertFrom": "nl - Convert From",
+      "convertTo": "nl - Convert To",
+      "conversionPlaceHolder": "nl - Specify conversion value..."
+    }
   }
 }
