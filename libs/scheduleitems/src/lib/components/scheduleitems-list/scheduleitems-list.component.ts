@@ -7,7 +7,6 @@ import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
-
 export class LocalizedQuantityType {
   id: string;
   description: string;
@@ -20,14 +19,11 @@ export class LocalizedQuantityType {
 })
 export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
   translator: any;
-  localizationLanguage = "en-US";
   alive = true;
-  isValid = true;
-  itemTypesDataSource: ScheduleItemType[] = [];
-  scheduleItemsDataSource: ScheduleItem[];
+  itemTypes: ScheduleItemType[] = [];
+  scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
-  selectedValue: any;
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -40,15 +36,15 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       takeWhile(() => this.alive)
     )
       .subscribe((itemTypes) => {
-        itemTypes.push({ name: 'Equipment', id: '1' })
-        this.itemTypesDataSource = itemTypes;
+        itemTypes.push({ id: '1', name: 'Equipment' })
+        this.itemTypes = itemTypes;
       });
 
     this.scheduleItemsFacade.scheduleItems$.pipe(
       take((1)),
     )
       .subscribe(items => {
-        this.scheduleItemsDataSource = [...items];
+        this.scheduleItems = [...items];
       });
 
 
@@ -62,7 +58,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
             name: e.text,
             id: Guid.create().toString()
           };
-          this.itemTypesDataSource.push(newItem);
+          this.itemTypes.push(newItem);
           e.customItem = newItem;
         }
       }
@@ -91,7 +87,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       quantityType: QuantityType.countBased
     }
 
-    this.gridService.initialize(this.dataGrid, config, this.scheduleItemsDataSource);
+    this.gridService.initialize(this.dataGrid, config, this.scheduleItems);
   }
 
   deleteRow = (e) => {
