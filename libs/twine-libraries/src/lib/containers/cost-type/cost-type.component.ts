@@ -14,6 +14,7 @@ import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-costtypetable',
@@ -42,7 +43,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   @ViewChild('costTypeCantDeleteModal', { static: true }) costTypeCantDeleteModal: BsSimpleModalComponent;
 
   constructor(private router: Router, public costtypefacade: CosttypesFacade,
-    private readonly _snackbarService: SnackbarService) {
+    private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
   }
@@ -56,8 +57,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
       if (createdId) {
         let costType = this.allCostTypes.find(costType => costType.costType.id === createdId);
+        let localizationMessage = this.translation.translate('costTypes.addSuccess');
         if (costType) {
-          this.showSnackbar('CostTypeComponent_CostTypeAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+          this.showSnackbar(localizationMessage, [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
         }
       }
       this.costtypefacade.clearCreatedCostType();
@@ -83,12 +85,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.deletedCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let costType = this.allCostTypes.find(costType => costType.costType.id === id);
-
         if (costType) {
           costType.pendingDelete = false;
-
+          let localizationMessage = this.translation.translate('costTypes.deleteSuccess');
           this.showSnackbar(
-            'CostTypeComponent_CostTypeDeleted',
+            localizationMessage,
             [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
@@ -116,6 +117,12 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
+
+    this.translation.langChanges$.subscribe(
+      () => {
+          this.setBreadcrumbs();
+      }
+    )
   }
 
   ngOnDestroy(): void {
@@ -154,8 +161,8 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs() {
     this.breadcrumbItems.clear();
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Cost_Types'), '/libraries/cost']);
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Cost_Types_List'), '']);
+    this.breadcrumbItems.push([this.translation.translate('costTypes.breadcrumbTitle'), '/libraries/cost']);
+    this.breadcrumbItems.push([this.translation.translate('costTypes.breadcrumbTableName'), '']);
   }
 
 

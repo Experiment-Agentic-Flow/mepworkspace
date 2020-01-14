@@ -8,6 +8,9 @@
   "online": "nl - Online",
   "offline": "nl - Offline",
   "ok": "nl - OK",
+  "duplicate": "nl - Duplicate",
+  "undo": "nl - UNDO",
+  "retry": "nl - RETRY",
   "wbs": {
     "title": "nl - Wbs System-Level Table",
     "addButton": "nl - ADD LEVEL {{value}}",
@@ -89,6 +92,28 @@
       "snackBar": {
         "successfullyDeleted": "nl - WBS successfully deleted"
       }
+    }
+  },
+  "costTypes": {
+    "title": "nl - Cost Types System-Level Table",
+    "breadcrumbTitle": "nl - COST TYPES",
+    "breadcrumbTableName": "nl - COST TYPE TABLE",
+    "addButton": "nl - ADD",
+    "addSuccess": "nl - Cost type successfully added.",
+    "deleteSuccess": "nl - Cost type successfully deleted",
+    "costCategoryPlaceHolder": "nl - Enter a cost category name...",
+    "costTypePlaceHolder": "nl - Select a cost type...",
+    "costTypesHeader": {
+      "costCategory": "nl - Cost Category",
+      "costType": "nl - Cost Type",
+      "dateModified": "nl - Date Modified"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "nl - Unable to Change Cost Category",
+      "CostCategoryCantChangeWarningParagraph": "nl - Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "CostTypeCantChangeWarningTitle": "nl - Unable to Change Cost Type",
+      "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "deleteText": "nl - Type \"delete\" to confirm ",
     }
   }
 }

@@ -17,6 +17,7 @@ import { takeUntil } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-cost-type-row',
@@ -66,7 +67,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   public costTypeNameMaxLength = CostTypeDto.constraints.name.maxLength;
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
-  constructor(private costTypesFacade: CosttypesFacade, private costTypeService: CosttypeService, private readonly _snackbarService: SnackbarService) {
+  constructor(private costTypesFacade: CosttypesFacade, private costTypeService: CosttypeService, private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {
     this.costTypesTemplates = CostTypeTemplates.getTemplates();
   }
 
@@ -96,11 +97,11 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       }
     });
 
-    let moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    let moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
 
-    moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Duplicate'));
+    moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
     moreMenuItems.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(moreMenuItems);
   }
@@ -295,12 +296,12 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       data.modalClass = "modal-lg";
       data.width = "560px";
 
-      data.title = LocalizationManager.getElementText('CostTypeCantChangeWarning_Title');
+      data.title = this.translation.translate('costTypes.modalPopup.CostTypeCantChangeWarningTitle');
       data.paragraphs = [
-        LocalizationManager.getElementText('CostTypeCantChangeWarning_Paragraph')
+        this.translation.translate('costTypes.modalPopup.CostTypeCantChangeWarningParagraph')
       ];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.costTypeCantChangeModal.init(data);
       this.costTypeCantChangeModal.show();
@@ -313,12 +314,11 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       data.modalClass = "modal-lg";
       data.width = "560px";
 
-      data.title = LocalizationManager.getElementText('CostCategoryCantChangeWarning_Title');
+      data.title = this.translation.translate('costTypes.modalPopup.CostCategoryCantChangeWarningTitle');
       data.paragraphs = [
-        LocalizationManager.getElementText('CostCategoryCantChangeWarning_Paragraph')
+        this.translation.translate('costTypes.modalPopup.CostCategoryCantChangeWarningParagraph')
       ];
-
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.costCategoryCantChangeModal.init(data);
       this.costCategoryCantChangeModal.show();
