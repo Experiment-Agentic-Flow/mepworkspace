@@ -1,9 +1,9 @@
+<div *transloco="let tl; read: 'wbs.setting'" >
 <div class="row m-0 p-0 mt-3 d-flex flex-row">
   <div class="col m-0 p-0">
     <!-- Move it a bit left -->
     <h1 id="wbsTypeName" style="font-size: 20px; margin-left: -6px">
-      <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="'Enter a name...'"
-        i18n-bind-placeHolder="Placeholder for Header Name@@WbsSettingsComponent_WbsNamePlaceholder"
+      <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="tl('namePlaceholder')"
         [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName" [isCssNoBorder]="true"
         [escapeKeyReverts]="true" (editingComplete)="changeName()" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
       </text-input>
@@ -18,14 +18,11 @@
 <div class="row m-0 p-0">
   <div *ngIf="wbsType" class="col" style="cursor: default">
     <attribute-list-panel id="{{wbsType?.id}}-attribute-list" class="attribute-list-panel">
-      <input type="hidden" attribute attribute-name="Last Modified"
-        [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime"
-        i18n-attribute-name="Last Modified@@WbsSettingsComponent_Attributes_LastModified" />
-      <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="lastModifiedBy"
-        i18n-attribute-name="Last Modified By@@WbsSettingsComponent_Attributes_LastModifiedBy" />
-      <input type="hidden" attribute attribute-name="Created On"
-        [attribute-value]="wbsType?.created | date: dateTimeFormats.mediumDateAndTime"
-        i18n-attribute-name="CreatedOn@@WbsSettingsComponent_Attributes_CreatedOn" />
+      <input type="hidden" attribute [attribute-name]="'lastModified'"
+        [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime" />
+      <input type="hidden" attribute [attribute-name]="'lastModifiedBy'" [attribute-value]="lastModifiedBy" />
+      <input type="hidden" attribute [attribute-name]="'createdOn'"
+        [attribute-value]="wbsType?.created | date: dateTimeFormats.mediumDateAndTime" />
     </attribute-list-panel>
   </div>
 </div>
@@ -34,12 +31,12 @@
     <div class="row">
       <div class="col card">
         <div class="card-body">
-          <h1 class="card-title" i18n="Title for sharing in Wbs settings@@WbsSettingsComponent_SharingTitle">
-            WBS Table Sharing
+          <h1 class="card-title">
+            {{tl('title')}}
           </h1>
 
           <div class="d-flex flex-row justify-content-between cursor-style">
-            <div>Allow sharing of Wbs Table</div>
+            <div>{{tl('description')}}</div>
             <div class="custom-control custom-switch align-self-end" style="height: 20px !important"
               [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
@@ -52,10 +49,10 @@
           </div>
           <!-- But put label here -->
           <div style="text-align: right; padding-top: 3px; cursor: default;">
-            <span style="margin-right: 5px" *ngIf="wbsType?.isOnline" i18n="Online@@WbsSettingsComponent_SharingText1"
-              id="online-text">Online</span>
-            <span style="margin-right: 5px" *ngIf="!wbsType?.isOnline" i18n="Offline@@WbsSettingsComponent_SharingText2"
-              id="online-text">Offline</span>
+            <span style="margin-right: 5px" *ngIf="wbsType?.isOnline"
+              id="online-text">{{'online' | transloco }}</span>
+            <span style="margin-right: 5px" *ngIf="!wbsType?.isOnline"
+              id="online-text">{{'offline' | transloco }}</span>
           </div>
         </div>
       </div>
@@ -67,10 +64,8 @@
     <div class="flex-column">
       <div id="wbs-hierarchy" class="wbs-create-hierarchy"></div>
       <div id="wbs-hierarchy-input-box" class="row w-100 ml-0 mr-0" style="margin-top: 5px;">
-        <label id="wbs-hierarchy-field-label" class="field-name" style="font-size: 14px"
-          i18n="WBS Hierarchy Levels Label@@WbsSettingsComponent_WBS Hierarchy Levels">WBS
-          Hierarchy Levels</label>
-        <div class="total-hierarchy">Total Number of Hierarchies</div>
+        <label id="wbs-hierarchy-field-label" class="field-name" style="font-size: 14px">{{tl('hierarchiesTitle')}}</label>
+        <div class="total-hierarchy">{{tl('hierarchiesNumberTitle')}}</div>
         <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1" [maximumValue]="consts.maxLengths.numberOfHierarchyLevels"
           minusButtonDisabled="true" plusButtonDisabled="true" inputDisabled="true" style="width:70%;opacity:0.5;">
         </plusminus-text-input>
@@ -88,5 +83,6 @@
       </hcworkspace-wbssettingslevel>
     </div>
   </div>
+</div>
 </div>
 <bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal' + wbsType?.id"></bs-simple-modal>

@@ -19,6 +19,8 @@ import { NonCostTypesDeletedPipe, EditingCostTypeRow } from '../../components/co
 import { SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeTableComponent', () => {
   let component: CostTypeTableComponent;
@@ -179,7 +181,7 @@ describe('CostTypeTableComponent', () => {
         CostTypeRowComponent,
         NonCostTypesDeletedPipe
       ],
-      imports: [TwineCommonModule, RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      imports: [TwineCommonModule, RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
       { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
       { provide: SnackbarService, useFactory: () => snackBarServiceStub },

@@ -12,6 +12,8 @@ import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -37,6 +39,8 @@ describe('SystemlevelTablesComponent', () => {
         TwineCommonModule,
         FormsModule,
         HttpClientModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, { provide: CostLibraryService }]
@@ -63,7 +67,7 @@ describe('SystemlevelTablesComponent', () => {
     expect(elementBsDropdown.textContent).toContain(component.menuItems[3].text);
     expect(elementBsDropdown.textContent).toContain(component.menuItems[4].text);
     */
-    expect(elementBsDropdown.textContent).toContain(component.getElementText('Generic_NewTable'));
+   expect(elementBsDropdown.textContent).toContain(component.getElementText('libraries.systemLevelTables.newTable'));
 
     let sectionTitle = helper.getElementById('system-level-tables');
     expect(sectionTitle.textContent).toBeTruthy();
