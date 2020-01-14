@@ -10,11 +10,13 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected, AddCompanySettings, LoadCompanySettings } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer, Region } from './customer.reducer';
+import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildRegionalSettings } from './customer.actions';
+import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
 import { CompanySettings } from '../../license/models/company-settings.model';
+import { LogsFacade } from '@hcworkspace/logger';
+import { Router } from '@angular/router';
 
 interface TestSchema {
   customer: CustomerState;
@@ -32,9 +34,9 @@ describe('CustomerFacade', () => {
   };
 
   const settings: CompanySettings = {
-    region: 'UK',
+    region: 'US',
     tenant: 'accountID',
-    luckinsIdentifier: '123131232131'
+    regionSettings: null
   };
 
   let facade: CustomerFacade;
@@ -58,6 +60,14 @@ describe('CustomerFacade', () => {
     }
   };
 
+  const logsFacadeStub: LogsFacade = <any>{
+    saveLog(): any {}
+  };
+
+  const router: Router = <any>{
+    navigate() {}
+  };
+
   beforeEach(() => {
     createCustomer = (accountId: string, accountName = ''): Customer => ({
       accountId,
@@ -79,7 +89,9 @@ describe('CustomerFacade', () => {
         providers: [
           CustomerFacade,
           { provide: RestLicenseService, useValue: mockRestLicenseService },
-          { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub }
+          { provide: CompanySettingsService, useFactory: () => companySettingsServiceStub },
+          { provide: LogsFacade, useFactory: () => logsFacadeStub },
+          { provide: Router, useFactory: () => router }
         ]
       })
       class CustomFeatureModule {}
@@ -144,7 +156,7 @@ describe('CustomerFacade', () => {
       }
     });
 
-    it('region$ should return the region provided by selector from store', () => {      
+    it('region$ should return the region provided by selector from store', () => {
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {
           return of('US');
@@ -187,13 +199,13 @@ describe('CustomerFacade', () => {
       expect(emits[0]).toEqual(isWaitingForSettings);
     });
 
-    it('addCompanySettings() should dispatch a AddCustomerSettings action', () => {
+    it('addCompanySettings() should dispatch a BuildRegionalSettings action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
       facade.addCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(AddCompanySettings));
+      expect(action).toEqual(jasmine.any(BuildRegionalSettings));
     });
 
     it('loadCompanySettings() should dispatch a LoadCustomerSettings action when region is null', () => {
@@ -206,7 +218,7 @@ describe('CustomerFacade', () => {
     });
 
     it('loadCompanySettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough(); 
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {
           return of('US');

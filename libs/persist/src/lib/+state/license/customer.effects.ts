@@ -23,7 +23,7 @@ import {
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
-import { RegionalSettingsFactoryService } from '../../license/services/regional-settings-factory.service';
+import { RegionalSettingsFactoryService } from '../../license/services/regional-settings.service';
 import { Router } from '@angular/router';
 
 @Injectable()
