@@ -23,7 +23,9 @@ import { selectedClassName } from './util-data';
 import { AppTreeViewDirectiveMocks } from './app-tree-view.directive.mocks';
 
 describe('TreeViewDirective', () => {
-  const elementMock = document.createElement(AppTreeViewDirectiveMocks.divElement) as Element;
+  const elementMock = document.createElement(
+    AppTreeViewDirectiveMocks.divElement
+  ) as Element;
   const collectionMock: HTMLCollectionOf<Element> = {
     ...[
       {
@@ -33,12 +35,8 @@ describe('TreeViewDirective', () => {
         }
       }
     ],
-    item: () => {
-      return elementMock;
-    },
-    namedItem: () => {
-      return elementMock;
-    }
+    item: () => elementMock,
+    namedItem: () => elementMock
   };
 
   let treeDirective: TreeViewDirective;
@@ -65,7 +63,7 @@ describe('TreeViewDirective', () => {
                 manufacturers: []
               });
             },
-            dispatch() { }
+            dispatch() {}
           }
         },
         UtilsService,
@@ -271,9 +269,9 @@ describe('TreeViewDirective', () => {
       if (input.event) {
         eventSpy = spyOn(input.event.itemElement.classList, 'remove');
         if (input.eventParent) {
-          (document.createElement(AppTreeViewDirectiveMocks.divElement) as Element).appendChild(
-            input.event.itemElement
-          );
+          (document.createElement(
+            AppTreeViewDirectiveMocks.divElement
+          ) as Element).appendChild(input.event.itemElement);
           eventParentSpy = spyOn(
             input.event.itemElement.parentElement.classList,
             'remove'
@@ -286,9 +284,9 @@ describe('TreeViewDirective', () => {
           'remove'
         );
         if (input.selectedItemParent) {
-          (document.createElement(AppTreeViewDirectiveMocks.divElement) as Element).appendChild(
-            input.selectedItem.itemElement
-          );
+          (document.createElement(
+            AppTreeViewDirectiveMocks.divElement
+          ) as Element).appendChild(input.selectedItem.itemElement);
           selectedItemParentSpy = spyOn(
             input.selectedItem.itemElement.parentElement.classList,
             'remove'
