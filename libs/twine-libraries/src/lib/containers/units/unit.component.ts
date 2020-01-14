@@ -12,6 +12,7 @@ import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { Subject, forkJoin, Observable, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-units',
@@ -32,7 +33,8 @@ export class UnitComponent implements OnInit, OnDestroy {
     public unitsFacade: UnitsFacade,
     private unitTypesFacade: UnittypesFacade,
     private unitSystemsFacade: UnitsystemsFacade,
-    private readonly _snackbarService: SnackbarService
+    private readonly _snackbarService: SnackbarService, 
+    private translation: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -48,13 +50,13 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (createdId) {
         let unit = this.allUnits.find(unit => unit.unit.id === createdId);
         if (unit) {
-          this.showSnackbar('UnitsComponent_UnitsAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+          this.showSnackbar(this.translation.translate('units.addSuccess'), [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
         }
       }
       this.unitsFacade.clearCreatedUnit();
     });
 
-    this.setBreadcrumbs('UNITS TABLE');
+    this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
 
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -64,7 +66,7 @@ export class UnitComponent implements OnInit, OnDestroy {
           unit.pendingDelete = false;
 
           this.showSnackbar(
-            'UnitsRowComponent_UnitDeleted',
+            this.translation.translate('units.deleteSuccess'),
             [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
@@ -143,8 +145,14 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     })
 
-    this.setBreadcrumbs('UNITS TABLE');
+    this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
     this.unitsFacade.loadAllUnits();
+    
+    this.translation.langChanges$.subscribe(
+      () => {
+          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+      }
+    )
   }
 
   ngOnDestroy() {
@@ -197,8 +205,8 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   setBreadcrumbs(libName: string) {
     this.breadcrumbItems.clear();
-    this.breadcrumbItems.push([LocalizationManager.getElementText('Generic_Units'), '/libraries/units']);
-    this.breadcrumbItems.push([libName, '']);
+    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTitle'), '/libraries/units']);
+    this.breadcrumbItems.push([this.translation.translate('units.breadcrumbTableName'), '']);
   }
 
   setUpUnits(units: UnitDto[]) {
@@ -321,10 +329,10 @@ export class UnitComponent implements OnInit, OnDestroy {
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
-      data.title = LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit');
-      data.paragraphs = [LocalizationManager.getElementText('UnitsComponent_CantDeleteUnit_Paragraph')];
+      data.title = this.translation.translate('units.modalPopup.cantDeleteUnit');
+      data.paragraphs = [this.translation.translate('units.modalPopup.cantDeleteUnitParagraph')];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.unitCantDeleteModal.init(data);
       this.unitCantDeleteModal.show();
