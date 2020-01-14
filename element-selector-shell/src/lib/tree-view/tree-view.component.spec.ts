@@ -502,49 +502,42 @@ describe('TreeViewComponent', () => {
 
   using
     .cases(
-      // deselection with event and no parent
-      TreeViewComponentMocks.deselectionWithEventAndWithoutParent,
       // deselection with event and parent
-      TreeViewComponentMocks.deselectionWithEventAndParent,
-      // deselection without event and with parent
-      TreeViewComponentMocks.deselectionWithoutEventAndWithParent,
-      // deselection without event and without parent
-      TreeViewComponentMocks.deselectionWithoutEventAndWithoutParent,
-      // deselection with no event and no selected item
-      TreeViewComponentMocks.deselectionWithNoEventAndNoSelectedItem
+      TreeViewComponentMocks.deselectionWithEventAndParent
     )
-    .it('test deselect element', input => {
+    .it('test deselect element with parent and selected item', input => {
       let eventSpy;
       let eventParentSpy;
-      let selectedItemSpy;
-      let selectedItemParentSpy;
-      if (input.event) {
-        eventSpy = spyOn(input.event.itemElement.classList, 'remove');
-        if (input.eventParent) {
-          (document.createElement(
-            TreeViewComponentMocks.divElement
-          ) as Element).appendChild(input.event.itemElement);
-          eventParentSpy = spyOn(
-            input.event.itemElement.parentElement.classList,
-            'remove'
-          );
-        }
-      }
-      if (input.selectedItem) {
-        selectedItemSpy = spyOn(
-          input.selectedItem.itemElement.classList,
-          'remove'
-        );
-        if (input.selectedItemParent) {
-          (document.createElement(
-            TreeViewComponentMocks.divElement
-          ) as Element).appendChild(input.selectedItem.itemElement);
-          selectedItemParentSpy = spyOn(
-            input.selectedItem.itemElement.parentElement.classList,
-            'remove'
-          );
-        }
-      }
+
+      eventSpy = spyOn(input.event.itemElement.classList, 'remove');
+      (document.createElement(
+        TreeViewComponentMocks.divElement
+      ) as Element).appendChild(input.event.itemElement);
+      eventParentSpy = spyOn(
+        input.event.itemElement.parentElement.classList,
+        'remove'
+      );
+
+      console.log(input.event.itemElement.parentElement);
+
+      component.deselectElement(input.event);
+
+      expect(component.selectedRowElement).toEqual(undefined);
+      expect(component.selectedProductLine).toEqual(component.emptyProductLine);
+
+      expect(eventSpy).toHaveBeenCalledTimes(1);
+      expect(eventParentSpy).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases(
+      // deselection with event and no parent
+      TreeViewComponentMocks.deselectionWithEventAndWithoutParent
+    )
+    .it('test deselect with event and without parent', input => {
+      let eventSpy;
+      eventSpy = spyOn(input.event.itemElement.classList, 'remove');
+
       component.selectedRowElement = input.selectedItem;
 
       component.deselectElement(input.event);
@@ -552,17 +545,70 @@ describe('TreeViewComponent', () => {
       expect(component.selectedRowElement).toEqual(undefined);
       expect(component.selectedProductLine).toEqual(component.emptyProductLine);
 
-      if (input.event) {
-        expect(eventSpy).toHaveBeenCalledTimes(1);
-        if (input.eventParent) {
-          expect(eventParentSpy).toHaveBeenCalledTimes(1);
-        }
-      }
-      if (input.selectedItem) {
-        expect(selectedItemSpy).toHaveBeenCalledTimes(1);
-        if (input.selectedItemParent) {
-          expect(selectedItemParentSpy).toHaveBeenCalledTimes(1);
-        }
-      }
+      expect(eventSpy).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases(
+      // deselection without event and with parent
+      TreeViewComponentMocks.deselectionWithoutEventAndWithParent
+    )
+    .it('test deselect without event and with parent', input => {
+      let selectedItemSpy;
+      let selectedItemParentSpy;
+
+      selectedItemSpy = spyOn(
+        input.selectedItem.itemElement.classList,
+        'remove'
+      );
+      (document.createElement(
+        TreeViewComponentMocks.divElement
+      ) as Element).appendChild(input.selectedItem.itemElement);
+      selectedItemParentSpy = spyOn(
+        input.selectedItem.itemElement.parentElement.classList,
+        'remove'
+      );
+
+      component.selectedRowElement = input.selectedItem;
+
+      component.deselectElement(input.event);
+
+      expect(component.selectedRowElement).toEqual(undefined);
+      expect(component.selectedProductLine).toEqual(component.emptyProductLine);
+
+      expect(selectedItemSpy).toHaveBeenCalledTimes(1);
+      expect(selectedItemParentSpy).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases(TreeViewComponentMocks.deselectionWithoutEventAndWithoutParent)
+    .it('test deselect without event and parent', input => {
+      let selectedItemSpy;
+      selectedItemSpy = spyOn(
+        input.selectedItem.itemElement.classList,
+        'remove'
+      );
+      component.selectedRowElement = input.selectedItem;
+
+      component.deselectElement(input.event);
+
+      expect(component.selectedRowElement).toEqual(undefined);
+      expect(component.selectedProductLine).toEqual(component.emptyProductLine);
+
+      expect(selectedItemSpy).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases(
+      // deselection with no event and no selected item
+      TreeViewComponentMocks.deselectionWithNoEventAndNoSelectedItem
+    )
+    .it('test deselection with no selected element and no event', input => {
+      component.selectedRowElement = input.selectedItem;
+
+      component.deselectElement(input.event);
+
+      expect(component.selectedRowElement).toEqual(undefined);
+      expect(component.selectedProductLine).toEqual(component.emptyProductLine);
     });
 });
