@@ -318,7 +318,7 @@
       "netPrice": "Net Price"
     },
     "footer": {
-      "takeoffLabor": "Takeoff Labor",
+      "takeoffLabor": "Takeoff Labor Hours",
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
