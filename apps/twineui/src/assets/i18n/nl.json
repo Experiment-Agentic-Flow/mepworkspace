@@ -42,25 +42,25 @@
     }
   },
   "createCL": {
-    "titleCLWiz": "nl-CREATE NEW COST LIBRARY",
-    "labelName": "nl-Cost Library Name",
-    "esctext":"nl-Esc",
-    "cllabel":"nl-Cost Library Name",
-    "clplaceholder": "nl-Cost Library Name",
-    "costcenterplaceholder": "nl-Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "clchipwbs": "nl-Choose Work Breakdown Structures (WBS)",
-    "createButton": "nl-CREATE",
-    "enablemultidimension": "nl-Enable multi-dimensional pricing for items",
-    "mulipricingon": "nl-By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
+    "titleCLWiz": "nl - CREATE NEW COST LIBRARY",
+    "labelName": "nl - Cost Library Name",
+    "esctext":"nl - Esc",
+    "cllabel":"nl - Cost Library Name",
+    "clplaceholder": "nl - Cost Library Name",
+    "costcenterplaceholder": "nl - Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "clchipwbs": "nl - Choose Work Breakdown Structures (WBS)",
+    "createButton": "nl - CREATE",
+    "enablemultidimension": "nl - Enable multi-dimensional pricing for items",
+    "mulipricingon": "nl - By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCL": {
-    "esctextwbs":"nl-Esc",
-    "wbspagetitle": "nl-DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
-    "wbsnamelabel": "nl-Work Breakdown Structure (WBS) Name",
-    "wbsnameplaceholder": "nl-Work Breakdown Structure (WBS) Name",
-    "wbscreateinfo": "nl-To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
-    "wbsspinnerlabel": "nl-WBS Hierarchy Levels",
-    "createButtonwbs": "nl-CREATE"
+    "esctextwbs":"nl - Esc",
+    "wbspagetitle": "nl - DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsnamelabel": "nl - Work Breakdown Structure (WBS) Name",
+    "wbsnameplaceholder": "nl - Work Breakdown Structure (WBS) Name",
+    "wbscreateinfo": "nl - To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
+    "wbsspinnerlabel": "nl - WBS Hierarchy Levels",
+    "createButtonwbs": "nl - CREATE"
   },
   "libraries": {
     "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
