@@ -102,8 +102,8 @@
     <div class="control-section section-totals">
       <mep-ticksheet-totals [fullScreenTicksheet]="false" [currencySymbol$]="currencySymbol$" [align]="'horizontal'"></mep-ticksheet-totals>
     </div>
-    <div class="control-section">
-      <div class="inner-container grey-border-right" style="width:260px;">
+    <div class="control-section current-drawing-select">
+      <div class="inner-container" style="width:260px;">
         <div class="control-section-title">Current Drawing</div>
         <mep-drawing-select
           [manageDrawings]="false"
@@ -113,36 +113,37 @@
         </mep-drawing-select>
       </div>
     </div>
-    <div class="control-section">
+    <div class="control-section footer-scales">
       <div class="inner-container grey-border-right" style="height:100%;">
         <div class="control-section-title">{{ t('scale') }}</div>
-        <strong>{{ activeScale?.name }}</strong>
-        <div id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
-          class="clickable-text scale-edit" (click)="editActiveScale = true">
-          {{ t('edit') }}
+        <div class="footer-scale-display">
+          {{ activeScale?.name }}
+          <div id="btnEditActiveScale" *ngIf="activeDrawing?.scaleId != 'Not Set' && !editActiveScale"
+            class="clickable-text scale-edit" (click)="editActiveScale = true">
+            {{ t('edit') }}
+          </div>
+          <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale"
+            class="clickable-text scale-edit" (click)="editActiveScale = false">
+            {{ 'cancel' | transloco }}
+          </div>
         </div>
-        <div id="btnCancelActiveScaleEdit" *ngIf="activeDrawing?.scaleId && editActiveScale"
-          class="clickable-text scale-edit" (click)="editActiveScale = false">
-          {{ 'cancel' | transloco }}
-        </div>
+        
       </div>
     </div>
     <div class="control-section">
-      <div class="inner-container" style="padding-right:0;">
+      <div class="inner-container grey-border-right" style="padding-right:0;">
         <div class="control-section-title">{{ t('navigate') }}</div>
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-        (toolSelectedEvent)="onToolSelected($event)">
-      </mep-toolbar>
+        <div class="control-section-navigate">
+          <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
+            (toolSelectedEvent)="onToolSelected($event)">
+          </mep-toolbar>
+          <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
+            [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
+          </mep-drawing-rotation>
+        </div>
       </div>
     </div>
-    <div class="control-section">
-      <div class="inner-container grey-border-right" style="padding:0;">
-          <div class="control-section-title">&nbsp;</div>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
-          [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">
-        </mep-drawing-rotation>
-      </div>
-    </div>
+    
 
     <div class="control-section">
       <div class="inner-container grey-border-right">
