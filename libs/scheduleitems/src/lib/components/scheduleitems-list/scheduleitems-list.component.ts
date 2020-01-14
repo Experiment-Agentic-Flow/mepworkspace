@@ -29,7 +29,8 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
 
   @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
-  constructor(private scheduleitemsFacade: ScheduleitemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  constructor(private scheduleitemsFacade: ScheduleitemsFacade, translocoService: TranslocoService,
+    private gridService: GridRowManagerService<ScheduleItem>, private scheduleItemsFacade: ScheduleitemsFacade) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.showBusy$ = of(true).pipe(
@@ -45,6 +46,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       });
 
     this.quantityTypes = this.getQuantityTypes();
+
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.saveNewSchedleItem(addedItem);
+    });
   }
 
   ngOnInit() {
@@ -83,6 +88,10 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     if (e.event.key === 46) {  // Delete key
       e.event.preventDefault();
     }
+  }
+
+  saveNewSchedleItem(addedItem: ScheduleItem) {
+    this.scheduleItemsFacade.saveScheduleitem(addedItem);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {

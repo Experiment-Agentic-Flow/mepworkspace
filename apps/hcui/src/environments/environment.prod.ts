@@ -28,6 +28,8 @@ export const environment = {
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
     mcaaWebLemURI : "https://services.trimbleplatform.com/mcaaweblems",
 
+    scheduleItemV2_URI : "https://services.trimbleplatform.com/estimates/scheduleitem/v2",
+
     socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
 
