@@ -12,7 +12,7 @@ export class SecondaryNavigationPage {
     closeoutLink = browser.element(by.id('Closeout'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
     estimateSetUpLink = browser.element(by.id('Estimate Setup'));
-
+    
     async isEstimateSetUpLinkDisplayed() {
         return await this.estimateSetUpLink.isDisplayed().then(() => {
             return true;
