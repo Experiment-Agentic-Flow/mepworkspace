@@ -40,7 +40,7 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>
-  ) { }
+  ) {}
 
   showLoadingScreenOnTreeView = false;
   manufacturers: Array<Manufacturer> = [];
@@ -92,7 +92,6 @@ export class TreeViewComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
-
       });
 
     this.productsStore
@@ -148,9 +147,9 @@ export class TreeViewComponent implements OnInit {
       const unspecifiedManufacturerIndex = manufacturers.findIndex(
         manufacturer =>
           manufacturer.name.toLowerCase() ===
-          this.unspecifiedManufacturerName.toLowerCase() ||
+            this.unspecifiedManufacturerName.toLowerCase() ||
           manufacturer.name.toLowerCase() ===
-          this.genericManufacturerName.toLowerCase()
+            this.genericManufacturerName.toLowerCase()
       );
 
       // Remove Unspecified or Generic manufacurer from list and retain it
