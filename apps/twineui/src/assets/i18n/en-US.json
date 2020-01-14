@@ -2,12 +2,15 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
-  "delete": "Delete",
+  "delete": "delete",
   "owner": "Owner",
   "cancel": "Cancel",
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
+  "duplicate": "duplicate",
+  "undo": "UNDO",
+  "retry": "RETRY",
   "wbs": {
     "title": "Wbs System-Level Table",
     "addButton": "ADD LEVEL {{value}}",
@@ -89,6 +92,28 @@
       "snackBar": {
         "successfullyDeleted": "WBS successfully deleted"
       }
+    }
+  },
+  "costTypes": {
+    "title": "Cost Types System-Level Table",
+    "breadcrumbTitle": "COST TYPES",
+    "breadcrumbTableName": "COST TYPE TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Cost type successfully added.",
+    "deleteSuccess": "Cost type successfully deleted",
+    "costCategoryPlaceHolder": "Enter a cost category name...",
+    "costTypePlaceHolder": "Select a cost type...",
+    "costTypesHeader": {
+      "costCategory": "Cost Category",
+      "costType": "Cost Type",
+      "dateModified": "Date Modified"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "Unable to Change Cost Category",
+      "CostCategoryCantChangeWarningParagraph": "Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "CostTypeCantChangeWarningTitle": "Unable to Change Cost Type",
+      "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "deleteText": "Type \"delete\" to confirm ",
     }
   }
 }
