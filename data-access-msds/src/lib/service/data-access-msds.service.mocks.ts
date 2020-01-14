@@ -4,8 +4,6 @@
 
 import { Value } from '../set-extend/value.entity';
 
-// TO_DO_RAI check this
-
 export class DataAccessMSDSServiceMocks {
   static mepSchemaBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
@@ -18,19 +16,19 @@ export class DataAccessMSDSServiceMocks {
 
   static get componentResultsWithData() {
     return {
-      data: this.jsonBend
+      data: this.testBend
     };
   }
 
   static get componentJsonResult() {
-    return this.jsonBend;
+    return this.testBend;
   }
 
   static get getCollectionListResult() {
     return [
-      this.jsonBend,
+      this.testBend,
       {
-        ...this.jsonBend,
+        ...this.testBend,
         attributeSets: {
           item: {
             metadata: {
@@ -44,9 +42,9 @@ export class DataAccessMSDSServiceMocks {
 
   static get manufacturerQueryResult() {
     return [
-      this.jsonTestManufacturer,
+      this.testManufacturer,
       {
-        ...this.jsonTestManufacturer,
+        ...this.testManufacturer,
         attributeSets: {
           MEPInformation: {
             data: {
@@ -83,9 +81,9 @@ export class DataAccessMSDSServiceMocks {
 
   static get productLineQueryResult() {
     return [
-      this.jsonTestProductLine,
+      this.testProductLine,
       {
-        ...this.jsonTestProductLine,
+        ...this.testProductLine,
         attributeSets: {
           MEPInformation: {
             data: {
@@ -130,24 +128,6 @@ export class DataAccessMSDSServiceMocks {
     ];
   }
 
-  static get getManufacturersAndProductLinesResult() {
-    return [
-      {
-        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-        name: 'Danfoss',
-        productLineList: [
-          {
-            id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
-            name: 'Danfoss',
-            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-          }
-        ],
-        categories: new Set<string>(),
-        disabled: false
-      }
-    ];
-  }
-
   static get sheetWithMepInformationCategoryQueryResult() {
     return [
       {
@@ -158,20 +138,15 @@ export class DataAccessMSDSServiceMocks {
     ];
   }
 
+  static get getManufacturersAndProductLinesResult() {
+    return [this.testManufacturerAndProductLine];
+  }
+
   static get getManufacturersAndProductLinesWithCategoryResult() {
     return [
       {
-        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-        name: 'Danfoss',
-        productLineList: [
-          {
-            id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
-            name: 'Danfoss',
-            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
-          }
-        ],
-        categories: new Set<string>(['BALLVALVE']),
-        disabled: false
+        ...this.testManufacturerAndProductLine,
+        categories: new Set<string>(['BALLVALVE'])
       }
     ];
   }
@@ -232,14 +207,6 @@ export class DataAccessMSDSServiceMocks {
             data: {
               module: 'Piping',
               productLine: 'Danfoss'
-            },
-            metadata: {
-              creationTime: '2019-06-04T12:58:24Z',
-              lastModifiedTime: '2019-06-04T12:58:24Z',
-              state: 'Valid',
-              typeName: 'MEPInformation',
-              typeVersion: '1.0',
-              version: 1
             }
           },
           item: null
@@ -252,15 +219,16 @@ export class DataAccessMSDSServiceMocks {
   static get productLineEmptyIdQueryResult() {
     return [
       {
-        ...this.jsonTestProductLine,
+        ...this.testProductLine,
         id: ''
       }
     ];
   }
+
   static get manufacturerEmptyItemQueryResult() {
     return [
       {
-        ...this.jsonTestManufacturer,
+        ...this.testManufacturer,
         attributeSets: {
           item: undefined
         }
@@ -271,13 +239,13 @@ export class DataAccessMSDSServiceMocks {
   static get manufacturerEmptyIdQueryResult() {
     return [
       {
-        ...this.jsonTestManufacturer,
+        ...this.testManufacturer,
         id: ''
       }
     ];
   }
 
-  private static readonly jsonBend = {
+  private static readonly testBend = {
     id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
     attributeSets: {
       item: {
@@ -333,7 +301,7 @@ export class DataAccessMSDSServiceMocks {
     }
   };
 
-  private static readonly jsonTestManufacturer = {
+  private static readonly testManufacturer = {
     attributeSets: {
       MEPInformation: {
         data: {
@@ -352,7 +320,7 @@ export class DataAccessMSDSServiceMocks {
     id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
   };
 
-  private static readonly jsonTestProductLine = {
+  private static readonly testProductLine = {
     attributeSets: {
       MEPInformation: {
         data: {
@@ -370,5 +338,19 @@ export class DataAccessMSDSServiceMocks {
       }
     },
     id: '18c3912b-e437-41d2-8566-5e6d654ee1df'
+  };
+
+  private static readonly testManufacturerAndProductLine = {
+    id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+    name: 'Danfoss',
+    productLineList: [
+      {
+        id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+        name: 'Danfoss',
+        manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+      }
+    ],
+    categories: new Set<string>(),
+    disabled: false
   };
 }
