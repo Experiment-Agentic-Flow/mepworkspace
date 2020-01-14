@@ -40,6 +40,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       takeWhile(() => this.alive)
     )
       .subscribe((itemTypes) => {
+        itemTypes.push({ name: 'Equipment', id: '1' })
         this.itemTypesDataSource = itemTypes;
       });
 
