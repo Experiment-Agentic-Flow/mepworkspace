@@ -6,7 +6,7 @@ import { DrawingsConfig } from '../../config/drawings.config';
 import { DrawingsFacade } from '../../+state/drawings.facade';
 import { FileUploadedEvent, FileUploadErrorEvent } from '../../components/file-upload/file-upload.component';
 import { Drawing } from '../../models/drawing-model';
-import { ClearToken, AuthState } from '@hcworkspace/persist';
+import { ClearToken, AuthState, LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-drawing',
@@ -16,11 +16,13 @@ import { ClearToken, AuthState } from '@hcworkspace/persist';
 })
 export class DrawingComponent implements OnInit {
   
-  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade) {
+  constructor(private config: DrawingsConfig, private store: Store<{auth: AuthState}>, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade) {
     
   }
 
   loadDrawingsBusy$: Observable<boolean>;
+
+  scheduleItemsFeatureFlag$: Observable<boolean>;
 
   get headers$(): Observable<{ Authorization: string }> { 
     return this.store.select(state => state.auth.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
@@ -62,7 +64,7 @@ export class DrawingComponent implements OnInit {
   }
   
   ngOnInit() {
-
+    this.scheduleItemsFeatureFlag$ = this.licenseFacade.featureScheduleItems$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])
