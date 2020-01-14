@@ -42,26 +42,25 @@
     }
   },
   "createCL": {
-    "titleCLWiz": "CREATE NEW COST LIBRARY",
+    "titleClWizard": "CREATE NEW COST LIBRARY",
     "labelName": "Cost Library Name",
-    "esctext": "Esc",
+    "escText": "Esc",
     "createButton": "CREATE",
-    "cllabel": "Cost Library Name",
-    "clplaceholder": "Cost Library Name",
-    "clchipwbs": "Choose Work Breakdown Structures (WBS)",
-    "costcenterplaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
-    "enablemultidimension": "Enable multi-dimensional pricing for items",
-    "mulipricingon": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
+    "clLabel": "Cost Library Name",
+    "clPlaceholder": "Cost Library Name",
+    "clChipWbs": "Choose Work Breakdown Structures (WBS)",
+    "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "enableMultiDimension": "Enable multi-dimensional pricing for items",
+    "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
   },
   "wbsCL": {
-    "esctextwbs": "Esc",
-    "wbspagetitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
-    "wbsnamelabel": "Work Breakdown Structure (WBS) Name",
-    "wbsnameplaceholder": "Work Breakdown Structure (WBS) Name",
-    "wbscreateinfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
-    "wbsspinnerlabel": "WBS Hierarchy Levels",
-    "createButtonwbs": "CREATE"
-    
+    "escTextWbs": "Esc",
+    "wbsPageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsNameLabel": "Work Breakdown Structure (WBS) Name",
+    "wbsNamePlaceholder": "Work Breakdown Structure (WBS) Name",
+    "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
+    "wbsSpinnerLabel": "WBS Hierarchy Levels",
+    "createButtonWbs": "CREATE"
   },
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
