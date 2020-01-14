@@ -133,4 +133,8 @@ export class WBSCreationPage {
     return await this.escButtonText.getText();
   };
 
+  public async incrementWBSHierarchyLevels(): Promise<void> {
+    
+  };
+
 }
