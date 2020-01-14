@@ -9,14 +9,13 @@ import { ScheduleItemsListComponent } from './components/scheduleitems-list/sche
 import { DxDataGridModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { ScheduleItemsResolver } from './services/schedule-items.resolver';
 import { ScheduleItemsFacade } from './+state/schedule-items/schedule-items.facade';
 import { ScheduleItemEffects } from './+state/schedule-items/schedule-items.effects';
 import { SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer } from './+state/schedule-items/schedule-items.reducer';
 
 export const scheduleItemsRoutes: Route[] = [
-  { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard], 
-    resolve: [ScheduleItemsResolver] 
+  { 
+    path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard]
   }
 ];
 
@@ -32,6 +31,6 @@ export const scheduleItemsRoutes: Route[] = [
     EffectsModule.forFeature([ScheduleItemEffects])
   ],
   declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
-  providers: [ScheduleItemsFacade, ScheduleItemsResolver]
+  providers: [ScheduleItemsFacade]
 })
 export class ScheduleItemsModule {}

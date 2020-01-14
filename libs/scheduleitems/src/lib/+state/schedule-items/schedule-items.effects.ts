@@ -17,6 +17,6 @@ export class ScheduleItemEffects {
   @Effect()
   loadScheduleItemTypes$ = this.actions$.pipe(
     ofType(ScheduleItemActions.loadScheduleItemTypes.type),
-    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([{ name: 'Equipment', id: '1' }])),
+    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([])),
   );
 }

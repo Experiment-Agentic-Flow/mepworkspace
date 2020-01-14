@@ -4,6 +4,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ScheduleItemEffects } from './schedule-items.effects';
 import { Observable, BehaviorSubject, ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as ScheduleItemActions from './schedule-items.actions';
  
 describe('Schedule Item Effects', () => {
   let store: MockStore<{ loggedIn: boolean }>;
@@ -15,6 +16,8 @@ describe('Schedule Item Effects', () => {
   } };
  
   beforeEach(() => {
+    actions$ = new ReplaySubject();
+
     TestBed.configureTestingModule({
       imports: [
       ],
@@ -26,10 +29,37 @@ describe('Schedule Item Effects', () => {
     })
   });
 
-  describe('loadScheduleitems$', () => {
-    it('should dispatch a load success with a payload of the items fetched from the server', () => {
-      //actions = hot('-a-|', { a: new LoadScheduleitems() });
-      //expect(effects.loadScheduleitems$).toBeObservable(hot('-a-|', { a: new ScheduleitemsLoaded([]) }));
+  describe('loadScheduleItems$', () => {
+    it('should emit a load success with a payload of the items fetched from the server', () => {
+      const subject = <ScheduleItemEffects>TestBed.get(ScheduleItemEffects);
+      
+      const emits = [];
+      subject.loadScheduleItems$.subscribe((action)=> {
+        emits.push(action);
+      });
+
+      //Act
+      actions$.next(ScheduleItemActions.loadScheduleItems());
+
+      // Assert
+      expect(emits[0]).toEqual(ScheduleItemActions.scheduleItemsLoadSuccess([]));
+    });
+  });
+
+  describe('loadScheduleItemTypes$', () => {
+    it('should emit a load success with a payload of the items fetched from the server', () => {
+      const subject = <ScheduleItemEffects>TestBed.get(ScheduleItemEffects);
+      
+      const emits = [];
+      subject.loadScheduleItemTypes$.subscribe((action)=> {
+        emits.push(action);
+      });
+
+      //Act
+      actions$.next(ScheduleItemActions.loadScheduleItemTypes());
+
+      // Assert
+      expect(emits[0]).toEqual(ScheduleItemActions.scheduleItemTypesLoadSuccess([]));
     });
   });
 
