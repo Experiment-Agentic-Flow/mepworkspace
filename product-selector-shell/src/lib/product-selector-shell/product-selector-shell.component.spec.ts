@@ -12,7 +12,6 @@ import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/
 import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
-import { PropertyPipe } from '../product-details/product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
@@ -51,8 +50,7 @@ describe('ProductSelectorShellComponent', () => {
         ProductSelectorShellComponent,
         FiltersComponent,
         ProductDetailsComponent,
-        ProductListComponent,
-        PropertyPipe
+        ProductListComponent
       ],
       imports: [
         TranslocoTestingModule,

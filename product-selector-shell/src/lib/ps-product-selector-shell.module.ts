@@ -40,7 +40,6 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { PSEffects } from './+state/ps-shell.effects';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
-import { PropertyPipe } from './product-details/product-property.pipe';
 
 @NgModule({
   imports: [
@@ -74,8 +73,7 @@ import { PropertyPipe } from './product-details/product-property.pipe';
     ProductDetailsComponent,
     ValvesAdditionalFiltersComponent,
     PumpAdditionalFiltersComponent,
-    ProductSelectorShellComponent,
-    PropertyPipe
+    ProductSelectorShellComponent
   ],
   providers: [
     ErrorHandlerService,

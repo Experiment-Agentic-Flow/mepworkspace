@@ -8,7 +8,6 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
 
 const initialState = {
@@ -27,7 +26,7 @@ describe('ProductDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductDetailsComponent, PropertyPipe],
+      declarations: [ProductDetailsComponent],
       imports: [
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
