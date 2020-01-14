@@ -1,0 +1,19 @@
+{
+  "colorCodeRgb": {
+    "addItemButtonFocussed": "rgb(23,125,182)"
+  },
+
+  "colorCodeRgba": {
+    "addItemButtonFocussed": "rgb(23, 125, 182, 1)"
+  },
+
+  "expectedText": {
+    "addItemButtonText": "ADD ITEM",
+    "duplicateText": "Duplicate",
+    "itemCodePlaceholder": "Specify a code..."
+  },
+
+  "errorString": {
+    "duplicateItemCode": "Duplicate Item Codes are not permitted"
+  }
+}
