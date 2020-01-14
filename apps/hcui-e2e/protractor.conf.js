@@ -11,11 +11,12 @@ if (result.error) {
   throw result.error
 }
 
+
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    //'./src/**/spec16-page-footer-tests.e2e-spec.ts'
-    //'./src/**/authenticate/specs/**.e2e-spec.ts'
+    //'./src/**/spec01-add-system-tests.e2e-spec.ts'
+    //'./src/**/spec02-edit-predefined-syems.e2e-spec.ts'
     // './src/**/spec06-labor-column-tests.e2e-spec.ts'
     // './src/**/drawings/specs/spec01*.e2e-spec.ts',
     // './src/**/drawings/specs/spec02*.e2e-spec.ts',
@@ -71,7 +72,9 @@ exports.config = {
     // './src/**/spec5-estimate-with-mcaa-labour-unit-and-takeoff-items-tests.e2e-spec.ts'
     //   './src/**/spec-01-new-menu-items-test.e2e-spec.ts',
     //  './src/**/Navigation-changes-last-chosen-tab.spec.ts'
+   //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
+    './src/**/specs/spec03-hide-drawing-tab-with-physical-drawing.e2e-spec.ts'
   ],
 
   suites: {
@@ -80,7 +83,7 @@ exports.config = {
     Drawings: './src/**/drawings/specs/**/*.e2e-spec.ts',
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
 
 
     // // Rich
