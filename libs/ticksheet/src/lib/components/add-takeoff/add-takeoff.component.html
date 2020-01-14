@@ -5,7 +5,7 @@
       id="btnAddNewTakeoff"
       *ngIf="!isRunActive && !showNewTakeoffForm"
       (click)="($event.stopPropagation); startNewTakeoff($event)"
-      [disabled]="!isStartTakeoffAllowed || isDisabled"
+      [disabled]="!isStartTakeoffAllowed"
     >
       {{ t('startTakeoff') }}
     </button>

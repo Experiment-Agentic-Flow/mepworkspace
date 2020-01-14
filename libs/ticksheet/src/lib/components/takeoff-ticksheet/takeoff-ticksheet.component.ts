@@ -374,7 +374,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addNewCreateCustomItem(customItemInfo) {
-    this.createCustomItem(customItemInfo.itemName, customItemInfo.picklistId);
+    this.createCustomItem(customItemInfo.itemName, customItemInfo.picklistId ? customItemInfo.picklistId : this.selectedPicklistId);
   }
 
   createCustomItem(itemName: string, picklistId: string) {
@@ -425,11 +425,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       )
       .subscribe(customItem => {
         if (customItem) {
-          this.tickSheetDataGrid.instance.cellValue(0, 'type', customItem.type);
-          this.tickSheetDataGrid.instance.cellValue(0, 'fittingEntryId', customItem.fittingEntryId);
-          this.tickSheetDataGrid.instance.cellValue(0, 'itemId', customItem.fittingEntryId);
-          this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
-          this.picklistFacade.selectTakeoffItem(customItem.fittingEntryId);
+          this.addNewTakeoffItemChanged({type: customItem.type, fittingEntryId: customItem.fittingEntryId, itemId: customItem.fittingEntryId, customItem: true});
+          // this.tickSheetDataGrid.instance.cellValue(0, 'type', customItem.type);
+          // this.tickSheetDataGrid.instance.cellValue(0, 'fittingEntryId', customItem.fittingEntryId);
+          // this.tickSheetDataGrid.instance.cellValue(0, 'itemId', customItem.fittingEntryId);
+          // this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
+          // this.picklistFacade.selectTakeoffItem(customItem.fittingEntryId);
         }
       });
   }
@@ -1129,6 +1130,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   startNewTakeoff() {
+    if(this.isEditing) {
+      this.cancelEdit({ cancelBubble: false });
+    }
     let options = null;
     if (this.activeAuditTrail && this.activeAuditTrail.length > 0) {
       //devnote: copy values from last row taken off which will always be
