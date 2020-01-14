@@ -6,7 +6,19 @@ import { browser, by, element } from 'protractor';
 
 export class AppPage {
   navigateTo() {
-    return browser.driver.get(browser.baseUrl) as Promise<any>;
+    return browser.driver.get(
+      `${browser.baseUrl}?environment=e2e-testing`
+    ) as Promise<any>;
+  }
+
+  navigateToWrongUrl() {
+    return browser.driver.get(`${browser.baseUrl}?wrongURL`) as Promise<any>;
+  }
+
+  navigateToNoSolutionsUrl() {
+    return browser.driver.get(
+      `${browser.baseUrl}?environment=e2e-testing-no-solutions`
+    ) as Promise<any>;
   }
 
   getTitleText() {
@@ -83,9 +95,12 @@ export class AppPage {
       .get(index)
       .all(by.className('prop-description'));
   }
-  getLastRowElement() {
-    return this.getGridContainer()
-      .all(by.css('dx-row-lines'))
-      .last();
+
+  getErrorMessage() {
+    return element(by.className('text-message'));
+  }
+
+  getNoDataToDisplayLabel() {
+    return element(by.className('dx-datagrid-nodata'));
   }
 }
