@@ -1,6 +1,5 @@
 import { CustomerFacade, CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
 import { take, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
@@ -33,11 +32,7 @@ export class RegionSelectionComponent implements OnInit {
   buttonText: string;
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
-  constructor(
-    private customerFacade: CustomerFacade,
-    private router: Router,
-    private translocoService: TranslocoService
-  ) {}
+  constructor(private customerFacade: CustomerFacade, private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
@@ -59,23 +54,13 @@ export class RegionSelectionComponent implements OnInit {
 
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
-
     if (this.companySettingsModel.region) {
       this.customerFacade.addCompanySettings(this.companySettingsModel);
-      this.regionSubscription = this.customerFacade.region$
-        .pipe(filter(region => region && region.length > 0))
-        .subscribe(() => {
-          this.goToEstimates();
-        });
     }
   }
 
   ngOnDestroy() {
     this.regionSubscription.unsubscribe();
     this.customerSubscription.unsubscribe();
-  }
-
-  goToEstimates() {
-    this.router.navigate(['estimates']);
   }
 }
