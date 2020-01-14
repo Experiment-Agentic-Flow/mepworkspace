@@ -1,0 +1,9 @@
+{
+  "expectedText": {
+    "defaultWBSName": "Work Breakdown Structure"
+  },
+
+  "errorString": {
+    "duplicateWBSName": "Duplicate WBS hierarchy names not permitted"
+  }
+}
