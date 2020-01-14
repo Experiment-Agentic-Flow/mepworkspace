@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
@@ -12,6 +12,7 @@ import { EffectsModule } from '@ngrx/effects';
 import * as fromScheduleitems from './+state/scheduleitems/scheduleitems.reducer';
 import { ScheduleitemsEffects } from './+state/scheduleitems/scheduleitems.effects';
 import { ScheduleitemsFacade } from './+state/scheduleitems/scheduleitems.facade';
+import { ScheduleItemConfig } from './config/scheduleitem.config';
 
 export const scheduleItemsRoutes: Route[] = [
   { path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard] }
@@ -30,4 +31,11 @@ export const scheduleItemsRoutes: Route[] = [
   declarations: [ScheduleItemsComponent, ScheduleItemsListComponent],
   providers: [ScheduleitemsFacade]
 })
-export class ScheduleItemsModule {}
+export class ScheduleItemsModule {
+  static forRoot(config: ScheduleItemConfig): ModuleWithProviders {
+    return {
+      ngModule: ScheduleItemsModule,
+      providers: [{ provide: ScheduleItemConfig, useValue: config }]
+    };
+  }
+}

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-
 import { select, Store } from '@ngrx/store';
 
 import { ScheduleitemsPartialState } from './scheduleitems.reducer';
 import { scheduleitemsQuery } from './scheduleitems.selectors';
-import { LoadScheduleitems } from './scheduleitems.actions';
+import { LoadScheduleitems, SaveScheduleitem } from './scheduleitems.actions';
+import { ScheduleItem } from '../../models/scheduleitem.model';
 
 @Injectable()
 export class ScheduleitemsFacade {
@@ -16,5 +16,9 @@ export class ScheduleitemsFacade {
 
   loadAll() {
     this.store.dispatch(new LoadScheduleitems());
+  }
+
+  saveScheduleitem(scheduleitem: ScheduleItem) {
+    this.store.dispatch(new SaveScheduleitem(scheduleitem));
   }
 }

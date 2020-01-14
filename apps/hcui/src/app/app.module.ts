@@ -64,6 +64,7 @@ import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.mo
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { scheduleItemConfig } from './module-configs/scheduleitem.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -95,7 +96,7 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
-    ScheduleItemsModule,
+    ScheduleItemsModule.forRoot(scheduleItemConfig),
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
