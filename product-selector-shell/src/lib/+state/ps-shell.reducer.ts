@@ -95,8 +95,6 @@ export interface FiltersState {
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
-
-  error: any;
 }
 
 /**
@@ -115,9 +113,7 @@ export const initialFiltersState: FiltersState = {
 
   showCategoriesLoadingScreen: false,
   showManufacturersLoadingScreen: false,
-  showDiametersLoadingScreen: false,
-
-  error: null
+  showDiametersLoadingScreen: false
 };
 
 /**
@@ -370,8 +366,6 @@ export interface ProductsState {
   selectedProduct: Product;
 
   showProductListLoadingScreen: boolean;
-
-  error: any;
 }
 
 /**
@@ -381,8 +375,7 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
 
-  showProductListLoadingScreen: false,
-  error: null
+  showProductListLoadingScreen: false
 };
 
 /**

@@ -29,14 +29,21 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>
-  ) {
-  }
+  ) {}
 
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    this.setPrimaryButtonText();
 
+    this.setPrimaryButtonText();
+    this.setTrimbleId();
+    this.setError();
+  }
+
+  /**
+   * Sets trimble id
+   */
+  setTrimbleId() {
     this.storeTrimbleId
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
@@ -47,7 +54,12 @@ export class ProductSelectorShellComponent implements OnInit {
           error_code: null
         });
       });
+  }
 
+  /**
+   * Sets error
+   */
+  setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(data => {
       this.currentError = data ? JSON.stringify(data) : null;
       this.parsedValue = JSON.stringify({

@@ -5,7 +5,6 @@
 import { Observable, of } from 'rxjs';
 import { hot, cold } from '@nrwl/nx/testing';
 import { TestBed } from '@angular/core/testing';
-import { NxModule } from '@nrwl/nx';
 import { EffectsModule } from '@ngrx/effects';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -30,7 +29,7 @@ describe('PSEffects', () => {
     Products: ProductsState;
   }>;
 
-  const initialState = {
+  const mockedState = {
     Filters: {
       categories: [],
       manufacturers: [],
@@ -60,7 +59,6 @@ describe('PSEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        NxModule.forRoot(),
         EffectsModule.forRoot([]),
         TranslocoTestingModule
       ],
@@ -68,7 +66,7 @@ describe('PSEffects', () => {
         PSEffects,
         DataAccessMsdsService,
         FiltersService,
-        provideMockStore({ initialState }),
+        provideMockStore({ initialState: mockedState }),
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
@@ -182,8 +180,8 @@ describe('PSEffects', () => {
     ])
     .it('loadDiameters', (actionDispatched, selectedCategory) => {
       store.setState({
-        ...initialState,
-        Filters: { ...initialState.Filters, selectedCategory }
+        ...mockedState,
+        Filters: { ...mockedState.Filters, selectedCategory }
       });
       actions$ = hot('-a', {
         a: actionDispatched
@@ -232,8 +230,8 @@ describe('PSEffects', () => {
     ])
     .it('loadManufacturers', (actionDispatched, selectedCategory) => {
       store.setState({
-        ...initialState,
-        Filters: { ...initialState.Filters, selectedCategory }
+        ...mockedState,
+        Filters: { ...mockedState.Filters, selectedCategory }
       });
 
       actions$ = hot('-a', {
@@ -359,9 +357,9 @@ describe('PSEffects', () => {
     )
     .it('productsHideLoadingScreen', (showLoadingScreen, action) => {
       store.setState({
-        ...initialState,
+        ...mockedState,
         Products: {
-          ...initialState.Products,
+          ...mockedState.Products,
           showProductListLoadingScreen: showLoadingScreen
         }
       });
