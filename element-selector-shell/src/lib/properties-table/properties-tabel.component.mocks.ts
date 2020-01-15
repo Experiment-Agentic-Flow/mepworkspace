@@ -128,17 +128,55 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectableProperties() {
+    // TO_DO_RAI use generateDiameter method
     return {
       Type: [
-        this.generateDiameter({ value: 12 }),
-        this.generateDiameter({ value: 14, softSelected: true })
+        {
+          value: '12',
+          displayValue: '12',
+          measureUnit: MeasureUnit.none,
+          disabled: true,
+          softSelected: false
+        },
+        {
+          value: '14',
+          displayValue: '14',
+          measureUnit: MeasureUnit.none,
+          disabled: false,
+          softSelected: true
+        }
       ],
       Diameter: [
-        this.generateDiameter({ value: 12 }),
-        this.generateDiameter({ value: 16, softSelected: true })
+        {
+          value: '12',
+          displayValue: '12',
+          measureUnit: MeasureUnit.none,
+          disabled: false,
+          softSelected: false
+        },
+        {
+          value: '16',
+          displayValue: '16',
+          measureUnit: MeasureUnit.none,
+          disabled: true,
+          softSelected: false
+        }
       ]
     };
   }
+
+  // static get selectableProperties() {
+  //   return {
+  //     Type: [
+  //       this.generateDiameter({ value: 12 }),
+  //       this.generateDiameter({ value: 14, softSelected: true })
+  //     ],
+  //     Diameter: [
+  //       this.generateDiameter({ value: 12 }),
+  //       this.generateDiameter({ value: 16, softSelected: true })
+  //     ]
+  //   };
+  // }
 
   static get selectedItems() {
     return [
