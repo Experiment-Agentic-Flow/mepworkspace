@@ -8,7 +8,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
-import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import '@contentselectorworkspacenew/shared/set-extend';
@@ -93,11 +92,7 @@ describe('FiltersComponent', () => {
 
     component = fixture.componentInstance;
     fixture.detectChanges();
-    // Create the input element. Use a copy of it.
-    // TODO: will be refactored in red_margins fix
-    inputElement = Object.assign(
-      fixture.debugElement.query(By.css('.filters-container')).nativeElement
-    );
+    inputElement = document.createElement(FiltersComponentDataMocks.divElement);
   });
 
   afterEach(() => {
