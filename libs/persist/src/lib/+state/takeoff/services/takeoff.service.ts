@@ -133,8 +133,8 @@ export class TakeoffService {
       manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
       //size
       sizeId: includes && includes.size ? lastRun.sizeId : null,
-      unitPrice: includes && includes.size ? lastRun.unitPrice : null,
-      unitLabor: includes && includes.size ? lastRun.unitLabor : null,
+      unitPrice: includes && includes.size ? lastRun.unitPrice : 0,
+      unitLabor: includes && includes.size ? lastRun.unitLabor : 0,
 
       drawingName: lastRun.drawingName,
       estimateId: lastRun.estimateId

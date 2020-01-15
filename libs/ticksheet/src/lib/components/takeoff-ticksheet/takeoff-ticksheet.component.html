@@ -23,7 +23,7 @@
               </div>
                  <!-- ADD NEW TAKEOFF -->
 
-                 <div *transloco="let t; read: 'ticksheet'">
+                 <div class="noOstAddTakeoff" *transloco="let t; read: 'ticksheet'">
                     <mep-add-takeoff
                      [isRunActive]="runActive$ | async"
                      [isRunValid]="runValid$ | async"
@@ -151,7 +151,7 @@
               [dataSource]="activeAuditTrail"
               keyExpr="id"
               [columnAutoWidth]="true"
-              [showColumnHeaders]="false"
+              [showColumnHeaders]="!enableOST"
               [showBorders]="true"
               [hoverStateEnabled]="true"
               (onCellPrepared)="onCellPrepared($event)"
