@@ -66,13 +66,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
@@ -285,6 +285,26 @@ export class DataAccessMsdsService {
     return EMPTY;
   }
 
+  /**
+   * Generate Url Atrribute
+   * @param id :string
+   * @returns  Observable<any>
+   * TODO
+   */
+  getProductById(id: string): Observable<any> {
+    if (id) {
+      const url = `${this.baseUrl}Components/${id}`;
+      return this.httpClient.get(url);
+    }
+    return EMPTY;
+  }
+  /**
+   * Generate Url Atrribute
+   * @param listOfAttributes :string[]
+   * @param attributePath :string
+   * @returns string
+   * TODO
+   */
   private setUrlAttribute = (
     listOfAttributes: string[],
     attributePath: string
@@ -362,7 +382,7 @@ export class DataAccessMsdsService {
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  }
+  };
 
   /**
    * Gets data from MS DS
