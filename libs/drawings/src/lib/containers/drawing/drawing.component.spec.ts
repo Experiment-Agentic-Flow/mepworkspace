@@ -9,6 +9,9 @@ import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { RouterTestingModule } from '@angular/router/testing';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('DrawingComponent', () => {
   @Component({ selector: 'mep-file-upload', template: '' })
@@ -46,6 +49,7 @@ describe('DrawingComponent', () => {
           dispatch() {}
         } },
         { provide: DrawingsConfig, useValue: {} },
+        { provide: MepFeatureConfigService, useValue: {}},
         { provide: DrawingsFacade, useValue: {
           loaded$: of(),
           allDrawings$: of(),
@@ -54,7 +58,7 @@ describe('DrawingComponent', () => {
       ],
       declarations: [DrawingComponent, FileUploadStubComponent, DrawingListStubComponent,
         DxButtonStubComponent, NgBusyStubDirective],
-      imports:[ TranslocoTestingModule ]
+      imports:[ RouterTestingModule, HttpClientTestingModule, TranslocoTestingModule ]
     })
     .overrideComponent(DrawingComponent, { set: { changeDetection: ChangeDetectionStrategy.Default } })
     .compileComponents();
