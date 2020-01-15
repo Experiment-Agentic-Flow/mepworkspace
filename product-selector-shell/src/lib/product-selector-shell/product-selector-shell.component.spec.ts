@@ -116,7 +116,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    UserConfig.trimbleId = 'test';
+    UserConfig.trimbleIdEditMode = 'test';
 
     (component as any).setPrimaryButtonText();
 
@@ -124,7 +124,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    UserConfig.trimbleId = null;
+    UserConfig.trimbleIdEditMode = null;
 
     (component as any).setPrimaryButtonText();
 
