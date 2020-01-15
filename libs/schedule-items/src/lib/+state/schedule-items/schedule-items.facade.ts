@@ -4,6 +4,7 @@ import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class ScheduleItemsFacade {
@@ -14,7 +15,7 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getScheduleItemTypes)
   );
 
-  constructor(private store: Store<ScheduleItemsPartialState>) {}
+  constructor(private store: Store<ScheduleItemsPartialState>, private actions$: Actions<ScheduleItemActions.ScheduleItemsActionsUnion>) {}
 
   loadAll() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItems())

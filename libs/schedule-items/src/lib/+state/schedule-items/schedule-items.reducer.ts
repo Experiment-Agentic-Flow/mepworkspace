@@ -2,9 +2,15 @@ import { ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesL
 import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
+
+export interface WriteError {
+  type: string;
+  id: string;
+}
 export interface ScheduleItemsState {
   scheduleItems: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
+  error?: { type: 'add' | 'edit' | 'delete', id: string }
 }
 export interface ScheduleItemsPartialState {
   readonly [SCHEDULEITEMS_FEATURE_KEY]: ScheduleItemsState;
@@ -32,12 +38,6 @@ export function scheduleItemsReducer (state = initialState, action: ScheduleItem
       return {
         ... state,
         scheduleItems: [...state.scheduleItems, action.payload]
-      };
-    }
-    case saveScheduleItemError.type: {
-      return {
-        ... state,
-        scheduleItems: [...state.scheduleItems]
       };
     }
     default: {
