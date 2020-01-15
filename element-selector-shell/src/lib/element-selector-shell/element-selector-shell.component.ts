@@ -107,7 +107,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * set input name for primary button
    */
   private setPrimaryButtonText() {
-    if (UserConfig.trimbleId) {
+    if (UserConfig.trimbleIdEditMode) {
       this.primaryButtonTextName = 'edit';
     } else {
       if (UserConfig.category === UserConfig.pipesCategory) {
