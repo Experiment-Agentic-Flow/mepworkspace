@@ -2,21 +2,25 @@
   [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
  <!-- pencil edit with a default value makes no sense for uniue values on the
 subject, enforcing unuiqueness w/directive-->
-  <!-- <div #sendQuoteTitle class="send-quote-header"> -->
-    <!-- <div class="send-quote-title" *ngIf="!editingSubject">
+  <div #sendQuoteTitle class="send-quote-header">
+    <div class="send-quote-title" [hidden]="editingSubject">
       {{sendQuoteModel.subject}}
       <i class="ticons ticons-edit" id="edit-send-quote-title" (click)="startEditSubject()"></i>
     </div>
     
-    <div *ngIf="editingSubject" class="send-quote-title-edit-holder">
-      <input *ngIf="editingSubject" id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
-        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" />
-      <div class="t-input-error-message" [hidden]="sendQuoteModel.subject.length > 0">
-        Quote name is required
+    <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
+      <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
+        <div *ngIf="sendquotetitleedit.errors.required">
+          Quote name is required
+        </div>
+        <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">
+          There is already a quote with that name
+        </div>
       </div>
-       This validation is different than the others because the form control shows/hides unlike the others  
-    </div> -->
-    <div class="subject-info">
+    </div>
+    <!-- <div class="subject-info">
     <div class="field-label">Quote Subject</div>
       <input id="subject" type="text" class="t-input" [(ngModel)]="sendQuoteModel.subject" 
         required maxlength="255" name="subject" #subject="ngModel" [uniqueQuoteName]="this.subject"
@@ -26,8 +30,8 @@ subject, enforcing unuiqueness w/directive-->
         <div class="t-input-error-message" *ngIf="subject.invalid && submitQuoteForm.submitted">
          Vendor Quote name is required
       </div>
-  </div>
-<!-- </div> -->
+  </div> -->
+</div>
   <div class="send-quote-scrollable">
     <div class="estimator-info">
       <div class="field-label">Estimator Name</div>

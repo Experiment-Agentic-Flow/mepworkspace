@@ -6,7 +6,7 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
+import { map, distinctUntilChanged, take, skip, takeWhile, tap } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
@@ -16,10 +16,11 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
-import { MantaEmailRequestModel } from "@hcworkspace/share";
-import Lookup  from "devextreme/ui/lookup";
+import { MantaEmailRequestModel, SendQuoteComponent } from "@hcworkspace/share";
+import SelectBox from "devextreme/ui/select_box";
  // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
+import * as _ from 'lodash';
 
 interface GroupRowInfo {
   key: string[],
@@ -32,6 +33,27 @@ interface GroupPickerInfo {
   name: string,
   dataField: PricedItemField
 }
+
+const emptySendQuoteModel: MantaEmailRequestModel = {
+  subject: null,
+  fromName: null,
+  fromAddress: null,
+  vendors: [
+    { vendorName: "",
+      vendorEmail: ""
+    }
+  ],
+  //documentType: "excel",
+  textContent: null,
+  htmlContent: null,
+  estimateName: null,
+  tenantName:null,
+  summaryView: null,
+  attachments: [],
+  id: null,
+  estimateId: null,//this is the loosely defined value that end user can provided
+  dueDate: null //estimate due date
+};
 
 @Component({
   selector: 'mep-priced-items',
@@ -65,6 +87,8 @@ export class PricedItemsComponent implements OnDestroy {
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
 
+  vendorQuoteCount$: Observable<number>;
+
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
@@ -76,7 +100,12 @@ export class PricedItemsComponent implements OnDestroy {
   currencySymbol$: Observable<string>;
   countryCode: string;
 
+  
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
+
+  @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
+  private vendorQuoteList: Set<string> = new Set();
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -105,30 +134,11 @@ export class PricedItemsComponent implements OnDestroy {
     ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
     );
 
-    this.sendQuoteModel = {
-      subject: "Quote Request",
-      fromName: null,
-      fromAddress: null,
-      vendors: [
-        { vendorName: "",
-          vendorEmail: ""
-        }
-      ],
-      //documentType: "excel",
-      textContent: null,
-      htmlContent: null,
-      estimateName: null,
-      tenantName:null,
-      summaryView: null,
-      attachments: [],
-      id: null,
-      estimateId: null,//this is the loosely defined value that end user can provided
-      dueDate: null //estimate due date
-    }
+    this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
 
     this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.sendQuoteModel.fromName = x.name;
-      this.sendQuoteModel.fromAddress = x.email;
+      emptySendQuoteModel.fromName = x.name;
+      emptySendQuoteModel.fromAddress = x.email;
     });
 
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
@@ -152,6 +162,16 @@ export class PricedItemsComponent implements OnDestroy {
       map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
     );
 
+    this.summaryFacade.pricedItems$.subscribe(itemList => {
+      itemList.forEach(item => {
+        if(item.vendorQuotes) {
+          item.vendorQuotes.forEach(vendorQuote => {
+            this.vendorQuoteList.add(vendorQuote.subject);
+          })
+        }
+      });
+      emptySendQuoteModel.subject = "Vendor Quote " + (this.vendorQuoteList.size + 1); 
+    });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
       map(([items, groups]) => {
@@ -475,7 +495,11 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   showSendGroupPanel() {
-    this.showSendQuote = true;
+    if(!this.showSendQuote) {
+      this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
+      this.showSendQuote = true;
+      this.sendQuoteComponent.startEditSubject();
+    }
   }
 
   closeSendQuotePanel() {
@@ -491,9 +515,10 @@ export class PricedItemsComponent implements OnDestroy {
       this.summaryFacade.sendQuoteRequest(sendQuoteModel);
 
       // Maybe we should listen to success and add a spinner?
-      // Also potentially clear the form, as now it saves the values for vendors, etc.
-      // Although that *might?* be useful depending on if estimators often send quotes to same vendors or not
+      
       this.closeSendQuotePanel();
+      
+      this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
     }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
