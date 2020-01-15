@@ -28,18 +28,19 @@ export class UniqueQuoteNameValidatorDirective implements AsyncValidator {
 
   validate(control: AbstractControl) {
     const spySubject = this.subjectParam;
-    console.log('spySubject: ' + spySubject);
     this.alreadyExists = null;
     this.stateService.summary$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       x.pricedItems.forEach(y => {
-        y.vendorQuotes.forEach(z => {
-          if (z) {
-            if (z.subject === spySubject.value) {
-              this.alreadyExists = 'yes';
-              console.log('this.alreadyExists: ' + this.alreadyExists);
+        if(y.vendorQuotes){ // Can be null, added this check to avoid breaking with null error
+          y.vendorQuotes.forEach(z => {
+            if (z) {
+              if (spySubject && z.subject === spySubject.value) {
+                this.alreadyExists = 'yes';
+                //console.log('this.alreadyExists: ' + this.alreadyExists);
+              }
             }
-          }
-        })
+          });
+        }
       });
     }
     );
