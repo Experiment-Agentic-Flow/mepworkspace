@@ -6,12 +6,11 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { UtilsService } from './utils-service';
-import { TreeViewDirective } from './app-tree-view.directive';
 
 @NgModule({
   imports: [CommonModule],
   providers: [UtilsService],
-  declarations: [TreeViewDirective],
-  exports: [TreeViewDirective]
+  declarations: [],
+  exports: []
 })
-export class EsUtilModule { }
+export class EsUtilModule {}

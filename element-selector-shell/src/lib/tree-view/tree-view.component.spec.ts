@@ -11,7 +11,10 @@ import {
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
-import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import {
+  SharedDevextremeTestDoublesModule,
+  DxTreeViewTestDoubleComponent
+} from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
@@ -100,67 +103,86 @@ describe('TreeViewComponent', () => {
       );
     });
 
-  using
-    .cases(
-      // try to select with no searchValue on losing focus with 1 productline in list
-      [
-        TreeViewComponentMocks.noSearchValueFocus,
-        TreeViewComponentMocks.noSearchValueFocusExpected
-      ],
-      // try to select with searchValue and 1 result
-      [
-        TreeViewComponentMocks.searchValueOneResult,
-        TreeViewComponentMocks.searchValueOneResultExpected
-      ],
-      // try to select on enter with no searchValue and 1 productLine in list
-      [
-        TreeViewComponentMocks.noSearchValueNoFocus,
-        TreeViewComponentMocks.noSearchValueNoFocusExpected
-      ],
+  describe('tryToSelect cases', () => {
+    let treeViewMock: DxTreeViewTestDoubleComponent;
 
-      // try to select with no matching productLines
-      [
-        TreeViewComponentMocks.searchValueNoMatch,
-        TreeViewComponentMocks.searchValueNoMatchExpected
-      ]
-    )
-    .it('test if selection is made', (input, expectedResult) => {
-      spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
-        TreeViewComponentMocks.treeViewDirectiveMock
-      );
+    beforeEach(() => {
+      treeViewMock = new DxTreeViewTestDoubleComponent();
       spyOn(component, 'selectItem').and.callFake(() => {});
-      component.manufacturers = input.manufacturers;
-      component.searchValue = input.searchValue;
-
-      if (input.focusOut) {
-        component.tryToSelect(input.focusOut);
-      } else {
-        component.tryToSelect();
-      }
-
-      expect(component.selectItem).toHaveBeenCalledTimes(
-        expectedResult.selectItemCall
-      );
+      spyOn(component, 'selectLast').and.callFake(() => {});
+    });
+    afterEach(() => {
+      TestBed.resetTestingModule();
     });
 
-  using
-    .cases(
-      // on up arrow key press
-      [TreeViewComponentMocks.upArrowKeyPressed, 1],
-      // on down arrow key press
-      [TreeViewComponentMocks.downArrowKeyPressed, 1],
-      // on pressing another key
-      [TreeViewComponentMocks.anotherKeyPressed, 0]
-    )
-    .it('test key down event', (input, expectedResult) => {
-      spyOn(input.element.nextElementSibling, 'focus');
+    using
+      .cases(
+        // try to select with searchValue and 1 result
+        [
+          TreeViewComponentMocks.searchValueOneResult,
+          TreeViewComponentMocks.searchValueOneResultExpected
+        ],
+        // try to select on enter with no searchValue and 1 productLine in list
+        [
+          TreeViewComponentMocks.noSearchValueNoFocus,
+          TreeViewComponentMocks.noSearchValueNoFocusExpected
+        ],
 
-      component.keyDownEvent(input);
+        // try to select with no matching productLines
+        [
+          TreeViewComponentMocks.searchValueNoMatch,
+          TreeViewComponentMocks.searchValueNoMatchExpected
+        ]
+      )
+      .it('test if selection is made', (input, expectedResult) => {
+        component.manufacturers = input.manufacturers;
+        component.searchValue = input.searchValue;
 
-      expect(input.element.nextElementSibling.focus).toHaveBeenCalledTimes(
-        expectedResult
-      );
-    });
+        component.tryToSelect(treeViewMock);
+
+        expect(component.selectItem).toHaveBeenCalledTimes(
+          expectedResult.selectItemCall
+        );
+      });
+
+    using
+      .cases(
+        // try to select with no searchValue on losing focus with 1 productline in list
+        [
+          TreeViewComponentMocks.noSearchValueFocus,
+          TreeViewComponentMocks.noSearchValueFocusExpected
+        ]
+      )
+      .it('test if selection is made', (input, expectedResult) => {
+        component.manufacturers = input.manufacturers;
+        component.searchValue = input.searchValue;
+
+        component.tryToSelect(treeViewMock, input.focusOut);
+
+        expect(component.selectItem).toHaveBeenCalledTimes(
+          expectedResult.selectItemCall
+        );
+      });
+
+    using
+      .cases(
+        // on up arrow key press
+        [TreeViewComponentMocks.upArrowKeyPressed, 1],
+        // on down arrow key press
+        [TreeViewComponentMocks.downArrowKeyPressed, 1],
+        // on pressing another key
+        [TreeViewComponentMocks.anotherKeyPressed, 0]
+      )
+      .it('test key down event', (input, expectedResult) => {
+        spyOn(input.element.nextElementSibling, 'focus');
+
+        component.keyDownEvent(input);
+
+        expect(input.element.nextElementSibling.focus).toHaveBeenCalledTimes(
+          expectedResult
+        );
+      });
+  });
 
   using
     .cases(
@@ -181,16 +203,13 @@ describe('TreeViewComponent', () => {
       ]
     )
     .it('text on remove event', (input, expectedResult) => {
-      spyOnProperty(component, 'TreeViewDirective', 'get').and.returnValue(
-        TreeViewComponentMocks.treeViewDirectiveMock
-      );
-      spyOn(component.TreeViewDirective, 'deselectElement');
+      spyOn(component, 'deselectElement');
       spyOn(component, 'passFocus');
 
       component.onRemove(input);
 
       expect(component.searchValue).toEqual(expectedResult.searchValue);
-      expect(component.TreeViewDirective.deselectElement).toHaveBeenCalledTimes(
+      expect(component.deselectElement).toHaveBeenCalledTimes(
         expectedResult.deselectionCalls
       );
       expect(component.passFocus).toHaveBeenCalledTimes(
@@ -339,4 +358,340 @@ describe('TreeViewComponent', () => {
 
       expect(result).toBe(expectedResult);
     });
+
+  describe('onItemClick cases', () => {
+    beforeEach(() => {
+      spyOn(document, 'getElementsByClassName').and.returnValue(
+        TreeViewComponentMocks.getCollectionMock
+      );
+      spyOn(component, 'selectItem').and.callFake(() => {});
+      spyOn(TreeViewComponentMocks.elementMock.classList, 'add');
+      spyOn(TreeViewComponentMocks.elementMock.classList, 'remove');
+      spyOn(component, 'deselectElement').and.callFake(() => {
+        component.selectedRowElement = undefined;
+      });
+    });
+
+    afterEach(() => {
+      TestBed.resetTestingModule();
+    });
+
+    using
+      .cases(
+        // click on manufacturer
+        [
+          TreeViewComponentMocks.clickOnManufacturer,
+          TreeViewComponentMocks.clickOnManufacturerExpected
+        ],
+        // select with enter on manufacturer
+        [
+          TreeViewComponentMocks.enterSelectManufacturer,
+          TreeViewComponentMocks.enterSelectManufacturerExpected
+        ],
+        // click on product line with no previous selected item
+        [
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItem,
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected
+        ],
+        // select on product line with a previous selected item
+        [
+          TreeViewComponentMocks.selectProductLineWithPreviousSelectedItem,
+          TreeViewComponentMocks.selectProductLineWithPreviousSelectedItemExpected
+        ]
+      )
+      .it('test on item click event should select', (input, expectedResult) => {
+        component.selectedRowElement = input.selectedItem;
+
+        component.onItemClick(input.event);
+
+        expect(
+          TreeViewComponentMocks.elementMock.classList.remove
+        ).toHaveBeenCalledTimes(expectedResult.removeCssCalls);
+        expect((component as any).isSelection).toEqual(
+          expectedResult.isSelection
+        );
+        expect(component.deselectElement).toHaveBeenCalledTimes(
+          expectedResult.deselectCalls
+        );
+        expect(component.selectedRowElement.itemData).toEqual(
+          expectedResult.selection.itemData
+        );
+      });
+
+    using
+      .cases(
+        // click on product line with no previous selected item
+        [
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItem,
+          TreeViewComponentMocks.selectProductLineWithNoPreviousSelectedItemExpected
+        ]
+      )
+      .it(
+        'test on item click event should select and remove previous selection',
+        (input, expectedResult) => {
+          component.selectedRowElement = input.selectedItem;
+
+          component.onItemClick(input.event);
+
+          expect(
+            TreeViewComponentMocks.elementMock.classList.remove
+          ).toHaveBeenCalledTimes(expectedResult.removeCssCalls);
+          expect((component as any).isSelection).toEqual(
+            expectedResult.isSelection
+          );
+          expect(component.deselectElement).toHaveBeenCalledTimes(
+            expectedResult.deselectCalls
+          );
+          expect(component.selectedRowElement.itemData).toEqual(
+            expectedResult.selection.itemData
+          );
+        }
+      );
+
+    using
+      .cases(
+        // select on same product line (deselection)
+        [
+          TreeViewComponentMocks.deselectEvent,
+          TreeViewComponentMocks.deselectEventExpected
+        ]
+      )
+      .it(
+        'test on item click event should deselect',
+        (input, expectedResult) => {
+          component.selectedRowElement = input.selectedItem;
+          spyOn(input.selectedItem.itemElement.classList, 'add');
+
+          component.onItemClick(input.event);
+
+          expect(
+            input.selectedItem.itemElement.classList.add
+          ).toHaveBeenCalledTimes(expectedResult.addCssCalls);
+          expect(
+            TreeViewComponentMocks.elementMock.classList.remove
+          ).toHaveBeenCalledTimes(expectedResult.removeCssCalls);
+          expect((component as any).isSelection).toEqual(
+            expectedResult.isSelection
+          );
+          expect(component.deselectElement).toHaveBeenCalledTimes(
+            expectedResult.deselectCalls
+          );
+
+          if (expectedResult.selection) {
+            expect(component.selectedRowElement.itemData).toEqual(
+              expectedResult.selection.itemData
+            );
+          } else {
+            expect(component.selectedProductLine).toEqual(
+              TreeViewComponentMocks.emptyProductLine
+            );
+          }
+        }
+      );
+  });
+
+  // Test if deselection is made when component items list changes
+  using
+    .cases(
+      [TreeViewComponentMocks.manufacturers[0].productLineList[0], 1],
+      [undefined, 0]
+    )
+    .it('test items change event', (selectedProductLine, deselectCalls) => {
+      component.selectedRowElement = selectedProductLine;
+      spyOn(component, 'deselectElement');
+
+      component.onItemsChange();
+
+      expect(component.deselectElement).toHaveBeenCalledTimes(deselectCalls);
+    });
+
+  // Test deselection when search value changes
+  using
+    .cases(
+      [TreeViewComponentMocks.itemWithoutSelection, 1],
+      [TreeViewComponentMocks.itemWithSelection, 0],
+      [TreeViewComponentMocks.itemWithUndefinedSelectedItem, 0]
+    )
+    .it('test search value changed event', (input, deselectCalls) => {
+      component.selectedRowElement = input.selectedItem;
+      (component as any).isSelection = input.isSelection;
+      spyOn(component, 'deselectElement');
+
+      component.onSearchValueChange();
+
+      expect(component.deselectElement).toHaveBeenCalledTimes(deselectCalls);
+    });
+
+  // Test if selection is made when there's 1 item in list
+  it('test select last', () => {
+    spyOn(
+      TreeViewComponentMocks.elementMock,
+      'getElementsByClassName'
+    ).and.returnValue(TreeViewComponentMocks.getCollectionMock);
+
+    spyOn(document, 'getElementsByClassName').and.returnValue(
+      TreeViewComponentMocks.getCollectionMock
+    );
+
+    component.selectLast();
+
+    expect(component.selectedRowElement).toEqual({
+      itemElement: TreeViewComponentMocks.getCollectionMock.item(0)
+    });
+  });
+
+  // Test events when treeview list is rendered
+  using
+    .cases(
+      // no item is selected
+      [
+        TreeViewComponentMocks.noItemSelected,
+        TreeViewComponentMocks.noItemSelectedExpected
+      ],
+      // item is selected
+      [
+        TreeViewComponentMocks.itemSelected,
+        TreeViewComponentMocks.itemSelectedExpected
+      ],
+      // item is selected by id
+      [
+        TreeViewComponentMocks.itemSelectedById,
+        TreeViewComponentMocks.itemSelectedByIdExpected
+      ]
+    )
+    .it('test on item rendered event', (input, expectedResult) => {
+      component.selectedRowElement = input.selectedItem;
+      component.selectedProductLine = {
+        id: input.selectedItemId,
+        manufacturerId: '',
+        name: ''
+      };
+      (component as any).isSelection = true;
+      spyOn(input.event.itemElement.classList, 'add');
+
+      component.onItemRendered(input.event);
+
+      expect(input.event.itemElement.classList.add).toHaveBeenCalledTimes(
+        expectedResult.classListAddCalls
+      );
+      expect(component.selectedRowElement).toEqual(expectedResult.selectedItem);
+      expect(component.selectedProductLine.id).toEqual(
+        expectedResult.selectedItemId
+      );
+      expect((component as any).isSelection).toEqual(
+        expectedResult.isSelection
+      );
+    });
+
+  describe('deselectElement cases', () => {
+    afterEach(() => {
+      TestBed.resetTestingModule();
+    });
+
+    const checkSelectionIsEmpty = () => {
+      expect(component.selectedRowElement).toEqual(undefined);
+      expect(component.selectedProductLine).toEqual(component.emptyProductLine);
+    };
+
+    using
+      .cases(
+        // deselection with event and parent
+        TreeViewComponentMocks.deselectionWithEventAndParent
+      )
+      .it('test deselect element with parent and selected item', input => {
+        let eventSpy;
+        let eventParentSpy;
+
+        eventSpy = spyOn(input.event.itemElement.classList, 'remove');
+        (document.createElement(
+          TreeViewComponentMocks.divElement
+        ) as Element).appendChild(input.event.itemElement);
+        eventParentSpy = spyOn(
+          input.event.itemElement.parentElement.classList,
+          'remove'
+        );
+
+        component.deselectElement(input.event);
+
+        expect(eventSpy).toHaveBeenCalledTimes(1);
+        expect(eventParentSpy).toHaveBeenCalledTimes(1);
+        checkSelectionIsEmpty();
+      });
+
+    using
+      .cases(
+        // deselection with event and no parent
+        TreeViewComponentMocks.deselectionWithEventAndWithoutParent
+      )
+      .it('test deselect with event and without parent', input => {
+        let eventSpy;
+        eventSpy = spyOn(input.event.itemElement.classList, 'remove');
+
+        component.selectedRowElement = input.selectedItem;
+
+        component.deselectElement(input.event);
+
+        expect(eventSpy).toHaveBeenCalledTimes(1);
+        checkSelectionIsEmpty();
+      });
+
+    using
+      .cases(
+        // deselection without event and with parent
+        TreeViewComponentMocks.deselectionWithoutEventAndWithParent
+      )
+      .it('test deselect without event and with parent', input => {
+        let selectedItemSpy;
+        let selectedItemParentSpy;
+
+        selectedItemSpy = spyOn(
+          input.selectedItem.itemElement.classList,
+          'remove'
+        );
+        (document.createElement(
+          TreeViewComponentMocks.divElement
+        ) as Element).appendChild(input.selectedItem.itemElement);
+        selectedItemParentSpy = spyOn(
+          input.selectedItem.itemElement.parentElement.classList,
+          'remove'
+        );
+
+        component.selectedRowElement = input.selectedItem;
+
+        component.deselectElement(input.event);
+
+        expect(selectedItemSpy).toHaveBeenCalledTimes(1);
+        expect(selectedItemParentSpy).toHaveBeenCalledTimes(1);
+        checkSelectionIsEmpty();
+      });
+
+    using
+      .cases(TreeViewComponentMocks.deselectionWithoutEventAndWithoutParent)
+      .it('test deselect without event and parent', input => {
+        let selectedItemSpy;
+        selectedItemSpy = spyOn(
+          input.selectedItem.itemElement.classList,
+          'remove'
+        );
+        component.selectedRowElement = input.selectedItem;
+
+        component.deselectElement(input.event);
+
+        expect(selectedItemSpy).toHaveBeenCalledTimes(1);
+        checkSelectionIsEmpty();
+      });
+
+    using
+      .cases(
+        // deselection with no event and no selected item
+        TreeViewComponentMocks.deselectionWithNoEventAndNoSelectedItem
+      )
+      .it('test deselection with no selected element and no event', input => {
+        component.selectedRowElement = input.selectedItem;
+
+        component.deselectElement(input.event);
+
+        checkSelectionIsEmpty();
+      });
+  });
 });
