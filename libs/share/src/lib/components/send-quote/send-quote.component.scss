@@ -78,6 +78,10 @@ div.field-label:not(:first-of-type){
   font-size: 18px;
 }
 
+#send-quote-title-edit.ng-invalid {
+  border-bottom: 2px solid $col_red_dark;
+}
+
 .send-quote-scrollable {
   height: calc(100% - 96px);
   overflow-y: auto;
