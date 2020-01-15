@@ -23,7 +23,7 @@ export interface CustomerState {
   deletedUserIndex: -1;
   region: Region;
   customer: Customer;
-  isCustomerSettingsPending : boolean
+  isCompanySettingsPending : boolean
 }
 
 export const initialStateCust: CustomerState = {
@@ -33,7 +33,7 @@ export const initialStateCust: CustomerState = {
   selectedId: null,
   customer: null,
   region: null,
-  isCustomerSettingsPending: false
+  isCompanySettingsPending: false
 };
 
 export function customerReducer(
@@ -82,7 +82,7 @@ export function customerReducer(
       state = {
         ...state,
         region: action.payload.region,
-        isCustomerSettingsPending: false
+        isCompanySettingsPending: false
       };
       break;
     }
@@ -90,7 +90,7 @@ export function customerReducer(
     case CustomerActionTypes.LoadCompanySettings: {
       state = {
         ...state,
-        isCustomerSettingsPending: true
+        isCompanySettingsPending: true
       };
       break;
     }
@@ -98,7 +98,7 @@ export function customerReducer(
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,
-        isCustomerSettingsPending: false
+        isCompanySettingsPending: false
       };
       break;
     }

@@ -31,7 +31,7 @@ describe('Customer Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         region: 'UK',
-        isCustomerSettingsPending: false
+        isCompanySettingsPending: false
       }
     };
 
@@ -46,7 +46,7 @@ describe('Customer Selectors', () => {
         error: ERROR_MSG,
         loaded: false,
         region: null,
-        isCustomerSettingsPending: false
+        isCompanySettingsPending: false
       }
     };
   });
@@ -91,8 +91,8 @@ describe('Customer Selectors', () => {
       expect(result).toBe(null);
     });
 
-    it('getCustomerSettingsPending() should return the "isCustomerSettingsPending" status', () => {
-      const result = customerQuery.getCustomerSettingsPending(storeState);
+    it('getCompanySettingsPending() should return the "isCompanySettingsPending" status', () => {
+      const result = customerQuery.getCompanySettingsPending(storeState);
 
       expect(result).toBeFalsy();
     });
