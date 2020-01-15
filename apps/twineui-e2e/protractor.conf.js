@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan@trimble.com',
-        password: 'Welcome@987',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -28,16 +28,22 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        // './sampleSpecs/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-name-min-length-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        './sampleSpecs/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec2-name-min-length-test.e2e-spec.ts',
+        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts'
     ],
 
     suites: {
-        // CostLibraryCreation: './sampleSpecs/**/specs/*.e2e-spec.ts',
-        // WBSTable: './sampleSpecs/**/specs/*.e2e-spec.ts',
+        // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
+        // WBSTable: './src/**/specs/*.e2e-spec.ts',
     },
 
     jasmineNodeOpts: {

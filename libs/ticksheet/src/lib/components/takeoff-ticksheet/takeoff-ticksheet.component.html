@@ -303,8 +303,9 @@
                           id="createNewItemDiv"
                           (click)="createCustomItem(search || '', ekp.data.picklistId)"
                         >
-                          {{ t('searchAndCreateItem')
-                          }}<span *ngIf="search != null && search.length > 0">: "{{ t('search') }}"</span>
+                        {{t('searchAndCreateItem')}}<span *ngIf="search != null && search.length > 0"
+                            >: "{{ search }}"</span
+                          >
                         </div>
                       </ng-template>
                     </ng-select>

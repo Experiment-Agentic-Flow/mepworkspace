@@ -13,11 +13,15 @@
                         class="wbs-cell" 
                         [style.width]="'300px'" 
                         (input)="filterWbs(wbs.wbsType.id)"
-                        (focus)="initDropDown(wbs.wbsType.id)"
                         (blur)="loseFocus($event, wbs.wbsType.id)"
-                        (click)="clickWbsCell($event)"
+                        (click)="initDropDown($event, wbs.wbsType.id)"
                         (keydown)="onkeydown($event)"
-                        >{{wbs?.code + " " + wbs?.name}}</div>
+                        [title]="wbs.code + ' ' + wbs.name"
+                        >{{wbs.code + " " + wbs.name}}</div>
+                        <!--
+                        (focus)="initDropDown(wbs.wbsType.id)"
+                        (click)="clickWbsCell($event)"
+                        -->
                     <div class="expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
                     <!--
                     <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
@@ -61,11 +65,15 @@
                             class="wbs-cell" 
                             [style.width]="'300px'" 
                             (input)="filterWbs(wbs.wbsType.id)"
-                            (focus)="initDropDown(wbs.wbsType.id)"
                             (blur)="loseFocus($event, wbs.wbsType.id)"
-                            (click)="clickWbsCell($event)"
+                            (click)="initDropDown($event, wbs.wbsType.id)"
                             (keydown)="onkeydown($event)"
+                            [title]="wbs.code + ' ' + wbs.name"
                             >{{wbs.code + " " + wbs.name}}</div>
+                            <!--
+                            (focus)="initDropDown(wbs.wbsType.id)"
+                            (click)="clickWbsCell($event)"
+                            -->
                         <div class="expandcollapse" (click)="expandOrCollapse($event, wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
                         <!--
                         <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
