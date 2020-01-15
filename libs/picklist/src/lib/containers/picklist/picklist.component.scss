@@ -4,11 +4,6 @@
   margin: 0 0 9px 0;
 }
 
-.card-body-header {
-  padding-top: 14px;
-  background: white;
-}
-
 .page-module-titles {
   color: #3e3d4c;
   font-family: 'Open Sans';
@@ -18,11 +13,6 @@
   text-align: center;
 }
 
-.card-body-main {
-  background-color: #F9F9FB;
-  border-top: solid 1px #E2E2E7 ; 
-}
-
 .background-edit{
   background-color: #F3F3F7 !important;
 }
@@ -30,7 +20,6 @@
 .background-view{
   background: #F5F5F5 !important;
 }
-
 
 #txtSystemPicklists {
   width: 542px;
@@ -53,25 +42,45 @@
   text-align: center;
 }
 
-.card-outer-body {
-  padding: 24px;
-}
-
 .empty-space{
   background-color: #F9F9FB !important;
   border-top: solid 1px #E2E2E7;
 }
 
+.card-outer-body {
+  padding: 24px;
+}
 .card-inner-body {
+  min-height: 100%;
+  display:flex;
+  flex-direction: column;
   border: 1px solid #e2e2e7;   
   min-height: 593px; 
   background-color: #F9F9FB !important;
+}
+.card-body-header {
+  flex-grow: 0;
+  padding-top: 14px;
+  background: white;
+}
+.card-body-main {
+  flex-grow: 1;
+  //border: 2px dashed green;
+  background-color: #F9F9FB;
+  border-top: solid 1px #E2E2E7 ; 
 }
 
 .card-body {
   border: 1px solid #e2e2e7;
   height: 100%;
   padding: 0;
+}
+.card-large {
+  width: 754px;  
+  max-width: 754px;
+  margin: auto;
+  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
+  margin-bottom: 100px;
 }
 
 .menu-item {
@@ -83,14 +92,6 @@
   margin: auto;
   width: 381px;
   height: 44px;
-}
-
-.card-large {
-  width: 754px;  
-  max-width: 754px;
-  margin: auto;
-  box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
-  margin-bottom: 100px;
 }
 
 .systems-page {
@@ -144,4 +145,12 @@
 
 .bottom-border-none{
   border-bottom: none;
+}
+
+.no-systems {
+  padding-top: 25%;
+  //border: 1px dashed red;
+  min-height: 100%;
+  height: 100%;
+  text-align: center;
 }

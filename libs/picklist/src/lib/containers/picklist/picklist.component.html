@@ -9,23 +9,31 @@
         <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
           id="btnAddSystem"></dx-button>
       </div>
-      <div class="card-body-main" [ngClass]="{'bottom-border': systemSetupViewModelsForEstimateCopy.length > 0}">  
-        <div *ngIf="newSystemAddVisible">
-          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
-            (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
-            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid" [nextAvailableColor]="nextAvailableColor"
-            [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
-          </mep-systemhost>
-        </div>
+      
+        <div class="card-body-main" [ngClass]="{'bottom-border': systemSetupViewModelsForEstimateCopy.length > 0}">  
+          <div *ngIf="newSystemAddVisible">
+            <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
+              (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
+              (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid" [nextAvailableColor]="nextAvailableColor"
+              [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
+            </mep-systemhost>
+          </div>
 
-        <div *ngIf="systemSetupViewModelsForEstimateCopy.length > 0">
-          <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
-            [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
-            [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
-            (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
-          </mep-systemhostlist>
-        </div>
+          <div *ngIf="systemSetupViewModelsForEstimateCopy.length > 0">
+            <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
+              [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
+              [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
+              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
+            </mep-systemhostlist>
+          </div>
+
+          <div class="no-systems" *ngIf="systemSetupViewModelsForEstimateCopy.length === 0 && !newSystemAddVisible">
+            <span>You don't have any systems yet.</span>
+            <br>
+            <span>Click "Add new system" to add one to your estimate!</span>
+          </div>
       </div>
+
     </div>
   </div>
 
