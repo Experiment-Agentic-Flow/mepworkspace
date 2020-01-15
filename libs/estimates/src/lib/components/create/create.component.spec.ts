@@ -7,6 +7,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CreateComponent', () => {
   let component: CreateComponent;
@@ -20,7 +21,7 @@ describe('CreateComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule],
+      imports: [DevextremeTestDoublesModule, RouterTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [CreateComponent, MockComponent(NewestimateComponent)],
       providers: [
         { provide: EstimatesFacade, useValue: estimateFacadeStub }
