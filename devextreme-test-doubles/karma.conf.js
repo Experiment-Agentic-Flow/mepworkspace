@@ -13,7 +13,16 @@ module.exports = function(config) {
       dir: join(
         __dirname,
         '../../../coverage/libs/shared/devextreme-test-doubles'
-      )
+      ),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 96,
+          branches: 100,
+          functions: 0, // it is ok. no functions implemented to be tested
+          lines: 97
+        }
+      }
     }
   });
 };
