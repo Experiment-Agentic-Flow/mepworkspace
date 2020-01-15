@@ -16,3 +16,13 @@ export async function addNewItem(rowNumber, values: string[]): Promise<void> {
   await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.QuantityIs, values[5]);
   await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns.QuantityIs);
 }
+
+export async function addMultipleItems(rowNumber: number, noOfRows: number, values:string[][]): Promise<void> {
+  const scheduleItemsPage = new ScheduleItemsPage();
+
+  for(let i = 0; i <= noOfRows-1; i++){
+    await addNewItem(rowNumber, values[i]);
+    await scheduleItemsPage.clickGridCell(rowNumber+1, ScheduleItemsGridColumns.Symbol);
+    rowNumber++;
+  }
+}

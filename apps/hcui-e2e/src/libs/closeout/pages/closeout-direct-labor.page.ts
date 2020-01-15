@@ -72,6 +72,11 @@ export class CloseoutDirectLaborPage {
     calculatedCrewRateTotalHeader = element(by.css('[data-test-header="total"]'));
 
     projectTotal = element.all(by.css('.total-value')).last();
+    directLabourTitle = browser.element(by.css('.direct-labor-header'));
+    directLabourText = browser.element(by.css('.direct-labor-text'));
+    totallabourCostTitle = browser.element.all(by.css('.closeout-footer-title')).last();
+    totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
+    estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
 
 
     public async returnDescriptionTitleName(): Promise<any> {
@@ -502,6 +507,30 @@ export class CloseoutDirectLaborPage {
 
     async getProjectTotal(): Promise<string>{
         return await this.projectTotal.getText();
+    }
+
+    async getDirectLabourTitle(): Promise<string>{
+        return await this.directLabourTitle.getText();
+    }
+
+    async getDirectLabourText(): Promise<string>{
+        return await this.directLabourText.getText();
+    }
+
+    async getTotalLabourCostTitle(): Promise<string>{
+        return await this.totallabourCostTitle.getText();
+    }
+
+    async getTotalLabourHoursTitle(): Promise<string>{
+        return await this.totalLabourHoursTitle.getText();
+    }
+
+    async getEstimateTotalTitle(): Promise<string>{
+        return await this.estimateTotalTitle.getText();
+    }
+
+    async getLabourButtonText(): Promise<string>{
+        return await this.laborButton.getText();
     }
  
 }; // end CloseoutDirectLaborPage

@@ -8,7 +8,7 @@ import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/
 
 describe('Verify UK currency in summary screen', () => {
   const estimatesPage = new EstimatesPage();
-  const estimateName = generateUniqueName('UK login e2e summary');
+  const estimateName = generateUniqueName('UK currency localisation summary');
   const summaryPage = new SummaryPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
