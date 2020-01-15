@@ -148,7 +148,7 @@
     <div class="control-section">
       <div class="inner-container grey-border-right">
         <div class="control-section-title">{{ t('annotate') }}</div>
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
+        <mep-toolbar [readOnly]="(runActive$ | async)" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
           (toolSelectedEvent)="onToolSelected($event)">
         </mep-toolbar>
       </div>
