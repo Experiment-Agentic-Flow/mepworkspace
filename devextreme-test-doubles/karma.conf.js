@@ -19,7 +19,7 @@ module.exports = function(config) {
         global: {
           statements: 96,
           branches: 100,
-          functions: 0, // TO_DO_RAI check this
+          functions: 0, // it is ok. no functions implemented to be tested
           lines: 97
         }
       }
