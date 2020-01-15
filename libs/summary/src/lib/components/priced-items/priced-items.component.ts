@@ -14,7 +14,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
-import { ContentDataFacade } from "@hcworkspace/content-data";
+import { ContentDataFacade, LuckinsItemPriceUpdate } from "@hcworkspace/content-data";
 
 interface GroupRowInfo {
   key: string[],
@@ -69,6 +69,8 @@ export class PricedItemsComponent implements OnDestroy {
   countryCode: string;
 
   isUKLicense = false;
+
+  checkForPriceUpdateReady$: Observable<LuckinsItemPriceUpdate[]>;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -166,11 +168,23 @@ export class PricedItemsComponent implements OnDestroy {
       }
     });
 
-    this.summaryFacade.summary$.pipe(takeWhile(() =>this.alive)).subscribe(summary => {
-      if(summary != null) {
-        this.contentDataFacade.checkForPriceUpdate(summary.pricedItems.map(item => (<any>{tsiItemCode: item.fittingId, price: item.price})));
+    this.checkForPriceUpdateReady$ = combineLatest([
+      this.summaryFacade.summary$,
+      this.summaryFacade.priceUpdateStatus$
+    ]).pipe(
+      map(([summary, priceUpdateStatus]) => {
+        //prevent another call for check updates when there is an aleardy successful update - update for luckins items
+        if(summary != null && priceUpdateStatus !== PriceUpdateStatus.Success) {
+          return summary.pricedItems.map(item => (<any>{ tsiItemCode: item.fittingId, price: item.price }));
+        }
+      })
+    );
+
+    this.checkForPriceUpdateReady$.pipe(takeWhile(() => this.alive)).subscribe(items => {
+      if(items != null) {
+        this.contentDataFacade.checkForPriceUpdate(items);
       }
-    })
+    });
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {

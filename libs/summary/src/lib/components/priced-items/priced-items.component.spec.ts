@@ -1497,7 +1497,7 @@ describe('Priced items component', () => {
     });
   });
 
-  it('should call contentDataFacade.cancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () =>{
+  it('should call contentDataFacade.cancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
     const contentDataFacade = TestBed.get(ContentDataFacade);
     const spyOnCancelCheckForPriceUpdate = spyOn(contentDataFacade, 'cancelCheckForPriceUpdate');
 
@@ -1513,12 +1513,13 @@ describe('Priced items component', () => {
     expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should call contentDataFacade.checkForPriceUpdate when summary is loaded', () =>{
+  it('should call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is not Success', () => {
     const contentDataFacade = TestBed.get(ContentDataFacade);
     const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
+    summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1527,5 +1528,39 @@ describe('Priced items component', () => {
     component.ngOnInit();
 
     expect(spyOnCheckForPriceUpdate).toHaveBeenCalledWith([<any>{tsiItemCode: '1234', price: 12}]);
-  })
+  });
+
+  it('should not call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is Success', () => {
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
+    summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
+  });
+
+  it('should not call contentDataFacade.checkForPriceUpdate when summary is not loaded and PriceUpdateStatus is not Success', () => {
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    summaryFacade.summary$ = of();
+    summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+    const fixture = TestBed.createComponent(PricedItemsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.ngOnInit();
+
+    expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
+  });
 });
