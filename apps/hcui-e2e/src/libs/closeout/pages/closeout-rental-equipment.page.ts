@@ -1,10 +1,18 @@
-import { browser, by, element, $, $$, protractor } from 'protractor/built';
-import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
+import { browser, by, element, $, $$, protractor, ElementFinder } from 'protractor/built';
 
-
-
+export enum RentalEquipmentGridColumns {
+  Description = "equipment",
+  Quantity = "quantity",
+  RentalLength = "rentalLength",
+  RateType = "",
+  RentalRate = "rentalRate",
+  SubTotal = "initialTotal",
+  Tax = "tax",
+  Overhead = "overhead",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
 export class CloseoutRentalEquipmentPage {
-
   addPrelimsButton = browser.element(by.id('btnAddEquipment'));
   newAddPrelimsDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('input[role="textbox"]'));
   deletePrelimsDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('.dx-template-wrapper .btn'));
@@ -18,6 +26,12 @@ export class CloseoutRentalEquipmentPage {
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
   overheadsButton = element(by.id('btnNext'));
+  rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
+  allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
+  getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
+  getRequiredGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
+    return this.getRequiredRow(rowNumber)
+  }
 
   async clickAddPrelimsButton(): Promise<void> {
     await this.addPrelimsButton.click();
@@ -75,4 +89,5 @@ export class CloseoutRentalEquipmentPage {
     return await this.overheadsButton.getText();
   }
 
+  async 
 }; 
