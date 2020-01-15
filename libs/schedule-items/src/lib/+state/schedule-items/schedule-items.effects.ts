@@ -32,7 +32,7 @@ export class ScheduleItemsEffects {
         mapTo(ScheduleItemActions.saveScheduleItemSuccess(action.payload))
       );
     },
-    onError: (_: any, error) => {
+    onError: (action: any, error) => {
       this.toastService.error('Unable to save schedule item');
       return ScheduleItemActions.saveScheduleItemError(error);
     }
