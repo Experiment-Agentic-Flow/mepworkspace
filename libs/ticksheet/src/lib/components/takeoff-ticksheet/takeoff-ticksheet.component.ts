@@ -23,7 +23,8 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  LicenseFacade
+  LicenseFacade,
+  ItemSource
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -402,7 +403,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.tickSheetDataGrid.instance.cellValue(0, 'itemId', customItem.fittingEntryId);
           this.tickSheetDataGrid.instance.cellValue(0, 'itemSource', customItem.itemSource);
 
-          if(customItem.itemSource == 'cust') {
+          if(customItem.itemSource == ItemSource.Custom) {
             this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
           } else {
             this.tickSheetDataGrid.instance.cellValue(0, 'customItem', false);
@@ -874,7 +875,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'itemSource', event.itemSource);
 
-        if (event.fittingEntryId.startsWith('cust_') && event.itemSource == 'cust') {
+        if (event.fittingEntryId.startsWith('cust_') && event.itemSource == ItemSource.Custom) {
           isCustomItem = true;
           this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         } else {
