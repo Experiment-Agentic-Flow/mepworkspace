@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Store } from '@ngrx/store';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsEffects } from './schedule-items.effects';
 import { ReplaySubject, of, throwError } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -69,14 +68,14 @@ describe('Schedule Item Effects', () => {
     });
   });
 
-  describe('saveScheduleitem$', () => {
+  describe('saveScheduleItem$', () => {
     it('should call saveScheduleItem with schedule item', () => {
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
       const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
       scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem').and.returnValue(of('1'));
 
       actions$.next(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id' }));
-      subject.saveScheduleitem$.subscribe();
+      subject.saveScheduleItem$.subscribe();
 
       expect(scheduleItemsService.saveScheduleItem).toHaveBeenCalledWith({ id: 'scheduleitem-id' });
     });
@@ -89,7 +88,7 @@ describe('Schedule Item Effects', () => {
       actions$.next(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id' }));
 
       const emits = [];
-      subject.saveScheduleitem$.subscribe((action)=> {
+      subject.saveScheduleItem$.subscribe((action)=> {
         emits.push(action);
       });
 
@@ -106,7 +105,7 @@ describe('Schedule Item Effects', () => {
       actions$.next(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id' }));
      
       const emits = [];
-      subject.saveScheduleitem$.subscribe((action)=> {
+      subject.saveScheduleItem$.subscribe((action)=> {
         emits.push(action);
       });
 
@@ -114,5 +113,4 @@ describe('Schedule Item Effects', () => {
       expect(toastSpy).toHaveBeenCalled();
     });
   });
-
 });

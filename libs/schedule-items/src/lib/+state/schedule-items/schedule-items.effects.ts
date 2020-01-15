@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
-import { tap, mapTo, map } from 'rxjs/operators';
+import { mapTo } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -16,17 +16,17 @@ export class ScheduleItemsEffects {
   @Effect()
   loadScheduleItems$ = this.actions$.pipe(
     ofType(ScheduleItemActions.loadScheduleItems.type),
-    mapTo(ScheduleItemActions.scheduleItemsLoadSuccess([])),
+    mapTo(ScheduleItemActions.scheduleItemsLoadSuccess([]))
   );
 
   @Effect()
   loadScheduleItemTypes$ = this.actions$.pipe(
     ofType(ScheduleItemActions.loadScheduleItemTypes.type),
-    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([])),
+    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([]))
   );
 
   @Effect()
-  saveScheduleitem$ = this.dataPersistence.pessimisticUpdate(ScheduleItemActions.saveScheduleItem.type, {
+  saveScheduleItem$ = this.dataPersistence.pessimisticUpdate(ScheduleItemActions.saveScheduleItem.type, {
     run: (action: any) => {
       return this.scheduleItemsService.saveScheduleItem(action.payload).pipe(
         mapTo(ScheduleItemActions.saveScheduleItemSuccess(action.payload))

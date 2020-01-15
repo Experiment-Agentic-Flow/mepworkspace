@@ -12,8 +12,8 @@ export class LocalizedQuantityType {
 }
 @Component({
   selector: 'mep-scheduleitems-list',
-  templateUrl: './scheduleitems-list.component.html',
-  styleUrls: ['./scheduleitems-list.component.scss'],
+  templateUrl: './schedule-items-list.component.html',
+  styleUrls: ['./schedule-items-list.component.scss'],
   providers: [GridRowManagerService]
 })
 export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -40,12 +40,11 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       });
 
     this.scheduleItemsFacade.scheduleItems$.pipe(
-      take((1)),
+      take(1),
     )
       .subscribe(items => {
         this.scheduleItems = [...items];
       });
-
 
     this.lookupColumnOptions = {
       maxLength: 100,
@@ -108,7 +107,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
   }
 
   private saveNewSchedleItem(addedItem: ScheduleItem) {
-    this.scheduleItemsFacade.saveScheduleitem(addedItem);
+    this.scheduleItemsFacade.saveScheduleItem(addedItem);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {

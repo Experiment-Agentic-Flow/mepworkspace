@@ -5,7 +5,7 @@ describe('Schedule Items Selectors', () => {
     const storeState = { scheduleitems: { 
       scheduleItems: [{ id: '1', description: 'schedule item'}] } 
     };
-    const results = scheduleItemsQuery.getScheduleitems(storeState);
+    const results = scheduleItemsQuery.getScheduleItems(storeState);
 
     expect(results.length).toBe(1);
     expect(results[0]).toEqual(<any>{ id: '1', description: 'schedule item'});
