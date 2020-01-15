@@ -18,6 +18,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 const initialState = {
   Error: {
@@ -85,7 +86,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    UserConfig.trimbleId = 'test';
+    UserConfig.trimbleIdEditMode = 'test';
 
     (component as any).setPrimaryButtonText();
 
@@ -93,7 +94,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    UserConfig.trimbleId = null;
+    UserConfig.trimbleIdEditMode = null;
 
     (component as any).setPrimaryButtonText();
 
@@ -107,4 +108,27 @@ describe('ProductSelectorShellComponent', () => {
 
     expect(component.enablePrimaryButton).toEqual(false);
   });
+
+  using
+    .cases(['', 0], [undefined, 0], [null, 0], ['12345', 1])
+    .it(
+      'Check edit mode',
+      (trimbleIdEditMode: string, getProductByIdCalls: number) => {
+        spyOn(
+          (component as any).dataAccessService,
+          'getProductById'
+        ).and.returnValue(of({}));
+
+        spyOn(UserConfig, 'setBoundObject').and.callFake(url => {
+          UserConfig.trimbleIdEditMode = trimbleIdEditMode;
+          return UserConfig.stringEmpty;
+        });
+
+        component.ngOnInit();
+
+        expect(
+          (component as any).dataAccessService.getProductById
+        ).toHaveBeenCalledTimes(getProductByIdCalls);
+      }
+    );
 });
