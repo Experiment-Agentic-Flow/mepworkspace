@@ -162,6 +162,7 @@
               (onEditingStart)="onEditingStart($event)"
               [allowColumnResizing]="false"
               (onRowClick)="rowClicked($event)"
+              (onKeyDown)="onKeyDown($event)"
               [disabled]="runActive$ | async"
             >
               <div *transloco="let t; read: 'ticksheet'">

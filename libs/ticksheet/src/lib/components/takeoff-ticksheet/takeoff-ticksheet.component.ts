@@ -104,6 +104,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   pendingRunId = null;
   pendingRunRowIdx = null;
   userQuantityEdit = false;
+
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
   //returns Thu Jan 01 1970 00:00:00 GMT-0700 (Mountain Standard Time)
@@ -627,9 +628,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+
   onCellPrepared(e) {
     if (e.data) {
       e.data.isValid = this.isValidRecord(e.data);
+    }
+  }
+
+  onKeyDown(event) {
+    if(event.event.key === 'Escape'){
+      this.cancelEdit({ cancelBubble: false });
     }
   }
 
