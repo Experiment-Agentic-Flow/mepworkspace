@@ -5,7 +5,6 @@
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 
-import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -71,10 +70,7 @@ describe('FiltersComponent', () => {
 
     component = fixture.componentInstance;
     fixture.detectChanges();
-    // Create the input element. Use a copy of it.
-    inputElement = Object.assign(
-      fixture.debugElement.query(By.css('.input')).nativeElement
-    );
+    inputElement = document.createElement('div');
   });
 
   afterEach(() => {
