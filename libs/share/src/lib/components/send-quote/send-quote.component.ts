@@ -17,7 +17,7 @@ export class SendQuoteComponent implements OnInit {
   @Input() numSelected: number;
 
   @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
-  @ViewChild('submitQuoteForm', {static:false}) submitQuoteForm: ElementRef;
+  @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
 
   vendorList;
@@ -63,13 +63,16 @@ export class SendQuoteComponent implements OnInit {
   startEditSubject() {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
-      this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+      this.selectVendorQuoteTitleInput();
     },0); 
   }
 
   endEditSubject() {
-    if(this.sendQuoteModel.subject && this.sendQuoteModel.subject.length > 0) {
+    if(this.submitQuoteForm.form.controls['send-quote-title'].valid) {
       this.editingSubject = false;
+    }
+    else {
+      this.selectVendorQuoteTitleInput();
     }
   }
 
