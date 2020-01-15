@@ -44,7 +44,14 @@ export class ProductSelectorShellComponent implements OnInit {
     }
 
     this.setPrimaryButtonText();
+    this.setTrimbleId();
+    this.setError();
+  }
 
+  /**
+   * Sets trimble id
+   */
+  setTrimbleId() {
     this.storeTrimbleId
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
@@ -55,7 +62,12 @@ export class ProductSelectorShellComponent implements OnInit {
           error_code: null
         });
       });
+  }
 
+  /**
+   * Sets error
+   */
+  setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(data => {
       this.currentError = data ? JSON.stringify(data) : null;
       this.parsedValue = JSON.stringify({

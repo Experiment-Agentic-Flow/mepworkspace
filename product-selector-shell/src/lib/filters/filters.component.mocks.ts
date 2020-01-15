@@ -17,6 +17,11 @@ export class FiltersComponentDataMocks {
     'BALANCINGVALVE',
     'BALLVALVE'
   ];
+
+  static get divElement() {
+    return 'div';
+  }
+
   static readonly manufacturers = [
     {
       id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
