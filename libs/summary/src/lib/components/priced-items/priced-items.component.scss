@@ -139,6 +139,7 @@
 
 ::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip:hover .multiquote-tooltip-popup {
     display: block;
+    z-index: 1;
 }
 
 #send-quote-button {

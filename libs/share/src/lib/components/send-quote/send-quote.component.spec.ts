@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
-import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
+import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
 import { Directive, forwardRef, Input } from '@angular/core';
+import { By } from '@angular/platform-browser';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -60,6 +61,16 @@ describe('SendQuoteComponent', () => {
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     component.sendQuoteModel = sendQuoteModel;
+
+    const fb = new FormBuilder();
+    const formGroup = fb.group({
+      'send-quote-title': {
+        valid: true
+      }
+    });
+    component.submitQuoteForm = <NgForm>{
+      form: formGroup
+    };
 
     fixture.detectChanges();
   });
@@ -123,7 +134,15 @@ describe('SendQuoteComponent', () => {
 
   it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
     component.editingSubject = true;
-    component.sendQuoteModel.subject = "";
+    const fb2 = new FormBuilder();
+    const formGroup2 = fb2.group({
+      'send-quote-title': {
+        valid: false
+      }
+    });
+
+    component.submitQuoteForm.form.controls['send-quote-title'].setErrors({'required': true});
+
     component.endEditSubject();
     expect(component.editingSubject).toEqual(true);
   });
