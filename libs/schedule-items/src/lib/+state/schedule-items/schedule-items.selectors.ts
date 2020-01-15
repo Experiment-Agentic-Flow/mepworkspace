@@ -3,7 +3,7 @@ import { ScheduleItemsState, SCHEDULEITEMS_FEATURE_KEY } from "./schedule-items.
 
 const getScheduleItemsState = createFeatureSelector<ScheduleItemsState>(SCHEDULEITEMS_FEATURE_KEY);
 
-const getScheduleitems = createSelector(
+const getScheduleItems = createSelector(
   getScheduleItemsState,
   (state: ScheduleItemsState) => state.scheduleItems
 );
@@ -14,6 +14,6 @@ const getScheduleItemTypes = createSelector(
 );
 
 export const scheduleItemsQuery = {
-  getScheduleitems,
+  getScheduleItems,
   getScheduleItemTypes,
 };

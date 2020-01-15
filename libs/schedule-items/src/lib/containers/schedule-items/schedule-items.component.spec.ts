@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { ScheduleItemsComponent } from './schedule-items.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ScheduleItemsListComponent } from '../../components/schedule-items-list/scheduleitems-list.component';
+import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 
 describe('ScheduleItemsComponent', () => {
   let component: ScheduleItemsComponent;

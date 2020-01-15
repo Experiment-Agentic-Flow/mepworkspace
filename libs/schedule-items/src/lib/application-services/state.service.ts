@@ -1,5 +1,6 @@
 import { Observable } from "rxjs";
 
 export abstract class StateService {
-    selectedEstimateId$: Observable<string>;
+  selectedEstimateId$: Observable<string>;
+  isUkLicense$: Observable<boolean>;
 }
