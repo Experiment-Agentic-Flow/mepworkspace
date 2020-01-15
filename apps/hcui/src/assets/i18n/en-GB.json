@@ -361,7 +361,7 @@
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
-    "addTakeoffText": "Click the drawing to takeoff items\n or type a quantity in the table.",
+    "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
     "drawingScaleMessage": "You must set your drawing scale before you ",
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",

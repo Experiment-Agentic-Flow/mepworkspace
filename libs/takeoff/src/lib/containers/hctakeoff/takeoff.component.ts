@@ -102,7 +102,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     position: 'absolute',
     top: '75px',
     left: '40%',
-    width: '300px'
+    width: '330px'
   };
 
   tools: Array<CanvasCommand>;
