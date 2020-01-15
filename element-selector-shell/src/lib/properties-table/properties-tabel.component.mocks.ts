@@ -4,6 +4,7 @@
 
 import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { of } from 'rxjs';
+import * as _ from 'lodash';
 
 export class PropertiesTableComponentMocks {
   static divMock = document.createElement('div') as HTMLElement;
@@ -14,22 +15,10 @@ export class PropertiesTableComponentMocks {
 
   private static get diameterList() {
     return [
-      this.testDiameter12WithoutUnit,
-      {
-        ...this.testDiameter12WithoutUnit,
-        displayValue: '14',
-        value: '14'
-      },
-      {
-        ...this.testDiameter12WithoutUnit,
-        displayValue: '14',
-        value: '14'
-      },
-      {
-        ...this.testDiameter12WithoutUnit,
-        displayValue: '16',
-        value: '16'
-      }
+      this.generateDiameter({ value: 12 }),
+      this.generateDiameter({ value: 14 }),
+      this.generateDiameter({ value: 14 }),
+      this.generateDiameter({ value: 16 })
     ];
   }
 
@@ -42,7 +31,7 @@ export class PropertiesTableComponentMocks {
   }
 
   static get itemMock() {
-    return this.testDiameterDN10;
+    return this.generateDNDiameter({ displayValue: 'DN 10' });
   }
 
   static get getManufacturersAndProductLines() {
@@ -69,21 +58,13 @@ export class PropertiesTableComponentMocks {
       ...[
         {
           ...PropertiesTableComponentMocks.divMock,
-          getElementsByClassName: () => {
-            return {
-              item: index => {
-                return PropertiesTableComponentMocks.divMock;
-              }
-            };
-          }
+          getElementsByClassName: () => ({
+            item: () => PropertiesTableComponentMocks.divMock
+          })
         }
       ],
-      item: () => {
-        return PropertiesTableComponentMocks.divMock;
-      },
-      namedItem: () => {
-        return PropertiesTableComponentMocks.divMock;
-      }
+      item: () => PropertiesTableComponentMocks.divMock,
+      namedItem: () => PropertiesTableComponentMocks.divMock
     };
   }
 
@@ -96,33 +77,23 @@ export class PropertiesTableComponentMocks {
   }
 
   static get keyDownEvent() {
-    return {
-      event: { type: 'keydown' },
-      value: 'Flex Pipe'
-    };
+    return { event: { type: 'keydown' }, value: 'Flex Pipe' };
   }
 
   static get selectableItem() {
-    return [this.testDiameterDN10];
+    return [this.generateDNDiameter({ displayValue: 'DN 10' })];
   }
 
   static get selectableItems() {
     return [
-      this.testDiameterDN10,
-      {
-        ...this.testDiameterDN10,
-        displayValue: 'DN 11',
-        value: 'DN11'
-      }
+      this.generateDNDiameter({ displayValue: 'DN 10' }),
+      this.generateDNDiameter({ displayValue: 'DN 11' })
     ];
   }
 
   static get selectedItemInList() {
     return [
-      {
-        property: 'Type',
-        selectedValue: this.testTypeFlexPipe
-      }
+      { property: 'Type', selectedValue: this.generateType('Flex Pipe') }
     ];
   }
 
@@ -148,8 +119,9 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectedItem() {
+    const diameter = this.generateDiameter({ value: 12 });
     return {
-      ...this.testDiameter12WithoutUnit,
+      ...diameter,
       value: 'Test',
       searchValue: 'Test'
     };
@@ -158,22 +130,12 @@ export class PropertiesTableComponentMocks {
   static get selectableProperties() {
     return {
       Type: [
-        this.testDiameter12WithoutUnit,
-        {
-          ...this.testDiameter12WithoutUnit,
-          value: '14',
-          displayValue: '14',
-          softSelected: true
-        }
+        this.generateDiameter({ value: 12 }),
+        this.generateDiameter({ value: 14, softSelected: true })
       ],
       Diameter: [
-        this.testDiameter12WithoutUnit,
-        {
-          ...this.testDiameter12WithoutUnit,
-          value: '16',
-          displayValue: '16',
-          disabled: true
-        }
+        this.generateDiameter({ value: 12 }),
+        this.generateDiameter({ value: 16, softSelected: true })
       ]
     };
   }
@@ -181,19 +143,19 @@ export class PropertiesTableComponentMocks {
   static get selectedItems() {
     return [
       {
-        selectedValue: {
-          ...this.testDiameterDN10,
-          value: '12',
-          displayValue: '12'
-        },
+        // TO_DO_RAI not correct for type property
+        selectedValue: this.generateDiameter({
+          value: 12,
+          measureUnit: MeasureUnit.DN
+        }),
         property: 'Type'
       },
       {
-        selectedValue: {
-          ...this.testDiameterDN10,
-          value: '12',
-          displayValue: '12'
-        },
+        // TO_DO_RAI not correct for DN unit to have that value
+        selectedValue: this.generateDiameter({
+          value: 12,
+          measureUnit: MeasureUnit.DN
+        }),
         property: 'Diameter1'
       }
     ];
@@ -202,24 +164,24 @@ export class PropertiesTableComponentMocks {
   static get selectedTypeItem() {
     return [
       {
-        selectedValue: {
-          ...this.testDiameterDN10,
-          value: '12',
-          displayValue: '12'
-        },
+        // TO_DO_RAI not correct for type property
+        selectedValue: this.generateDiameter({
+          value: 12,
+          measureUnit: MeasureUnit.DN
+        }),
         property: 'Type'
       }
     ];
   }
 
   static get selectedDiameter16Item() {
+    // TO_DO_RAI not correct for DN unit to have that value
     return [
       {
-        selectedValue: {
-          ...this.testDiameterDN10,
-          value: '16',
-          displayValue: '16'
-        },
+        selectedValue: this.generateDiameter({
+          value: 16,
+          measureUnit: MeasureUnit.DN
+        }),
         property: 'Diameter1'
       }
     ];
@@ -228,10 +190,10 @@ export class PropertiesTableComponentMocks {
   static get selectedDiameter12Item() {
     return [
       {
-        selectedValue: {
-          ...this.testDiameter12WithoutUnit,
+        selectedValue: this.generateDiameter({
+          value: 12,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Diameter1'
       }
     ];
@@ -240,22 +202,34 @@ export class PropertiesTableComponentMocks {
   static get selectablePropertiesWithOneDisabledTypeItem() {
     return {
       ['Type']: [
-        this.testTypeFlexPipe,
+        // TO_DO_RAI before for flexible we had search value not display value
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Pipe',
-          value: 'Pipe'
+          displayValue: '12',
+          value: '12',
+          disabled: false,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         },
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Rectangular Pipe',
-          value: 'Rectangular Pipe',
-          disabled: true
+          displayValue: '14',
+          value: '14',
+          disabled: false,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         },
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Round Pipe',
-          value: 'Round Pipe'
+          displayValue: '14',
+          value: '14',
+          disabled: true,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
+        },
+        {
+          displayValue: '16',
+          value: '16',
+          disabled: false,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         }
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
@@ -267,25 +241,32 @@ export class PropertiesTableComponentMocks {
     return {
       ['Type']: [
         {
-          ...this.testTypeFlexPipe,
-          disabled: true
+          displayValue: '12',
+          value: '12',
+          disabled: true,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         },
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Pipe',
-          value: 'Pipe'
+          displayValue: '14',
+          value: '14',
+          disabled: false,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         },
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Rectangular Pipe',
-          value: 'Rectangular Pipe',
-          disabled: true
+          displayValue: '14',
+          value: '14',
+          disabled: true,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         },
         {
-          ...this.testTypeFlexPipe,
-          displayValue: 'Round Pipe',
-          value: 'Round Pipe',
-          disabled: true
+          displayValue: '16',
+          value: '16',
+          disabled: true,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         }
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
@@ -297,9 +278,11 @@ export class PropertiesTableComponentMocks {
     return {
       ['Type']: [
         {
-          ...this.testTypeFlexPipe,
           displayValue: '-',
-          value: '-'
+          value: '-',
+          disabled: false,
+          softSelected: false,
+          measureUnit: MeasureUnit.none
         }
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
@@ -311,7 +294,13 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Type',
-        selectedValue: this.testTypeCover
+        selectedValue: {
+          value: 'Cover',
+          displayValue: 'Cover',
+          disabled: false,
+          softSelected: true,
+          measureUnit: MeasureUnit.none
+        }
       }
     ];
   }
@@ -320,11 +309,7 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Diameter1Description',
-        selectedValue: {
-          ...this.testDiameter12WithoutUnit,
-          value: '89',
-          displayValue: '89'
-        }
+        selectedValue: this.generateDiameter({ value: 89 })
       }
     ];
   }
@@ -558,21 +543,13 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Diameter1',
-        selectedValue: {
-          ...this.testDiameter12WithoutUnit,
-          softSelected: true
-        }
+        selectedValue: this.generateDiameter({ value: 12, softSelected: true })
       }
     ];
   }
 
   static get selectedItemWithInvalidSelectedValue() {
-    return [
-      {
-        property: 'Type',
-        selectedValue: undefined
-      }
-    ];
+    return [{ property: 'Type', selectedValue: undefined }];
   }
 
   static get selectedItemWithInvalidDisplayValue() {
@@ -580,8 +557,11 @@ export class PropertiesTableComponentMocks {
       {
         property: 'Type',
         selectedValue: {
-          ...this.testTypeCover,
-          displayValue: undefined
+          value: 'Cover',
+          displayValue: undefined,
+          disabled: false,
+          softSelected: true,
+          measureUnit: MeasureUnit.none
         }
       }
     ];
@@ -592,26 +572,20 @@ export class PropertiesTableComponentMocks {
       {
         property: 'Type',
         selectedValue: {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: MeasureUnit.none,
+          disabled: false,
+          softSelected: false
         }
       },
       {
         property: 'Diameter2Description',
-        selectedValue: {
-          ...this.testDiameter12WithoutUnit,
-          value: '22',
-          displayValue: '22'
-        }
+        selectedValue: this.generateDiameter({ value: 22 })
       },
       {
         property: 'Diameter3Description',
-        selectedValue: {
-          ...this.testDiameter12WithoutUnit,
-          value: '18',
-          displayValue: '18'
-        }
+        selectedValue: this.generateDiameter({ value: 18 })
       }
     ];
   }
@@ -624,37 +598,41 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         },
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F'
+          displayValue: 'Cross F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         }
       ],
       Diameter1Description: [
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28)
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter2Description: [
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28)
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        this.generateDiameterWithSortingValue(12),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        this.generateDiameterWithSortingValue(12),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -663,37 +641,41 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         },
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F'
+          displayValue: 'Cross F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         }
       ],
       Diameter1Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28, true)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28)
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        this.generateDiameterWithSortingValue(12),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -702,37 +684,41 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         },
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F'
+          displayValue: 'Cross F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         }
       ],
       Diameter1Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22, true),
-        this.generateDiameterWithSortingValue(28, true)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28)
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        this.generateDiameterWithSortingValue(12),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -745,38 +731,41 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         },
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          disabled: true
+          measureUnit: 0,
+          disabled: true,
+          softSelected: false
         }
       ],
       Diameter1Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28, true)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -785,38 +774,41 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F'
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
         },
         {
-          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          disabled: true
+          measureUnit: 0,
+          disabled: true,
+          softSelected: false
         }
       ],
       Diameter1Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28, true)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18, true),
-        this.generateDiameterWithSortingValue(22),
-        this.generateDiameterWithSortingValue(28, true)
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter3Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        this.generateDiameterWithSortingValue(12, true),
-        this.generateDiameterWithSortingValue(15, true),
-        this.generateDiameterWithSortingValue(18)
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -899,38 +891,6 @@ export class PropertiesTableComponentMocks {
       }
     ];
   }
-
-  private static readonly testDiameter12WithoutUnit = {
-    displayValue: '12',
-    value: '12',
-    disabled: false,
-    softSelected: false,
-    measureUnit: MeasureUnit.none
-  };
-
-  private static readonly testDiameterDN10 = {
-    displayValue: 'DN 10',
-    value: 'DN10',
-    measureUnit: MeasureUnit.DN,
-    disabled: false,
-    softSelected: false
-  };
-
-  private static readonly testTypeFlexPipe = {
-    value: 'Flex Pipe',
-    searchValue: 'Flex Pipe',
-    disabled: false,
-    softSelected: false,
-    measureUnit: MeasureUnit.none
-  };
-
-  private static readonly testTypeCover = {
-    value: 'Cover',
-    displayValue: 'Cover',
-    disabled: false,
-    softSelected: true,
-    measureUnit: MeasureUnit.none
-  };
 
   private static readonly testRoundEndpicedDiam16 = {
     id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
@@ -1934,12 +1894,100 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static generateDiameterWithSortingValue(
-    value: number,
+  /**
+   * Generates type
+   * @param value string
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @returns Obj - Returns a specified type based on the input data.
+   */
+  private static generateType(
+    value: string,
+    disabled = false,
+    softSelected = false
+  ) {
+    return {
+      value,
+      searchValue: value,
+      disabled,
+      softSelected,
+      measureUnit: MeasureUnit.none
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value number
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDNDiameter({
+    displayValue,
+    disabled = false,
+    softSelected = false
+  }: {
+    displayValue: string;
+    disabled?: boolean;
+    softSelected?: boolean;
+  }) {
+    return {
+      displayValue,
+      value: _.replace(displayValue, ' ', ''),
+      disabled,
+      softSelected,
+      measureUnit: MeasureUnit.DN
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value number
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDiameter({
+    value,
     disabled = false,
     softSelected = false,
     measureUnit = MeasureUnit.none
-  ) {
+  }: {
+    value: number;
+    disabled?: boolean;
+    softSelected?: boolean;
+    measureUnit?: MeasureUnit;
+  }) {
+    return {
+      value: value.toString,
+      displayValue: value.toString,
+      disabled,
+      softSelected,
+      measureUnit
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value number
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDiameterWithSortingValue({
+    value,
+    disabled = false,
+    softSelected = false,
+    measureUnit = MeasureUnit.none
+  }: {
+    value: number;
+    disabled?: boolean;
+    softSelected?: boolean;
+    measureUnit?: MeasureUnit;
+  }) {
     return {
       value: value.toString,
       displayValue: value.toString,
