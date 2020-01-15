@@ -490,70 +490,6 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  // static get componentsQueryResultWithCorrectTrimbleId() {
-  //   return [
-  //     this.testRoundEndpicedDiam16,
-  //     {
-  //       ...this.testRoundEndpicedDiam16,
-  //       id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-  //       attributeSets: {
-  //         item: {
-  //           data: {
-  //             name: 'Cover 89'
-  //           }
-  //         },
-  //         catalogArticle: {
-  //           data: {
-  //             Diameter1Description: '89',
-  //             Diameter1: 89,
-  //             Length2: 39,
-  //             ExternalLength1: 38
-  //           }
-  //         }
-  //       },
-  //       binaries: {
-  //         ModelGeometryTrimBim: {
-  //           fileName:
-  //             '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
-  //           url:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
-  //           permanentUrl:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
-  //         }
-  //       }
-  //     },
-  //     {
-  //       ...this.testRoundEndpicedDiam16,
-  //       id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
-  //       attributeSets: {
-  //         item: {
-  //           data: {
-  //             name: 'Cover 52'
-  //           }
-  //         },
-  //         catalogArticle: {
-  //           data: {
-  //             Diameter1Description: '52',
-  //             Diameter1: 52,
-  //             Length2: 14,
-  //             ExternalLength1: 32
-  //           }
-  //         }
-  //       },
-  //       binaries: {
-  //         ModelGeometryTrimBim: {
-  //           fileName:
-  //             'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
-  //           url:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
-  //           permanentUrl:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
-  //         }
-  //       }
-  //     }
-  //   ];
-  // }
-
   static get componentsQueryResultWithoutTrimbleId() {
     return [
       this.testRoundEndpicedDiam16,
@@ -656,11 +592,9 @@ export class PropertiesTableComponentMocks {
       {
         property: 'Type',
         selectedValue: {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         }
       },
       {
@@ -690,99 +624,37 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         },
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross F/F/F/F'
         }
       ],
       Diameter1Description: [
-        this.testDiameter15WithSortingValue,
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28
-        }
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28)
       ],
       Diameter2Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28
-        }
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28)
       ],
       Diameter3Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        }
+        this.generateDiameterWithSortingValue(12),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ],
       Diameter4Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12
-        },
-        this.testDiameter15WithSortingValue,
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        }
+        this.generateDiameterWithSortingValue(12),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ]
     };
   }
@@ -791,123 +663,37 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         },
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross F/F/F/F'
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28, true)
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28)
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18)
       ]
     };
   }
@@ -916,99 +702,37 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         },
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross F/F/F/F'
         }
       ],
       Diameter1Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          disabled: true
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: true
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: true
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22, true),
+        this.generateDiameterWithSortingValue(28, true)
       ],
       Diameter2Description: [
-        { ...this.testDiameter15WithSortingValue, measureUnit: 0 },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28
-        }
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28)
       ],
       Diameter3Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12
-        },
-        this.testDiameter15WithSortingValue,
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        }
+        this.generateDiameterWithSortingValue(12),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ],
       Diameter4Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          disabled: true
-        },
-        {
-          ...this.testDiameter15WithSortingValue,
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18)
       ]
     };
   }
@@ -1021,123 +745,38 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         },
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          disabled: true,
-          softSelected: false
+          disabled: true
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28, true)
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28)
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18)
       ]
     };
   }
@@ -1146,123 +785,38 @@ export class PropertiesTableComponentMocks {
     return {
       Type: [
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          disabled: false,
-          softSelected: false
+          displayValue: 'Cross Distributor F/F/F/F'
         },
         {
+          ...this.testTypeFlexPipe,
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          disabled: true,
-          softSelected: false
+          disabled: true
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28, true)
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18, true),
+        this.generateDiameterWithSortingValue(22),
+        this.generateDiameterWithSortingValue(28, true)
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15),
+        this.generateDiameterWithSortingValue(18)
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue(12, true),
+        this.generateDiameterWithSortingValue(15, true),
+        this.generateDiameterWithSortingValue(18)
       ]
     };
   }
@@ -1352,15 +906,6 @@ export class PropertiesTableComponentMocks {
     disabled: false,
     softSelected: false,
     measureUnit: MeasureUnit.none
-  };
-
-  private static readonly testDiameter15WithSortingValue = {
-    value: '15',
-    displayValue: '15',
-    measureUnit: MeasureUnit.none,
-    sortingValue: 15,
-    disabled: false,
-    softSelected: false
   };
 
   private static readonly testDiameterDN10 = {
@@ -2388,4 +1933,20 @@ export class PropertiesTableComponentMocks {
       }
     }
   };
+
+  private static generateDiameterWithSortingValue(
+    value: number,
+    disabled = false,
+    softSelected = false,
+    measureUnit = MeasureUnit.none
+  ) {
+    return {
+      value: value.toString,
+      displayValue: value.toString,
+      sortingValue: value,
+      disabled,
+      softSelected,
+      measureUnit
+    };
+  }
 }
