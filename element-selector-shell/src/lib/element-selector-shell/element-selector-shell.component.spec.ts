@@ -5,35 +5,121 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 
 import { ElementSelectorShellComponent } from './element-selector-shell.component';
 import { FiltersComponent } from '../filters/filters.component';
 import { PropertiesTableComponent } from '../properties-table/properties-table.component';
 import { TreeViewComponent } from '../tree-view/tree-view.component';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
+import {
+  UtilsService,
+  SelectableProperties,
+  MeasureUnit
+} from '@contentselectorworkspacenew/es/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import {
+  ErrorState,
+  TreeViewState,
+  SelectablePropertiesState,
+  FiltersState,
+  TrimbleIdState
+} from '../+state/es-shell.reducer';
 
 describe('ElementSelectorShellComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    TreeView: TreeViewState;
+    SelectableProperties: SelectablePropertiesState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+  }>;
+
   let component: ElementSelectorShellComponent;
   let fixture: ComponentFixture<ElementSelectorShellComponent>;
   let errorService: ErrorHandlerService;
 
-  const storeMock = {
-    pipe() {
-      return of({
-        selectablePropertiesHeader: [],
-        selectablePropertiesContent: [],
-        components: []
-      });
-    },
-    dispatch() {}
+  const newValue = 'test_value';
+  const noDataWarning = false;
+
+  const testManufacturers = [
+    {
+      id: 'test_id',
+      name: 'test_name',
+      productLineList: [],
+      categories: undefined,
+      disabled: false
+    }
+  ];
+
+  const testSelectablePropContent: SelectableProperties = {
+    type: [
+      {
+        displayValue: 'displayValue_Type',
+        value: 'value_Type',
+        measureUnit: MeasureUnit.none,
+        sortingValue: 'sortingValue_Type',
+        disabled: false,
+        softSelected: false
+      }
+    ],
+    d1: [
+      {
+        displayValue: 'displayValue_D1',
+        value: 'value_D1',
+        measureUnit: MeasureUnit.DN,
+        sortingValue: 'sortingValue_D1',
+        disabled: false,
+        softSelected: false
+      }
+    ]
   };
+
+  const testSelectablePropHeader: Property[] = [
+    {
+      propertyName: 'propertyName_1',
+      sortingPropertyName: 'sortingPropertyName_1',
+      translationKey: 'translationKey_1'
+    },
+    {
+      propertyName: 'propertyName_2',
+      sortingPropertyName: 'sortingPropertyName_2',
+      translationKey: 'translationKey_2'
+    }
+  ];
+
+  const mockedState = {
+    Error: {
+      error: newValue
+    },
+    TreeView: {
+      manufacturers: testManufacturers,
+      noContent: noDataWarning,
+      showTreeViewLoading: false
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: testSelectablePropContent,
+      selectablePropertiesHeader: testSelectablePropHeader,
+      components: [],
+      showSelectablePropertiesLoading: false,
+      noContent: false
+    },
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine',
+      fittingsList: ['test-fitting']
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
+    }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [
@@ -51,7 +137,7 @@ describe('ElementSelectorShellComponent', () => {
 
       providers: [
         ErrorHandlerService,
-        { provide: Store, useValue: storeMock },
+        provideMockStore({ initialState: mockedState }),
         UtilsService,
         {
           provide: 'msdsApiUrl',
@@ -59,7 +145,15 @@ describe('ElementSelectorShellComponent', () => {
         }
       ]
     }).compileComponents();
-
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        TreeView: TreeViewState;
+        SelectableProperties: SelectablePropertiesState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+      }>
+    >(Store);
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -101,36 +195,111 @@ describe('ElementSelectorShellComponent', () => {
       expect(component.primaryButtonTextName).toEqual(expectedResult);
     });
 
-  it('unsubscribes when destroyed', () => {
-    const spyTrimbleId = spyOn(
-      component.trimbleIdSub,
-      'unsubscribe'
-    ).and.callThrough();
-    const spySelPropSub = spyOn(
-      component.selPropsSub,
-      'unsubscribe'
-    ).and.callThrough();
-
-    component.ngOnDestroy();
-
-    expect(spyTrimbleId).toHaveBeenCalledTimes(1);
-    expect(spySelPropSub).toHaveBeenCalledTimes(1);
-  });
-
-  it('when subscribe is null', () => {
-    component.trimbleIdSub = null;
-    component.selPropsSub = null;
-    component.ngOnDestroy();
-
-    expect(component.trimbleIdSub).toBeNull();
-    expect(component.selPropsSub).toBeNull();
-  });
-
-  it('check if there is content or not', () => {
-    spyOn((component as any).storeTrimbleId, 'pipe').and.returnValue(of(null));
+  it('onInit', () => {
+    spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
+    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
+    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
+    spyOn(component as any, 'setError').and.callFake(() => {});
+    spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(
+      () => {}
+    );
 
     component.ngOnInit();
 
-    expect(component.enablePrimaryButton).toEqual(false);
+    expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
+    expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+    expect((component as any).setNumberOfPropertyColumns).toHaveBeenCalledTimes(
+      1
+    );
+    expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
+    .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
+      store.setState({
+        ...mockedState,
+        TrimbleId: { trimbleId: returnedTrimbleId }
+      });
+      component.currentError = undefined;
+
+      component.setTrimbleId();
+
+      expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+      expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
+    });
+
+  using
+    .cases(
+      [
+        {
+          selectablePropertiesContent: {},
+          selectablePropertiesHeader: undefined,
+          components: [],
+          showSelectablePropertiesLoading: false,
+          noContent: false
+        },
+        0
+      ],
+      [
+        {
+          selectablePropertiesContent: {},
+          selectablePropertiesHeader: [{ propertyName: 'Type' }],
+          components: [],
+          showSelectablePropertiesLoading: false,
+          noContent: false
+        },
+        2
+      ]
+    )
+    .it(
+      'setNumberOfPropertyColumns',
+      (selectablePropertiesState, expectedNumberofColumns) => {
+        store.setState({
+          ...mockedState,
+          SelectableProperties: selectablePropertiesState
+        });
+
+        component.setNumberOfPropertyColumns();
+
+        expect(component.numberOfColumns).toEqual(expectedNumberofColumns);
+      }
+    );
+
+  using
+    .cases(
+      [null, null],
+      [undefined, null],
+      ['error', JSON.stringify('error')],
+      [{ errorMessage: 'error' }, JSON.stringify({ errorMessage: 'error' })]
+    )
+    .it('setError', (mockedError, expectedCurrentError) => {
+      store.setState({
+        ...mockedState,
+        Error: { error: mockedError }
+      });
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setErrorCode(param: string) {
+          return param;
+        }
+      };
+      spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
+        () => {}
+      );
+      spyOn((component as any).handlerService, 'handleError').and.callFake(
+        () => {}
+      );
+
+      component.setError();
+
+      expect(component.currentError).toEqual(expectedCurrentError);
+      expect(
+        window[component.boundObjectName].setErrorCode
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        (component as any).handlerService.handleError
+      ).toHaveBeenCalledTimes(1);
+    });
 });
