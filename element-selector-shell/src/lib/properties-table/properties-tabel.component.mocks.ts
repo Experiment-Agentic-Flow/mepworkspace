@@ -5,8 +5,6 @@
 import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { of } from 'rxjs';
 
-// TO_DO_RAI continue to refactor the mock
-
 export class PropertiesTableComponentMocks {
   static divMock = document.createElement('div') as HTMLElement;
 
@@ -160,35 +158,21 @@ export class PropertiesTableComponentMocks {
   static get selectableProperties() {
     return {
       Type: [
+        this.testDiameter12WithoutUnit,
         {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
-        },
-        {
+          ...this.testDiameter12WithoutUnit,
           value: '14',
           displayValue: '14',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
           softSelected: true
         }
       ],
       Diameter: [
+        this.testDiameter12WithoutUnit,
         {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        },
-        {
+          ...this.testDiameter12WithoutUnit,
           value: '16',
           displayValue: '16',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
+          disabled: true
         }
       ]
     };
@@ -245,10 +229,7 @@ export class PropertiesTableComponentMocks {
     return [
       {
         selectedValue: {
-          value: '12',
-          displayValue: '12',
-          disabled: false,
-          softSelected: false,
+          ...this.testDiameter12WithoutUnit,
           measureUnit: MeasureUnit.DN
         },
         property: 'Diameter1'
@@ -354,14 +335,6 @@ export class PropertiesTableComponentMocks {
         id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 16',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -373,14 +346,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '16',
               Diameter1: 16,
@@ -414,8 +379,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
-            etag: '1567432694'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim'
           }
         }
       },
@@ -423,14 +387,6 @@ export class PropertiesTableComponentMocks {
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 89',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -442,14 +398,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '89',
               Diameter1: 89,
@@ -483,8 +431,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
-            etag: '1567432698'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
           }
         }
       },
@@ -492,14 +439,6 @@ export class PropertiesTableComponentMocks {
         id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 52',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -511,14 +450,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '52',
               Diameter1: 52,
@@ -552,8 +483,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
-            etag: '1567432703'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
           }
         }
       }
@@ -736,21 +666,17 @@ export class PropertiesTableComponentMocks {
       {
         property: 'Diameter2Description',
         selectedValue: {
+          ...this.testDiameter12WithoutUnit,
           value: '22',
-          displayValue: '22',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
+          displayValue: '22'
         }
       },
       {
         property: 'Diameter3Description',
         selectedValue: {
+          ...this.testDiameter12WithoutUnit,
           value: '18',
-          displayValue: '18',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
+          displayValue: '18'
         }
       }
     ];
@@ -766,43 +692,35 @@ export class PropertiesTableComponentMocks {
         {
           value: 'Cross Distributor F/F/F/F',
           displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         },
         {
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         }
       ],
       Diameter1Description: [
-        {
-          ...this.testDiameter15WithSortingValue,
-          measureUnit: 0
-        },
+        this.testDiameter15WithSortingValue,
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '22',
           displayValue: '22',
-          sortingValue: 22,
-          measureUnit: 0
+          sortingValue: 22
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '28',
           displayValue: '28',
-          sortingValue: 28,
-          measureUnit: 0
+          sortingValue: 28
         }
       ],
       Diameter2Description: [
@@ -810,29 +728,25 @@ export class PropertiesTableComponentMocks {
           ...this.testDiameter15WithSortingValue,
           value: '15',
           displayValue: '15',
-          sortingValue: 15,
-          measureUnit: 0
+          sortingValue: 15
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '22',
           displayValue: '22',
-          sortingValue: 22,
-          measureUnit: 0
+          sortingValue: 22
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '28',
           displayValue: '28',
-          sortingValue: 28,
-          measureUnit: 0
+          sortingValue: 28
         }
       ],
       Diameter3Description: [
@@ -840,22 +754,19 @@ export class PropertiesTableComponentMocks {
           ...this.testDiameter15WithSortingValue,
           value: '12',
           displayValue: '12',
-          sortingValue: 12,
-          measureUnit: 0
+          sortingValue: 12
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '15',
           displayValue: '15',
-          sortingValue: 15,
-          measureUnit: 0
+          sortingValue: 15
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         }
       ],
       Diameter4Description: [
@@ -863,19 +774,14 @@ export class PropertiesTableComponentMocks {
           ...this.testDiameter15WithSortingValue,
           value: '12',
           displayValue: '12',
-          sortingValue: 12,
-          measureUnit: 0
+          sortingValue: 12
         },
-        {
-          ...this.testDiameter15WithSortingValue,
-          measureUnit: 0
-        },
+        this.testDiameter15WithSortingValue,
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         }
       ]
     };
@@ -887,14 +793,12 @@ export class PropertiesTableComponentMocks {
         {
           value: 'Cross Distributor F/F/F/F',
           displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         },
         {
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         }
@@ -903,7 +807,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -911,7 +814,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: true,
           softSelected: false
@@ -919,7 +821,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -927,7 +828,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: true,
           softSelected: false
@@ -937,7 +837,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: false,
           softSelected: false
@@ -945,7 +844,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -953,7 +851,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -961,7 +858,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: false,
           softSelected: false
@@ -971,7 +867,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: false,
           softSelected: false
@@ -979,7 +874,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: false,
           softSelected: false
@@ -987,7 +881,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -997,7 +890,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: true,
           softSelected: false
@@ -1005,7 +897,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1013,7 +904,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -1028,14 +918,12 @@ export class PropertiesTableComponentMocks {
         {
           value: 'Cross Distributor F/F/F/F',
           displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         },
         {
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         }
@@ -1043,32 +931,28 @@ export class PropertiesTableComponentMocks {
       Diameter1Description: [
         {
           ...this.testDiameter15WithSortingValue,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
           sortingValue: 18,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '22',
           displayValue: '22',
           sortingValue: 22,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '28',
           displayValue: '28',
           sortingValue: 28,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         }
       ],
       Diameter2Description: [
@@ -1077,22 +961,19 @@ export class PropertiesTableComponentMocks {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '22',
           displayValue: '22',
-          sortingValue: 22,
-          measureUnit: 0
+          sortingValue: 22
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '28',
           displayValue: '28',
-          sortingValue: 28,
-          measureUnit: 0
+          sortingValue: 28
         }
       ],
       Diameter3Description: [
@@ -1100,16 +981,14 @@ export class PropertiesTableComponentMocks {
           ...this.testDiameter15WithSortingValue,
           value: '12',
           displayValue: '12',
-          sortingValue: 12,
-          measureUnit: 0
+          sortingValue: 12
         },
         this.testDiameter15WithSortingValue,
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         }
       ],
       Diameter4Description: [
@@ -1118,20 +997,17 @@ export class PropertiesTableComponentMocks {
           value: '12',
           displayValue: '12',
           sortingValue: 12,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
-          disabled: true,
-          measureUnit: 0
+          disabled: true
         },
         {
           ...this.testDiameter15WithSortingValue,
           value: '18',
           displayValue: '18',
-          sortingValue: 18,
-          measureUnit: 0
+          sortingValue: 18
         }
       ]
     };
@@ -1147,14 +1023,12 @@ export class PropertiesTableComponentMocks {
         {
           value: 'Cross Distributor F/F/F/F',
           displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         },
         {
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
           disabled: true,
           softSelected: false
         }
@@ -1163,7 +1037,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1171,7 +1044,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: true,
           softSelected: false
@@ -1179,7 +1051,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -1187,7 +1058,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: true,
           softSelected: false
@@ -1197,7 +1067,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1205,7 +1074,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: true,
           softSelected: false
@@ -1213,7 +1081,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -1221,7 +1088,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: false,
           softSelected: false
@@ -1231,7 +1097,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: true,
           softSelected: false
@@ -1239,7 +1104,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: false,
           softSelected: false
@@ -1247,7 +1111,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -1257,7 +1120,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: true,
           softSelected: false
@@ -1265,7 +1127,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1273,7 +1134,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -1288,14 +1148,12 @@ export class PropertiesTableComponentMocks {
         {
           value: 'Cross Distributor F/F/F/F',
           displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
           disabled: false,
           softSelected: false
         },
         {
           value: 'Cross F/F/F/F',
           displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
           disabled: true,
           softSelected: false
         }
@@ -1304,7 +1162,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1312,7 +1169,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: true,
           softSelected: false
@@ -1320,7 +1176,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -1328,7 +1183,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: true,
           softSelected: false
@@ -1338,7 +1192,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1346,7 +1199,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: true,
           softSelected: false
@@ -1354,7 +1206,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '22',
           displayValue: '22',
-          measureUnit: 0,
           sortingValue: 22,
           disabled: false,
           softSelected: false
@@ -1362,7 +1213,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '28',
           displayValue: '28',
-          measureUnit: 0,
           sortingValue: 28,
           disabled: true,
           softSelected: false
@@ -1372,7 +1222,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: true,
           softSelected: false
@@ -1380,7 +1229,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: false,
           softSelected: false
@@ -1388,7 +1236,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -1398,7 +1245,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '12',
           displayValue: '12',
-          measureUnit: 0,
           sortingValue: 12,
           disabled: true,
           softSelected: false
@@ -1406,7 +1252,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '15',
           displayValue: '15',
-          measureUnit: 0,
           sortingValue: 15,
           disabled: true,
           softSelected: false
@@ -1414,7 +1259,6 @@ export class PropertiesTableComponentMocks {
         {
           value: '18',
           displayValue: '18',
-          measureUnit: 0,
           sortingValue: 18,
           disabled: false,
           softSelected: false
@@ -2393,14 +2237,6 @@ export class PropertiesTableComponentMocks {
     id: 'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e',
     attributeSets: {
       item: {
-        metadata: {
-          typeName: 'StabiComponent',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:48Z',
-          lastModifiedTime: '2019-06-24T12:38:48Z',
-          state: 'Valid'
-        },
         data: {
           name: 'Cross Distributor F/F/F/F 28-28-18-18',
           manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2412,14 +2248,6 @@ export class PropertiesTableComponentMocks {
         }
       },
       catalogArticle: {
-        metadata: {
-          typeName: 'CatalogCircularDoubleTee',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:48Z',
-          lastModifiedTime: '2019-06-24T12:38:48Z',
-          state: 'Valid'
-        },
         data: {
           Angle3: 90,
           Angle4: -90,
@@ -2478,8 +2306,7 @@ export class PropertiesTableComponentMocks {
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
         permanentUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
-        etag: '1566563720'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim'
       }
     }
   };
@@ -2488,14 +2315,6 @@ export class PropertiesTableComponentMocks {
     id: 'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78',
     attributeSets: {
       item: {
-        metadata: {
-          typeName: 'StabiComponent',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:49Z',
-          lastModifiedTime: '2019-06-24T12:38:49Z',
-          state: 'Valid'
-        },
         data: {
           name: 'Cross Distributor F/F/F/F 22-22-18-18',
           manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2507,14 +2326,6 @@ export class PropertiesTableComponentMocks {
         }
       },
       catalogArticle: {
-        metadata: {
-          typeName: 'CatalogCircularDoubleTee',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:49Z',
-          lastModifiedTime: '2019-06-24T12:38:49Z',
-          state: 'Valid'
-        },
         data: {
           Angle3: 90,
           Angle4: -90,
@@ -2573,8 +2384,7 @@ export class PropertiesTableComponentMocks {
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
         permanentUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
-        etag: '1566563721'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim'
       }
     }
   };
