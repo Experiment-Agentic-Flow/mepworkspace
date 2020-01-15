@@ -1,5 +1,3 @@
-@import "variables";
-
 #region {
   padding-top: 60px;
   h1 {
@@ -8,14 +6,14 @@
   }
   h5 {
     font-size: 14px;
-    color: $trimble_gray;
+    color: #363545;
     line-height: 24px;
   }
   #btnContinue {
-    background-color: $trimble_blue_default;
+    background-color: #005F9E;
     width: 150px;
   }
 }
 ::ng-deep #region .dx-button-mode-contained.dx-button-default {
-  background-color: $trimble_blue_default;
+  background-color: #005F9E;
 }
