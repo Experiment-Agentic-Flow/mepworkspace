@@ -35540,7 +35540,7 @@ var MEPCanvas = (function(self) {
         resetToolState();
         self.canvas.requestRenderAll();
       } else {
-        cancelRun(false);
+        cancelRun(!runEndedFromCanvas);
         //cant create a single point in a run
       }
     }
@@ -36573,7 +36573,7 @@ var MEPCanvas = (function(self) {
         self.callback({ name: self.CALLBACK.endRunCallBack, type: "notify", data: {} });
         resetToolState();
       } else {
-        cancelRun(false);
+        cancelRun(!runEndedFromCanvas);
       }
     }
 

@@ -9,7 +9,6 @@ import DataSource from 'devextreme/data/data_source';
   styleUrls: ['./add-takeoff.component.scss']
 })
 export class AddTakeoffComponent implements OnInit, OnChanges {
-
   @Input() isRunActive = false;
   @Input() isRunValid = false;
   @Input() busy = false;
@@ -25,7 +24,6 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   @Input() selectedItem: string;
   @Input() selectedSize: string;
   @Input() newRun;
-
 
   @Output() onStartNewTakeoff = new EventEmitter();
   @Output() onCancelNewTakeoff = new EventEmitter();
@@ -79,20 +77,21 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
-
     for (const propName in changes) {
       if (changes.hasOwnProperty(propName)) {
-
         if (propName === 'newRun') {
-          if(this.newRun && this.newRun.secondaryPayload){
-          this.setSelectedValues(this.newRun.secondaryPayload);}
-          else if(!this.newRun){ //newRun was cancelled outside of add takeoff
+          if (this.newRun && this.newRun.secondaryPayload) {
+            this.setSelectedValues(this.newRun.secondaryPayload);
+            if(this.newRun.secondaryPayload.userQuantityEdit && this.isRunValid){ //user updated quantity manually and hit enter
+              this.endNewTakeoff();
+            }
+          } else if (!this.newRun) {
+            //newRun was cancelled outside of add takeoff
             this.resetNewTakeoff();
           }
         }
@@ -101,7 +100,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   setSelectedValues(newRun) {
-    const newObject = {...newRun} //create a new object so we dont mutate state
+    const newObject = { ...newRun }; //create a new object so we dont mutate state
     this.newTakeoff.flatId = newObject.flatId;
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
@@ -117,12 +116,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   endNewTakeoff() {
     const includes: RunIncludes = {
-      drawingId: "",
+      drawingId: '',
       system: this.lockSystem,
-      item:this.lockItem,
-      size:this.lockSize
-    }
-    this.onEndNewTakeoff.emit(includes)
+      item: this.lockItem,
+      size: this.lockSize
+    };
+    this.onEndNewTakeoff.emit(includes);
   }
 
   cancelNewTakeoff() {
@@ -164,25 +163,25 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffSystemChanged(event) {
-    if(event && event.value){
-      this.onAddNewTakeoffSystemChanged.emit(event.value)
+    if (event && event.value) {
+      this.onAddNewTakeoffSystemChanged.emit(event.value);
     }
   }
 
   addNewTakeoffItemChanged(event) {
     if (event) {
       this.onAddNewTakeoffItemChanged.emit(event);
-     }
+    }
   }
 
   addNewTakeoffSizeChanged(event) {
-    if(event){
+    if (event) {
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
   }
 
-  addNewTakeoffQuantityChanged(event){
-    this.onAddNewTakeoffQuantityChanged.emit(event ? event.value: 0);
+  addNewTakeoffQuantityChanged(event) {
+    this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
   }
 
   itemCustomSearch(searchTerm, itemData) {
@@ -193,8 +192,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   itemSearchEnterClick() {
-    if (document.getElementsByClassName('ng-option-marked').length == 0) {
-      let createItemDiv = document.getElementById('createNewItemDiv');
+    if (document.getElementsByClassName('ng-option-marked').length === 0) {
+      const createItemDiv = document.getElementById('createNewItemDiv');
       if (createItemDiv) {
         createItemDiv.click();
       }
@@ -202,7 +201,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   createCustomItem(itemName: string, picklistId: string) {
-    this.onCreateCustomItem.emit({itemName: itemName, picklistId: picklistId});
+    this.onCreateCustomItem.emit({ itemName: itemName, picklistId: picklistId });
   }
 
   createNewSize() {
@@ -214,5 +213,4 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }
-
 }
