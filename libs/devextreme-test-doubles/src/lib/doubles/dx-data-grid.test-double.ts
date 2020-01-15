@@ -20,6 +20,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showColumnHeaders;
 
   instance = {
+    on() {},
     columnOption() { },
     cellValue() { },
     addRow() { },
@@ -31,6 +32,7 @@ export class DxDataGridTestDoubleComponent {
     saveEditData() { },
     totalCount() { }
   }
+  constructor() { }
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })

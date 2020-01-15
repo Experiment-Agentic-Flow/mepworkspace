@@ -90,6 +90,10 @@ export class EstimatesPage {
         await this.getEstimateMenuLinkElement(estimateName).click();
     }
 
+    async clickEditEstimate(estimateName): Promise<void> {
+        await this.getEditEstimateButtonElement(estimateName).click();
+    }
+
     async inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false): Promise<void> {
         await this.estimateFilterInput.click();
         if (sendEnterKey) {
