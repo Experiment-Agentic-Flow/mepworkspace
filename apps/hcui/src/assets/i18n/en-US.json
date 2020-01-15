@@ -128,7 +128,8 @@
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "selectSystems": "Next: Select systems",
+    "scheduleItems": "Next: Schedule Items",
+    "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
