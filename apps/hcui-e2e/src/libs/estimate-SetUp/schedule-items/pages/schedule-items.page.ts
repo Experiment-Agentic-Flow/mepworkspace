@@ -31,8 +31,21 @@ export class ScheduleItemsPage {
       return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(5).element(by.css('input[class="dx-texteditor-input"]'));
     }
   }
+  getInvalidErrorMessage (rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
+    if (column === ScheduleItemsGridColumns.Symbol) {
+      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(0).element(by.css('div[class^="dx-invalid-message "]'));
+    }
+  }
   getGridCell(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
     return this.scheduleItemsTable.all(by.css('[data-test-field="'+column+'"]')).get(rowNumber);
+  }
+
+  async isInvalidErrorMessageDisplayed(rowNumber: number, column: ScheduleItemsGridColumns): Promise<boolean> {
+    return this.getInvalidErrorMessage(rowNumber, column).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 
   async clearGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {

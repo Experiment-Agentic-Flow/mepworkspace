@@ -29,6 +29,7 @@ export class CreateEstimatePopUpPage {
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
     getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[class="dx-item dx-radiobutton"]')) }
+    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
 
     async getSelectedLaborUnit(): Promise<string> {
         return await this.selectedLaborUnit.getAttribute('value');
@@ -104,6 +105,10 @@ export class CreateEstimatePopUpPage {
         const estimatesPage = new EstimatesPage();
         await this.saveEstimateAfterEditButton.click();
         await browserWaitUntilElementIsClickable(estimatesPage.getEstimateMenuLinkElement(estimateName), 120000);
+    }
+
+    async getSubmitByDateAndTime():Promise<string>{
+        return await this.submitBydateAndTimeLabel.getText();
     }
 }
 

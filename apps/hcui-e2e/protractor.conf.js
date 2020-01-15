@@ -15,6 +15,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    //'./hceu/login/specs/*.e2e.ts',
+    //'./src/**/estimate-currency/specs/*.e2e-spec.ts'
     //'./src/**/spec01-add-system-tests.e2e-spec.ts'
     //'./src/**/spec02-edit-predefined-syems.e2e-spec.ts'
     // './src/**/spec06-labor-column-tests.e2e-spec.ts'
@@ -75,7 +77,7 @@ exports.config = {
    //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/specs/spec03-hide-drawing-tab-with-physical-drawing.e2e-spec.ts'
-    './src/**/spec01-add-schedule-items-tests.e2e-spec.ts'
+    //'./src/**/spec01-add-schedule-items-tests.e2e-spec.ts'
   ],
 
   suites: {
