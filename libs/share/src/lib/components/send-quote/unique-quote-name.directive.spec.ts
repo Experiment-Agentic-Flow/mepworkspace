@@ -90,5 +90,23 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
       expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
     });
+
+    it('should pass through success if there is a null vendorQuotes array as this can happen from the service', () => {
+
+      const takeoffSummaryView = new TakeoffSummaryModel();
+      takeoffSummaryView.id = '123';
+      const piArray = new Array<PricedItem>();
+      const piSingle = new PricedItem();
+      piSingle.vendorQuotes = null;
+
+      piArray.push(piSingle);
+      takeoffSummaryView.pricedItems = piArray;
+      const source = new BehaviorSubject(takeoffSummaryView);
+      const mockStateService = <any>{ };
+      mockStateService.summary$ = source.asObservable(); 
+
+      const subject = new UniqueQuoteNameValidatorDirective(<any>mockStateService);
+      expect(subject.validate(<any>{ value: 'test'}).subscribe().closed).toBeTruthy()
+    });
   });
 });
