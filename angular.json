@@ -226,12 +226,7 @@
           "options": {
             "main": "libs/authenticate/src/test.ts",
             "tsConfig": "libs/authenticate/tsconfig.spec.json",
-            "karmaConfig": "libs/authenticate/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/authenticate/karma.conf.js"
           }
         },
         "lint": {
@@ -277,12 +272,7 @@
           "options": {
             "main": "libs/estimates/src/test.ts",
             "tsConfig": "libs/estimates/tsconfig.spec.json",
-            "karmaConfig": "libs/estimates/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/estimates/karma.conf.js"
           }
         },
         "lint": {
