@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { CustomerFacade } from '@hcworkspace/persist';
 import { Observable, of, combineLatest } from 'rxjs';
-import { map, take, filter } from 'rxjs/operators';
+import { map, filter } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -15,14 +15,14 @@ export class RegionGuardService implements CanActivate {
     return combineLatest(
       this.customerFacade.selectedCustomer$,
       this.customerFacade.region$,
-      this.customerFacade.isCustomerSettingsPending$
+      this.customerFacade.isCompanySettingsPending$
     ).pipe(
       filter(([customer, _]) => customer != null && customer.accountId != null),
-      switchMap(([customer, region, isCustomerSettingsPending]) => {
+      switchMap(([customer, region, isCompanySettingsPending]) => {
         if (region && region.length > 0) {
           return of(true);
         } else {
-          if (!isCustomerSettingsPending) {
+          if (!isCompanySettingsPending) {
             this.customerFacade.loadCompanySettings(customer.accountId);
           }
           return this.customerFacade.region$.pipe(

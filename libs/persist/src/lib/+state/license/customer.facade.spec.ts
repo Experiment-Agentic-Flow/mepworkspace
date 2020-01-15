@@ -23,7 +23,6 @@ interface TestSchema {
   customer: CustomerState;
 }
 
-
 describe('CustomerFacade', () => {
   const customer: Customer = {
     accountId: '123',
@@ -183,10 +182,10 @@ describe('CustomerFacade', () => {
       expect(emits[0]).toEqual('US');
     });
 
-    it('isCustomerSettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
+    it('isCompanySettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
       const isWaitingForSettings: boolean = false;
       spyOn(store, 'select').and.callFake(selector => {
-        if (selector === customerQuery.getCustomerSettingsPending) {
+        if (selector === customerQuery.getCompanySettingsPending) {
           return of(isWaitingForSettings);
         }
         return EMPTY;
@@ -194,11 +193,11 @@ describe('CustomerFacade', () => {
 
       facade = new CustomerFacade(store);
 
-      expect(facade.isCustomerSettingsPending$).toBeDefined;
-      expect(facade.isCustomerSettingsPending$).toBeObservable;
+      expect(facade.isCompanySettingsPending$).toBeDefined;
+      expect(facade.isCompanySettingsPending$).toBeObservable;
 
       const emits = [];
-      facade.isCustomerSettingsPending$.subscribe(flag => {
+      facade.isCompanySettingsPending$.subscribe(flag => {
         emits.push(flag);
       });
 
@@ -214,7 +213,7 @@ describe('CustomerFacade', () => {
       expect(action).toEqual(jasmine.any(BuildRegionalSettings));
     });
 
-    it('loadCompanySettings() should dispatch a LoadCustomerSettings action when region is null', () => {
+    it('loadCompanySettings() should dispatch a LoadCompanySettings action when region is null', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
       facade.loadCompanySettings(<any>{});
@@ -223,7 +222,7 @@ describe('CustomerFacade', () => {
       expect(action).toEqual(jasmine.any(LoadCompanySettings));
     });
 
-    it('loadCompanySettings() should not dispatch a LoadCustomerSettings action when region is defined', () => {
+    it('loadCompanySettings() should not dispatch a LoadCompanySettings action when region is defined', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === customerQuery.getCustomerRegion) {

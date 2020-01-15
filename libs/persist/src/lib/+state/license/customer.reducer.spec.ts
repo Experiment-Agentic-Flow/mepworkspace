@@ -39,44 +39,44 @@ describe('Customer Reducer', () => {
     });
   });
 
-  it('should return the region and set isCustomerSettingsPending to false on CompanySettingsLoaded', () => {
+  it('should return the region and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
     const settings: CompanySettings = <any>{
       region: 'UK'
     };
     const action = new CompanySettingsLoaded(settings);
-    const state = <any>{ loaded: true, customer: <any>{}, region: null, isCustomerSettingsPending: true };
+    const state = <any>{ loaded: true, customer: <any>{}, region: null, isCompanySettingsPending: true };
 
     const result: CustomerState = customerReducer(state, action);
 
     expect(result.region).toEqual(settings.region);
-    expect(result.isCustomerSettingsPending).toEqual(false);
+    expect(result.isCompanySettingsPending).toEqual(false);
   });
 
-  it('should set isCustomerSettingsPending to true on LoadCustomerSettings', () => {
+  it('should set isCompanySettingsPending to true on LoadCompanySettings', () => {
     const action = new LoadCompanySettings(<any>{});
-    const state = <any>{ loaded: false, customer: <any>{}, region: null, isCustomerSettingsPending: false };
+    const state = <any>{ loaded: false, customer: <any>{}, region: null, isCompanySettingsPending: false };
 
     const result: CustomerState = customerReducer(state, action);
 
-    //state values should be the same, only isCustomerSettingsPending should change to true
-    expect(result.isCustomerSettingsPending).toEqual(true);
+    //state values should be the same, only isCompanySettingsPending should change to true
+    expect(result.isCompanySettingsPending).toEqual(true);
     expect(result.loaded).toEqual(state.loaded);
     expect(result.customer).toEqual(state.customer);
     expect(result.region).toEqual(state.region);
   });
 
-  it('should set isCustomerSettingsPending to false on CustomerLoadError', () => {
+  it('should set isCompanySettingsPending to false on CustomerLoadError', () => {
     const action = new CustomerLoadError(<any>{});
     const state = <any>{
       loaded: false,
       customer: <any>{},
       region: 'UK',
-      isCustomerSettingsPending: true,
+      isCompanySettingsPending: true,
       error: 'Error'
     };
 
     const result: CustomerState = customerReducer(state, action);
 
-    expect(result.isCustomerSettingsPending).toEqual(false);
+    expect(result.isCompanySettingsPending).toEqual(false);
   });
 });
