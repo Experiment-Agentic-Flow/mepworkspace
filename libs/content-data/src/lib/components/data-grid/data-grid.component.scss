@@ -76,3 +76,25 @@
 ::ng-deep #bdGridView .dx-scrollable-container {
   height: 205px;
 }
+
+::ng-deep #bdGridView .dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row > td:not(.dx-focused).dx-datagrid-group-space,
+.dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row:hover > td:not(.dx-focused).dx-datagrid-group-space {
+    border-left-color: #498ecab8 !important;
+}
+
+::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-lines) > td,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover:not(.dx-row-lines) > td {
+    border-bottom: 1px solid #498ecab8 !important;
+    border-top: 1px solid #498ecab8!important;
+}
+
+::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td.dx-datagrid-group-space,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover > td.dx-datagrid-group-space {
+    border-right-color: #498ecab8 !important;
+}
+
+::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover > td {
+    background-color: #498ecab8 !important;
+    color: #232323;
+}
