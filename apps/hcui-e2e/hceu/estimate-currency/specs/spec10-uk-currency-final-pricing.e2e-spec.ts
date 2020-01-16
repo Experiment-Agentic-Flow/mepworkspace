@@ -7,7 +7,7 @@ import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/close
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in final pricing screen', () => {
-  const estimateName = generateUniqueName('UK login e2e final pricing');
+  const estimateName = generateUniqueName('UK currency localisation final pricing');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutFinalPricingPage = new CloseoutFinalPricingPage();
