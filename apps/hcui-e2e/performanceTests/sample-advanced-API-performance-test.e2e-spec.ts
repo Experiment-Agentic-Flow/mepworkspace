@@ -315,9 +315,11 @@ describe('Sample advanced API performance test', () => {
                 
             if (result.status === 'failed') {
 
+                let application = 'hcui-e2e'
+
                 let specName = 'sample-advanced-API-performance-test.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application);
             };
         },
     };
