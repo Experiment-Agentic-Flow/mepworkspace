@@ -13,7 +13,7 @@ import {
   TakeoffService,
   TakeoffPartView,
   LicenseFacade,
-  ItemSource
+  Catalog
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -1001,7 +1001,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
 
-  it('should call fetchPriceForLuckinsItems on itemSizeChanged when is UK license and itemSource is "Luckins"', () => {
+  it('should call fetchPriceForLuckinsItems on itemSizeChanged when is UK license and catalog is "Luckins"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnStartSpinnerForGettingPricing = spyOn(picklistsFacade, 'startSpinnerForGettingPricing');
 
@@ -1020,7 +1020,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, fittingEntryId: '123', itemSource: ItemSource.Luckins, customItem: false }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123', catalog: Catalog.Luckins, customItem: false }, row: { rowIndex: {} } };
 
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
@@ -1029,7 +1029,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledWith(ekp.data.fittingEntryId);
   });
 
-  it('should not call fetchPriceForLuckinsItems on itemSizeChanged when is UK license and itemSource is "Custom"', () => {
+  it('should not call fetchPriceForLuckinsItems on itemSizeChanged when is UK license and catalog is "Custom"', () => {
     const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
@@ -1043,14 +1043,14 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', itemSource: ItemSource.Custom, customItem: true }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
 
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
     expect(spyOnFetchPrice).toHaveBeenCalledTimes(0);
   });
 
-  it('should call picklistFacade.selectItemSize on itemSizeChanged when is US license and itemSource is "Bds"', () => {
+  it('should call picklistFacade.selectItemSize on itemSizeChanged when is US license and catalog is "BuildingData"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
 
@@ -1063,13 +1063,13 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, itemSource: ItemSource.Bds, customItem: false }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, catalog: Catalog.BuildingData, customItem: false }, row: { rowIndex: {} } };
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, ekp.row.rowIndex);
   });
 
-  it('should call fetchPriceForLuckinsItems on takeoffItemChanged when is UK license and itemSource is "Luckins"', () => {
+  it('should call fetchPriceForLuckinsItems on takeoffItemChanged when is UK license and catalog is "Luckins"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnStartSpinnerForGettingPricing = spyOn(picklistsFacade, 'startSpinnerForGettingPricing');
     picklistsFacade.autoAssignedSize$ = of('29mm');
@@ -1087,7 +1087,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const spyOnFetchPriceForLuckinsItems = spyOn(component, 'fetchPriceForLuckinsItems').and.callThrough();
 
-    const event = { fittingEntryId: '123', type: <any>{}, name: '', itemSource: ItemSource.Luckins };
+    const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Luckins };
     const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 
@@ -1096,7 +1096,7 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnFetchPrice).toHaveBeenCalledWith(event.fittingEntryId);
   });
 
-  it('should not call fetchPriceForLuckinsItems on takeoffItemChanged when is UK license and itemSource is "Custom"', () => {
+  it('should not call fetchPriceForLuckinsItems on takeoffItemChanged when is UK license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
 
@@ -1111,14 +1111,14 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', itemSource: ItemSource.Custom };
+    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', catalog: Catalog.Custom };
     const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 
     expect(spyOnFetchPrice).toHaveBeenCalledTimes(0);
   });
 
-  it('should call picklistFacade.selectItemSize on takeoffItemChanged when is UK license and itemSource is "Custom"', () => {
+  it('should call picklistFacade.selectItemSize on takeoffItemChanged when is UK license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.autoAssignedSize$ = of('29mm');
@@ -1134,14 +1134,14 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
 
 
-    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', itemSource: ItemSource.Custom };
+    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', catalog: Catalog.Custom };
     const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(ekp.data.sizeId, ekp.rowIndex);
   });
 
-  it('should call picklistFacade.selectItemSize on itemSizeChanged when is UK license and itemSource is "Custom"', () => {
+  it('should call picklistFacade.selectItemSize on itemSizeChanged when is UK license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
 
@@ -1154,13 +1154,13 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', itemSource: ItemSource.Custom, customItem: true }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, ekp.row.rowIndex);
   });
 
-  it('should call picklistFacade.selectItemSize on takeoffItemChanged when is US license and itemSource is "Custom"', () => {
+  it('should call picklistFacade.selectItemSize on takeoffItemChanged when is US license and catalog is "Custom"', () => {
     const picklistsFacade = TestBed.get(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.autoAssignedSize$ = of('1/2');
@@ -1172,7 +1172,7 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = { fittingEntryId: '123', type: <any>{}, name: '', itemSource: ItemSource.Custom };
+    const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
     const ekp = { data: { quantity: 0, sizeId: '1/2', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 

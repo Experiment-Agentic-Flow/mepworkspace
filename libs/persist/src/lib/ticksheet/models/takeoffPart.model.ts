@@ -1,4 +1,4 @@
-import { ItemSource } from "./itemSource";
+import { Catalog } from "./catalog";
 
 export interface TakeoffPartView {
   fittingEntryId: string;
@@ -12,5 +12,5 @@ export interface TakeoffPartView {
   drawingName: string;
   itemType: string;
   manufacturerName: string;
-  itemSource: ItemSource;
+  catalog: Catalog;
 }
