@@ -9,17 +9,24 @@ import { ProductDetailsComponent } from '../product-details/product-details.comp
 import { ProductListComponent } from '../product-list/product-list.component';
 import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { of } from 'rxjs';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { PropertyPipe } from '../product-details/product-property.pipe';
-import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
+import { Store } from '@ngrx/store';
+import {
+  TrimbleIdState,
+  FiltersState,
+  ProductsState,
+  ErrorState
+} from '../+state/ps-shell.reducer';
 
-const initialState = {
+const mockedState = {
   Error: {
     error: null
   },
@@ -27,14 +34,23 @@ const initialState = {
     categories: [],
     manufacturers: [],
     diameters: [],
+    suggestions: [],
 
     selectedCategory: undefined,
     selectedManufacturers: [],
-    selectedDiameter: undefined
+    selectedDiameter: undefined,
+    searchedWord: undefined,
+
+    showCategoriesLoadingScreen: false,
+    showManufacturersLoadingScreen: false,
+    showDiametersLoadingScreen: false,
+    error: undefined
   },
   Products: {
-    products: [],
-    selectedProduct: null
+    lastLoadedProducts: [],
+    showProductListLoadingScreen: false,
+    selectedProduct: null,
+    error: undefined
   },
   TrimbleId: {
     trimbleId: ''
@@ -42,6 +58,13 @@ const initialState = {
 };
 
 describe('ProductSelectorShellComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    Products: ProductsState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+  }>;
+
   let component: ProductSelectorShellComponent;
   let fixture: ComponentFixture<ProductSelectorShellComponent>;
 
@@ -68,9 +91,17 @@ describe('ProductSelectorShellComponent', () => {
           provide: 'msdsApiUrl',
           useValue: ''
         },
-        provideMockStore({ initialState })
+        provideMockStore({ initialState: mockedState })
       ]
     }).compileComponents();
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        Products: ProductsState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+      }>
+    >(Store);
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -100,11 +131,68 @@ describe('ProductSelectorShellComponent', () => {
     expect(component.primaryButtonTextName).toEqual('place');
   });
 
-  it('check if there is content or not', () => {
-    spyOn((component as any).storeTrimbleId, 'pipe').and.returnValue(of(null));
+  it('onInit', () => {
+    spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
+    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
+    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
+    spyOn(component as any, 'setError').and.callFake(() => {});
 
     component.ngOnInit();
 
-    expect(component.enablePrimaryButton).toEqual(false);
+    expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
+    expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
+    expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
+    .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
+      store.setState({
+        ...mockedState,
+        TrimbleId: { trimbleId: returnedTrimbleId }
+      });
+      component.currentError = undefined;
+
+      component.setTrimbleId();
+
+      expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+      expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
+    });
+
+  using
+    .cases(
+      [null, null],
+      [undefined, null],
+      ['error', JSON.stringify('error')],
+      [{ errorMessage: 'error' }, JSON.stringify({ errorMessage: 'error' })]
+    )
+    .it('setError', (mockedError, expectedCurrentError) => {
+      store.setState({
+        ...mockedState,
+        Error: { error: mockedError }
+      });
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        setErrorCode(param: string) {
+          return param;
+        }
+      };
+      spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
+        () => {}
+      );
+      spyOn((component as any).handlerService, 'handleError').and.callFake(
+        () => {}
+      );
+
+      component.setError();
+
+      expect(component.currentError).toEqual(expectedCurrentError);
+      expect(
+        window[component.boundObjectName].setErrorCode
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        (component as any).handlerService.handleError
+      ).toHaveBeenCalledTimes(1);
+    });
 });
