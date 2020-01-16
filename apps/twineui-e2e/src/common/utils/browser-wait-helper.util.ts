@@ -2,7 +2,7 @@ import { browser, protractor} from "protractor";
 
 export async function waitForTextToBePresentInElement(ele, txt) {
   const EC = protractor.ExpectedConditions;
-  await browser.wait(EC.textToBePresentInElement(ele, txt), 30000);
+  await browser.wait(EC.textToBePresentInElementValue(ele, txt), 30000);
 };
 
 export async function waitForElementNotToBeClickable(ele) {
@@ -15,5 +15,4 @@ export async function waitForExpectedConditionsUsingAndOperator(ele1, txt1, ele2
   const containsEC1 = await EC.textToBePresentInElementValue(ele1, txt1);
   const containsEC2 = await EC.textToBePresentInElementValue(ele2, txt2);
   await browser.wait(EC.and(containsEC1, containsEC2),1000);
-
-}
+};

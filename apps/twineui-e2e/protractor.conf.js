@@ -40,7 +40,8 @@ exports.config = {
         // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts'
         // './src/**/specs/spec7-plus-spinner-control-validations-test.e2e-spec.ts',
-        './src/**/specs/spec8-minus-spinner-control-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec8-minus-spinner-control-validations-test.e2e-spec.ts',
+        './src/**/specs/spec9-spinner-control-text-input-area-validations-test.e2e-spec.ts'
     ],
 
     suites: {
