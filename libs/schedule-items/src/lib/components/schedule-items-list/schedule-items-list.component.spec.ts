@@ -2,7 +2,7 @@ import { async, TestBed } from '@angular/core/testing';
 import { ScheduleItemsListComponent } from './schedule-items-list.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
 import { QuantityType } from '../../models/schedule-item.model';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
@@ -13,7 +13,8 @@ describe('ScheduleItemsListComponent', () => {
     const scheduleItemsFacadeStub = <any>{
       scheduleItems$: of(),
       scheduleItemTypes$: of(),
-      loadAll() { }
+      loadAll() { },
+      saveScheduleItem() { }
     };
     const gridServiceStub = {
       rowAdded$: of(),
@@ -94,12 +95,12 @@ describe('ScheduleItemsListComponent', () => {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
-    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-    scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1' }]);
+    const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1' }]);
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{};;
+    subject.dataGrid = <any>{};
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
@@ -136,8 +137,8 @@ describe('ScheduleItemsListComponent', () => {
   });
 
   it('should provide a list of schedule item types', () => {
-    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-    scheduleitemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'schedule item type' }]);
+    const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'schedule item type' }]);
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
@@ -155,5 +156,22 @@ describe('ScheduleItemsListComponent', () => {
     const subject = fixture.componentInstance;
 
     expect(subject.lookupColumnOptions.placeholder).toEqual('item type placeholder');
+  });
+
+  it('should emit the new schedule item once it is valid', async () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
+
+    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+    const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'saveScheduleItem').and.callFake(() => { });
+
+    TestBed.createComponent(ScheduleItemsListComponent);
+
+    // Act
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item' });
+
+    // Assert
+    expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
   });
 });

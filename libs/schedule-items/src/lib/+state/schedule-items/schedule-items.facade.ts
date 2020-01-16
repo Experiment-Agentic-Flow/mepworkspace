@@ -9,20 +9,21 @@ import { Actions, ofType } from '@ngrx/effects';
 @Injectable()
 export class ScheduleItemsFacade {
   scheduleItems$ = this.store.pipe(
-    select(scheduleItemsQuery.getScheduleitems)
+    select(scheduleItemsQuery.getScheduleItems)
   );
+
   scheduleItemTypes$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItemTypes)
   );
 
-  constructor(private store: Store<ScheduleItemsPartialState>) {}
+  constructor(private store: Store<ScheduleItemsPartialState>) { }
 
   loadAll() {
-    this.store.dispatch(ScheduleItemActions.loadScheduleItems())
-    this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes())
+    this.store.dispatch(ScheduleItemActions.loadScheduleItems());
+    this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
   }
 
-  saveScheduleitem(scheduleItem: ScheduleItem) {
+  saveScheduleItem(scheduleItem: ScheduleItem) {
     this.store.dispatch(ScheduleItemActions.saveScheduleItem(scheduleItem));
   }
 }

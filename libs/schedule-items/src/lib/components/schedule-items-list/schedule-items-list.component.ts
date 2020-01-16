@@ -29,8 +29,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
-    scheduleItemsFacade.loadAll();
-
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
       takeWhile(() => this.alive)
     )
@@ -103,7 +101,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   private saveNewSchedleItem(addedItem: ScheduleItem) {
-    this.scheduleItemsFacade.saveScheduleitem(addedItem);
+    this.scheduleItemsFacade.saveScheduleItem(addedItem);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
@@ -115,7 +113,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       {
         id: QuantityType.lengthBased,
         description: this.translator[QuantityType.lengthBased]
-      },
+      }
     ]
   }
 }
