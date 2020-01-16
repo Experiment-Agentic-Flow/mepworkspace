@@ -4,7 +4,7 @@ import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../globals/wbs-global";
-import { waitForExpectedConditionsUsingAndOperator } from "../../common/utils/browser-wait-helper.util";
+import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 
@@ -176,6 +176,35 @@ export class WBSCreationPage {
 
   };
 
+  public async clickWBSHierarchyLevelsTextInputArea(): Promise<void> {
+    await this.wbsHierarchyLevelsInput.click();
+  };
+
+  public async editWBSHierarchyLevels(userInput: number): Promise<void> {
+    await this.getWBSHierarchyLevels();
+    await this.clickWBSHierarchyLevelsTextInputArea();
+    await browser.driver.switchTo().activeElement().clear();
+    await this.wbsHierarchyLevelsInput.sendKeys(userInput);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+
+    if (userInput > 7) {
+      await waitForTextToBePresentInElement(this.wbsHierarchyLevelsInput, WBSGlobals.wbsHierarchyLevels);
+    }
+
+    else if (userInput === 0) {
+      await waitForTextToBePresentInElement(this.wbsHierarchyLevelsInput, 1);
+    }
+
+    else {
+      await waitForTextToBePresentInElement(this.wbsHierarchyLevelsInput, userInput);
+    }
+
+  };
+
+  public async getWBSTypesTextInputFieldsCount(): Promise<number> {
+    return await this.wbsTypeTextInput.count();
+  };
+
   public async isWBSHierarchyLevelsSpinnerBorderBottomRed(): Promise<boolean> {
     let result = await this.wbsHierarchyLevelsInputBar.getCssValue("border-bottom-color");
 
@@ -184,6 +213,22 @@ export class WBSCreationPage {
     }
 
     else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isWBSHierarchyLevelsSpinnerBorderBottomBlue(): Promise<boolean> {
+    let result = await this.wbsHierarchyLevelsInputBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
     }
 
