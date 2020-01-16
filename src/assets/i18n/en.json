@@ -15,7 +15,7 @@
   "webAddressNotFound": {
     "title": "Web address not found",
     "message": "The content you’re trying to access is no longer available.",
-    "linkMessage": ""
+    "linkMessage": " "
   },
   "generalError": {
     "title": "General error",
@@ -30,7 +30,7 @@
   "noData": {
     "title": "No Data",
     "message": "No solutions found.",
-    "linkMessage": ""
+    "linkMessage": " "
   },
   "noResults": "No results"
 }
