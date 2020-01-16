@@ -29,10 +29,10 @@ import { httpLoader } from './transloco.loader';
     EffectsModule.forRoot([]),
     StoreModule.forRoot({}, {
       runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
-        strictStateSerializability: true,
-        strictActionSerializability: true,
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
       }
     }),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),

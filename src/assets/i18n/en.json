@@ -56,7 +56,7 @@
   "webAddressNotFound": {
     "title": "Web address not found",
     "message": "The content you’re trying to access is no longer available.",
-    "linkMessage": ""
+    "linkMessage": " "
   },
   "generalError": {
     "title": "General error",
@@ -71,7 +71,7 @@
   "noData": {
     "title": "No Data",
     "message": "The selected content isn’t available. Please try a different selection.",
-    "linkMessage": ""
+    "linkMessage": " "
   },
   "noProductLinesAvailable": "No product lines available",
   "noProductLineSelected": "No product line selected",
