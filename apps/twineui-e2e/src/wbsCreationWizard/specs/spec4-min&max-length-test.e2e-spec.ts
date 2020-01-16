@@ -41,7 +41,7 @@ describe("Max length validations", () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
-  it("Test05 - Create button should be in the disabled state", async () => {
+  it("Test05 - Create button should be in the disabled state when there is a max length error in the WBS name field", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
