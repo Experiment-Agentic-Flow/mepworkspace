@@ -10,12 +10,12 @@ export const loadScheduleItems = createAction(
 );
 
 export const scheduleItemsLoadSuccess = createAction(
-  '[Scheduleitems] ScheduleItems Load Success',
+  '[ScheduleItems] ScheduleItems Load Success',
   (payload: ScheduleItem[]) => ({payload})
 );
 
 export const scheduleItemsLoadError = createAction(
-  '[Scheduleitems] ScheduleItems Load Error',
+  '[ScheduleItems] ScheduleItems Load Error',
   (payload: any) => ({payload})
 );
 

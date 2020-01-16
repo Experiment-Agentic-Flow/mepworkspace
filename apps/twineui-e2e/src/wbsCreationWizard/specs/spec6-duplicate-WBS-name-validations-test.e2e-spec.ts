@@ -40,7 +40,7 @@ describe("Duplicate WBS name validations", () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonWBSCreationData.errorString.duplicateWBSName);
   });
 
-  it("Test04 - Create button should be in the disabled state", async () => {
+  it("Test04 - Create button should be in the disabled state when there is a duplicate name error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
@@ -55,7 +55,7 @@ describe("Duplicate WBS name validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+  it("Test07 - Ensure that the create button is enabled once the user rectifies the duplicate name error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 

@@ -5,22 +5,34 @@ import { TestBed } from '@angular/core/testing';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { Store } from '@ngrx/store';
 
-describe('ScheduleitemsFacade', () => {
+describe('ScheduleItemsFacade', () => {
   let storeStub: MockStore<ScheduleItemsPartialState>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideMockStore()]
+      providers: [
+        provideMockStore()
+      ]
     });
 
     storeStub = TestBed.get(Store);
   });
 
-  it('saveScheduleitem should dispatch a saveScheduleitem action', () => {
-    const facade = new ScheduleItemsFacade(storeStub);
+  it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = new ScheduleItemsFacade(storeStub);
 
-    facade.saveScheduleitem(<any>{ id: 'scheduleitem-id' });
+    subject.loadAll();
+
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadScheduleItems());
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(ScheduleItemActions.loadScheduleItemTypes());
+  });
+
+  it('saveScheduleItem() should dispatch a saveScheduleItem action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = new ScheduleItemsFacade(storeStub);
+
+    subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
 
     expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id' }));
   });

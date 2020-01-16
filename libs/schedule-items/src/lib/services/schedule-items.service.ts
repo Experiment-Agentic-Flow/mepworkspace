@@ -8,10 +8,11 @@ import { ScheduleItemsConfig } from "../config/schedule-items.config";
 export class ScheduleItemsService {
   constructor(@Inject(ScheduleItemsConfig) private config: ScheduleItemsConfig, private httpClient: HttpClient) { }
 
-  getScheduleItems() : Observable<ScheduleItem[]> {
-    return this.httpClient.get<ScheduleItem[]>(this.config.scheduleItemV2_URI + '/getscheduleitems');
+  loadScheduleItems(estimateId: string): Observable<ScheduleItem[]> {
+    const url = this.config.scheduleItemV2_URI + '/listscheduleitems?estimateId=' + estimateId;
+    return this.httpClient.get<ScheduleItem[]>(url);
   }
-  
+
   saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
     return this.httpClient.post<ScheduleItem>(this.config.scheduleItemV2_URI + '/addscheduleitem', scheduleItem);
   }

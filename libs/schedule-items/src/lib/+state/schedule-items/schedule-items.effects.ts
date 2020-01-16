@@ -1,35 +1,50 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
-import { tap, mapTo, map } from 'rxjs/operators';
+import { mapTo, take, map, concatMap } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { ScheduleItemsService } from '../../services/schedule-items.service';
+import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ScheduleItemsEffects {
 
   constructor(private actions$: Actions<ScheduleItemActions.ScheduleItemsActionsUnion>, private dataPersistence: DataPersistence<ScheduleItemsPartialState>,
-    private scheduleItemsService: ScheduleItemsService, private toastService: ToastService) { }
+    private scheduleItemsService: ScheduleItemsService, private stateService: StateService, private toastService: ToastService) { }
 
   @Effect()
-  loadScheduleItems$ = this.actions$.pipe(
-    ofType(ScheduleItemActions.loadScheduleItems.type),
-    mapTo(ScheduleItemActions.scheduleItemsLoadSuccess([])),
-  );
+  loadScheduleItems$ = this.dataPersistence.fetch(ScheduleItemActions.loadScheduleItems.type, {
+    run: (action: any) => {
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap(estimateId => this.scheduleItemsService.loadScheduleItems(estimateId)),
+        map(scheduleItems => ScheduleItemActions.scheduleItemsLoadSuccess(scheduleItems))
+      );
+    },
+    onError: (_: any, error) => {
+      this.toastService.error('Error loading schedule items');
+      return ScheduleItemActions.scheduleItemsLoadError(error);
+    }
+  });
 
   @Effect()
   loadScheduleItemTypes$ = this.actions$.pipe(
     ofType(ScheduleItemActions.loadScheduleItemTypes.type),
-    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([])),
+    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([]))
   );
 
   @Effect()
-  saveScheduleitem$ = this.dataPersistence.pessimisticUpdate(ScheduleItemActions.saveScheduleItem.type, {
+  saveScheduleItem$ = this.dataPersistence.pessimisticUpdate(ScheduleItemActions.saveScheduleItem.type, {
     run: (action: any) => {
-      return this.scheduleItemsService.saveScheduleItem(action.payload).pipe(
-        mapTo(ScheduleItemActions.saveScheduleItemSuccess(action.payload))
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap(estimateId => {
+          const newScheduleItem = { estimateId: estimateId, ...action.payload };
+          return this.scheduleItemsService.saveScheduleItem(newScheduleItem);
+        }),
+        map(savedScheduleItem => ScheduleItemActions.saveScheduleItemSuccess(savedScheduleItem))
       );
     },
     onError: (action: any, error) => {

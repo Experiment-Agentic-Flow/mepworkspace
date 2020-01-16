@@ -4,6 +4,7 @@ export enum QuantityType {
 }
 
 export class ScheduleItem {
+  estimateId?: string;
   id: string;
   symbol: string;
   description: string;
