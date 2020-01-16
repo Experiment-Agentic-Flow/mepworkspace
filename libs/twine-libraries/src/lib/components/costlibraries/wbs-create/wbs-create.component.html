@@ -88,7 +88,7 @@
       <!-- Wbs Hierachy Name field -->
       <div class="flexRowStatic wbs-name-row" style="margin-top:15px">
         <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true"
-          label="Work Breakdown Structure (WBS) Name" [maxLength]="consts.maxLengths.wbsHierarchyName + 1"
+          label="Work Breakdown Structure (WBS) Name" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title] = "name.value"
           i18n-bind-label="Work Breakdown Structure Name Label@@WbsCreateComponent_Work Breakdown Structure Name Label"
           placeHolder="Work Breakdown Structure (WBS) Name" [isCssTextInput]="true" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
@@ -106,7 +106,7 @@
                 i18n="WBS Hierarchy Levels Label@@WbsCreateComponent_WBS Hierarchy Levels">WBS
                 Hierarchy Levels</label>
               <plusminus-text-input [id]="'wbs-hierarchy-input'" [textInput]="numberOfLevelsLogic" [minimumValue]="1"
-                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)"
+                [maximumValue]="consts.maxLengths.numberOfHierarchyLevels" (onClickPlusEvent)="hierarchyAdd($event)" [title]="numberOfLevelsLogic.value"
                 (focusout)="hierarchiesAdd($event)" (onClickMinusEvent)="hierarchyRemove($event)"
                 (index)="hierarchiesAdd($event)" (keyup)="hierarchysValidation($event)"
                 style="cursor:pointer;width:35%;">
@@ -128,7 +128,7 @@
           <div *ngFor="let hierarchyLevel of hierarchyLevels">
             <div style="margin-top: 15px; width: 99%;">
               <text-input [id]="hierarchyLevel.id" [textInput]="hierarchyLevel.name"
-                [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1"
+                [includeMagicLabel]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1" [title] = "hierarchyLevel.name.value"
                 [label]="hierarchyLevel.label" [placeHolder]="hierarchyLevel.label" [isCssTextInput]="true"
                 (focusout)="hierarchyLevelFocusOut(hierarchyLevel)" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
               </text-input>
