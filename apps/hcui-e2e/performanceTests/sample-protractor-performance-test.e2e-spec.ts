@@ -2,7 +2,7 @@ import { browser } from 'protractor/built';
 import { HCUI_NavigationHelperUtil } from '../../../common_e2e_files/utils/HCUI_navigationHelper.util';
 import { EstimateHelper } from '../specHelperFiles/Estimate.helper';
 import { RetryHelper } from '../../../common_e2e_files/utils/retryHelper.util';
-import { PerformanceMetricsUtil } from '../../../common_e2e_files/utils/performance-metrics.util';
+import { PerformanceMetricsUtil } from '../../../common_e2e_files/utils/performance/performance-metrics.util';
 
 
 
@@ -41,7 +41,7 @@ describe('Sample performance test', () => {
         async () => {      
             
             // milliseconds
-            const maxTimeForTestStepToExecute = 7000;
+            const maxTimeForTestStepToExecute = 27000;
             const app = 'hcui-e2e';
 
             // get the time the test step started
