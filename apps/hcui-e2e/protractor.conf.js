@@ -74,7 +74,8 @@ exports.config = {
     //  './src/**/Navigation-changes-last-chosen-tab.spec.ts'
    //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
-    './src/**/specs/spec03-hide-drawing-tab-with-physical-drawing.e2e-spec.ts'
+    //'./src/**/specs/spec03-hide-drawing-tab-with-physical-drawing.e2e-spec.ts'
+    './src/**/spec03-remove-system-tests.e2e-spec.ts'
   ],
 
   suites: {

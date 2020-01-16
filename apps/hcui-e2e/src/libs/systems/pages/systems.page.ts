@@ -39,6 +39,7 @@ export class SystemsPage {
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
     itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+    
 
     getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
@@ -80,9 +81,23 @@ export class SystemsPage {
 
     async clickRemoveSystemButton(): Promise<void> {
         await this.removeThisSystemButton.click();
-        await browserWaitUntilElementIsClickable
+        await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue,12000)
     }
 
+    async clickremoveButtonOnRemoveSystemPopUpDialogue():Promise<void>{
+        await this.removeButtonOnRemoveSystemPopUpDialogue.click();
+
+    }
+
+    async isRemoveThisSystemButtonDisplayed():Promise<void>{
+        await this.removeThisSystemButton.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    
     async isRemoveThisSystemButtonClickable(): Promise<boolean> {
         return await this.removeThisSystemButton.isEnabled().then(()=>{
             return true;
