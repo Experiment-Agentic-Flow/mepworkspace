@@ -10,6 +10,7 @@ export class ScheduleItemsFacade {
   scheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItems)
   );
+
   scheduleItemTypes$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItemTypes)
   );
@@ -18,6 +19,14 @@ export class ScheduleItemsFacade {
 
   loadAll() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItems());
+    this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
+  }
+
+  loadScheduleItems() {
+    this.store.dispatch(ScheduleItemActions.loadScheduleItems());
+  }
+
+  loadScheduleItemTypes() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
   }
 
