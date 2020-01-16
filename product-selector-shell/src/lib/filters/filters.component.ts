@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { Store, select } from '@ngrx/store';
+import * as _ from 'lodash';
 
 import {
   Manufacturer,
@@ -75,10 +76,11 @@ export class FiltersComponent implements OnInit {
 
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
-      .subscribe(data => {
-        if (!data) {
+      .subscribe(result => {
+        if (!result || result.length < 1) {
           return;
         }
+        const data = _.cloneDeep(result);
 
         this.manufacturers = sortObjectsArrayByProperties(
           data,
@@ -86,10 +88,11 @@ export class FiltersComponent implements OnInit {
         );
       });
 
-    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(data => {
-      if (!data) {
+    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(result => {
+      if (!result || result.length < 1) {
         return;
       }
+      const data = _.cloneDeep(result);
 
       this.diametersList = sortObjectsArrayByProperties(
         data,

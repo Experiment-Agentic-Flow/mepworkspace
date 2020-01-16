@@ -78,7 +78,6 @@ describe('ProductListComponent', () => {
     .cases(
       [
         valvesCategories[0],
-
         of(ProductListMocks.manufacturersList),
         of(false),
         2,
