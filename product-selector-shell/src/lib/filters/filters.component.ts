@@ -277,7 +277,7 @@ export class FiltersComponent implements OnInit {
       ) {
         element.type = util.inchType;
         element.value = util.displayInchesDiameters(element.value);
-      } else if (element.value || element.value !== util.noPropValue) {
+      } else if (element.value && element.value !== util.noPropValue) {
         element.type = util.mmType;
         element.value += util.mmExtension;
       }
