@@ -96,7 +96,7 @@
     "rxjs-compat": "^6.2.2",
     "ts-key-enum": "^2.0.0",
     "tslib": "^1.10.0",
-    "webdriver-manager": "^12.1.7",
+    "webdriver-manager": "^12.1.5",
     "wijmo": "5.20192.624",
     "zone.js": "^0.10.1"
   },
