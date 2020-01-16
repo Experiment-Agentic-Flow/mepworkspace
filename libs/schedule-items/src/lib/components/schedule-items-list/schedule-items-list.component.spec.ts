@@ -1,5 +1,5 @@
 import { async, TestBed } from '@angular/core/testing';
-import { ScheduleItemsListComponent } from './scheduleitems-list.component';
+import { ScheduleItemsListComponent } from './schedule-items-list.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
@@ -56,6 +56,9 @@ describe('ScheduleItemsListComponent', () => {
   });
 
   it('should configure the grid so that new rows are automatically added to the bottom of the grid', () => {
+    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    scheduleitemsFacadeStub.scheduleItems$ = of([]);
+
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -70,6 +73,9 @@ describe('ScheduleItemsListComponent', () => {
   });
 
   it('should provide the grid service with the schedule items grid instance', () => {
+    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    scheduleitemsFacadeStub.scheduleItems$ = of([]);
+
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
@@ -102,6 +108,9 @@ describe('ScheduleItemsListComponent', () => {
   });
 
   it('should add new rows with default data', async () => {
+
+    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    scheduleitemsFacadeStub.scheduleItems$ = of([]);
 
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');

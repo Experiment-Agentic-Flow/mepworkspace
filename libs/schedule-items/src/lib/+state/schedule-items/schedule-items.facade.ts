@@ -15,7 +15,7 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getScheduleItemTypes)
   );
 
-  constructor(private store: Store<ScheduleItemsPartialState>, private actions$: Actions<ScheduleItemActions.ScheduleItemsActionsUnion>) {}
+  constructor(private store: Store<ScheduleItemsPartialState>) {}
 
   loadAll() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItems())

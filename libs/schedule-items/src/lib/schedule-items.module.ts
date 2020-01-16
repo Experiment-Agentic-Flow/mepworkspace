@@ -5,7 +5,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { ScheduleItemsComponent } from './containers/schedule-items/schedule-items.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ScheduleItemsListComponent } from './components/schedule-items-list/scheduleitems-list.component';
+import { ScheduleItemsListComponent } from './components/schedule-items-list/schedule-items-list.component';
 import { DxDataGridModule, DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';

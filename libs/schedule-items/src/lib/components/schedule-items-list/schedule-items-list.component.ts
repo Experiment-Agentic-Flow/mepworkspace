@@ -12,8 +12,8 @@ export class LocalizedQuantityType {
 }
 @Component({
   selector: 'mep-scheduleitems-list',
-  templateUrl: './scheduleitems-list.component.html',
-  styleUrls: ['./scheduleitems-list.component.scss'],
+  templateUrl: './schedule-items-list.component.html',
+  styleUrls: ['./schedule-items-list.component.scss'],
   providers: [GridRowManagerService]
 })
 export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
@@ -39,14 +39,6 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
         this.itemTypes = itemTypes;
       });
 
-    this.scheduleItemsFacade.scheduleItems$.pipe(
-      take((1)),
-    )
-      .subscribe(items => {
-        this.scheduleItems = [...items];
-      });
-
-
     this.lookupColumnOptions = {
       maxLength: 100,
       placeholder: translocoService.translateObject('itemTypePlaceholder'),
@@ -65,7 +57,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
 
     this.quantityTypes = this.getQuantityTypes();
 
-    this.gridService.rowAdded$.subscribe((addedItem) => {
+    this.gridService.rowAdded$.subscribe(addedItem => {
       this.saveNewSchedleItem(addedItem);
     });
   }
@@ -90,7 +82,12 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       quantityType: QuantityType.countBased
     }
 
-    this.gridService.initialize(this.dataGrid, config, this.scheduleItems);
+    this.scheduleItemsFacade.scheduleItems$.pipe(
+      take((1)),
+    )
+      .subscribe(items => {
+        this.gridService.initialize(this.dataGrid, config, items);
+      });
   }
 
   deleteRow = (e) => {
