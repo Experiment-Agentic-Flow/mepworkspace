@@ -40,7 +40,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       });
 
     this.scheduleItemsFacade.scheduleItems$.pipe(
-      take(1),
+      take(1)
     )
       .subscribe(items => {
         this.scheduleItems = [...items];
@@ -119,7 +119,7 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
       {
         id: QuantityType.lengthBased,
         description: this.translator[QuantityType.lengthBased]
-      },
+      }
     ]
   }
 }
