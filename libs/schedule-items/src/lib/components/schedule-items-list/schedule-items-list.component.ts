@@ -16,7 +16,7 @@ export class LocalizedQuantityType {
   styleUrls: ['./schedule-items-list.component.scss'],
   providers: [GridRowManagerService]
 })
-export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   translator: any;
   alive = true;
   itemTypes: ScheduleItemType[] = [];
@@ -62,8 +62,6 @@ export class ScheduleItemsListComponent implements OnInit, OnDestroy, AfterViewI
     });
   }
 
-  ngOnInit() {
-  }
 
   ngOnDestroy() {
     this.alive = false;
