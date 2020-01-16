@@ -1,11 +1,9 @@
 import { Injectable } from '@angular/core';
-import { take, map } from 'rxjs/operators';
 import { select, Store } from '@ngrx/store';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable()
 export class ScheduleItemsFacade {
@@ -16,7 +14,7 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getScheduleItemTypes)
   );
 
-  constructor(private store: Store<ScheduleItemsPartialState>, private stateService: StateService) { }
+  constructor(private store: Store<ScheduleItemsPartialState>) { }
 
   loadAll() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItems());
@@ -24,11 +22,6 @@ export class ScheduleItemsFacade {
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem) {
-    this.stateService.selectedEstimateId$.pipe(
-      take(1)
-    ).subscribe((estimateId) => {
-      const newScheduleItem = { estimateId: estimateId, ...scheduleItem };
-      this.store.dispatch(ScheduleItemActions.saveScheduleItem(newScheduleItem));
-    });
+    this.store.dispatch(ScheduleItemActions.saveScheduleItem(scheduleItem));
   }
 }
