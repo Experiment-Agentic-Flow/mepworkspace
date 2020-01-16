@@ -12,4 +12,7 @@ export class DxTreeViewTestDoubleComponent {
   @Input() searchExpr;
   @Input() noDataText;
   @Input() focusStateEnabled;
+  @Input() instance = {
+    expandAll: () => {}
+  };
 }
