@@ -30,8 +30,7 @@ describe("Item code field validations", () => {
   });
 
   // it("Test02 - As soon as the user starts typing text in the item code field, existing watermark text should be replaced by the input entered", async () => {
-  //   await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  //   expect(await itemsPage.itemCodeInputText.getAttribute("placeholder")).toBe(jsonItems.expectedText.itemCodePlaceholder);
+
   // });
 
   it("Test03 - Leading and trailing spaces entered into the item code field should get trimmed ", async () => {
@@ -48,12 +47,13 @@ describe("Item code field validations", () => {
   });
 
   it("Test05 - Item code field should accept only 30 characters ", async () => {
+    await itemsPage.clearTheItemCodeField();
     await itemsPage.enterNewItemCode(jsonCommon.textInput.input30Characters);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test06 - Item code field must be no more than 30 characters long", async () => {
-    await itemsPage.enterNewItemCode(jsonCommon.textInput.input31Characters);
+    await itemsPage.enterNewItemCode(jsonCommon.textInput.singleChar);
     expect(await itemsPage.isItemCodeFieldBorderBottomRed()).toBe(true);
   });
 
@@ -67,12 +67,12 @@ describe("Item code field validations", () => {
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test09 - Item code field should accept both alphanumeric characters ", async () => {
+  it("Test09 - Item code field should accept alphanumeric characters ", async () => {
     await itemsPage.enterNewItemCode(jsonCommon.textInput.inputAlphanumeric);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test10 - Item code field should accept both special characters ", async () => {
+  it("Test10 - Item code field should accept special characters ", async () => {
     await itemsPage.enterNewItemCode(jsonCommon.textInput.specialCharacters);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue()).toBe(true);
   });

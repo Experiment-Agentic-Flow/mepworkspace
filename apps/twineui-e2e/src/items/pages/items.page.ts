@@ -20,6 +20,10 @@ export class ItemsPage {
   moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
   moreButtonDropDownList = element.all(by.css("ul[id='List']"));
   deleteOption = element.all(by.css("a[title='Delete']"));
+  itemDescriptionInputText = element(by.css("input[id*=':description']"));
+  itemDescriptipnBar = element(by.id("item::descriptionBar"));
+  itemDescriptionError = element(by.css("div[id='item::descriptionError']"));
+  tableCostCategoryColumn = element.all(by.css("div[class='column-heading-cell']")).get(4);
 
 
   public async isNewItemRowDisplayed(): Promise<boolean> {
@@ -30,8 +34,8 @@ export class ItemsPage {
     });
   };
 
-  public async isDeleteOptionDisplayed(): Promise<boolean> {
-    return await this.itemRow.first().isDisplayed().then(() => {
+  public async isItemMoreButtonDropdownDisplayed(): Promise<boolean> {
+    return await this.moreButtonDropDownList.first().isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -39,7 +43,7 @@ export class ItemsPage {
   };
 
   public async getDropDownListItemTextOfNewlyAddedItemRow(): Promise<string> {
-    return await this.moreButtonDropDownList.first().getText();
+    return await this.moreButtonDropDownListItems.first().getText();
   };
 
   public async isNewItemRowDisplayedInExpandedState(): Promise<boolean> {
@@ -58,6 +62,22 @@ export class ItemsPage {
     }
 
     else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isMoreButtonListItemHighlightedOnHovering(): Promise<boolean> {
+    let result = await this.moreButtonDropDownListItems.first().getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.listItemOnHoverState) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.listItemOnHoverState) {
       return true;
     }
 
@@ -86,6 +106,10 @@ export class ItemsPage {
     return await this.itemCodeError.getText();
   };
 
+  public async getItemDescriptionErrorString(): Promise<string> {
+    return await this.itemDescriptionError.getText();
+  };
+
   public async isAddItemButtonInFocus(): Promise<boolean> {
     let result = await this.addItemButton.getCssValue("background-color");
 
@@ -106,6 +130,10 @@ export class ItemsPage {
     await this.addItemButton.click();
   };
 
+  public async clickTableColumnHeader(): Promise<void> {
+    await this.tableCostCategoryColumn.click();
+  };
+
   public async clickCostLibraryName(): Promise<void> {
     await this.costLibraryName.click();
   };
@@ -114,7 +142,7 @@ export class ItemsPage {
     return await this.addItemButton.getText();
   };
 
-  public async clickMoreButtonOfNewlyAddedItemRow(): Promise<void> {
+  public async clickMoreButtonOfAnItemRow(): Promise<void> {
     await this.moreButton.first().click();
   };
 
@@ -153,8 +181,57 @@ export class ItemsPage {
     await this.itemCodeInputText.sendKeys(itemCode);
   };
 
+  public async clearTheDescriptionField() {
+    await this.itemDescriptionInputText.click();
+
+    for (let i = 301; i > 0; i--) {
+      await this.itemDescriptionInputText.sendKeys(protractor.Key.BACK_SPACE);
+    }
+  };
+
+  public async enterNewDescription(itemDescription: string = generateUniqueName()) {
+    await this.clearTheDescriptionField();
+    await this.itemDescriptionInputText.sendKeys(itemDescription);
+  };
+
   public async getItemCode(): Promise<string> {
     return ItemsGlobals.itemCode = await this.itemCodeInputText.getText();
+  };
+
+  public async getDescriptionText(): Promise<string> {
+    return ItemsGlobals.itemDescription = await this.itemDescriptionInputText.getText();
+  };
+
+  public async isItemDescriptionFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.itemDescriptipnBar.getCssValue("border-bottom");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isItemDescriptionFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.itemDescriptipnBar.getCssValue("border-bottom");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
   };
 
 };

@@ -40,7 +40,7 @@ describe("New item row validations", () => {
   });
 
   it("Test05 - On accessing the more button of a newly created row should display only Delete option", async () => {
-    await itemsPage.clickMoreButtonOfNewlyAddedItemRow();
+    await itemsPage.clickMoreButtonOfAnItemRow();
     await itemsPage.getDropDownListItemTextOfNewlyAddedItemRow();
     expect(itemsPage.getDropDownListItemTextOfNewlyAddedItemRow()).not.toContain(jsonItems.expectedText.duplicateText);
   });

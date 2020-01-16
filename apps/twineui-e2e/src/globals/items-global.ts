@@ -4,4 +4,5 @@ export class ItemsGlobals {
   static itemRowCountBeforeAdditionDeletionDuplication: number;
   static itemRowCountAfterAdditionDeletionDuplication: number;
   static itemCode = "";
+  static itemDescription = "";
 }
