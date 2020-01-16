@@ -17,7 +17,6 @@ module.exports = function(config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../coverage/libs/es/util'),
-      // TO_DO_RAI check if all our code has it
       thresholds: {
         emitWarning: false,
         global: {
