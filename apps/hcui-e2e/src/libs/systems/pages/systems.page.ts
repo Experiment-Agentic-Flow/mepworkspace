@@ -137,6 +137,7 @@ export class SystemsPage {
         await this.inputBoxOfSelectedSystem.clear();
         await this.inputBoxOfSelectedSystem.sendKeys(newSystemName);
     }
+    selectSystemsText = browser.element(by.id('txtSystemPicklists'));
 
     async selectSystemForEditing(systemName: string): Promise<void> {
         await this.allAddedSystems.filter(async (systems) => {
@@ -232,5 +233,9 @@ export class SystemsPage {
     //     }).first().click();
     // }
 
-}
 
+
+    async getSelectSystemsText():Promise<string>{
+        return await this.selectSystemsText.getText();
+    }
+}

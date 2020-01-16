@@ -7,7 +7,7 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in prelims screen', () => {
-  const estimateName = generateUniqueName('UK login e2e prelims');
+  const estimateName = generateUniqueName('UK currency localisation prelims');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
