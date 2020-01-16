@@ -30,6 +30,7 @@ export const scheduleItemTypesLoadSuccess = createAction(
 
 export const scheduleItemTypesLoadError = createAction(
   '[ScheduleItems] ScheduleItemTypes Load Error',
+  (payload: any) => ({ payload })
 );
 
 export const saveScheduleItem = createAction(
@@ -47,6 +48,21 @@ export const saveScheduleItemError = createAction(
   (payload: any) => ({ payload })
 );
 
+export const saveScheduleItemType = createAction(
+  '[ScheduleItems] ScheduleItemType Save',
+  (payload: ScheduleItemType) => ({ payload })
+);
+
+export const saveScheduleItemTypeSuccess = createAction(
+  '[ScheduleItems] ScheduleItemType Save Success',
+  (payload: ScheduleItemType) => ({ payload })
+);
+
+export const saveScheduleItemTypeError = createAction(
+  '[ScheduleItems] ScheduleItemType Save Error',
+  (payload: any) => ({ payload })
+);
+
 const allScheduleItemActions = union({
   unloadScheduleItems,
   loadScheduleItems,
@@ -57,7 +73,10 @@ const allScheduleItemActions = union({
   scheduleItemTypesLoadError,
   saveScheduleItem,
   saveScheduleItemSuccess,
-  saveScheduleItemError
+  saveScheduleItemError,
+  saveScheduleItemType,
+  saveScheduleItemTypeSuccess,
+  saveScheduleItemTypeError
 });
 
 export type ScheduleItemsActionsUnion = typeof allScheduleItemActions;

@@ -30,10 +30,19 @@ export class ScheduleItemsEffects {
   });
 
   @Effect()
-  loadScheduleItemTypes$ = this.actions$.pipe(
-    ofType(ScheduleItemActions.loadScheduleItemTypes.type),
-    mapTo(ScheduleItemActions.scheduleItemTypesLoadSuccess([]))
-  );
+  loadScheduleItemTypes$ = this.dataPersistence.fetch(ScheduleItemActions.loadScheduleItemTypes.type, {
+    run: (action: any) => {
+      return this.stateService.selectedEstimateId$.pipe(
+        take(1),
+        concatMap(estimateId => this.scheduleItemsService.loadScheduleItemTypes(estimateId)),
+        map(scheduleItemTypes => ScheduleItemActions.scheduleItemTypesLoadSuccess(scheduleItemTypes))
+      );
+    },
+    onError: (_: any, error) => {
+      this.toastService.error('Error loading schedule item types');
+      return ScheduleItemActions.scheduleItemTypesLoadError(error);
+    }
+  });
 
   @Effect()
   saveScheduleItem$ = this.dataPersistence.pessimisticUpdate(ScheduleItemActions.saveScheduleItem.type, {

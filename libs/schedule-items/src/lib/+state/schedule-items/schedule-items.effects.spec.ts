@@ -37,11 +37,11 @@ describe('Schedule Item Effects', () => {
   });
 
   describe('loadScheduleItems$', () => {
-    it('should emit a load success with a payload of the items fetched from the server', () => {
+    it('should disptach a load success with a payload of the items fetched from the server', () => {
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
       const subject = <ScheduleItemsEffects>TestBed.get(ScheduleItemsEffects);
-
-      scheduleItemsService.loadScheduleItems = jasmine.createSpy('loadScheduleItems').and.returnValue(of([]));
+      
+      scheduleItemsService.loadScheduleItems = () => of([]);
 
       const emits = [];
       subject.loadScheduleItems$.subscribe((action) => {
@@ -57,13 +57,18 @@ describe('Schedule Item Effects', () => {
   });
 
   describe('loadScheduleItemTypes$', () => {
-    it('should emit a load success with a payload of the item types fetched from the server', () => {
+    it('should dispatch a load success action with a payload of the item types fetched from the server', () => {
       const subject = <ScheduleItemsEffects>TestBed.get(ScheduleItemsEffects);
+      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+
+      scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem').and.returnValue(of('1'));
 
       const emits = [];
       subject.loadScheduleItemTypes$.subscribe((action) => {
         emits.push(action);
       });
+
+      scheduleItemsService.loadScheduleItemTypes = ()=> of([]);
 
       // Act
       actions$.next(ScheduleItemActions.loadScheduleItemTypes());

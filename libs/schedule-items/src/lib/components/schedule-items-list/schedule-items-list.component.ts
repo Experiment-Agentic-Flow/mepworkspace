@@ -33,7 +33,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       takeWhile(() => this.alive)
     )
       .subscribe((itemTypes) => {
-        itemTypes.push({ id: '1', name: 'Equipment' })
         this.itemTypes = itemTypes;
       });
 
@@ -59,7 +58,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       this.saveNewSchedleItem(addedItem);
     });
   }
-
 
   ngOnDestroy() {
     this.alive = false;
