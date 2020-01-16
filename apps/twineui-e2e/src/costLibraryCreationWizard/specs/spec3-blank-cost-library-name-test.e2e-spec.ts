@@ -22,7 +22,6 @@ describe("Blank Cost Library name name validations", () => {
   });
 
   it("Test01 - Upon clearing the CL name no error message should be displayed", async () => {
-    browser.sleep(3000);
     await costLibraryCreationPage.clearCostLibraryName();
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
@@ -32,11 +31,16 @@ describe("Blank Cost Library name name validations", () => {
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the error message thrown for mandatory field", async () => {
+  it("Test03 - The user should be allowed to access other components in the page when there is an error in the cost library name field ", async () => {
+    await costLibraryCreationPage.selectWBSChip(0);
+    expect(await costLibraryCreationPage.isWBSChipSelectedBlue(0)).toBe(true);
+  })
+
+  it("Test04 - Verify the error message thrown for mandatory field", async () => {
     expect(await costLibraryCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 
-  it("Test04 - Create button should be in the disabled state when there is an error in the CL name field", async () => {
+  it("Test05 - Create button should be in the disabled state when there is an error in the CL name field", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 

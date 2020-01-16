@@ -22,6 +22,7 @@ describe("Cost Library name field validations", () => {
   });
 
   it("Test01 - By default, Cost Library name field should have the cursor focus", async () => {
+    browser.sleep(2000)
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 

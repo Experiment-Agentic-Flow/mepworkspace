@@ -1,8 +1,10 @@
-import { element, by, protractor, promise } from "protractor";
+import { element, by, protractor, promise, browser } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
-import { CLGlobals } from "../../globals/cost-library-global";
+import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -24,6 +26,7 @@ export class CostLibraryCreationPage {
   multiPricingLabel = element(by.id("multi-pricing-title"));
   multiPricingToggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
   multiPricingHintText = element(by.id("enable-multi-pricing"));
+  wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
 
   public async isCreateButtonEnabled(): Promise<boolean> {
     return await this.createButton.isEnabled();
@@ -70,7 +73,7 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostLibraryName(): Promise<string> {
-    return CLGlobals.costLibraryName = await this.costLibraryName.getText();
+    return CLCreationGlobals.costLibraryName = await this.costLibraryName.getText();
   };
 
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
@@ -107,7 +110,7 @@ export class CostLibraryCreationPage {
 
   public async isNameFieldBorderBottomWhite(): Promise<boolean> {
     let result = await this.namebar.getCssValue("border-bottom-color");
-    
+
     if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
       return true;
     }
@@ -160,7 +163,7 @@ export class CostLibraryCreationPage {
 
   public async doesKeystrokeStopsOnReachingMaxLengthPlusOne(): Promise<boolean> {
     await this.getCostLibraryName();
-    if (CLGlobals.costLibraryName.length === 101) {
+    if (CLCreationGlobals.costLibraryName.length === 101) {
       return true;
     }
 
@@ -168,5 +171,87 @@ export class CostLibraryCreationPage {
       return false;
     }
   };
+
+  public async selectWBSChip(indexNumber: number): Promise<void> {
+    await this.wbschips.get(indexNumber).click();
+  };
+
+  public async isWBSChipSelectedBlue(indexNumber: number): Promise<boolean> {
+    let result = await this.wbschips.get(indexNumber).getCssValue("background-color");
+
+    if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
+      return true;
+    }
+
+    else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async enterNewCLName(newName: string = generateUniqueName()) {
+    await this.clearCostLibraryName();
+    await this.costLibraryName.sendKeys(newName);
+  };
+
+  //Method to retrive list of WBS chips
+  public async retrieveListOfWBSChipsAndCompareItWithOnlineWBSTables(): Promise<any> {
+    const arr = [];
+    await this.wbschips.each(async (chip) => {
+      await browser.actions().mouseMove(chip).perform();
+      await chip.getText().then(async (wbs) => {
+        const wbsUppercase = wbs.toUpperCase();
+        await arr.push(wbsUppercase);
+        CLCreationGlobals.wbsChipsList = arr.sort();
+      })
+    })
+    return CLCreationGlobals.wbsChipsList;
+  }
+
+  public async isWBSChipUnSelected(): Promise<any> {
+    let results
+    await this.wbschips.each(async (chip) => {
+      let result = await chip.getCssValue("background-color");
+
+      if (result === jsonCommon.colorCodeRgb.deselectedChipBgColor) {
+        results = true;
+      }
+
+      else if (result === jsonCommon.colorCodeRgba.deselectedChipBgColor) {
+        results = true;
+      }
+
+      else {
+        results = false;
+      }
+    })
+    return results;
+  }
+
+  //Method to select all the available WBS chips by clicking on each one of those
+  public async eachAndEveryChipShouldBeClickable(): Promise<any> {
+    let results
+    await this.wbschips.each(async (chip) => {
+      await browser.actions().mouseMove(chip).perform();
+      await chip.click().then(async () => {
+        let result = await chip.getCssValue("background-color");
+        if (result === jsonCommon.colorCodeRgb.selectedChipBgColor) {
+          results = true;
+        }
+
+        else if (result === jsonCommon.colorCodeRgba.selectedChipBgColor) {
+          results = true;
+        }
+
+        else {
+          results = false;
+        }
+      });
+    });
+    return results;
+  }
 
 };
