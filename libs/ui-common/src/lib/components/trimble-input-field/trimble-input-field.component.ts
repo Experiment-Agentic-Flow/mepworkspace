@@ -1,11 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'trimble-inputField',
-  templateUrl: './trimble-inputField.component.html',
-  styleUrls: ['./trimble-inputField.component.scss']
+  selector: 'trimble-input-field',
+  templateUrl: './trimble-input-field.component.html',
+  styleUrls: ['./trimble-input-field.component.scss']
 })
-export class TrimbleInputfieldComponent implements OnInit {
+export class TrimbleInputFieldComponent implements OnInit {
 
   @Input() className = ''; // default value if none is passed
   @Input() disabled = false; // default value if none is passed

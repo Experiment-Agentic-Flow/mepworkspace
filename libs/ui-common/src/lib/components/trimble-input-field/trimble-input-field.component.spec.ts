@@ -1,21 +1,19 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TrimbleInputfieldComponent } from './trimble-inputField.component';
-
-
+import { TrimbleInputFieldComponent } from './trimble-input-field.component';
 
 describe('TrimbleInputComponent', () => {
-  let component: TrimbleInputfieldComponent;
-  let fixture: ComponentFixture<TrimbleInputfieldComponent>;
+  let component: TrimbleInputFieldComponent;
+  let fixture: ComponentFixture<TrimbleInputFieldComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TrimbleInputfieldComponent ]
+      declarations: [ TrimbleInputFieldComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TrimbleInputfieldComponent);
+    fixture = TestBed.createComponent(TrimbleInputFieldComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
