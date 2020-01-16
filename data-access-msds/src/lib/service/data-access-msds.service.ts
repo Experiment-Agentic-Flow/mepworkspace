@@ -5,14 +5,13 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
-import { map, reduce, concatMap, startWith, catchError } from 'rxjs/operators';
+import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
-import { Value, Properties } from '../set-extend/value.entity';
+import { Value } from '../set-extend/value.entity';
 import '@contentselectorworkspacenew/shared/set-extend';
-import query from 'devextreme/data/query';
 
 @Injectable({
   providedIn: 'root'
@@ -441,9 +440,9 @@ export class DataAccessMsdsService {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${
         this.baseUrl
-      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
-        searchedWord
-      )}`;
+        }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+          searchedWord
+        )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;
