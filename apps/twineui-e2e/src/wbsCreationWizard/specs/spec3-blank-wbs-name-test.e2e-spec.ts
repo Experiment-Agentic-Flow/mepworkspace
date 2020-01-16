@@ -32,7 +32,7 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the error message thrown for mandatory field", async () => {
+  it("Test03 - Verify the error string thrown for mandatory field", async () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 

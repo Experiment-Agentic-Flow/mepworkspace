@@ -45,7 +45,7 @@ describe('Schedule Item Effects', () => {
         emits.push(action);
       });
 
-      //Act
+      // Act
       actions$.next(ScheduleItemActions.loadScheduleItems());
 
       // Assert
@@ -62,7 +62,7 @@ describe('Schedule Item Effects', () => {
         emits.push(action);
       });
 
-      //Act
+      // Act
       actions$.next(ScheduleItemActions.loadScheduleItemTypes());
 
       // Assert
