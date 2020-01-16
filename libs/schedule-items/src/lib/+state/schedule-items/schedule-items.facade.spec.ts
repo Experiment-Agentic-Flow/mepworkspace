@@ -18,11 +18,21 @@ describe('ScheduleItemsFacade', () => {
     storeStub = TestBed.get(Store);
   });
 
+  it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = new ScheduleItemsFacade(storeStub);
+
+    subject.loadAll();
+
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadScheduleItems());
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(ScheduleItemActions.loadScheduleItemTypes());
+  });
+
   it('saveScheduleItem() should dispatch a saveScheduleItem action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
-    const facade = new ScheduleItemsFacade(storeStub);
+    const subject = new ScheduleItemsFacade(storeStub);
 
-    facade.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
+    subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
 
     expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id' }));
   });
