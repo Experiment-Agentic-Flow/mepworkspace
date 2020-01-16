@@ -4,6 +4,7 @@ import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { WBSGlobals } from "../../globals/wbs-global";
+import { waitForExpectedConditionsUsingAndOperator } from "../../common/utils/browser-wait-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 
@@ -17,11 +18,13 @@ export class WBSCreationPage {
   wbsNameError = element(by.id("nameError"));
   wbsHierarchyLevelsInput = element(by.id("wbs-hierarchy-input"));
   wbsHierarchyLevelsInputBar = element(by.id("wbs-hierarchy-inputBar"));
-  wbsHierarchyInputError = element(by.id("wbs-hierarchy-inputError"));
+  wbsHierarchyLevelsInputError = element(by.id("wbs-hierarchy-inputError"));
   plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
+  minusSpinner = element(by.className("ticons ticons-subtract plus-minus-icon"));
   createButton = element(by.id("createButton"));
   escButton = element(by.css("i[class='ticons ticons-content_close close-button']"));
   escButtonText = element(by.id("esc-text"));
+  wbsTypeTextInput = element.all(by.css("input[id*='wbsType']"));
 
   public async clickCreateButton() {
     await this.createButton.click();
@@ -34,11 +37,12 @@ export class WBSCreationPage {
   };
 
   public async getWBSName(): Promise<string> {
-    return WBSGlobals.wbsName = await this.wbsName.getText();
+    return WBSGlobals.wbsName = await this.wbsName.getAttribute("title");
   };
 
-  public async editWBSName() {
-    await this.enterNewWBSName();
+  public async editWBSName(newName: string = generateUniqueName()) {
+    await this.enterNewWBSName(newName);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await this.getWBSName();
   };
 
@@ -63,14 +67,14 @@ export class WBSCreationPage {
     await this.wbsHierarchyLevelsInput.sendKeys(value, protractor.Key.TAB);
   };
 
-  public async getWBSLevelsCount(): Promise<number> {
-    let result = await this.wbsHierarchyLevelsInput.getAttribute("ng-reflect-model");
-    return WBSGlobals.appliedWBSLevels = await Number.parseInt(result);
+  public async getWBSHierarchyLevels(): Promise<number> {
+    let result = await this.wbsHierarchyLevelsInput.getAttribute("title");
+    return WBSGlobals.wbsHierarchyLevels = await Number.parseInt(result);
   };
 
   public async editWBSLevels(value: number) {
     await this.enterWBSLevelCount(value);
-    await this.getWBSLevelsCount();
+    await this.getWBSHierarchyLevels();
   };
 
   public async clickEscButton() {
@@ -133,8 +137,79 @@ export class WBSCreationPage {
     return await this.escButtonText.getText();
   };
 
+  public async getExistingLevelNamesList(): Promise<any> {
+    WBSGlobals.wbsTypeNames = await new Array();
+    await this.wbsTypeTextInput.each(async (wbsType) => {
+      await browser.executeScript('var len = document.getElementsByTagName("input").length-1; var ele = document.getElementsByTagName("input")[len]; ele.scrollIntoView();');
+      await wbsType.getAttribute('title').then(async (wbsTypeName) => {
+        await WBSGlobals.wbsTypeNames.push(wbsTypeName);
+      });
+    });
+    return await WBSGlobals.wbsTypeNames;
+  };
+
+  public async clickPlusSpinner(): Promise<void> {
+    await this.plusSpinner.click();
+  };
+
+  public async clickMinusSpinner(): Promise<void> {
+    await this.minusSpinner.click();
+  };
+
   public async incrementWBSHierarchyLevels(): Promise<void> {
-    
+
+    for (let i = 1; i < 7; i++) {
+      await this.getWBSHierarchyLevels();
+      await this.clickPlusSpinner();
+      await waitForExpectedConditionsUsingAndOperator(this.wbsHierarchyLevelsInput, (WBSGlobals.wbsHierarchyLevels + 1), this.wbsTypeTextInput.get(i), "Level " + (WBSGlobals.wbsHierarchyLevels + 1));
+    }
+
+  };
+
+  public async decrementWBSHierarchyLevels(): Promise<void> {
+
+    for (let i = 7; i > 1; i--) {
+      await this.getWBSHierarchyLevels();
+      await this.clickMinusSpinner();
+      await waitForExpectedConditionsUsingAndOperator(this.wbsHierarchyLevelsInput, (WBSGlobals.wbsHierarchyLevels - 1), this.wbsTypeTextInput.last(), "Level " + (WBSGlobals.wbsHierarchyLevels - 1));
+    }
+
+  };
+
+  public async isWBSHierarchyLevelsSpinnerBorderBottomRed(): Promise<boolean> {
+    let result = await this.wbsHierarchyLevelsInputBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isWBSHierarchyLevelsSpinnerBorderBottomWhite(): Promise<boolean> {
+    let result = await this.wbsHierarchyLevelsInputBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getWBSHierarchyLevelsSpinnerControlErrorString(): Promise<string> {
+    return await this.wbsHierarchyLevelsInputError.getText();
   };
 
 }

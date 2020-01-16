@@ -22,8 +22,7 @@ describe("Max length validations", () => {
 
   it("Test01 - Make sure that WBS name field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.singleChar);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await wbsCreationPage.editWBSName(jsonCommon.textInput.singleChar);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(false);
   });
 

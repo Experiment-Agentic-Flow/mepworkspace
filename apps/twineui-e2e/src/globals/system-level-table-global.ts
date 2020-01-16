@@ -1,4 +1,4 @@
 export class SLTGlobals {
 
-  static existingWBSTableName = "";
+  static anyExistingWBSTableName = "";
 }
