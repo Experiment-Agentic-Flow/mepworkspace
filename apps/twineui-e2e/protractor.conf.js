@@ -42,10 +42,9 @@ exports.config = {
         // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-new-item-row-test.e2e-spec.ts',
         // './src/**/specs/spec3-item-code-allowed-characters-validations.test.e2e-spec.ts',
-        './src/**/specs/spec4-item-code-duplication-validations.test.e2e-spec.ts',
-
-
-
+        // './src/**/specs/spec4-item-code-duplication-validations.test.e2e-spec.ts',
+        // './src/**/specs/spec5-item-description-field-validations.test.e2e-spec.ts',
+        './src/**/specs/spec6-item-more-button-validations.test.e2e-spec.ts',
 
     ],
 
