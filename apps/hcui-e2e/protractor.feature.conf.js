@@ -62,8 +62,9 @@ exports.config = {
     //'./specs/closeout-labor-breakdown-factoring-total-global-hours.e2e-spec.ts'
     //'./specs/closeout-labor-breakdown-factoring-switch-system-drawing.e2e-spec.ts'
 
-    './performanceTests/sample-protractor-performance-test.e2e-spec.ts'
-    //'./performanceTests/sample-API-performance-test.e2e-spec.ts'
+    //'./performanceTests/sample-protractor-performance-test.e2e-spec.ts'
+    //'./performanceTests/sample-basic-API-performance-test.e2e-spec.ts'
+    './performanceTests/sample-advanced-API-performance-test.e2e-spec.ts'
 
 
     // Shubhada
