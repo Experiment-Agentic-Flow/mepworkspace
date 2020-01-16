@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'venkateshkumar_selvarajan@mailinator.com',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -33,14 +33,24 @@ exports.config = {
         // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
         // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
         // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
-        // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec1-spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-cost-library-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-cl-wizard-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-cl-wizard-min-length-test.e2e-spec.ts',
+        // './src/**/specs/spec6-cl-wizard-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-duplicate-cost-library-name-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-default-WBS-chips-validations-test.e2e-spec.ts',
+        './src/**/specs/spec9-WBS-chips-validations-test.e2e-spec.ts'
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
         // './src/**/specs/spec2-CL-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-CL-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
-        './src/**/specs/spec5-min-length-test.e2e-spec.ts'
+        // './src/**/specs/spec5-min-length-test.e2e-spec.ts',
+        // './src/**/specs/spec6-allowed-characters-validations-test.e2e-spec.ts'
     ],
 
     suites: {

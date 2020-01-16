@@ -37,5 +37,15 @@
   "expectedText": {
     "escButtonText": "Esc",
     "leadingTrailingSpace": "Twine Est"
-  }
+  },
+
+  "colorCodeRgb": {
+    "selectedChipBgColor": "rgb(64, 178, 226)",
+    "deselectedChipBgColor": "rgb(234, 234, 239)"
+},
+
+"colorCodeRgba": {
+    "selectedChipBgColor": "rgba(64, 178, 226, 1)",
+    "deselectedChipBgColor": "rgba(234, 234, 239, 1)"
+}
 }

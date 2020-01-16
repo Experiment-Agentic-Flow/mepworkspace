@@ -21,8 +21,9 @@ describe("Cost library wizard esc key validations", () => {
   });
 
   afterAll(async () => {
+    await costLibraryCreationPage.clickEscButton();
   });
-
+  
   it("Test01 - Verify that the user is able to close the cost library creation wizard by clicking on Esc button", async () => {
     await costLibraryCreationPage.clickEscButton();
     expect(await librariesPage.isAddCostLibraryButtonDisplayed()).toBe(true);
