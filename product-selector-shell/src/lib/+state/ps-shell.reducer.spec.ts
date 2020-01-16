@@ -6,6 +6,7 @@ import * as PsShellReducer from './ps-shell.reducer';
 import * as PSActions from './ps-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
+import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
 
 describe('PSShell reducer', () => {
   describe('TrimbleId', () => {
@@ -26,7 +27,7 @@ describe('PSShell reducer', () => {
           PSActions.selectProduct({
             selectedProduct: null
           }),
-          ''
+          stringEmpty
         ],
         [
           // selectedProduct
@@ -54,7 +55,8 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            showProductListLoadingScreen: false,
+            editTrimbleId: stringEmpty
           }
         ],
         [
@@ -66,7 +68,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: null,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            showProductListLoadingScreen: false,
+            editTrimbleId: stringEmpty
           }
         ],
         [
@@ -78,7 +81,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            showProductListLoadingScreen: false,
+            editTrimbleId: stringEmpty
           }
         ],
         [
@@ -90,19 +94,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
-            showProductListLoadingScreen: false
-          }
-        ],
-        [
-          // loadProductsSuccess
-          PSActions.loadProductsSuccess({
-            lastLoadedProducts: [StateMocks.product]
-          }),
-          {
-            lastLoadedProducts: [StateMocks.product],
-            selectedProduct:
-              PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            showProductListLoadingScreen: false,
+            editTrimbleId: stringEmpty
           }
         ],
         [
@@ -115,7 +108,8 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            showProductListLoadingScreen: false,
+            editTrimbleId: stringEmpty
           }
         ],
         [
@@ -128,16 +122,31 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: true
+            showProductListLoadingScreen: true,
+            editTrimbleId: stringEmpty
+          }
+        ],
+        [
+          // set trimble id in edit mode
+          PSActions.setTrimbleIdEditMode({
+            trimbleId: '123'
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            showProductListLoadingScreen: false,
+            editTrimbleId: '123'
           }
         ]
       )
-      .it('actions', (productsAction, expectedProducts) => {
+      .it('actions', (productsAction, expectedProductsState) => {
         const result = PsShellReducer.reducerProducts(
           PsShellReducer.initialProductsState,
           productsAction
         );
-        expect(result).toEqual(expectedProducts);
+        expect(result).toEqual(expectedProductsState);
       });
   });
 
