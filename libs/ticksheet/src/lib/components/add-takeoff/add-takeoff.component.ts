@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChange } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChange, ViewChild, ElementRef } from '@angular/core';
 import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
 import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
@@ -76,6 +76,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
+  @ViewChild('addNewTakeoffItemSelect', { static: true }) addNewTakeoffItemSelect: ElementRef;
 
   constructor() {}
 
@@ -104,6 +105,13 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.flatId = newObject.flatId;
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
+    // if(this.newTakeoff.flatId){
+    //  const item = document.getElementById("addNewTakeoffItemSelect")
+    //  if(item){
+    //    item.focus();
+    //  }
+    //   //this.addNewTakeoffItemSelect.focus();
+    // }
   }
 
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS

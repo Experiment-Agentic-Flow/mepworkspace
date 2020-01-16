@@ -67,6 +67,7 @@
             name="itemSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffItemSelect
+            id="addNewTakeoffItemSelect"
             [items]="configureMaterialParts"
             bindLabel="itemName"
             bindValue="fittingEntryId"
