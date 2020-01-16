@@ -22,14 +22,6 @@ export class ScheduleItemsFacade {
     this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
   }
 
-  loadScheduleItems() {
-    this.store.dispatch(ScheduleItemActions.loadScheduleItems());
-  }
-
-  loadScheduleItemTypes() {
-    this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
-  }
-
   saveScheduleItem(scheduleItem: ScheduleItem) {
     this.store.dispatch(ScheduleItemActions.saveScheduleItem(scheduleItem));
   }

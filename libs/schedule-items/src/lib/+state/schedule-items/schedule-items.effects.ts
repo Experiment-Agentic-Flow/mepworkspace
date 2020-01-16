@@ -4,7 +4,7 @@ import { mapTo, take, map, concatMap } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
-import { ScheduleItemsPartialState, ScheduleItemsState } from './schedule-items.reducer';
+import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { ScheduleItemsService } from '../../services/schedule-items.service';
 import { StateService } from '../../application-services/state.service';
 
