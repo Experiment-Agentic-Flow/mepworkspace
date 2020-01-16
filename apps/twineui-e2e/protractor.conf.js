@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+
 let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
 let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 let HtmlReporter = require('protractor-beautiful-reporter');
@@ -17,36 +18,34 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
+        {
+            'browserName': 'chrome',
+            // 'shardTestFiles': true,
+            // 'maxInstances': 2,
+        },
         // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
-
-/**************** Mono Repo Converted Modules ************************/
-        
-        // './src/**/CostTypesTableSpec.ts',
-        //  './src/**/SystemLevelTableSpec.ts'
-        //'./src/**/CostLibraryCreationWizardSpec.ts',        
-        // './src/**/CostLibrarySectionSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts',
-        './src/**/WBSLandingPageSpec.ts',
-        //'./src/**/ItemsCostTypesSpec.ts',
-        // './src/**/ItemsSettingsPanelSpec.ts'
-
-
-/*****************Yet To Be Converted To Mono Repo*******************/
-
-        // './src/**/DashboardSpec.ts',
-        // './src/**/ProjectInventorySpec.ts'
-        // './src/**/EstimateLayoutSpec.ts'
-        // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CreateNewProjectSpec.ts'
-        // './src/**/AdminDashboardSpec.ts',
-        // './src/**/UsersSpec.ts',
+        // './src/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec2-name-min-length-test.e2e-spec.ts',
+        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts'
     ],
+
+    suites: {
+        // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
+        // WBSTable: './src/**/specs/*.e2e-spec.ts',
+    },
+
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
     },
@@ -61,8 +60,6 @@ exports.config = {
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
-        browser.manage().window().maximize();
-        browser.manage().timeouts().implicitlyWait(20000);
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

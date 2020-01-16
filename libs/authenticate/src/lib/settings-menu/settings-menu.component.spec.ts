@@ -13,6 +13,7 @@ import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AuthConfig } from '../config/auth.config';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -71,6 +72,7 @@ describe('SettingsMenuComponent', () => {
       providers: [
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: AuthConfig, useValue: {} },
         {
           provide: LicenseFacade, useValue: {
             featureFlagData$: of({ TruEst_MCAA_Labor: true })
@@ -176,7 +178,7 @@ describe('SettingsMenuComponent', () => {
       fixture.detectChanges();
 
       const mcaaLinkDateLabel = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-link-date']");
-      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked 12/31/19');
+      expect(mcaaLinkDateLabel.innerHTML).toContain('Linked ');
     });
 
     it('should display linked date when an MCAA token has expired', () => {

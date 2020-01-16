@@ -1,9 +1,10 @@
 import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
-import { createNewEstimates, deleteEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
+import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
 import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
+import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
 describe('Spec03 - Next select system button tests', ()=>{
     
@@ -13,7 +14,7 @@ describe('Spec03 - Next select system button tests', ()=>{
     
     beforeAll(async (done)=>{
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimates(estimateName);
+        await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })
 
@@ -24,7 +25,7 @@ describe('Spec03 - Next select system button tests', ()=>{
 
     it('Test01 ensure that correct url is displayed when button is clicked - no files uploaded', async ()=> {
         await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
         await secondaryNavigationPage.clickDrawingsLink();
     });
 
@@ -32,7 +33,7 @@ describe('Spec03 - Next select system button tests', ()=>{
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         
         await drawingsPage.clickSelectSystemButton();
-        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/picklist');
+        expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl+'/systems');
         
         await secondaryNavigationPage.clickDrawingsLink();
     });

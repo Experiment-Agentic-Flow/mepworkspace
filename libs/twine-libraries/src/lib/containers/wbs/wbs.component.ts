@@ -3,9 +3,10 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsSettingsVM } from '../../components/wbses/wbs-settings/wbs-settings.component';
+import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { WbsItemRowComponent } from '../../components/wbses/wbs-item-row/wbs-item-row.component';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -25,6 +26,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
 
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
+  @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
   constructor(private systemWbsesFacade: SystemwbsesFacade, private wbsItemsFacade: WbsItemsFacade) { }
 
@@ -178,6 +180,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   openSettings() {
     if (this.settingsPanel) {
       this.showSettings = true;
+      this.wbsSettingsPanel.loadWbsSettingsData(this.wbsSettings, true);
       this.settingsPanel.show();
     }
   }
@@ -195,4 +198,6 @@ export class WbsComponent implements OnInit, OnDestroy {
     // TwineCommon.hideDropdownOnScroll();
     // event.stopPropagation();
   }
+
+
 }

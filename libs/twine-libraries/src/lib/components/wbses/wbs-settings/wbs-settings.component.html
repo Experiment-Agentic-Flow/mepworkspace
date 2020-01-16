@@ -16,15 +16,15 @@
 </div>
 <!-- Details row -->
 <div class="row m-0 p-0">
-  <div *ngIf="wbsType" class="col">
-    <attribute-list-panel id="{{wbsType.id}}-attribute-list" class="attribute-list-panel">
+  <div *ngIf="wbsType" class="col" style="cursor: default">
+    <attribute-list-panel id="{{wbsType?.id}}-attribute-list" class="attribute-list-panel">
       <input type="hidden" attribute attribute-name="Last Modified"
         [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime"
         i18n-attribute-name="Last Modified@@WbsSettingsComponent_Attributes_LastModified" />
       <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="lastModifiedBy"
         i18n-attribute-name="Last Modified By@@WbsSettingsComponent_Attributes_LastModifiedBy" />
       <input type="hidden" attribute attribute-name="Created On"
-        [attribute-value]="wbsType.created | date: dateTimeFormats.mediumDateAndTime"
+        [attribute-value]="wbsType?.created | date: dateTimeFormats.mediumDateAndTime"
         i18n-attribute-name="CreatedOn@@WbsSettingsComponent_Attributes_CreatedOn" />
     </attribute-list-panel>
   </div>
@@ -38,12 +38,12 @@
             WBS Table Sharing
           </h1>
 
-          <div class="d-flex flex-row justify-content-between">
+          <div class="d-flex flex-row justify-content-between cursor-style">
             <div>Allow sharing of Wbs Table</div>
             <div class="custom-control custom-switch align-self-end" style="height: 20px !important"
               [ngClass]="{ 'toggle-focused' : onlineFocused }">
               <input id="toggleOnlineSwitch" type="checkbox" class="custom-control-input" tabindex="0"
-                [ngModel]="wbsType.isOnline" (ngModelChange)="toggleOnline($event)" (keyup)="onKeyUpOnline($event)"
+                [ngModel]="wbsType?.isOnline" (ngModelChange)="toggleOnline($event)" (keyup)="onKeyUpOnline($event)"
                 (focus)="onlineFocused=true" (focusout)="onlineFocused=false" />
               <label class="custom-control-label" for="toggleOnlineSwitch" style="cursor:pointer;">
                 <!-- No label here.  It always goes on the right and we want a left lable. -->
@@ -51,10 +51,10 @@
             </div>
           </div>
           <!-- But put label here -->
-          <div style="text-align: right; padding-top: 3px">
-            <span style="margin-right: 5px" *ngIf="wbsType.isOnline" i18n="Online@@WbsSettingsComponent_SharingText1"
+          <div style="text-align: right; padding-top: 3px; cursor: default;">
+            <span style="margin-right: 5px" *ngIf="wbsType?.isOnline" i18n="Online@@WbsSettingsComponent_SharingText1"
               id="online-text">Online</span>
-            <span style="margin-right: 5px" *ngIf="!wbsType.isOnline" i18n="Offline@@WbsSettingsComponent_SharingText2"
+            <span style="margin-right: 5px" *ngIf="!wbsType?.isOnline" i18n="Offline@@WbsSettingsComponent_SharingText2"
               id="online-text">Offline</span>
           </div>
         </div>

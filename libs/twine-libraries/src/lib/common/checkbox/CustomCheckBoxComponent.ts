@@ -13,6 +13,7 @@ import { Key } from "wijmo/wijmo";
     ]
 })
 export class CustomCheckBoxComponent {
+    @Input() noFocus: boolean = false;
     @Output() onFocusEvent = new EventEmitter();
 
     id: string;
@@ -72,7 +73,9 @@ export class CustomCheckBoxComponent {
             this.clicking = true;
             this.checkboxClicked();
             // Set focus to cb since FF/Edge don't do it
-            cb.focus();
+            if (cb) {
+                cb.focus();
+            }
         }
     }
 

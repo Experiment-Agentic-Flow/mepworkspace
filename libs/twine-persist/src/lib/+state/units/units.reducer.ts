@@ -16,6 +16,8 @@ export interface UnitsState {
   list: UnitDto[]; // list of Units; analogous to a sql normalized table
   loaded: boolean; // has the Units list been loaded
   error?: { id: string, message: string, type: string }; // last none error (if any)
+  created?: UnitDto;
+  createdId?: string | number;
   deletedUnitId?: string;
   restoredUnitId?: string;
 }
@@ -28,6 +30,8 @@ export const initialStateUnits: UnitsState = {
   list: [],
   loaded: false,
   error: undefined,
+  created: undefined,
+  createdId: undefined,
   deletedUnitId: undefined,
   restoredUnitId: undefined
 };
@@ -84,7 +88,9 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
     case UnitsActionTypes.UnitCreated: {
       state = {
         ...state,
-        list: [...state.list, action.payload]
+        list: [...state.list, action.payload],
+        createdId: action.payload.id,
+        created: action.payload,
       };
       break;
     }
@@ -138,6 +144,15 @@ export function unitsReducer(state: UnitsState = initialStateUnits, action: Unit
         ...state,
         deletedUnitId: undefined
       }
+      break;
+    }
+
+    case UnitsActionTypes.ClearCreatedUnit: {
+      state = {
+        ...state,
+        created: undefined,
+        createdId: undefined
+      };
       break;
     }
 

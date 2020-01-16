@@ -5,9 +5,11 @@ import { OrchestrationEffects } from "./orchestration.effects";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, Customer, 
-  CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate, 
-  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff } from "@hcworkspace/persist";
+import {
+  EstimateSelected, LogoutSuccess, AuthFacade, LicenseLoadError, CustomerSelected, Customer,
+  CustomerLoadError, CustomerSelectedError, TrialRequestSuccess, TrialRequestError, EstimateCreated, LoadEstimate,
+  ApiErrorEstimates, ApiErrorCloseout, ApiErrorTakeoff, LicenseFacade
+} from "@hcworkspace/persist";
 import { ApplyPricingUpdateSuccess } from "@hcworkspace/summary";
 import { MepCredentialService } from "@hcworkspace/mepauthenticate";
 
@@ -24,306 +26,272 @@ describe('Orchestration effects', () => {
     const credentialsService = {
       get logoutUrl() { return ''; }
     }
-    const authFacadeStub = {
-      get isAuthenticated$() { return of(false); }
-    }
 
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => credentialsService },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: AuthFacade, useValue: <any>{}},
+        { provide: LicenseFacade, useValue: <any>{} },
         provideMockActions(() => actions$)
       ]
     });
-
-    subject = TestBed.get(OrchestrationEffects);
   });
 
   it('should be created', inject([OrchestrationEffects], (service: OrchestrationEffects) => {
     expect(service).toBeTruthy();
   }));
 
-  describe('navigateToDrawings$',()=> {
-    it('should redirect to drawings when the EstimateSelected action has been dispatched', () => {
-
+  describe('navigateToEstimateSetup$', () => {
+    it('should redirect to estimate-setup/drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is true', () => {
       const router = TestBed.get(Router);
-      const routerSpy = spyOn(router, 'navigate');
-  
-      const estimateSelected: EstimateSelected = new EstimateSelected('id');
-      actions$ = hot('a', { a: estimateSelected });
-  
-      expect(subject.navigateToDrawings$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
-    });
+      spyOn(router, 'navigate');
 
-    it('should redirect to drawings when the EstimateCreated action is dispatched', () => {
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
 
-      const router = TestBed.get(Router);
-      const routerSpy = spyOn(router, 'navigate');
-  
       const estimateCreated: EstimateCreated = new EstimateCreated(<any>{});
-      actions$ = hot('a', { a: estimateCreated });
-  
-      expect(subject.navigateToDrawings$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
+      actions$ = hot('--a', { a: estimateCreated });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
+    });
+
+    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
+
+      const estimateSelected: EstimateCreated = new EstimateCreated(<any>{});
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.navigateToEstimateSetup$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
   });
 
-  it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
+  describe('navigateToDrawings$', () => {
+    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
 
-    const authFacadeStub = TestBed.get(AuthFacade);
+      const estimateSelected: EstimateSelected = new EstimateSelected('id');
+      actions$ = hot('--a', { a: estimateSelected });
 
-    // TODO: This fake is not called, only the initial stub value is being passed
-    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.callFake(() => {
-      return of(false);
+      const subject = TestBed.get(OrchestrationEffects);
+
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+    });
+  });
+
+  describe('Redirects', () => {
+    it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
+      
+      const authFacade = TestBed.get(AuthFacade);
+      authFacade.isAuthenticated$ = of(false);
+      
+      const credentialsServiceStub = TestBed.get(MepCredentialService);
+      spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
+
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.get(OrchestrationEffects);
+
+
+      actions$ = hot('a', { a: new LogoutSuccess() });
+
+      subject.loggedOut$.subscribe(() => {
+        expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url' }]);
+        done();
+      });
+      getTestScheduler().flush();
     });
 
-    const credentialsServiceStub = TestBed.get(MepCredentialService);
-    spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url')
+    it('should redirect to estimates on customer selected', () => {
 
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
+      const customer: Customer = {
+        accountId: '123',
+        accountName: 'foo',
+        expiration: null,
+        licenseState: 123,
+        sku: 'sku',
+        uuid: 'uuid'
+      };
 
-    actions$ = hot('a', { a: new LogoutSuccess() });
 
-    subject.loggedOut$.subscribe(() => {
-      expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url' }]);
-      done();
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const customerSelected: CustomerSelected = new CustomerSelected(customer);
+      actions$ = hot('a', { a: customerSelected });
+      const subject = TestBed.get(OrchestrationEffects);
+
+      expect(subject.navigateToEstimates$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['estimates'], { state: { from: 'customers' } });
+
     });
-    getTestScheduler().flush();
+
+    it('should redirect to license error on customer load error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const customerLoadError: CustomerLoadError = new CustomerLoadError('id');
+      actions$ = hot('a', { a: customerLoadError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      expect(subject.customerLoadError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+    });
+
+    it('should redirect to license error on customer select error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const customerSelectError: CustomerSelectedError = new CustomerSelectedError('id');
+      actions$ = hot('a', { a: customerSelectError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.customerSelectError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+    });
+
+    it('should redirect to license error on license load error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const licenseLoadError: LicenseLoadError = new LicenseLoadError('id');
+      actions$ = hot('a', { a: licenseLoadError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.licenseLoadError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+    });
+
+    it('should redirect to estimate on request trial success', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const trialSuccess: TrialRequestSuccess = new TrialRequestSuccess();
+      actions$ = hot('a', { a: trialSuccess });
+
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.trialRequestSucess$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+    });
+
+    it('should redirect to license error on trial request error', () => {
+      const router = TestBed.get(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const trialError: TrialRequestError = new TrialRequestError('any');
+      actions$ = hot('a', { a: trialError });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      expect(subject.createTrialError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+    });
+
+    it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
+
+      actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
+      const subject = TestBed.get(OrchestrationEffects);
+      expect(subject.priceUpdateApplied$).toBeObservable(
+        hot('a', { a: new LoadEstimate('estimate-id') })
+      );
+    });
+
   });
 
-  it('should redirect to estimates on customer selected', () => {
+  describe('api errors', () => {
+   
+    it('should redirect to api error on estimates api error', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
 
-    const customer: Customer = {
-      accountId: '123',
-      accountName: 'foo',
-      expiration: null,
-      licenseState: 123,
-      sku: 'sku',
-      uuid: 'uuid'
-    };
+      const authFacade = TestBed.get(AuthFacade);
+      authFacade.isAuthenticated$ = of(true);
 
+      const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
+      actions$ = hot('--a', { a: apiError, b: true });
+      const emits = [];
 
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.apiError$.subscribe(e => emits.push(e));
 
-    const customerSelected: CustomerSelected = new CustomerSelected(customer);
-    actions$ = hot('a', { a: customerSelected });
+      getTestScheduler().flush();
 
-    expect(subject.navigateToEstimates$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['estimates'], { state: { from: 'customers' } });
+      expect(emits[0]).toEqual([apiError, true]);
+
+      spyOn(subject, 'navigateApiError');
+      subject.navigateApiError({ test: 'test' });
+      expect(subject.navigateApiError).toHaveBeenCalled();
+
+      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) }));
+    });
+
+    it('should redirect to api error on closeout api error', () => {
+      const authFacade = TestBed.get(AuthFacade);
+      authFacade.isAuthenticated$ = of(true);
+
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
+      actions$ = hot('--a', { a: apiError, b: true });
+      const emits = [];
+
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.apiError$.subscribe(e => emits.push(e));
+      getTestScheduler().flush();
+
+      expect(emits[0]).toEqual([apiError, true]);
+
+      spyOn(subject, 'navigateApiError');
+      subject.navigateApiError({});
+      expect(subject.navigateApiError).toHaveBeenCalled();
+
+      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) }));
+    });
+
+    it('should redirect to api error on takeoff api error', () => {
+      const authFacade = TestBed.get(AuthFacade);
+      authFacade.isAuthenticated$ = of(true);
+
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
+      actions$ = hot('--a', { a: apiError, b: true });
+      const emits = [];
+
+      const subject = TestBed.get(OrchestrationEffects);
+      subject.apiError$.subscribe(e => emits.push(e));
+      getTestScheduler().flush();
+
+      expect(emits[0]).toEqual([apiError, true]);
+
+      spyOn(subject, 'navigateApiError');
+      subject.navigateApiError({});
+      expect(subject.navigateApiError).toHaveBeenCalled();
+
+      expect(router.navigate).toHaveBeenCalledWith(['apiError'], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) }));
+    });
 
   });
-
-  it('should redirect to license error on customer load error', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const customerLoadError: CustomerLoadError = new CustomerLoadError('id');
-    actions$ = hot('a', { a: customerLoadError });
-
-    expect(subject.customerLoadError$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
-  });
-
-  it('should redirect to license error on customer select error', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const customerSelectError: CustomerSelectedError = new CustomerSelectedError('id');
-    actions$ = hot('a', { a: customerSelectError });
-
-    expect(subject.customerSelectError$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
-  });
-
-  it('should redirect to license error on license load error', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const licenseLoadError: LicenseLoadError = new LicenseLoadError('id');
-    actions$ = hot('a', { a: licenseLoadError });
-
-    expect(subject.licenseLoadError$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
-  });
-
-  it('should redirect to estimate on request trial success', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const trialSuccess: TrialRequestSuccess = new TrialRequestSuccess();
-    actions$ = hot('a', { a: trialSuccess });
-    expect(subject.trialRequestSucess$).toBeObservable(actions$);
-
-    expect(routerSpy).toHaveBeenCalledWith(['estimates']);
-  });
-
-  it('should redirect to license error on trial request error', () => {
-    const router = TestBed.get(Router);
-    const routerSpy = spyOn(router, 'navigate');
-
-    const trialError: TrialRequestError = new TrialRequestError('any');
-    actions$ = hot('a', { a: trialError });
-    expect(subject.createTrialError$).toBeObservable(actions$);
-
-    expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
-  });
-
-  it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
-
-    actions$ = hot('a', { a: new ApplyPricingUpdateSuccess('estimate-id') });
-
-    expect(subject.priceUpdateApplied$).toBeObservable(
-      hot('a', { a: new LoadEstimate('estimate-id') })
-    );
-  });
-
-  // it('should redirect to api error on estimates api error', () => {
-  //   let facadeStub = {
-  //     get isAuthenticated$() { return of(true); }
-  //   }
-  //   TestBed.configureTestingModule({
-  //     providers: [
-  //       { provide: AuthFacade, useFactory: () => facadeStub }
-  //     ]
-  //   });
-
-  //   const router = TestBed.get(Router);
-  //   const routerSpy = spyOn(router, 'navigate');
-
-  //   const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
-  //   actions$ = hot('a', { a: apiError });
-  //   expect(subject.apiError$).toBeObservable(actions$);
-
-  //   spyOn(subject, 'navigateApiError');
-  //   subject.navigateApiError({});
-  //   expect(subject.navigateApiError).toHaveBeenCalled();
-
-  //   expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) }));
-  // });
-
-  // it('should redirect to api error on closeout api error', () => {
-  //   const router = TestBed.get(Router);
-  //   const routerSpy = spyOn(router, 'navigate');
-
-  //   const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
-  //   actions$ = hot('a', { a: apiError });
-  //   expect(subject.apiError$).toBeObservable(actions$);
-
-  //   spyOn(subject, 'navigateApiError');
-  //   subject.navigateApiError({});
-  //   expect(subject.navigateApiError).toHaveBeenCalled();
-
-  //   expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) }));
-  // });
-
-  // it('should redirect to api error on takeoff api error', () => {
-  //   const router = TestBed.get(Router);
-  //   const routerSpy = spyOn(router, 'navigate');
-
-  //   const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
-  //   actions$ = hot('a', { a: apiError });
-  //   expect(subject.apiError$).toBeObservable(actions$);
-
-  //   spyOn(subject, 'navigateApiError');
-  //   subject.navigateApiError({});
-  //   expect(subject.navigateApiError).toHaveBeenCalled();
-
-  //   expect(routerSpy).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) }));
-  // });
-
 });
 
-describe('Orchestration effects api errors', () => {
 
-  let subject: OrchestrationEffects;
-  let actions$: Observable<any> = <any>{};
-
-  beforeEach(() => {
-
-    const router: Router = <any>{
-      navigate() { }
-    };
-    const credentialsService = {
-      get logoutUrl() { return ''; }
-    }
-    const authFacadeStub = {
-      get isAuthenticated$() { return of(true); }
-    }
-
-    TestBed.configureTestingModule({
-      providers: [
-        OrchestrationEffects,
-        { provide: Router, useFactory: () => router },
-        { provide: MepCredentialService, useFactory: () => credentialsService },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        provideMockActions(() => actions$)
-      ]
-    });
-
-    subject = TestBed.get(OrchestrationEffects);
-  });
-
-
-  it('should redirect to api error on estimates api error', () => {
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-
-    const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
-    actions$ = hot('--a', { a: apiError, b: true });
-    const emits = [];
-    subject.apiError$.subscribe(e => emits.push(e));
-    getTestScheduler().flush(); 
-    
-    expect(emits[0]).toEqual([apiError, true]);
-
-    spyOn(subject, 'navigateApiError');
-    subject.navigateApiError({ test: 'test'});
-    expect(subject.navigateApiError).toHaveBeenCalled();
- 
-    expect(router.navigate).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Estimates"}' }) }));  
-  });
-
-  it('should redirect to api error on closeout api error', () => {
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-
-    const apiError: ApiErrorCloseout = new ApiErrorCloseout('any');
-    actions$ = hot('--a', { a: apiError, b: true });
-    const emits = [];
-    subject.apiError$.subscribe(e => emits.push(e));
-    getTestScheduler().flush(); 
-    
-    expect(emits[0]).toEqual([apiError, true]);
-
-    spyOn(subject, 'navigateApiError');
-    subject.navigateApiError({});
-    expect(subject.navigateApiError).toHaveBeenCalled();
-
-    expect(router.navigate).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Closeout"}' }) }));  
-  });
-
-  it('should redirect to api error on takeoff api error', () => {
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
-
-    const apiError: ApiErrorTakeoff = new ApiErrorTakeoff('any');
-    actions$ = hot('--a', { a: apiError, b: true });
-    const emits = [];
-    subject.apiError$.subscribe(e => emits.push(e));
-    getTestScheduler().flush(); 
-    
-    expect(emits[0]).toEqual([apiError, true]);
-
-    spyOn(subject, 'navigateApiError');
-    subject.navigateApiError({});
-    expect(subject.navigateApiError).toHaveBeenCalled();
-
-    expect(router.navigate).toHaveBeenCalledWith([ 'apiError' ], Object({ queryParams: Object({ errorMessage: '{"payload":"any","type":"API Error Takeoff"}' }) }));  
-  });
-
-});

@@ -36,6 +36,7 @@ export class DataEntryLogic {
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
     required: boolean;
     item: ItemVM;
+    shouldCompactSpaces: boolean = true;
 
     get isNewItem(): boolean {
         return this.item && this.item.isNewRow;
@@ -63,6 +64,11 @@ export class DataEntryLogic {
             if (this.dataEntryInfo.textInputRules) {
                 this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
                 this.textInputLogic.validatorBlur = () => this.validateTextInputOnBlur();
+            }
+
+            if (dataEntryMode === DataEntryMode.AutoComplete) {
+                // Let AC show error since TI may not wrap long message
+                this.textInputLogic.showError = false;
             }
         }
         
@@ -154,7 +160,7 @@ export class DataEntryLogic {
             
             if (maxLength != undefined && value.length  > maxLength) {
                 errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
+                errorArgs = { maxLength: maxLength };
             }
         }
 
@@ -165,10 +171,22 @@ export class DataEntryLogic {
 
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
+
+        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete && this.textInputLogic.hasValue) {
+            const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
+            if (ret == 0) {
+                this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound";
+            }
+        }
+        
         return errorCode === "";
     }
 
     validateTextInputOnBlur(): boolean {
+        if (this.textInputLogic.hasError) {
+            return false;
+        }
+
         const minLength = this.dataEntryInfo.textInputRules.minLength;
         const maxLength = this.dataEntryInfo.textInputRules.maxLength;
         
@@ -226,6 +244,8 @@ export class DataEntryLogic {
                 const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
                 if (value) {
                     this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+                } else {
+                    this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound"
                 }
             } else {
                 this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');

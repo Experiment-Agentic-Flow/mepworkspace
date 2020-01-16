@@ -11,7 +11,7 @@ export class IpaddressEffects {
 
   @Effect()
   loadIpAddress$ = this.actions$.pipe(
-    ofType(AuthActionTypes.SessionAcquired),
+    ofType(AuthActionTypes.SetToken),
     switchMap(() =>
       this.clientService.getUserIp().then((data: any) => {
         return new IpaddressLoaded(data.ip);

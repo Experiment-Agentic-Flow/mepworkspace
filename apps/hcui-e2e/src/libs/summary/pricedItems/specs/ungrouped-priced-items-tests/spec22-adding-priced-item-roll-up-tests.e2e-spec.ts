@@ -4,11 +4,12 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { addTakeoffItem, uploadMoreTakeoffItems } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem, addMoreTakeoffItems } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tests - Roll up test', () => {
     const estimateName = generateUniqueName('PricedItemsRollUpTests');
@@ -39,7 +40,7 @@ describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tes
    
     beforeAll(async (done) => {
         await loginIfUserIsNotAlreadyLoggedIn();
-        await createNewEstimate(estimateName);
+        await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
         await addSystems(['Chilled Water (Return)']);
@@ -61,7 +62,7 @@ describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tes
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, dataArray[0].updatedLabor);
 
         await navigateToTicksheetPage();
-        await uploadMoreTakeoffItems('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',110.00);
+        await addMoreTakeoffItems('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',110.00);
 
         await navigateToSummaryPage();
 

@@ -82,10 +82,6 @@
   margin-left: 24px;
 }
 
-// ::ng-deep .ostTicksheet #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
-//   border-color: transparent;  
-// }
-
-::ng-deep  #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }

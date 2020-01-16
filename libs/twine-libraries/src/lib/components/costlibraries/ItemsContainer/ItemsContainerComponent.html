@@ -18,7 +18,8 @@
             (fieldChanged)="onItemFieldChanged($event)"
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
-            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+            (itemDuplicated)="onItemDuplicated($event)"
+            (itemExpandedOrCollapsed)="onItemExpandedOrCollapsed($event)"></item-row-container>
         <!-- itemSize matches row height (collapsed, in pixels); 
             Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
             With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem
@@ -52,6 +53,7 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
+    <span hidden id="ItemsContainerComponent_ItemAdded" i18n="Snackbar message for item creation@@ItemsContainerComponent_ItemAdded">Item successfully added</span>
     <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
     <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
     <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
