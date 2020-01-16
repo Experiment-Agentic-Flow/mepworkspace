@@ -145,7 +145,6 @@ describe('ScheduleItemsListComponent', () => {
 
     expect(subject.itemTypes).toEqual([
       { id: '0', name: 'schedule item type', },
-      { id: '1', name: 'Equipment' } // dummy type added, remove once loading from server.
     ]);
   });
 

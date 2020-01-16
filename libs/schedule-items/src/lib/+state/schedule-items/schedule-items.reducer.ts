@@ -1,16 +1,11 @@
-import { ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, saveScheduleItemSuccess, saveScheduleItemError } from './schedule-items.actions';
+import { ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, saveScheduleItemSuccess, saveScheduleItemError, saveScheduleItemTypeSuccess } from './schedule-items.actions';
 import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
-export interface WriteError {
-  type: string;
-  id: string;
-}
 export interface ScheduleItemsState {
   scheduleItems: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
-  error?: { type: 'add' | 'edit' | 'delete', id: string }
 }
 export interface ScheduleItemsPartialState {
   readonly [SCHEDULEITEMS_FEATURE_KEY]: ScheduleItemsState;
@@ -25,19 +20,25 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case scheduleItemsLoadSuccess.type: {
       return {
         ...state,
-        scheduleItems: action.payload
+        scheduleItems: [...action.payload]
       };
     }
     case scheduleItemTypesLoadSuccess.type: {
       return {
         ...state,
-        scheduleItemTypes: action.payload
+        scheduleItemTypes: [...action.payload]
       };
     }
     case saveScheduleItemSuccess.type: {
       return {
         ...state,
         scheduleItems: [...state.scheduleItems, action.payload]
+      };
+    }
+    case saveScheduleItemTypeSuccess.type: {
+      return {
+        ...state,
+        scheduleItemTypes: [...state.scheduleItemTypes, action.payload]
       };
     }
     default: {
