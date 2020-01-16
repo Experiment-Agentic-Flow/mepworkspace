@@ -1,7 +1,7 @@
 import { DxDataGridComponent } from 'devextreme-angular';
-import { timer, of, ReplaySubject } from 'rxjs';
+import { timer, of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap } from 'rxjs/operators';
+import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit } from 'rxjs/operators';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
 
@@ -19,7 +19,8 @@ export class GridRowManagerService<T extends { id: string }> {
   private config: NewRowConfig<T>;
   private editingRowIndex = -1;
   private _dataGrid: DxDataGridComponent;
-
+  private initalized$ = new ReplaySubject(1);
+  private dataSourceUpdate$ = new ReplaySubject(1);
   /**
    * Emits when a newly added row has passed validation.
    */
@@ -57,6 +58,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.setupNewRowEditingStream();
 
     this.setupAutoEditNewRowStream();
+
+    this.setupDatasourceUpdateStream();
   }
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
@@ -75,12 +78,13 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('contentReady', this.onContentReady);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-
+  
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
     this.dataGrid.paging.pageSize = 30; // Increasing this value slows down the grid performance.
     this.dataGrid.repaintChangesOnly = true;
+    this.dataGrid.ngOnDestroy = () => this.isAlive = false;
 
     // Add an "inserted" column to allow for sorting the new row at the specified position.
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
@@ -119,22 +123,14 @@ export class GridRowManagerService<T extends { id: string }> {
 
     if (data) this.setDataSource(data);
 
-    this.dataGrid.ngOnDestroy = () => this.isAlive = false;
+    this.initalized$.next(true);
   }
 
   /**
    * Sets the datasource of the grid. Items will be cloned.
    */
-  private setDataSource(data: T[]) {
-    if (!this.dataGrid || !this.dataGrid.instance) throw ('Not initialized, unable to set datasource');
-
-    this.gridItems = _.cloneDeep(data);
-    this.dataGrid.dataSource = this.gridItems;
-
-    if (this.config.autoAddNewRow) {
-      this.newRowModel.reset();
-      this.addRow();
-    }
+  setDataSource(data: T[]) {
+    this.dataSourceUpdate$.next(data);
   }
 
   /**
@@ -340,6 +336,22 @@ export class GridRowManagerService<T extends { id: string }> {
         this.editCell(targetIndex, 0);
       });
   }
+
+  private setupDatasourceUpdateStream() {
+    this.dataSourceUpdate$.pipe(
+      audit(_ => this.initalized$),
+      map(data => _.cloneDeep(data))
+    )
+    .subscribe(items => {
+      this.gridItems = items;
+      this.dataGrid.dataSource = this.gridItems;
+
+      if (this.config.autoAddNewRow) {
+        this.newRowModel.reset();
+        this.addRow();
+      }
+    });
+  }
 }
 
 /**
@@ -354,7 +366,7 @@ class NewRowModel<T> {
   columnInfo: {
     [columnIndex: number]: {
       /**
-       * A required field is one that is specified as part of the defaultData with a null value while also having a custom validator defined to implement the required constraint.
+       * A required field is one that is specified as part of the defaultData with a null value while also having a required validator defined to implement the required constraint.
        **/
       isRequired: boolean;
       hasPassedRequiredValidation: boolean;
