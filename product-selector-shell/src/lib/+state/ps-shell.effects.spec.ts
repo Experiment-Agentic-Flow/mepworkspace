@@ -19,6 +19,7 @@ import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
+import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
 
 describe('PSEffects', () => {
   let psEffects: PSEffects;
@@ -51,7 +52,8 @@ describe('PSEffects', () => {
       showProductListLoadingScreen: false,
       lastLoadedProducts: [],
       selectedProduct: null,
-      error: null
+      error: null,
+      editTrimbleId: stringEmpty
     }
   };
 
@@ -70,7 +72,7 @@ describe('PSEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: stringEmpty
         }
       ]
     });

@@ -26,6 +26,7 @@ import {
   ProductsState,
   ErrorState
 } from '../+state/ps-shell.reducer';
+import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
 
 const mockedState = {
   Error: {
@@ -51,10 +52,11 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    error: undefined
+    error: undefined,
+    editTrimbleId: stringEmpty
   },
   TrimbleId: {
-    trimbleId: ''
+    trimbleId: stringEmpty
   }
 };
 
@@ -90,7 +92,7 @@ describe('ProductSelectorShellComponent', () => {
         { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: stringEmpty
         },
         provideMockStore({ initialState: mockedState })
       ]
@@ -133,7 +135,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('onInit', () => {
-    spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
+    spyOn(UserConfig, 'setBoundObject').and.callFake(() => stringEmpty);
     spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
     spyOn(component as any, 'setError').and.callFake(() => {});
@@ -147,27 +149,26 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   using
-    .cases(['', 0], [undefined, 0], [null, 0], ['12345', 1])
+    .cases([stringEmpty, 0], [undefined, 0], [null, 0], ['12345', 1])
     .it(
       'Check edit mode',
       (trimbleIdEditMode: string, getProductByIdCalls: number) => {
-        spyOn(
-          (component as any).dataAccessService,
-          'getProductById'
-        ).and.returnValue(of({}));
-
         spyOn(UserConfig, 'setBoundObject').and.callFake(url => {
           UserConfig.trimbleIdEditMode = trimbleIdEditMode;
           return UserConfig.stringEmpty;
         });
+        spyOn((component as any).storeProducts, 'dispatch').and.callFake(
+          () => {}
+        );
 
         component.ngOnInit();
 
-        expect(
-          (component as any).dataAccessService.getProductById
-        ).toHaveBeenCalledTimes(getProductByIdCalls);
+        expect((component as any).storeProducts.dispatch).toHaveBeenCalledTimes(
+          getProductByIdCalls
+        );
       }
     );
+
   using
     .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
     .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {

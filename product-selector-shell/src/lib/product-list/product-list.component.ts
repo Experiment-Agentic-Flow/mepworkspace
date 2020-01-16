@@ -54,7 +54,6 @@ export class ProductListComponent implements OnInit {
     propertyName: string;
     productProperty: string;
   }[];
-  propertyOfProduct = (name: keyof Product) => name;
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;

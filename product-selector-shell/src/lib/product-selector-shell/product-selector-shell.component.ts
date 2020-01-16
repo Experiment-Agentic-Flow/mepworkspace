@@ -7,7 +7,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import * as fromPSActions from '../+state/ps-shell.actions';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -28,7 +28,7 @@ export class ProductSelectorShellComponent implements OnInit {
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
-    private readonly dataAccessService: DataAccessMsdsService,
+    private readonly storeProducts: Store<fromPSState.ProductsState>,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>
   ) {}
@@ -38,9 +38,11 @@ export class ProductSelectorShellComponent implements OnInit {
     this.boundObjectName = UserConfig.setBoundObject(url);
 
     if (UserConfig.trimbleIdEditMode) {
-      this.dataAccessService
-        .getProductById(UserConfig.trimbleIdEditMode)
-        .subscribe(product => {});
+      this.storeProducts.dispatch(
+        fromPSActions.setTrimbleIdEditMode({
+          trimbleId: UserConfig.trimbleIdEditMode
+        })
+      );
     }
 
     this.setPrimaryButtonText();
@@ -56,7 +58,10 @@ export class ProductSelectorShellComponent implements OnInit {
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
-        this.enablePrimaryButton = !!this.foundTrimbleId;
+        // TODO See if this is a solution
+        this.enablePrimaryButton =
+          !!this.foundTrimbleId &&
+          this.foundTrimbleId !== UserConfig.trimbleIdEditMode;
         this.parsedValue = JSON.stringify({
           trimble_id: this.foundTrimbleId,
           error_code: null
