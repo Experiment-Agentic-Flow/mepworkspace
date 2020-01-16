@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY} from '../models/canvasCommand';
 import { Guid } from 'guid-typescript';
-import { HELP_MESSAGE } from '../models/canvasHelpMessage';
 import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 
@@ -12,7 +12,7 @@ import { CANVAS_OBJECT_GROUP_TYPE } from '../interfaces/canvasObjects';
 })
 export class ToolsService {
 
-  constructor() { }
+  constructor(private translocoService: TranslocoService) { }
 
   // // not ideal, move to somewhere else (utils) or use a third party
   // newGuid() {
@@ -66,7 +66,7 @@ export class ToolsService {
       toolArgs,
       {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: false, blocking: true}
     );
-    command.instructions = HELP_MESSAGE.addTakeoffText
+    command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
   }
 
@@ -174,7 +174,7 @@ export class ToolsService {
         id: '0',
         type: TOOL_TYPE.mode,
         command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.views,
+        category: TOOL_CATEGORY.modes,
         name: 'Select',
         tool: { name: 'select' },
         cssIcon: 'fa fa-mouse-pointer',
@@ -189,12 +189,19 @@ export class ToolsService {
       {
         // Pan Mode
         id: '2',
-        type: TOOL_TYPE.mode,
-        command: COMMAND.changeMode,
-        category: TOOL_CATEGORY.modes,
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        executeImmediately: true,
         name: 'Pan',
+        onName: 'Pan',
         tool: { name: 'pan' },
+        state: true,
         cssIcon: 'fas fa-arrows-alt',
+        onCssIcon: 'fas fa-arrows-alt',
+        offName: 'Pan',
+        offCssIcon: 'fas fa-arrows-alt',
+        offEnableTools: true,
         svgIcon: null,
         enabled: true,
         default: false,
@@ -210,9 +217,10 @@ export class ToolsService {
         command: COMMAND.changeZoom,
         category: TOOL_CATEGORY.views,
         commandArgs: 1.25,
+        executeImmediately: true,
         name: 'Zoom In',
         tool: { step: 0.25, scalePage: false, scaleFull: false },
-        cssIcon: 'fa fa-plus',
+        cssIcon: 'fas fa-search-plus',
         svgIcon: null,
         enabled: true,
         active: false,
@@ -226,9 +234,10 @@ export class ToolsService {
         command: COMMAND.changeZoom,
         category: TOOL_CATEGORY.views,
         commandArgs: -1.25,
+        executeImmediately: true,
         name: 'Zoom Out',
         tool: { step: -0.25, scalePage: false, scaleFull: false },
-        cssIcon: 'fa fa-minus',
+        cssIcon: 'fas fa-search-minus',
         svgIcon: null,
         enabled: true,
         active: false,
@@ -240,7 +249,8 @@ export class ToolsService {
         id: '5',
         type: TOOL_TYPE.simple,
         command: COMMAND.changeZoom,
-        category: TOOL_CATEGORY.views,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
         commandArgs: 0,
         name: 'Actual Size',
         tool: { step: null, scalePage: false, scaleFull: true },
@@ -331,7 +341,7 @@ export class ToolsService {
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
-        name: 'Rectangle',
+        name: this.translocoService.translate('takeoff.footer.rectangle'),
         tool: { name: 'rectangle' },
         cssIcon: 'far fa-square',
         svgIcon: null,
@@ -346,7 +356,7 @@ export class ToolsService {
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
-        name: 'Circle',
+        name: this.translocoService.translate('takeoff.footer.circle'),
         tool: { name: 'circle' },
         cssIcon: 'far fa-circle',
         svgIcon: null,
@@ -361,7 +371,7 @@ export class ToolsService {
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
-        name: 'Arrow',
+        name: this.translocoService.translate('takeoff.footer.arrow'),
         tool: { name: 'arrowLine' },
         cssIcon: 'fas fa-arrow-right',
         svgIcon: null,
@@ -376,7 +386,7 @@ export class ToolsService {
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
-        name: 'Note',
+        name: this.translocoService.translate('takeoff.footer.note'),
         tool: { name: 'stickyNote' },
         cssIcon: 'far fa-sticky-note',
         svgIcon: null,
@@ -391,7 +401,7 @@ export class ToolsService {
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
-        name: 'Highlighter',
+        name: this.translocoService.translate('takeoff.footer.highlighter'),
         tool: { name: 'highlighter' },
         cssIcon: 'fas fa-highlighter',
         svgIcon: null,

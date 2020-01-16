@@ -1,5 +1,4 @@
-import { browser, ExpectedConditions, promise,  } from 'protractor';
-import { protractor } from 'protractor/built/ptor';
+import { browser, ExpectedConditions, promise, protractor} from 'protractor';
 
 export function browserWaitUntilStalenessOf(elementName, timeout): any {
     const until = protractor.ExpectedConditions;

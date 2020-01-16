@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
-import { HierarchyLevel, } from '../wbs-settings.component';
+import { HierarchyLevel } from '../wbs-settings.component';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
@@ -21,20 +21,22 @@ export class WbsSettingsLevelComponent {
   }
   @Input('hierarchyLevels') hierarchyLevels: HierarchyLevel[];
 
-  @ViewChild("textInput", { static: false }) textInput: TextInputComponent;
+  @ViewChild('textInput', { static: false }) textInput: TextInputComponent;
   @Output() saveHierarchy = new EventEmitter();
 
   public hierarchyLevel: HierarchyLevel;
 
-  public consts = WbsCreationComponentConsts; 
+  public consts = WbsCreationComponentConsts;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) {
-  }
+  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
 
   validateHierarchyLevelKey(): boolean {
-    if (this.hierarchyLevel.nameLogic.value!=null && this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.wbsTypeName) {
+    if (
+      this.hierarchyLevel.nameLogic.value != null &&
+      this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.wbsTypeName
+    ) {
       this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
-      this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName }
+      this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
 
       return false;
     }
@@ -46,25 +48,25 @@ export class WbsSettingsLevelComponent {
   validateHierarchyLevelBlur(): boolean {
     this.hierarchyLevel.nameLogic.setValueDirect(this.hierarchyLevel.name || '');
 
-    let groupedHierarchyLevel = this.hierarchyLevels.filter(hl => hl.name && !(hl.nameLogic.errorCode == 'FieldDataError_FieldMustBeFewerChars')).reduce((r, a) => {
-      r[a.name.toLocaleLowerCase()] = r[a.name.toLocaleLowerCase()] || [];
-      r[a.name.toLocaleLowerCase()].push(a);
-      return r;
-    }, Object.create(null));
+    let groupedHierarchyLevel = this.hierarchyLevels
+      .filter(hl => hl.name && !(hl.nameLogic.errorCode == 'FieldDataError_FieldMustBeFewerChars'))
+      .reduce((r, a) => {
+        r[a.name.toLocaleLowerCase()] = r[a.name.toLocaleLowerCase()] || [];
+        r[a.name.toLocaleLowerCase()].push(a);
+        return r;
+      }, Object.create(null));
 
     Object.keys(groupedHierarchyLevel).forEach(key => {
-
       let hls = groupedHierarchyLevel[key];
 
       if (hls.length > 1) {
         let hl = hls.find(hl => hl.id === this.hierarchyLevel.id);
 
         if (hl && !hl.nameLogic.hasError) {
-          if (hls.filter(hl => hl.nameLogic.hasError).length < (hls.length - 1)) {
+          if (hls.filter(hl => hl.nameLogic.hasError).length < hls.length - 1) {
             hl.nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
           }
-        }
-        else {
+        } else {
           if (hls.filter(hl => hl.nameLogic.hasError).length == hls.length) {
             hls[0].nameLogic.errorCode = '';
             let i = 0;
@@ -73,23 +75,26 @@ export class WbsSettingsLevelComponent {
             }
           }
         }
-      }
-      else {
+      } else {
         hls[0].nameLogic.errorCode = '';
       }
-    })
+    });
 
     return true;
   }
 
-  hierarchyLevelFocusOut(event:FocusEvent) {
+  hierarchyLevelFocusOut(event: FocusEvent) {
     if (event != null) {
       if (!this.hierarchyLevel.nameLogic.hasValue) {
-        this.hierarchyLevel.nameLogic.setValueDirect("Level " + this.hierarchyLevel.levelNo);
+        this.hierarchyLevel.nameLogic.setValueDirect('Level ' + this.hierarchyLevel.levelNo);
         this.validateHierarchyLevelBlur();
 
         if (this.hierarchyLevel.nameLogic.hasError) {
-          this.textInput.input.nativeElement.focus();
+          let element = this.textInput.input.nativeElement;
+
+          if (element) {
+            element.focus();
+          }
         }
       }
 

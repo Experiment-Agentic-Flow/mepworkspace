@@ -32,6 +32,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() maxLength: number;
   @Input() disabled: boolean;
   @Input() isReadOnly: boolean = false;
+  @Input() shouldCompactSpaces: boolean = true;
 
   // Event
   @Input() escapeKeyReverts: boolean = false;
@@ -51,7 +52,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() label: string;
   @Input() alwaysShowLabel: boolean = false;
   @Input() includeMagicLabel: boolean;
-  
+
   // Size
   get divHeight(): string {
     if (this._divHeight !== undefined) {
@@ -107,7 +108,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return '#363545';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef) {}
+  constructor(private changeDetectionRef: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -124,15 +125,14 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return this._title;
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   ngAfterViewInit() {
     this.initialized.emit();
   }
 
   clickRightIcon() {
-    if (!this.disabled)
-      this.rightIconClick.emit(null);
+    if (!this.disabled) this.rightIconClick.emit(null);
   }
 
   editCompleted() {
@@ -166,9 +166,16 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     // this.input.nativeElement.focus();
   }
 
+  private compactSpaces() {
+    if (this.shouldCompactSpaces) {
+      this.textInput.value = this.textInput.value ? this.textInput.value.trim().replace(/ +/g, ' ') : '';
+    }
+  }
+
   onFocusOut() {
     //if (!this.textInput.tabDown)
     {
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
@@ -234,6 +241,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
 
     if (event.keyCode === Key.Enter) {
       let me = document.activeElement as HTMLInputElement;
+      this.compactSpaces();
       this.validateBlurAndClearFocus();
 
       if (!this.textInput.hasError) {
@@ -263,7 +271,11 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
                 index = 0;
               }
 
-              (focusable[index] as HTMLElement).focus();
+              let element = focusable[index] as HTMLElement;
+
+              if (element) {
+                element.focus();
+              }
             }
           }
         }

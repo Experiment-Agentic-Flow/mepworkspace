@@ -1,4 +1,4 @@
-import { switchMap } from 'rxjs/operators';
+import { switchMap, delay } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
 import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
@@ -142,55 +142,63 @@ export class ItemService {
     this.partUnique.next(isUnique);
   }
   getNextGenCatalog(): Observable<CatalogFolder[]> {
-    return this.httpClient.get<CatalogFolder[]>(this.config.estimateURI + '/consumer').pipe(
+    return this.httpClient.get<CatalogFolder[]>(this.config.consumerURI).pipe(
       catchError(this.handleError('consumer', null)
       ));
   }
 
   getSchedule(id: string): Observable<ScheduleFittings> {
-    return this.httpClient.get<ScheduleFittings>(this.config.estimateURI + '/consumer/getschedule/' + id).pipe(
+    return this.httpClient.get<ScheduleFittings>(this.config.consumerURI + '/getschedule/' + id).pipe(
       catchError(this.handleError('get schedule', null)
       ));
   }
 
   publishPicklists(): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/publishseed').pipe(
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/publishseed').pipe(
       catchError(this.handleError('publishPicklists', null)
       ));
   }
 
   discardDirtyPicklists(context: ContextSetting): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.estimateURI + '/system/discarddirty/' + context).pipe(
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/discarddirty/' + context).pipe(
       catchError(this.handleError('discardDirtyPicklists', null)
       ));
   }
 
   getFittingDetail(id: string): Observable<FittingDetail> {
-    return this.httpClient.get<FittingDetail>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
+    return this.httpClient.get<FittingDetail>(this.config.consumerURI + '/fittingentryid/' + id).pipe(
       catchError(this.handleError('get fitting detail', null)
       ));
   }
 
   getFittingPricing(id: string, key: number, size: string, estimateId: string): Observable<PricingViewModel> {
-    return this.httpClient.get<PricingViewModel>(this.config.estimateURI + '/consumer/fittingpricing/' + estimateId + '/' + id.toString() + '/' + key + '/' + size).pipe(
-      catchError(this.handleError('get fitting pricing', null)
-      ));
+
+    if (this.config.useTakeoffV2) {
+      const fakePricing: PricingViewModel = {'fittingId': id, 'price': 0, 'labor': 0, 'itemSize': size, 'key': key};
+
+      return of(fakePricing).pipe( delay(10));
+    }
+    else {
+      return this.httpClient.get<PricingViewModel>(this.config.consumerURI + '/fittingpricing/' + estimateId + '/' + id.toString() + '/' + key + '/' + size).pipe(
+        catchError(this.handleError('get fitting pricing', null)
+        ));
+    }
   }
 
   getFittingDetailCustomer(id: string): Observable<FittingDetailCustomer> {
-    return this.httpClient.get<FittingDetailCustomer>(this.config.estimateURI + '/consumer/fittingentryid/' + id).pipe(
+    return this.httpClient.get<FittingDetailCustomer>(this.config.consumerURI + '/fittingentryid/' + id).pipe(
       catchError(this.handleError('get fitting detail customer', null)
       ));
   }
 
   getSystems(context: string): Observable<SystemViewModel[]> {
-    let url = this.config.estimateURI;
+    let url = this.config.systemURI;
     switch (context) {
       case 'SEED':
-        url = url + '/system/seed';
+        url = url + '/seed';
         break;
       case 'TENANT':
-        url = url + '/system/tenant';
+        url = url + '/tenant';
         break;
       default:
         break;
@@ -205,7 +213,7 @@ export class ItemService {
       take(1),
       switchMap( isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/'+ discriminator + '?api-version=2.0').pipe(
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/'+ discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is tenant', null)
         ));
       })
@@ -217,7 +225,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<SystemSetupViewModel[]>(this.config.estimateURI + '/system/systemsetup/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+        return this.httpClient.get<SystemSetupViewModel[]>(this.config.systemURI + '/systemsetup/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate system setup, context is estimate', null)
         ));
       })
@@ -229,7 +237,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         const discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.get<PickListSetupViewModel[]>(this.config.estimateURI + '/picklist/estimatelist/' + id + '/' + discriminator + '?api-version=2.0').pipe(
+        return this.httpClient.get<PickListSetupViewModel[]>(this.config.picklistURI + '/estimatelist/' + id + '/' + discriminator).pipe(
           catchError(this.handleError('get estimate tenant picklist setup, context is tenant', null)
         ));
       })
@@ -241,7 +249,7 @@ export class ItemService {
       take(1),
       switchMap(isUKLicense => {
         systems.discriminator = isUKLicense ? Discriminator.UK : Discriminator.US;
-        return this.httpClient.post<SystemSetupPayload>(this.config.estimateURI + '/system/systemsetup', systems).pipe(
+        return this.httpClient.post<SystemSetupPayload>(this.config.systemURI + '/systemsetup', systems).pipe(
           catchError(this.handleError('save estimate systems setup', null))
         );
       })
@@ -249,31 +257,31 @@ export class ItemService {
   }
 
   getManufacturers(): Observable<ManufacturerViewModel[]> {
-    return this.httpClient.get<ManufacturerViewModel[]>(this.config.estimateURI + '/consumer/listallbdmanufacturer').pipe(
+    return this.httpClient.get<ManufacturerViewModel[]>(this.config.consumerURI + '/listallbdmanufacturer').pipe(
       catchError(this.handleError('get manufacturer list', null)
       ));
   }
 
   getSeedPicklists(): Observable<PickListViewModel[]> {
-    return this.httpClient.get<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed').pipe(
+    return this.httpClient.get<PickListViewModel[]>(this.config.picklistURI + '/seed').pipe(
       catchError(this.handleError('get seed picklists', null)
       ));
   }
 
   saveSeedSystems(systems: SystemViewModel[]): Observable<SystemViewModel[]> {
-    return this.httpClient.post<SystemViewModel[]>(this.config.estimateURI + '/system', systems).pipe(
+    return this.httpClient.post<SystemViewModel[]>(this.config.systemURI, systems).pipe(
       catchError(this.handleError('save seeed systems', null))
     );
   }
 
   saveSeedPicklists(picklists: PickListViewModel[]): Observable<PickListViewModel[]> {
-    return this.httpClient.post<PickListViewModel[]>(this.config.estimateURI + '/picklist/seed', picklists).pipe(
+    return this.httpClient.post<PickListViewModel[]>(this.config.picklistURI + '/seed', picklists).pipe(
       catchError(this.handleError('save seeed picklists', null))
     );
   }
 
   addCustomsize(payload: CustomSizeData): Observable<string[]> {
-    return this.httpClient.post<string[]>(this.config.estimateURI + '/picklist/addcustomsize', payload);
+    return this.httpClient.post<string[]>(this.config.picklistURI + '/addcustomsize', payload);
   }
 
 

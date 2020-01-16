@@ -160,11 +160,18 @@ export class ChipWbsBoxComponent {
         if (input) input.focus();
       }
     }
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+
+      if (input) {
+        input.focus()
+      }
+    }, 250);
 
     this.onCostCenterRemove.emit(item.id);
   }
 
-  private checkClearDuplicateError() {
+  checkClearDuplicateError() {
     if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
       if (this.items.length > 1) {
         const first = this.items[0];
@@ -189,7 +196,12 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
-
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      if (input) {
+        input.focus()
+      }
+    }, 0);
     this.onEditCostCenterRemove.emit(item.id);
   }
 
@@ -250,13 +262,18 @@ export class ChipWbsBoxComponent {
           allowFocus = false;
       });
     }
-    if (allowFocus)
-      this.inputElem.nativeElement.focus();
+    if (allowFocus) {
+      let element = this.inputElem.nativeElement;
+
+      if (element) {
+        element.focus();
+      }
+    }
   }
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
-      const value = this.textInput.value.trim();
+      const value = this.textInput.value.trim().replace(/ +/g, " ");
       this.focusHelper.requestFocusOnId('textInput');
 
       if (this.items && this.items.length > 0) {
@@ -276,7 +293,7 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
-      
+
       let textInput = document.getElementById(this.id + '-input');
       if (textInput)
         textInput.focus();
@@ -288,11 +305,6 @@ export class ChipWbsBoxComponent {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
       this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
-      this.onErrorValidator.emit(this.textInput.hasError);
-      return false;
-    }
-    if (this.items.length < 1 && this.textInput.value && this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
     }
@@ -317,12 +329,9 @@ export class ChipWbsBoxComponent {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addingCostCenter();
     }
-
-    //this.calculateWidth();
-    event.preventDefault();
   }
 
-  private editCompleted() {
+  editCompleted() {
     if (this.onEditingCompletedEvent) this.onEditingCompletedEvent.emit();
   }
 
@@ -410,7 +419,7 @@ export class ChipWbsBoxComponent {
       if (this.textInput.hasError) {
         // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
         if (this.restoreFocusOnError) {
-          setTimeout(() => me.focus(), 100);
+          setTimeout(() => { if (me) me.focus(); }, 100);
         }
       } else {
         // if there is nowhere to tab to, do the editCompleted
@@ -456,14 +465,7 @@ export class ChipWbsBoxComponent {
     //this.calculateWidth();
   }
 
-  private simulateTabToNextInputControl(activeElement: HTMLInputElement): boolean {
-    let next = this.getNextInputControl(activeElement);
-    if (next) next.focus();
-
-    return next != undefined;
-  }
-
-  private getNextInputControl(
+  getNextInputControl(
     activeElement: HTMLInputElement,
     reverseDirection: boolean = false
   ): HTMLInputElement | undefined {

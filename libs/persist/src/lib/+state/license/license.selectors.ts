@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
-import { initialFeatureData } from '@hcworkspace/mepfeature';
+import { initialFeatureData } from '../../models/featureToggle-model';
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
 
@@ -79,7 +79,7 @@ const trialExpired = createSelector(
 
 const featureFlagsAcquired = createSelector(
   getLicenseState,
-  (state: LicenseState) => state.flagsLoaded
+  (state: LicenseState) => !state.featureData ? false : true
 );
 
 const featureFlagData = createSelector(

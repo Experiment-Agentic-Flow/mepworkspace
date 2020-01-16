@@ -59,25 +59,37 @@ export class WbsVM {
   }
 
   static buildHierarchy(wbsTypes: WbsTypeVM[], wbses: WbsVM[]) {
+    let repositoryWbsItems = {};
+    let repositoryWbsTypes = {};
+
+    wbses.forEach(w => {
+      repositoryWbsItems[w.id] = w;
+    });
+    
+    wbsTypes.forEach(wt => {
+      repositoryWbsTypes[wt.id] = wt;
+    });
+    
     wbses.forEach(wbs => {
       if (wbs.parentWorkBreakDownId) {
         //@ts-ignore
-        wbs.parent = wbses.firstOrDefault(w => w.id === wbs.parentWorkBreakDownId);
+        wbs.parent = repositoryWbsItems[wbs.parentWorkBreakDownId];//wbses.firstOrDefault(w => w.id === wbs.parentWorkBreakDownId);
       }
 
       // connect to the wbsType
       if (wbs.workBreakDownTypeId) {
-        wbs.wbsType = wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
+        wbs.wbsType = repositoryWbsTypes[wbs.workBreakDownTypeId];//wbsTypes.firstOrDefault(wt => wt.id === wbs.workBreakDownTypeId);
         if (wbs.wbsType) {
           if (!wbs.wbsType.wbses)
             wbs.wbsType.wbses = [];
 
           wbs.wbsType.wbses.push(wbs);
         } else {
-          console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
+          //console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
         }
       }
     });
+
   }
 }
 

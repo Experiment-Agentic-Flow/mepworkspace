@@ -20,6 +20,7 @@ import { TicksheetService } from '@hcworkspace/ticksheet';
 import { CanvasCommand, TOOL_CATEGORY, ToolsService, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/canvas';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff',
@@ -66,6 +67,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   showProperties = false;
   editActiveScale = false;
   editRotation = false;
+  isEditingTicksheet = false;
 
   contextPosition = {
     position: 'absolute',
@@ -127,7 +129,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private ticksheetService: TicksheetService,
     private picklistFacade: PicklistsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private translocoService: TranslocoService
   ) { }
 
   ngOnInit() {
@@ -154,6 +157,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(),"narrow")
       }
     ));
+
+
   }
 
   private streamActiveScale() {
@@ -464,7 +469,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onCalibrateScaleEvent(event: any) {
-    this.displayNotificationMessage('Click to draw two points of a known distance.');
+    this.displayNotificationMessage(this.translocoService.translate('takeoff.drawingScale.drawNotificationMessage'));
     const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
       displayName: 'set Scale',
       cssIcon: 'far fa-meh',
@@ -716,6 +721,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   expandPanel() {
     this.collapseVisible = true;
     this.takeoffFacade.collapseTicksheetPanel(false);
+  }
+
+  onEditingTicksheet(event) {
+    this.isEditingTicksheet = event;
   }
 
   ngOnDestroy() {

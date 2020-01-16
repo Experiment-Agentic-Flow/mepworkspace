@@ -1,35 +1,34 @@
-<div class="systems-page flex-container">
-  <div class="card card-large">
-    <div class="card-outer-body">
-      <div class="card-body">
-        <div class="card-inner-body">
-          <div class="card-body-header">
-            <div *transloco="let t; read:'systems'">
-              <div id="txtSelectSystem" class="page-module-titles">{{ t('title') }}</div>
-              <div id="txtSystemPicklists">{{ t('description') }}</div>
-            </div>
-            <dx-button #btnAddSystem text="{{ 'systems.addSystem' | transloco }}" (onClick)="addSystem()"
-              id="btnAddSystem"></dx-button>
-          </div>
-          <div class="card-body-main">
-            <div *ngIf="newSystemAddVisible">
-              <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)"
-                (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)"
-                (saveSystem)="onSaveNewSystem($event)" (removeSystemPicklist)="onRemoveSystemPicklist($event)"
-                [beforeSavingSystem]="isValid" [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
-              </mep-systemhost>
-            </div>
-            <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
-              [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
-              [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
-              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
-            </mep-systemhostlist>
-          </div>
+<div class="systems-page flex-container" [ngClass]="{'card card-large' : !router.url.includes('estimate-setup')}">
+  <div class="card-outer-body">
+    <div class="card-inner-body" [ngClass]="{'background-edit': newSystemAddVisible}">
+      <div class="card-body-header">
+        <div *transloco="let t; read:'systems'">
+          <div id="txtSelectSystem" class="page-module-titles">{{ t('title') }}</div>
+          <div id="txtSystemPicklists">{{ t('description') }}</div>
         </div>
+        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
+          id="btnAddSystem"></dx-button>
+      </div>
+      <div class="card-body-main">
+        <div *ngIf="newSystemAddVisible">
+          <mep-systemhost (cancelSystemEdit)="onCancelNewSystem($event)" 
+            (deleteNewSystemForEstimate)="onDeleteNewSystemForEstimate($event)" (saveSystem)="onSaveNewSystem($event)"
+            (removeSystemPicklist)="onRemoveSystemPicklist($event)" [beforeSavingSystem]="isValid" [nextAvailableColor]="nextAvailableColor"
+            [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy">
+          </mep-systemhost>
+        </div>
+
+        <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
+          [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
+          [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
+          (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
+        </mep-systemhostlist>
       </div>
     </div>
   </div>
+
 </div>
+
 
 <div class="footer">
   <div class="next-button" *transloco="let t; read:'systems'">

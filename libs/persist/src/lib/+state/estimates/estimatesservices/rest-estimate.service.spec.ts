@@ -7,28 +7,30 @@ import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
-import { of } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
-  const config: PersistConfig = <any>{  };
+  const config: PersistConfig = <any>{};
 
   beforeEach(() => {
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() { return; },
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     }
-  
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule
       ],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         RestEstimateService,
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useFactory: () => config }
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: PersistConfigService, useFactory: () => config },
+        { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
       ]
     });
 
@@ -44,10 +46,9 @@ describe('RestEstimateService', () => {
   }));
 
   describe('getEstimate', () => {
-
     it('should make return the specified estimate from the server', () => {
       const configStub = TestBed.get(PersistConfigService);
-      configStub.estimateURI = 'http://service/estimates'
+      configStub.estimateURI = 'http://service/estimates/estimate';
 
       const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject = TestBed.get(RestEstimateService);
@@ -55,12 +56,58 @@ describe('RestEstimateService', () => {
       const emissions = []
       subject.getEstimate('estimate-id').subscribe(e => emissions.push(e));
 
-      const req = httpTestController.expectOne({ 
+      const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate/estimate-id',
         method: 'GET'
       });
 
-      req.flush({ id: 'estimate-id'});
+      req.flush({ id: 'estimate-id' });
+
+      expect(emissions[0]).toEqual({ id: 'estimate-id' });
+    });
+  });
+
+  describe('createEstimate', () => {
+    it('should pass "copyJobItems=false" in the URI when featureScheduleItems is enabled', () => {
+      const configStub = TestBed.get(PersistConfigService);
+      configStub.estimateURI = 'http://service/estimates/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject = TestBed.get(RestEstimateService);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
+
+      const emissions = []
+      subject.createEstimate('estimate-id').subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimates/estimate?copyJobItems=false',
+        method: 'POST'
+      });
+      req.flush({ id: 'estimate-id' });
+
+      expect(emissions[0]).toEqual({ id: 'estimate-id' });
+    });
+
+    it('should pass "copyJobItems=true" in the URI when featureScheduleItems is not enabled', () => {
+      const configStub = TestBed.get(PersistConfigService);
+      configStub.estimateURI = 'http://service/estimates/estimate';
+
+      const httpTestController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject = TestBed.get(RestEstimateService);
+
+      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
+
+      const emissions = []
+      subject.createEstimate('estimate-id').subscribe(e => emissions.push(e));
+
+      const req = httpTestController.expectOne({
+        url: 'http://service/estimates/estimate?copyJobItems=true',
+        method: 'POST'
+      });
+      req.flush({ id: 'estimate-id' });
 
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
     });

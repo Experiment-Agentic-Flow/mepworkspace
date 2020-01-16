@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, draft } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -95,6 +95,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
           if (this.estimateViewModel && !this.isExistingEstimate) {
             if (this.isUkLicense) {
               this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+              this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
             } else {
               this.estimateViewModel.laborUnits = LaborUnits.TrimbleLabor;
             }
@@ -137,6 +138,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel && !this.isExistingEstimate) {
       if (this.isUkLicense) {
         this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+        this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
       } else {
         this.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
       }
@@ -212,6 +214,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.estimateViewModel.currency = Currency.GBP;
       this.estimateViewModel.laborUnits = LaborUnits.UKLabour;
+      this.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
     } else {
       this.estimateViewModel.currency = Currency.USD;
     }
@@ -238,6 +241,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //devnote: keep this console log as we're using it to determine why
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
+        this.estimateViewModel.status = draft;
         this.estimateFacade.createEstimate(this.estimateViewModel);
         this.logsFacade.saveLog('Estimate created', 'success');
       }
@@ -283,6 +287,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngAfterViewInit() {
     if (this.isUkLicense) {
       this.estimateForm.instance.itemOption("laborUnits", "visible", false);
+      this.estimateForm.instance.itemOption("measurementSystem", "visible", false);
     }
   }
 }
