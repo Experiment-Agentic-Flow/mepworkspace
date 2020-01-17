@@ -604,7 +604,7 @@ describe('PropertiesTableComponent', () => {
             displayValue: '12',
             disabled: false,
             softSelected: false,
-            measureUnit: MeasureUnit.DN
+            measureUnit: MeasureUnit.mm
           },
           property: 'Diameter1'
         };

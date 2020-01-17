@@ -162,15 +162,14 @@ export class PropertiesTableComponentMocks {
         // TO_DO_RAI not correct for type property
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.DN
+          measureUnit: MeasureUnit.mm
         }),
         property: 'Type'
       },
       {
-        // TO_DO_RAI not correct for DN unit to have that value
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.DN
+          measureUnit: MeasureUnit.mm
         }),
         property: 'Diameter1'
       }
@@ -183,61 +182,57 @@ export class PropertiesTableComponentMocks {
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.DN
+          measureUnit: MeasureUnit.mm
         }),
         property: 'Type'
       }
     ];
   }
 
-  // TO_DO_RAI not correct for DN unit to have that value
   static get selectedDiameter16Item() {
     return [
       {
         selectedValue: this.generateDiameter({
           value: '16',
-          measureUnit: MeasureUnit.DN
+          measureUnit: MeasureUnit.mm
         }),
         property: 'Diameter1'
       }
     ];
   }
 
-  // TO_DO_RAI not sure if correct
   static get selectedDiameter12Item() {
     return [
       {
         selectedValue: this.generateDiameter({
           value: '12',
-          measureUnit: MeasureUnit.DN
+          measureUnit: MeasureUnit.mm
         }),
         property: 'Diameter1'
       }
     ];
   }
 
-  // TO_DO_RAI add type correct values
   static get selectablePropertiesWithOneDisabledTypeItem() {
     return {
       ['Type']: [
-        this.generateType({ value: '12' }),
-        this.generateType({ value: '14' }),
-        this.generateType({ value: '14', disabled: true }),
-        this.generateType({ value: '16' })
+        this.generateType({ value: 'Cover' }),
+        this.generateType({ value: 'Flexible' }),
+        this.generateType({ value: 'Flex', disabled: true }),
+        this.generateType({ value: 'Cross' })
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
       ['Diameter2']: PropertiesTableComponentMocks.diameterList
     };
   }
 
-  // TO_DO_RAI change with types values
   static get selectablePropertiesWithOneEnabledTypeItem() {
     return {
       ['Type']: [
-        this.generateType({ value: '12', disabled: true }),
-        this.generateType({ value: '14' }),
-        this.generateType({ value: '14', disabled: true }),
-        this.generateType({ value: '16', disabled: true })
+        this.generateType({ value: 'Cover', disabled: true }),
+        this.generateType({ value: 'Flexible' }),
+        this.generateType({ value: 'Flex', disabled: true }),
+        this.generateType({ value: 'Cross', disabled: true })
       ],
       ['Diameter1']: PropertiesTableComponentMocks.diameterList,
       ['Diameter2']: PropertiesTableComponentMocks.diameterList
