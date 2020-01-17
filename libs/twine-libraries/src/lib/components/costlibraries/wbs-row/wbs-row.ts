@@ -71,6 +71,39 @@ export class WbsRowComponent {
         }
     }
 
+    private dropUpOrDown(wbsComboId: string) : string {
+        let elm = document.getElementById(wbsComboId);
+        
+        if (elm) {
+            let rcCombo = elm.getBoundingClientRect();
+
+            //find the parent tab container
+            let tab = elm;
+            while (tab) {
+                if (tab.id.indexOf("tab2content") >= 0) {
+                    let rcTab = tab.getBoundingClientRect();
+
+                    if (rcCombo.bottom + 100 > rcTab.bottom) {
+                        //drop up!
+                        let bottomPosition = rcCombo.height - 4;
+                        return bottomPosition + "px";
+                    }
+                    
+                    //drop down!
+                    return null;
+                }
+                
+                tab = tab.parentElement;
+            }
+        }
+
+        //drop down!
+        //Actually we should never get here.
+        //If we get here it means the html has been restructured in such a way that there
+        //is no parent tab2content element, or there is something wrong with the combobox id passed in.
+        return null;
+    }
+
     // Snackbar stuff
     public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any = undefined) {
         this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => {}, data);
@@ -85,16 +118,34 @@ export class WbsRowComponent {
         let id = elm.id;
         let wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
         const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId);
+        let key: string = e.key.toLowerCase();
+
+        if (key.indexOf("tab") >= 0)
+            return;
+
+        if (!this.droplists[level]) {
+            if (key.indexOf("tab") < 0 &&
+                key.indexOf("shift") < 0)
+            {
+                this.initDropDown(null, wbsTypeId);
+                return;
+            }
+        }
+
+        if (!this.droplists[level]) {
+            return;
+        }
+
         let nitems = this.droplists[level].length;
         let updown = false;
 
-        let key: string = e.key.toLowerCase();
         if (key.indexOf("down") >= 0) {
             e.preventDefault();
             if (this.droplistselectedindex < nitems - 1) {
                 ++this.droplistselectedindex;
                 updown = true;
                 this.focusIsInList = true;
+                //elm.blur();
             }
         }
         else if (key.indexOf("up") >= 0) {
@@ -106,6 +157,7 @@ export class WbsRowComponent {
             }
             else {
                 this.focusIsInList = false;
+                //elm.focus();
             }
         }
         else if (key.indexOf("enter") >= 0 || (this.focusIsInList && key == " ")) {
@@ -115,6 +167,7 @@ export class WbsRowComponent {
 
                 this.focusIsInList = false;
                 this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
+                //elm.focus();
             }
         }
         else {
@@ -123,20 +176,22 @@ export class WbsRowComponent {
 
         if (updown) {
             let dropdown = document.getElementById('droplist' + wbsTypeId);
-            let option = dropdown.children.item(this.droplistselectedindex) as HTMLLIElement;
-            let containerheight = dropdown.offsetHeight;
-            let optionheight = option.offsetHeight;
-            let y = option.offsetTop;
-            let scrolly = dropdown.scrollTop;
+            if (dropdown) {
+                let option = dropdown.children.item(this.droplistselectedindex) as HTMLLIElement;
+                let containerheight = dropdown.offsetHeight;
+                let optionheight = option.offsetHeight;
+                let y = option.offsetTop;
+                let scrolly = dropdown.scrollTop;
 
-            //the 4 below is related to the top and bottom padding of the dropdown <ul> container
-            //the 6 was adjusted from 4 to get the selected <li> to scroll to the exact correct position relative to the bottom of the <ul>
-                //not really sure why 6 is needed instead of 4
+                //the 4 below is related to the top and bottom padding of the dropdown <ul> container
+                //the 6 was adjusted from 4 to get the selected <li> to scroll to the exact correct position relative to the bottom of the <ul>
+                    //not really sure why 6 is needed instead of 4
 
-            if (y + optionheight + 6 - containerheight > scrolly)
-                dropdown.scrollTo(0, y + optionheight + 6 - containerheight);
-            else if (y - 4 < scrolly)
-                dropdown.scrollTo(0, y - 4);
+                if (y + optionheight + 6 - containerheight > scrolly)
+                    dropdown.scrollTo(0, y + optionheight + 6 - containerheight);
+                else if (y - 4 < scrolly)
+                    dropdown.scrollTo(0, y - 4);
+            }
         }
     }
 
@@ -171,7 +226,12 @@ export class WbsRowComponent {
     }
 
     //when the wbs cell gets focus or click the dropdown button
-    initDropDown(wbsTypeId: string) {
+    initDropDown(evt: MouseEvent, wbsTypeId: string) {
+        if (evt) {
+            evt.cancelBubble = true;
+            evt.stopPropagation();
+        }
+        
         this.collapseLists.emit(1);
 
         //get the index of this wbstype
@@ -214,12 +274,16 @@ export class WbsRowComponent {
     //when a wbs box loses focus
     loseFocus(evt: FocusEvent, wbsTypeId: string) {
         let elm = document.getElementById("wbs" + wbsTypeId);
+        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId);
+
+        //don't collapse or do anything if the dropdown has focus
+        if (this.droplists[level] && this.focusIsInList)
+            return;
 
         //revert the text in case no selection is made
-        //let text = elm.innerText;
-        const level = this._wbstypes.findIndex( wt => wt.id == wbsTypeId);
         elm.innerText = this._wbses[level].code + " " + this._wbses[level].name;
 
+        /*
         //determine if lost focus is due to clicking on another wbs or not
         let loser = evt.relatedTarget as HTMLElement;
         if (! loser || ! loser.id.startsWith("wbs")) {
@@ -228,6 +292,8 @@ export class WbsRowComponent {
                 this.collapseLists.emit(1);
             }, 100);
         }
+        */
+        this.collapseLists.emit(1);
     }
 
     // create a placeholder wbs that has the given wbsType
@@ -446,6 +512,7 @@ export class WbsRowComponent {
         if (this.droplists[level]) {
             this.droplists[level] = null;
         } else {
+            /*
             if (evt) {
                 //tests don't like setTimeout???
                 //this.initDropDown(wbsTypeId);
@@ -462,7 +529,13 @@ export class WbsRowComponent {
                     elm.focus();
                 }
             }
+            */
+            this.initDropDown(null, wbsTypeId);
         }
+
+        let elm = document.getElementById("wbs" + wbsTypeId);
+        if (elm)
+            elm.focus();
         
         if (evt) {
             evt.cancelBubble = true;

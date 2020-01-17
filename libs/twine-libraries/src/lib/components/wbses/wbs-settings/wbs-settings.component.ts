@@ -27,27 +27,36 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   wbsHierarchies: WbsTypeVM[] = [];
   @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
     if (value != null) {
-      this.wbsType = value.wbsTypeData;
-      this.wbsHierarchies = value.wbsHierarchies;
-      this.lastModified = value.lastModified;
-      this.lastModifiedBy = value.lastModifiedBy;
-
-      if (this.wbsType && this.wbsType.name) {
-        this.name.setInitialValue(this.wbsType.name);
-      }
-
-      if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
-        this.numberOfLevelsLogic.setInitialValue(this.wbsHierarchies.length);
-        this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
-          let hierarchyLevel = new HierarchyLevel();
-          hierarchyLevel.id = wt.id;
-          hierarchyLevel.nameLogic.setInitialValue(wt.name);
-          hierarchyLevel.levelNo = index + 1;
-          return hierarchyLevel;
-        });
-      }
+      this.loadWbsSettingsData(value, false);
     }
   }
+
+  loadWbsSettingsData(value: WbsSettingsVM, isValidateBlur: boolean) {
+    this.wbsType = value.wbsTypeData;
+    this.wbsHierarchies = value.wbsHierarchies;
+    this.lastModified = value.lastModified;
+    this.lastModifiedBy = value.lastModifiedBy;
+
+    if (this.wbsType && this.wbsType.name) {
+      this.name.setInitialValue(this.wbsType.name);
+    }
+
+    if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
+      this.numberOfLevelsLogic.setInitialValue(this.wbsHierarchies.length);
+      this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
+        let hierarchyLevel = new HierarchyLevel();
+        hierarchyLevel.id = wt.id;
+        hierarchyLevel.nameLogic.setInitialValue(wt.name);
+        hierarchyLevel.levelNo = index + 1;
+        return hierarchyLevel;
+      });
+    }
+
+    if(isValidateBlur){
+      this.validateNameBlur();
+    }
+  }
+
   public name = new TextInputLogic();
   public numberOfLevelsLogic: TextInputLogic = new TextInputLogic(TextInputLogicMode.Integer);
   public levels: HierarchyLevel[] = [];
@@ -210,8 +219,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           this.saveSettings();
         }
       });
-    }
-    else{
+    } else {
       this.saveSettings();
     }
   }

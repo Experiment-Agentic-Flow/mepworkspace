@@ -23,6 +23,10 @@ export class CloseoutPage {
     directLaborStartButton = element(by.id('crewRateBtn'));
     indirectLaborStartButton = element(by.id('btnIndirectLaborStart'));
     breakdownFactoringStartButton = element(by.id('breakBtn'));
+
+    totalLabourCostTitle = browser.element.all(by.css('.closeout-footer-title')).last();
+    totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
+    estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
     
 
     static timeout = 5000;
@@ -43,6 +47,27 @@ export class CloseoutPage {
     async clickFinalPricingTab(){
         await this.finalPricingTab.click();
     }
+
+    async getDirectLabourTitle(): Promise<string> {
+        return await this.directLaborTitle.getText();
+    }
+
+    async getIndirectLabourTitle(): Promise<string> {
+        return await this.indirectLaborTitle.getText();
+    }
+
+    async getTotalLabourCostTitle(): Promise<string> {
+        return await this.totalLabourCostTitle.getText();
+    }
+
+    async getTotalLabourHoursTitle(): Promise<string> {
+        return await this.totalLabourHoursTitle.getText();
+    }
+
+    async getEstimateTotalTitle(): Promise<string> {
+        return await this.estimateTotalTitle.getText();
+    }
+
     
     public async returnLaborTabName(): Promise<any> {
 

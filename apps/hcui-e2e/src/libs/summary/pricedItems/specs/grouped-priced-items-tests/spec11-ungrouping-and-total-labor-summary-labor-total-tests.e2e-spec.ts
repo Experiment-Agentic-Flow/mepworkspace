@@ -163,15 +163,5 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
         expect(displayedLaborTotal).toEqual(expectedLaborTotal+' hrs');
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec11-ungrouping-and-total-labor-summary-labor-total-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+   
 });

@@ -34,11 +34,12 @@
       </div>
 
       <div *ngIf="showEquipment" class="row" class="equipment-container text-center">
-        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (saveEquipment)="onSaveEquipment($event)" [equipmentPayloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
+        <mep-equipmenttab [currencySymbol$]="currencySymbol$" (save)="onSaveEquipment($event)" 
+        [payloadModel]="updatedEquipmentPayload"></mep-equipmenttab>
       </div>
 
       <div *ngIf="showGE" class="row" class="equipment-container text-center">
-        <mep-getab [currencySymbol$]="currencySymbol$" (saveGeneralExpense)="onSaveGeneralExpense($event)" [generalExpensePayloadModel]="updatedGeneralExpensePayload">
+        <mep-getab [currencySymbol$]="currencySymbol$" (save)="onSaveGeneralExpense($event)" [payloadModel]="updatedGeneralExpensePayload">
         </mep-getab>
       </div>
 
@@ -63,13 +64,13 @@
 </div>
 
 
-<div class="footer">
+<div class="footer" *transloco="let t; read 'closeout'">
 
   <div class="footer-markups" *ngIf="showFinal">
-    <div class="footer-title"> Final Total Markups and Taxes</div>
+    <div class="footer-title"> {{ t('finalPricingTab.finalTotalMarkup') }}</div>
     <div class="total-holder">
       <div class="total-title">
-        Tax
+        {{ t('tax') }}
       </div>
       <div>
         <dx-number-box id="footerTax" [(value)]="_finalPricingPayloadModel.footerTax" format="#0.##%" (onValueChanged)="onDataChange($event)"
@@ -80,7 +81,7 @@
 
     <div class="total-holder">
       <div class="total-title">
-        Overhead
+        {{ t('overhead') }}
       </div>
       <div>
         <dx-number-box id="footerOverhead" [(value)]="_finalPricingPayloadModel.footerOverhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
@@ -91,7 +92,7 @@
 
     <div class="total-holder">
       <div class="total-title">
-        Markup
+        {{ t('markup') }}
       </div>
       <div>
         <dx-number-box id="footerMarkup" [(value)]="_finalPricingPayloadModel.footerMarkup" format="#0.##%" (onValueChanged)="onDataChange($event)"
@@ -101,11 +102,11 @@
     </div>
   </div>
 
-  <div class="pricing-button" *transloco="let t; read 'closeout.footer'">
+  <div class="pricing-button">
     <div class="footer-totals">
       <div class="total-holder">
         <div class="total-title">
-          {{ t('totalLaborHours') }}
+          {{ t('footer.totalLaborHours') }}
         </div>
         <div class="total-value">
           <p> {{ ((laborAsync | async)?.directLaborTotalHours + ( (breakdownAsync | async)?.totalLaborHours - (breakdownAsync |
@@ -115,7 +116,7 @@
 
       <div class="total-holder">
         <div class="total-title">
-          {{ t('projectTotal') }}
+          {{ t('footer.projectTotal') }}
         </div>
         <div class="total-value">
           <p> {{ currencySymbol$ | async }}{{ _finalPricingPayloadModel?.footerProjectTotal | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }} </p>
