@@ -1397,6 +1397,37 @@
           }
         }
       }
+    },
+    "designsuite-libraries": {
+      "projectType": "library",
+      "root": "libs/designsuite-libraries",
+      "sourceRoot": "libs/designsuite-libraries/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/designsuite-libraries/tsconfig.lib.json",
+              "libs/designsuite-libraries/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/designsuite-libraries/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/designsuite-libraries/src/test.ts",
+            "tsConfig": "libs/designsuite-libraries/tsconfig.spec.json",
+            "karmaConfig": "libs/designsuite-libraries/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
