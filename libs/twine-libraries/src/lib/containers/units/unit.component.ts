@@ -1,5 +1,4 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/twine-persist';
@@ -28,12 +27,13 @@ export class UnitComponent implements OnInit, OnDestroy {
   unitSystems: UnitSystemVM[] = [];
   unitsLoaded: boolean = false;
   unsubscribe = new Subject<void>();
+  getElementText = this.translation.translate;
 
   constructor(
     public unitsFacade: UnitsFacade,
     private unitTypesFacade: UnittypesFacade,
     private unitSystemsFacade: UnitsystemsFacade,
-    private readonly _snackbarService: SnackbarService, 
+    private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
   ) { }
 
@@ -50,7 +50,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (createdId) {
         let unit = this.allUnits.find(unit => unit.unit.id === createdId);
         if (unit) {
-          this.showSnackbar(this.translation.translate('units.addSuccess'), [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+          this.showSnackbar(this.translation.translate('units.addSuccess'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
         }
       }
       this.unitsFacade.clearCreatedUnit();
@@ -67,7 +67,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
           this.showSnackbar(
             this.translation.translate('units.deleteSuccess'),
-            [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
             unit,
@@ -147,7 +146,7 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
     this.unitsFacade.loadAllUnits();
-    
+
     this.translation.langChanges$.subscribe(
       () => {
           this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
@@ -308,18 +307,15 @@ export class UnitComponent implements OnInit, OnDestroy {
 
   showSnackbar(
     message: string,
-    messageArgs: string[],
     messageType: SnackbarEntryMessageType,
     actionType: SnackbarEntryActionType,
     data?: any,
     action?: any
   ) {
-    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
-
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show('units', messageType, localizationMessage, actionType, data => action(data), data);
+      this._snackbarService.show('units', messageType, message, actionType, data => action(data), data);
     } else {
-      this._snackbarService.show('units', messageType, localizationMessage, actionType);
+      this._snackbarService.show('units', messageType, message, actionType);
     }
   }
 

@@ -212,12 +212,12 @@ describe('CostTypeTableComponent', () => {
   });
 
   it('should show the snackbar', () => {
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
+    component.showSnackbar('CostTypeComponent_CostTypeDeleted', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
 
     let data = allCostTypes.find(ct => ct.costType.id === '1');
-    component.showSnackbar('CostTypeComponent_CostTypeDeleted', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
+    component.showSnackbar('CostTypeComponent_CostTypeDeleted', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, data);
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
   });

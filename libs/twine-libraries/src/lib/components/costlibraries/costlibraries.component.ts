@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DropdownItem } from '../../common/BaseDropdown';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-costlibraries',
@@ -10,9 +10,9 @@ import { LocalizationManager } from '../../common/localization/LocalizationManag
 })
 export class CostLibrariesComponent implements OnInit {
   menuItems: DropdownItem[] = [];
-  getElementText = LocalizationManager.getElementText;
+  getElementText = this.translation.translate;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private translation: TranslocoService) {}
 
   ngOnInit() {
     let item = new DropdownItem(this.getElementText('CostLibrariesComponent_ImportExistingCostLibrary'));
