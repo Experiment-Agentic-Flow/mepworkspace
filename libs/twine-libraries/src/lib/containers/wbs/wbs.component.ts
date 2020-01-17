@@ -1,5 +1,4 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twine-persist';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';

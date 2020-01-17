@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
-import { LocalizationManager } from '../../common/localization/LocalizationManager';
 import 'rxjs/add/operator/map'
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
@@ -27,7 +26,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
   recentModifiedDate: Date;
-  getElementText = LocalizationManager.getElementText;
+  getElementText = this.translation.translate;
   costTypes$ = null;
   dateModified: Date;
   isSidePanel = false;
@@ -59,7 +58,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         let costType = this.allCostTypes.find(costType => costType.costType.id === createdId);
         let localizationMessage = this.translation.translate('costTypes.addSuccess');
         if (costType) {
-          this.showSnackbar(localizationMessage, [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+          this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
         }
       }
       this.costtypefacade.clearCreatedCostType();
@@ -90,7 +89,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
           let localizationMessage = this.translation.translate('costTypes.deleteSuccess');
           this.showSnackbar(
             localizationMessage,
-            [],
             SnackbarEntryMessageType.Success,
             SnackbarEntryActionType.Undo,
             costType,
@@ -228,12 +226,11 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
-    let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
+  showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show("cost-types", messageType, localizationMessage, actionType, data => action(data), data);
+      this._snackbarService.show("cost-types", messageType, message, actionType, data => action(data), data);
     } else {
-      this._snackbarService.show("cost-types", messageType, localizationMessage, actionType);
+      this._snackbarService.show("cost-types", messageType, message, actionType);
     }
   }
 

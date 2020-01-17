@@ -37,13 +37,13 @@ describe(SnackbarComponent.name, () => {
         expect(elem.innerText).toBe(comp.service.entry.message);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toBe("RETRY");
+        expect(elem.innerText).toContain("retry");
 
         showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
         fixture.detectChanges();
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toBe("UNDO");
+        expect(elem.innerText).toContain("undo");
     });
 
     function showEmptyData(caller: string, message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {

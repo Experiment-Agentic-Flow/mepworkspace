@@ -3,7 +3,6 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM as CostType } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { CostTypeTemplates, CostTypeTemplate } from "./cost-type-templates";
@@ -267,7 +266,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return null;
     }
   }
-  
+
   // @HostListener('document:keyup', ['$event.key'])
   // onTabEsc(key: string) {
   //   switch (key) {

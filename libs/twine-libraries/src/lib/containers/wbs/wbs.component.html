@@ -15,7 +15,7 @@
               <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
               <!-- font buttons -->
               <icon-button id="wbs-settings" fontIcon="true" shouldShowCircle="false" icon="settings"
-                class="library-icon" i18n-title="Settings@@Settings" title="Settings" style="margin-right: 15px"
+                class="library-icon" title="Settings" style="margin-right: 15px"
                 (onButton)="openSettings()" [disabled]="showSettings">
               </icon-button>
               <!-- Action buttons -->
@@ -67,32 +67,3 @@
       <hcworkspace-wbssettings #wbsSettingsPanel></hcworkspace-wbssettings>
     </side-panel>
   </div>
-
-  <ng-container>
-    <span hidden id="Generic_Wbses" i18n="@@Generic_Wbses">WORK BREAKDOWN STRUCTURES</span>
-    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_Title"
-      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@Title">Confirm Delete WBS Hierarchy</span>
-    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_Paragraph"
-      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@Paragraph">Deleting the selected WBS hierarchy will also result in
-      the deletion of any child hierarchy levels.This
-      operation cannot be undone.</span>
-    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText"
-      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@ConfirmText">Delete</span>
-    <span hidden id="WbsComponent_WbsItemsDeleteConfirmModal_ConfirmTextIndicator"
-      i18n="WbsComponent@@WbsItemsDeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
-    <span hidden id="WbsComponent_WbsItemsCantDeleteModal_Title" i18n="WbsComponent@@WbsItemsCantDeleteModal@@Title">WBS
-      Hierarchy Cannot be Deleted</span>
-    <span hidden id="WbsComponent_WbsItemsCantDeleteModal_Paragraph"
-      i18n="WbsComponent@@WbsItemsCantDeleteModal@@Paragraph">The selected WBS hierarchy (and/or it's child hierarchy
-      levels) are currently being referenced by a Cost Library and cannot be deleted.</span>
-    <span hidden id="WbsComponent_DeleteError" i18n="WbsComponent@@DeleteError">Error occured while deleting wbs
-      item.</span>
-    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Title"
-      i18n="WbsTypeDeleteCantChangeOnlineWarning@@Title">Cannot take WBS System-Level Table offline</span>
-    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Paragraph"
-      i18n="WbsTypeDeleteCantChangeOnlineWarning@@Paragraph">The
-      selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
-      changed to offline.</span>
-    <span hidden id="WbsComponent_WbsItemAdded"
-      i18n="Snackbar message for wbs item creation@@WbsComponent_WbsItemAdded">Wbs Item successfully added</span>
-  </ng-container>

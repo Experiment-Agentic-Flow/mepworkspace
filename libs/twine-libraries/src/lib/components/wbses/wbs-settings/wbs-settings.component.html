@@ -18,10 +18,10 @@
 <div class="row m-0 p-0">
   <div *ngIf="wbsType" class="col" style="cursor: default">
     <attribute-list-panel id="{{wbsType?.id}}-attribute-list" class="attribute-list-panel">
-      <input type="hidden" attribute [attribute-name]="'lastModified'"
+      <input type="hidden" attribute attribute-name="{{'lastModified'| transloco }}"
         [attribute-value]="lastModified | date: dateTimeFormats.mediumDateAndTime" />
-      <input type="hidden" attribute [attribute-name]="'lastModifiedBy'" [attribute-value]="lastModifiedBy" />
-      <input type="hidden" attribute [attribute-name]="'createdOn'"
+      <input type="hidden" attribute attribute-name="{{'lastModifiedBy'| transloco }}" [attribute-value]="lastModifiedBy" />
+      <input type="hidden" attribute attribute-name="{{'createdOn'| transloco }}"
         [attribute-value]="wbsType?.created | date: dateTimeFormats.mediumDateAndTime" />
     </attribute-list-panel>
   </div>

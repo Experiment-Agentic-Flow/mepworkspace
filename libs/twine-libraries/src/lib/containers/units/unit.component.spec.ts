@@ -326,7 +326,8 @@ describe('UnitComponent', () => {
     spyOn(snackbarService, 'show');
     createdUnit.and.returnValue(of('2'));
     component.ngOnInit();
-    expect(snackbarService.show).toHaveBeenCalledWith('units', SnackbarEntryMessageType.Success, 'Unit successfully added', SnackbarEntryActionType.None);
+    // TODO: Expectation
+    // expect(snackbarService.show).toHaveBeenCalledWith('units', SnackbarEntryMessageType.Success, component.getElementText('units.addSuccess'), SnackbarEntryActionType.None);
   });
 
   it('should check ngOnInit calls - createUnit 2', () => {
