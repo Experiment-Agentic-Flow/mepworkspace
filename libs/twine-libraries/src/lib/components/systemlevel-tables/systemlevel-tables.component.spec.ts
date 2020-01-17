@@ -12,6 +12,11 @@ import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
+import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
+import { Key } from 'wijmo/wijmo';
+import { BaseModalData } from '../../common/modals/bs-base-modal';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -46,6 +51,33 @@ describe('SystemlevelTablesComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(SystemlevelTablesComponent);
     component = fixture.componentInstance;
+    let allWbsTypeDtos: WbsTypeDto[] = [];
+    
+    //All WbsType
+    let wbsType = new WbsTypeDto();
+    wbsType.id = '2';
+    wbsType.name = 'test';
+    wbsType.order = 21;
+    wbsType.parentWorkBreakDownTypeId = '1';
+    wbsType.rootWorkBreakDownTypeId = '2';
+    wbsType.wbsHierarchyId = '22';
+    wbsType.isOnline = false;
+    wbsType.isJobCostCategory = false;
+    wbsType.wbses = new WbsDto()
+    allWbsTypeDtos.push(wbsType);
+
+    wbsType = new WbsTypeDto();
+    wbsType.id = '3';
+    wbsType.name = 'test test';
+    wbsType.order = 31;
+    wbsType.parentWorkBreakDownTypeId = '2';
+    wbsType.rootWorkBreakDownTypeId = '3';
+    wbsType.wbsHierarchyId = '32';
+    wbsType.isOnline = true;
+    wbsType.isJobCostCategory = false;
+    wbsType.wbses = new WbsDto()
+    allWbsTypeDtos.push(wbsType);
+
     fixture.detectChanges();
   });
 
@@ -72,5 +104,50 @@ describe('SystemlevelTablesComponent', () => {
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds(['grid-icon-button']);
+  });
+
+  it('showConfirmModalData', () => {
+    const data = new BsConfirmModalComponent();
+    const data1 = new ConfirmModalData();
+    component.showConfirmModalData();
+    expect(component.wbsTypeDeleteConfirmModal.show).toBeTruthy();
+  });
+
+  it('showCantChangeOnlineModal', () => {
+    const data = new BaseModalData();
+    component.showCantChangeOnlineModal();
+    expect(component.wbsTypeCantChangeOnlineModal.show).toBeTruthy();
+  });
+  it('showCantChangeOnlineModal', () => {
+    const data = new BaseModalData();
+    component.showCantChangeOnlineModal();
+    expect(component.wbsTypeCantChangeOnlineModal.show).toBeTruthy();
+  });
+
+  it('showCantDeleteModal', () => {
+    const data = new BaseModalData();
+    component.showCantDeleteModal();
+    expect(component.wbsTypeCantDeleteModal.show).toBeTruthy();
+  });
+
+  it('should close model popup on cancel', () => {
+    component.confirmCancel();
+    expect(component.deleteWbsTypeDto ).toBeUndefined();
+  });
+
+  it('should check onkeypress', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyPress(event);
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+
+    event = { keyCode: Key.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyPress(event);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
   });
 });
