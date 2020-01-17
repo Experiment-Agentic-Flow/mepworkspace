@@ -59,35 +59,7 @@ describe('CompanySettingsService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.companySettingsURI + '/companysettings/' + accountId);
     });
-
-    it('should catch 404 Error and return "" for region when the httpClient GET is called', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-
-      config.companySettingsURI = 'https://dev-companyserviceTest';
-
-      const accountId = "123456";
-      const companySettingsUri = config.companySettingsURI + '/companysettings/' + accountId;
-
-      let results = [];
-      service.getCompanySettings(accountId).subscribe(
-        result => {
-          results.push(result);
-        }
-      );
-
-      const testRequest = httpTestingController.expectOne(companySettingsUri);
-
-      const message = 'Server Error: Not Found';
-      const code: number = 404;
-      testRequest.flush(null, { status: code, statusText: `${message}` });
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(companySettingsUri);
-      expect(results.length).toEqual(1);
-      expect(results[0].region).toBe('');
-    });
-
+    
     it('should catchError when the httpClient GET throws an error', () => {
       const service: CompanySettingsService = TestBed.get(CompanySettingsService);
       const logsFacade: LogsFacade = TestBed.get(LogsFacade);
