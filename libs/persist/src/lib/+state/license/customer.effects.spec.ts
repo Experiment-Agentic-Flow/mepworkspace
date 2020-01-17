@@ -107,6 +107,21 @@ describe('CustomerEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should return a CompanySettingsLoaded action with "" region value when result from service is null', () => {
+      const accountId: string = 'testAccountId';
+      actions$ = of(new LoadCompanySettings(accountId));
+
+      const companySettingsService = TestBed.get(CompanySettingsService);
+      const toReturnData: CompanySettings = <any>{region: null};
+      const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
+
+      let resultData: any = null;
+      subject.loadCompanySettings$.subscribe(d => (resultData = d));
+
+      expect(resultData).toEqual(new CompanySettingsLoaded(toReturnData));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
     it('should emit a CustomerLoadError when an error happens', () => {
       actions$ = hot('a', { a: new LoadCompanySettings(<any>{}) });
 

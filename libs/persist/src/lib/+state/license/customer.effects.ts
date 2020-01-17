@@ -4,7 +4,7 @@ import { CompanySettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { CustomerState } from './customer.reducer';
+import { CustomerState, Region } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators';
 
 import {
@@ -75,6 +75,9 @@ export class CustomerEffects {
     run: (action: LoadCompanySettings, state: CustomerState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
+          if(!settings.region){
+            settings.region = '' as Region;
+          }
           return new CompanySettingsLoaded(settings);
         })
       );
