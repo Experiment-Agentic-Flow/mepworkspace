@@ -17,9 +17,10 @@ module.exports = function(config) {
       thresholds: {
         emitWarning: false,
         global: {
+          // functions will not be included because it is zero
+          // it is ok. no functions implemented to be tested
           statements: 96,
           branches: 100,
-          functions: 0, // it is ok. no functions implemented to be tested
           lines: 97
         }
       }
