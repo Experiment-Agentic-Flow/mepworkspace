@@ -1,5 +1,9 @@
-<ng-select [items]="systems$ | async" placeholder="{{ translationSystems.selectSystem }}" bindLabel="name" bindValue="id" id="systemSelect"
-  (search)="onSearch($event)" (change)="onChange($event)" [addTag]="onAddNewItem">
+<ng-select id="systemSelect"
+  [items]="systems$ | async" 
+  placeholder="{{ translationSystems.selectSystem }}" 
+  bindLabel="name" bindValue="id" 
+  [addTag]="onAddNewItem" addTagText="{{ translationSystems.addSystem }}"
+  (search)="onSearch($event)" (change)="onChange($event)" >
   <ng-template ng-option-tmp let-item="item">
     <div class="system-select-option">
       <span class="system-select-name">{{item.name}}</span>
