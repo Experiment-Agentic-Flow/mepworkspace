@@ -12,6 +12,7 @@ import { watch } from 'rxjs-watcher';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'twine-root',
@@ -53,7 +54,8 @@ export class AppComponent implements OnInit {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig
+    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    private translation: TranslocoService
   ) {
 
     this.router.events
@@ -178,5 +180,9 @@ export class AppComponent implements OnInit {
 
   signOut() {
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
+
+  setLanguage(lang:string){
+    this.translation.setActiveLang(lang);
   }
 }
