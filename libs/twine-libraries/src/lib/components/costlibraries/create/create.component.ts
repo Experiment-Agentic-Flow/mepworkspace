@@ -14,6 +14,7 @@ import {
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -59,7 +60,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
   hasCostCenterError: boolean = false;
   private Id: number;
-  private defaultName: string = 'Cost Library [{0}]';
+  private defaultName: string;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -79,7 +80,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private translation: TranslocoService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -93,6 +95,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit() {
+    this.defaultName =  this.translation.translate('createCL.defaultCostLibraryName');
     this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
       this.systemWbses = res.filter(ow => ow.isOnline == true).sort((a, b) => a.name.localeCompare(b.name));
     });
