@@ -116,13 +116,17 @@ export class GridRowManagerService<T extends { id: string }> {
     for (const property in config.newRowData) {
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort. 
       // Disabling when configured in this mode.
-      if (config.autoAddNewRow) this.dataGrid.instance.columnOption(property, 'allowSorting', false);
+      if (config.autoAddNewRow) {
+        this.dataGrid.instance.columnOption(property, 'allowSorting', false);
+      }
 
       const columnOptions = this.dataGrid.instance.columnOption(property);
+      if(!columnOptions) continue;
+
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
-      
       const requiredRuleIndex = (columnOptions.validationRules || []).findIndex(x => x.type === 'required');
-      if (config.newRowData[property] || requiredRuleIndex === -1) continue;
+
+      if (config.newRowData[property] !== null || requiredRuleIndex === -1) continue;
 
       this.newRowModel.columnInfo[columnOptions.visibleIndex].isRequired = true;
       columnOptions.validationRules[requiredRuleIndex] = {
@@ -130,11 +134,11 @@ export class GridRowManagerService<T extends { id: string }> {
         message: columnOptions.validationRules[requiredRuleIndex].message,
         validationCallback: (e) => {
           if (e.data.id !== this.newRowModel.key || this.newRowModel.areAllRequiredFieldsValid) {
-            return this.validateNotEmpty(e.data[property]);
+            return this.validateRequired(e.data[property]);
           }
           if (e.data['inserted'] && e.data.id === this.newRowModel.key) {
             const columnInfo = this.newRowModel.columnInfo[columnOptions.visibleIndex];
-            columnInfo.hasPassedRequiredValidation = this.validateNotEmpty(e.data[property]);
+            columnInfo.hasPassedRequiredValidation = this.validateRequired(e.data[property]);
             return true; // Always report validation as having passed for a new row to the grid.
           }
         }
@@ -142,7 +146,9 @@ export class GridRowManagerService<T extends { id: string }> {
       this.dataGrid.instance.columnOption(property, 'validationRules', columnOptions.validationRules);
     }
 
-    if (data) this.setDataSource(data);
+    if (data) {
+      this.setDataSource(data);
+    }
 
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
   }
@@ -151,7 +157,9 @@ export class GridRowManagerService<T extends { id: string }> {
    * Sets the datasource of the grid. Items will be cloned.
    */
   setDataSource(data: T[]) {
-    if (!this.dataGrid || !this.dataGrid.instance) throw ('Not initialized, unable to set datasource');
+    if (!this.dataGrid || !this.dataGrid.instance) {
+      throw ('Not initialized, unable to set datasource');
+    }
 
     this.gridItems = _.cloneDeep(data);
     this.dataGrid.dataSource = this.gridItems;
@@ -212,7 +220,9 @@ export class GridRowManagerService<T extends { id: string }> {
     const targetIndex = this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(item => item.id === id));
     if (targetIndex === undefined) return;
 
-    if (this.editingRowIndex !== -1) this.dataGrid.instance.cancelEditData();
+    if (this.editingRowIndex !== -1) {
+      this.dataGrid.instance.cancelEditData();
+    }
 
     this.dataGrid.instance.deleteRow(targetIndex);
 
@@ -282,7 +292,9 @@ export class GridRowManagerService<T extends { id: string }> {
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
     // A safer approach would be to check at the point of adding the row if all fields are valid and if so wait for the expected row added to finish before adding another.
-    if (e.key.id === this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) return;
+    if (e.key.id === this.newRowModel.key && !this.newRowModel.areAllRequiredFieldsValid) {
+      return;
+    }
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
 
@@ -311,11 +323,9 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private onKeyDown = (e) => {
-    if (e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
+    if (!this.config.autoAddNewRow && e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
       this.newRowModel.reset();
-      this.gridItems.pop();
-
-      if (this.config.autoAddNewRow) this.addRow();
+      this.gridItems.pop()
     }
   }
 
@@ -328,8 +338,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.editCell(Number(rowIndex), Number(visbleColumnIndex));
   }
 
-  private validateNotEmpty = (value) => {
-    const isValid = !(value === null || value === undefined || value.trim() === '');
+  private validateRequired = (value) => {
+    const isValid = !(value === null || value === undefined || (value.toString().trim() === ''))
     return isValid;
   }
 }
