@@ -77,6 +77,7 @@ exports.config = {
    //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/spec02-new-menu-items-test.e2e-spec.ts'
     //'./src/**/specs/spec03-hide-drawing-tab-with-physical-drawing.e2e-spec.ts'
+    //'./src/**/spec01-add-rental-equipment-tests.e2e-spec.ts'
   ],
 
   suites: {
