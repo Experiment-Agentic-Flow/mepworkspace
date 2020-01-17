@@ -59,7 +59,7 @@
 
 .card-inner-body {
   border: 1px solid #e2e2e7;
-  min-height: 593px; 
+  min-height: 593px;
   background-color: #F3F3F7 !important;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .card-large {
-  width: 754px;  
+  width: 754px;
   max-width: 754px;
   margin: auto;
   box-shadow: 0 0 4px 0 rgba(0, 0, 0, 0.2);
@@ -93,7 +93,7 @@
   min-height:640px;
 }
 
-::ng-deep dx-text-box.dx-textbox.dx-widget {
+:host ::ng-deep dx-text-box.dx-textbox.dx-widget {
   height: 32px;
   border: none;
   border-radius: 0;
@@ -119,7 +119,7 @@
   border: 0px;
 }
 
-::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
+:host ::ng-deep ng-select.ng-select.ng-select-single.ng-select-searchable {
   height: 32px;
 
   & .ng-select-container {
