@@ -65,7 +65,7 @@
                   <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
 
                 </div>
-                <div class="col-auto status">
+                <div class="col-auto d-flex status" style="align-items: center;">
                   <div *ngIf="x.type === 'wbsType'" id="status-indicator"
                     [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
                     <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> {{'online' | transloco }}</i></span>
@@ -74,7 +74,7 @@
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbsType'" class="col-auto more-menu">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto d-flex more-menu">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
             </div>
           </div>
