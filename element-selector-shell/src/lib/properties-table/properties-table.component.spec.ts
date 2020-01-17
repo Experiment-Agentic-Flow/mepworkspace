@@ -754,7 +754,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.dataQueryResult1
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletData
       ],
       [[], [], {}, {}, []],
       [
@@ -762,7 +762,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
-        PropertiesTableComponentMocks.dataQueryResult2
+        PropertiesTableComponentMocks.dataQueryResultWithIncompletDataMissingDiameter1Properties
       ]
     )
     .it(
@@ -799,7 +799,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns,
-        PropertiesTableComponentMocks.dataQueryResult1
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletData
       ],
       [[], [], {}, {}, []],
       [
@@ -807,7 +807,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
-        PropertiesTableComponentMocks.dataQueryResult3
+        PropertiesTableComponentMocks.dataQueryResultWithIncompletDataMissingDiameter2Properties
       ]
     )
     .it(
@@ -825,6 +825,9 @@ describe('PropertiesTableComponent', () => {
         component.dataLists = dataLists;
 
         (component as any).filterSelectedColumns();
+
+        console.log(component.selectableProperties);
+        console.log(expectedSelectableProperties);
 
         expect(component.selectableProperties).toEqual(
           expectedSelectableProperties

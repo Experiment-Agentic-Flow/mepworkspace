@@ -652,9 +652,26 @@ export class PropertiesTableComponentMocks {
 
   static get expectedSelectablePropertiesForFiltering() {
     return {
+      // TO_DO_RAI
+      // Type: [
+      //   this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+      //   this.generateType({ value: 'Cross F/F/F/F' })
+      // ],
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F' })
+        {
+          value: 'Cross Distributor F/F/F/F',
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
+        },
+        {
+          value: 'Cross F/F/F/F',
+          displayValue: 'Cross F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
+        }
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -718,9 +735,26 @@ export class PropertiesTableComponentMocks {
 
   static get selectablePropsForFilterColumns() {
     return {
+      // TO_DO_RAI
+      // Type: [
+      //   this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+      //   this.generateType({ value: 'Cross F/F/F/F', disabled: true })
+      // ],
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
+        {
+          value: 'Cross Distributor F/F/F/F',
+          displayValue: 'Cross Distributor F/F/F/F',
+          measureUnit: 0,
+          disabled: false,
+          softSelected: false
+        },
+        {
+          value: 'Cross F/F/F/F',
+          displayValue: 'Cross F/F/F/F',
+          measureUnit: 0,
+          disabled: true,
+          softSelected: false
+        }
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -778,19 +812,21 @@ export class PropertiesTableComponentMocks {
     };
   }
 
-  static get dataQueryResult1() {
+  static get dataQueryResultWithcCompletData() {
     // return a full complete request; the last two sheets have complete data
     return [
       ...this.doubleTeeList,
       {
-        ...this.doubleTeeDiameters28And18,
+        ...this.doubleTeeDiameters28And18WithoutDiameter2Properties,
         attributeSets: {
-          ...this.doubleTeeDiameters28And18.attributeSets,
+          ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+            .attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+              .attributeSets.catalogArticle,
             data: {
-              ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle
-                .data,
+              ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+                .attributeSets.catalogArticle.data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
@@ -798,14 +834,16 @@ export class PropertiesTableComponentMocks {
         }
       },
       {
-        ...this.doubleTeeDiameters22And18,
+        ...this.doubleTeeDiameters22And18WithoutDiameter1Properties,
         attributeSets: {
-          ...this.doubleTeeDiameters22And18.attributeSets,
+          ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+            .attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+              .attributeSets.catalogArticle,
             data: {
-              ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle
-                .data,
+              ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+                .attributeSets.catalogArticle.data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -815,43 +853,47 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  static get dataQueryResult2() {
+  static get dataQueryResultWithIncompletDataMissingDiameter1Properties() {
     // returns an incomplete request; the last sheet misses Diameter1 and Diameter1Description properties
     return [
       ...this.doubleTeeList,
       {
-        ...this.doubleTeeDiameters28And18,
+        ...this.doubleTeeDiameters28And18WithoutDiameter2Properties,
         attributeSets: {
-          ...this.doubleTeeDiameters28And18.attributeSets,
+          ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+            .attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+              .attributeSets.catalogArticle,
             data: {
-              ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle
-                .data,
+              ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
+                .attributeSets.catalogArticle.data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
           }
         }
       },
-      this.doubleTeeDiameters22And18
+      this.doubleTeeDiameters22And18WithoutDiameter1Properties
     ];
   }
 
-  static get dataQueryResult3() {
+  static get dataQueryResultWithIncompletDataMissingDiameter2Properties() {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
       ...this.doubleTeeList,
-      this.doubleTeeDiameters28And18,
+      this.doubleTeeDiameters28And18WithoutDiameter2Properties,
       {
-        ...this.doubleTeeDiameters22And18,
+        ...this.doubleTeeDiameters22And18WithoutDiameter1Properties,
         attributeSets: {
-          ...this.doubleTeeDiameters22And18.attributeSets,
+          ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+            .attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+              .attributeSets.catalogArticle,
             data: {
-              ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle
-                .data,
+              ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
+                .attributeSets.catalogArticle.data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -914,7 +956,7 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static readonly doubleTeeDiameters28And18 = {
+  private static readonly doubleTeeDiameters28And18WithoutDiameter2Properties = {
     id: 'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e',
     attributeSets: {
       item: {
@@ -949,8 +991,6 @@ export class PropertiesTableComponentMocks {
           OuterDiameter3: 0,
           OuterDiameterLength3: 0,
           ConnectionType2: 32,
-          Diameter2: 28,
-          Diameter2Description: '28',
           Length2: 19,
           ExternalLength2: 27,
           OuterDiameter2: 0,
@@ -994,33 +1034,93 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static readonly doubleTeeDiameters22And18 = {
-    ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+  private static readonly doubleTeeDiameters28And18 = {
+    ...PropertiesTableComponentMocks.doubleTeeDiameters28And18WithoutDiameter2Properties,
+    attributeSets: {
+      ...PropertiesTableComponentMocks
+        .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets,
+      catalogArticle: {
+        ...PropertiesTableComponentMocks
+          .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets
+          .catalogArticle,
+        data: {
+          ...PropertiesTableComponentMocks
+            .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets
+            .catalogArticle.data,
+          Diameter2: 28,
+          Diameter2Description: '28'
+        }
+      }
+    }
+  };
+
+  private static readonly doubleTeeDiameters22And18WithoutDiameter1Properties = {
     id: 'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78',
     attributeSets: {
       item: {
         data: {
-          name: 'Cross Distributor F/F/F/F 22-22-18-18'
+          name: 'Cross Distributor F/F/F/F 22-22-18-18',
+          manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+          productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+          sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+          usage: 'Piping',
+          category: 'DOUBLETEE',
+          subcategory: 'STANDARD'
         }
       },
       catalogArticle: {
         data: {
+          Angle3: 90,
+          Angle4: -90,
+          ZAngle3: 0,
+          ZAngle4: 0,
+          ConnectionType4: 32,
+          Diameter4: 18,
+          Diameter4Description: '18',
+          Length4: 16,
+          ExternalLength4: 20,
+          OuterDiameter4: 0,
+          OuterDiameterLength4: 0,
+          ConnectionType3: 32,
+          Diameter3: 18,
+          Diameter3Description: '18',
+          Length3: 16,
+          ExternalLength3: 20,
+          OuterDiameter3: 0,
+          OuterDiameterLength3: 0,
+          ConnectionType2: 32,
           Diameter2: 22,
           Diameter2Description: '22',
           Length2: 16,
           ExternalLength2: 24,
-          Diameter1: 22,
-          Diameter1Description: '22',
+          OuterDiameter2: 0,
+          OuterDiameterLength2: 0,
+          ConnectionType1: 32,
           Length1: 16,
           ExternalLength1: 24,
           OuterDiameter1: 0,
+          OuterDiameterLength1: 0,
+          BodyOuterDiameter: 0,
+          InsulationThickness: 0,
+          ArticleProviderName: 'SANHA GmbH & Co. KG',
           GTIN: '4021343411021',
-          ManufacturerArtNo: '1241812218.1'
+          ManufacturerArtNo: '1241812218.1',
+          ManufacturerUrl:
+            'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+          Runner: 0,
+          Source: 0,
+          Subcategory: 'STANDARD',
+          Type: 'Cross Distributor F/F/F/F',
+          Language: 'EN-EN',
+          ProductSeries: 'Cross Distributor',
+          NormId: 0
         }
       }
     },
     binaries: {
       ModelGeometryTrimBim: {
+        type: 'TrimBim geometry',
+        description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78_ModelGeometryTrimBim.trb8',
         mimeType: 'application/octet-stream',
