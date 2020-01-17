@@ -95,7 +95,7 @@ xdescribe(WbsRowComponent.name, () => {
 
     helper.cantHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
 
-    comp.initDropDown('1');
+    comp.initDropDown(null, '1');
     fixture.detectChanges();
 
     helper.mustHaveIds([`droplist${comp.wbses[0].wbsType.id}`]);
