@@ -18,7 +18,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PropertyPipe } from '../product-details/product-property.pipe';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 
 const initialState = {
@@ -46,7 +45,7 @@ describe('ProductListComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductListComponent, PropertyPipe],
+      declarations: [ProductListComponent],
       imports: [
         SharedDevextremeTestDoublesModule,
         HttpClientTestingModule,
@@ -160,7 +159,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -176,9 +175,9 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: { classList: list }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => { });
-    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'remove').and.callFake(() => {});
+    spyOn(component.selectedRowItem.classList, 'add').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -195,7 +194,7 @@ describe('ProductListComponent', () => {
         classList: list
       }
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => { });
+    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
 
     component.selectItem(event);
 
@@ -205,6 +204,7 @@ describe('ProductListComponent', () => {
     );
   });
 
+  // TO_DO_RAI check this tests
   // Unable to test results
   // using
   //   .cases(

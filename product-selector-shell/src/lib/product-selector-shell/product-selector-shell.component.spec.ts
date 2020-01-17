@@ -11,7 +11,6 @@ import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
-import { PropertyPipe } from '../product-details/product-property.pipe';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
@@ -74,8 +73,7 @@ describe('ProductSelectorShellComponent', () => {
         ProductSelectorShellComponent,
         FiltersComponent,
         ProductDetailsComponent,
-        ProductListComponent,
-        PropertyPipe
+        ProductListComponent
       ],
       imports: [
         TranslocoTestingModule,
