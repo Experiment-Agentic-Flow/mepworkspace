@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibrariesFacade, CostLibraryDto, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -10,7 +9,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../../comm
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
-import { combineLatest } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -30,7 +29,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   constructor(private costLibraryFacade: CostLibrariesFacade,
     private readonly _snackbarService: SnackbarService,
     private readonly router: Router,
-    private systemWbsesFacade: SystemwbsesFacade) {
+    private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService) {
     this.name = new TextInputLogic();
   }
 
@@ -50,15 +50,15 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     });
 
 
-    let onlineItem = new DropdownItem(LocalizationManager.getElementText("Enable Library Sharing"));
+    let onlineItem = new DropdownItem(this.translation.translate('libraries.costLibraries.view.moreButton.enableSharing'));
     onlineItem.key = VclMoreKeys.statusOnline;
     this.moreMenuItems.push(onlineItem);
 
-    let offlineItem = new DropdownItem(LocalizationManager.getElementText("Disable Library Sharing"));
+    let offlineItem = new DropdownItem(this.translation.translate('libraries.costLibraries.view.moreButton.disableSharing'));
     offlineItem.key = VclMoreKeys.statusOffline;
     this.moreMenuItems.push(offlineItem);
 
-    let deleteItem = new DropdownItem(LocalizationManager.getElementText("Generic_Delete"));
+    let deleteItem = new DropdownItem(this.translation.translate('delete'));
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
   }
@@ -93,15 +93,15 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.updateCostLibrary(cdto.id, patch);
 
       if (costLibrary.isOnline) {
-        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOnline", [], SnackbarEntryActionType.None, undefined);
+        this.showSnackbar(this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOnline'), SnackbarEntryActionType.None, undefined);
       }
       if (!costLibrary.isOnline) {
-        this.showSnackbar("ViewCostLibrariesComponent_CostLibraryIsOffline", [], SnackbarEntryActionType.None, undefined);
+        this.showSnackbar(this.translation.translate('libraries.costLibraries.view.snackBar.successfullySetToOffline'), SnackbarEntryActionType.None, undefined);
       }
     }
   }
 
-  //To display popup 
+  //To display popup
   showDeletePopup(costLibrary: CostLibraryDto) {
     this.deleteCostLibraryDto = costLibrary;
     this.showCostLibraryDeleteConfirmModal();
@@ -111,8 +111,8 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   static readonly constRouter = "Cost library";
 
   // Snackbar stuff
-  public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-    this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), SnackbarEntryActionType.None);
+  public showSnackbar(messageId: string, actionType: SnackbarEntryActionType, data: any) {
+    this._snackbarService.show(ViewCostLibrariesComponent.constRouter, SnackbarEntryMessageType.Success, messageId, SnackbarEntryActionType.None);
   }
 
   costLibraryNavigation(costLibrary: CostLibraryDto) {
@@ -129,7 +129,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     if (this.deleteCostLibraryDto) {
       this.costLibraryFacade.deleteCostLibrary(this.deleteCostLibraryDto.id);
       this.deleteCostLibraryDto = null;
-      this.showSnackbar("ViewCostLibrariesComponent_CostLibraryDeleted", [], SnackbarEntryActionType.None, undefined);
+      this.showSnackbar(this.translation.translate('libraries.costLibraries.view.snackBar.successfullyDeleted'), SnackbarEntryActionType.None, undefined);
     }
   }
 
@@ -142,14 +142,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       const data = new ConfirmModalData();
       data.width = "400px";
 
-      data.title = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Title');
-      data.paragraphs = [LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Paragraph')];
+      data.title = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationTitle');
+      data.paragraphs = [this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationDescription')];
 
-      data.inputLabel = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator');
-      data.confirmText = LocalizationManager.getElementText("ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText").toLocaleLowerCase();
+      data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText');
+      data.confirmText = this.translation.translate('delete');
 
-      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-      data.okText = LocalizationManager.getElementText('ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText');
+      data.cancelText = this.translation.translate('cancel');
+      data.okText = this.translation.translate('delete');
 
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
