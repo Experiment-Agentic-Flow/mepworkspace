@@ -19,6 +19,8 @@ import { DropDown } from 'wijmo/wijmo.input';
 import { Key } from 'wijmo/wijmo';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
@@ -48,6 +50,8 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [

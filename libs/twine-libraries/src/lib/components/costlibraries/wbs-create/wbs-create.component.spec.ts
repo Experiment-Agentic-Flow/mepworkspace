@@ -16,6 +16,8 @@ import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { Key } from 'wijmo/wijmo';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -45,7 +47,7 @@ describe('WbsCreateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsCreateComponent,
         PrimaryButtonComponent,
@@ -258,7 +260,7 @@ it("should be focused out", () => {
 
   it('should create WBS', () => {
     component.name.setInitialValue('qwerty');
-   
+
     component.hierarchyLevels[0].name.setInitialValue('Level 1');
     component.hierarchyLevels[0].name.dirty = true;
     component.hierarchyLevels = []
