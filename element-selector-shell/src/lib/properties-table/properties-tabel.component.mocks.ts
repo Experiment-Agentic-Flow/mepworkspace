@@ -4,6 +4,7 @@
 
 import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { of } from 'rxjs';
+import * as _ from 'lodash';
 
 export class PropertiesTableComponentMocks {
   static divMock = document.createElement('div') as HTMLElement;
@@ -14,34 +15,10 @@ export class PropertiesTableComponentMocks {
 
   private static get diameterList() {
     return [
-      {
-        displayValue: '12',
-        value: '12',
-        disabled: false,
-        softSelected: false,
-        measureUnit: MeasureUnit.none
-      },
-      {
-        displayValue: '14',
-        value: '14',
-        disabled: false,
-        softSelected: false,
-        measureUnit: MeasureUnit.none
-      },
-      {
-        displayValue: '14',
-        value: '14',
-        disabled: false,
-        softSelected: false,
-        measureUnit: MeasureUnit.none
-      },
-      {
-        displayValue: '16',
-        value: '16',
-        disabled: false,
-        softSelected: false,
-        measureUnit: MeasureUnit.none
-      }
+      this.generateDiameter({ value: '12' }),
+      this.generateDiameter({ value: '14' }),
+      this.generateDiameter({ value: '14' }),
+      this.generateDiameter({ value: '16' })
     ];
   }
 
@@ -54,13 +31,7 @@ export class PropertiesTableComponentMocks {
   }
 
   static get itemMock() {
-    return {
-      displayValue: 'DN 10',
-      value: 'DN10',
-      measureUnit: MeasureUnit.DN,
-      disabled: false,
-      softSelected: false
-    };
+    return this.generateDNDiameter({ displayValue: 'DN 10' });
   }
 
   static get getManufacturersAndProductLines() {
@@ -87,21 +58,13 @@ export class PropertiesTableComponentMocks {
       ...[
         {
           ...PropertiesTableComponentMocks.divMock,
-          getElementsByClassName: () => {
-            return {
-              item: index => {
-                return PropertiesTableComponentMocks.divMock;
-              }
-            };
-          }
+          getElementsByClassName: () => ({
+            item: () => PropertiesTableComponentMocks.divMock
+          })
         }
       ],
-      item: () => {
-        return PropertiesTableComponentMocks.divMock;
-      },
-      namedItem: () => {
-        return PropertiesTableComponentMocks.divMock;
-      }
+      item: () => PropertiesTableComponentMocks.divMock,
+      namedItem: () => PropertiesTableComponentMocks.divMock
     };
   }
 
@@ -114,49 +77,23 @@ export class PropertiesTableComponentMocks {
   }
 
   static get keyDownEvent() {
-    return {
-      event: { type: 'keydown' },
-      value: 'Flex Pipe'
-    };
+    return { event: { type: 'keydown' }, value: 'Flex Pipe' };
   }
 
   static get selectableItem() {
-    return [
-      {
-        displayValue: 'DN 10',
-        value: 'DN10',
-        measureUnit: MeasureUnit.DN
-      }
-    ];
+    return [this.generateDNDiameter({ displayValue: 'DN 10' })];
   }
 
   static get selectableItems() {
     return [
-      {
-        displayValue: 'DN 10',
-        value: 'DN10',
-        measureUnit: MeasureUnit.DN
-      },
-      {
-        displayValue: 'DN 11',
-        value: 'DN11',
-        measureUnit: MeasureUnit.DN
-      }
+      this.generateDNDiameter({ displayValue: 'DN 10' }),
+      this.generateDNDiameter({ displayValue: 'DN 11' })
     ];
   }
 
   static get selectedItemInList() {
     return [
-      {
-        property: 'Type',
-        selectedValue: {
-          value: 'Flex Pipe',
-          searchValue: 'Flex Pipe',
-          disabled: false,
-          softSelected: false,
-          measureUnit: MeasureUnit.none
-        }
-      }
+      { property: 'Type', selectedValue: this.generateType('Flex Pipe') }
     ];
   }
 
@@ -182,16 +119,16 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectedItem() {
+    const diameter = this.generateDiameter({ value: '12' });
     return {
+      ...diameter,
       value: 'Test',
-      searchValue: 'Test',
-      measureUnit: MeasureUnit.none,
-      disabled: false,
-      softSelected: false
+      searchValue: 'Test'
     };
   }
 
   static get selectableProperties() {
+    // TO_DO_RAI use generateDiameter method
     return {
       Type: [
         {
@@ -228,26 +165,35 @@ export class PropertiesTableComponentMocks {
     };
   }
 
+  // static get selectableProperties() {
+  //   return {
+  //     Type: [
+  //       this.generateDiameter({ value: 12 }),
+  //       this.generateDiameter({ value: 14, softSelected: true })
+  //     ],
+  //     Diameter: [
+  //       this.generateDiameter({ value: 12 }),
+  //       this.generateDiameter({ value: 16, softSelected: true })
+  //     ]
+  //   };
+  // }
+
   static get selectedItems() {
     return [
       {
-        selectedValue: {
+        // TO_DO_RAI not correct for type property
+        selectedValue: this.generateDiameter({
           value: '12',
-          displayValue: '12',
-          disabled: false,
-          softSelected: false,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Type'
       },
       {
-        selectedValue: {
+        // TO_DO_RAI not correct for DN unit to have that value
+        selectedValue: this.generateDiameter({
           value: '12',
-          displayValue: '12',
-          disabled: false,
-          softSelected: false,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Diameter1'
       }
     ];
@@ -256,28 +202,24 @@ export class PropertiesTableComponentMocks {
   static get selectedTypeItem() {
     return [
       {
-        selectedValue: {
+        // TO_DO_RAI not correct for type property
+        selectedValue: this.generateDiameter({
           value: '12',
-          displayValue: '12',
-          disabled: false,
-          softSelected: false,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Type'
       }
     ];
   }
 
   static get selectedDiameter16Item() {
+    // TO_DO_RAI not correct for DN unit to have that value
     return [
       {
-        selectedValue: {
+        selectedValue: this.generateDiameter({
           value: '16',
-          displayValue: '16',
-          disabled: false,
-          softSelected: false,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Diameter1'
       }
     ];
@@ -286,13 +228,10 @@ export class PropertiesTableComponentMocks {
   static get selectedDiameter12Item() {
     return [
       {
-        selectedValue: {
+        selectedValue: this.generateDiameter({
           value: '12',
-          displayValue: '12',
-          disabled: false,
-          softSelected: false,
           measureUnit: MeasureUnit.DN
-        },
+        }),
         property: 'Diameter1'
       }
     ];
@@ -301,6 +240,7 @@ export class PropertiesTableComponentMocks {
   static get selectablePropertiesWithOneDisabledTypeItem() {
     return {
       ['Type']: [
+        // TO_DO_RAI before for flexible we had search value not display value
         {
           displayValue: '12',
           value: '12',
@@ -407,13 +347,7 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Diameter1Description',
-        selectedValue: {
-          value: '89',
-          displayValue: '89',
-          disabled: false,
-          softSelected: false,
-          measureUnit: MeasureUnit.none
-        }
+        selectedValue: this.generateDiameter({ value: '89' })
       }
     ];
   }
@@ -424,14 +358,6 @@ export class PropertiesTableComponentMocks {
         id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 16',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -443,14 +369,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '16',
               Diameter1: 16,
@@ -484,8 +402,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
-            etag: '1567432694'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim'
           }
         }
       },
@@ -493,14 +410,6 @@ export class PropertiesTableComponentMocks {
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 89',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -512,14 +421,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '89',
               Diameter1: 89,
@@ -553,8 +454,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
-            etag: '1567432698'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
           }
         }
       },
@@ -562,14 +462,6 @@ export class PropertiesTableComponentMocks {
         id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
               name: 'Cover 52',
               manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
@@ -581,14 +473,6 @@ export class PropertiesTableComponentMocks {
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '52',
               Diameter1: 52,
@@ -622,8 +506,7 @@ export class PropertiesTableComponentMocks {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
-            etag: '1567432703'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
           }
         }
       }
@@ -841,28 +724,84 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  // static get componentsQueryResultWithoutTrimbleId() {
+  //   return [
+  //     this.testRoundEndpicedDiam16,
+  //     {
+  //       ...this.testRoundEndpicedDiam16.attributeSets,
+  //       attributeSets: {
+  //         item: {
+  //           data: {
+  //             name: 'Cover 89'
+  //           }
+  //         },
+  //         catalogArticle: {
+  //           data: {
+  //             Diameter1Description: '89',
+  //             Diameter1: 89,
+  //             Length2: 39,
+  //             ExternalLength1: 38
+  //           }
+  //         }
+  //       },
+  //       ...this.testRoundEndpicedDiam16.binaries,
+  //       binaries: {
+  //         ModelGeometryTrimBim: {
+  //           fileName:
+  //             '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
+  //           url:
+  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
+  //           permanentUrl:
+  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
+  //         }
+  //       }
+  //     },
+  //     {
+  //       ...this.testRoundEndpicedDiam16,
+  //       id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
+  //       attributeSets: {
+  //         item: {
+  //           data: {
+  //             name: 'Cover 52'
+  //           }
+  //         },
+  //         catalogArticle: {
+  //           data: {
+  //             Diameter1Description: '52',
+  //             Diameter1: 52,
+  //             Length2: 14,
+  //             ExternalLength1: 32
+  //           }
+  //         }
+  //       },
+  //       binaries: {
+  //         ModelGeometryTrimBim: {
+  //           fileName:
+  //             'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
+  //           url:
+  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
+  //           permanentUrl:
+  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
+  //         }
+  //       }
+  //     }
+  //   ];
+  // }
+
   static get softSelectedDiameterItem() {
     return [
       {
         property: 'Diameter1',
-        selectedValue: {
-          value: 'Cover',
-          displayValue: 'Cover',
-          disabled: false,
-          softSelected: true,
-          measureUnit: MeasureUnit.none
-        }
+        selectedValue: this.generateDiameter({
+          value: '12',
+          softSelected: true
+        })
       }
     ];
   }
 
   static get selectedItemWithInvalidSelectedValue() {
-    return [
-      {
-        property: 'Type',
-        selectedValue: undefined
-      }
-    ];
+    return [{ property: 'Type', selectedValue: undefined }];
   }
 
   static get selectedItemWithInvalidDisplayValue() {
@@ -894,23 +833,11 @@ export class PropertiesTableComponentMocks {
       },
       {
         property: 'Diameter2Description',
-        selectedValue: {
-          value: '22',
-          displayValue: '22',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        }
+        selectedValue: this.generateDiameter({ value: '22' })
       },
       {
         property: 'Diameter3Description',
-        selectedValue: {
-          value: '18',
-          displayValue: '18',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        }
+        selectedValue: this.generateDiameter({ value: '18' })
       }
     ];
   }
@@ -938,124 +865,26 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -1079,124 +908,26 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -1220,124 +951,26 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12 }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -1365,124 +998,26 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28 })
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -1506,124 +1041,26 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter1Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter2Description: [
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '22',
-          displayValue: '22',
-          measureUnit: 0,
-          sortingValue: 22,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '28',
-          displayValue: '28',
-          measureUnit: 0,
-          sortingValue: 28,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 22 }),
+        this.generateDiameterWithSortingValue({ value: 28, disabled: true })
       ],
       Diameter3Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15 }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ],
       Diameter4Description: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: 0,
-          sortingValue: 12,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '15',
-          displayValue: '15',
-          measureUnit: 0,
-          sortingValue: 15,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '18',
-          displayValue: '18',
-          measureUnit: 0,
-          sortingValue: 18,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateDiameterWithSortingValue({ value: 12, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
+        this.generateDiameterWithSortingValue({ value: 18 })
       ]
     };
   }
@@ -1707,19 +1144,64 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  private static dataQuery = [
+  private static readonly testRoundEndpicedDiam16 = {
+    id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+    attributeSets: {
+      item: {
+        data: {
+          name: 'Cover 16',
+          manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
+          productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
+          sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
+          usage: 'Piping',
+          category: 'ENDPIECE',
+          subcategory: 'ROUNDED'
+        }
+      },
+      catalogArticle: {
+        data: {
+          Diameter1Description: '16',
+          Diameter1: 16,
+          Length2: 15,
+          Length3: 0,
+          ConnectionType1: 15,
+          Length1: 0,
+          ExternalLength1: 11,
+          OuterDiameter1: 0,
+          OuterDiameterLength1: 0,
+          BodyOuterDiameter: 0,
+          InsulationThickness: 0,
+          ArticleProviderName: 'Unspecified',
+          Runner: 0,
+          Source: 0,
+          Subcategory: 'ROUNDED',
+          Type: 'Cover',
+          Language: 'EN-EN',
+          ProductSeries: '1M',
+          NormId: 0
+        }
+      }
+    },
+    binaries: {
+      ModelGeometryTrimBim: {
+        type: 'TrimBim geometry',
+        description: 'TrimBim geometry generated with Stabiplan Content',
+        fileName:
+          'cbc06150-3e39-43f2-b3bf-bb90dacf8f26_ModelGeometryTrimBim.trb8',
+        mimeType: 'application/octet-stream',
+        url:
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
+        permanentUrl:
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim'
+      }
+    }
+  };
+
+  private static readonly dataQuery = [
     {
       id: 'e9974939-be09-4eac-a9d2-7c7c16e07c90',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:46Z',
-            lastModifiedTime: '2019-06-24T12:38:46Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross Distributor F/F/F/F 18-18-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -1731,14 +1213,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:46Z',
-            lastModifiedTime: '2019-06-24T12:38:46Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -1799,8 +1273,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim',
-          etag: '1566563719'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim'
         }
       }
     },
@@ -1808,14 +1281,6 @@ export class PropertiesTableComponentMocks {
       id: 'd75a6747-d16f-4b79-ab0a-28d1ca9d1fad',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 18-18-12-12',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -1827,14 +1292,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -1895,8 +1352,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim',
-          etag: '1566563719'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim'
         }
       }
     },
@@ -1904,14 +1360,6 @@ export class PropertiesTableComponentMocks {
       id: '45c608cb-29d1-4322-8901-4b69dc538b4b',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 22-22-12-12',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -1923,14 +1371,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -1991,8 +1431,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim',
-          etag: '1566563719'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim'
         }
       }
     },
@@ -2000,14 +1439,6 @@ export class PropertiesTableComponentMocks {
       id: 'fd689278-756f-4ad1-b54e-fb915a3c5b7b',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross Distributor F/F/F/F 15-15-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2019,14 +1450,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2087,8 +1510,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim',
-          etag: '1566563719'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim'
         }
       }
     },
@@ -2096,14 +1518,6 @@ export class PropertiesTableComponentMocks {
       id: '2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 18-18-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2115,14 +1529,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2183,8 +1589,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim',
-          etag: '1566563720'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim'
         }
       }
     },
@@ -2192,14 +1597,6 @@ export class PropertiesTableComponentMocks {
       id: 'd4ff3c35-d0f8-401e-9833-9020366c0d5f',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross Distributor F/F/F/F 22-22-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2211,14 +1608,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:47Z',
-            lastModifiedTime: '2019-06-24T12:38:47Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2279,8 +1668,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
-          etag: '1566563720'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim'
         }
       }
     },
@@ -2288,14 +1676,6 @@ export class PropertiesTableComponentMocks {
       id: 'aa60a0f5-379a-40b6-8beb-3b9f826a03f1',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 15-15-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2307,14 +1687,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2375,8 +1747,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
-          etag: '1566563720'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim'
         }
       }
     },
@@ -2384,14 +1755,6 @@ export class PropertiesTableComponentMocks {
       id: '82929670-4e5d-407b-8e1f-adbaffed5552',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross Distributor F/F/F/F 28-28-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2403,14 +1766,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:48Z',
-            lastModifiedTime: '2019-06-24T12:38:48Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2471,8 +1826,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
-          etag: '1566563720'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim'
         }
       }
     },
@@ -2480,14 +1834,6 @@ export class PropertiesTableComponentMocks {
       id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:49Z',
-            lastModifiedTime: '2019-06-24T12:38:49Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 22-22-15-15',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2499,14 +1845,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:49Z',
-            lastModifiedTime: '2019-06-24T12:38:49Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2567,8 +1905,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
-          etag: '1566563720'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
         }
       }
     },
@@ -2576,14 +1913,6 @@ export class PropertiesTableComponentMocks {
       id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
       attributeSets: {
         item: {
-          metadata: {
-            typeName: 'StabiComponent',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:49Z',
-            lastModifiedTime: '2019-06-24T12:38:49Z',
-            state: 'Valid'
-          },
           data: {
             name: 'Cross F/F/F/F 15-15-12-12',
             manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2595,14 +1924,6 @@ export class PropertiesTableComponentMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogCircularDoubleTee',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-24T12:38:49Z',
-            lastModifiedTime: '2019-06-24T12:38:49Z',
-            state: 'Valid'
-          },
           data: {
             Angle3: 90,
             Angle4: -90,
@@ -2663,8 +1984,7 @@ export class PropertiesTableComponentMocks {
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
           permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
-          etag: '1566563721'
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
         }
       }
     }
@@ -2674,14 +1994,6 @@ export class PropertiesTableComponentMocks {
     id: 'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e',
     attributeSets: {
       item: {
-        metadata: {
-          typeName: 'StabiComponent',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:48Z',
-          lastModifiedTime: '2019-06-24T12:38:48Z',
-          state: 'Valid'
-        },
         data: {
           name: 'Cross Distributor F/F/F/F 28-28-18-18',
           manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2693,14 +2005,6 @@ export class PropertiesTableComponentMocks {
         }
       },
       catalogArticle: {
-        metadata: {
-          typeName: 'CatalogCircularDoubleTee',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:48Z',
-          lastModifiedTime: '2019-06-24T12:38:48Z',
-          state: 'Valid'
-        },
         data: {
           Angle3: 90,
           Angle4: -90,
@@ -2759,8 +2063,7 @@ export class PropertiesTableComponentMocks {
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
         permanentUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
-        etag: '1566563720'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim'
       }
     }
   };
@@ -2769,14 +2072,6 @@ export class PropertiesTableComponentMocks {
     id: 'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78',
     attributeSets: {
       item: {
-        metadata: {
-          typeName: 'StabiComponent',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:49Z',
-          lastModifiedTime: '2019-06-24T12:38:49Z',
-          state: 'Valid'
-        },
         data: {
           name: 'Cross Distributor F/F/F/F 22-22-18-18',
           manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
@@ -2788,14 +2083,6 @@ export class PropertiesTableComponentMocks {
         }
       },
       catalogArticle: {
-        metadata: {
-          typeName: 'CatalogCircularDoubleTee',
-          typeVersion: '1.0',
-          version: 1,
-          creationTime: '2019-06-24T12:38:49Z',
-          lastModifiedTime: '2019-06-24T12:38:49Z',
-          state: 'Valid'
-        },
         data: {
           Angle3: 90,
           Angle4: -90,
@@ -2854,9 +2141,112 @@ export class PropertiesTableComponentMocks {
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
         permanentUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
-        etag: '1566563721'
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim'
       }
     }
   };
+
+  /**
+   * Generates type
+   * @param value string
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @returns Obj - Returns a specified type based on the input data.
+   */
+  private static generateType(
+    value: string,
+    disabled = false,
+    softSelected = false
+  ) {
+    return {
+      value,
+      searchValue: value,
+      disabled,
+      softSelected,
+      measureUnit: MeasureUnit.none
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value number
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDNDiameter({
+    displayValue,
+    disabled = false,
+    softSelected = false
+  }: {
+    displayValue: string;
+    disabled?: boolean;
+    softSelected?: boolean;
+  }) {
+    return {
+      displayValue,
+      value: _.replace(displayValue, ' ', ''),
+      disabled,
+      softSelected,
+      measureUnit: MeasureUnit.DN
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value string
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDiameter({
+    value,
+    disabled = false,
+    softSelected = false,
+    measureUnit = MeasureUnit.none
+  }: {
+    value: string;
+    disabled?: boolean;
+    softSelected?: boolean;
+    measureUnit?: MeasureUnit;
+  }) {
+    return {
+      value,
+      displayValue: value,
+      disabled,
+      softSelected,
+      measureUnit
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value number
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDiameterWithSortingValue({
+    value,
+    disabled = false,
+    softSelected = false,
+    measureUnit = MeasureUnit.none
+  }: {
+    value: number;
+    disabled?: boolean;
+    softSelected?: boolean;
+    measureUnit?: MeasureUnit;
+  }) {
+    return {
+      value: value.toString(),
+      displayValue: value.toString(),
+      sortingValue: value,
+      disabled,
+      softSelected,
+      measureUnit
+    };
+  }
 }
