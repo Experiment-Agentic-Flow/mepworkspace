@@ -10,8 +10,7 @@
   }
   
   .systemHostDiv{
-    background:#F5F5F5;
-         
+    background:#F9F9FB;
   }
 
   
@@ -169,6 +168,7 @@ button:disabled{
   
   .edit-picklist-div{
     background-color: #F3F3F7;
+    border-top: solid 1px #E2E2E7;
   }
 
   .materials-edit {
@@ -191,13 +191,8 @@ button:disabled{
   }
 
   .background-edit{
-    background-color: #F3F3F7 !important;
+    background-color: #F9F9FB;
   }
-
-  .background-view{
-    background: #F5F5F5 !important;
-  }
- 
 
 .system-color-holder{
     padding-right: 9px;
@@ -206,17 +201,20 @@ button:disabled{
 .add-system-div{
   height:66px;
   padding: 16px 24px;
-  display: flex;   
-  border-top: 1px solid #E2E2E7;
-  
+  display: flex;     
 }
 
-.border-bottom{
+.top-border{
+  border-top: solid 1px #E2E2E7;
+}
+
+.bottom-border{
   border-bottom: 1px solid #E2E2E7;
 }
 
 .system-controls {
   border-top: 1px solid #e2e2e7;
+  border-bottom: 1px solid #E2E2E7;
   padding: 16px;
 }
 

@@ -10,8 +10,8 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -72,7 +72,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private translation: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -236,10 +237,10 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
-      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
-      data.paragraphs = [LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')];
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineTitle');
+      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineDescription')];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.wbsTypeCantChangeOnlineModal.init(data);
       this.wbsTypeCantChangeOnlineModal.show();
