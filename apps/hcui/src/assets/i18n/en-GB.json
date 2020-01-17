@@ -49,7 +49,11 @@
     "unitsRequired": "Units is required",
     "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
     "mcaaExpiredWarningPart2": "here",
-    "mcaaExpiredWarningPart3": "to update token."
+    "mcaaExpiredWarningPart3": "to update token.",
+    "createFirstEstimate": "Create your first estimate",
+    "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
+    "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
+    "loggingOut": "Logging Out..."
   },
   "menu": {
     "drawings": "Drawings",
@@ -59,7 +63,8 @@
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
     "menu": "Menu",
-    "estimateSetup": "Estimate Setup"
+    "estimateSetup": "Estimate Setup",
+    "scheduleItems": "Schedule Items"
   },
   "summary": {
     "hrs": "hrs",
@@ -127,7 +132,8 @@
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "selectSystems": "Next: Select systems",
+    "scheduleItems": "Next: Schedule Items",
+    "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
@@ -139,24 +145,29 @@
   "systems": {
     "title": "Define your systems",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
-    "addSystem": "Add system",
+    "addThisSystem": "Add this system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
     "selectSystem": "Select or type a system",
     "removeSystem": "Remove this system",
     "createSystem": "Create New System",
+    "createNewSystem": "Create new system",
     "saveSystem": "Save System",
+    "addMaterial": "Add material",
     "addPicklist": "+ Add item list",
+    "addItemList": "Add item list",
     "addCategory": "+ Add category",
     "picklist": "Item list",
     "category": "Category",
     "systemInUseValidation": "This System is in use. Select a unique System.",
-    "picklistInUseValidation": "This Picklist is in use. Enter a unique Picklist.",
+    "picklistInUseValidation": "This Material is in use. Enter a unique Material.",
     "systemRequired": "System is required",
-    "picklistRequired": "Picklist is required",
+    "picklistRequired": "Material is required",
     "systemNameRequired": "System name is required",
     "removeSystemTitle": "Remove System",
-    "removeSystemQuestion": "Are you sure you want to remove this system?"
+    "removeSystemQuestion": "Are you sure you want to remove this system?",
+    "saveChanges": "Save changes",
+    "itemLists": "Item Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -185,6 +196,20 @@
   },
   "closeout": {
     "totalHours": "Total Hours",
+    "subTotal": "Sub-Total",
+    "tax": "Tax",
+    "overhead": "Overhead",
+    "markup": "Markup",
+    "totalCost": "Total Cost",
+    "description": "Description",
+    "cost": "Cost",
+    "quantityMessage": "Quantity must be a number between 0 and 1,000,000,000",
+    "quantityRequired": "Quantity is a required value",
+    "overheadRequired": "Overhead is a required value",
+    "taxMessage": "Tax must be a number between 0 and 100",
+    "taxRequiredMessage": "Tax is a required value",
+    "markupMessage": "Markup must be a number between 0 and 100",
+    "markupRequired": "Markup is a required value",
     "header": {
       "rentalEquipment": "Prelims",
       "generalExpenses": "Overheads",
@@ -196,30 +221,27 @@
       "breakdownFactoring": "Breakdown Factoring",
       "indirectLabor": "Indirect Labour",
       "factoredHours": "Factored Hours",
-      "totalCost": "Total Cost",
       "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour.",
       "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. TruEst will calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
       "averageCrewRate": "Average crew rate",
       "calculatedCrewRate": "Calculated crew rate",
-      "cost": "Cost",
       "burden": "Burden",
       "fringe": "Fringe",
-      "description": "Description",
       "averageRate": "Average rate per man hour",
-      "totalHours": "Total Hours",
       "totalLaborCost": "Total Labour Cost",
       "burdenMessage": "Burden must be a number between 0.000 and 100.000",
       "burdenRequired": "Burden is a required value",
       "descriptionRequired": "Description is a required value",
-      "quantityMessage": "Quantity must be a number between 0 and 1,000,000,000",
-      "quantityRequired": "Quantity is a required value",
       "costMessage": "Cost must be a number between 0.00 and 1,000,000,000.00",
       "fringeMessage": "Fringe must be a number between 0 and 1,000,000,000",
       "fringeRequired": "Fringe is a required value",
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labour",
+        "description": "Description",
+        "descriptionPlaceholder": "Enter a description",
+        "descriptionRequired": "Description is a required value",
         "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
         "hoursRequired": "Hours is a required value",
         "hourlyCost": "Hourly cost",
@@ -230,6 +252,16 @@
         "deleteIndirectLabor": "Delete Indirect Labour"
       }
     },
+    "subcontractorsTab": {
+      "addSubcontractorGroup": "Add Sub-contractor Group",
+      "addGroup": "Add Group",
+      "addQuote": "Add Quote",
+      "lumpSum": "Lump Sum",
+      "using": "Using",
+      "useQuote": "Use Quote",
+      "notCalculated": "Not Calculated",
+      "nameRequired": "Name is required"
+    },
     "footer": {
       "totalLaborCost": "Total Labour Cost",
       "totalLaborHours": "Total Labour Hours",
@@ -238,6 +270,8 @@
     "generalExpenses": {
       "addGeneralExpense": "Add Overhead",
       "description": "Description",
+      "descriptionPlaceholder": "Enter a description",
+      "descriptionRequired": "Description is a required value",
       "quantity": "Quantity",
       "tax": "Tax",
       "overhead": "Overhead",
@@ -248,41 +282,35 @@
       "geInitialCost": "Overheads Initial Cost",
       "totalGeneralExpensesCost": "Total Overheads Cost",
       "geRequiredMessage": "Overhead is a required value",
-      "quantityMessage": "Quantity must be a number between 0 and 1,000,000,000",
-      "quantityRequired": "Quantity is a required value",
-      "taxMessage": "Tax must be a number between 0 and 100",
-      "taxRequired": "Tax is a required value",
-      "overheadMessage": "Overhead must be a number between 0.001 and 99.999",
-      "overheadRequired": "Overhead is a required value",
-      "markupMessage": "Markup must be a number between 0 and 100",
-      "markupRequired": "Markup is a required value"
+      "overheadMessage": "Overhead must be a number between 0.001 and 99.999"
     },
     "rentalEquipmentTab":{
       "addRentalEquipment": "Add Prelims",
-      "descriptionMessage": "Prelims is a required value",
+      "descriptionPlaceholder": "Enter a description",
+      "descriptionRequired": "Description is a required value",
       "quantityMessage": "Quantity is a required value",
       "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
       "rentalLengthRequiredhMessage": "Rental Length is a required value",
       "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
-      "taxMessage": "Tax must be a number between 0 and 100",
-      "taxRequiredMessage": "Tax is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
-      "overheadRequiredMessage": "Overhead is a required value",
-      "markupMessage": "Markup must be a number between 0 and 100",
-      "markupRequiredMessage": "Markup is a required value",
       "deleteEquipment": "Delete Prelims",
-      "description": "Description",
-      "quantity": "Quantity",
-      "subtotal": "Sub-Total",
-      "total": "Total",
-      "tax": "Tax",
-      "overhead": "Overhead",
-      "markup": "Markup",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Prelims Initial Cost",
       "totalEquipmentCost": "Total Prelims Cost"
+    },
+    "finalPricingTab": {
+      "material": "Material",
+      "pricedItems": "Priced Items",
+      "view": "View",
+      "quotedItems": "Quoted Items",
+      "adjustment": "Adjustment",
+      "rental": " ",
+      "equipment": "Prelims",
+      "general": " ",
+      "expenses": "Overheads",
+      "finalTotalMarkup": "Final Total Markups and Taxes"
     }
   },
   "ticksheet": {
@@ -309,7 +337,7 @@
       "netPrice": "Net Price"
     },
     "footer": {
-      "takeoffLabor": "Takeoff Labour",
+      "takeoffLabor": "Takeoff Labour Hours",
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"

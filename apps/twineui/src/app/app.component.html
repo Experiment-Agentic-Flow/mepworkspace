@@ -1,19 +1,19 @@
-<div 
-  class='row h-100 min-width' 
+<div
+  class='row h-100 min-width'
   [mepBusy]="showBusy$ | async" mepBusySize="large">
   <div class="col d-flex flex-column h-100">
     <div id="header" class="row" *ngIf="!isModal">
       <div class="col">
         <!-- <twine-header></twine-header> -->
-        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
-          i18n-title="isMenuExpanded ? 'Hamburger Tooltip Collapse the Navigation panel@@Hamburger_Tooltip_Collapse_the_Navigation_panel' : 'Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel'" 
+        <div class="hamburger float-left" (click)="clickMenuExpandCollapse()"
+          i18n-title="isMenuExpanded ? 'Hamburger Tooltip Collapse the Navigation panel@@Hamburger_Tooltip_Collapse_the_Navigation_panel' : 'Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel'"
           [title]="isMenuExpanded ? 'Collapse the Navigation panel' : 'Expand the Navigation panel'"
           tabindex="0" (keyup)="onKeyExpandCollapse($event)">
           <i class="ticons ticons-menu"></i>
         </div>
         <!--
-        <div *ngIf="!isMenuExpanded" class="hamburger float-left" (click)="clickMenuExpandCollapse()" 
-          i18n-title="Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel" 
+        <div *ngIf="!isMenuExpanded" class="hamburger float-left" (click)="clickMenuExpandCollapse()"
+          i18n-title="Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel"
           title="Expand the Navigation panel">
           <i class="ticons ticons-menu" tabindex="0" (keyup)="OnKeyExpandCollapse($event)"></i>
         </div>
@@ -50,8 +50,18 @@
       <div id="menu" class="col-auto" *ngIf="!isModal" style="background-color: #363545" [style.width]="menuWidth">
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
+        <feature-toggle-provider [features]="featureFlagData$ | async">
+          <div *ngFor="let item of featureMenuItems">
+            <div *featureToggle="item.featureName" [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
+              routerLink="{{item.link}}" (click)="clickMenu(item.text)" tabindex="0"
+              (keyup)="onKeyMenu($event, item.text, item.link)" [title]="isMenuExpanded ? '' : item.text">
+              <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
+              <div class="menu-link">{{item.text}}</div>
+            </div>
+          </div>
+        </feature-toggle-provider>
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" 
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}"
                 (click)="clickMenu(item.text)"
                 tabindex="0" (keyup)="onKeyMenu($event, item.text, item.link)"
                 [title]="isMenuExpanded ? '' : item.text">

@@ -11,6 +11,7 @@ import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 
 @Component({
   selector: 'twine-root',
@@ -22,7 +23,9 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   menuData = null;
   menuItems: any[] = null;
+  featureMenuItems: any[] = null;
   showBusy$: Observable<boolean>;
+  featureFlagData$ = this.featureFacade.featureFlagData$;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -49,6 +52,7 @@ export class AppComponent implements OnInit {
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
+    private featureFacade: FeatureFacade,
     @Inject(TwinePersistConfigService) public env: TwinePersistConfig
   ) {
 
@@ -114,8 +118,12 @@ export class AppComponent implements OnInit {
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true },
+      { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
+    ];
+
+    this.featureMenuItems = [
+      { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false, featureName: 'Twine_Estimate' }
     ];
 
     this.menuData = [
@@ -133,7 +141,18 @@ export class AppComponent implements OnInit {
     if (match) {
       //de-select all
       this.menuItems.forEach(mi => mi.selected = false);
+      this.featureMenuItems.forEach(mi => mi.selected = false);
 
+      //select this one
+      match.selected = true;
+    }
+
+    match = this.featureMenuItems.firstOrDefault(mi => mi.text == menuText);
+
+    if (match) {
+      //de-select all
+      this.featureMenuItems.forEach(mi => mi.selected = false);
+      this.menuItems.forEach(mi => mi.selected = false);
       //select this one
       match.selected = true;
     }

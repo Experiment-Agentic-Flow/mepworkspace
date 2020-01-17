@@ -7,7 +7,7 @@ import { CloseoutSubcontractorsPage } from "../../../src/libs/closeout/pages/clo
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in subcontractors screen', () => {
-  const estimateName = generateUniqueName('UK login e2e sub contractors');
+  const estimateName = generateUniqueName('UK currency localisation sub contractors');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutSubContractorsPage = new CloseoutSubcontractorsPage();

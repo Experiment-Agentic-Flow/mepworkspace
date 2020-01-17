@@ -1,9 +1,9 @@
 <div class="subaddquote-holder">
-  <div>
-    <dx-button id="btnAddSubContractor" template="buttonTemplate" text="+ Add Quote" (onClick)="addSubContractor();$event.stopPropagation;">
+  <div *transloco="let t; read: 'closeout'">
+    <dx-button id="btnAddSubContractor" template="buttonTemplate" text="+ {{ t('subcontractorsTab.addQuote') }}" (onClick)="addSubContractor();$event.stopPropagation;">
       <div *dxTemplate="let itemData of 'buttonTemplate'" class="add-quote-button">
           <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>
-          <div class="add-quote">Add Quote</div>
+          <div class="add-quote">{{ t('subcontractorsTab.addQuote') }}</div>
       </div>
     </dx-button>
   </div>

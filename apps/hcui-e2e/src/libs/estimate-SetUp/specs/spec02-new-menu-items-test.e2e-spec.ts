@@ -14,7 +14,6 @@ describe('New Menu Items', () => {
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
-    await browser.waitForAngularEnabled();
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     done();

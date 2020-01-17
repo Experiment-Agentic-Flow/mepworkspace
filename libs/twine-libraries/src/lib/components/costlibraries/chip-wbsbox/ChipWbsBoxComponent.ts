@@ -160,6 +160,13 @@ export class ChipWbsBoxComponent {
         if (input) input.focus();
       }
     }
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+
+      if (input) {
+        input.focus()
+      }
+    }, 250);
 
     this.onCostCenterRemove.emit(item.id);
   }
@@ -189,7 +196,12 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
-
+    setTimeout(() => {
+      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      if (input) {
+        input.focus()
+      }
+    }, 0);
     this.onEditCostCenterRemove.emit(item.id);
   }
 
@@ -250,8 +262,13 @@ export class ChipWbsBoxComponent {
           allowFocus = false;
       });
     }
-    if (allowFocus)
-      this.inputElem.nativeElement.focus();
+    if (allowFocus) {
+      let element = this.inputElem.nativeElement;
+
+      if (element) {
+        element.focus();
+      }
+    }
   }
 
   addingCostCenter() {
@@ -276,7 +293,7 @@ export class ChipWbsBoxComponent {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
-      
+
       let textInput = document.getElementById(this.id + '-input');
       if (textInput)
         textInput.focus();
@@ -290,7 +307,7 @@ export class ChipWbsBoxComponent {
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
-    }   
+    }
     this.textInput.errorCode = '';
     return true;
   }
@@ -402,7 +419,7 @@ export class ChipWbsBoxComponent {
       if (this.textInput.hasError) {
         // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
         if (this.restoreFocusOnError) {
-          setTimeout(() => me.focus(), 100);
+          setTimeout(() => { if (me) me.focus(); }, 100);
         }
       } else {
         // if there is nowhere to tab to, do the editCompleted
