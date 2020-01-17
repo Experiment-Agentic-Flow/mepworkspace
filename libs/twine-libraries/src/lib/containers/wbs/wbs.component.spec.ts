@@ -15,6 +15,8 @@ import { WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-se
 import { TestHelper } from 'libs/twine-libraries/src/test/TestHelper';
 import { WbsSettingsLevelComponent } from '../../components/wbses/wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 //Can't measure the dynamic height using get property 'gridContainerHeight' in spec
 //TODO: Remove x after fixing test to pass
@@ -52,6 +54,8 @@ xdescribe('WbsComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [
