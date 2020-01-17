@@ -3,8 +3,8 @@
     <mep-create *ngIf="!(estimatesExist$ | async) && (loggingOut$ | async)" ></mep-create>
     <mep-view *ngIf="(estimatesExist$ | async) && (loggingOut$ | async)" [allEstimatesCopy]="allEstimatesCopy"></mep-view>
     <div class="logout-container" *ngIf="!(loggingOut$ | async)">
-      <div class="logout-message">
-          Logging Out...
+      <div class="logout-message" *transloco="let t; read: 'estimates'">
+        {{ t('loggingOut') }}
           <img id="logoutSpinner" src="assets/images/yellowSpinner.gif" />
       </div>
 
