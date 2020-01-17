@@ -7,13 +7,7 @@ import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import {
-  ControlType,
-  ConnectionType
-} from '@contentselectorworkspacenew/ps/util';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { using } from 'jasmine-test-cases';
-import { PropertyPipe } from './product-property.pipe';
 import { provideMockStore } from '@ngrx/store/testing';
 
 const initialState = {
@@ -32,11 +26,11 @@ describe('ProductDetailsComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ProductDetailsComponent, PropertyPipe],
+      declarations: [ProductDetailsComponent],
       imports: [
         HttpClientTestingModule,
         SharedDevextremeTestDoublesModule,
-        TranslocoTestingModule,
+        TranslocoTestingModule
       ],
       providers: [provideMockStore({ initialState })]
     }).compileComponents();
