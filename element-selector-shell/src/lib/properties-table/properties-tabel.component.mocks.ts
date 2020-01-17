@@ -146,7 +146,6 @@ export class PropertiesTableComponentMocks {
   static get selectedItems() {
     return [
       {
-        // TO_DO_RAI not correct for type property
         selectedValue: this.generateDiameter({
           value: '12',
           measureUnit: MeasureUnit.mm
@@ -163,7 +162,6 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  // TO_DO_RAI not correct for type property
   static get selectedTypeItem() {
     return [
       {
@@ -252,103 +250,28 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  // TO_DO_RAI change use endpiece variable
   static get componentsQueryResultWithCorrectTrimbleId() {
     return [
+      this.roundEndpicedDiam16,
       {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
-        attributeSets: {
-          item: {
-            data: {
-              name: 'Cover 16',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
-            }
-          },
-          catalogArticle: {
-            data: {
-              Diameter1Description: '16',
-              Diameter1: 16,
-              Length2: 15,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 11,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
-            }
-          }
-        },
-        binaries: {
-          ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
-            fileName:
-              'cbc06150-3e39-43f2-b3bf-bb90dacf8f26_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
-            url:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
-            permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim'
-          }
-        }
-      },
-      {
+        ...this.roundEndpicedDiam16,
         id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
         attributeSets: {
           item: {
             data: {
-              name: 'Cover 89',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
+              name: 'Cover 89'
             }
           },
           catalogArticle: {
             data: {
               Diameter1Description: '89',
               Diameter1: 89,
-              Length2: 39,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 38,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
+              Length2: 39
             }
           }
         },
         binaries: {
           ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
             fileName:
               '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
             mimeType: 'application/octet-stream',
@@ -360,17 +283,12 @@ export class PropertiesTableComponentMocks {
         }
       },
       {
+        ...this.roundEndpicedDiam16,
         id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
         attributeSets: {
           item: {
             data: {
-              name: 'Cover 52',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
+              name: 'Cover 52'
             }
           },
           catalogArticle: {
@@ -378,29 +296,12 @@ export class PropertiesTableComponentMocks {
               Diameter1Description: '52',
               Diameter1: 52,
               Length2: 14,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 32,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
+              ExternalLength1: 32
             }
           }
         },
         binaries: {
           ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
             fileName:
               'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
             mimeType: 'application/octet-stream',
