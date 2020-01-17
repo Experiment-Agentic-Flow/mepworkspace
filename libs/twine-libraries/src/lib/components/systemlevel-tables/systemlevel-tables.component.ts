@@ -342,7 +342,7 @@ export class SystemlevelTablesComponent implements OnInit {
     this.deleteWbsTypeDto = undefined;
   }
 
-  private showCantDeleteModal() {
+  showCantDeleteModal() {
     if (this.wbsTypeCantDeleteModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -360,7 +360,7 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  private showCantChangeOnlineModal() {
+  showCantChangeOnlineModal() {
     if (this.wbsTypeCantChangeOnlineModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
