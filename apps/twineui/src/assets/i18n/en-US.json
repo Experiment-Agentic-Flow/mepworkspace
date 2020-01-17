@@ -55,7 +55,8 @@
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
-    "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
+    "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
+    "defaultCostLibraryName": "Cost Library [{0}]"
   },
   "wbsCL": {
     "escTextWbs": "Esc",
@@ -64,7 +65,10 @@
     "wbsNamePlaceholder": "Work Breakdown Structure (WBS) Name",
     "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "WBS Hierarchy Levels",
-    "createButtonWbs": "CREATE"
+    "createButtonWbs": "CREATE",
+    "defaultHierarchyName": "Work Breakdown Structure [[[0]]]",
+    "defaultWbsTypeName": "Level [[0]]",
+    "defaultWbsTypeLabel": "Hierarchy Level [[0]]"
   },
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
