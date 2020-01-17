@@ -8,7 +8,6 @@ export enum ScheduleItemsGridColumns {
   Price = "price",
   QuantityIs = "quantityType",
 };
-
 export class ScheduleItemsPage {
   scheduleItemsGrid = browser.element(by.id('scheduleItemsGrid'));
   scheduleItemsTable = this.scheduleItemsGrid.element(by.css('div[class^="dx-datagrid-rowsview "]')).element(by.css('table[class^="dx-datagrid-table "]')).element(by.tagName('tbody'));
@@ -17,35 +16,36 @@ export class ScheduleItemsPage {
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRows.get(rowNumber); }
   getAllColumnsInARow(rowNumber: number): ElementArrayFinder { return this.getRequiredRow(rowNumber).all(by.tagName('td')); }
   getGridInputBox(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
-    if (column === ScheduleItemsGridColumns.Symbol) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(0).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === ScheduleItemsGridColumns.Description) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(1).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === ScheduleItemsGridColumns.ItemType) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(2).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === ScheduleItemsGridColumns.Labor) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(3).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === ScheduleItemsGridColumns.Price) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(4).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === ScheduleItemsGridColumns.QuantityIs) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(5).element(by.css('input[class="dx-texteditor-input"]'));
-    }
+    const columnNumber = this.getColumnIndex(column);
+    return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
   }
-  getInvalidErrorMessage (rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
-    if (column === ScheduleItemsGridColumns.Symbol) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(0).element(by.css('div[class^="dx-invalid-message "]'));
-    }
+  getInvalidErrorMessageElement(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
+    const columnNumber = this.getColumnIndex(column);
+    return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('div[class^="dx-invalid-message "]'));
   }
   getGridCell(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
-    return this.scheduleItemsTable.all(by.css('[data-test-field="'+column+'"]')).get(rowNumber);
+    return this.scheduleItemsTable.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
+  }
+
+  getColumnIndex(column: ScheduleItemsGridColumns): number {
+    return Object.keys(ScheduleItemsGridColumns).map(key => ScheduleItemsGridColumns[key]).indexOf(column);
   }
 
   async isInvalidErrorMessageDisplayed(rowNumber: number, column: ScheduleItemsGridColumns): Promise<boolean> {
-    return this.getInvalidErrorMessage(rowNumber, column).isDisplayed().then(()=>{
+    return this.getInvalidErrorMessageElement(rowNumber, column).isDisplayed().then(() => {
       return true;
-    },()=>{
+    }, () => {
       return false;
     })
+  }
+
+  async getInvalidErrorMessage(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
+    const isInvalidErrorMessageDisplayed = await this.isInvalidErrorMessageDisplayed(rowNumber, column);
+    if(isInvalidErrorMessageDisplayed === true){
+      return await this.getInvalidErrorMessageElement(rowNumber, column).getText();
+    }else{
+      return '';
+    }
   }
 
   async clearGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
@@ -57,11 +57,23 @@ export class ScheduleItemsPage {
     await this.getGridCell(rowNumber, column).click();
   }
 
-  async getNumberOfAllDataRows(): Promise<number> {
+  async getNumberOfRows(): Promise<number> {
     return this.allDataRows.count();
   }
 
+  async isGridInputBoxDisplayed(rowNumber: number, column: ScheduleItemsGridColumns): Promise<boolean> {
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
   async enterNewValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns, value: string): Promise<void> {
+    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
+    if(gridInputBoxDisplayed === false){
+      await this.clickGridCell(rowNumber, column);
+    }else{}
     await this.getGridInputBox(rowNumber, column).clear();
     await this.getGridInputBox(rowNumber, column).sendKeys(value);
   }
