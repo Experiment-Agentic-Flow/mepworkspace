@@ -122,16 +122,15 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectedItem() {
-    const diameter = this.generateDiameter({ value: '12' });
     return {
-      ...diameter,
+      ...this.generateDiameter({ value: '12' }),
       value: 'Test',
       searchValue: 'Test'
     };
   }
 
   static get selectableProperties() {
-    // TO_DO_RAI use generateDiameter method
+    // TO_DO_RAI not correct for type property
     return {
       Type: [
         {
@@ -206,6 +205,7 @@ export class PropertiesTableComponentMocks {
   static get selectedDiameter12Item() {
     return [
       {
+        // TO_DO_RAI not sure if correct
         selectedValue: this.generateDiameter({
           value: '12',
           measureUnit: MeasureUnit.DN
@@ -292,6 +292,7 @@ export class PropertiesTableComponentMocks {
 
   static get invalidTypeSelectableProp() {
     return {
+      // TO_DO_RAI wht displayvalue and not searchvalue
       ['Type']: [
         {
           displayValue: '-',
@@ -493,278 +494,67 @@ export class PropertiesTableComponentMocks {
 
   static get componentsQueryResultWithoutTrimbleId() {
     return [
+      this.testRoundEndpicedDiam16,
       {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+        ...this.testRoundEndpicedDiam16.attributeSets,
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
             data: {
-              name: 'Cover 16',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
+              name: 'Cover 89'
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:07Z',
-              lastModifiedTime: '2019-06-06T12:02:07Z',
-              state: 'Valid'
-            },
-            data: {
-              Diameter1Description: '16',
-              Diameter1: 16,
-              Length2: 15,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 11,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
-            }
-          }
-        },
-        binaries: {
-          ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
-            fileName:
-              'cbc06150-3e39-43f2-b3bf-bb90dacf8f26_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
-            url:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
-            permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
-            etag: '1567432694'
-          }
-        }
-      },
-      {
-        attributeSets: {
-          item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
-            data: {
-              name: 'Cover 89',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
-            }
-          },
-          catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:14Z',
-              lastModifiedTime: '2019-06-06T12:02:14Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '89',
               Diameter1: 89,
               Length2: 39,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 38,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
+              ExternalLength1: 38
             }
           }
         },
+        ...this.testRoundEndpicedDiam16.binaries,
         binaries: {
           ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
             fileName:
               '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
-            etag: '1567432698'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
           }
         }
       },
       {
+        ...this.testRoundEndpicedDiam16,
         id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
         attributeSets: {
           item: {
-            metadata: {
-              typeName: 'StabiComponent',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
-              name: 'Cover 52',
-              manufacturer: 'ad53b956-e402-4287-88a6-fd3e39f28e9c',
-              productLine: 'aaff56db-106d-4449-9b97-4131d94db27c',
-              sheet: '2c7372f9-f058-4e82-8185-2d1db782bfd2',
-              usage: 'Piping',
-              category: 'ENDPIECE',
-              subcategory: 'ROUNDED'
+              name: 'Cover 52'
             }
           },
           catalogArticle: {
-            metadata: {
-              typeName: 'CatalogCircularEndPieceCover',
-              typeVersion: '1.0',
-              version: 1,
-              creationTime: '2019-06-06T12:02:24Z',
-              lastModifiedTime: '2019-06-06T12:02:24Z',
-              state: 'Valid'
-            },
             data: {
               Diameter1Description: '52',
               Diameter1: 52,
               Length2: 14,
-              Length3: 0,
-              ConnectionType1: 15,
-              Length1: 0,
-              ExternalLength1: 32,
-              OuterDiameter1: 0,
-              OuterDiameterLength1: 0,
-              BodyOuterDiameter: 0,
-              InsulationThickness: 0,
-              ArticleProviderName: 'Unspecified',
-              Runner: 0,
-              Source: 0,
-              Subcategory: 'ROUNDED',
-              Type: 'Cover',
-              Language: 'EN-EN',
-              ProductSeries: '1M',
-              NormId: 0
+              ExternalLength1: 32
             }
           }
         },
         binaries: {
           ModelGeometryTrimBim: {
-            type: 'TrimBim geometry',
-            description: 'TrimBim geometry generated with Stabiplan Content',
             fileName:
               'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
             permanentUrl:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
-            etag: '1567432703'
+              'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
           }
         }
       }
     ];
   }
-
-  // static get componentsQueryResultWithoutTrimbleId() {
-  //   return [
-  //     this.testRoundEndpicedDiam16,
-  //     {
-  //       ...this.testRoundEndpicedDiam16.attributeSets,
-  //       attributeSets: {
-  //         item: {
-  //           data: {
-  //             name: 'Cover 89'
-  //           }
-  //         },
-  //         catalogArticle: {
-  //           data: {
-  //             Diameter1Description: '89',
-  //             Diameter1: 89,
-  //             Length2: 39,
-  //             ExternalLength1: 38
-  //           }
-  //         }
-  //       },
-  //       ...this.testRoundEndpicedDiam16.binaries,
-  //       binaries: {
-  //         ModelGeometryTrimBim: {
-  //           fileName:
-  //             '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
-  //           url:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
-  //           permanentUrl:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim'
-  //         }
-  //       }
-  //     },
-  //     {
-  //       ...this.testRoundEndpicedDiam16,
-  //       id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
-  //       attributeSets: {
-  //         item: {
-  //           data: {
-  //             name: 'Cover 52'
-  //           }
-  //         },
-  //         catalogArticle: {
-  //           data: {
-  //             Diameter1Description: '52',
-  //             Diameter1: 52,
-  //             Length2: 14,
-  //             ExternalLength1: 32
-  //           }
-  //         }
-  //       },
-  //       binaries: {
-  //         ModelGeometryTrimBim: {
-  //           fileName:
-  //             'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
-  //           url:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
-  //           permanentUrl:
-  //             'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim'
-  //         }
-  //       }
-  //     }
-  //   ];
-  // }
 
   static get softSelectedDiameterItem() {
     return [
@@ -785,6 +575,7 @@ export class PropertiesTableComponentMocks {
   static get selectedItemWithInvalidDisplayValue() {
     return [
       {
+        // TO_DO_RAI has also display value
         property: 'Type',
         selectedValue: {
           value: 'Cover',
@@ -800,6 +591,7 @@ export class PropertiesTableComponentMocks {
   static get selectedItemsForFiltering() {
     return [
       {
+        // TO_DO_RAI has also display value
         property: 'Type',
         selectedValue: {
           value: 'Cross Distributor F/F/F/F',
@@ -988,13 +780,14 @@ export class PropertiesTableComponentMocks {
     return [
       ...this.dataQuery,
       {
-        ...this.sheetToBeAltered1,
+        ...this.doubleTeeDiameters28And18,
         attributeSets: {
-          ...this.sheetToBeAltered1.attributeSets,
+          ...this.doubleTeeDiameters28And18.attributeSets,
           catalogArticle: {
-            ...this.sheetToBeAltered1.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle,
             data: {
-              ...this.sheetToBeAltered1.attributeSets.catalogArticle.data,
+              ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle
+                .data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
@@ -1002,13 +795,14 @@ export class PropertiesTableComponentMocks {
         }
       },
       {
-        ...this.sheetToBeAltered2,
+        ...this.doubleTeeDiameters22And18,
         attributeSets: {
-          ...this.sheetToBeAltered2.attributeSets,
+          ...this.doubleTeeDiameters22And18.attributeSets,
           catalogArticle: {
-            ...this.sheetToBeAltered2.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle,
             data: {
-              ...this.sheetToBeAltered2.attributeSets.catalogArticle.data,
+              ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle
+                .data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -1023,20 +817,21 @@ export class PropertiesTableComponentMocks {
     return [
       ...this.dataQuery,
       {
-        ...this.sheetToBeAltered1,
+        ...this.doubleTeeDiameters28And18,
         attributeSets: {
-          ...this.sheetToBeAltered1.attributeSets,
+          ...this.doubleTeeDiameters28And18.attributeSets,
           catalogArticle: {
-            ...this.sheetToBeAltered1.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle,
             data: {
-              ...this.sheetToBeAltered1.attributeSets.catalogArticle.data,
+              ...this.doubleTeeDiameters28And18.attributeSets.catalogArticle
+                .data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
           }
         }
       },
-      this.sheetToBeAltered2
+      this.doubleTeeDiameters22And18
     ];
   }
 
@@ -1044,15 +839,16 @@ export class PropertiesTableComponentMocks {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
       ...this.dataQuery,
-      this.sheetToBeAltered1,
+      this.doubleTeeDiameters28And18,
       {
-        ...this.sheetToBeAltered2,
+        ...this.doubleTeeDiameters22And18,
         attributeSets: {
-          ...this.sheetToBeAltered2.attributeSets,
+          ...this.doubleTeeDiameters22And18.attributeSets,
           catalogArticle: {
-            ...this.sheetToBeAltered2.attributeSets.catalogArticle,
+            ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle,
             data: {
-              ...this.sheetToBeAltered2.attributeSets.catalogArticle.data,
+              ...this.doubleTeeDiameters22And18.attributeSets.catalogArticle
+                .data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -1908,7 +1704,7 @@ export class PropertiesTableComponentMocks {
     }
   ];
 
-  private static sheetToBeAltered1 = {
+  private static doubleTeeDiameters28And18 = {
     id: 'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e',
     attributeSets: {
       item: {
@@ -1986,7 +1782,7 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static sheetToBeAltered2 = {
+  private static doubleTeeDiameters22And18 = {
     id: 'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78',
     attributeSets: {
       item: {
