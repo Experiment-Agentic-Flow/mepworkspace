@@ -10,7 +10,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { Subject, forkJoin, Observable, combineLatest } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -144,14 +144,12 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     })
 
-    this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
     this.unitsFacade.loadAllUnits();
 
-    this.translation.langChanges$.subscribe(
-      () => {
-          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-      }
-    )
+    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+      .subscribe(() => {
+        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+      });
   }
 
   ngOnDestroy() {

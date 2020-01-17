@@ -3,8 +3,8 @@ import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twi
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -94,13 +94,12 @@ export class WbsComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.translation.langChanges$.subscribe(
-      () => {
-        if (this.wbsTypeData) {
-          this.setBreadcrumbs(this.wbsTypeData.name);
-        }
+    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+    .subscribe(() => {
+      if(this.wbsTypeData){
+        this.setBreadcrumbs(this.wbsTypeData.name);
       }
-    )
+    });
   }
 
   ngOnDestroy() {

@@ -1,8 +1,8 @@
-<div class="row d-flex flex-row h-100" *transloco="let tw; read:'wbs'">
+<div class="row d-flex flex-row h-100" *transloco="let tl; read:'wbs'">
   <div class="col">
     <!--Title-->
     <div id="wbs-title" class="row m-0">
-      <combo-title [title]="tw('title')" isSearchIconVisible="true" style="width: 100%">
+      <combo-title [title]="tl('title')" isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
 
@@ -21,11 +21,11 @@
               <!-- Action buttons -->
               <primary-button class="section-action" [id]="'wbs-level-add'" [disabled]="hasWbsError"
                 [ngClass]="hasWbsError?'disableClickEvent':'enableClickEvent'" charIcon="+" [rightIcon]="false"
-            text="{{tw('addButton', { value: 1 })}}" height="2.5em" id="add-level" (onButton)="addLevel()" [disabled]="showSettings">
+            text="{{tl('addButton', { value: 1 })}}" height="2.5em" id="add-level" (onButton)="addLevel()" [disabled]="showSettings">
               </primary-button>
             </section-header>
             <div class="hierarchy-levels-label pl-1">
-            {{ tw('hierarchyAppliedTitle') }}<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
+            {{ tl('hierarchyAppliedTitle') }}<span class="levels-applied">: {{ wbsHierarchies?.length }}</span>
             </div>
           </div>
         </div>
@@ -36,12 +36,12 @@
         <div class="row">
           <div class="col-2"></div>
           <div class="col-4 pl-3">
-            <div id="code" class="col-3 column-header" data-toggle="tooltip" data-placement="top" title="{{ tw('itemRowHeader.code') }}" transloco="wbs.itemRowHeader.code">
+            <div id="code" class="col-3 column-header" data-toggle="tooltip" data-placement="top" title="{{ tl('itemRowHeader.code') }}" transloco="wbs.itemRowHeader.code">
             </div>
           </div>
           <div class="col-6 pl-3">
             <div id="description" class="col-3 column-header" data-toggle="tooltip" data-placement="top"
-              title="{{ tw('itemRowHeader.description') }}">
+              title="{{ tl('itemRowHeader.description') }}">
               {{ 'wbs.itemRowHeader.description' | transloco }}
             </div>
           </div>

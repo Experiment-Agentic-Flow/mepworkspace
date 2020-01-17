@@ -70,7 +70,7 @@
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
       "title": "COST LIBRARIES",
-      "addButton": "ADD COST LIBRARY",
+      "addButton": "+ ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",
         "moreButton": {

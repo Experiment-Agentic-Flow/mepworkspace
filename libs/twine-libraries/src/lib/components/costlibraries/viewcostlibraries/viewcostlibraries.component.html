@@ -1,4 +1,4 @@
-<div class="d-flex flex-row flex-wrap m-4 side-scrollbar" *transloco="let tw; read: 'libraries.costLibraries.view'">
+<div class="d-flex flex-row flex-wrap m-4 side-scrollbar" *transloco="let tl; read: 'libraries.costLibraries.view'">
   <ng-container *ngIf="costLibraryCollection != null">
     <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
       <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
@@ -33,16 +33,16 @@
       <div class="modal" id="cantDeleteModal{{lib.id}}">
         <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
           <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
-            <div id="confirm-delete" class="modal-title flex-column">{{ tw('modalPopup.deleteConfirmationTitle') }}</div>
+            <div id="confirm-delete" class="modal-title flex-column">{{ tl('modalPopup.deleteConfirmationTitle') }}</div>
 
             <div id="confirm-permanently-delete" class="flex-column"
               style="color: #6A6976;	font-size: 12px; padding: 15px 0px;">
-              <span>{{ tw('modalPopup.deleteConfirmationDescription') }}</span>
+              <span>{{ tl('modalPopup.deleteConfirmationDescription') }}</span>
             </div>
 
             <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
               <div id="type-delete" class="flex-column align-self-center"
-                style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">{{ tw('modalPopup.deleteText') }}</div>
+                style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">{{ tl('modalPopup.deleteText') }}</div>
               <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
                   [(ngModel)]="deleteText" /></div>
             </div>

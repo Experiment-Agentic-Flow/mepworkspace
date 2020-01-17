@@ -1,4 +1,5 @@
-<div class="row align-items-center" *transloco="let tl; read:'units'" style="outline:none;" tabindex="-1" (focusout)="onUnitRowFocusOut($event)"
+<div *transloco="let tl; read:'units'">
+<div class="row align-items-center" style="outline:none;" tabindex="-1" (focusout)="onUnitRowFocusOut($event)"
   (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)" #unitRowContainer>
   <div class="col">
     <div class="row align-items-center p-2 text-center" style="min-height:52px;"
@@ -118,4 +119,5 @@
       </div>
     </div>
   </div>
+</div>
 </div>

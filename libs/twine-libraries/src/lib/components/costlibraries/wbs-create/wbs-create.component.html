@@ -1,4 +1,4 @@
-<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;" *transloco="let tw; read:'wbsCL'">
+<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;" *transloco="let tl; read:'wbsCL'">
   <div class="d-flex flex-row-reverse">
     <div style="margin: 4px 28px 0px 14px;">
       <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)"
@@ -106,8 +106,8 @@
     <div *ngIf="showingDefineWbsHierarchy">
       <!-- Wbs Hierachy Name field -->
       <div class="flexRowStatic wbs-name-row" style="margin-top:15px">
-        <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true" label="{{tw('wbsNameLabel')}}"
-          [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="name.value" placeHolder="{{tw('wbsNamePlaceholder')}}"
+        <text-input [id]="'name'" [textInput]="name" [includeMagicLabel]="true" label="{{tl('wbsNameLabel')}}"
+          [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="name.value" placeHolder="{{tl('wbsNamePlaceholder')}}"
           [isCssTextInput]="true" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
@@ -170,7 +170,7 @@
       </div>
       <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <div *ngIf="showingCreateButton" id="create-button" style="margin-left: 330px;margin-top: 30px;">
-        <primary-button width="180px" height="44px" id="create" text="{{tw('createButtonWbs')}}" title="Create"
+        <primary-button width="180px" height="44px" id="create" text="{{tl('createButtonWbs')}}" title="Create"
           i18n-title="Create page aria label for arrow@@WbsCreateComponent_CreateArrowAriaLabel"
           [disabled]="createButtonDisabled" (onButton)="createWbs()">
         </primary-button>
