@@ -44,7 +44,8 @@ exports.config = {
         // './src/**/specs/spec3-item-code-allowed-characters-validations.test.e2e-spec.ts',
         // './src/**/specs/spec4-item-code-duplication-validations.test.e2e-spec.ts',
         // './src/**/specs/spec5-item-description-field-validations.test.e2e-spec.ts',
-        './src/**/specs/spec6-item-more-button-validations.test.e2e-spec.ts',
+        // './src/**/specs/spec6-item-more-button-validations.test.e2e-spec.ts',
+        './src/**/specs/spec7-item-delete-duplicate-validations.test.e2e-spec.ts',
 
     ],
 

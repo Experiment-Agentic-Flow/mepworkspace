@@ -20,14 +20,33 @@ export class ItemsPage {
   moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
   moreButtonDropDownList = element.all(by.css("ul[id='List']"));
   deleteOption = element.all(by.css("a[title='Delete']"));
+  duplicateOption = element.all(by.css("a[title='Duplicate']"));
   itemDescriptionInputText = element(by.css("input[id*=':description']"));
   itemDescriptipnBar = element(by.id("item::descriptionBar"));
   itemDescriptionError = element(by.css("div[id='item::descriptionError']"));
   tableCostCategoryColumn = element.all(by.css("div[class='column-heading-cell']")).get(4);
+  itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
+  itemsPageSnackbarUndoButton = element(by.css("td span[id='snackbar-btn-txt']"));
 
 
   public async isNewItemRowDisplayed(): Promise<boolean> {
     return await this.itemRow.first().isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isSnackBarDisplayed(): Promise<boolean> {
+    return await this.itemsPageSnackbar.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isSnackbarUndoButtonDisplayed(): Promise<boolean> {
+    return await this.itemsPageSnackbarUndoButton.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -105,9 +124,13 @@ export class ItemsPage {
   public async getItemCodeErrorString(): Promise<string> {
     return await this.itemCodeError.getText();
   };
-
+  
   public async getItemDescriptionErrorString(): Promise<string> {
     return await this.itemDescriptionError.getText();
+  };
+
+  public async getItemSnackbarText(): Promise<string> {
+    return await this.itemsPageSnackbar.getText();
   };
 
   public async isAddItemButtonInFocus(): Promise<boolean> {
@@ -136,6 +159,14 @@ export class ItemsPage {
 
   public async clickCostLibraryName(): Promise<void> {
     await this.costLibraryName.click();
+  };
+
+  public async clickDeleteOptionUnderMoreButton(): Promise<void> {
+    await this.deleteOption.first().click();
+  };
+
+  public async clickDuplicateOptionUnderMoreButton(): Promise<void> {
+    await this.duplicateOption.first().click();
   };
 
   public async getAddItemButtonText(): Promise<string> {

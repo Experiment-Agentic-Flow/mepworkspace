@@ -14,7 +14,9 @@
     "duplicateText": "Duplicate",
     "deleteText": "Delete",
     "itemCodePlaceholderText": "Specify a code...",
-    "itemDescriptionPlaceholderText": "Provide a brief description..."
+    "itemDescriptionPlaceholderText": "Provide a brief description...",
+    "itemAddedSnackBarText": "Item successfully added",
+    "itemDeletedSnackBarText": "Item successfully deleted"
   },
 
   "errorString": {
