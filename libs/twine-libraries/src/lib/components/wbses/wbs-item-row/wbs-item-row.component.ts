@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
@@ -16,6 +15,7 @@ import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.c
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'wbs-item-row',
@@ -74,7 +74,8 @@ export class WbsItemRowComponent implements OnInit {
     private wbsItemsFacade: WbsItemsFacade,
     private wbsService: WbsService,
     private readonly _snackbarService: SnackbarService,
-    private costLibraryItemService: CostLibraryItemService
+    private costLibraryItemService: CostLibraryItemService,
+    private translation: TranslocoService
   ) {
     // Mock units data
     let sampleUnits = new MockUnits();
@@ -123,12 +124,12 @@ export class WbsItemRowComponent implements OnInit {
 
     this.wbsItemsFacade.createdId$.pipe(takeUntil(this.unsubscribe)).subscribe(createdId => {
       if (createdId) {
-        this.showSnackbar('WbsComponent_WbsItemAdded', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+        this.showSnackbar(this.translation.translate('wbs.itemRowHeader.addSuccess'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
       }
       this.wbsItemsFacade.clearCreatedWbsItem();
     });
 
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    var moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
   }
@@ -424,7 +425,7 @@ export class WbsItemRowComponent implements OnInit {
   //Deleting Wbs item
   deleteWbs() {
     this.deleteWbsFromCollection();
-    if (!this.wbs.isNewParentWbs) { this.showSnackbar('WbsItemsContainerComponent_WbsDeleted', [], SnackbarEntryActionType.None); }
+    if (!this.wbs.isNewParentWbs) { this.showSnackbar(this.translation.translate('wbs.itemsContainer.deleteSuccess'), SnackbarEntryActionType.None); }
   }
 
   deleteWbsFromCollection() {
@@ -452,14 +453,13 @@ export class WbsItemRowComponent implements OnInit {
   // Snackbar stuff
   public showSnackbar(
     messageId: string,
-    messageArgs: string[],
     actionType: SnackbarEntryActionType,
     messageType = SnackbarEntryMessageType.Success
   ) {
     this._snackbarService.show(
       WbsItemRowComponent.constRouter,
       messageType,
-      LocalizationManager.getElementText(messageId, messageArgs),
+      messageId,
       actionType
     );
   }
@@ -490,18 +490,14 @@ export class WbsItemRowComponent implements OnInit {
       const data = new ConfirmModalData();
       data.width = '500px';
 
-      data.title = LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_Title');
-      data.paragraphs = [LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_Paragraph')];
+      data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
+      data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
-      data.inputLabel = LocalizationManager.getElementText(
-        'WbsComponent_WbsItemsDeleteConfirmModal_ConfirmTextIndicator'
-      );
-      data.confirmText = LocalizationManager.getElementText(
-        'WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText'
-      ).toLocaleLowerCase();
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
+      data.confirmText = this.translation.translate('delete');
 
-      data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-      data.okText = LocalizationManager.getElementText('WbsComponent_WbsItemsDeleteConfirmModal_ConfirmText');
+      data.cancelText = this.translation.translate('cancel');
+      data.okText = this.translation.translate('delete');
 
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
@@ -519,10 +515,10 @@ export class WbsItemRowComponent implements OnInit {
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
-      data.title = LocalizationManager.getElementText('WbsComponent_WbsItemsCantDeleteModal_Title');
-      data.paragraphs = [LocalizationManager.getElementText('WbsComponent_WbsItemsCantDeleteModal_Paragraph')];
+      data.title = this.translation.translate('systemLevelTables.modalPopup.cantDeleteTitle');
+      data.paragraphs = [this.translation.translate('systemLevelTables.modalPopup.cantDeleteDescription')];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.wbsItemsCantDeleteModal.init(data);
       this.wbsItemsCantDeleteModal.show();
@@ -541,7 +537,7 @@ export class WbsItemRowComponent implements OnInit {
         }
       },
       error => {
-        this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }
@@ -558,7 +554,7 @@ export class WbsItemRowComponent implements OnInit {
         this.deleteWbs();
       },
       error => {
-        this.showSnackbar('WbsComponent_DeleteError', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }
