@@ -105,23 +105,14 @@
       <mep-directlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)">
 
       </mep-directlabor>
-      <!-- <div class="col-12">
-        <mep-blendedrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-          (saveLabor)="onSaveLabor($event)"></mep-blendedrate>
-        <mep-crewrate [currencyCode]="currencyCode" (updateFooterNav)="onUpdateFooterNav($event)"
-          (saveLabor)="onSaveLabor($event)"></mep-crewrate>
-      </div> -->
+      
     </div>
 
     <div *ngIf="indirectLaborVisible" class="row">
       <div class="col-12 center-content">
-        <mep-indirectlabor [currencySymbol$]="currencySymbol$" (saveLabor)="onSaveLabor($event)"></mep-indirectlabor>
+        <mep-indirectlabor [currencySymbol$]="currencySymbol$" [payloadModel]="laborAsync | async" (save)="onSaveLabor($event)"></mep-indirectlabor>
       </div>
     </div>
-
-    <!-- <div *ngIf="breakMasterVisible">
-        <mep-breakmaster [currencyCode]="currencyCode"></mep-breakmaster>
-    </div> -->
 
   </div>
 
