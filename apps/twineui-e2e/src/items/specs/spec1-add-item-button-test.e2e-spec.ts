@@ -1,5 +1,4 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { browser, protractor } from "protractor";
 import { CreateNewCLUtil } from "../../costLibraryCreationWizard/utils/create-cost-library-helper.util";
 import { ItemsPage } from "../pages/items.page";
 

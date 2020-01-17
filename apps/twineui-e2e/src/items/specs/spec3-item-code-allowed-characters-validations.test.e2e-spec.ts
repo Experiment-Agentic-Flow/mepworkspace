@@ -76,4 +76,14 @@ describe("Item code field validations", () => {
     await itemsPage.enterNewItemCode(jsonCommon.textInput.specialCharacters);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue()).toBe(true);
   });
+
+  it("Test11 - Item should get created once the user entering value in the mandatory field and hits TAB", async () => {
+    await itemsPage.clearTheItemCodeField();
+    await itemsPage.enterNewItemCode();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await itemsPage.isSnackBarDisplayed()).toBe(true);  });
+
+  it("Test12 - Verify the text displayed in snackbar after an item is created", async () => {
+    expect(await itemsPage.getItemSnackbarText()).toContain(jsonItems.expectedText.itemAddedSnackBarText);
+  });
 });

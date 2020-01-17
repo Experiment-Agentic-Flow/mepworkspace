@@ -7,7 +7,6 @@ const createNewCLUtil = new CreateNewCLUtil();
 const itemsPage = new ItemsPage();
 
 const jsonItems = require('../../items/testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Duplicate item code validations", () => {
 
