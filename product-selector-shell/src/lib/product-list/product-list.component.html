@@ -46,7 +46,7 @@
           <td
             class="productListDetail"
             [ngClass]="{
-              grayColor: (product.data.type | productproperty) === 'unknown'
+              grayColor: product.data.type === 'unknown'
             }"
           >
             {{
