@@ -456,7 +456,7 @@
     "US": "United States",
     "CA": "Canada",
     "selectBoxText": "Please select your region",
-    "selectBoxTextReadOnly": "Region already selected",
+    "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
     "description": "This impacts the way that you will be using TruEst.",
     "validationMessage": "You need to select a region before starting!"

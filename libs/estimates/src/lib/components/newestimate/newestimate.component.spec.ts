@@ -405,7 +405,7 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.onFormSubmit({ preventDefault: function () { } });
 
-    expect('US').toEqual(component.estimateViewModel.region);
+    expect(component.estimateViewModel.region).toEqual('US');
   });
 
 
