@@ -652,26 +652,9 @@ export class PropertiesTableComponentMocks {
 
   static get expectedSelectablePropertiesForFiltering() {
     return {
-      // TO_DO_RAI
-      // Type: [
-      //   this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-      //   this.generateType({ value: 'Cross F/F/F/F' })
-      // ],
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F' })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -735,26 +718,9 @@ export class PropertiesTableComponentMocks {
 
   static get selectablePropsForFilterColumns() {
     return {
-      // TO_DO_RAI
-      // Type: [
-      //   this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-      //   this.generateType({ value: 'Cross F/F/F/F', disabled: true })
-      // ],
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -1578,6 +1544,7 @@ export class PropertiesTableComponentMocks {
   }) {
     return {
       value,
+      displayValue: value,
       searchValue: value,
       disabled,
       softSelected,
