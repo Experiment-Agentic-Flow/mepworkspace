@@ -115,6 +115,9 @@
     },
     "designsuite-prodesign-e2e": {
       "tags": []
+    },
+    "designsuite-libraries": {
+      "tags": []
     }
   }
 }
