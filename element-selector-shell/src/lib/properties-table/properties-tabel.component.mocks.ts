@@ -783,16 +783,15 @@ export class PropertiesTableComponentMocks {
     return [
       ...this.doubleTeeList,
       {
-        ...this.doubleTeeDiameters28And18WithoutDiameter2Properties,
+        ...this.incompletDoubleTeeDiameters28And18,
         attributeSets: {
-          ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-            .attributeSets,
+          ...this.incompletDoubleTeeDiameters28And18.attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-              .attributeSets.catalogArticle,
+            ...this.incompletDoubleTeeDiameters28And18.attributeSets
+              .catalogArticle,
             data: {
-              ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-                .attributeSets.catalogArticle.data,
+              ...this.incompletDoubleTeeDiameters28And18.attributeSets
+                .catalogArticle.data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
@@ -800,16 +799,15 @@ export class PropertiesTableComponentMocks {
         }
       },
       {
-        ...this.doubleTeeDiameters22And18WithoutDiameter1Properties,
+        ...this.incompletDoubleTeeDiameters22And18,
         attributeSets: {
-          ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-            .attributeSets,
+          ...this.incompletDoubleTeeDiameters22And18.attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-              .attributeSets.catalogArticle,
+            ...this.incompletDoubleTeeDiameters22And18.attributeSets
+              .catalogArticle,
             data: {
-              ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-                .attributeSets.catalogArticle.data,
+              ...this.incompletDoubleTeeDiameters22And18.attributeSets
+                .catalogArticle.data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -824,23 +822,22 @@ export class PropertiesTableComponentMocks {
     return [
       ...this.doubleTeeList,
       {
-        ...this.doubleTeeDiameters28And18WithoutDiameter2Properties,
+        ...this.incompletDoubleTeeDiameters28And18,
         attributeSets: {
-          ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-            .attributeSets,
+          ...this.incompletDoubleTeeDiameters28And18.attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-              .attributeSets.catalogArticle,
+            ...this.incompletDoubleTeeDiameters28And18.attributeSets
+              .catalogArticle,
             data: {
-              ...this.doubleTeeDiameters28And18WithoutDiameter2Properties
-                .attributeSets.catalogArticle.data,
+              ...this.incompletDoubleTeeDiameters28And18.attributeSets
+                .catalogArticle.data,
               Diameter2: 28,
               Diameter2Description: '28'
             }
           }
         }
       },
-      this.doubleTeeDiameters22And18WithoutDiameter1Properties
+      this.incompletDoubleTeeDiameters22And18
     ];
   }
 
@@ -848,18 +845,17 @@ export class PropertiesTableComponentMocks {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
       ...this.doubleTeeList,
-      this.doubleTeeDiameters28And18WithoutDiameter2Properties,
+      this.incompletDoubleTeeDiameters28And18,
       {
-        ...this.doubleTeeDiameters22And18WithoutDiameter1Properties,
+        ...this.incompletDoubleTeeDiameters22And18,
         attributeSets: {
-          ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-            .attributeSets,
+          ...this.incompletDoubleTeeDiameters22And18.attributeSets,
           catalogArticle: {
-            ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-              .attributeSets.catalogArticle,
+            ...this.incompletDoubleTeeDiameters22And18.attributeSets
+              .catalogArticle,
             data: {
-              ...this.doubleTeeDiameters22And18WithoutDiameter1Properties
-                .attributeSets.catalogArticle.data,
+              ...this.incompletDoubleTeeDiameters22And18.attributeSets
+                .catalogArticle.data,
               Diameter1: 22,
               Diameter1Description: '22'
             }
@@ -922,7 +918,8 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static readonly doubleTeeDiameters28And18WithoutDiameter2Properties = {
+  private static readonly incompletDoubleTeeDiameters28And18 = {
+    // Without Diameter2 and Diameter2Description properties
     id: 'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e',
     attributeSets: {
       item: {
@@ -1001,18 +998,16 @@ export class PropertiesTableComponentMocks {
   };
 
   private static readonly doubleTeeDiameters28And18 = {
-    ...PropertiesTableComponentMocks.doubleTeeDiameters28And18WithoutDiameter2Properties,
+    ...PropertiesTableComponentMocks.incompletDoubleTeeDiameters28And18,
     attributeSets: {
-      ...PropertiesTableComponentMocks
-        .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets,
+      ...PropertiesTableComponentMocks.incompletDoubleTeeDiameters28And18
+        .attributeSets,
       catalogArticle: {
-        ...PropertiesTableComponentMocks
-          .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets
-          .catalogArticle,
+        ...PropertiesTableComponentMocks.incompletDoubleTeeDiameters28And18
+          .attributeSets.catalogArticle,
         data: {
-          ...PropertiesTableComponentMocks
-            .doubleTeeDiameters28And18WithoutDiameter2Properties.attributeSets
-            .catalogArticle.data,
+          ...PropertiesTableComponentMocks.incompletDoubleTeeDiameters28And18
+            .attributeSets.catalogArticle.data,
           Diameter2: 28,
           Diameter2Description: '28'
         }
@@ -1020,7 +1015,8 @@ export class PropertiesTableComponentMocks {
     }
   };
 
-  private static readonly doubleTeeDiameters22And18WithoutDiameter1Properties = {
+  private static readonly incompletDoubleTeeDiameters22And18 = {
+    // Without Diameter1 and Diameter1Description properties
     id: 'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78',
     attributeSets: {
       item: {
