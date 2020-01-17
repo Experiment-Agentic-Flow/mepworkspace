@@ -64,6 +64,7 @@ import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.mo
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -125,7 +126,8 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
     // we'll have to revisit prior to release
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    BrowserAnimationsModule
   ],
   bootstrap: [AppComponent]
 })
