@@ -14,6 +14,7 @@ import {
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const CostLibraryCreationComponentConsts = {
   maxLengths: {
@@ -59,12 +60,12 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
   hasCostCenterError: boolean = false;
   private Id: number;
-  private defaultName: string = 'Cost Library [{0}]';
+  private defaultName: string;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
     wizard2Title: 'WORKING WITH ADDING COST LIBRARY ITEMS',
-    enableMultiDimentional: 'Enable multi-dimensional pricing for items',
+    enableMultiDimensional: 'Enable multi-dimensional pricing for items',
     multiPricingOn:
       'By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences',
     formViewTitle: 'Work in Form View',
@@ -79,7 +80,8 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     private router: Router,
     private systemWbsesFacade: SystemwbsesFacade,
     private costLibraryFacade: CostLibrariesFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private translation: TranslocoService
   ) {
     this.createCostLibraryURL = '/libraries/costs/create';
     this.name = new TextInputLogic();
@@ -93,8 +95,9 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit() {
+    this.defaultName =  this.translation.translate('createCL.defaultCostLibraryName');
     this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
-      this.systemWbses = res.filter(ow => ow.isOnline == true).sort((a, b) => a.name.localeCompare(b.name));;
+      this.systemWbses = res.filter(ow => ow.isOnline == true).sort((a, b) => a.name.localeCompare(b.name));
     });
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.allCostlibraries$.subscribe(result => {
@@ -227,11 +230,14 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       return false;
     }
 
-    let sampleCostLibraryString = "sample cost library"
+    let sampleCostLibraryString = 'sample cost library';
 
     if (this.costLibrary && this.name.dirty) {
-      if (sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase().trim() || this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase().trim())) {
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';      
+      if (
+        sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase().trim() ||
+        this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase().trim())
+      ) {
+        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
         return false;
       }
     }
@@ -325,7 +331,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         // Unit test may not have valid id, so check it out
         if (data.id) {
           this.router.navigate([`/libraries/costs/${data.id}`]);
-        }        
+        }
       },
       error => {
         if (error.status === 409) {
