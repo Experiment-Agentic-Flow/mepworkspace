@@ -1,28 +1,22 @@
 import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../pages/schedule-items.page";
 
-export async function addNewItem(rowNumber, values: string[]): Promise<void> {
+export async function addNewScheduleItem(rowNumber, values: string[]): Promise<void> {
   const scheduleItemsPage = new ScheduleItemsPage();
-
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.Symbol, values[0]);
-  await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns.Symbol);
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.Description, values[1]);
-  await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns.Description);
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.ItemType, values[2]);
-  await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns.ItemType);
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.Labor, values[3]);
-  await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns.Labor);
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.Price, values[4]);
-  await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns.Price);
-  await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns.QuantityIs, values[5]);
-  await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns.QuantityIs);
+  const keys = Object.keys(ScheduleItemsGridColumns);
+  await scheduleItemsPage.clickGridCell(0, ScheduleItemsGridColumns.Symbol);
+  for(let i=0; i<= values.length-1; i++){
+    await scheduleItemsPage.enterNewValueInGridCell(rowNumber,ScheduleItemsGridColumns[keys[i]] , values[i]);
+    if(i === values.length-1){
+      await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns[keys[i]]);
+    }else{
+      await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns[keys[i]]);
+    }
+  }
 }
 
 export async function addMultipleItems(rowNumber: number, noOfRows: number, values:string[][]): Promise<void> {
-  const scheduleItemsPage = new ScheduleItemsPage();
-
   for(let i = 0; i <= noOfRows-1; i++){
-    await addNewItem(rowNumber, values[i]);
-    await scheduleItemsPage.clickGridCell(rowNumber+1, ScheduleItemsGridColumns.Symbol);
+    await addNewScheduleItem(rowNumber, values[i]);
     rowNumber++;
   }
 }
