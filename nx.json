@@ -109,6 +109,12 @@
     },
     "scheduleitems": {
       "tags": []
+    },
+    "designsuite-prodesign": {
+      "tags": []
+    },
+    "designsuite-prodesign-e2e": {
+      "tags": []
     }
   }
 }
