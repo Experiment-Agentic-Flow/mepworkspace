@@ -93,7 +93,10 @@ export class PropertiesTableComponentMocks {
 
   static get selectedItemInList() {
     return [
-      { property: 'Type', selectedValue: this.generateType('Flex Pipe') }
+      {
+        property: 'Type',
+        selectedValue: this.generateType({ value: 'Flex Pipe' })
+      }
     ];
   }
 
@@ -147,36 +150,11 @@ export class PropertiesTableComponentMocks {
         }
       ],
       Diameter: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: '16',
-          displayValue: '16',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateDiameter({ value: '12' }),
+        this.generateDiameter({ value: '16' })
       ]
     };
   }
-
-  // static get selectableProperties() {
-  //   return {
-  //     Type: [
-  //       this.generateDiameter({ value: 12 }),
-  //       this.generateDiameter({ value: 14, softSelected: true })
-  //     ],
-  //     Diameter: [
-  //       this.generateDiameter({ value: 12 }),
-  //       this.generateDiameter({ value: 16, softSelected: true })
-  //     ]
-  //   };
-  // }
 
   static get selectedItems() {
     return [
@@ -849,20 +827,8 @@ export class PropertiesTableComponentMocks {
   static get selectablePropertiesForFiltering() {
     return {
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F' })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
@@ -892,20 +858,8 @@ export class PropertiesTableComponentMocks {
   static get expectedSelectablePropertiesForFiltering() {
     return {
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F' })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -935,20 +889,8 @@ export class PropertiesTableComponentMocks {
   static get expectedSelectablePropertiesWithDisableElement() {
     return {
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F' })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -982,20 +924,8 @@ export class PropertiesTableComponentMocks {
   static get selectablePropsForFilterColumns() {
     return {
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -1025,20 +955,8 @@ export class PropertiesTableComponentMocks {
   static get selectablePropsForFilterColumns2() {
     return {
       Type: [
-        {
-          value: 'Cross Distributor F/F/F/F',
-          displayValue: 'Cross Distributor F/F/F/F',
-          measureUnit: 0,
-          disabled: false,
-          softSelected: false
-        },
-        {
-          value: 'Cross F/F/F/F',
-          displayValue: 'Cross F/F/F/F',
-          measureUnit: 0,
-          disabled: true,
-          softSelected: false
-        }
+        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
+        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -2153,11 +2071,15 @@ export class PropertiesTableComponentMocks {
    * @param [softSelected] = false
    * @returns Obj - Returns a specified type based on the input data.
    */
-  private static generateType(
-    value: string,
+  private static generateType({
+    value,
     disabled = false,
     softSelected = false
-  ) {
+  }: {
+    value: string;
+    disabled?: boolean;
+    softSelected?: boolean;
+  }) {
     return {
       value,
       searchValue: value,
