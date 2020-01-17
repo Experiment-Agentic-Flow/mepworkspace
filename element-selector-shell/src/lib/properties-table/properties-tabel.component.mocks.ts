@@ -266,7 +266,23 @@ export class PropertiesTableComponentMocks {
             data: {
               Diameter1Description: '89',
               Diameter1: 89,
-              Length2: 39
+              Length2: 39,
+              Length3: 0,
+              ConnectionType1: 15,
+              Length1: 0,
+              ExternalLength1: 38,
+              OuterDiameter1: 0,
+              OuterDiameterLength1: 0,
+              BodyOuterDiameter: 0,
+              InsulationThickness: 0,
+              ArticleProviderName: 'Unspecified',
+              Runner: 0,
+              Source: 0,
+              Subcategory: 'ROUNDED',
+              Type: 'Cover',
+              Language: 'EN-EN',
+              ProductSeries: '1M',
+              NormId: 0
             }
           }
         },
