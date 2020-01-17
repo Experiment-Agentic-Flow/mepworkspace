@@ -8,7 +8,7 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
@@ -18,10 +18,10 @@ module.exports = function (config) {
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 95,
-          branches: 96,
-          functions: 92,
-          lines: 95
+          statements: 100,
+          branches: 97,
+          functions: 100,
+          lines: 100
         }
       }
     }
