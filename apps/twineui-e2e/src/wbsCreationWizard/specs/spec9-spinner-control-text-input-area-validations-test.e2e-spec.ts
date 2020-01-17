@@ -29,17 +29,17 @@ describe("Spinner control text input area validations", () => {
 
   it("Test02 - WBS hierarchy levels should be inline editable", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(5);
-    expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(5);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(5);
   });
 
   it("Test03 - Maximum supported WBS hierarchy levels has to be 7 upon editing the WBS hierarchy levels", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(9);
-    expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(5);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(5);
   });
 
   it("Test04 - User should not be allowed to decrement the WBS hierarchy levels below 1 upon editing", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(0);
-    expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(1);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(1);
   });
 
   it("Test05 - Click into the WBS hierarchy levels text input area should change to display its edit status", async () => {
@@ -68,7 +68,7 @@ describe("Spinner control text input area validations", () => {
 
   it("Test10 - Max length of WBS hierarchy level text input area should be 1", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.DELETE, 33, protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(3);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(3);
   });
 
   it("Test11 - Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", async () => {

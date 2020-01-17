@@ -32,7 +32,7 @@ describe("Max length validations", () => {
   });
 
   it("Test03 - WBS name field must be no more than 35 characters long", async () => {
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input36Characters);
+    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input200Characters);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
@@ -45,7 +45,7 @@ describe("Max length validations", () => {
   });
 
   it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
+    expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOneName()).toBe(true);
   });
 
   it("Test07 - On clearing the 36th character max length error message has to disappear", async () => {

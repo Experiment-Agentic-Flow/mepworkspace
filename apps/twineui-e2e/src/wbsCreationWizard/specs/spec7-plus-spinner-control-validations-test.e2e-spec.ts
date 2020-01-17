@@ -24,7 +24,7 @@ describe("Plus spinner control validations", () => {
 
   it("Test01 - User should be able to increment the WBS hierarchy levels by clicking on the plus spinner", async () => {
     await wbsCreationPage.incrementWBSHierarchyLevels();
-    expect(await wbsCreationPage.getExistingLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultLevelNames);
+    expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
 
   it("Test02 - User should not be allowed to increment the WBS hierarchy levels beyond 7 by clicking on the plus spinner", async () => {
@@ -46,7 +46,7 @@ describe("Plus spinner control validations", () => {
   });
 
   it("Test06 - WBS type text input fields should not be incremented by one when the user tries to increment the value beyond 7", async () => {
-    expect(await wbsCreationPage.getExistingLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultLevelNames);
+    expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
 
   it("Test07 - On Focus out, max supported levels reached error string should disappear", async () => {
