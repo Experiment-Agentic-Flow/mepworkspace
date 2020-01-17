@@ -48,7 +48,7 @@ export class RegionSelectionComponent implements OnInit {
     this.regionSubscription = this.customerFacade.region$.pipe(take(1)).subscribe((region: string) => {
       if (region && region.length > 0) {
         this.isRegionSaved = true;
-        this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxTextReadOnly');
+        this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[region];;
       }
     });
   }
