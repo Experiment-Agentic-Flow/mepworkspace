@@ -348,6 +348,7 @@ export class TreeViewComponentMocks {
       }
     ];
   }
+
   static get genericManufacturerInArrayLowerCase() {
     return [
       {
