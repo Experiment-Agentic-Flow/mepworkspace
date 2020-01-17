@@ -131,23 +131,10 @@ export class PropertiesTableComponentMocks {
   }
 
   static get selectableProperties() {
-    // TO_DO_RAI not correct for type property
     return {
       Type: [
-        {
-          value: '12',
-          displayValue: '12',
-          measureUnit: MeasureUnit.none,
-          disabled: true,
-          softSelected: false
-        },
-        {
-          value: '14',
-          displayValue: '14',
-          measureUnit: MeasureUnit.none,
-          disabled: false,
-          softSelected: true
-        }
+        this.generateType({ value: 'Cover', disabled: true }),
+        this.generateType({ value: 'Flex', softSelected: true })
       ],
       Diameter: [
         this.generateDiameter({ value: '12' }),
