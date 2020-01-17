@@ -72,11 +72,6 @@ export class WBSCreationPage {
     return WBSGlobals.wbsHierarchyLevels = await Number.parseInt(result);
   };
 
-  public async editWBSLevels(value: number) {
-    await this.enterWBSLevelCount(value);
-    await this.getWBSHierarchyLevels();
-  };
-
   public async clickEscButton() {
     await browserWaitUntilVisibilityOf(this.escButton, WBSCreationPage.timeout);
     await this.escButton.click();
@@ -198,6 +193,8 @@ export class WBSCreationPage {
     else {
       await waitForTextToBePresentInElement(this.wbsHierarchyLevelsInput, userInput);
     }
+
+    await this.getWBSHierarchyLevels();
 
   };
 

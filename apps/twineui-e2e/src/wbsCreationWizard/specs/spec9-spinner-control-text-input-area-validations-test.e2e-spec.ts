@@ -42,35 +42,44 @@ describe("Spinner control text input area validations", () => {
     expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(1);
   });
 
-  it("Test05 - No error message should be displayed on clearing the WBS hierarchy levels numeric input", async () => {
+  it("Test05 - Click into the WBS hierarchy levels text input area should change to display its edit status", async () => {
     await wbsCreationPage.clickWBSHierarchyLevelsTextInputArea();
+    expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomBlue()).toBe(true);
+  });
+
+  it("Test06 - No error message should be displayed on clearing the WBS hierarchy levels numeric input", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomBlue()).toBe(true);
   });
 
-  it("Test06 - Max supported levels reached error message has to be displayed when the user tries to enter a value which is greater than 7", async () => {
+  it("Test07 - Max supported levels reached error message has to be displayed when the user tries to enter a value which is greater than 7", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(9);
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomRed()).toBe(true);
   });
 
-  it("Test07 - Verify the max supported levels reached error string", async () => {
+  it("Test08 - Verify the max supported levels reached error string", async () => {
     expect(await wbsCreationPage.getWBSHierarchyLevelsSpinnerControlErrorString()).toBe(jsonWBSCreationData.errorString.maxSupportedLevels);
   });
 
-  it("Test08 - Upon tabbing out, max supported levels reached error message should disappear", async () => {
+  it("Test09 - Upon tabbing out, max supported levels reached error message should disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomBlue()).toBe(true);
   });
 
-  it("Test09 - Max length of WBS hierarchy level text input area should be 1", async () => {
+  it("Test10 - Max length of WBS hierarchy level text input area should be 1", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.DELETE, 33, protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await wbsCreationPage.getWBSTypesTextInputFieldsCount()).toEqual(3);
   });
 
-  it("Test10 - Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", async () => {
+  it("Test11 - Existing value should be retained even if the user clears the value and tabs out of the WBS hierarchy levels", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.DELETE, protractor.Key.TAB);
     await wbsCreationPage.getWBSHierarchyLevels();
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(3);
+  });
+
+  it("Test12 - When the user enters 0 into the WBS hierarchy levels text input area no error message should be displayed", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.DELETE, 0);
+    expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomBlue()).toBe(true);
   });
 
 });
