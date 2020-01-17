@@ -55,7 +55,8 @@
     "clChipWbs": "nl - Choose Work Breakdown Structures (WBS)",
     "createButton": "nl - CREATE",
     "enableMultiDimension": "nl - Enable multi-dimensional pricing for items",
-    "muliPricingOn": "nl - By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences"
+    "muliPricingOn": "nl - By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
+    "defaultCostLibraryName": "nl - Cost Library [{0}]"
   },
   "wbsCL": {
     "escTextWbs": "nl - Esc",
@@ -64,7 +65,10 @@
     "wbsNamePlaceholder": "nl - Work Breakdown Structure (WBS) Name",
     "wbsCreateInfo": "nl - To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "nl - WBS Hierarchy Levels",
-    "createButtonWbs": "nl - CREATE"
+    "createButtonWbs": "nl - CREATE",
+    "defaultHierarchyName": "nl - Work Breakdown Structure [[[0]]]",
+    "defaultWbsTypeName": "nl - Level [[0]]",
+    "defaultWbsTypeLabel": "nl - Hierarchy Level [[0]]"
   },
   "libraries": {
     "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
