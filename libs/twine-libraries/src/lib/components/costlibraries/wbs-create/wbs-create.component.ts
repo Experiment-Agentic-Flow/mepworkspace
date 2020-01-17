@@ -17,6 +17,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -79,7 +80,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public firstStep;
   public lastStep;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) {
     // current design will be single-panel, just the second one
     this.firstStep = 2;
     this.lastStep = 2;
@@ -105,13 +106,13 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   ngOnInit() {
-    this.defaultName = LocalizationManager.getElementText('default_wbs_hierarchy_name')
+    this.defaultName = this.translation.translate('wbsCL.defaultHierarchyName')
       .replace('[[0]]', '{0}')
       .trim();
-    this.defaultWbsTypeName = LocalizationManager.getElementText('default_wbs_type_name')
+    this.defaultWbsTypeName = this.translation.translate('wbsCL.defaultWbsTypeName')
       .replace('[[0]]', '{0}')
       .trim();
-    this.defaultWbsTypeLabel = LocalizationManager.getElementText('default_wbs_type_label')
+    this.defaultWbsTypeLabel = this.translation.translate('wbsCL.defaultWbsTypeLabel')
       .replace('[[0]]', '{0}')
       .trim();
 

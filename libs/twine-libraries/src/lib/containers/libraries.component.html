@@ -1,10 +1,9 @@
-<div class="row h-100">
+<div class="row h-100" *transloco="let tl; read:'libraries'">
   <div class="col h-100 d-flex flex-column">
     <!--Title-->
     <div id="libraries-title" class="row">
       <div class="col">
-        <combo-title title="Cost Libraries and System-Level Tables"
-          i18n-title="Cost Libraries & System-Level Tables@@Libraries_CostLibrariesAndSystemLevelTables"
+        <combo-title [title]="tl('title')"
           isVisibleSearchIcon="true"
           style="width: 100%">
         </combo-title>
