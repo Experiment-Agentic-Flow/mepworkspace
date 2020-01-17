@@ -754,7 +754,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletData
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
       ],
       [[], [], {}, {}, []],
       [
@@ -762,7 +762,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
-        PropertiesTableComponentMocks.dataQueryResultWithIncompletDataMissingDiameter1Properties
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties
       ]
     )
     .it(
@@ -799,7 +799,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns,
-        PropertiesTableComponentMocks.dataQueryResultWithcCompletData
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
       ],
       [[], [], {}, {}, []],
       [
@@ -807,7 +807,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
-        PropertiesTableComponentMocks.dataQueryResultWithIncompletDataMissingDiameter2Properties
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties
       ]
     )
     .it(

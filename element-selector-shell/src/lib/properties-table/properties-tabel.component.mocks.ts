@@ -497,9 +497,9 @@ export class PropertiesTableComponentMocks {
 
   static get componentsQueryResultWithoutTrimbleId() {
     return [
-      this.testRoundEndpicedDiam16,
+      this.roundEndpicedDiam16,
       {
-        ...this.testRoundEndpicedDiam16.attributeSets,
+        ...this.roundEndpicedDiam16.attributeSets,
         attributeSets: {
           item: {
             data: {
@@ -515,7 +515,7 @@ export class PropertiesTableComponentMocks {
             }
           }
         },
-        ...this.testRoundEndpicedDiam16.binaries,
+        ...this.roundEndpicedDiam16.binaries,
         binaries: {
           ModelGeometryTrimBim: {
             fileName:
@@ -528,7 +528,7 @@ export class PropertiesTableComponentMocks {
         }
       },
       {
-        ...this.testRoundEndpicedDiam16,
+        ...this.roundEndpicedDiam16,
         id: 'e97a986e-9977-4c9c-806c-d36a1a949afe',
         attributeSets: {
           item: {
@@ -778,7 +778,7 @@ export class PropertiesTableComponentMocks {
     };
   }
 
-  static get dataQueryResultWithcCompletData() {
+  static get dataQueryResultWithcCompletProperties() {
     // return a full complete request; the last two sheets have complete data
     return [
       ...this.doubleTeeList,
@@ -817,7 +817,7 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  static get dataQueryResultWithIncompletDataMissingDiameter1Properties() {
+  static get dataQueryResultWithoutDiam1Properties() {
     // returns an incomplete request; the last sheet misses Diameter1 and Diameter1Description properties
     return [
       ...this.doubleTeeList,
@@ -841,7 +841,7 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  static get dataQueryResultWithIncompletDataMissingDiameter2Properties() {
+  static get dataQueryResultWithoutDiam2Properties() {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
       ...this.doubleTeeList,
@@ -865,7 +865,7 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
-  private static readonly testRoundEndpicedDiam16 = {
+  private static readonly roundEndpicedDiam16 = {
     id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
     attributeSets: {
       item: {
