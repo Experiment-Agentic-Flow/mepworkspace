@@ -2,10 +2,10 @@
   "connect": "Connect",
   "modify": "Modify",
   "cancel": "Cancel",
-  "selectSolution": "Select solution to preview.",
-  "selectedSolution": "Selected solution",
+  "selectSolution": "Select a connection to preview",
+  "selectedSolution": "Selected connection",
   "loading": "Loading ...",
-  "availableSolutions": "Available solutions",
+  "availableSolutions": "Available connections",
   "noDataToDisplay": "No data to display",
   "serverError": {
     "title": "Server error",
