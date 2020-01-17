@@ -185,6 +185,7 @@
     "countBased": "Count based",
     "lengthBased": "Length based",
     "symbolRequiredValidation": "Symbol is required",
+    "symbolUniqueValidation": "Symbol must be unique",
     "descriptionRequiredValidation": "Description is required",
     "itemTypeRequiredValidation": "Item type is required",
     "quantityTypeRequiredValidation": "Quantity type is required",

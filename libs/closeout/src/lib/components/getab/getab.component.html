@@ -22,9 +22,9 @@
         <!-- Column Definitions-->
         <dxi-column dataField="generalExpense" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
           [allowEditing]="true" [editorOptions]="{ placeholder: t('generalExpenses.descriptionPlaceholder') }" [cssClass]="'editable-cell'" width="150">
-          <dxi-validation-rule type="custom"
-            message="{{ t('generalExpenses.descriptionRequired') }}"
-            [validationCallback]="validateNotEmpty">
+          <dxi-validation-rule 
+            type="required" 
+            message="{{ t('generalExpenses.descriptionRequired') }}">
           </dxi-validation-rule>
         </dxi-column>
 
