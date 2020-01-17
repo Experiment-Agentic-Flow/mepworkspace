@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor, until } from 'protractor';
+import { browser, protractor, element, by } from 'protractor';
 import { AppPage } from '../support/app.po';
 
 describe('Product Selector - valve category', () => {
@@ -395,27 +395,19 @@ describe('Product Selector - pump category', () => {
   it('Test if Diameter is empty', async () => {
     const diameterSelectBox = page.getTexteditorInputs().get(3);
     await diameterSelectBox.sendKeys(wrongString);
-    const searchTextbox = page.getTexteditorInputs().get(0);
-    await searchTextbox.sendKeys(wrongString);
-
-    await browser.wait(
-      EC.elementToBeClickable(page.getTexteditorInputs().get(1)),
-      sleepTime,
-      'Category SelectBox taking too long to appear in the DOM'
-    );
+    await browser.driver.sleep(sleepTime);
     await page
       .getTexteditorInputs()
       .get(1)
       .click();
-    await browser.wait(
-      EC.elementToBeClickable(page.getItems().get(0)),
-      sleepTime,
-      'Category SelectBox item taking too long to appear in the DOM'
-    );
+    await browser.driver.sleep(sleepTime);
+
     await page
       .getItems()
       .get(0)
       .click();
+    await browser.driver.sleep(sleepTime);
+
     expect(
       await page
         .getTexteditorInputs()
@@ -423,4 +415,37 @@ describe('Product Selector - pump category', () => {
         .getText()
     ).toBe('');
   });
+
+  // TODO
+  // it('Test if Diameter is empty', async () => {
+  //   const diameterSelectBox = page.getTexteditorInputs().get(3);
+  //   await diameterSelectBox.sendKeys(wrongString);
+  //   const searchTextbox = page.getTexteditorInputs().get(0);
+  //   await searchTextbox.sendKeys(wrongString);
+
+  //   await browser.wait(
+  //     EC.elementToBeClickable(page.getTexteditorInputs().get(1)),
+  //     sleepTime,
+  //     'Category SelectBox taking too long to appear in the DOM'
+  //   );
+  //   await page
+  //     .getTexteditorInputs()
+  //     .get(1)
+  //     .click();
+  //   await browser.wait(
+  //     EC.elementToBeClickable(page.getItems().get(0)),
+  //     sleepTime,
+  //     'Category SelectBox item taking too long to appear in the DOM'
+  //   );
+  //   await page
+  //     .getItems()
+  //     .get(0)
+  //     .click();
+  //   expect(
+  //     await page
+  //       .getTexteditorInputs()
+  //       .get(3)
+  //       .getText()
+  //   ).toBe('');
+  // });
 });
