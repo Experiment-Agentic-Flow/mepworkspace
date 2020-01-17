@@ -7,8 +7,8 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { Subject, combineLatest } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
@@ -116,11 +116,10 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    this.translation.langChanges$.subscribe(
-      () => {
-          this.setBreadcrumbs();
-      }
-    )
+    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+      .subscribe(() => {
+        this.setBreadcrumbs();
+      });
   }
 
   ngOnDestroy(): void {

@@ -183,7 +183,8 @@ describe('CostTypeRowComponent', () => {
     component.setDivCostTypeRow = document.createElement('div');
     component.costTypesTemplates = [];
     component.costTypesTemplates = CostTypeTemplates.getTemplates();
-    var moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
+    // TODO: transloco
+    var moreMenuItems = new DropdownItem('duplicate');
     moreMenuItems.key = MoreKeys.Duplicate;
     fixture.detectChanges();
   });
