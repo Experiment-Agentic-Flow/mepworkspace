@@ -1,7 +1,18 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges, SimpleChange, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  Input,
+  Output,
+  EventEmitter,
+  OnChanges,
+  SimpleChange,
+  ViewChild,
+  ElementRef
+} from '@angular/core';
 import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
 import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -42,6 +53,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   lockSize = false;
   manualEdit = false;
   showNewTakeoffForm = false;
+  openSystem = false;
 
   newTakeoff: AuditTrailRecord = {
     takeoffId: '',
@@ -76,7 +88,11 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
-  @ViewChild('addNewTakeoffItemSelect', { static: true }) addNewTakeoffItemSelect: ElementRef;
+  @ViewChild('addNewTakeoffSystemSelect', { static: false }) addNewTakeoffSystemSelect;
+  @ViewChild('tbNewTakeoffQuantity', { static: false }) tbNewTakeoffQuantity;
+  @ViewChild('addNewTakeoffItemSelect', { static: false }) addNewTakeoffItemSelect;
+  @ViewChild('sizesSelectBoxNewTakeoff', { static: false }) sizesSelectBoxNewTakeoff;
+  @ViewChild('sizesSelectBoxNgNewTakeoff', { static: false }) sizesSelectBoxNgNewTakeoff;
 
   constructor() {}
 
@@ -88,8 +104,11 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
         if (propName === 'newRun') {
           if (this.newRun && this.newRun.secondaryPayload) {
             this.setSelectedValues(this.newRun.secondaryPayload);
-            if(this.newRun.secondaryPayload.userQuantityEdit && this.isRunValid){ //user updated quantity manually and hit enter
+            if (this.newRun.secondaryPayload.userQuantityEdit && this.isRunValid) {
+              //user updated quantity manually and hit enter
               this.endNewTakeoff();
+              this.newTakeoff.quantity = 0;
+              this.tbNewTakeoffQuantity.value = 0;
             }
           } else if (!this.newRun) {
             //newRun was cancelled outside of add takeoff
@@ -105,13 +124,54 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.flatId = newObject.flatId;
     this.newTakeoff.itemId = newObject.itemId;
     this.newTakeoff.sizeId = newObject.sizeId;
-    // if(this.newTakeoff.flatId){
-    //  const item = document.getElementById("addNewTakeoffItemSelect")
-    //  if(item){
-    //    item.focus();
-    //  }
-    //   //this.addNewTakeoffItemSelect.focus();
-    // }
+
+    if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
+      this.openSystem = false;
+      if (this.addNewTakeoffItemSelect) {
+        setTimeout(
+          (() => {
+            this.addNewTakeoffItemSelect.focus();
+            this.addNewTakeoffItemSelect.open();
+          }).bind(this),
+          250
+        );
+      }
+      //this.addNewTakeoffItemSelect.focus();
+    } else if (this.newTakeoff.itemId && !this.newTakeoff.sizeId) {
+      if (this.sizesSelectBoxNewTakeoff) {
+        setTimeout(
+          (() => {
+            if (this.sizesSelectBoxNewTakeoff) {
+              this.sizesSelectBoxNewTakeoff.instance.focus();
+              this.sizesSelectBoxNewTakeoff.instance.open();
+            }
+          }).bind(this),
+          250
+        );
+      }
+      if (this.sizesSelectBoxNgNewTakeoff) {
+        setTimeout(
+          (() => {
+            this.sizesSelectBoxNgNewTakeoff.focus();
+          }).bind(this),
+          250
+        );
+      }
+    } else if (this.newTakeoff.itemId && this.newTakeoff.sizeId && this.newTakeoff.quantity === 0 && this.newRun.secondaryPayload.quantity ===0) {
+      if (this.tbNewTakeoffQuantity) {
+        setTimeout(
+          (() => {
+            if (this.tbNewTakeoffQuantity) {
+              this.tbNewTakeoffQuantity.instance.focus();
+            }
+          }).bind(this),
+          250
+        );
+      }
+    } else if (!this.newTakeoff.flatId) {
+      this.addNewTakeoffSystemSelect.focus();
+      this.openSystem = true;
+    }
   }
 
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS
@@ -168,6 +228,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
     this.showNewTakeoffForm = false;
+    this.openSystem = false;
   }
 
   addNewTakeoffSystemChanged(event) {
@@ -189,7 +250,14 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffQuantityChanged(event) {
+    console.log('quantitychanged');
     this.onAddNewTakeoffQuantityChanged.emit(event ? event.value : 0);
+  }
+
+  quantityEnter(event) {
+    let temp = this.newRun;
+    console.log('enterhit');
+    this.endNewTakeoff();
   }
 
   itemCustomSearch(searchTerm, itemData) {
