@@ -1,5 +1,11 @@
-:host ::ng-deep .dx-dropdowneditor-overlay .dx-overlay-content {
-  min-width: 400px;
+:host ::ng-deep .dx-overlay-content {
+  min-width: 300px !important;
+  width: 300px !important;
+}
+
+:host ::ng-deep .dx-popup-wrapper {
+  min-width: 300px !important;
+  width: 300px !important;
 }
 
 :host ::ng-deep .dx-dropdowneditor-icon {
@@ -75,7 +81,20 @@
   font-size: 12px;
 }
 
+.dx-list-group-header {
+  border: none;
+}
 
+:host ::ng-deep .dx-popup-normal {
+  padding-top: 0;
+}
+
+.systemHeader {
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 10px;
+  font-weight: bold;
+}
 
 .nopad {
   padding: 0;
@@ -130,4 +149,3 @@
   margin-left: 8px;
   margin-top: 12px;
 }
-
