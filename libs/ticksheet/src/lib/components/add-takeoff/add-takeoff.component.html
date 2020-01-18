@@ -10,7 +10,7 @@
     </button>
   </div>
 
-  <div *ngIf="showNewTakeoffForm">
+  <div [hidden]="!showNewTakeoffForm">
     <div class="container">
       <div class="row add-takeoff-header">
         <div class="col-3 add-takeoff-section">{{ t('grid.picklist') }}</div>
@@ -29,6 +29,7 @@
             [value]="newTakeoff.flatId"
             valueExpr="id"
             [grouped]="true"
+            [opened]="openSystem"
             displayExpr="name"
             [readOnly]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             groupTemplate="group"
@@ -73,6 +74,7 @@
             bindValue="fittingEntryId"
             groupBy="product"
             ngDefaultControl
+
             [(ngModel)]="newTakeoff.itemId"
             (change)="addNewTakeoffItemChanged($event)"
             [placeholder]="t('enterItem')"
@@ -96,7 +98,7 @@
           </ng-select>
         </div>
         <div class="col-2 nopad">
-          <div *ngIf="newTakeoff.customItem === false">
+          <div [hidden]="newTakeoff.customItem">
             <dx-select-box
               #sizesSelectBoxNewTakeoff
               [dataSource]="sizes"
@@ -107,7 +109,7 @@
             >
             </dx-select-box>
           </div>
-          <div *ngIf="newTakeoff.customItem" style="width: 120px">
+          <div [hidden]="!newTakeoff.customItem"  style="width: 120px">
             <ng-select
               class="ticksheetItemSelect"
               name="sizeSelectNewTakeoff"
@@ -134,7 +136,7 @@
             *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
             #tbNewTakeoffQuantity
             id="tbNewTakeoffQuantity"
-            value="{{ newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}"
+            [value]="newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
             (onValueChanged)="addNewTakeoffQuantityChanged($event)"
             valueChangeEvent="change"
             [step]="0"
@@ -153,9 +155,9 @@
             <!-- <button class="btn btn-default" (click)="manualEdit = true">change</button> -->
           </label>
         </div>
-        <div class="float-button">
+        <div class="float-btn">
           <button
-            class="btn btn-warning"
+            class="btn btn-warning btn-that-floats"
             id="btnSaveNewTakeoff"
             *ngIf="isRunValid"
             [disabled]="busy"

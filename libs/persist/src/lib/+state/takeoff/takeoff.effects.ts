@@ -180,7 +180,7 @@ export class TakeoffEffects {
     },
     onError: (action: EndNewRun, error) => {
       console.error('Error', error);
-      this.apiErrorRaise(error, 'RunEnded');
+      this.apiErrorRaise(error, 'EndNewRun');
       return new TakeoffLoadError(error);
     }
   });

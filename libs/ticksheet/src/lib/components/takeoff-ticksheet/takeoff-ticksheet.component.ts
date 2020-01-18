@@ -315,7 +315,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       )
       .subscribe(isTicksheetCollapsed => {
         if (isTicksheetCollapsed) {
-          this.tickSheetDataGrid.showColumnHeaders = false;
+        //  this.tickSheetDataGrid.showColumnHeaders = false;
           this.tickSheetDataGrid.height = 44;
           if (this.tickSheetDataGrid.scrolling) {
             this.tickSheetDataGrid.scrolling.showScrollbar = 'never';
@@ -330,7 +330,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           }, 400);
         } else {
           this.tickSheetDataGrid.height = '100%';
-          this.tickSheetDataGrid.showColumnHeaders = true;
+         // this.tickSheetDataGrid.showColumnHeaders = true;
           if (this.tickSheetDataGrid.scrolling) {
             this.tickSheetDataGrid.scrolling.useNative = true;
             this.tickSheetDataGrid.scrolling.showScrollbar = 'onHover';

@@ -183,6 +183,13 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
       }
       break;
     }
+    case TakeoffActionTypes.EndNewRun: {
+      state = {
+        ...state,
+        takeoffSaving: true
+      }
+      break;
+    }
     case TakeoffActionTypes.NewRunEnded: {
       const takeoffRecords = rehydrateTakeoffData(action.payload.takeoffRecords);
       const allTakeoffData = buildTakeoffData(action.payload.auditList);

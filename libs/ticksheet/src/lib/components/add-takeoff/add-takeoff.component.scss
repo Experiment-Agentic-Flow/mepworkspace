@@ -19,8 +19,13 @@
 }
 
 :host ::ng-deep dx-select-box.dx-selectbox.dx-textbox.dx-texteditor {
-  height: 36px;
+  height: 40px;
   border-radius: 0px;
+  line-height: 25px;
+}
+
+:host ::ng-deep .ng-select.ng-select-single .ng-select-container {
+  height: 40px;
 }
 
 :host ::ng-deep .dx-texteditor-input {
@@ -41,6 +46,8 @@
   font-style: italic;
   font-family: 'Open Sans', Arial, sans-serif;
   font-size: 12px;
+  height: 40px;
+  line-height: 40px;
 }
 
 :host ::ng-deep .dx-template-wrapper {
@@ -49,21 +56,26 @@
   color: #363545;
   background-color: #fffae4;
 
-  line-height: 36px;
+  line-height: 40px;
 }
 
 :host ::ng-deep .dx-texteditor.dx-editor-outlined {
   background-color: #fffae4;
+  height: 40px;
+  border-radius: 0;
 }
 
 :host ::ng-deep .ng-select .ng-select-container {
   border: 1px solid #e2e2e7;
   background-color: #fffae4;
+  border-radius: 0;
 }
 
 :host ::ng-deep .ng-value-label {
   font-size: 12px;
 }
+
+
 
 .nopad {
   padding: 0;
@@ -82,22 +94,27 @@
 }
 
 .add-takeoff-section {
-  border: 1px solid #e2e2e7;
+  border-left: 1px solid #e2e2e7;
+  border-right: 1px solid #e2e2e7;
+  border-top: 1px solid #e2e2e7;
   padding-top: 5px;
   padding-bottom: 5px;
   height: 32px;
-  padding-left: 2px;
+  padding-left: 8px;
   padding-right: 2px;
-  height: 32px;
   font-size: 12px;
   font-weight: 600;
   color: #363545;
-  line-height: 17px;
+  line-height: 22px;
 }
 
-.float-button {
+.float-btn {
   position: absolute;
-  left: 450px;
+  left: 448px;
+}
+
+.btn-that-floats {
+  border: 0;
 }
 
 .ng-tag-label {
@@ -111,6 +128,6 @@
 .lblQuantity {
   font-size: 12px;
   margin-left: 8px;
-  margin-top: 7px;
+  margin-top: 12px;
 }
 
