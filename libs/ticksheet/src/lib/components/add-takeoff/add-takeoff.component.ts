@@ -169,9 +169,24 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
         );
       }
     } else if (!this.newTakeoff.flatId) {
-      this.addNewTakeoffSystemSelect.focus();
-      this.openSystem = true;
+      if (this.addNewTakeoffSystemSelect) {
+        setTimeout(
+          (() => {
+            if (this.addNewTakeoffSystemSelect) {
+              this.addNewTakeoffSystemSelect.instance.focus();
+              this.addNewTakeoffSystemSelect.instance.open();
+            }
+          }).bind(this),
+          250
+        );
+      }
     }
+  }
+
+  adjustSystemWidth(e) {
+
+      e.component._popup.option('width', 300);
+
   }
 
   //ADD NEW TAKEOFF NEW WORKFLOW METHODS
