@@ -120,7 +120,7 @@ export class ToolsService {
   }
 
   validateTakeoffArgs(data) {
-    return data.id && data.takeoffId && data.systemId && data.type && data.systemColor;
+    return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
   }
 
  createTakeoffArgs(data, style) {

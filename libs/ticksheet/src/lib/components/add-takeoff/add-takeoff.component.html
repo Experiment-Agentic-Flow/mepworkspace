@@ -24,7 +24,6 @@
           <dx-select-box
             #addNewTakeoffSystemSelect
             id="addNewTakeoffSystemSelect"
-            [width]="130"
             [dataSource]="groupedSystems"
             [value]="newTakeoff.flatId"
             valueExpr="id"
@@ -170,7 +169,7 @@
             {{ t('endTakeoff') }}
           </button>
           <button
-            class="btn btn-warning"
+            class="btn btn-warning btn-that-floats"
             id="btnCancelNewTakeoff"
             *ngIf="!isRunValid"
             [disabled]="busy"
