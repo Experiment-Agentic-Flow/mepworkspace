@@ -54,6 +54,8 @@ import { BsConfirmModalComponent } from "./modals/bs-confirm-modal.component"
 import { WaitingTextComponent } from "./WaitingTextComponent";
 import { HeaderComponent } from "./HeaderComponent";
 import { UserAvatarComponent } from "./UserAvatarComponent";
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
   imports: [
@@ -65,7 +67,9 @@ import { UserAvatarComponent } from "./UserAvatarComponent";
     ChipLiteModule,
     TwineCommonDirectivesModule,
     TwineDataSourcesModule,
-    TwineCommonSimpleControlsModule
+    TwineCommonSimpleControlsModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     Attribute,

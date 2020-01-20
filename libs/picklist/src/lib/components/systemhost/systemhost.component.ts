@@ -60,7 +60,7 @@ export class SystemhostComponent implements OnInit {
 
   onSystemSelected(system: SystemSetupViewModel) {
     if (!system.color) {
-      system.color = this.nextAvailableColor();
+      system.color =  this.systemSetupViewModel.color || this.nextAvailableColor();
     }
     //assigning to systemSetupViewModel to use in the onFormSubmit method,
     //note: with custom/user entered systems, system will come from systemselector component onFormSubmit

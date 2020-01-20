@@ -33,20 +33,20 @@ exports.config = {
         // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
         // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
         // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
-        // './src/**/specs/spec1-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
-        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
-        // './src/**/specs/spec4-max-length-test.e2e-spec.ts',
-        // './src/**/specs/spec5-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-wbs-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-wbs-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
-        // './src/**/specs/spec2-new-item-row-test.e2e-spec.ts',
-        // './src/**/specs/spec3-item-code-allowed-characters-validations.test.e2e-spec.ts',
-        // './src/**/specs/spec4-item-code-duplication-validations.test.e2e-spec.ts',
-        // './src/**/specs/spec5-item-description-field-validations.test.e2e-spec.ts',
-        // './src/**/specs/spec6-item-more-button-validations.test.e2e-spec.ts',
-        './src/**/specs/spec7-item-delete-duplicate-validations.test.e2e-spec.ts',
-
+        // './src/**/specs/spec7-plus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-minus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-spinner-control-text-input-area-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec11-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts'
     ],
 
     suites: {
