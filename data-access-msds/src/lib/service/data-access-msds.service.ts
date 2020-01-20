@@ -460,9 +460,9 @@ export class DataAccessMsdsService {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${
         this.baseUrl
-      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
-        searchedWord
-      )}`;
+        }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+          searchedWord
+        )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;
