@@ -4,7 +4,8 @@
 }
 
 .drawing-upload-container {
-    margin-bottom: 104px;
+    height: calc(100% - 50px);
+    overflow-y: auto;
 }
 
 .upload-title {

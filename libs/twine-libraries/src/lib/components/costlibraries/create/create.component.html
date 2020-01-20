@@ -27,7 +27,7 @@
       <!-- 1-Screen -->
       <div class="flexRowStatic cost-library-name-row" style="margin-top: 68px;">
         <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true" label="{{tl('clLabel')}}"
-          placeHolder="{{tl('clPlaceholder')}}" [maxLength]="consts.maxLengths.costLibraryName + 1"
+          placeHolder="{{tl('clPlaceholder')}}" [maxLength]="consts.maxLengths.costLibraryName + 1" [title]="name.value"
           [isCssTextInput]="true" (initialized)="nameEditor.autoFocus(false)" [restoreFocusOnError]="false"
           [simulateNextInputControlOnEnter]="false">
         </text-input>
