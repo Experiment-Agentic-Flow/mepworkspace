@@ -43,7 +43,7 @@
       "online": "nl - Online",
       "offline": "nl - Offline",
       "hierarchiesTitle": "nl - WBS Hierarchy Levels",
-      "hierarchiesNumberTitle": "nl - Total Number Of Hierarchies"
+      "hierarchiesNumberTitle": "nl - Total Number of Hierarchies"
     }
   },
   "createCL": {
@@ -75,7 +75,7 @@
   "libraries": {
     "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
-      "title": "nl - COST LIBRARIES",
+      "title": "nl - Cost Libraries",
       "addButton": "nl - + ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",

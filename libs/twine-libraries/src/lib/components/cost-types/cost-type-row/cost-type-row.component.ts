@@ -12,7 +12,7 @@ import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
@@ -96,6 +96,27 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  loadMoreMenu(){
+    this.moreMenuItems.clear();
+
     let moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -103,11 +124,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
     moreMenuItems.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(moreMenuItems);
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
-    this.unsubscribe.complete();
   }
 
   saveOrUpdate() {

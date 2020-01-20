@@ -90,10 +90,11 @@ export class WbsSettingsLevelComponent {
         this.validateHierarchyLevelBlur();
 
         if (this.hierarchyLevel.nameLogic.hasError) {
-          let element = this.textInput.input.nativeElement;
-
-          if (element) {
-            element.focus();
+          if (this.textInput && this.textInput.input) {
+            let element = this.textInput.input.nativeElement;
+            if (element) {
+              element.focus();
+            }
           }
         }
       }
