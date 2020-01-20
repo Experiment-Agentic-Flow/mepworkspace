@@ -202,7 +202,8 @@ export class StateMocks {
       },
       Products: {
         lastLoadedProducts: [StateMocks.product],
-        selectedProduct: StateMocks.product
+        selectedProduct: StateMocks.product,
+        editProduct: StateMocks.product
       },
       Filters: {
         categories: StateMocks.categories,
