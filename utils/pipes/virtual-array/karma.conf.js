@@ -13,7 +13,16 @@ module.exports = function(config) {
       dir: join(
         __dirname,
         '../../../../../coverage/libs/shared/utils/pipes/virtual-array'
-      )
+      ),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        }
+      }
     }
   });
 };
