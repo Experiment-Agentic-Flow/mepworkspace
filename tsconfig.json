@@ -12,8 +12,8 @@
     "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
     "baseUrl": ".",
     "paths": {
-      "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
       "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
@@ -42,7 +42,7 @@
       "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
       "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
-      "@hcworkspace/scheduleitems": ["libs/scheduleitems/src/index.ts"]
+      "@hcworkspace/schedule-items": ["libs/schedule-items/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
