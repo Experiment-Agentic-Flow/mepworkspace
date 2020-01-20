@@ -427,7 +427,12 @@
           "options": {
             "main": "libs/persist/src/test.ts",
             "tsConfig": "libs/persist/tsconfig.spec.json",
-            "karmaConfig": "libs/persist/karma.conf.js"
+            "karmaConfig": "libs/persist/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
@@ -611,7 +616,12 @@
           "options": {
             "main": "libs/adminpicklist/src/test.ts",
             "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
-            "karmaConfig": "libs/adminpicklist/karma.conf.js"
+            "karmaConfig": "libs/adminpicklist/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
