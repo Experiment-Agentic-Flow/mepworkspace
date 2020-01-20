@@ -4,11 +4,12 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, logging, protractor } from 'protractor';
-
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 describe('Node solver App - advanced tests', async () => {
   let page: AppPage;
   const sleepTime = 1000;
 
+  const browserWaitHelper = new BrowserWaitHelper();
   const backgroundColor = 'background-color';
   const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
   const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
@@ -27,16 +28,20 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 01 - should be light blue when mouse is over', async () => {
     const firstElement = page.getElementFromGridContainer().get(0);
-    await browser.wait(
-      EC.presenceOf(firstElement),
-      sleepTime,
-      'First element from available solutions taking too long to appear in the DOM'
-    );
-    await browser.wait(
-      EC.elementToBeClickable(firstElement),
-      sleepTime,
-      'First element from available solutions is not clickable'
-    );
+    browserWaitHelper.waitForElement(firstElement);
+    browserWaitHelper.waitForElementToBeClickable(firstElement);
+
+    // await browser.wait(
+    //   EC.presenceOf(firstElement),
+    //   sleepTime,
+    //   'First element from available solutions taking too long to appear in the DOM'
+    // );
+    // await browser.wait(
+    //   EC.elementToBeClickable(firstElement),
+    //   sleepTime,
+    //   'First element from available solutions is not clickable'
+    // );
+
     await browser
       .actions()
       .mouseMove(firstElement)
@@ -46,16 +51,19 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 02 - should be dark blue when click on the second element ', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
-    await browser.wait(
-      EC.presenceOf(secondElement),
-      sleepTime,
-      'Second element from available solutions taking too long to appear in the DOM'
-    );
-    await browser.wait(
-      EC.elementToBeClickable(secondElement),
-      sleepTime,
-      'Second element from available solutions is not visible'
-    );
+    browserWaitHelper.waitForElement(secondElement);
+    browserWaitHelper.waitForElementToBeClickable(secondElement);
+
+    // await browser.wait(
+    //   EC.presenceOf(secondElement),
+    //   sleepTime,
+    //   'Second element from available solutions taking too long to appear in the DOM'
+    // );
+    // await browser.wait(
+    //   EC.elementToBeClickable(secondElement),
+    //   sleepTime,
+    //   'Second element from available solutions is not visible'
+    // );
 
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
@@ -65,12 +73,13 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 03 - should the Connect button be enabled after click on an element', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
+    browserWaitHelper.waitForElementToBeClickable(secondElement);
 
-    await browser.wait(
-      EC.elementToBeClickable(secondElement),
-      sleepTime,
-      'Second element from available solutions is not clickable'
-    );
+    // await browser.wait(
+    //   EC.elementToBeClickable(secondElement),
+    //   sleepTime,
+    //   'Second element from available solutions is not clickable'
+    // );
 
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
@@ -83,11 +92,12 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
-    await browser.wait(
-      EC.elementToBeClickable(thirdElement),
-      sleepTime,
-      'Third element from available solutions is not clickable'
-    );
+    browserWaitHelper.waitForElementToBeClickable(thirdElement);
+    // await browser.wait(
+    //   EC.elementToBeClickable(thirdElement),
+    //   sleepTime,
+    //   'Third element from available solutions is not clickable'
+    // );
 
     await thirdElement.click();
     await browser.driver.sleep(sleepTime);
@@ -99,12 +109,13 @@ describe('Node solver App - advanced tests', async () => {
     const elementsFromGridContainer = await page.getPropertiesFromGridContainer(
       thirdElementIndex
     );
+    browserWaitHelper.waitForElement(elementsFromGridContainer);
 
-    await browser.wait(
-      EC.presenceOf(elementsFromGridContainer),
-      sleepTime,
-      'Grid Container element is not present'
-    );
+    // await browser.wait(
+    //   EC.presenceOf(elementsFromGridContainer),
+    //   sleepTime,
+    //   'Grid Container element is not present'
+    // );
 
     const elementsFromDetailAreaCount = elementsFromDetailArea.length;
 
@@ -133,12 +144,13 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
+    browserWaitHelper.waitForElementToBeClickable(thirdElement);
 
-    await browser.wait(
-      EC.elementToBeClickable(thirdElement),
-      sleepTime,
-      'Third element from available solutions is not clickable'
-    );
+    // await browser.wait(
+    //   EC.elementToBeClickable(thirdElement),
+    //   sleepTime,
+    //   'Third element from available solutions is not clickable'
+    // );
 
     await thirdElement.click();
     await browser.driver.sleep(sleepTime);
@@ -152,16 +164,18 @@ describe('Node solver App - advanced tests', async () => {
 
     const availableSolutionsCount =
       (await page.getElementFromGridContainer().count()) - 1;
-    await browser.wait(
-      EC.textToBePresentInElement(
-        await page.getAvailableSolutionsLabel(),
-        `${availableSolutions} (${availableSolutionsCount})`
-      ),
-      sleepTime,
-      `${availableSolutions} (${availableSolutionsCount}) is not equal with ${await page
-        .getAvailableSolutionsLabel()
-        .getText()}.`
-    );
+    browserWaitHelper.waitForTextToBePresentInElement(page.getAvailableSolutionsLabel(),
+    `${availableSolutions} (${availableSolutionsCount})`);
+    // await browser.wait(
+    //   EC.textToBePresentInElement(
+    //     await page.getAvailableSolutionsLabel(),
+    //     `${availableSolutions} (${availableSolutionsCount})`
+    //   ),
+    //   sleepTime,
+    //   `${availableSolutions} (${availableSolutionsCount}) is not equal with ${await page
+    //     .getAvailableSolutionsLabel()
+    //     .getText()}.`
+    // );
   });
 
   it('Test 06 - should display image in detail area', async () => {
