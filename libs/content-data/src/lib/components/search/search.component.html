@@ -2,7 +2,7 @@
   <dx-form #searchForm id="searchForm" [formData]="searchItem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true"
   validationGroup="searchItemData" [colCount]="3">
 
-    <dxi-item dataField="searchTerm" #searchTermTextBox>
+    <dxi-item dataField="searchTerm" #searchTermTextBox [editorOptions]="{ onEnterKey: triggerClickOnSearchBtn }">
       <dxo-label text="Search Trimble database"></dxo-label>
       <dxi-validation-rule type="required" message="Item search name is required"></dxi-validation-rule>
     </dxi-item>

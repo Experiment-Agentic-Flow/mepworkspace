@@ -11,6 +11,7 @@ import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/
 import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -119,10 +120,10 @@ export class UnitRowContainerComponent implements OnInit {
   unitRowPageX: number;
   unitRowPageY: number;
 
-  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService) { }
+  constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService, private translation: TranslocoService) { }
 
   ngOnInit() {
-    var moreMenuItems = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+    var moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreItems.push(moreMenuItems);
 

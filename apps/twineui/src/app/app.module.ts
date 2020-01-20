@@ -43,6 +43,10 @@ import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { featureReducer, featureInitialState } from 'libs/twine-persist/src/lib/+state/feature/feature.reducer';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
+//Translation
+import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -51,7 +55,12 @@ const env = browserWindow['__environment'] || {}
   // declarations: [AppComponent, ParentnavComponent, TwineLocComponent],   // removed ParentNavComponent as a) not used and b) failing unit tests
   declarations: [AppComponent, TwineLocComponent],
   providers: [
-    { provide: MepFeatureApi, useExisting: MepFeatureApiService }
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    {
+      provide: TRANSLOCO_CONFIG,
+      useValue: defaultsTranslocoConfig as TranslocoConfig
+    },
+    translocoLoader
   ],
   imports: [
     UtilsCommonModule,
@@ -78,7 +87,9 @@ const env = browserWindow['__environment'] || {}
     UiCommonModule,
     FeatureToggleModule,
     MepauthenticateModule.forRoot(<MepAuthConfig>{}),
-    MepfeatureModule.forRoot(mepFeatureConfig)
+    MepfeatureModule.forRoot(mepFeatureConfig),
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   bootstrap: [AppComponent]
 })
