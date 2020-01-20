@@ -3,8 +3,7 @@ import { select, Store } from '@ngrx/store';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
-import { ScheduleItem } from '../../models/schedule-item.model';
-import { Actions, ofType } from '@ngrx/effects';
+import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
 
 @Injectable()
 export class ScheduleItemsFacade {
@@ -24,6 +23,10 @@ export class ScheduleItemsFacade {
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem) {
-    this.store.dispatch(ScheduleItemActions.saveScheduleItem(scheduleItem));
+    this.store.dispatch(ScheduleItemActions.addScheduleItemOptimistic(scheduleItem));
+  }
+
+  saveScheduleItemType(scheduleItemType: ScheduleItemType) {
+    this.store.dispatch(ScheduleItemActions.addScheduleItemTypeOptimistic(scheduleItemType));
   }
 }

@@ -23,11 +23,11 @@ export class ScheduleItemsService {
     );
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    return this.httpClient.post<ScheduleItem>(this.config.scheduleItemV2_URI + '/addscheduleitem', scheduleItem);
+  saveScheduleItem(scheduleItem: ScheduleItem): Observable<string> {
+    return this.httpClient.post<string>(this.config.scheduleItemV2_URI + '/addscheduleitem', scheduleItem);
   }
 
-  saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {
-    return this.httpClient.post<ScheduleItemType>(this.config.scheduleItemV2_URI + '/addscheduleitemtype', scheduleItemType);
+  saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<string> {
+    return this.httpClient.post<string>(this.config.scheduleItemV2_URI + '/addscheduleitemtype', scheduleItemType);
   }
 }
