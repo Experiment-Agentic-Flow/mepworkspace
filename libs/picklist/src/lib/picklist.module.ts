@@ -25,6 +25,7 @@ import { PicklistsEffects, PicklistsFacade } from '@hcworkspace/persist';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
+import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
 
 export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
 
@@ -42,7 +43,8 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     EffectsModule.forFeature([PicklistsEffects]),
     TranslocoModule
   ],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent],
-  providers: [PicklistsFacade]  
+  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent, AssignScheduleComponent],
+  providers: [PicklistsFacade]  ,
+  exports: [AssignScheduleComponent]
 })
 export class PicklistModule {}

@@ -3,6 +3,8 @@ import { ComponentFixture, TestBed, async } from "@angular/core/testing"
 import { TestHelper } from "../../../test/TestHelper"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./SnackbarEntry"
 import { SnackbarComponent } from "./SnackbarComponent"
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe(SnackbarComponent.name, () => {
     let comp: SnackbarComponent;
@@ -10,7 +12,7 @@ describe(SnackbarComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-            imports: [RouterModule.forRoot([])],
+            imports: [TranslocoTestingModule, TranslocoLocaleModule.init(), RouterModule.forRoot([])],
             declarations: [SnackbarComponent]
         });
     }));
@@ -35,13 +37,13 @@ describe(SnackbarComponent.name, () => {
         expect(elem.innerText).toBe(comp.service.entry.message);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toBe("RETRY");
+        expect(elem.innerText).toContain("retry");
 
         showEmptyData("caller", "B", SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo);
         fixture.detectChanges();
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toBe("UNDO");
+        expect(elem.innerText).toContain("undo");
     });
 
     function showEmptyData(caller: string, message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
