@@ -27,11 +27,11 @@ describe("Duplicate WBS name validations", () => {
 
   it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.enterNewWBSName(SLTGlobals.existingWBSTableName);
+    await wbsCreationPage.enterNewWBSName(SLTGlobals.anyExistingWBSTableName);
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as son as the user tabs out of the name field", async () => {
+  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
@@ -45,8 +45,7 @@ describe("Duplicate WBS name validations", () => {
   });
 
   it("Test05 - WBS name should be case insensitive", async () => {
-    await wbsCreationPage.enterNewWBSName(SLTGlobals.existingWBSTableName.toLocaleUpperCase());
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await wbsCreationPage.editWBSName(SLTGlobals.anyExistingWBSTableName.toLocaleUpperCase());
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
