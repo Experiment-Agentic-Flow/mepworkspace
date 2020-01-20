@@ -55,8 +55,10 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false,
-            editTrimbleId: stringEmpty
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -68,8 +70,10 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: null,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false,
-            editTrimbleId: stringEmpty
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -81,8 +85,10 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false,
-            editTrimbleId: stringEmpty
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -93,8 +99,11 @@ describe('PSShell reducer', () => {
           {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
-            selectedProduct: StateMocks.product,
-            showProductListLoadingScreen: false,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: StateMocks.product,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
             editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
@@ -106,8 +115,11 @@ describe('PSShell reducer', () => {
           {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
-            selectedProduct: null,
-            showProductListLoadingScreen: false,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: null,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
             editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
@@ -119,8 +131,11 @@ describe('PSShell reducer', () => {
           {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
-            selectedProduct: undefined,
-            showProductListLoadingScreen: false,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: undefined,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
             editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
@@ -133,8 +148,10 @@ describe('PSShell reducer', () => {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
-            showProductListLoadingScreen: false,
-            editTrimbleId: stringEmpty
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -147,8 +164,9 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: PsShellReducer.initialProductsState.editProduct,
             showProductListLoadingScreen: false,
-            editTrimbleId: stringEmpty
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -161,6 +179,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: PsShellReducer.initialProductsState.editProduct,
             showProductListLoadingScreen: true,
             editTrimbleId: stringEmpty
           }
@@ -175,7 +194,9 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false,
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
             editTrimbleId: '123'
           }
         ]
@@ -861,6 +882,10 @@ describe('PSShell reducer', () => {
     it('getSelectedProduct()', () => {
       const results = PsShellReducer.getSelectedProduct(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.selectedProduct);
+    });
+    it('getEditProduct()', () => {
+      const results = PsShellReducer.getEditProduct(StateMocks.storeState);
+      expect(results).toEqual(StateMocks.storeState.Products.editProduct);
     });
   });
 });

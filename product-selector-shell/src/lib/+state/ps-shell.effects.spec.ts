@@ -53,6 +53,7 @@ describe('PSEffects', () => {
       showProductListLoadingScreen: false,
       lastLoadedProducts: [],
       selectedProduct: null,
+      editProduct: null,
       error: null,
       editTrimbleId: stringEmpty
     }

@@ -12,34 +12,64 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
   valvesCategories,
-  pumpCategory
+  pumpCategory,
+  stringEmpty
 } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
-import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import {
+  TrimbleIdState,
+  ErrorState,
+  ProductsState,
+  FiltersState
+} from '../+state/ps-shell.reducer';
+import { Store } from '@ngrx/store';
+import { StateMocks } from '../+state/state.mocks';
 
-const initialState = {
+const mockedState = {
+  Error: {
+    error: null
+  },
   Filters: {
     categories: [],
     manufacturers: [],
     diameters: [],
+    suggestions: [],
 
     selectedCategory: undefined,
     selectedManufacturers: [],
-    selectedDiameter: undefined
+    selectedDiameter: undefined,
+    searchedWord: undefined,
+
+    showCategoriesLoadingScreen: false,
+    showManufacturersLoadingScreen: false,
+    showDiametersLoadingScreen: false,
+    error: undefined
   },
   Products: {
-    products: [],
-    selectedProduct: null
+    lastLoadedProducts: [],
+    showProductListLoadingScreen: false,
+    selectedProduct: null,
+    editProduct: null,
+    error: undefined,
+    editTrimbleId: stringEmpty
   },
-  Error: {
-    error: null
+  TrimbleId: {
+    trimbleId: stringEmpty
   }
 };
 
 describe('ProductListComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    Products: ProductsState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+  }>;
+
   let component: ProductListComponent;
   let fixture: ComponentFixture<ProductListComponent>;
 
@@ -57,9 +87,17 @@ describe('ProductListComponent', () => {
           provide: 'msdsApiUrl',
           useValue: ''
         },
-        provideMockStore({ initialState })
+        provideMockStore({ initialState: mockedState })
       ]
     }).compileComponents();
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        Products: ProductsState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+      }>
+    >(Store);
     fixture = TestBed.createComponent(ProductListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -73,55 +111,72 @@ describe('ProductListComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(
-      [
-        valvesCategories[0],
-        of(ProductListMocks.manufacturersList),
-        of(false),
-        2,
-        1
-      ],
-      [pumpCategory, of(ProductListMocks.manufacturersList), of(false), 2, 1],
-      [valvesCategories[0], of([]), of(false), 2, 0]
-    )
-    .it(
-      'ngOnInit method',
-      (
-        category,
-        manufacturersList,
-        loadProductsLoading,
-        numberOfCallsForPipe,
-        numberOfCallsForGetEntities
-      ) => {
-        UserConfig.category = category;
-        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-          manufacturersList,
-          loadProductsLoading
-        );
-        spyOn(component as any, 'getEntities');
-        component.ngOnInit();
+  it('ngOnInit method', () => {
+    spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
+    spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
+    spyOn(component as any, 'setEditProduct').and.callFake(() => {});
 
-        expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(
-          numberOfCallsForPipe
-        );
-        expect((component as any).getEntities).toHaveBeenCalledTimes(
-          numberOfCallsForGetEntities
-        );
+    component.ngOnInit();
+
+    expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
+    expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
+    expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
+  });
+
+  using
+    .cases([of(ProductListMocks.manufacturersList)], [of([])])
+    .it('setManufacturersList', manufacturersList => {
+      store.setState({
+        ...mockedState,
+        Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
+      });
+
+      component.setManufacturersList();
+
+      expect(component.manufacturersList).toBe(manufacturersList);
+    });
+
+  using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
+    store.setState({
+      ...mockedState,
+      Products: {
+        ...mockedState.Products,
+        showProductListLoadingScreen: showLoadingScreen
       }
-    );
+    });
+
+    component.setShowLoadingScreen();
+
+    expect(component.showLoadingScreen).toBe(showLoadingScreen);
+  });
+
+  using
+    .cases([null], [undefined], [StateMocks.product])
+    .it('setEditProduct', editProduct => {
+      store.setState({
+        ...mockedState,
+        Products: {
+          ...mockedState.Products,
+          editProduct
+        }
+      });
+
+      component.setEditProduct();
+
+      expect(component.editProduct).toBe(editProduct);
+    });
 
   using
     .cases(
       [ProductListMocks.filterStoreMockWithSelectedCategory, true],
       [ProductListMocks.filterStoreMockWithNullSelectedCategory, false]
     )
-    .it('getEntities with selectedCategory', (store, isDataGridNull) => {
+    .it('getEntities with selectedCategory', (filterStore, isDataGridNull) => {
       spyOn(component as any, 'setCustomStore').and.returnValues(
         new CustomStore()
       );
       spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-        of(store)
+        of(filterStore)
       );
 
       component.dataGrid = isDataGridNull ? null : component.dataGrid;
