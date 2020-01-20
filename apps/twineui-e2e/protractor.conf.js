@@ -11,7 +11,7 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'venkateshkumar_selvarajan@mailinator.com',
+        username: 'twine@venkatesh.mxtest.pro',
         password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
@@ -42,7 +42,11 @@ exports.config = {
         // './src/**/specs/spec6-cl-wizard-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec7-duplicate-cost-library-name-validations-test.e2e-spec.ts',
         // './src/**/specs/spec8-default-WBS-chips-validations-test.e2e-spec.ts',
-        './src/**/specs/spec9-WBS-chips-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec9-WBS-chips-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-cl-multi-dimensional-toggle-validations-test.e2e.spec.ts',
+        // './src/**/specs/spec11-blank-cost-center-bounding-box-test.e2e-spec.ts',
+        // './src/**/specs/spec12-adding-cost-center-validations-test.e2e-spec.ts',
+        './src/**/specs/spec13-duplicate-cost-center-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-max-length-test.e2e-spec.ts',

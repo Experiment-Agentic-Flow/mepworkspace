@@ -33,7 +33,8 @@
   },
 
   "errorString":{
-    "duplicateCLName": "Duplicate Cost Library names not permitted"
+    "duplicateCLName": "Duplicate Cost Library names not permitted",
+    "duplicateCCName" : "Duplicate Cost Center names not permitted"
   }
 
 }

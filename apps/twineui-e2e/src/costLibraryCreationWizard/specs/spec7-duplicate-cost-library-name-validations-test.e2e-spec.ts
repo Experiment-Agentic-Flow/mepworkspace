@@ -37,7 +37,7 @@ describe("Duplicate Cost Library name validations", () => {
   });
 
   it("Test04 - Create button should be in the disabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
   });
 
   it("Test05 - WBS name should be case insensitive", async () => {
@@ -52,7 +52,7 @@ describe("Duplicate Cost Library name validations", () => {
   });
 
   it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
   });
 
 });

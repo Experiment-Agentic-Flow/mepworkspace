@@ -44,7 +44,5 @@ describe("WBS chips validations", () => {
   it("Test04 - Verify that the user should be able to deselect all the available WBS chips by clicking on each one of the selected chips", async () => {
     expect(await costLibraryCreationPage.eachAndEveryChipShouldBeClickable()).toBe(false);
   })
-
   
-
 });
