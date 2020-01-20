@@ -365,6 +365,7 @@ export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
   editTrimbleId: string;
+  editProduct: Product;
   showProductListLoadingScreen: boolean;
 }
 
@@ -374,6 +375,7 @@ export interface ProductsState {
 export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
+  editProduct: null,
   editTrimbleId: stringEmpty,
   showProductListLoadingScreen: false
 };
@@ -394,7 +396,7 @@ const productsReducer = createReducer(
     PSActions.loadProductSuccess,
     (state, { product }): ProductsState => ({
       ...state,
-      selectedProduct: product
+      editProduct: product
     })
   ),
   on(
@@ -450,6 +452,14 @@ export const getProducts = createSelector(
 export const getSelectedProduct = createSelector(
   getProductsState,
   (state: ProductsState) => state.selectedProduct
+);
+
+/**
+ * edit product selector
+ */
+export const getEditProduct = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.editProduct
 );
 
 /**
