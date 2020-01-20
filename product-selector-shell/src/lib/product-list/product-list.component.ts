@@ -133,6 +133,7 @@ export class ProductListComponent implements OnInit {
       }
     });
   }
+
   /**
    * Set custom store
    */

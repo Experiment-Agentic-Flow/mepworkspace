@@ -86,6 +86,45 @@ describe('PSShell reducer', () => {
           }
         ],
         [
+          // loadProductSuccess
+          PSActions.loadProductSuccess({
+            product: StateMocks.product
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct: StateMocks.product,
+            showProductListLoadingScreen: false,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
+          // loadProductSuccess with null product
+          PSActions.loadProductSuccess({
+            product: null
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct: null,
+            showProductListLoadingScreen: false,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
+          // loadProductSuccess with undefined product
+          PSActions.loadProductSuccess({
+            product: undefined
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct: undefined,
+            showProductListLoadingScreen: false,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
           // null selectedProduct
           PSActions.selectProduct({
             selectedProduct: null
