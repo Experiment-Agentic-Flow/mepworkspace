@@ -183,20 +183,20 @@ export class ContentDataService {
     );
   }
 
-  createCustomer(customerName: string): Observable<string> {
+  createCustomer(name: string): Observable<string> {
     return this.contentDataStateService.isUkLicense$.pipe(
       take(1),
       switchMap(isUkLicense => {
         if (isUkLicense) {
           const customerDetail: CustomerDetail = {
-            customerName : customerName
+            customerName : name
           };
           return this.luckinsSearchService.getCustomerIdentifier(customerDetail);
         } else {
           return EMPTY;
         }
       }),
-      catchError(error => this.handleError('get getCutomerIdentifier', error))
+      catchError(error => this.handleError('get CustomerIdentifier', error))
     );
   }
 

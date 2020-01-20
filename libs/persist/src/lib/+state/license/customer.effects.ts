@@ -17,7 +17,7 @@ import {
   CompanySettingsLoaded,
   LoadCompanySettings,
   AddCompanySettings,
-  BuildRegionalSettings,
+  BuildCompanySettings,
   CompanySettingsLoadedSuccess
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
@@ -107,9 +107,9 @@ export class CustomerEffects {
   });
 
   @Effect()
-  buildRegionalSettings$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.BuildRegionalSettings),
-    map((action: BuildRegionalSettings) => {
+  buildCompanySettings$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.BuildCompanySettings),
+    map((action: BuildCompanySettings) => {
       action.payload.regionSettings = this.regionalSettingsService.buildSettings(action.payload.region);
       return new AddCompanySettings(action.payload);
     })
