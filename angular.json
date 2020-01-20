@@ -319,7 +319,12 @@
             "main": "libs/takeoff/src/test.ts",
             "tsConfig": "libs/takeoff/tsconfig.spec.json",
             "karmaConfig": "libs/takeoff/karma.conf.js",
-            "sourceMap": true
+            "sourceMap": true,
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
@@ -377,7 +382,12 @@
             "main": "libs/ticksheet/src/test.ts",
             "tsConfig": "libs/ticksheet/tsconfig.spec.json",
             "karmaConfig": "libs/ticksheet/karma.conf.js",
-            "sourceMap": true
+            "sourceMap": true,
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
@@ -629,7 +639,12 @@
           "options": {
             "main": "libs/picklist/src/test.ts",
             "tsConfig": "libs/picklist/tsconfig.spec.json",
-            "karmaConfig": "libs/picklist/karma.conf.js"
+            "karmaConfig": "libs/picklist/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         },
         "lint": {
