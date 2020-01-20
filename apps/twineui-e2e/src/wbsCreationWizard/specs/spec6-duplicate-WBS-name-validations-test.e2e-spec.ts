@@ -31,7 +31,7 @@ describe("Duplicate WBS name validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as son as the user tabs out of the name field", async () => {
+  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
