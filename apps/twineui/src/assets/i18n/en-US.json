@@ -11,6 +11,7 @@
   "duplicate": "duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
     "title": "Wbs System-Level Table",
     "addButton": "ADD LEVEL {{value}}",
@@ -55,6 +56,7 @@
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
+    "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
     "defaultCostLibraryName": "Cost Library [{0}]"
   },
