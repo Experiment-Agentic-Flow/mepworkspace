@@ -4,7 +4,7 @@ import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService } from '@hcworkspace/persist';
+import { TicksheetService, CustomerDetail } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
 import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
@@ -180,6 +180,23 @@ export class ContentDataService {
         }
       }),
       catchError(error => this.handleError('get fetchDataPrice', error))
+    );
+  }
+
+  createCustomer(customerName: string): Observable<string> {
+    return this.contentDataStateService.isUkLicense$.pipe(
+      take(1),
+      switchMap(isUkLicense => {
+        if (isUkLicense) {
+          const customerDetail: CustomerDetail = {
+            customerName : customerName
+          };
+          return this.luckinsSearchService.getCustomerIdentifier(customerDetail);
+        } else {
+          return EMPTY;
+        }
+      }),
+      catchError(error => this.handleError('get getCutomerIdentifier', error))
     );
   }
 
