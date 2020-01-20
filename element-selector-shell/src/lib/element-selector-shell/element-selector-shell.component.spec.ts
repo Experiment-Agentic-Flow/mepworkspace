@@ -169,7 +169,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    UserConfig.trimbleId = 'test';
+    UserConfig.trimbleIdEditMode = 'test';
 
     (component as any).setPrimaryButtonText();
 
@@ -177,7 +177,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    UserConfig.trimbleId = null;
+    UserConfig.trimbleIdEditMode = null;
 
     (component as any).setPrimaryButtonText();
 
@@ -187,7 +187,7 @@ describe('ElementSelectorShellComponent', () => {
   using
     .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
     .it('1', (trimbleID, category, expectedResult) => {
-      UserConfig.trimbleId = trimbleID;
+      UserConfig.trimbleIdEditMode = trimbleID;
       UserConfig.category = category;
 
       (component as any).setPrimaryButtonText();
