@@ -1,4 +1,4 @@
-import { browser, by, element, $, $$, protractor, ElementFinder } from 'protractor/built';
+import { browser, by, element, $, $$, protractor, ElementFinder, Key } from 'protractor/built';
 
 export enum RentalEquipmentGridColumns {
   Description = "equipment",
@@ -28,35 +28,20 @@ export class CloseoutRentalEquipmentPage {
   overheadsButton = element(by.id('btnNext'));
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
+  
   getGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
     return this.rentalEquipmentGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
   }
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
+  getColumnIndex(column: RentalEquipmentGridColumns): number {
+    return Object.keys(RentalEquipmentGridColumns).map(key=>RentalEquipmentGridColumns[key]).indexOf(column);
+  }
   getGridInputBox(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
-    if (column === RentalEquipmentGridColumns.Description) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(0).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.Quantity) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(1).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.RentalLength) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(2).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.RateType) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(3).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.RentalRate) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(4).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.SubTotal) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(5).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.Tax) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(6).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.Overhead) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(7).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.Markup) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(8).element(by.css('input[class="dx-texteditor-input"]'));
-    } else if (column === RentalEquipmentGridColumns.Total) {
-      return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(9).element(by.css('input[class="dx-texteditor-input"]'));
-    }
+    const columnNumber = this.getColumnIndex(column);
+    return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
   }
 
-  async getAllCellValuesForRow(rowNumber: number) {
+  async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
     const allCellValues = [];
     const keys = Object.keys(RentalEquipmentGridColumns);
     for (let i = 0; i <= keys.length - 1; i++) {
