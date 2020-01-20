@@ -41,7 +41,7 @@ describe("Blank Cost Library name name validations", () => {
   });
 
   it("Test05 - Create button should be in the disabled state when there is an error in the CL name field", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
   });
 
 });

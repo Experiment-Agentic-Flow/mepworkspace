@@ -19,6 +19,7 @@ export class CostLibraryCreationPage {
   costLibraryName = element(by.id('name'));
   namebar = element(by.id("nameBar"));
   nameError = element(by.id("nameError"));
+  costCenterError = element(by.id("cl-wizard-costcenterError"));
   escButton = element(by.css("i[class='ticons ticons-content_close close-button']"));
   escText = element(by.id("esc-text"));
   nameLabel = element(by.id("nameLabel"));
@@ -27,8 +28,14 @@ export class CostLibraryCreationPage {
   multiPricingToggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
   multiPricingHintText = element(by.id("enable-multi-pricing"));
   wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
+  costCenterBar = element(by.id("cl-wizard-costcenter"));
+  costCenterInput = element(by.id("cl-wizard-costcenter-input"));
+  addCostCenterDropDown = element(by.id("add-new-cost-center-row"));
+  costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
+  costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-text useEllipses']"));
 
-  public async isCreateButtonEnabled(): Promise<boolean> {
+
+  public async isCreateButtonEnabledDisable(): Promise<boolean> {
     return await this.createButton.isEnabled();
   };
 
@@ -89,7 +96,7 @@ export class CostLibraryCreationPage {
 
     else {
       return false;
-    }
+    };
   };
 
   public async isNameFieldBorderBottomRed(): Promise<boolean> {
@@ -105,7 +112,7 @@ export class CostLibraryCreationPage {
 
     else {
       return false;
-    }
+    };
   };
 
   public async isNameFieldBorderBottomWhite(): Promise<boolean> {
@@ -121,7 +128,7 @@ export class CostLibraryCreationPage {
 
     else {
       return false;
-    }
+    };
   };
 
   public async enterCostLibraryname(name: string): Promise<void> {
@@ -169,7 +176,7 @@ export class CostLibraryCreationPage {
 
     else {
       return false;
-    }
+    };
   };
 
   public async selectWBSChip(indexNumber: number): Promise<void> {
@@ -189,7 +196,7 @@ export class CostLibraryCreationPage {
 
     else {
       return false;
-    }
+    };
   };
 
   public async enterNewCLName(newName: string = generateUniqueName()) {
@@ -206,10 +213,10 @@ export class CostLibraryCreationPage {
         const wbsUppercase = wbs.toUpperCase();
         await arr.push(wbsUppercase);
         CLCreationGlobals.wbsChipsList = arr.sort();
-      })
-    })
+      });
+    });
     return CLCreationGlobals.wbsChipsList;
-  }
+  };
 
   public async isWBSChipUnSelected(): Promise<any> {
     let results
@@ -226,10 +233,10 @@ export class CostLibraryCreationPage {
 
       else {
         results = false;
-      }
-    })
+      };
+    });
     return results;
-  }
+  };
 
   //Method to select all the available WBS chips by clicking on each one of those
   public async eachAndEveryChipShouldBeClickable(): Promise<any> {
@@ -248,10 +255,126 @@ export class CostLibraryCreationPage {
 
         else {
           results = false;
-        }
+        };
       });
     });
     return results;
+  };
+
+  public async enableMultiPricingToggle(): Promise<any> {
+    await this.multiPricingToggleButton.click();
+    let result = await this.costCenterBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async disableMultiPricingToggle(): Promise<any> {
+    await this.multiPricingToggleButton.click();
+  }
+
+  public async isCostCenterFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.costCenterBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isCostCenterFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.costCenterBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isCostCenterFieldBorderBottomWhite(): Promise<boolean> {
+    let result = await this.costCenterBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clickAddCostCenterOption(): Promise<void> {
+    await this.addCostCenterDropDown.click();
+  };
+
+  public async addingANewCCName(newName: string = generateUniqueName()) {
+    await this.costCenterInput.sendKeys(newName);
+    await this.clickAddCostCenterOption();
+  };
+
+  public async addingANewCCNameByPressingEnterKey(newName: string = generateUniqueName()) {
+    await this.costCenterInput.sendKeys(newName);
+    await this.costCenterInput.sendKeys(protractor.Key.ENTER);
+  };
+
+  public async newlyAddedCostCenterChip(indexNumber: number): Promise<boolean> {
+    return await (this.costCenterChips.get(indexNumber)).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async clearCostCenterName(): Promise<void> {
+    await this.costCenterInput.click();
+
+    for (let i = 101; i > 0; i--) {
+      await this.costCenterInput.sendKeys(protractor.Key.BACK_SPACE);
+    };
+  };
+
+  public async enterDuplicateCostCentername(indexNumber: number): Promise<void> {
+    await this.clearCostCenterName();
+    return await (this.costCenterChipTexts.get(indexNumber)).getText().then(async (value) => {
+    await this.costCenterInput.sendKeys(value);
+    })
+  };
+
+  public async getCostCenterErrorString(): Promise<string> {
+    return await this.costCenterError.getText();
+  };
+
+  public async costCenterCaseInsensitive(indexNumber: number): Promise<void> {
+    await this.clearCostCenterName();
+    let result = await (this.costCenterChipTexts.get(indexNumber)).getText();
+    await this.costCenterInput.sendKeys(result.toLowerCase());
   }
 
 };
