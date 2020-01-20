@@ -23,7 +23,7 @@ export enum CustomerActionTypes {
   CompanySettingsLoadedSuccess = '[Customer] Company Settings Success',
   LoadCompanySettings = '[Customer] Load Company Settings',
   AddCompanySettings = '[Customer] Add Company Settings',
-  BuildRegionalSettings = '[Customer] Build Regional Settings'  
+  BuildCompanySettings = '[Customer] Build Company Settings'  
 }
 
 export class PromptForTrial implements Action {
@@ -69,7 +69,6 @@ export class CompanySettingsLoaded implements Action {
   constructor(public payload: CompanySettings) {}
 }
 
-
 export class CompanySettingsLoadedSuccess implements Action {
   readonly type = CustomerActionTypes.CompanySettingsLoadedSuccess;
   constructor(public payload: CompanySettings) {}
@@ -85,8 +84,8 @@ export class LoadCompanySettings implements Action {
   constructor(public payload: string) {}
 }
 
-export class BuildRegionalSettings implements Action {
-  readonly type = CustomerActionTypes.BuildRegionalSettings;
+export class BuildCompanySettings implements Action {
+  readonly type = CustomerActionTypes.BuildCompanySettings;
   constructor(public payload: CompanySettings) {}
 }
 
@@ -110,7 +109,7 @@ export class RemoveCustomerClaim implements Action {
 
 export type CustomerAction = LoadCustomer | CustomerLoaded | CustomerLoadError 
 | CustomerSelected | CustomerSelectedError | 
-  PromptForTrial | LoadCompanySettings |  AddCompanySettings | BuildRegionalSettings | 
+  PromptForTrial | LoadCompanySettings |  AddCompanySettings | BuildCompanySettings | 
   SaveCustomer | CompanySettingsLoaded | CompanySettingsLoadedSuccess | SaveCustomerError | CustomerSaved | CustomerSavedError | SelectCurrentCustomer | RemoveCustomerClaim;
 
 export const fromCustomerActions = {
@@ -123,7 +122,7 @@ export const fromCustomerActions = {
   CompanySettingsLoaded,
   CompanySettingsLoadedSuccess,
   AddCompanySettings,
-  BuildRegionalSettings,
+  BuildCompanySettings,
   SaveCustomerError,
   CustomerSaved,
   CustomerSavedError,

@@ -21,7 +21,7 @@ import {
   AddCompanySettings,
   CustomerLoadError,
   CompanySettingsLoadedSuccess,
-  BuildRegionalSettings
+  BuildCompanySettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CompanySettings } from '../../license/models/company-settings.model';
@@ -168,7 +168,7 @@ describe('CustomerEffects', () => {
     });
   });
 
-  describe('buildRegionalSettings$', () => {
+  describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
       const companySettings: CompanySettings = {
         region: 'UK',
@@ -176,10 +176,10 @@ describe('CustomerEffects', () => {
         regionSettings: null
       };
 
-      actions$ = of(new BuildRegionalSettings(companySettings));
+      actions$ = of(new BuildCompanySettings(companySettings));
 
       let resultData: any = null;
-      subject.buildRegionalSettings$.subscribe(d => (resultData = d));
+      subject.buildCompanySettings$.subscribe(d => (resultData = d));
 
       expect(resultData).toEqual(new AddCompanySettings(companySettings));
     });
