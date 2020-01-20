@@ -53,36 +53,46 @@ export class FiltersComponentDataMocks {
 
   static readonly queryDiameters = [
     {
-      id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
-      'attributeSets.catalogArticle.data.Diameter1': 26.9,
-      'attributeSets.catalogArticle.data.Diameter1Description': '3/4\'\'',
-      'item.data.category': 'VALVE',
-      'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-      'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: false,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
-      id: '4dd3db8a-416f-46d7-8103-4fdcc337b7d8',
-      'attributeSets.catalogArticle.data.Diameter1': 26.9,
-      'attributeSets.catalogArticle.data.Diameter1Description': '3/4\'\'',
-      'item.data.category': 'VALVE',
-      'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-      'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: false,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
-      id: '1d72c1e8-a0b7-417c-b00d-2d81aa0d038c',
-      'attributeSets.catalogArticle.data.Diameter1': 139.7,
-      'attributeSets.catalogArticle.data.Diameter1Description': 'DN125',
-      'item.data.category': 'BUTTERFLYVALVE',
-      'item.data.manufacturer': 'c8b6a325-068e-4af4-a575-3afb21e71f38',
-      'item.data.productLine': '9c3c50d6-d67a-4cfc-8fa5-2ccaa88ba3c0'
+      sortingValue: 139.7,
+      type: 'DN',
+      value: 'DN125',
+      disabled: true,
+      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     },
     {
-      id: '8796440f-88f8-4f29-b985-546833c33b50',
-      'attributeSets.catalogArticle.data.Diameter1': 35,
-      'attributeSets.catalogArticle.data.Diameter1Description': '35',
-      'item.data.category': 'BALANCINGVALVE',
-      'item.data.manufacturer': '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-      'item.data.productLine': 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac'
+      sortingValue: 35,
+      type: 'Milimeter',
+      value: '35',
+      disabled: true,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: 35,
+      type: 'Milimeter',
+      value: '-',
+      disabled: true,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: null,
+      type: null,
+      value: null,
+      disabled: null,
+      dictionary: null
     }
   ];
 

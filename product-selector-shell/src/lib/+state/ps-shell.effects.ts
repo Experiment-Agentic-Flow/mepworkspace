@@ -11,7 +11,6 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
-import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
 export class PSEffects {
@@ -20,7 +19,7 @@ export class PSEffects {
     private readonly store$: Store<any>,
     private readonly dataService: DataAccessMsdsService,
     private readonly filtersService: FiltersService
-  ) {}
+  ) { }
 
   /**
    * Load categories$ of pseffects
@@ -39,9 +38,6 @@ export class PSEffects {
         )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -69,9 +65,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -101,9 +94,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -126,9 +116,6 @@ export class PSEffects {
         )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -153,7 +140,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        error = { message: error.message, stack: error.stack };
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -182,8 +168,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        error = { message: error.message, stack: error.stack };
-
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -329,8 +313,8 @@ export class PSEffects {
       map(([action, store]) => {
         return store.showProductListLoadingScreen
           ? actions.showHideProductListLoadingScreen({
-              showProductListLoadingScreen: false
-            })
+            showProductListLoadingScreen: false
+          })
           : actions.noOpAction();
       })
     )
