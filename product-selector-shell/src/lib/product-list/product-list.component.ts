@@ -17,7 +17,6 @@ import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { HttpErrorResponse } from '@angular/common/http';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
@@ -30,7 +29,7 @@ export class ProductListComponent implements OnInit {
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
-  ) { }
+  ) {}
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid: DxDataGridComponent;
   readonly valveLoadingElementNumber = 7;
@@ -38,7 +37,7 @@ export class ProductListComponent implements OnInit {
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
-  customStore;
+  customStore: CustomStore;
 
   isPumpSelector = false;
   selectedRowItem: any;
@@ -47,6 +46,7 @@ export class ProductListComponent implements OnInit {
   selectedManufacturers: string[];
   selectedDiameter: number;
   searchedWord: string;
+  editProduct: Product;
 
   showLoadingScreen = false;
 
@@ -77,6 +77,20 @@ export class ProductListComponent implements OnInit {
       }
     ];
 
+    this.setEditProduct();
+    this.setManufacturersList();
+    this.setShowLoadingScreen();
+  }
+
+  setEditProduct() {
+    this.productsStore
+      .pipe(select(fromPSState.getEditProduct))
+      .subscribe(product => {
+        this.editProduct = product;
+      });
+  }
+
+  setManufacturersList() {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
@@ -85,7 +99,9 @@ export class ProductListComponent implements OnInit {
           this.getEntities();
         }
       });
+  }
 
+  setShowLoadingScreen() {
     this.filtersStore
       .pipe(select(fromPSState.getProductListLoadingScreen))
       .subscribe(showState => {
