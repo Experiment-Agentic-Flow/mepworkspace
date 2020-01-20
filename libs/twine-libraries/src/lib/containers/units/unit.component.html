@@ -1,8 +1,7 @@
-<div class="container-fluid w-100s m-0 p-0">
+<div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'units'">
   <!--Title-->
   <div id="libraries-title" class="row w-100 m-0">
-    <combo-title title="Units System-Level Table"
-      i18n-title="Units System-Level Table@@Libraries_UnitsSystemLevelTable"
+    <combo-title title="{{tl('title')}}"
       isVisibleSearchIcon="true" style="width: 100%">
     </combo-title>
   </div>
@@ -13,8 +12,8 @@
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD" height="2.5em"
-            [disabled]="snackBarIsOpen || hasUnitError" i18n-buttonText="ADD ITEM@@UnitsComponent_Lables_AddItem"
+          <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="{{tl('addButton')}}" height="2.5em"
+            [disabled]="snackBarIsOpen || hasUnitError"
             id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
@@ -24,23 +23,23 @@
       <div class="col-auto" style="width:40px;"></div>
       <div class="col-auto" style="width:calc(100% - 100px); cursor: default">
         <div class="row">
-          <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top" title="Units">
-            Unit
+          <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top" title="{{ tl('unitsTableHeader.units') }}">
+            {{tl('unitsTableHeader.unit')}}
           </div>
           <div id="Aliases-label" class="col-4 pl-2 units-header" data-toggle="tooltip" data-placement="top"
-            title="Aliases">
-            Aliases
+            title="{{ tl('unitsTableHeader.aliases') }}">
+            {{tl('unitsTableHeader.aliases')}}
           </div>
           <div id="Description-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
-            title="Description">
-            Description
+            title="{{ tl('unitsTableHeader.description') }}">
+            {{tl('unitsTableHeader.description')}}
           </div>
-          <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="Type">
-            Type
+          <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="{{ tl('unitsTableHeader.type') }}">
+            {{tl('unitsTableHeader.type')}}
           </div>
           <div id="System-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
-            title="System">
-            System
+            title="{{ tl('unitsTableHeader.system') }}">
+            {{tl('unitsTableHeader.system')}}
           </div>
         </div>
       </div>
@@ -60,37 +59,3 @@
 
 <bs-simple-modal #unitCantDeleteModal [id]="'unitCantDeleteModal'" (okClicked)="unitCantDeleteOkClick()">
 </bs-simple-modal>
-
-<ng-container>
-  <span hidden id="Generic_Add" i18n="@@Generic_Add">ADD</span>
-  <span hidden id="Generic_Units" i18n="@@Generic_Units">UNITS</span>
-  <span hidden id="UnitsComponent_Information_Title"
-    i18n="UnitsComponen@@TruncateInformationMessage@@Title">Information</span>
-  <span hidden id="UnitsComponent_MaxLengthAliases_Paragraph"
-    i18n="UnitsComponent@@MaxLengthAliases@@Paragraph">"@@OriginalValue@@" is more than @@MaxLength@@ characters. So
-    it's truncated
-    to "@@TruncatedValue@@"</span>
-  <span hidden id="UnitsComponent_DuplicateAliases_Paragraph" i18n="UnitsComponent@@DuplicateAliases@@Paragraph">The
-    following
-    aliases are duplicating with other unit's aliases: "@@value@@". Those aliases are removed.</span>
-  <span hidden id="UnitsComponent_DeleteConfirmModal_Title" i18n="UnitsComponent@@DeleteConfirmModal@@Title">Confirm
-    Delete Unit</span>
-  <span hidden id="UnitsComponent_DeleteConfirmModal_Paragraph"
-    i18n="UnitsComponent@@DeleteConfirmModal@@Paragraph">Deleting the selected Unit will permanently delete
-    all of the items and assemblies (and
-    associated data). This operation cannot be undone.</span>
-  <span hidden id="UnitsComponent_DeleteConfirmModal_ConfirmText"
-    i18n="UnitsComponent@@DeleteConfirmModal@@ConfirmText">Delete</span>
-  <span hidden id="UnitsComponent_DeleteConfirmModal_ConfirmTextIndicator"
-    i18n="UnitsComponent@@DeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
-  <span hidden id="UnitsRowComponent_UnitDeleted"
-    i18n="Snackbar message for cost type deletion@@CosttypeTableComponent_CostTypeDeleted">Unit successfully
-    deleted</span>
-  <span hidden id="UnitsComponent_Error" i18n="UnitsComponent@@Error">Error occured. Something went wrong.</span>
-  <span hidden id="UnitsComponent_CantDeleteUnit" i18n="UnitsComponent@@CantDeleteUnit">Cannot Delete Unit</span>
-  <span hidden id="UnitsComponent_CantDeleteUnit_Paragraph" i18n="UnitsComponent@@CantDeleteUnit@@Paragraph">The
-    selected unit is currently being used by other units and cannot be
-    deleted.</span>
-    <span hidden id="UnitsComponent_UnitsAdded"
-    i18n="Snackbar message for unit creation@@UnitsComponent_UnitsAdded">Unit successfully added</span>
-</ng-container>

@@ -80,13 +80,22 @@ describe('SystemhostComponent', () => {
       expect(component.systemSelected).toEqual(true);
     });
 
-    it('if no colour selected, should call nextAvailableColor and set the color to the returned value', () => {
+    it('should set the system color to be the nextAvailableColor when the system has no color defined and no color has been selected in the color picked.', () => {
       
       const system = <any>{color: ""}
       component.nextAvailableColor = () => { return "red"}
       component.onSystemSelected(system);
       fixture.detectChanges();
       expect(system).toEqual({color: "red"});
+    });
+
+    it('should set the system color to be the color selected in the color picker when the system has no color defined', () => {
+      
+      const system = <any>{color: ""}
+      component.systemSetupViewModel.color = "blue";
+      component.nextAvailableColor = jasmine.createSpy('nextAvailableColor');
+      component.onSystemSelected(system);
+      expect(system).toEqual({color: "blue"});
     });
 
     it('should set systemSetupViewModel to the system passed in.', () => {

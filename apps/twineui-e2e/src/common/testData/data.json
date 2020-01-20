@@ -39,6 +39,10 @@
     "leadingTrailingSpace": "Twine Est"
   },
 
+  "buttonText": {
+    "create": "CREATE"
+  },
+
   "colorCodeRgb": {
     "selectedChipBgColor": "rgb(64, 178, 226)",
     "deselectedChipBgColor": "rgb(234, 234, 239)"
