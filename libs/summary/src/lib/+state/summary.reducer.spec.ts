@@ -377,7 +377,7 @@ describe('Summary Reducer', () => {
       expect(currentState.summary.pricedItems.filter(item => item.id === 'id')[0].vendor).toBe('vendor1');
     });
 
-  it('should return the orginal state when an unknown action is recieved', () => {
+  it('should return the orginal state when an unknown action is received', () => {
     const originalState = { summary: {}, summaryLoaded: true }
     const action = {} as any;
     const result = summaryReducer(<any>originalState, action);
