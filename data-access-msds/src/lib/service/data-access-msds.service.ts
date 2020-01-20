@@ -5,14 +5,13 @@ import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
-import { map, reduce, concatMap, startWith, catchError } from 'rxjs/operators';
+import { map, reduce, concatMap, startWith } from 'rxjs/operators';
 
 import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
-import { Value, Properties } from '../set-extend/value.entity';
+import { Value } from '../set-extend/value.entity';
 import '@contentselectorworkspacenew/shared/set-extend';
-import query from 'devextreme/data/query';
 
 @Injectable({
   providedIn: 'root'
@@ -66,13 +65,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Sheet url of msds service
@@ -382,7 +381,7 @@ export class DataAccessMsdsService {
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  };
+  }
 
   /**
    * Gets data from MS DS
