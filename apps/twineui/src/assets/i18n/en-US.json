@@ -2,13 +2,13 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
-  "delete": "delete",
+  "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
-  "duplicate": "duplicate",
+  "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
   "addCostCenters": " Add New Cost Center/Location",
@@ -43,7 +43,7 @@
       "online": "Online",
       "offline": "Offline",
       "hierarchiesTitle": "WBS Hierarchy Levels",
-      "hierarchiesNumberTitle": "Total Number Of Hierarchies"
+      "hierarchiesNumberTitle": "Total Number of Hierarchies"
     }
   },
   "createCL": {
@@ -75,7 +75,7 @@
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
-      "title": "COST LIBRARIES",
+      "title": "Cost Libraries",
       "addButton": "+ ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",

@@ -10,6 +10,8 @@ import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 import { ConfirmModalData, BsConfirmModalComponent } from '../../../common/modals/bs-confirm-modal.component';
 import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-viewcostlibraries',
@@ -25,6 +27,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   costLibraryCollection: CostLibraryDto[];
   public name: TextInputLogic;
   deleteCostLibraryDto: CostLibraryDto;
+  private unsubscribe = new Subject<void>();
 
   constructor(private costLibraryFacade: CostLibrariesFacade,
     private readonly _snackbarService: SnackbarService,
@@ -49,6 +52,26 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
       });
     });
 
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  loadMoreMenu() {
+    this.moreMenuItems.clear();
 
     let onlineItem = new DropdownItem(this.translation.translate('libraries.costLibraries.view.moreButton.enableSharing'));
     onlineItem.key = VclMoreKeys.statusOnline;
@@ -62,8 +85,6 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     deleteItem.key = MoreKeys.Delete;
     this.moreMenuItems.push(deleteItem);
   }
-
-  ngOnDestroy() { }
 
   getMoreItems(costLibrary: CostLibraryDto): DropdownItem[] {
     const available: DropdownItem[] = [];

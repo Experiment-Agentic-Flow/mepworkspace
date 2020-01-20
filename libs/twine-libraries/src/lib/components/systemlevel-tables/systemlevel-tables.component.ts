@@ -13,7 +13,7 @@ import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.comp
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -157,13 +157,6 @@ export class SystemlevelTablesComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
-    item.action = () => {
-      this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.router.navigate([`/libraries/wbs/create`]);
-    };
-    this.menuItems.push(item);
-
     /*
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
@@ -186,27 +179,31 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
     */
 
-    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
-    onlineItem.key = WbsMoreKeys.statusOnline;
-    this.moreMenuItems.push(onlineItem);
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadCreationMenu();
+        this.loadMoreMenu();
+      });
 
-    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
-    offlineItem.key = WbsMoreKeys.statusOffline;
-    this.moreMenuItems.push(offlineItem);
-
-    let deleteItem = new DropdownItem(this.translation.translate('delete'));
-    deleteItem.key = MoreKeys.Delete;
-    this.moreMenuItems.push(deleteItem);
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadCreationMenu();
+        this.loadMoreMenu();
+      });
 
     if (this.route.snapshot.url.last() != null) {
       const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
 
-      let containerElement = this.myScrollContainer.nativeElement;
+      if (this.myScrollContainer) {
+        let containerElement = this.myScrollContainer.nativeElement;
 
-      if (containerElement) {
-        containerElement.focus();
+        if (containerElement) {
+          containerElement.focus();
+        }
       }
 
       if (ltype.type !== 'wbsType') {
@@ -226,10 +223,40 @@ export class SystemlevelTablesComponent implements OnInit {
     this.unsubscribe.complete();
   }
 
+  loadMoreMenu() {
+    this.moreMenuItems.clear();
+
+    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
+    onlineItem.key = WbsMoreKeys.statusOnline;
+    this.moreMenuItems.push(onlineItem);
+
+    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
+    offlineItem.key = WbsMoreKeys.statusOffline;
+    this.moreMenuItems.push(offlineItem);
+
+    let deleteItem = new DropdownItem(this.translation.translate('delete'));
+    deleteItem.key = MoreKeys.Delete;
+    this.moreMenuItems.push(deleteItem);
+  }
+
+  loadCreationMenu() {
+    this.menuItems.clear();
+
+    let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
+    item.action = () => {
+      this.systemWbsesFacade.clearSelectedWbsTypes();
+      this.router.navigate([`/libraries/wbs/create`]);
+    };
+    this.menuItems.push(item);
+  }
+
   resetToSelectedWbs() {
     const path = this.route.snapshot.url.last().path;
     const ltype = this.libraryTypes.find(lt => lt.type === path);
-    this.myScrollContainer.nativeElement.focus();
+
+    if (this.myScrollContainer && this.myScrollContainer.nativeElement) {
+      this.myScrollContainer.nativeElement.focus();
+    }
 
     if (ltype.type === 'wbsType') {
       if (ltype.elements && ltype.elements.length > 0) {
@@ -433,7 +460,7 @@ export class SystemlevelTablesComponent implements OnInit {
       data.confirmText = this.translation.translate('delete');
 
       data.cancelText = this.translation.translate('cancel');
-      data.okText = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
+      data.okText = this.translation.translate('ok');
 
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
