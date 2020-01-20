@@ -454,41 +454,22 @@ describe('FiltersComponent', () => {
     .cases(
       [
         {
-          event: {
-            keyCode: keyCodes.Tab
-          },
-          component: {
-            opened: false,
-            field: () => {
-              return fieldMock;
-            }
-          }
+          event: { keyCode: keyCodes.Tab },
+          component: { opened: false, field: () => fieldMock }
         },
         1
       ],
       [
         {
-          event: {
-            keyCode: keyCodes.Tab
-          },
-          component: {
-            opened: true,
-            field: () => {
-              return fieldMock;
-            }
-          }
+          event: { keyCode: keyCodes.Tab },
+          component: { opened: true, field: () => fieldMock }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: {
-            opened: false,
-            field: () => {
-              return fieldMock;
-            }
-          }
+          component: { opened: false, field: () => fieldMock }
         },
         0
       ]

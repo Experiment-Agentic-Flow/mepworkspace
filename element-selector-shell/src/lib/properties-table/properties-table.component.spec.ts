@@ -377,7 +377,7 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-          item(index: number) {
+          item() {
             return 1;
           }
         },
@@ -394,7 +394,7 @@ describe('PropertiesTableComponent', () => {
         { selectedItems: [{ test: 'test' }] },
         1,
         {
-          item(index: number) {
+          item() {
             return 1;
           }
         },

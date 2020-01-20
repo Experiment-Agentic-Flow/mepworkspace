@@ -6,11 +6,12 @@ import {
   typeTranslateKey,
   searchModeContains,
   incomingDiameterTranslateKey,
-  outgoingDiameterTranslateKey,
-  diameterTranslateKey
+  outgoingDiameterTranslateKey
 } from './util-data';
 import { SelectableProperties } from './selectable-properties';
 import { MeasureUnit } from './measure-unit';
+
+// TO_DO_RAI check this mock
 
 export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
