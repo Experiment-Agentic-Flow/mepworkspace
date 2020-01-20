@@ -34,6 +34,6 @@ export class SystemLevelTablePage {
 
   public async getTheNameOfAnyExistingWBSTable(): Promise<string> {
     await browser.actions().mouseMove(this.wbsTableNames.last());
-    return SLTGlobals.existingWBSTableName = await this.wbsTableNames.first().getText();
+    return SLTGlobals.anyExistingWBSTableName = await this.wbsTableNames.first().getText();
   };
 }

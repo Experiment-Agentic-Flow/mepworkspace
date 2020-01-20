@@ -8,6 +8,7 @@
   "quantity": "Quantity",
   "labor": "Labor",
   "start": "Start",
+  "continue": "Continue",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -315,7 +316,7 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },
+  },  
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
@@ -364,7 +365,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },
+  },  
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -410,7 +411,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  },
+  }, 
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -451,11 +452,21 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
+  }, 
   "status": {
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Pending",
     "won": "Won"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "selectBoxText": "Please select your region",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Please select your region",
+    "description": "This impacts the way that you will be using TruEst.",
+    "validationMessage": "You need to select a region before starting!"
   }
 }

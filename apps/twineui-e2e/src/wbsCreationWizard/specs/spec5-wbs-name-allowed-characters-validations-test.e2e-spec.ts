@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { browser, protractor } from "protractor";
+import { WBSGlobals } from "../../globals/wbs-global";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -21,9 +22,8 @@ describe("Allowed characters check", () => {
 
   it("Test01 - Leading and trailing spaces should be trimmed from the WBS name field", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.leadingTrailingSpace);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await wbsCreationPage.getWBSName()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+    await wbsCreationPage.editWBSName(jsonCommon.textInput.leadingTrailingSpace);
+    expect(await WBSGlobals.wbsName).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - WBS name field should accept alphanumeric characters", async () => {
