@@ -22,6 +22,7 @@ import {
   sortObjectsArrayByProperties
 } from '@contentselectorworkspacenew/shared/utils/helpers';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
+import * as _ from 'lodash';
 
 @Injectable({
   providedIn: 'root'
@@ -40,13 +41,14 @@ export class FiltersService {
     manufacturers: Manufacturer[],
     selectedCategory: string
   ) {
-    manufacturers.forEach(manufacturer => {
+    const manufacturersUpdate = _.cloneDeep(manufacturers);
+    manufacturersUpdate.forEach(manufacturer => {
       if (manufacturer && manufacturer.categories) {
         manufacturer.disabled =
           !!selectedCategory && !manufacturer.categories.has(selectedCategory);
       }
     });
-    return of(manufacturers);
+    return of(manufacturersUpdate);
   }
 
   setDisableDiameters(
@@ -54,7 +56,9 @@ export class FiltersService {
     selectedCategory: string,
     selectedManufacturers: string[]
   ) {
-    diameters.forEach(diameter => {
+
+    const diametersUpdate = _.cloneDeep(diameters);
+    diametersUpdate.forEach(diameter => {
       switch (true) {
         case !selectedCategory && !selectedManufacturers: {
           diameter.disabled = false;
@@ -90,7 +94,7 @@ export class FiltersService {
           diameter.disabled = false;
       }
     });
-    return of(diameters);
+    return of(diametersUpdate);
   }
 
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {

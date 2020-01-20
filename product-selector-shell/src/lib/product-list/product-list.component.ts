@@ -30,7 +30,7 @@ export class ProductListComponent implements OnInit {
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
-  ) {}
+  ) { }
   @ViewChild(DxDataGridComponent, { static: false })
   dataGrid: DxDataGridComponent;
   readonly valveLoadingElementNumber = 7;
@@ -180,9 +180,6 @@ export class ProductListComponent implements OnInit {
             return entities;
           })
           .catch(error => {
-            if (!(error instanceof HttpErrorResponse)) {
-              error = { message: error.message, stack: error.stack };
-            }
             store.dispatch(fromPSShellAction.displayError({ newError: error }));
           });
       }

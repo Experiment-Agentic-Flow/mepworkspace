@@ -11,7 +11,6 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
-import { HttpErrorResponse } from '@angular/common/http';
 import { ProductListHelper } from '../product-list/product-list-helper';
 
 @Injectable()
@@ -40,9 +39,6 @@ export class PSEffects {
         )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -70,9 +66,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -102,9 +95,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -127,9 +117,6 @@ export class PSEffects {
         )
       ),
       catchError(error => {
-        if (!(error instanceof HttpErrorResponse)) {
-          error = { message: error.message, stack: error.stack };
-        }
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -154,7 +141,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        error = { message: error.message, stack: error.stack };
         return of(actions.displayError({ newError: error }));
       })
     )
@@ -183,8 +169,6 @@ export class PSEffects {
           )
       ),
       catchError(error => {
-        error = { message: error.message, stack: error.stack };
-
         return of(actions.displayError({ newError: error }));
       })
     )
