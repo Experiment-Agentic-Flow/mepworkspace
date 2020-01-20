@@ -87,7 +87,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
+    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.scheduleItemsGrid);
   });
 
   it('should provide the grid service with the schedule items to populate the grid', async () => {
@@ -100,7 +100,7 @@ describe('ScheduleItemsListComponent', () => {
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{};
+    subject.scheduleItemsGrid = <any>{};
 
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
@@ -118,7 +118,7 @@ describe('ScheduleItemsListComponent', () => {
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
-    subject.dataGrid = <any>{};
+    subject.scheduleItemsGrid = <any>{};
 
     //Act
     fixture.detectChanges();
@@ -157,7 +157,42 @@ describe('ScheduleItemsListComponent', () => {
     expect(subject.lookupColumnOptions.placeholder).toEqual('item type placeholder');
   });
 
-  it('should emit the new schedule item once it is valid', async () => {
+  it('should save the schedule item type when a new schedule item is added and the assigned item type is also new', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
+
+    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+    scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
+    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+    const subject = fixture.componentInstance;
+
+    // Act
+    subject.lookupColumnOptions.onCustomItemCreating({ text: 'new-item-type' }) // Mock the selection of a new item type.
+    const newItemTypeId = subject.itemTypes[0].id;
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: newItemTypeId });
+
+    expect(scheduleItemsFacade.saveScheduleItemType).toHaveBeenCalledWith({ id: newItemTypeId, name: 'new-item-type'});
+  });
+
+  it('should NOT save the schedule item type when a new schedule item is added and the assigned item type is existing', () => {
+    const gridServiceStub = TestBed.get(GridRowManagerService);
+    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    gridServiceStub.rowAdded$ = new ReplaySubject(1);
+
+    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+    scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
+    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+    const subject = fixture.componentInstance;
+
+    // Act
+    subject.itemTypes.push({ id: '1', name: 'existing-item-type' });
+    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: '1' });
+
+    expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
+  });
+
+  it('should save the added schedule item', async () => {
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
     gridServiceStub.rowAdded$ = new ReplaySubject(1);

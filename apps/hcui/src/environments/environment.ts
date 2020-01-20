@@ -47,6 +47,7 @@ export const environment = {
     //summaryURI : "http://localhost:44074/summaries/summary",
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
+    //scheduleItemV2_URI : "https://localhost:49791/estimates/scheduleitem/v2",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
     productSKU : "SUB-TRUEST-12M",

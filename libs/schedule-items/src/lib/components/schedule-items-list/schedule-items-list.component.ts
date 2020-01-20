@@ -3,13 +3,15 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType, ScheduleItemType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile } from 'rxjs/operators';
+import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
+import { concat } from 'rxjs';
 export class LocalizedQuantityType {
   id: string;
   description: string;
 }
+
 @Component({
   selector: 'mep-scheduleitems-list',
   templateUrl: './schedule-items-list.component.html',
@@ -17,14 +19,15 @@ export class LocalizedQuantityType {
   providers: [GridRowManagerService]
 })
 export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
+
   translator: any;
   alive = true;
-  itemTypes: ScheduleItemType[] = [];
+  itemTypes: (ScheduleItemType & { inserted?: boolean})[] = [];
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
 
-  @ViewChild('scheduleItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
@@ -44,7 +47,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         if (e.text) {
           const newItem = {
             name: e.text,
-            id: Guid.create().toString()
+            id: Guid.create().toString(),
+            inserted: true
           };
           this.itemTypes.push(newItem);
           e.customItem = newItem;
@@ -54,9 +58,15 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
     this.quantityTypes = this.getQuantityTypes();
 
-    this.gridService.rowAdded$.subscribe(addedItem => {
-      this.saveNewSchedleItem(addedItem);
-    });
+    this.gridService.rowAdded$
+      .subscribe(newScheduleItem => {
+        const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.inserted)
+        if (insertedItemType) {
+          const { inserted, ...newItemType } = insertedItemType;
+          scheduleItemsFacade.saveScheduleItemType(newItemType); 
+        }
+        this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
+      });
   }
 
   ngOnDestroy() {
@@ -80,7 +90,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       take((1)),
     )
       .subscribe(items => {
-        this.gridService.initialize(this.dataGrid, config, items);
+        this.gridService.initialize(this.scheduleItemsGrid, config, items);
       });
   }
 
@@ -89,17 +99,13 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
-    return !e.data.symbol || !(<ScheduleItem[]>this.dataGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
+    return !e.data.symbol || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
   }
 
   onKeyPress = (e) => {
     if (e.event.key === 46) {  // Delete key
       e.event.preventDefault();
     }
-  }
-
-  private saveNewSchedleItem(addedItem: ScheduleItem) {
-    this.scheduleItemsFacade.saveScheduleItem(addedItem);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
