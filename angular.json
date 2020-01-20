@@ -1261,7 +1261,12 @@
           "options": {
             "main": "libs/content-data/src/test.ts",
             "tsConfig": "libs/content-data/tsconfig.spec.json",
-            "karmaConfig": "libs/content-data/karma.conf.js"
+            "karmaConfig": "libs/content-data/karma.conf.js",
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         }
       },
