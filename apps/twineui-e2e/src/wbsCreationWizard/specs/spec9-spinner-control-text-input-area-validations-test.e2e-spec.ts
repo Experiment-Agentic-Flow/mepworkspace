@@ -22,12 +22,12 @@ describe("Spinner control text input area validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - By default, WBS hierarchy levels value should be 1", async () => {
+  it("Test01 - By default, WBS hierarchy levels value should be 1 @smoke", async () => {
     await wbsCreationPage.getWBSHierarchyLevels();
     expect(WBSGlobals.wbsHierarchyLevels).toEqual(1);
   });
 
-  it("Test02 - WBS hierarchy levels should be inline editable", async () => {
+  it("Test02 - WBS hierarchy levels should be inline editable @smoke", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(5);
     expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(5);
   });

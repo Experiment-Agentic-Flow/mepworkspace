@@ -22,7 +22,7 @@ describe("Plus spinner control validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - User should be able to increment the WBS hierarchy levels by clicking on the plus spinner", async () => {
+  it("Test01 - User should be able to increment the WBS hierarchy levels by clicking on the plus spinner @smoke", async () => {
     await wbsCreationPage.incrementWBSHierarchyLevels();
     expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
@@ -45,7 +45,7 @@ describe("Plus spinner control validations", () => {
     expect(await WBSGlobals.wbsHierarchyLevels).toEqual(7);
   });
 
-  it("Test06 - WBS type text input fields should not be incremented by one when the user tries to increment the value beyond 7", async () => {
+  it("Test06 - WBS level name text input fields should not be incremented by one when the user tries to increment the value beyond 7", async () => {
     expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
 

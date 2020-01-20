@@ -22,11 +22,11 @@ describe("Default WBS level names validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - Each newly added WBS level name text input field should be pre-populated with a unique name by default", async () => {
+  it("Test01 - Each newly added WBS level name text input field should be pre-populated with a unique name by default @smoke", async () => {
     expect(await wbsCreationPage.getExistingWBSLevelNamesList()).toEqual(jsonWBSCreationData.expectedText.defaultWBSLevelNames);
   });
 
-  it("Test02 - WBS level name text input field should be user-editable", async () => {
+  it("Test02 - WBS level name text input field should be user-editable @smoke", async () => {
     await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonWBSCreationData.textInput.wbsLevelNewName);
     expect(await wbsCreationPage.getWBSLevelNameValue(0)).toBe(jsonWBSCreationData.textInput.wbsLevelNewName);
   });

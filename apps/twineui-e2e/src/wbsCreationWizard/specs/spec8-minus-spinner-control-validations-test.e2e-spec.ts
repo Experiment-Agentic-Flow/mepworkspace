@@ -21,7 +21,7 @@ describe("Minus spinner control validations", () => {
     await wbsCreationPage.clickEscButton();
   });
 
-  it("Test01 - User should be able to decrement the WBS hierarchy levels by clicking on the minus spinner", async () => {
+  it("Test01 - User should be able to decrement the WBS hierarchy levels by clicking on the minus spinner @smoke", async () => {
     await wbsCreationPage.decrementWBSHierarchyLevels();
     await wbsCreationPage.getExistingWBSLevelNamesList();
     expect(WBSGlobals.wbsLevelNames.length).toEqual(1);

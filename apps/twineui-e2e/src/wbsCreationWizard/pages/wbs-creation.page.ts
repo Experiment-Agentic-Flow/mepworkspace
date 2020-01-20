@@ -22,6 +22,7 @@ export class WBSCreationPage {
   plusSpinner = element(by.className("ticons ticons-add plus-minus-icon"));
   minusSpinner = element(by.className("ticons ticons-subtract plus-minus-icon"));
   createButton = element(by.id("createButton"));
+  createButtonText = element(by.css("button[id='createButton'] span"))
   escButton = element(by.css("i[class='ticons ticons-content_close close-button']"));
   escButtonText = element(by.id("esc-text"));
   wbsLevelNameTextInput = element.all(by.css("input[id*='wbsType']"));
@@ -355,6 +356,10 @@ export class WBSCreationPage {
   public async editAwbsLevelNameTextInputField(indexNumber: number, value: string): Promise<void> {
     await this.enterWBSLevelNameValue(indexNumber, value);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+  };
+
+  public async getCreateButtonText(): Promise<string> {
+    return await this.createButtonText.getText();
   };
 
 }
