@@ -78,6 +78,14 @@ export const loadProductsSuccess = createAction(
 );
 
 /**
+ * Load Product Success action
+ */
+export const loadProductSuccess = createAction(
+  '[Products] Load product Success',
+  props<{ product: Product }>()
+);
+
+/**
  * Change Category action
  */
 export const changeCategory = createAction(

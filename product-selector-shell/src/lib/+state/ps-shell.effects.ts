@@ -12,6 +12,7 @@ import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ProductListHelper } from '../product-list/product-list-helper';
 
 @Injectable()
 export class PSEffects {
@@ -180,6 +181,34 @@ export class PSEffects {
               })
             )
           )
+      ),
+      catchError(error => {
+        error = { message: error.message, stack: error.stack };
+
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
+   * load product by id
+   */
+  loadProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.setTrimbleIdEditMode),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService.getProductById(action.trimbleId).pipe(
+          map(productQueryResult =>
+            actions.loadProductSuccess({
+              product: ProductListHelper.parseEntity(
+                productQueryResult,
+                store.manufacturers,
+                this.dataService
+              )
+            })
+          )
+        )
       ),
       catchError(error => {
         error = { message: error.message, stack: error.stack };

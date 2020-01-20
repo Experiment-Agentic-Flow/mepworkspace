@@ -391,6 +391,13 @@ const productsReducer = createReducer(
     })
   ),
   on(
+    PSActions.loadProductSuccess,
+    (state, { product }): ProductsState => ({
+      ...state,
+      selectedProduct: product
+    })
+  ),
+  on(
     PSActions.selectProduct,
     (state, { selectedProduct }): ProductsState => ({
       ...state,

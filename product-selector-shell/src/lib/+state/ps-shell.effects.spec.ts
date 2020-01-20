@@ -20,6 +20,7 @@ import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
 import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
+import { ProductListHelper } from '../product-list/product-list-helper';
 
 describe('PSEffects', () => {
   let psEffects: PSEffects;
@@ -117,6 +118,37 @@ describe('PSEffects', () => {
     );
 
     expect(psEffects.loadCategories$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
+  });
+
+  it('loadProduct', () => {
+    actions$ = hot('-a', {
+      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+    });
+    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
+      cold('a', { a: StateMocks.productQueryResult })
+    );
+    spyOn(ProductListHelper, 'parseEntity').and.returnValue(StateMocks.product);
+    expect(psEffects.loadProduct$).toBeObservable(
+      hot('-a', {
+        a: actions.loadProductSuccess({
+          product: StateMocks.product
+        })
+      })
+    );
+  });
+
+  it('loadProduct - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+    });
+    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
+    );
+    expect(psEffects.loadProduct$).toBeObservable(
       hot('-(a|)', {
         a: actions.displayError({ newError: { message: 'Error', stack: {} } })
       })
