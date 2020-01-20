@@ -1,9 +1,11 @@
+@import 'variables.scss';
+
 ::ng-deep .dx-datagrid .dx-datagrid-content tr.customColor{
-  background-color: #FAF5DF;
+  background-color: $highlighted_bg_read_only;
 }
 
 ::ng-deep .dx-datagrid .dx-datagrid-content tr.customColor td {
-  background-color: #FAF5DF;
+  background-color: $highlighted_bg_read_only;
 }
 
 ::ng-deep #bdGridView td.dx-datagrid-action {
@@ -48,7 +50,7 @@
   }
 
   & span.dx-datagrid-nodata {
-    color: #363545;
+    color: $trimble_gray;
     font-size:14px;
   }
 }
@@ -77,24 +79,28 @@
   height: 205px;
 }
 
+//highlight the selected row
+//https://www.devexpress.com/Support/Center/Question/Details/T362376/how-to-highlight-color-selected-row-in-the-datagride
+
 ::ng-deep #bdGridView .dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row > td:not(.dx-focused).dx-datagrid-group-space,
 .dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row:hover > td:not(.dx-focused).dx-datagrid-group-space {
-    border-left-color: #498ecab8 !important;
+  border-left-color: $highlighted_border_read_only !important;
 }
 
 ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-lines) > td,
 .dx-datagrid-rowsview .dx-selection.dx-row:hover:not(.dx-row-lines) > td {
-    border-bottom: 1px solid #498ecab8 !important;
-    border-top: 1px solid #498ecab8!important;
+  border-bottom: 1px solid $highlighted_border_read_only !important;
+  border-top: 1px solid $highlighted_border_read_only !important;
 }
 
 ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td.dx-datagrid-group-space,
 .dx-datagrid-rowsview .dx-selection.dx-row:hover > td.dx-datagrid-group-space {
-    border-right-color: #498ecab8 !important;
+  border-right-color: $highlighted_border_read_only !important;
 }
 
 ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td,
 .dx-datagrid-rowsview .dx-selection.dx-row:hover > td {
-    background-color: #498ecab8 !important;
-    color: #232323;
+  border: 1px solid $highlighted_border_read_only !important;
+  background-color: $highlighted_bg_read_only !important;
+  color: $trimble_gray;
 }

@@ -132,7 +132,7 @@ export class DataGridComponent implements OnInit {
   onOptionChanged(event) {
     if (event.fullName === 'paging.pageIndex') {
       //deselect rows when switching pages
-      let keys = this.dataGrid.instance.getSelectedRowKeys();
+      const keys = this.dataGrid.instance.getSelectedRowKeys();
       this.dataGrid.instance.deselectRows(keys);
 
       if (this.isUkLicense) {
@@ -147,9 +147,9 @@ export class DataGridComponent implements OnInit {
         this.contentDataFacade.clearSelectedId();
 
         //skip and take handle the number of items per page
-        let skip = this.pageSize * event.value;
+        const skip = this.pageSize * event.value;
         const take = this.pageSize;
-        let itemsOnPage = this.searchResult.slice(skip, skip + take);
+        const itemsOnPage = this.searchResult.slice(skip, skip + take);
 
         //check if items are already loaded for this page
         if (this.itemsAreLoaded(itemsOnPage)) {
@@ -173,7 +173,7 @@ export class DataGridComponent implements OnInit {
 
   itemsAreLoaded(itemsOnPage: LuckinsSearchResultsViewModel[]): boolean {
     let isLoaded = true;
-    for (let item of itemsOnPage) {
+    for (const item of itemsOnPage) {
       //check by catalogueNumber (should be set when item was previously loaded) if item is loaded
       if (item.catalogueNumber == null) {
         isLoaded = false;
