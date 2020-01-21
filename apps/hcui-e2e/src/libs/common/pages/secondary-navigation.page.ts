@@ -10,6 +10,7 @@ export class SecondaryNavigationPage {
     summaryLink = browser.element(by.css('[data-test="summary-link"]'));
     closeoutLink = browser.element(by.css('[data-test="closeout-link"]'));
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
+    ticksheetLink = browser.element(by.id('Ticksheet'));
     estimateSetUpLink = browser.element(by.id('Estimate Setup'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
 
