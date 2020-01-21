@@ -28,16 +28,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getErrorMessage(),
         unknownErrorMessage
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getErrorMessage(),
-      //     unknownErrorMessage
-      //   ),
-      //   sleepTime,
-      //   `${unknownErrorMessage} is not equal with ${await page
-      //     .getErrorMessage()
-      //     .getText()}.`
-      // );
     });
 
     it('Test 02 - should display "No data to display" in available connections grid.', async () => {
@@ -45,16 +35,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getNoDataToDisplayLabel(),
         noDataToDisplayMessage
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getNoDataToDisplayLabel(),
-      //     noDataToDisplayMessage
-      //   ),
-      //   sleepTime,
-      //   `${noDataToDisplayMessage} is not equal with ${await page
-      //     .getNoDataToDisplayLabel()
-      //     .getText()}.`
-      // );
     });
 
     it('Test 03 - should display "Available connections (0)"', async () => {
@@ -62,16 +42,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getAvailableConnectionsLabel(),
         availableConnections
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getAvailableSolutionsLabel(),
-      //     availableSolutions
-      //   ),
-      //   sleepTime,
-      //   `${availableSolutions} is not equal with ${await page
-      //     .getAvailableSolutionsLabel()
-      //     .getText()}.`
-      // );
     });
   });
 
@@ -85,16 +55,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getErrorMessage(),
         noSolutionsErrorMessage
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getErrorMessage(),
-      //     noSolutionsErrorMessage
-      //   ),
-      //   sleepTime,
-      //   `${noSolutionsErrorMessage} is not equal with ${await page
-      //     .getErrorMessage()
-      //     .getText()}.`
-      // );
     });
 
     it('Test 02 - should display "No data to display" in available connections grid.', async () => {
@@ -102,16 +62,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getNoDataToDisplayLabel(),
         noDataToDisplayMessage
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getNoDataToDisplayLabel(),
-      //     noDataToDisplayMessage
-      //   ),
-      //   sleepTime,
-      //   `${noDataToDisplayMessage} is not equal with ${await page
-      //     .getNoDataToDisplayLabel()
-      //     .getText()}.`
-      // );
     });
 
     it('Test 03 - should display "Available connections (0)"', async () => {
@@ -119,16 +69,6 @@ describe('Node solver App - errors tests', async () => {
         await page.getAvailableConnectionsLabel(),
         availableConnections
       );
-      // await browser.wait(
-      //   EC.textToBePresentInElement(
-      //     await page.getAvailableSolutionsLabel(),
-      //     availableSolutions
-      //   ),
-      //   sleepTime,
-      //   `${availableSolutions} is not equal with ${await page
-      //     .getAvailableSolutionsLabel()
-      //     .getText()}.`
-      // );
     });
   });
 

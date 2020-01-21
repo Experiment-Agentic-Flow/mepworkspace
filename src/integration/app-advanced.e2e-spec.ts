@@ -130,18 +130,10 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
-    await browser.wait(
-      EC.elementToBeClickable(thirdElement),
-      sleepTime,
-      'Third element from available solutions is not clickable'
-    );
+    await browserWaitHelper.waitForElementToBeClickable(thirdElement);
 
     await thirdElement.click();
-    await browser.wait(
-      EC.presenceOf(page.getImageFromDetailArea()),
-      sleepTime,
-      'Image is not present in detail area.'
-    );
+    await browserWaitHelper.waitForButton(page.getImageFromDetailArea());
   });
 
   afterEach(async () => {
