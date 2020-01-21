@@ -10,20 +10,20 @@ export class ScheduleItemsService {
   constructor(@Inject(ScheduleItemsConfig) private config: ScheduleItemsConfig, private httpClient: HttpClient) { }
 
   loadScheduleItems(estimateId: string): Observable<ScheduleItem[]> {
-    const url = `${this.config.scheduleItemV2_URI}/listscheduleitems/${estimateId}`;
+    const url = `${this.config.scheduleItemURI}/listscheduleitems/${estimateId}`;
     return this.httpClient.get<ScheduleItem[]>(url);
   }
 
   loadScheduleItemTypes(estimateId: string): Observable<ScheduleItemType[]> {
-    const url = `${this.config.scheduleItemV2_URI}/listscheduleitemtypes/${estimateId}`;
+    const url = `${this.config.scheduleItemURI}/listscheduleitemtypes/${estimateId}`;
     return this.httpClient.get<ScheduleItemType[]>(url);
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    return this.httpClient.post<ScheduleItem>(this.config.scheduleItemV2_URI + '/addscheduleitem', scheduleItem);
+    return this.httpClient.post<ScheduleItem>(this.config.scheduleItemURI + '/addscheduleitem', scheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {
-    return this.httpClient.post<ScheduleItemType>(this.config.scheduleItemV2_URI + '/addscheduleitemtype', scheduleItemType);
+    return this.httpClient.post<ScheduleItemType>(this.config.scheduleItemURI + '/addscheduleitemtype', scheduleItemType);
   }
 }
