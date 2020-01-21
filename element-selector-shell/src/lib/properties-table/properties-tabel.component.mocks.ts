@@ -1502,119 +1502,42 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
-    // {
-    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-    //   id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
-    //   attributeSets: {
-    //     item: {
-    //       data: {
-    //         name: 'Cross F/F/F/F 22-22-15-15'
-    //       }
-    //     },
-    //     catalogArticle: {
-    //       data: {
-    //         Diameter4: 15,
-    //         Diameter4Description: '15',
-    //         Length4: 42.5,
-    //         ExternalLength4: 18,
-    //         Diameter3: 15,
-    //         Diameter3Description: '15',
-    //         Length3: 42.5,
-    //         ExternalLength3: 18,
-    //         Diameter2: 22,
-    //         Diameter2Description: '22',
-    //         Length2: 16,
-    //         ConnectionType1: 32,
-    //         Diameter1: 22,
-    //         Diameter1Description: '22',
-    //         Length1: 16,
-    //         ExternalLength1: 24,
-    //         GTIN: '4021343334849',
-    //         ManufacturerArtNo: '1241802215'
-    //       }
-    //     }
-    //   },
-    //   binaries: {
-    //     ModelGeometryTrimBim: {
-    //       fileName:
-    //         'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
-    //       mimeType: 'application/octet-stream',
-    //       url:
-    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
-    //       permanentUrl:
-    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
-    //     }
-    //   }
-    // },
     {
+      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
       id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
       attributeSets: {
         item: {
           data: {
-            name: 'Cross F/F/F/F 22-22-15-15',
-            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
-            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
-            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
-            usage: 'Piping',
-            category: 'DOUBLETEE',
-            subcategory: 'STANDARD'
+            name: 'Cross F/F/F/F 22-22-15-15'
           }
         },
         catalogArticle: {
           data: {
-            Angle3: 90,
-            Angle4: -90,
-            ZAngle3: 0,
-            ZAngle4: 0,
-            ConnectionType4: 32,
             Diameter4: 15,
             Diameter4Description: '15',
             Length4: 42.5,
             ExternalLength4: 18,
-            OuterDiameter4: 0,
-            OuterDiameterLength4: 0,
-            ConnectionType3: 32,
             Diameter3: 15,
             Diameter3Description: '15',
             Length3: 42.5,
             ExternalLength3: 18,
-            OuterDiameter3: 0,
-            OuterDiameterLength3: 0,
-            ConnectionType2: 32,
             Diameter2: 22,
             Diameter2Description: '22',
             Length2: 16,
             ExternalLength2: 24,
-            OuterDiameter2: 0,
-            OuterDiameterLength2: 0,
-            ConnectionType1: 32,
             Diameter1: 22,
             Diameter1Description: '22',
             Length1: 16,
             ExternalLength1: 24,
-            OuterDiameter1: 0,
-            OuterDiameterLength1: 0,
-            BodyOuterDiameter: 0,
-            InsulationThickness: 0,
-            ArticleProviderName: 'SANHA GmbH & Co. KG',
             GTIN: '4021343334849',
             ManufacturerArtNo: '1241802215',
-            ManufacturerUrl:
-              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
-            Runner: 0,
-            Source: 0,
-            Subcategory: 'STANDARD',
             Type: 'Cross F/F/F/F',
-            Language: 'EN-EN',
-            ProductSeries: 'FFFF',
-            NormId: 0
+            ProductSeries: 'FFFF'
           }
         }
       },
       binaries: {
         ModelGeometryTrimBim: {
-          type: 'TrimBim geometry',
-          description: 'TrimBim geometry generated with Stabiplan Content',
           fileName:
             'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
           mimeType: 'application/octet-stream',
@@ -1625,119 +1548,42 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
-    // {
-    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-    //   id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
-    //   attributeSets: {
-    //     item: {
-    //       data: {
-    //         name: 'Cross F/F/F/F 15-15-12-12'
-    //       }
-    //     },
-    //     catalogArticle: {
-    //       data: {
-    //         Diameter4: 12,
-    //         Diameter4Description: '12',
-    //         Length4: 42.5,
-    //         ExternalLength4: 16,
-    //         Diameter3: 12,
-    //         Diameter3Description: '12',
-    //         Length3: 42.5,
-    //         ExternalLength3: 16,
-    //         Diameter2: 15,
-    //         Diameter2Description: '15',
-    //         Length2: 17,
-    //         ExternalLength2: 18,
-    //         Diameter1: 15,
-    //         Diameter1Description: '15',
-    //         Length1: 17,
-    //         ExternalLength1: 18,
-    //         GTIN: '4021343334801',
-    //         ManufacturerArtNo: '1241801512'
-    //       }
-    //     }
-    //   },
-    //   binaries: {
-    //     ModelGeometryTrimBim: {
-    //       fileName:
-    //         '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
-    //       mimeType: 'application/octet-stream',
-    //       url:
-    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
-    //       permanentUrl:
-    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
-    //     }
-    //   }
-    // }
     {
+      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
       id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
       attributeSets: {
         item: {
           data: {
-            name: 'Cross F/F/F/F 15-15-12-12',
-            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
-            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
-            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
-            usage: 'Piping',
-            category: 'DOUBLETEE',
-            subcategory: 'STANDARD'
+            name: 'Cross F/F/F/F 15-15-12-12'
           }
         },
         catalogArticle: {
           data: {
-            Angle3: 90,
-            Angle4: -90,
-            ZAngle3: 0,
-            ZAngle4: 0,
-            ConnectionType4: 32,
             Diameter4: 12,
             Diameter4Description: '12',
             Length4: 42.5,
             ExternalLength4: 16,
-            OuterDiameter4: 0,
-            OuterDiameterLength4: 0,
-            ConnectionType3: 32,
             Diameter3: 12,
             Diameter3Description: '12',
             Length3: 42.5,
             ExternalLength3: 16,
-            OuterDiameter3: 0,
-            OuterDiameterLength3: 0,
-            ConnectionType2: 32,
             Diameter2: 15,
             Diameter2Description: '15',
             Length2: 17,
             ExternalLength2: 18,
-            OuterDiameter2: 0,
-            OuterDiameterLength2: 0,
-            ConnectionType1: 32,
             Diameter1: 15,
             Diameter1Description: '15',
             Length1: 17,
             ExternalLength1: 18,
-            OuterDiameter1: 0,
-            OuterDiameterLength1: 0,
-            BodyOuterDiameter: 0,
-            InsulationThickness: 0,
-            ArticleProviderName: 'SANHA GmbH & Co. KG',
             GTIN: '4021343334801',
             ManufacturerArtNo: '1241801512',
-            ManufacturerUrl:
-              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
-            Runner: 0,
-            Source: 0,
-            Subcategory: 'STANDARD',
             Type: 'Cross F/F/F/F',
-            Language: 'EN-EN',
-            ProductSeries: 'FFFF',
-            NormId: 0
+            ProductSeries: 'FFFF'
           }
         }
       },
       binaries: {
         ModelGeometryTrimBim: {
-          type: 'TrimBim geometry',
-          description: 'TrimBim geometry generated with Stabiplan Content',
           fileName:
             '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
           mimeType: 'application/octet-stream',
