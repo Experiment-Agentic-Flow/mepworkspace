@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
 import { RouterModule, Route } from '@angular/router';
 import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-  DxListModule, DxPopupModule, DxFormModule
+  DxListModule, DxPopupModule, DxFormModule, DxDataGridModule
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -34,7 +34,7 @@ export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent
     CommonModule,
     RouterModule,
     DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-    DxListModule, DxPopupModule, DxFormModule,
+    DxListModule, DxPopupModule, DxFormModule, DxDataGridModule,
     UtilsCommonModule,
     NgSelectModule,
     FormsModule,
