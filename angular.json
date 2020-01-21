@@ -319,12 +319,7 @@
             "main": "libs/takeoff/src/test.ts",
             "tsConfig": "libs/takeoff/tsconfig.spec.json",
             "karmaConfig": "libs/takeoff/karma.conf.js",
-            "sourceMap": true,
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "sourceMap": true
           }
         },
         "lint": {
@@ -382,12 +377,7 @@
             "main": "libs/ticksheet/src/test.ts",
             "tsConfig": "libs/ticksheet/tsconfig.spec.json",
             "karmaConfig": "libs/ticksheet/karma.conf.js",
-            "sourceMap": true,
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "sourceMap": true
           }
         },
         "lint": {
@@ -427,12 +417,7 @@
           "options": {
             "main": "libs/persist/src/test.ts",
             "tsConfig": "libs/persist/tsconfig.spec.json",
-            "karmaConfig": "libs/persist/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/persist/karma.conf.js"
           }
         },
         "lint": {
@@ -616,12 +601,7 @@
           "options": {
             "main": "libs/adminpicklist/src/test.ts",
             "tsConfig": "libs/adminpicklist/tsconfig.spec.json",
-            "karmaConfig": "libs/adminpicklist/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/adminpicklist/karma.conf.js"
           }
         },
         "lint": {
@@ -649,12 +629,7 @@
           "options": {
             "main": "libs/picklist/src/test.ts",
             "tsConfig": "libs/picklist/tsconfig.spec.json",
-            "karmaConfig": "libs/picklist/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/picklist/karma.conf.js"
           }
         },
         "lint": {
@@ -1261,12 +1236,7 @@
           "options": {
             "main": "libs/content-data/src/test.ts",
             "tsConfig": "libs/content-data/tsconfig.spec.json",
-            "karmaConfig": "libs/content-data/karma.conf.js",
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/content-data/karma.conf.js"
           }
         }
       },
