@@ -80,7 +80,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public firstStep;
   public lastStep;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) {
+  constructor(
+    private router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService
+  ) {
     // current design will be single-panel, just the second one
     this.firstStep = 2;
     this.lastStep = 2;
@@ -106,13 +110,12 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   ngOnInit() {
-    this.defaultName = this.translation.translate('wbsCL.defaultHierarchyName')
+    this.defaultName = this.translation
+      .translate('wbsCL.defaultHierarchyName')
       .replace('[[0]]', '{0}')
       .trim();
-    this.defaultWbsTypeName = this.translation.translate('wbsCL.defaultWbsTypeName')
-      .replace('[[0]]', '{0}')
-      .trim();
-    this.defaultWbsTypeLabel = this.translation.translate('wbsCL.defaultWbsTypeLabel')
+    this.defaultWbsTypeLabel = this.translation
+      .translate('wbsCL.defaultWbsTypeLabel')
       .replace('[[0]]', '{0}')
       .trim();
 
@@ -359,8 +362,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let levelNumberText = (levelIndex + 1).toString();
     hierarchyLevel.name = new TextInputLogic();
     hierarchyLevel.index = levelIndex;
-    hierarchyLevel.name.value = this.defaultWbsTypeName.format(levelNumberText);
-    hierarchyLevel.label = this.defaultWbsTypeLabel.format(levelNumberText);
+    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', {value: levelIndex + 1})
+    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', {value: levelNumberText})
     hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
     hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
 
@@ -564,7 +567,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   hierarchyLevelFocusOut(hierarchyLevel: HierarchyLevel) {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
     if (!hierarchyLevel.name.hasValue) {
-      hierarchyLevel.name.setInitialValue(`Level ${hierarchyLevel.index + 1}`);
+      hierarchyLevel.name.setInitialValue(
+        this.translation.translate<string>('wbsCL.defaultWbsTypeName', { value: hierarchyLevel.index + 1 })
+      );
       this.validateHierarchyLevel(hierarchyLevel.index, false);
     }
   }

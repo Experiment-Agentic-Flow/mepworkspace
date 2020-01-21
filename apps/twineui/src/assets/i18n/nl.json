@@ -49,7 +49,12 @@
       "offline": "nl - Offline",
       "hierarchiesTitle": "nl - WBS Hierarchy Levels",
       "hierarchiesNumberTitle": "nl - Total Number of Hierarchies"
-    }
+    },
+    "settingLevel": {
+      "settingLevelLabel": "nl - Hierarchy Level {{value}}",
+      "settingLevelPlaceHolder": "nl - Hierarchy Level {{value}}",
+      "settingLevelValue": "nl - Level {{value}}"
+  }
   },
   "createCL": {
     "titleClWizard": "nl - CREATE NEW COST LIBRARY",
@@ -74,8 +79,8 @@
     "wbsSpinnerLabel": "nl - WBS Hierarchy Levels",
     "createButtonWbs": "nl - CREATE",
     "defaultHierarchyName": "nl - Work Breakdown Structure [[[0]]]",
-    "defaultWbsTypeName": "nl - Level [[0]]",
-    "defaultWbsTypeLabel": "nl - Hierarchy Level [[0]]"
+    "defaultWbsTypeName": "nl - Level {{value}}",
+    "defaultWbsTypeLabel": "nl - Hierarchy Level {{value}}"
   },
   "libraries": {
     "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",

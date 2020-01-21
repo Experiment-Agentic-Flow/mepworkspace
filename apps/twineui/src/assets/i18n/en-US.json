@@ -49,6 +49,11 @@
       "offline": "Offline",
       "hierarchiesTitle": "WBS Hierarchy Levels",
       "hierarchiesNumberTitle": "Total Number of Hierarchies"
+    },
+    "settingLevel": {
+        "settingLevelLabel": "Hierarchy Level {{value}}",
+        "settingLevelPlaceHolder": "Hierarchy Level {{value}}",
+        "settingLevelValue": "Level {{value}}"
     }
   },
   "createCL": {
@@ -74,8 +79,8 @@
     "wbsSpinnerLabel": "WBS Hierarchy Levels",
     "createButtonWbs": "CREATE",
     "defaultHierarchyName": "Work Breakdown Structure [[[0]]]",
-    "defaultWbsTypeName": "Level [[0]]",
-    "defaultWbsTypeLabel": "Hierarchy Level [[0]]"
+    "defaultWbsTypeName": "Level {{value}}",
+    "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
