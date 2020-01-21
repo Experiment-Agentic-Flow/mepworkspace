@@ -36,7 +36,7 @@
       </dxi-column>
 
       <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" 
-        [cssClass]="'editable-cell'" [width]="150" [allowSorting]="false"
+        [cssClass]="'editable-cell'" [width]="150"
         [editorOptions]="lookupColumnOptions"
         [showEditorAlways]="true">
         <dxo-lookup
@@ -64,7 +64,7 @@
       </dxi-column>
 
       <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader"
-        [cssClass]="'editable-cell'" [showEditorAlways]="false">
+        [cssClass]="'editable-cell'" [showEditorAlways]="true" [editorOptions]="{ placeholder: '' }">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description"></dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>

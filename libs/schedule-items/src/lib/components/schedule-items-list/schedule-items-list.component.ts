@@ -119,7 +119,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   private setupItemTypeLookupEditor() {
     this.lookupColumnOptions = {
       maxLength: 20,
-      placeholder: this.translocoService.translateObject('scheduleitems.itemTypePlaceholder'),
+      placeholder: '',
       acceptCustomValue: true,
       onKeyPress: () => { },
       onCustomItemCreating: (e) => {
