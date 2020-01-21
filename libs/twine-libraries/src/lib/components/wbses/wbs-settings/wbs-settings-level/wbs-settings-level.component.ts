@@ -5,6 +5,7 @@ import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinpu
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsCreationComponentConsts } from '../../../costlibraries/wbs-create/wbs-create.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-wbssettingslevel',
@@ -28,7 +29,7 @@ export class WbsSettingsLevelComponent {
 
   public consts = WbsCreationComponentConsts;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) { }
 
   validateHierarchyLevelKey(): boolean {
     if (
@@ -86,7 +87,7 @@ export class WbsSettingsLevelComponent {
   hierarchyLevelFocusOut(event: FocusEvent) {
     if (event != null) {
       if (!this.hierarchyLevel.nameLogic.hasValue) {
-        this.hierarchyLevel.nameLogic.setValueDirect('Level ' + this.hierarchyLevel.levelNo);
+        this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNo}));
         this.validateHierarchyLevelBlur();
 
         if (this.hierarchyLevel.nameLogic.hasError) {
