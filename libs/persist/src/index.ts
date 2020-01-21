@@ -61,6 +61,7 @@ export * from './lib/+state/license/license.effects';
 export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
+export * from './lib/license/models/company-settings.model';
 
 export * from './lib/+state/closeout/closeout.actions';
 export * from './lib/+state/closeout/closeout.effects';
