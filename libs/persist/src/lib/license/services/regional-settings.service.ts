@@ -1,10 +1,10 @@
-
 import { Region, Customer } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
 import { Injectable } from '@angular/core';
-import { take, map } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../aplication-services/state.service';
+import { LuckinsCustomer } from '@hcworkspace/luckinsmodule';
 
 @Injectable({
   providedIn: 'root'
@@ -21,14 +21,14 @@ export class RegionalSettingsService {
     switch (region) {
       case 'UK': {
         let ukSettings = new UKSettings();
-        //TODO: check if luckinsIdentifier is already in CompanySettings state
-        this.persistStateService.createCustomer(this.accountName).pipe(
-          take(1),
-          map((identifier: string) => {
-            ukSettings.luckinsIdentifier = identifier;
-            return ukSettings;
-          })
-        );
+        this.persistStateService
+          .createCustomer(this.accountName)
+          .pipe(take(1))
+          .subscribe((luckinsCustomer: LuckinsCustomer) => {
+            ukSettings.luckinsIdentifier = luckinsCustomer.identifier;
+          });
+
+        return ukSettings;
       }
       case 'US': {
         return new USSettings();

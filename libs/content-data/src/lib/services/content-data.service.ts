@@ -183,21 +183,6 @@ export class ContentDataService {
       catchError(error => this.handleError('get fetchDataPrice', error))
     );
   }
-
-  createCustomer(name: string): Observable<string> {
-    return this.contentDataStateService.isUkLicense$.pipe(
-      take(1),
-      switchMap(isUkLicense => {
-        if (isUkLicense) {          
-          return this.luckinsSearchService.createCustomerIdentifier(name);
-        } else {
-          return EMPTY;
-        }
-      }),
-      catchError(error => this.handleError('get CustomerIdentifier', error))
-    );
-  }
-
   private handleError(operation, error): Observable<any> {
     console.error(error);
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');

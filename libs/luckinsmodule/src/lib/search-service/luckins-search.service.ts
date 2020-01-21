@@ -12,6 +12,7 @@ import {
   LuckinsItemPriceViewModel
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { LuckinsCustomer } from '../models/luckins-customer.model';
 
 @Injectable({
   providedIn: 'root'
@@ -70,12 +71,12 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
   }
 
-  createCustomerIdentifier(name: string): Observable<string> {
+  createCustomer(name: string): Observable<LuckinsCustomer> {
     const customerDetail: CustomerDetail = {
       customerName : name
     };
     return this.httpClient
-      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', customerDetail)
+      .post<LuckinsCustomer>(this.luckinsConfig.luckinsURI + '/luckins/customer', customerDetail)
       .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
   }
 
