@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ScheduleItem } from '../../../../../scheduleitems/src/lib/models/scheduleitem.model';
+
+// import { ScheduleItem } from '../../../../../scheduleitems/src/lib/models/scheduleitem.model';
 
 // import { ScheduleItem } from '../../../../../scheduleitems/src/lib/models/scheduleitem.model';
 
