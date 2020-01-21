@@ -60,13 +60,11 @@
       </div>
       <div *ngIf="enableOrDisableButtons" class="flexColumnContainer">
         <chip-wbsbox #costCenter [id]="'cl-wizard-costcenter'" [isReadOnly]="false" [isVisible]="true" [maxLength]="30"
-          [includeMagicLabel]="true"
-          label="Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
-          [config]="wizardCostCenterChipConfig" [multiple]="true" [itemsSource]="costCenters"
-          (onCostCenter)="addCostCenter($event, costCenter)" (onCostCenterUpdate)="updateCostCenter($event)"
-          (onCostCenterRemove)="removeCostCenter($event)" (onEditCostCenterRemove)="removeEditCostCenter($event)"
-          (onErrorValidator)="hasCostCenterError = $event" placeHolder="{{tl('costCenterPlaceholder')}}"
-          style="width: 100%">
+          [includeMagicLabel]="true" label="{{tl('costCenterLabelName')}}" [config]="wizardCostCenterChipConfig"
+          [multiple]="true" [itemsSource]="costCenters" (onCostCenter)="addCostCenter($event, costCenter)"
+          (onCostCenterUpdate)="updateCostCenter($event)" (onCostCenterRemove)="removeCostCenter($event)"
+          (onEditCostCenterRemove)="removeEditCostCenter($event)" (onErrorValidator)="hasCostCenterError = $event"
+          placeHolder="{{tl('costCenterPlaceholder')}}" style="width: 100%">
         </chip-wbsbox>
       </div>
     </div>

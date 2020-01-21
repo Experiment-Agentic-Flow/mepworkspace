@@ -23,21 +23,20 @@ describe('Spec01 - Add schedule items tests', () => {
     done();
   })
 
-  it('Test01 ensure that new row is not added when only description is entered', async () => {
-    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.Description, 'Description0');
-    await scheduleItemsPage.acceptNewGridValueUsingEnterKey(0, ScheduleItemsGridColumns.Description);
-    expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
-  })
-
-  it('Test02 ensure that new row is not added when only symbol is entered', async () => {
-    await scheduleItemsPage.clearGridCell(0, ScheduleItemsGridColumns.Description);
+  it('Test01 ensure that new row is not added when only symbol is entered', async () => {
     await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.Symbol, 'Symbol0');
     await scheduleItemsPage.acceptNewGridValueUsingEnterKey(0, ScheduleItemsGridColumns.Symbol);
+    expect(await scheduleItemsPage.getNumberOfRows()).toEqual(2);
+  })
+
+  it('Test02 ensure that new row is not added when only item type is entered', async () => {
+    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.ItemType, 'Equipment');
+    await scheduleItemsPage.acceptNewGridValueUsingEnterKey(0, ScheduleItemsGridColumns.ItemType);
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
   })
 
-  it('Test03 ensure that new row is added when valid symbol and description are entered', async () => {
-    await addNewScheduleItem(0, ['Symbol0', 'Description0', '', '', '', '']);
+  it('Test03 ensure that new row is added when valid symbol and item type are entered', async () => {
+    await addNewScheduleItem(0, ['Symbol0', '', 'Equipment', '', '', '']);
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(2);
   })
 

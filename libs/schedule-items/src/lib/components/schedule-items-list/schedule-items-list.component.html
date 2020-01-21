@@ -29,10 +29,6 @@
       <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="280"
         [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
-        <dxi-validation-rule 
-          type="required" 
-          message="{{ t('descriptionRequiredValidation') }}">
-        </dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" cellTemplate="itemTypeCell"
