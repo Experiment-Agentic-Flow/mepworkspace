@@ -134,9 +134,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     this.closeoutFacade.saveLabor(e);
   }
 
-
-
-
   onUpdateFooterNav(callingComponent: string) {
     this.callingComponetRef = callingComponent;
     switch (callingComponent) {
@@ -496,9 +493,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   // ** end aptrinsic
-
-
-
 
   ngOnDestroy() {
     this.alive = false;

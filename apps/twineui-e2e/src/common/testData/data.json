@@ -1,13 +1,20 @@
 {
   "textInput": {
+    "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
+    "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
     "singleChar": "C",
+    "leadingTrailingSpace" : "  Twine  Est  ",
     "input30Characters" : "abcdefghijklmnopqrstuvwxyzabcd",
+    "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
+    "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr"
   },
 
   "errorString": {
     "maxLength30char": "This field must be no more than 30 characters long",
-    "minLength3Char": "This field must be at least 3 characters long"
+    "maxLength35char": "This field must be no more than 35 characters long",
+    "minLength3Char": "This field must be at least 3 characters long",
+    "requiredField": "This field is required"
   },
 
   "borderBottomRgb": {
@@ -22,5 +29,14 @@
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",
     "greyBorderBottom": "rgba(157, 157, 166, 1)"
+  },
+
+  "expectedText": {
+    "escButtonText": "Esc",
+    "leadingTrailingSpace": "Twine Est"
+  },
+
+  "buttonText": {
+    "create": "CREATE"
   }
 }

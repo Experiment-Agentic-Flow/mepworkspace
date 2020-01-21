@@ -1,4 +1,15 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef, ViewChildren, QueryList } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  SimpleChanges,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+  ViewChildren,
+  QueryList
+} from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
@@ -161,10 +172,10 @@ export class ChipWbsBoxComponent {
       }
     }
     setTimeout(() => {
-      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      let input = document.getElementById(this.id + '-input') as HTMLInputElement;
 
       if (input) {
-        input.focus()
+        input.focus();
       }
     }, 250);
 
@@ -197,9 +208,9 @@ export class ChipWbsBoxComponent {
     //this.calculateWidth();
     this.checkClearDuplicateError();
     setTimeout(() => {
-      let input = (document.getElementById(this.id + '-input') as HTMLInputElement);
+      let input = document.getElementById(this.id + '-input') as HTMLInputElement;
       if (input) {
-        input.focus()
+        input.focus();
       }
     }, 0);
     this.onEditCostCenterRemove.emit(item.id);
@@ -235,8 +246,7 @@ export class ChipWbsBoxComponent {
 
     if (this.items.length === 0) {
       this.inputElem.nativeElement.style.width = '100%';
-    }
-    else {
+    } else {
       if (!this.inputElem.nativeElement.readOnly || this.textInput.hasValue) {
         this.inputElem.nativeElement.style.width = 'auto';
         this.inputElem.nativeElement.style.minWidth = '30px';
@@ -244,8 +254,7 @@ export class ChipWbsBoxComponent {
         setTimeout(() => {
           this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
         });
-      }
-      else {
+      } else {
         this.inputElem.nativeElement.style.width = '0px';
         this.inputElem.nativeElement.style.minWidth = '0px';
       }
@@ -258,8 +267,7 @@ export class ChipWbsBoxComponent {
     var chipComponentItems = this.chipComPonentChildrenList.toArray();
     if (chipComponentItems.length > 0) {
       chipComponentItems.forEach(element => {
-        if (element.isEditing)
-          allowFocus = false;
+        if (element.isEditing) allowFocus = false;
       });
     }
     if (allowFocus) {
@@ -273,7 +281,7 @@ export class ChipWbsBoxComponent {
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
-      const value = this.textInput.value.trim().replace(/ +/g, " ");
+      const value = this.textInput.value.trim().replace(/ +/g, ' ');
       this.focusHelper.requestFocusOnId('textInput');
 
       if (this.items && this.items.length > 0) {
@@ -295,8 +303,7 @@ export class ChipWbsBoxComponent {
       }
 
       let textInput = document.getElementById(this.id + '-input');
-      if (textInput)
-        textInput.focus();
+      if (textInput) textInput.focus();
     }
   }
 
@@ -347,8 +354,7 @@ export class ChipWbsBoxComponent {
     var chipComponentItems = this.chipComPonentChildrenList.toArray();
     if (chipComponentItems.length > 0) {
       chipComponentItems.forEach(element => {
-        if (element.isEditing)
-          allowFocus = false;
+        if (element.isEditing) allowFocus = false;
       });
     }
     if (allowFocus) {
@@ -370,8 +376,7 @@ export class ChipWbsBoxComponent {
     }
     if ((this.textInput.focused && !this.inputElem.nativeElement.readOnly) || this.textInput.hasValue) {
       this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
-    }
-    else {
+    } else {
       this.inputElem.nativeElement.style.width = '0px';
       this.inputElem.nativeElement.style.minWidth = '0px';
     }
@@ -419,7 +424,9 @@ export class ChipWbsBoxComponent {
       if (this.textInput.hasError) {
         // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
         if (this.restoreFocusOnError) {
-          setTimeout(() => { if (me) me.focus(); }, 100);
+          setTimeout(() => {
+            if (me) me.focus();
+          }, 100);
         }
       } else {
         // if there is nowhere to tab to, do the editCompleted
@@ -481,17 +488,19 @@ export class ChipWbsBoxComponent {
         if (i.type == 'text') tabToInputs.push(i);
       });
 
-      let index = -1;
-      let activeIndex = tabToInputs.indexOf(activeElement);
-      if (reverseDirection) {
-        if (activeIndex == 0) index = tabToInputs.length - 1;
-        else index = activeIndex - 1;
-      } else {
-        index = (activeIndex + 1) % tabToInputs.length;
-      }
+      if (tabToInputs) {
+        let index = -1;
+        let activeIndex = tabToInputs.indexOf(activeElement);
+        if (reverseDirection) {
+          if (activeIndex == 0) index = tabToInputs.length - 1;
+          else index = activeIndex - 1;
+        } else {
+          index = (activeIndex + 1) % tabToInputs.length;
+        }
 
-      if (index >= 0 && index < tabToInputs.length) {
-        nextInput = tabToInputs[index];
+        if (index >= 0 && index < tabToInputs.length) {
+          nextInput = tabToInputs[index];
+        }
       }
     } catch (ex) {
       // TODO: what to do?
