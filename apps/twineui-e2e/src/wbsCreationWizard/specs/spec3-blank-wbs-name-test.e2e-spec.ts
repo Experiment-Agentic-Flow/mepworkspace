@@ -40,4 +40,17 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
+  it("Test05 - The user should be allowed to access other components in the page when there is an error in the WBS name field", async () => {
+    await wbsCreationPage.editWBSHierarchyLevels(7);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(7);
+  });
+
+  it("Test06 - Make sure that the required field error is still retained with the WBS name field", async () => {
+    expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
+  });
+
+  it("Test07 - Create button should remain to be in disabled state", async() => {
+    expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
+  });
+
 });
