@@ -4,14 +4,15 @@ import { switchMap, catchError, take } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
-import { TicksheetService, CustomerDetail } from '@hcworkspace/persist';
+import { TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { GridColumn } from '../models/grid-column.model';
-import { SearchResultsViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
 import { DataFilter } from '../models/data-filter.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { SearchResultsViewModel } from '../models/search-view.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 
 @Injectable({
   providedIn: 'root'
@@ -183,20 +184,17 @@ export class ContentDataService {
     );
   }
 
-  createCustomer(customerName: string): Observable<string> {
+  createCustomer(name: string): Observable<string> {
     return this.contentDataStateService.isUkLicense$.pipe(
       take(1),
       switchMap(isUkLicense => {
-        if (isUkLicense) {
-          const customerDetail: CustomerDetail = {
-            customerName : customerName
-          };
-          return this.luckinsSearchService.getCustomerIdentifier(customerDetail);
+        if (isUkLicense) {          
+          return this.luckinsSearchService.createCustomerIdentifier(name);
         } else {
           return EMPTY;
         }
       }),
-      catchError(error => this.handleError('get getCutomerIdentifier', error))
+      catchError(error => this.handleError('get CustomerIdentifier', error))
     );
   }
 
