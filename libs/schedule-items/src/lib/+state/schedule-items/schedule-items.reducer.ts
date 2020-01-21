@@ -2,7 +2,8 @@ import {
   ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, addScheduleItemType,
   addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo
 } from './schedule-items.actions';
-import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
+import { ScheduleItem } from '../../models/schedule-item.model';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 

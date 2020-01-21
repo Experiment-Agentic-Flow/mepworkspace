@@ -128,84 +128,148 @@ describe('ScheduleItemsListComponent', () => {
       newRowData: {
         symbol: null,
         description: null,
-        labor: 0.000,
-        price: 0.00,
+        laborHours: 0.000,
+        unitPrice: 0.00,
         itemTypeId: null,
-        quantityType: QuantityType.countBased
+        quantityType: null
       }
     }));
   });
 
-  it('should provide a list of schedule item types', () => {
-    const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-    scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'schedule item type' }]);
+  describe('Schedule Item Types', ()=> {
+    it('should provide a list of schedule item types for lookup', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'schedule item type' }]);
+  
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+  
+      expect(subject.itemTypes).toEqual([
+        { id: '0', name: 'schedule item type', },
+      ]);
+    });
+  
+    it('should display a placeholder value for item types', () => {
+      const translocoService =  <TranslocoService>TestBed.get(TranslocoService);
+      translocoService.translateObject = () => <any>'item type placeholder';
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+  
+      expect(subject.lookupColumnOptions.placeholder).toEqual('item type placeholder');
+    });
 
-    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-    const subject = fixture.componentInstance;
+    it('should display the item type name when not in edit mode and an item type has been selected', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '1', name: 'item type name' }]);
 
-    expect(subject.itemTypes).toEqual([
-      { id: '0', name: 'schedule item type', },
-    ]);
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      const itemName = subject.getItemTypeName(<any>{ itemTypeId: '1'})
+      expect(itemName).toEqual('item type name');
+    });
+
+    it('should display a blank item type name when not in edit mode and an no item type has been selected', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '1', name: 'item type name' }]);
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      const itemName = subject.getItemTypeName(<any>{ itemTypeId: null})
+      expect(itemName).toEqual('');
+    });
+
+    it('should select a pre-existing item type if the inputted value matches regardless of case and white space', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item type' }]);
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const creatingArgs = { customItem: null, text: ' eXiSTing ItEM tyPe  ' };
+      subject.lookupColumnOptions.onCustomItemCreating(creatingArgs);
+  
+      expect(creatingArgs.customItem.id).toEqual('0');
+    });
+
+    it('should create a new item type without leading and trailing white space when the inputted value does not match any pre-existing items', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const creatingArgs = { customItem: null, text: ' new item  ' };
+      subject.lookupColumnOptions.onCustomItemCreating(creatingArgs);
+      
+      expect(subject.itemTypes[1].name).toEqual('new item');
+    });
+
+    it('should NOT create a new item type when the inputted value is empty', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const creatingArgs = { customItem: null, text: '' };
+      subject.lookupColumnOptions.onCustomItemCreating(creatingArgs);
+  
+      expect(subject.itemTypes.length).toEqual(1);
+    });
+  
+    it('should save the schedule item type when a new schedule item is added and the assigned item type is also new', () => {
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.initialize = jasmine.createSpy('initialize');
+      gridServiceStub.rowAdded$ = new ReplaySubject(1);
+  
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+  
+      // Act
+      subject.lookupColumnOptions.onCustomItemCreating({ text: 'new-item-type' }) // Mock the selection of a new item type.
+      const newItemTypeId = subject.itemTypes[0].id;
+      gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: newItemTypeId });
+  
+      expect(scheduleItemsFacade.saveScheduleItemType).toHaveBeenCalledWith({ id: newItemTypeId, name: 'new-item-type'});
+    });
+  
+    it('should NOT save the schedule item type when a new schedule item is added and the assigned item type is pre-existing', () => {
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.initialize = jasmine.createSpy('initialize');
+      gridServiceStub.rowAdded$ = new ReplaySubject(1);
+  
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+  
+      // Act
+      subject.itemTypes.push({ id: '1', name: 'existing-item-type' });
+      gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: '1' });
+  
+      expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
+    });
   });
 
-  it('should have a item types dropdown that displays a placeholder value', () => {
-    const translocoService =  <TranslocoService>TestBed.get(TranslocoService);
-    translocoService.translateObject = () => <any>'item type placeholder';
-    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-    const subject = fixture.componentInstance;
-
-    expect(subject.lookupColumnOptions.placeholder).toEqual('item type placeholder');
+  describe('Schedule Item', ()=> {
+    it('should save the added schedule item', () => {
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.initialize = jasmine.createSpy('initialize');
+      gridServiceStub.rowAdded$ = new ReplaySubject(1);
+  
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'saveScheduleItem').and.callFake(() => { });
+  
+      TestBed.createComponent(ScheduleItemsListComponent);
+  
+      // Act
+      gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item' });
+  
+      // Assert
+      expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
+    });
   });
-
-  it('should save the schedule item type when a new schedule item is added and the assigned item type is also new', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-    gridServiceStub.rowAdded$ = new ReplaySubject(1);
-
-    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-    scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
-    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-    const subject = fixture.componentInstance;
-
-    // Act
-    subject.lookupColumnOptions.onCustomItemCreating({ text: 'new-item-type' }) // Mock the selection of a new item type.
-    const newItemTypeId = subject.itemTypes[0].id;
-    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: newItemTypeId });
-
-    expect(scheduleItemsFacade.saveScheduleItemType).toHaveBeenCalledWith({ id: newItemTypeId, name: 'new-item-type'});
-  });
-
-  it('should NOT save the schedule item type when a new schedule item is added and the assigned item type is existing', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-    gridServiceStub.rowAdded$ = new ReplaySubject(1);
-
-    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-    scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
-    const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-    const subject = fixture.componentInstance;
-
-    // Act
-    subject.itemTypes.push({ id: '1', name: 'existing-item-type' });
-    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item', itemTypeId: '1' });
-
-    expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
-  });
-
-  it('should save the added schedule item', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
-    gridServiceStub.rowAdded$ = new ReplaySubject(1);
-
-    const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-    const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'saveScheduleItem').and.callFake(() => { });
-
-    TestBed.createComponent(ScheduleItemsListComponent);
-
-    // Act
-    gridServiceStub.rowAdded$.next({ id: '1', description: 'schedule-item' });
-
-    // Assert
-    expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
-  });
+  
 });

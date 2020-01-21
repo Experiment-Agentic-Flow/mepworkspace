@@ -12,19 +12,19 @@ describe('Schedule Items Reducer', () => {
       it('should update the schedule items list to be a new list containing the schedule items in the payload', () => {
         const initialState: ScheduleItemsState = <any>{};
         const payload = [
-          { id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', labor: 0, price: 0, quantityType: QuantityType.countBased }
+          { id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased }
         ];
         const action = ScheduleItemActions.scheduleItemsLoadSuccess(payload);
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         expect(newState.scheduleItems).not.toBe(payload);
-        expect(newState.scheduleItems).toEqual([{ id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', labor: 0, price: 0, quantityType: QuantityType.countBased }]);
+        expect(newState.scheduleItems).toEqual([{ id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased }]);
       });
     });
 
     describe('addScheduleItemOptimistic', () => {
       it('should NOT add a schedule item that has already been added', () => {
-        const initialState: ScheduleItemsState = <any>{ scheduleItems: [{ id: '1', description: 'optimistically added schedule item', pending: true }] };
+        const initialState: ScheduleItemsState = <any>{ scheduleItems: [{ id: '1', description: 'optimistically added schedule item' }] };
         const action = ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: '1', description: 'optimistically added schedule item' });
 
         // Act
@@ -34,16 +34,16 @@ describe('Schedule Items Reducer', () => {
         expect(newState).toEqual(initialState);
       });
 
-      it('should update the schedule items list to be a new list that includes the saved item', () => {
+      it('should update the schedule items list to be a new list that includes the item that is to be added optimistically', () => {
         const initialState: ScheduleItemsState = <any>{ scheduleItems: <any>[{ id: '1', description: 'schedule item' }] };
-        const action = ScheduleItemActions.addScheduleItemSuccess('1');
+        const action = ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: '2', description: 'optimistic schedule item' });
 
         // Act
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
         expect(newState.scheduleItems).not.toBe(initialState.scheduleItems);
-        expect(newState.scheduleItems[0]).toEqual(<any>{ id: '1', description: 'schedule item'});
+        expect(newState.scheduleItems[1]).toEqual(<any>{ id: '2', description: 'optimistic schedule item'});
       });
     });
 
@@ -116,7 +116,7 @@ describe('Schedule Items Reducer', () => {
 
     describe('addScheduleItemTypeOptimistic', () => {
       it('should NOT add a schedule item type that has already been added', () => {
-        const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'optimistically added schedule item type', pending: true }] };
+        const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'optimistically added schedule item type' }] };
         const action = ScheduleItemActions.addScheduleItemTypeOptimistic({ id: '1', name: 'optimistically added schedule item type' });
 
         // Act
@@ -126,27 +126,16 @@ describe('Schedule Items Reducer', () => {
         expect(newState).toEqual(initialState);
       });
 
-      it('should flag the optimistically added schedule item type as no longer pending an update', () => {
-        const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'optimistically added schedule item type', pending: true }] };
-        const action = ScheduleItemActions.addScheduleItemTypeSuccess('1');
-
-        // Act
-        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
-
-        // Assert
-        expect(newState.scheduleItemTypes).toEqual([{ id: '1', name: 'optimistically added schedule item type', pending: false }]);
-      });
-
       it('should update the schedule item type list to be a new list that includes the added item type', () => {
         const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'schedule item type', pending: true }] };
-        const action = ScheduleItemActions.addScheduleItemTypeSuccess('1');
+        const action = ScheduleItemActions.addScheduleItemTypeOptimistic({ id: '2', name: 'optimistic item type' });
 
         // Act
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
         expect(newState.scheduleItemTypes).not.toBe(initialState.scheduleItemTypes);
-        expect(newState.scheduleItemTypes.length).toEqual(1);
+        expect(newState.scheduleItemTypes[1]).toEqual({ id: '2', name: 'optimistic item type' });
       });
     });
 
@@ -167,17 +156,24 @@ describe('Schedule Items Reducer', () => {
     describe('addScheduleItemTypeSuccess', () => {
 
       it('should flag the optimistically added schedule item type as no longer pending an update', () => {
-        const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'optimistically saved item type', pending: true }] };
+        const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'optimistically added schedule item type', pending: true }] };
         const action = ScheduleItemActions.addScheduleItemTypeSuccess('1');
+
+        // Act
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
-        expect(newState.scheduleItemTypes).toEqual([{ id: '1', name: 'optimistically saved item type', pending: false }]);
+
+        // Assert
+        expect(newState.scheduleItemTypes).toEqual([{ id: '1', name: 'optimistically added schedule item type', pending: false }]);
       });
 
       it('should update the item type list to be a new list containing the exsting item types.', () => {
         const initialState: ScheduleItemsState = <any>{ scheduleItemTypes: [{ id: '1', name: 'schedule item type', pending: true }] };
         const action = ScheduleItemActions.addScheduleItemTypeSuccess('1');
+        
+        // Act
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
+        // Assert
         expect(newState.scheduleItemTypes).not.toBe(initialState.scheduleItemTypes);
         expect(newState.scheduleItemTypes.length).toEqual(1);
       });
