@@ -6,7 +6,7 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in labour screen', () => {
-  const estimateName = generateUniqueName('UK login e2e labour');
+  const estimateName = generateUniqueName('UK currency localisation labour');
   const labourPage = new LabourPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 

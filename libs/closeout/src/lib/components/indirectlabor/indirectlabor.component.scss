@@ -73,3 +73,7 @@
 .closeout-footer-labor {
   margin-left: 24px;
 }
+
+::ng-deep  #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+  border-color: transparent;  
+}

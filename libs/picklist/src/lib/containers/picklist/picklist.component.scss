@@ -89,8 +89,10 @@
 }
 
 .systems-page {
-  width: 754px;
-  min-height:640px;
+  width: 752px;
+  //min-height:640px;
+  height: calc(100% - 50px);
+  overflow-y: auto;
 }
 
 ::ng-deep dx-text-box.dx-textbox.dx-widget {

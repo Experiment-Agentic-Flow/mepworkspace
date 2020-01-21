@@ -143,15 +143,5 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec7-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });

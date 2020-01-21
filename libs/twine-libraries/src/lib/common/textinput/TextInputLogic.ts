@@ -39,6 +39,7 @@ export class TextInputLogic extends BaseInputLogic {
     public isFloatingPointThrowError: boolean = true;
     public dirty = false;
     public focused = false;
+    public hoverErrorIcon = false;
     // Indicate if input is ending during tab key down/up
     public tabDown = false;
     // Functions to validate input and if error, set message and return false
