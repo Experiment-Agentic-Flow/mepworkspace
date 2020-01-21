@@ -92,6 +92,10 @@ export class PropertiesTableComponent implements OnInit {
         this.selectedProductLineId = filter.selectedProductLine;
       });
   }
+
+  /**
+   * Resets data and trimble id
+   */
   resetDataAndTrimbleId() {
     this.storeTrimbleId.dispatch(
       fromESActions.foundTrimbleId({ trimbleId: util.emptyString })

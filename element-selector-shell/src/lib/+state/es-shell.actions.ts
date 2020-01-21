@@ -56,7 +56,11 @@ export const loadManufacturersSuccess = createAction(
 /** Show Tree View Loading Screen Action */
 export const showTreeViewLoadingScreen = createAction(
   '[TreeView] Show tree view loading Succes',
-  props<{ showTreeViewLoading: boolean, manufacturers: Array<Manufacturer>, noContent: boolean }>()
+  props<{
+    showTreeViewLoading: boolean;
+    manufacturers: Array<Manufacturer>;
+    noContent: boolean;
+  }>()
 );
 
 /** Show Selectable Properties Loading Screen Action */
@@ -85,4 +89,14 @@ export const loadSelectablePropertiesHeaderSuccess = createAction(
 export const foundTrimbleId = createAction(
   '[TrimbleId] Found Trimble ID',
   props<{ trimbleId: string }>()
+);
+
+export const loadToBeEditedComponent = createAction(
+  '[EditComponent] Load Edit Component',
+  props<{ id: string }>()
+);
+
+export const loadToBeEditedComponentSuccess = createAction(
+  '[EditComponent] Load Edit Component Success',
+  props<{ editComponent: any }>()
 );

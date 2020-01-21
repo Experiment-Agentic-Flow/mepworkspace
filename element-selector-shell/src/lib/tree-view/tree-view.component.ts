@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as _ from 'lodash';
@@ -39,7 +39,8 @@ export class TreeViewComponent implements OnInit {
   constructor(
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
-    private readonly filtersStore: Store<fromESState.FiltersState>
+    private readonly filtersStore: Store<fromESState.FiltersState>,
+    private readonly editCompStore: Store<fromESState.EditComponentState>
   ) {}
 
   showLoadingScreenOnTreeView = false;
@@ -88,6 +89,36 @@ export class TreeViewComponent implements OnInit {
           this.manufacturers = this.placeGenericManufacturer(
             data.manufacturers
           );
+          this.editCompStore
+            .pipe(select(fromESState.getEditComponent))
+            .subscribe(editComponent => {
+              if (editComponent) {
+                const selectedManufacturer = this.manufacturers.find(
+                  manufacturer =>
+                    manufacturer.id ===
+                    editComponent.attributeSets.item.data.manufacturer
+                );
+                if (
+                  selectedManufacturer &&
+                  selectedManufacturer.productLineList &&
+                  selectedManufacturer.productLineList.length > 0
+                ) {
+                  const selectedProductLine = selectedManufacturer.productLineList.find(
+                    productline =>
+                      productline.id ===
+                      editComponent.attributeSets.item.data.productLine
+                  );
+                  if (selectedProductLine) {
+                    this.selectedProductLine = selectedProductLine;
+                    this.filtersStore.dispatch(
+                      fromESShellAction.changeProductLine({
+                        newSelectedProductLine: selectedProductLine.id
+                      })
+                    );
+                  }
+                }
+              }
+            });
         }
         data.noContent
           ? this.handlerService.noDataError()
