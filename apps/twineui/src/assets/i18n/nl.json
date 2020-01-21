@@ -11,6 +11,11 @@
   "duplicate": "nl - Duplicate",
   "undo": "nl - UNDO",
   "retry": "nl - RETRY",
+  "app": {
+    "signOut": "nl - Sign Out",
+    "collapseNav": "nl - Collapse the Navigation panel",
+    "expandNav": "nl - Expand the Navigation panel"
+  },
   "addCostCenters": "nl - Add New Cost Center/Location",
   "wbs": {
     "title": "nl - Wbs System-Level Table",

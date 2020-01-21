@@ -11,6 +11,11 @@
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "app": {
+    "signOut": "Sign Out",
+    "collapseNav": "Collapse the Navigation panel",
+    "expandNav": "Expand the Navigation panel"
+  },
   "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
     "title": "Wbs System-Level Table",
