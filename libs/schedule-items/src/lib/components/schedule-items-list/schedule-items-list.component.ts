@@ -1,12 +1,14 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { ScheduleItem, QuantityType, ScheduleItemType } from '../../models/schedule-item.model';
+import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
-import { concat } from 'rxjs';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import * as _ from 'lodash';
+
 export class LocalizedQuantityType {
   id: string;
   description: string;
@@ -22,7 +24,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   translator: any;
   alive = true;
-  itemTypes: (ScheduleItemType & { inserted?: boolean})[] = [];
+  itemTypes: (ScheduleItemType & { inserted?: boolean })[] = [];
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
@@ -33,25 +35,30 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
-      takeWhile(() => this.alive)
+      takeWhile(() => this.alive),
+      map(types => _.cloneDeep(types))
     )
-      .subscribe((itemTypes) => {
-        this.itemTypes = itemTypes;
-      });
+      .subscribe(types => this.itemTypes = types);
 
     this.lookupColumnOptions = {
-      maxLength: 100,
-      placeholder: translocoService.translateObject('itemTypePlaceholder'),
+      maxLength: 20,
+      placeholder: translocoService.translateObject('scheduleitems.itemTypePlaceholder'),
       acceptCustomValue: true,
       onCustomItemCreating: (e) => {
-        if (e.text) {
+        if (!e.text) return;
+
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+        if (!existingItemType) {
           const newItem = {
-            name: e.text,
             id: Guid.create().toString(),
+            name: e.text.trim(),
             inserted: true
           };
           this.itemTypes.push(newItem);
           e.customItem = newItem;
+        }
+        else {
+          e.customItem = existingItemType;
         }
       }
     }
@@ -63,10 +70,17 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.inserted)
         if (insertedItemType) {
           const { inserted, ...newItemType } = insertedItemType;
-          scheduleItemsFacade.saveScheduleItemType(newItemType); 
+          scheduleItemsFacade.saveScheduleItemType(newItemType);
         }
         this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
       });
+  }
+
+  getItemTypeName(rowData: ScheduleItem): string {
+    if(rowData && rowData.itemTypeId) {
+      return this.itemTypes.find(x => x.id === rowData.itemTypeId).name;
+    }
+    return '';
   }
 
   ngOnDestroy() {
@@ -80,16 +94,17 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     config.newRowData = {
       symbol: null,
       description: null,
-      labor: 0.000,
-      price: 0.00,
+      laborHours: 0.000,
+      unitPrice: 0.00,
       itemTypeId: null,
-      quantityType: QuantityType.countBased
+      quantityType: null
     }
 
     this.scheduleItemsFacade.scheduleItems$.pipe(
       take((1)),
     )
       .subscribe(items => {
+        //console.log("calling grid init");
         this.gridService.initialize(this.scheduleItemsGrid, config, items);
       });
   }
@@ -103,20 +118,18 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onKeyPress = (e) => {
-    if (e.event.key === 46) {  // Delete key
-      e.event.preventDefault();
-    }
+    if (e.event.key === 46) {  e.event.preventDefault(); } // Delete key
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
     return [
       {
         id: QuantityType.countBased,
-        description: this.translator[QuantityType.countBased]
+        description: this.translator[QuantityType.countBased.charAt(0).toLowerCase() + QuantityType.countBased.slice(1)]
       },
       {
         id: QuantityType.lengthBased,
-        description: this.translator[QuantityType.lengthBased]
+        description: this.translator[QuantityType.lengthBased.charAt(0).toLowerCase() + QuantityType.lengthBased.slice(1)]
       }
     ]
   }

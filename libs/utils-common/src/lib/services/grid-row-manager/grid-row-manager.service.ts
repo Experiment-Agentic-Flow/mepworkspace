@@ -1,7 +1,7 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit } from 'rxjs/operators';
+import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounce, debounceTime } from 'rxjs/operators';
 import { Injectable, OnDestroy } from '@angular/core';
 import { Guid } from 'guid-typescript';
 
@@ -201,11 +201,11 @@ export class GridRowManagerService<T extends { id: string }> {
     if (!this.newRowModel) return;
 
     if (!this.newRowModel.hasScrolledIntoView && this.config.newRowPosition === 'bottom') {
+      this.newRowModel.hasScrolledIntoView = true;
       setTimeout(() => {
-        this.newRowModel.hasScrolledIntoView = true;
         var scrollable = this.dataGrid.instance.getScrollable();
         scrollable.scrollTo(scrollable.scrollHeight());
-      }, 250);
+      }, 100);
     }
 
     // Automatically enter the first cell of a new row into edit mode when:
@@ -267,7 +267,6 @@ export class GridRowManagerService<T extends { id: string }> {
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
-      console.log("update idenitifeid");
       this.updatedRow.next(this.gridItems[updateIndex]);
     }
   }
@@ -326,8 +325,8 @@ export class GridRowManagerService<T extends { id: string }> {
   private setupAutoEditNewRowStream() {
     this.autoEditNewRow.pipe(
       takeWhile(() => this.isAlive),
-      filter(() => !this.newRowModel.hasBeenAutoEdited),
-      delay(50), // Need slight delay to make sure previous edit has finished before editing again.
+      filter(()=> this.newRowModel.rowIndex !== this.editingRowIndex),
+      debounceTime(100), // Need slight delay to make sure previous edit has finished before editing again, also screen out too many requests via content ready.
     )
       .subscribe(() => {
         this.newRowModel.hasBeenAutoEdited = true;
@@ -346,7 +345,7 @@ export class GridRowManagerService<T extends { id: string }> {
       this.gridItems = items;
       this.dataGrid.dataSource = this.gridItems;
 
-      if (this.config.autoAddNewRow) {
+      if (this.config.autoAddNewRow && !this.newRowModel.key) {
         this.newRowModel.reset();
         this.addRow();
       }

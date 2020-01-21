@@ -1,5 +1,6 @@
 import {createAction, union} from '@ngrx/store';
-import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
+import { ScheduleItem } from '../../models/schedule-item.model';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
 
 export const unloadScheduleItems = createAction(
   '[ScheduleItems] UnLoad ScheduleItems',

@@ -9,8 +9,8 @@ import { ScheduleItemsService } from '../../services/schedule-items.service';
 import { DataPersistence } from '@nrwl/nx';
 import { StateService } from '../../application-services/state.service';
 import { ScheduleItemsFacade } from './schedule-items.facade';
-import { Actions } from '@ngrx/effects';
 import { tap } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
 
 describe('Schedule Item Effects', () => {
 
@@ -27,12 +27,14 @@ describe('Schedule Item Effects', () => {
     const scheduleItemsService = {}
     const scheduleItemsFacade = {}
     const stateService = {};
+    const translocoService = {};
 
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         ScheduleItemsEffects,
         DataPersistence,
+        { provide: TranslocoService, useFactory: () => translocoService },
         { provide: ScheduleItemsService, useFactory: () => scheduleItemsService },
         { provide: StateService, useFactory: () => stateService },
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
@@ -179,7 +181,8 @@ describe('Schedule Item Effects', () => {
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
-      scheduleItemsService.saveScheduleItem = () => of('scheduleitem-id');
+      scheduleItemsService.saveScheduleItem = () => of(<any>{ id:'scheduleitem-id' });
+      
       const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
       const emits = [];
       subject.addScheduleItem$.subscribe(action => emits.push(action));
@@ -266,9 +269,10 @@ describe('Schedule Item Effects', () => {
   });
 
   describe('addScheduleItemType$', () => {
-    it('should request to create the optimistically added schedule item type for the current estimate', () => {
+    it('should request to create the optimistically added schedule item type for the current estimate and correct discriminator based on license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.isUkLicense$ = of(true);
 
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
       scheduleItemsService.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType').and.returnValue(of({}));
@@ -278,14 +282,17 @@ describe('Schedule Item Effects', () => {
       actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
       subject.addScheduleItemType$.subscribe();
 
-      expect(scheduleItemsService.saveScheduleItemType).toHaveBeenCalledWith(<any>{ id: 'item-type-id', name: 'new-item-type', estimateId: 'selected-estimate-id' });
+      expect(scheduleItemsService.saveScheduleItemType).toHaveBeenCalledWith(<any>{ id: 'item-type-id', name: 'new-item-type', 
+        estimateId: 'selected-estimate-id', discriminator: 'UK' });
     })
 
     it('should dispatch an action to report the schedule item type was created successfull with a payload to identify the item type', () => {
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
       const stateService: StateService = TestBed.get(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
-      scheduleItemsService.saveScheduleItemType = () => of('item-type-id');
+      stateService.isUkLicense$ = of(true);
+
+      scheduleItemsService.saveScheduleItemType = () => of(<any>{ id:'item-type-id'});
       const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
       const emits = [];
       subject.addScheduleItemType$.subscribe(action => emits.push(action));
@@ -298,14 +305,13 @@ describe('Schedule Item Effects', () => {
     });
   });
 
-  describe('scheduleItemError$', () => {
+  describe('scheduleItemsError$', () => {
     it('should notify the user when an error occurs during the creation of a schedule item', () => {
       const toastService: ToastService = TestBed.get(ToastService);
       toastService.error = jasmine.createSpy('error');
 
       const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.scheduleItemError$.subscribe();
+      subject.scheduleItemsError$.subscribe();
 
       // Act
       actions$.next(ScheduleItemActions.addScheduleItemError('error'));
