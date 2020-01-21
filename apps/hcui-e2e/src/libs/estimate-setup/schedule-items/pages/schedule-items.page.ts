@@ -41,9 +41,9 @@ export class ScheduleItemsPage {
 
   async getInvalidErrorMessage(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
     const isInvalidErrorMessageDisplayed = await this.isInvalidErrorMessageDisplayed(rowNumber, column);
-    if(isInvalidErrorMessageDisplayed === true){
+    if (isInvalidErrorMessageDisplayed === true) {
       return await this.getInvalidErrorMessageElement(rowNumber, column).getText();
-    }else{
+    } else {
       return '';
     }
   }
@@ -57,23 +57,27 @@ export class ScheduleItemsPage {
     await this.getGridCell(rowNumber, column).click();
   }
 
+  async enterValueInItemTypeBox(rowNumber: number, column: ScheduleItemsGridColumns, value: string): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(value);
+  }
+
   async getNumberOfRows(): Promise<number> {
     return this.allDataRows.count();
   }
 
   async isGridInputBoxDisplayed(rowNumber: number, column: ScheduleItemsGridColumns): Promise<boolean> {
-    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(() => {
       return true;
-    },()=>{
+    }, () => {
       return false;
     })
   }
 
   async enterNewValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns, value: string): Promise<void> {
     const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
-    if(gridInputBoxDisplayed === false){
+    if (gridInputBoxDisplayed === false) {
       await this.clickGridCell(rowNumber, column);
-    }else{}
+    } else { }
     await this.getGridInputBox(rowNumber, column).clear();
     await this.getGridInputBox(rowNumber, column).sendKeys(value);
   }
