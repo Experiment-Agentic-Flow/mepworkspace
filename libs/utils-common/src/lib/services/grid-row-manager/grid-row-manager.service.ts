@@ -94,13 +94,16 @@ export class GridRowManagerService<T extends { id: string }> {
     for (const property in config.newRowData) {
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort. 
       // Disabling when configured in this mode.
-      if (config.autoAddNewRow) this.dataGrid.instance.columnOption(property, 'allowSorting', false);
+      if (config.autoAddNewRow) {
+        this.dataGrid.instance.columnOption(property, 'allowSorting', false);
+      }
 
       const columnOptions = this.dataGrid.instance.columnOption(property);
       if(!columnOptions) continue;
 
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
       const requiredRuleIndex = (columnOptions.validationRules || []).findIndex(x => x.type === 'required');
+
       if (config.newRowData[property] !== null || requiredRuleIndex === -1) continue;
 
       this.newRowModel.columnInfo[columnOptions.visibleIndex].isRequired = true;
@@ -121,7 +124,9 @@ export class GridRowManagerService<T extends { id: string }> {
       this.dataGrid.instance.columnOption(property, 'validationRules', columnOptions.validationRules);
     }
 
-    if (data) this.setDataSource(data);
+    if (data) {
+      this.setDataSource(data);
+    }
 
     this.initalized$.next(true);
   }
@@ -183,7 +188,9 @@ export class GridRowManagerService<T extends { id: string }> {
     const targetIndex = this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(item => item.id === id));
     if (targetIndex === undefined) return;
 
-    if (this.editingRowIndex !== -1) this.dataGrid.instance.cancelEditData();
+    if (this.editingRowIndex !== -1) {
+      this.dataGrid.instance.cancelEditData();
+    }
 
     this.dataGrid.instance.deleteRow(targetIndex);
 

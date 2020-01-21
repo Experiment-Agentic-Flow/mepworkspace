@@ -43,7 +43,8 @@ export const environment = {
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
     ipServiceURI: "https://api.ipify.org?format=json",
-    ampURI: "https://ecom-prd.trimblepaas.com/account",
-
-    useTakeoffV2: false
+    ampURI: "https://ecom-prd.trimblepaas.com/account",   
+    useTakeoffV2: false,
+    companySettingsURI:  "https://services.trimbleplatform.com/companysettings"
 };
+

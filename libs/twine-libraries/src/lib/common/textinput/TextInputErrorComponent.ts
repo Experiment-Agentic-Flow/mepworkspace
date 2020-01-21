@@ -16,6 +16,7 @@ export class TextInputErrorComponent {
     // Use these if input isn't given
     @Input() code: string;
     @Input() args: object | string[];
+    @Input() isBubbleErrorToolTip: boolean = false;
 
     get errorMessage(): string {
         let message = "default";
