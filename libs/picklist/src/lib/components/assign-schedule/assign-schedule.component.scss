@@ -31,3 +31,14 @@
   margin-top: 16px;
   border-top: 1px solid $col_gray_1;
 }
+
+// assign schedule items list selection column width
+::ng-deep #assign-schedule-grid .dx-datagrid-rowsview .dx-command-select {
+  width: 40px;
+  min-width: 40px;
+}
+
+// assign schedule items list selection column header bg color
+::ng-deep #assign-schedule-grid .dx-datagrid-headers .dx-command-select {
+  background-color: $col_gray_half;
+}
