@@ -606,9 +606,7 @@ export class PropertiesTableComponentMocks {
   static get dataQueryResultWithcCompletProperties() {
     // return a full complete request; the last two sheets have complete data
     return [
-      // TO_DO_RAI
-      // ...this.doubleTeeList,
-      ...this.dataQuery,
+      ...this.doubleTeeList,
       {
         ...this.incompletDoubleTeeDiameters28And18,
         attributeSets: {
@@ -671,9 +669,7 @@ export class PropertiesTableComponentMocks {
   static get dataQueryResultWithoutDiam2Properties() {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
-      // TO_DO_RAI
-      // ...this.doubleTeeList,
-      ...this.dataQuery,
+      ...this.doubleTeeList,
       this.incompletDoubleTeeDiameters28And18,
       {
         ...this.incompletDoubleTeeDiameters22And18,
@@ -926,217 +922,6 @@ export class PropertiesTableComponentMocks {
   private static readonly doubleTeeList = [
     {
       ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-      id: 'd4ff3c35-d0f8-401e-9833-9020366c0d5f',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Cross Distributor F/F/F/F 22-22-15-15'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter4: 15,
-            Diameter4Description: '15',
-            ExternalLength4: 18,
-            Diameter3: 15,
-            Diameter3Description: '15',
-            ExternalLength3: 18,
-            Diameter2: 22,
-            Diameter2Description: '22',
-            Length2: 16,
-            ExternalLength2: 24,
-            Diameter1: 22,
-            Diameter1Description: '22',
-            Length1: 16,
-            ExternalLength1: 24,
-            GTIN: '4021343412448',
-            ManufacturerArtNo: '1241812215.1'
-          }
-        }
-      },
-      binaries: {
-        ModelGeometryTrimBim: {
-          fileName:
-            'd4ff3c35-d0f8-401e-9833-9020366c0d5f_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim'
-        }
-      }
-    },
-    {
-      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-      id: 'aa60a0f5-379a-40b6-8beb-3b9f826a03f1',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Cross F/F/F/F 15-15-15-15'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter4: 15,
-            Diameter4Description: '15',
-            Length4: 42.5,
-            ExternalLength4: 18,
-            Diameter3: 15,
-            Diameter3Description: '15',
-            Length3: 42.5,
-            ExternalLength3: 18,
-            Diameter2: 15,
-            Diameter2Description: '15',
-            Length2: 18,
-            ExternalLength2: 18,
-            Diameter1: 15,
-            Diameter1Description: '15',
-            Length1: 18,
-            ExternalLength1: 18,
-            GTIN: '4021343334795',
-            ManufacturerArtNo: '12418015'
-          }
-        }
-      },
-      binaries: {
-        ModelGeometryTrimBim: {
-          fileName:
-            'aa60a0f5-379a-40b6-8beb-3b9f826a03f1_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim'
-        }
-      }
-    },
-    {
-      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-      id: '82929670-4e5d-407b-8e1f-adbaffed5552',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Cross Distributor F/F/F/F 28-28-15-15'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter4: 15,
-            Diameter4Description: '15',
-            ExternalLength4: 18,
-            Diameter3: 15,
-            Diameter3Description: '15',
-            ExternalLength3: 18,
-            GTIN: '4021343412455',
-            ManufacturerArtNo: '1241812815.1'
-          }
-        }
-      },
-      binaries: {
-        ModelGeometryTrimBim: {
-          fileName:
-            '82929670-4e5d-407b-8e1f-adbaffed5552_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim'
-        }
-      }
-    },
-    {
-      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-      id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Cross F/F/F/F 22-22-15-15'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter4: 15,
-            Diameter4Description: '15',
-            Length4: 42.5,
-            ExternalLength4: 18,
-            Diameter3: 15,
-            Diameter3Description: '15',
-            Length3: 42.5,
-            ExternalLength3: 18,
-            Diameter2: 22,
-            Diameter2Description: '22',
-            Length2: 16,
-            ConnectionType1: 32,
-            Diameter1: 22,
-            Diameter1Description: '22',
-            Length1: 16,
-            ExternalLength1: 24,
-            GTIN: '4021343334849',
-            ManufacturerArtNo: '1241802215'
-          }
-        }
-      },
-      binaries: {
-        ModelGeometryTrimBim: {
-          fileName:
-            'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
-        }
-      }
-    },
-    {
-      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
-      id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
-      attributeSets: {
-        item: {
-          data: {
-            name: 'Cross F/F/F/F 15-15-12-12'
-          }
-        },
-        catalogArticle: {
-          data: {
-            Diameter4: 12,
-            Diameter4Description: '12',
-            Length4: 42.5,
-            ExternalLength4: 16,
-            Diameter3: 12,
-            Diameter3Description: '12',
-            Length3: 42.5,
-            ExternalLength3: 16,
-            Diameter2: 15,
-            Diameter2Description: '15',
-            Length2: 17,
-            ExternalLength2: 18,
-            Diameter1: 15,
-            Diameter1Description: '15',
-            Length1: 17,
-            ExternalLength1: 18,
-            GTIN: '4021343334801',
-            ManufacturerArtNo: '1241801512'
-          }
-        }
-      },
-      binaries: {
-        ModelGeometryTrimBim: {
-          fileName:
-            '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
-        }
-      }
-    }
-  ];
-
-  private static readonly dataQuery = [
-    {
-      ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
       id: 'e9974939-be09-4eac-a9d2-7c7c16e07c90',
       attributeSets: {
         item: {
@@ -1359,7 +1144,50 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
+    // {
+    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+    //   id: 'd4ff3c35-d0f8-401e-9833-9020366c0d5f',
+    //   attributeSets: {
+    //     item: {
+    //       data: {
+    //         name: 'Cross Distributor F/F/F/F 22-22-15-15'
+    //       }
+    //     },
+    //     catalogArticle: {
+    //       data: {
+    //         Diameter4: 15,
+    //         Diameter4Description: '15',
+    //         ExternalLength4: 18,
+    //         Diameter3: 15,
+    //         Diameter3Description: '15',
+    //         ExternalLength3: 18,
+    //         Diameter2: 22,
+    //         Diameter2Description: '22',
+    //         Length2: 16,
+    //         ExternalLength2: 24,
+    //         Diameter1: 22,
+    //         Diameter1Description: '22',
+    //         Length1: 16,
+    //         ExternalLength1: 24,
+    //         GTIN: '4021343412448',
+    //         ManufacturerArtNo: '1241812215.1'
+    //       }
+    //     }
+    //   },
+    //   binaries: {
+    //     ModelGeometryTrimBim: {
+    //       fileName:
+    //         'd4ff3c35-d0f8-401e-9833-9020366c0d5f_ModelGeometryTrimBim.trb8',
+    //       mimeType: 'application/octet-stream',
+    //       url:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
+    //       permanentUrl:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim'
+    //     }
+    //   }
+    // },
     {
+      // TO_DO_RAI
       id: 'd4ff3c35-d0f8-401e-9833-9020366c0d5f',
       attributeSets: {
         item: {
@@ -1438,6 +1266,50 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
+    // {
+    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+    //   id: 'aa60a0f5-379a-40b6-8beb-3b9f826a03f1',
+    //   attributeSets: {
+    //     item: {
+    //       data: {
+    //         name: 'Cross F/F/F/F 15-15-15-15'
+    //       }
+    //     },
+    //     catalogArticle: {
+    //       data: {
+    //         Diameter4: 15,
+    //         Diameter4Description: '15',
+    //         Length4: 42.5,
+    //         ExternalLength4: 18,
+    //         Diameter3: 15,
+    //         Diameter3Description: '15',
+    //         Length3: 42.5,
+    //         ExternalLength3: 18,
+    //         Diameter2: 15,
+    //         Diameter2Description: '15',
+    //         Length2: 18,
+    //         ExternalLength2: 18,
+    //         Diameter1: 15,
+    //         Diameter1Description: '15',
+    //         Length1: 18,
+    //         ExternalLength1: 18,
+    //         GTIN: '4021343334795',
+    //         ManufacturerArtNo: '12418015'
+    //       }
+    //     }
+    //   },
+    //   binaries: {
+    //     ModelGeometryTrimBim: {
+    //       fileName:
+    //         'aa60a0f5-379a-40b6-8beb-3b9f826a03f1_ModelGeometryTrimBim.trb8',
+    //       mimeType: 'application/octet-stream',
+    //       url:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
+    //       permanentUrl:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim'
+    //     }
+    //   }
+    // },
     {
       id: 'aa60a0f5-379a-40b6-8beb-3b9f826a03f1',
       attributeSets: {
@@ -1517,6 +1389,40 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
+    // {
+    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+    //   id: '82929670-4e5d-407b-8e1f-adbaffed5552',
+    //   attributeSets: {
+    //     item: {
+    //       data: {
+    //         name: 'Cross Distributor F/F/F/F 28-28-15-15'
+    //       }
+    //     },
+    //     catalogArticle: {
+    //       data: {
+    //         Diameter4: 15,
+    //         Diameter4Description: '15',
+    //         ExternalLength4: 18,
+    //         Diameter3: 15,
+    //         Diameter3Description: '15',
+    //         ExternalLength3: 18,
+    //         GTIN: '4021343412455',
+    //         ManufacturerArtNo: '1241812815.1'
+    //       }
+    //     }
+    //   },
+    //   binaries: {
+    //     ModelGeometryTrimBim: {
+    //       fileName:
+    //         '82929670-4e5d-407b-8e1f-adbaffed5552_ModelGeometryTrimBim.trb8',
+    //       mimeType: 'application/octet-stream',
+    //       url:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
+    //       permanentUrl:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim'
+    //     }
+    //   }
+    // },
     {
       id: '82929670-4e5d-407b-8e1f-adbaffed5552',
       attributeSets: {
@@ -1596,6 +1502,50 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
+    // {
+    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+    //   id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
+    //   attributeSets: {
+    //     item: {
+    //       data: {
+    //         name: 'Cross F/F/F/F 22-22-15-15'
+    //       }
+    //     },
+    //     catalogArticle: {
+    //       data: {
+    //         Diameter4: 15,
+    //         Diameter4Description: '15',
+    //         Length4: 42.5,
+    //         ExternalLength4: 18,
+    //         Diameter3: 15,
+    //         Diameter3Description: '15',
+    //         Length3: 42.5,
+    //         ExternalLength3: 18,
+    //         Diameter2: 22,
+    //         Diameter2Description: '22',
+    //         Length2: 16,
+    //         ConnectionType1: 32,
+    //         Diameter1: 22,
+    //         Diameter1Description: '22',
+    //         Length1: 16,
+    //         ExternalLength1: 24,
+    //         GTIN: '4021343334849',
+    //         ManufacturerArtNo: '1241802215'
+    //       }
+    //     }
+    //   },
+    //   binaries: {
+    //     ModelGeometryTrimBim: {
+    //       fileName:
+    //         'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
+    //       mimeType: 'application/octet-stream',
+    //       url:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
+    //       permanentUrl:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
+    //     }
+    //   }
+    // },
     {
       id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
       attributeSets: {
@@ -1675,6 +1625,50 @@ export class PropertiesTableComponentMocks {
         }
       }
     },
+    // {
+    //   ...PropertiesTableComponentMocks.doubleTeeDiameters28And18,
+    //   id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
+    //   attributeSets: {
+    //     item: {
+    //       data: {
+    //         name: 'Cross F/F/F/F 15-15-12-12'
+    //       }
+    //     },
+    //     catalogArticle: {
+    //       data: {
+    //         Diameter4: 12,
+    //         Diameter4Description: '12',
+    //         Length4: 42.5,
+    //         ExternalLength4: 16,
+    //         Diameter3: 12,
+    //         Diameter3Description: '12',
+    //         Length3: 42.5,
+    //         ExternalLength3: 16,
+    //         Diameter2: 15,
+    //         Diameter2Description: '15',
+    //         Length2: 17,
+    //         ExternalLength2: 18,
+    //         Diameter1: 15,
+    //         Diameter1Description: '15',
+    //         Length1: 17,
+    //         ExternalLength1: 18,
+    //         GTIN: '4021343334801',
+    //         ManufacturerArtNo: '1241801512'
+    //       }
+    //     }
+    //   },
+    //   binaries: {
+    //     ModelGeometryTrimBim: {
+    //       fileName:
+    //         '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
+    //       mimeType: 'application/octet-stream',
+    //       url:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
+    //       permanentUrl:
+    //         'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
+    //     }
+    //   }
+    // }
     {
       id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
       attributeSets: {
