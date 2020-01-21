@@ -271,5 +271,37 @@ describe('ScheduleItemsListComponent', () => {
       expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
   });
+
+  describe('Validate Symbol Unique', () => {
+    it('should pass if the symbol being validated is for the same row', async () => {
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+  
+      const isUnique = subject.validateSymbolUnique({ value: 'symbol-a', data: <any>{ id: '1' } }); 
+      expect(isUnique).toBeTruthy();
+    });
+  
+    it('should pass if the symbol being entered has not been used', async () => {
+  
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+  
+      const isUnique = subject.validateSymbolUnique({ value: 'symbol-b', data: <any>{ id: '2' } }); 
+      expect(isUnique).toBeTruthy();
+    });
+  
+    it('should fail if the symbol being entered has previously been used', async () => {
+  
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+  
+      const isUnique = subject.validateSymbolUnique({ value: 'symbol-a', data: <any>{ id: '2' } }); 
+      expect(isUnique).toBeFalsy();
+    });
+  });
   
 });
