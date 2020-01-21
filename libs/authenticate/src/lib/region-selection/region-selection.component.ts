@@ -28,7 +28,7 @@ export class RegionSelectionComponent implements OnInit {
     return { region: regionKey, localisedRegion: regionValue };
   });
 
-  regionSubscription: Subscription;
+  companySettingsSubscription: Subscription;
   customerSubscription: Subscription;
   buttonText: string;
   selectBoxPlaceholder: string;
@@ -45,10 +45,10 @@ export class RegionSelectionComponent implements OnInit {
       }
     });
 
-    this.regionSubscription = this.customerFacade.region$.pipe(take(1)).subscribe((region: string) => {
-      if (region && region.length > 0) {
+    this.companySettingsSubscription = this.customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+      if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
-        this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[region];;
+        this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[companySettings.region];
       }
     });
   }
@@ -61,7 +61,7 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.regionSubscription.unsubscribe();
+    this.companySettingsSubscription.unsubscribe();
     this.customerSubscription.unsubscribe();
   }
 

@@ -15,8 +15,8 @@ describe('RegionSelectionService', () => {
     get selectedCustomer$() {
       return of(<any>{ accountId: 'testId123' });
     },
-    get region$() {
-      return of(null);
+    get companySettings$() {
+      return of(<any>{ region: null });
     },
     get isCompanySettingsPending$() {
       return of(false);
@@ -77,7 +77,7 @@ describe('RegionSelectionService', () => {
 
   it('canActivate should return true when region is already set', () => {
     const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
+    spyOnProperty(customerFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
     const emits = [];
@@ -92,7 +92,7 @@ describe('RegionSelectionService', () => {
   it('canActivate should return true when region is not saved in state', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     //first return is when region is not set in state, 2nd return is when region was set in state by loadCompanySettings action
-    spyOnProperty(customerFacade, 'region$').and.returnValues(of(null), of('UK'));
+    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: 'UK' }));
 
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
@@ -108,7 +108,7 @@ describe('RegionSelectionService', () => {
   it('canActivate should return false when region is not saved in state and settings are not found in db', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     //first return is when region is not set in state, 2nd return is when region was not found in database
-    spyOnProperty(customerFacade, 'region$').and.returnValues(of(null), of(''));
+    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: '' }));
     const service: RegionGuardService = TestBed.get(RegionGuardService);
 
     const emits = [];
@@ -123,7 +123,7 @@ describe('RegionSelectionService', () => {
   it('canActivate should redirect to /region when region is not saved in state and settings are not found in db', () => {
     const customerFacade = TestBed.get(CustomerFacade);
     //first return is when region is not set in state, 2nd return is when region was not found in database
-    spyOnProperty(customerFacade, 'region$').and.returnValues(of(null), of(''));
+    spyOnProperty(customerFacade, 'companySettings$').and.returnValues(of(<any>{ region: null }), of(<any>{ region: ''}));
 
     const router = TestBed.get(Router);
     const routerSpy = spyOn(router, 'navigate');
