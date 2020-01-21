@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { AssignScheduleComponent } from './assign-schedule.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
@@ -8,7 +8,8 @@ describe('AssignScheduleComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AssignScheduleComponent ]
+      declarations: [ AssignScheduleComponent ],
+      imports: [ DxDataGridModule ]
     })
     .compileComponents();
   }));

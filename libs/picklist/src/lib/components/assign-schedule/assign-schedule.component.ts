@@ -9,14 +9,14 @@ import { Component, OnInit } from '@angular/core';
 })
 export class AssignScheduleComponent implements OnInit {
 
-  // scheduleItemList: Array<ScheduleItem>;
-  scheduleItemList = [];
+  // assignScheduleItemList: Array<ScheduleItem>;
+  assignScheduleItemList = [];
 
   constructor() { }
 
   ngOnInit() {
       // temp mock data for schedule items list
-      this.scheduleItemList = 
+      this.assignScheduleItemList = 
         [
           {
               "estimateId": "7cb93d7d-0fc9-41cb-ac61-03b2cb7c44b8",
