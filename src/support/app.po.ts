@@ -25,11 +25,11 @@ export class AppPage {
     return browser.getTitle();
   }
 
-  getAvailableSolutionsLabel() {
+  getAvailableConnectionsLabel() {
     return element(by.className('filter-label'));
   }
 
-  getSelectedSolutionLabel() {
+  getSelectedConnectionLabel() {
     return element(by.className('selected-label'));
   }
 
@@ -83,14 +83,14 @@ export class AppPage {
     return this.getCancelButton().isEnabled();
   }
 
-  getSolutionDetailContainer() {
+  getConnectionDetailContainer() {
     return element(by.className('solution-details')).element(
       by.className('solution-container')
     );
   }
 
   getPropertyValuesFromDetailArea(index: any) {
-    return this.getSolutionDetailContainer()
+    return this.getConnectionDetailContainer()
       .all(by.className('flex-row'))
       .get(index)
       .all(by.className('prop-description'));

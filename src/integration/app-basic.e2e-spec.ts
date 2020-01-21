@@ -3,8 +3,9 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, logging, protractor, by } from 'protractor';
-import { BrowserWaitHelper} from '../utils/browserWaitHelper.utils';
+import { browser, logging, protractor } from 'protractor';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
+
 describe('Node solver App - basic tests', async () => {
   let page: AppPage;
   const sleepTime = 1000;
@@ -12,9 +13,9 @@ describe('Node solver App - basic tests', async () => {
   const fontStyle = 'font-style';
   const italic = 'italic';
   const quickConnectorTitle = 'Quick connector';
-  const availableSolutions = 'Available solutions';
-  const selectedSolution = 'Selected solution';
-  const selectSolutionToPreview = 'Select solution to preview.';
+  const availableConnections = 'Available connections';
+  const selectedConnection = 'Selected connection';
+  const selectConnectionToPreview = 'Select a connection to preview';
   const cancelButtonText = 'Cancel';
   const connectButtonText = 'Connect';
   const EC = protractor.ExpectedConditions;
@@ -37,101 +38,57 @@ describe('Node solver App - basic tests', async () => {
     );
   });
 
-  it('Test 02 - should display Available solutions text', async () => {
-    const ele = await page.getAvailableSolutionsLabel();
-    browserWaitHelper.waitForTextToBePresentInElement(ele, availableSolutions);
-
-    // await browser.wait(
-    //   EC.textToBePresentInElement(
-    //     await page.getAvailableSolutionsLabel(),
-    //     availableSolutions
-    //   ),
-    //   sleepTime,
-    //   `${availableSolutions} is not equal with ${await page
-    //     .getAvailableSolutionsLabel()
-    //     .getText()}.`
-    //    );
+  it('Test 02 - should display Available connections text', async () => {
+    const ele = await page.getAvailableConnectionsLabel();
+    await browserWaitHelper.waitForTextToBePresentInElement(
+      ele,
+      availableConnections
+    );
   });
 
-  it('Test 03 - should display Selected solution text', async () => {
-    const ele = await page.getSelectedSolutionLabel();
-    browserWaitHelper.waitForTextToBePresentInElement(ele, selectedSolution);
-
-    // await browser.wait(
-    //   EC.textToBePresentInElement(
-    //     await page.getSelectedSolutionLabel(),
-    //     selectedSolution
-    //   ),
-    //   sleepTime,
-    //   `${selectedSolution} is not equal with ${await page
-    //     .getSelectedSolutionLabel()
-    //     .getText()}.`
-    // );
+  it('Test 03 - should display Selected connection text', async () => {
+    const ele = await page.getSelectedConnectionLabel();
+    await browserWaitHelper.waitForTextToBePresentInElement(
+      ele,
+      selectedConnection
+    );
   });
 
-  it('Test 04 - should be "Select solution to preview" text on detail area', async () => {
+  it('Test 04 - should be "Select a connection to preview" text on detail area', async () => {
     const ele = await page.getNoSelectTextSpan();
-    browserWaitHelper.waitForTextToBePresentInElement(ele, selectSolutionToPreview);
-
-    // await browser.wait(
-    //   EC.textToBePresentInElement(
-    //     await page.getNoSelectTextSpan(),
-    //     selectSolutionToPreview
-    //   ),
-    //   sleepTime,
-    //   `${selectSolutionToPreview} is not equal with ${await page.getTextFromNoSelectTextSpan()}.`
-    // );
-    // expect(await page.getNoSelectTextSpan().getCssValue(fontStyle)).toEqual(
-    //   italic
-    // );
+    await browserWaitHelper.waitForTextToBePresentInElement(
+      ele,
+      selectConnectionToPreview
+    );
+    expect(await page.getNoSelectTextSpan().getCssValue(fontStyle)).toEqual(
+      italic
+    );
   });
 
   it('Test 05 - should find Connect button', async () => {
     const ele = await page.getConnectButton();
-    browserWaitHelper.waitForButton(ele);
-
-    // const connectButton = await page.getConnectButton();
-    // await browser.wait(
-    //   EC.presenceOf(connectButton),
-    //   sleepTime,
-    //   'Connect button is not present.'
-    // );
+    await browserWaitHelper.waitForButton(ele);
   });
 
   it('Test 06 - should find Cancel button', async () => {
     const ele = await page.getCancelButton();
-    browserWaitHelper.waitForButton(ele);
-
-    // const cancelButton = await page.getCancelButton();
-    // await browser.wait(
-    //   EC.presenceOf(cancelButton),
-    //   sleepTime,
-    //   'Cancel button is not present.'
-    // );
+    await browserWaitHelper.waitForButton(ele);
   });
 
   it('Test 07 - should display Connect text', async () => {
     const ele = await page.getConnectButton();
-    browserWaitHelper.waitForTextToBePresentInElement(ele, connectButtonText);
-
-    // const connectButton = await page.getConnectButton();
-    // await browser.wait(
-    //   EC.textToBePresentInElement(connectButton, connectButtonText),
-    //   sleepTime,
-    //   `${connectButtonText} is not equal with ${await page.getConnectButtonText()}.`
-    // );
+    await browserWaitHelper.waitForTextToBePresentInElement(
+      ele,
+      connectButtonText
+    );
   });
 
   it('Test 08 - should display Cancel text', async () => {
     const ele = await page.getCancelButton();
-    browserWaitHelper.waitForTextToBePresentInElement(ele, cancelButtonText);
-
-    // const cancelButton = await page.getCancelButton();
-    // await browser.wait(
-    //   EC.textToBePresentInElement(cancelButton, 'Cancel'),
-    //   sleepTime,
-    //   `${cancelButtonText} is not equal with ${await page.getCancelButtonText()}.`
-    // );
+    await browserWaitHelper.waitForTextToBePresentInElement(
+      ele,
+      cancelButtonText
+    );
   });
 
   it('Test 09 - should the Connect button be disabled', async () => {

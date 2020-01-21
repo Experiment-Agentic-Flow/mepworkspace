@@ -2,30 +2,41 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor} from 'protractor';
+import { browser, protractor } from 'protractor';
 
 export class BrowserWaitHelper {
+  readonly timeout = 5000;
+  readonly EC = protractor.ExpectedConditions;
 
-    readonly timeout = 5000;
+  async waitForElement(ele) {
+    await browser.wait(
+      this.EC.visibilityOf(ele),
+      this.timeout,
+      'Element taking too long to appear.'
+    );
+  }
 
-    async waitForElement(ele) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.visibilityOf(ele), this.timeout);
-    }
+  async waitForButton(ele) {
+    await browser.wait(
+      this.EC.presenceOf(ele),
+      this.timeout,
+      `${ele.getText()} button is not present.`
+    );
+  }
 
-    async waitForButton(ele) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.presenceOf(ele), this.timeout, `${ele.getText()} button is not present.`);
-    }
+  async waitForElementToBeClickable(ele) {
+    await browser.wait(
+      this.EC.elementToBeClickable(ele),
+      this.timeout,
+      'Element is not clickable.'
+    );
+  }
 
-    async waitForElementToBeClickable(ele) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.elementToBeClickable(ele), this.timeout);
-    }
-
-    async waitForTextToBePresentInElement(ele, txt) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.textToBePresentInElement(ele, txt), this.timeout, `${ele.getText()} is not equal with ${txt}`);
-    }
-
+  async waitForTextToBePresentInElement(ele, txt) {
+    await browser.wait(
+      this.EC.textToBePresentInElement(ele, txt),
+      this.timeout,
+      `${ele.getText()} is not equal with ${txt}`
+    );
+  }
 }
