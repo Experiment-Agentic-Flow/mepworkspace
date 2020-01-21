@@ -70,7 +70,10 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
   }
 
-  getCustomerIdentifier(customerDetail: CustomerDetail): Observable<string> {
+  createCustomerIdentifier(name: string): Observable<string> {
+    const customerDetail: CustomerDetail = {
+      customerName : name
+    };
     return this.httpClient
       .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', customerDetail)
       .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
