@@ -28,8 +28,14 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 01 - should be light blue when mouse is over', async () => {
     const firstElement = page.getElementFromGridContainer().get(0);
-    await browserWaitHelper.waitForElement(firstElement);
-    await browserWaitHelper.waitForElementToBeClickable(firstElement);
+    await browserWaitHelper.waitForElementToBeVisible(
+      firstElement,
+      'First element from grid is not visible'
+    );
+    await browserWaitHelper.waitForElementToBeClickable(
+      firstElement,
+      'First element from grid is not clickable'
+    );
 
     await browser
       .actions()
@@ -40,8 +46,14 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 02 - should be dark blue when click on the second element ', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
-    await browserWaitHelper.waitForElement(secondElement);
-    await browserWaitHelper.waitForElementToBeClickable(secondElement);
+    await browserWaitHelper.waitForElementToBeVisible(
+      secondElement,
+      'Second element from grid is not visible'
+    );
+    await browserWaitHelper.waitForElementToBeClickable(
+      secondElement,
+      'Second element from grid is not clickable'
+    );
 
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
@@ -51,7 +63,10 @@ describe('Node solver App - advanced tests', async () => {
 
   it('Test 03 - should the Connect button be enabled after click on an element', async () => {
     const secondElement = page.getElementFromGridContainer().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(secondElement);
+    await browserWaitHelper.waitForElementToBeClickable(
+      secondElement,
+      'Second element from grid is not clickable'
+    );
 
     await secondElement.click();
     await browser.driver.sleep(sleepTime);
@@ -64,7 +79,10 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(thirdElement);
+    await browserWaitHelper.waitForElementToBeClickable(
+      thirdElement,
+      'Third element from grid is not clickable'
+    );
 
     await thirdElement.click();
     await browser.driver.sleep(sleepTime);
@@ -76,7 +94,10 @@ describe('Node solver App - advanced tests', async () => {
     const elementsFromGridContainer = await page.getPropertiesFromGridContainer(
       thirdElementIndex
     );
-    await browserWaitHelper.waitForElement(elementsFromGridContainer);
+    await browserWaitHelper.waitForElementToBeVisible(
+      elementsFromGridContainer,
+      'Details from third element from grid are not visible'
+    );
 
     const elementsFromDetailAreaCount = elementsFromDetailArea.length;
 
@@ -105,7 +126,10 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(thirdElement);
+    await browserWaitHelper.waitForElementToBeClickable(
+      thirdElement,
+      'Third element from grid is not clickable'
+    );
 
     await thirdElement.click();
     await browser.driver.sleep(sleepTime);
@@ -130,10 +154,16 @@ describe('Node solver App - advanced tests', async () => {
     const thirdElement = page
       .getElementFromGridContainer()
       .get(thirdElementIndex);
-    await browserWaitHelper.waitForElementToBeClickable(thirdElement);
+    await browserWaitHelper.waitForElementToBeClickable(
+      thirdElement,
+      'Third element from grid is not clickable'
+    );
 
     await thirdElement.click();
-    await browserWaitHelper.waitForButton(page.getImageFromDetailArea());
+    await browserWaitHelper.waitForElementToBePresent(
+      page.getImageFromDetailArea(),
+      'Image from detail area is not present'
+    );
   });
 
   afterEach(async () => {

@@ -67,12 +67,18 @@ describe('Node solver App - basic tests', async () => {
 
   it('Test 05 - should find Connect button', async () => {
     const ele = await page.getConnectButton();
-    await browserWaitHelper.waitForButton(ele);
+    await browserWaitHelper.waitForElementToBePresent(
+      ele,
+      'Connect button is not present'
+    );
   });
 
   it('Test 06 - should find Cancel button', async () => {
     const ele = await page.getCancelButton();
-    await browserWaitHelper.waitForButton(ele);
+    await browserWaitHelper.waitForElementToBePresent(
+      ele,
+      'Cancel button is not present'
+    );
   });
 
   it('Test 07 - should display Connect text', async () => {
