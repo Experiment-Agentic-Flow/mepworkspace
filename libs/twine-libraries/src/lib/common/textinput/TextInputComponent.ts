@@ -111,7 +111,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return '#363545';
   }
 
-  constructor(private changeDetectionRef: ChangeDetectorRef) { }
+  constructor(private changeDetectionRef: ChangeDetectorRef) {}
 
   ngOnChanges(changes: SimpleChanges) {
     //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
@@ -128,8 +128,7 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
     return this._title;
   }
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   ngAfterViewInit() {
     this.initialized.emit();
@@ -322,17 +321,19 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
         if (i.type == 'text') tabToInputs.push(i);
       });
 
-      let index = -1;
-      let activeIndex = tabToInputs.indexOf(activeElement);
-      if (reverseDirection) {
-        if (activeIndex == 0) index = tabToInputs.length - 1;
-        else index = activeIndex - 1;
-      } else {
-        index = (activeIndex + 1) % tabToInputs.length;
-      }
+      if (tabToInputs) {
+        let index = -1;
+        let activeIndex = tabToInputs.indexOf(activeElement);
+        if (reverseDirection) {
+          if (activeIndex == 0) index = tabToInputs.length - 1;
+          else index = activeIndex - 1;
+        } else {
+          index = (activeIndex + 1) % tabToInputs.length;
+        }
 
-      if (index >= 0 && index < tabToInputs.length) {
-        nextInput = tabToInputs[index];
+        if (index >= 0 && index < tabToInputs.length) {
+          nextInput = tabToInputs[index];
+        }
       }
     } catch (ex) {
       // TODO: what to do?
