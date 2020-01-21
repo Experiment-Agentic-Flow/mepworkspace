@@ -32,13 +32,18 @@
   border-top: 1px solid $col_gray_1;
 }
 
-// assign schedule items list selection column width
+// col width for assign schedule items list selection
 ::ng-deep #assign-schedule-grid .dx-datagrid-rowsview .dx-command-select {
   width: 40px;
   min-width: 40px;
 }
 
-// assign schedule items list selection column header bg color
+// bg color for assign schedule items list selection column header 
 ::ng-deep #assign-schedule-grid .dx-datagrid-headers .dx-command-select {
   background-color: $col_gray_half;
+}
+
+// remove 1px border on header from apps\hcui\src\styles\hcui-devextreme-styles\dx-list-overrides.scss
+::ng-deep #assign-schedule-grid .dx-datagrid-headers {
+  border: 0;
 }
