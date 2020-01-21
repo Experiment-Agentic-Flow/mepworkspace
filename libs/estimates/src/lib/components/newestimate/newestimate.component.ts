@@ -77,7 +77,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
 
-    customerFacade.region$.pipe(take(1)).subscribe((region) => this.region = region);
+    customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => this.region = companySettings.region);
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 

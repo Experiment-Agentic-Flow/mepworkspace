@@ -36,8 +36,8 @@ describe('RegionSelectionComponent', () => {
     get selectedCustomer$() {
       return of(<any>{ accountId: 'testId123' });
     },
-    get region$() {
-      return of(null);
+    get companySettings$() {
+      return of(<any>{ region: null });
     },
     addCompanySettings() {}
   };
@@ -93,7 +93,7 @@ describe('RegionSelectionComponent', () => {
 
   it('should set isRegionSaved true and change selectBoxPlaceholder for defined region on init', () => {
     const customerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'region$').and.returnValue(of('UK'));
+    spyOnProperty(customerFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
 
     fixture = TestBed.createComponent(RegionSelectionComponent);
     component = fixture.componentInstance;

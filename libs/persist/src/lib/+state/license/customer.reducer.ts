@@ -1,5 +1,6 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
+import { CompanySettings } from '../../license/models/company-settings.model';
 
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
@@ -21,7 +22,7 @@ export interface CustomerState {
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
-  region: Region;
+  companySettings: CompanySettings;
   customer: Customer;
   isCompanySettingsPending : boolean
 }
@@ -32,7 +33,7 @@ export const initialStateCust: CustomerState = {
   deletedUserIndex: -1,
   selectedId: null,
   customer: null,
-  region: null,
+  companySettings: <CompanySettings> { region: null },
   isCompanySettingsPending: false
 };
 
@@ -81,7 +82,7 @@ export function customerReducer(
     case CustomerActionTypes.CompanySettingsLoaded: {
       state = {
         ...state,
-        region: action.payload.region,
+        companySettings: action.payload,
         isCompanySettingsPending: false
       };
       break;
@@ -94,7 +95,7 @@ export function customerReducer(
       };
       break;
     }
-    
+
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,
