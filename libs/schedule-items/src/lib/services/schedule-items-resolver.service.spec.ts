@@ -6,7 +6,6 @@ import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.fac
 import { scheduleItemsLoadError, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess } from '../+state/schedule-items/schedule-items.actions';
 
 describe('Schedule Items Resolver Service', () => {
-  let subject: ScheduleItemsResolverService;
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
@@ -25,17 +24,18 @@ describe('Schedule Items Resolver Service', () => {
         provideMockActions(() => actions$)
       ]
     });
-
-    subject = TestBed.get(ScheduleItemsResolverService);
   });
 
   it('should be created', () => {
+    const subject = TestBed.get(ScheduleItemsResolverService);
+
     expect(subject).toBeTruthy();
   });
 
-  it('should request to load the schedule items', () => {
+  it('should load the schedule items', () => {
     const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
     const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'loadAll');
+    const subject = TestBed.get(ScheduleItemsResolverService);
 
     subject.resolve(<any>{}, <any>{});
 
@@ -43,6 +43,7 @@ describe('Schedule Items Resolver Service', () => {
   });
 
   it('should have emitted ONLY when both the schedule items and item types are loaded successfully', () => {
+    const subject = TestBed.get(ScheduleItemsResolverService);
 
     let hasSucceeded = false;
     subject.resolve(<any>{}, <any>{}).subscribe(
@@ -58,6 +59,8 @@ describe('Schedule Items Resolver Service', () => {
   });
 
   it('should not have emitted but thrown an error when there is an error loading the schedule items', () => {
+    const subject = TestBed.get(ScheduleItemsResolverService);
+
     let hasError = false;
     subject.resolve(<any>{}, <any>{}).subscribe(
       () => { },
