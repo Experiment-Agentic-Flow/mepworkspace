@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildRegionalSettings } from './customer.actions';
+import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildCompanySettings } from './customer.actions';
 import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
@@ -209,13 +209,13 @@ describe('CustomerFacade', () => {
       expect(emits[0]).toEqual(isWaitingForSettings);
     });
 
-    it('addCompanySettings() should dispatch a BuildRegionalSettings action', () => {
+    it('addCompanySettings() should dispatch a BuildCompanySettings action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
       facade.addCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(BuildRegionalSettings));
+      expect(action).toEqual(jasmine.any(BuildCompanySettings));
     });
 
     it('loadCompanySettings() should dispatch a LoadCompanySettings action when region is null', () => {
