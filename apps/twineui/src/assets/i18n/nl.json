@@ -52,7 +52,6 @@
     },
     "settingLevel": {
       "settingLevelLabel": "nl - Hierarchy Level {{value}}",
-      "settingLevelPlaceHolder": "nl - Hierarchy Level {{value}}",
       "settingLevelValue": "nl - Level {{value}}"
   }
   },
@@ -68,7 +67,7 @@
     "enableMultiDimension": "nl - Enable multi-dimensional pricing for items",
     "costCenterLabelName": "nl - Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "muliPricingOn": "nl - By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "nl - Cost Library [{0}]"
+    "defaultCostLibraryName": "nl - Cost Library [{{value}}]"
   },
   "wbsCL": {
     "escTextWbs": "nl - Esc",
@@ -78,7 +77,7 @@
     "wbsCreateInfo": "nl - To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "nl - WBS Hierarchy Levels",
     "createButtonWbs": "nl - CREATE",
-    "defaultHierarchyName": "nl - Work Breakdown Structure [[[0]]]",
+    "defaultHierarchyName": "nl - Work Breakdown Structure [{{value}}]",
     "defaultWbsTypeName": "nl - Level {{value}}",
     "defaultWbsTypeLabel": "nl - Hierarchy Level {{value}}"
   },
@@ -86,7 +85,7 @@
     "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
       "title": "nl - Cost Libraries",
-      "addButton": "nl - + ADD COST LIBRARY",
+      "addButton": "nl - ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",
         "moreButton": {
@@ -96,7 +95,7 @@
         "modalPopup": {
           "deleteConfirmationTitle": "nl - Confirm Delete Cost Library",
           "deleteConfirmationDescription": "nl - Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
-          "deleteText": "nl - Type \"delete\" to confirm "
+          "deleteText": "nl - Type \"{{value}}\" to confirm "
         },
         "snackBar": {
           "successfullyDeleted": "nl - Cost library successfully deleted",
@@ -124,7 +123,7 @@
         "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
         "deleteWbsConfirmationTitle": "nl - Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "nl - Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-        "deleteText": "nl - Type \"delete\" to confirm"
+        "deleteText": "nl - Type \"{{value}}\" to confirm"
       },
       "moreButton": {
         "enableSharing": "nl - Enable WBS Table Sharing",
@@ -154,7 +153,7 @@
       "CostCategoryCantChangeWarningParagraph": "nl - Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
       "CostTypeCantChangeWarningTitle": "nl - Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
-      "deleteText": "nl - Type \"delete\" to confirm "
+      "deleteText": "nl - Type \"{{value}}\" to confirm "
     }
   },
   "units": {

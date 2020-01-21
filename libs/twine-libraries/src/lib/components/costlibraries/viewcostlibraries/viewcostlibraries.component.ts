@@ -102,7 +102,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
     return available;
   }
 
-  moreClicked(key: string, costLibrary: CostLibraryDto, deleteInput: HTMLInputElement) {
+  moreClicked(key: string, costLibrary: CostLibraryDto) {
     if (key == 'delete') {
       this.showDeletePopup(costLibrary);
     }
@@ -161,14 +161,14 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
   showCostLibraryDeleteConfirmModal() {
     if (this.costLibraryDeleteConfirmModal) {
       const data = new ConfirmModalData();
-      data.width = "400px";
+      data.width = "500px";
 
       data.title = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [this.translation.translate('libraries.costLibraries.view.modalPopup.deleteConfirmationDescription')];
 
-      data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText');
       data.confirmText = this.translation.translate('delete');
-
+      data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
+      
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
 
