@@ -44,7 +44,8 @@ export const environment = {
   unitURI: "https://services.trimbleplatform.com/units",
   wbsURI: "https://services.trimbleplatform.com/workbreakdowns",
 
-  logRocketProjectId: "zszmdn/twine-prod"
+  logRocketProjectId: "zszmdn/twine-prod",
+  companySettingsURI:  "https://services.trimbleplatform.ninja/companysettings"
 
 };
 

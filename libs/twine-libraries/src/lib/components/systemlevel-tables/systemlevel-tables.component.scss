@@ -35,11 +35,10 @@
 }
 
 .status-text {
-  top: 9px;
-  right: 6px;
-  font-size: 14px;
-  margin-left: 30px;
+  margin-left: 25px;
   font-style: normal;
+  display: flex;
+  width: max-content;
 }
 
 .offline-indicator {
@@ -165,6 +164,7 @@
   .more-menu {
     padding-top: 5px;
     outline: none !important;
+    align-items: center;
   }
 }
 

@@ -15,7 +15,7 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
-
+    //TODO: change the identifier in the region-selection component also
     finalRequest = request.clone({
       setHeaders: {
         Luckins: `CustomerIdentifier 94940055004600E4989D000059DF01070007B70037AAD559 ClientIPAddress ${this.currentIp}`
