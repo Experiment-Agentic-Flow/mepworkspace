@@ -40,7 +40,6 @@ import { BreakglobalComponent } from './components/breakglobal/breakglobal.compo
 import { BreakremoveComponent } from './components/breakremove/breakremove.component';
 import { BreaksystemComponent } from './components/breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from './components/breakdrawing/breakdrawing.component';
-import { BreakswitchComponent } from './components/breakswitch/breakswitch.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DirectlaborComponent } from './components/directlabor/directlabor.component';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
@@ -110,7 +109,6 @@ export const closeoutRoutes: Route[] = [
     BreakremoveComponent,
     BreaksystemComponent,
     BreakdrawingComponent,
-    BreakswitchComponent,
     DirectlaborComponent
   ]
 })

@@ -24,7 +24,7 @@
     {{ t('breakdown') }}
   </div>
   <div class="select-delete-breakdown">
-    <dx-select-box [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
+    <dx-select-box [disabled]="!enableDropdown" maxLength="2" [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
     </dx-select-box>
     <div [class.disabled]="!enableTrashIcon" title="{{ t('removeBreakdown') }}" (click)="$event.stopPropagation(); removeBreakdown()"
       class="trash-holder">
