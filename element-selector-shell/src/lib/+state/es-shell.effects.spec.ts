@@ -21,7 +21,7 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 
-describe('ESEfects', () => {
+describe('ESEffects', () => {
   let esEffects: ESEffects;
   let actions$: Observable<any>;
 
@@ -391,5 +391,45 @@ describe('ESEfects', () => {
     esEffects.loadSelectablePropertiesHeader$.subscribe(expectedResult => {
       expect((expectedResult as any).newError.message).toEqual('err');
     });
+  });
+
+  it('loadEditComponent$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.loadToBeEditedComponent({ id: 'test' })
+    });
+
+    const service = TestBed.get(DataAccessMsdsService);
+
+    spyOn(service, 'getProductById').and.returnValue(cold('#', {}, 'Error'));
+
+    expect(esEffects.loadEditComponent$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: 'Error' })
+      })
+    );
+  });
+
+  it('loadEditComponent$', () => {
+    actions$ = hot('-a', {
+      a: actions.loadToBeEditedComponent({
+        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+      })
+    });
+
+    const service = TestBed.get(DataAccessMsdsService);
+    spyOn(service, 'getProductById').and.returnValue(
+      of({ id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} })
+    );
+
+    expect(esEffects.loadEditComponent$).toBeObservable(
+      hot('-a', {
+        a: actions.loadToBeEditedComponentSuccess({
+          editComponent: {
+            id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+            catalogArticle: {}
+          }
+        })
+      })
+    );
   });
 });

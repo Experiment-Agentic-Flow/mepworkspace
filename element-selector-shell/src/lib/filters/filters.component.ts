@@ -36,6 +36,9 @@ export class FiltersComponent implements OnInit {
   inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
+    private readonly editCompStore: Store<
+      fromESShellReducer.EditComponentState
+    >,
     private readonly filterService: FiltersService
   ) {}
 
@@ -51,10 +54,26 @@ export class FiltersComponent implements OnInit {
             this.categories = translatedData;
 
             if (this.categories && data.fitting) {
-              this.currentFitting =
-                this.categories.find(f => f.id === data.fitting) ||
-                this.categories[0];
+              this.editCompStore
+                .pipe(select(fromESShellReducer.getEditComponent))
+                .subscribe(editComponent => {
+                  if (editComponent) {
+                    const foundCategory = this.categories.find(
+                      category =>
+                        category.id ===
+                        editComponent.attributeSets.item.data.category.toLowerCase()
+                    );
+                    if (foundCategory) {
+                      this.selectFitting(foundCategory);
+                    }
+                  }
+                });
 
+              if (this.currentFitting) {
+                this.currentFitting =
+                  this.categories.find(f => f.id === data.fitting) ||
+                  this.categories[0];
+              }
               if (UserConfig.pipesCategory === data.fitting) {
                 this.isFitting = false;
               }
@@ -90,26 +109,29 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  selectFitting(fitting: { id: string; name: string }) {
+    if (
+      !this.currentFitting ||
+      (this.currentFitting && this.currentFitting.name !== fitting.name)
+    ) {
+      this.currentFitting = fitting;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeFitting({
+          newFitting: fitting.id
+        })
+      );
+    }
+  }
+
   /**
    * Selects fitting
    * TO_DO RAI duplicate code with selectDiscipline
    */
-  selectFitting(event: any) {
+  selectFittingByEvent(event: any) {
     if (!event.itemData) {
       return;
     }
-
-    if (
-      !this.currentFitting ||
-      (this.currentFitting && this.currentFitting.name !== event.itemData.name)
-    ) {
-      this.currentFitting = event.itemData;
-      this.filtersStore.dispatch(
-        fromESShellAction.changeFitting({
-          newFitting: event.itemData.id
-        })
-      );
-    }
+    this.selectFitting(event.itemData);
   }
 
   /**

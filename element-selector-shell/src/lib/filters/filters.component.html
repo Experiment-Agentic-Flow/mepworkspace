@@ -62,7 +62,7 @@
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
-        (onItemClick)="selectFitting($event)"
+        (onItemClick)="selectFittingByEvent($event)"
         (onInput)="inputValueChange($event, categories)"
         showClearButton="true"
         (onFocusOut)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"

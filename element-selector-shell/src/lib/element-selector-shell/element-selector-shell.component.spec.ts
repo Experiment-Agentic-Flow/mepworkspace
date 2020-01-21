@@ -21,7 +21,10 @@ import { SharedButtonsModule } from '@contentselectorworkspacenew/shared/buttons
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Property,
+  DataAccessMsdsService
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
   ErrorState,
@@ -30,6 +33,8 @@ import {
   FiltersState,
   TrimbleIdState
 } from '../+state/es-shell.reducer';
+import { loadToBeEditedComponent } from '../+state/es-shell.actions';
+import { of } from 'rxjs';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -137,6 +142,7 @@ describe('ElementSelectorShellComponent', () => {
 
       providers: [
         ErrorHandlerService,
+        DataAccessMsdsService,
         provideMockStore({ initialState: mockedState }),
         UtilsService,
         {
@@ -203,6 +209,7 @@ describe('ElementSelectorShellComponent', () => {
     spyOn(component as any, 'setNumberOfPropertyColumns').and.callFake(
       () => {}
     );
+    spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
 
     component.ngOnInit();
 
@@ -213,7 +220,25 @@ describe('ElementSelectorShellComponent', () => {
     );
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).loadEditComponent).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases(
+      ['46365c0c-9c48-49c4-a3d2-6db6165399a9', 1],
+      [undefined, 0],
+      [null, 0]
+    )
+    .it('loadEditComponent', (trimbleId, timesHaveBeenCalled) => {
+      UserConfig.trimbleIdEditMode = trimbleId;
+      spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(
+        () => {}
+      );
+      component.loadEditComponent();
+      expect(
+        (component as any).storeEditComponent.dispatch
+      ).toHaveBeenCalledTimes(timesHaveBeenCalled);
+    });
 
   using
     .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])

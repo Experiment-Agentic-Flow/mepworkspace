@@ -6,10 +6,12 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
+import * as fromESShellAction from './../+state/es-shell.actions';
 
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -37,7 +39,11 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
+    private readonly storeSelProps: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private readonly storeEditComponent: Store<fromESState.EditComponentState>,
+    private readonly dataService: DataAccessMsdsService
   ) {}
 
   /**
@@ -46,11 +52,26 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+    UserConfig.trimbleIdEditMode = '0f714ab3-1851-40bb-bbec-685dde5ae509';
 
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
     this.setError();
+    this.loadEditComponent();
+  }
+
+  /**
+   * Loads edit component
+   */
+  loadEditComponent() {
+    if (UserConfig.trimbleIdEditMode) {
+      this.storeEditComponent.dispatch(
+        fromESShellAction.loadToBeEditedComponent({
+          id: UserConfig.trimbleIdEditMode
+        })
+      );
+    }
   }
 
   /**

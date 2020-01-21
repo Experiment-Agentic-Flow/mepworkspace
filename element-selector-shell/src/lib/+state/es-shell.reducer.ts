@@ -62,6 +62,13 @@ export interface TrimbleIdState {
   trimbleId: string;
 }
 
+/**
+ * Trimble id state interface
+ */
+export interface EditComponentState {
+  editComponent: any;
+}
+
 // ------------------------------------------- Initial States  -------------------------------------------
 /**
  * Initial Error State
@@ -105,6 +112,13 @@ export const initialSelectablePropertiesState: SelectablePropertiesState = {
  */
 export const initialTrimbleIdState: TrimbleIdState = {
   trimbleId: ''
+};
+
+/**
+ * Initial Edit Component State
+ */
+export const initialEditComponentState: EditComponentState = {
+  editComponent: undefined
 };
 
 // ------------------------------------------- Selectors  -------------------------------------------
@@ -185,6 +199,16 @@ export const getTrimbleId = createSelector(
 export const getSelectablePropertiesLoadingScreen = createSelector(
   getSelectablePropsState,
   (state: SelectablePropertiesState) => state.showSelectablePropertiesLoading
+);
+
+// EDIT COMPONENT SECTION
+export const getEditComponentState = createFeatureSelector<EditComponentState>(
+  'EditComponent'
+);
+
+export const getEditComponent = createSelector(
+  getEditComponentState,
+  (state: EditComponentState) => state.editComponent
 );
 
 // REDUCERS
@@ -306,6 +330,17 @@ const trimbleIdReducer = createReducer(
   )
 );
 
+const editComponentReducer = createReducer(
+  initialEditComponentState,
+  on(
+    ESActions.loadToBeEditedComponentSuccess,
+    (state, { editComponent }): EditComponentState => ({
+      ...state,
+      editComponent
+    })
+  )
+);
+
 // reducers
 export function reducerError(
   state: ErrorState | undefined,
@@ -340,4 +375,11 @@ export function reducerTrimbleId(
   action: Action
 ): TrimbleIdState {
   return trimbleIdReducer(state, action);
+}
+
+export function reducerEditComponent(
+  state: EditComponentState | undefined,
+  action: Action
+): EditComponentState {
+  return editComponentReducer(state, action);
 }

@@ -22,7 +22,9 @@ import {
   getTrimbleId,
   getTreeViewLoadingScreen,
   getSelectablePropertiesLoadingScreen,
-  getFittings
+  getFittings,
+  initialEditComponentState,
+  reducerEditComponent
 } from './es-shell.reducer';
 import {
   MeasureUnit,
@@ -94,7 +96,8 @@ describe('ESShell Reducer', () => {
       selectablePropertiesContent: testSelectablePropContent,
       selectablePropertiesHeader: testSelectablePropHeader,
       components: [],
-      showSelectablePropertiesLoading: false
+      showSelectablePropertiesLoading: false,
+      noContent: false
     },
     Filters: {
       discipline: 'test_discipline',
@@ -106,6 +109,28 @@ describe('ESShell Reducer', () => {
       trimbleId: 'test_trimbleId'
     }
   };
+
+  describe('EditComponent', () => {
+    it('undefined error state', () => {
+      const result = reducerEditComponent(undefined, {} as any);
+      expect(result).toEqual(initialEditComponentState);
+    });
+
+    using
+      .cases(
+        [{} as any, initialEditComponentState.editComponent],
+        [
+          ESActions.loadToBeEditedComponentSuccess({
+            editComponent: newValue
+          }),
+          newValue
+        ]
+      )
+      .it('actions', (action, expectedEditComponent) => {
+        const result = reducerEditComponent(initialEditComponentState, action);
+        expect(result.editComponent).toBe(expectedEditComponent);
+      });
+  });
 
   describe('Error', () => {
     it('undefined error state', () => {
@@ -309,13 +334,17 @@ describe('ESShell Reducer', () => {
         ],
         [
           ESActions.showTreeViewLoadingScreen({
-            showTreeViewLoading: false, manufacturers: testManufacturers, noContent: false
+            showTreeViewLoading: false,
+            manufacturers: testManufacturers,
+            noContent: false
           }),
           testManufacturers
         ],
         [
           ESActions.showTreeViewLoadingScreen({
-            showTreeViewLoading: true, manufacturers: [], noContent: true
+            showTreeViewLoading: true,
+            manufacturers: [],
+            noContent: true
           }),
           initialTreeViewState.manufacturers
         ]
