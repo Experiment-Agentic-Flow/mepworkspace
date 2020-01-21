@@ -8,28 +8,16 @@ export class BrowserWaitHelper {
   readonly timeout = 5000;
   readonly EC = protractor.ExpectedConditions;
 
-  async waitForElement(ele) {
-    await browser.wait(
-      this.EC.visibilityOf(ele),
-      this.timeout,
-      'Element taking too long to appear.'
-    );
+  async waitForElementToBeVisible(ele, txt) {
+    await browser.wait(this.EC.visibilityOf(ele), this.timeout, txt);
   }
 
-  async waitForButton(ele) {
-    await browser.wait(
-      this.EC.presenceOf(ele),
-      this.timeout,
-      `${ele.getText()} button is not present.`
-    );
+  async waitForElementToBePresent(ele, txt) {
+    await browser.wait(this.EC.presenceOf(ele), this.timeout, txt);
   }
 
-  async waitForElementToBeClickable(ele) {
-    await browser.wait(
-      this.EC.elementToBeClickable(ele),
-      this.timeout,
-      'Element is not clickable.'
-    );
+  async waitForElementToBeClickable(ele, txt) {
+    await browser.wait(this.EC.elementToBeClickable(ele), this.timeout, txt);
   }
 
   async waitForTextToBePresentInElement(ele, txt) {
