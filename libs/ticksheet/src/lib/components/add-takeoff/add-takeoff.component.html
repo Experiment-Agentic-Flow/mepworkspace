@@ -95,7 +95,7 @@
                 (click)="createCustomItem(search || '', newTakeoff.picklistId)"
               >
                 {{ t('searchAndCreateItem')
-                }}<span *ngIf="search != null && search.length > 0">: "{{ t('search') }}"</span>
+                }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
               </div>
             </ng-template>
           </ng-select>
