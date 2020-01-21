@@ -21,31 +21,65 @@ describe('ScheduleItemsService', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('saveScheduleItem should make a request to the correct endpoint with the item to be saved', () => {
-    const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-    config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
-
-    const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-    const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-
-    subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' }).subscribe();
-
-    const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitem');
-    expect(req.request.body).toEqual({ id: 'scheduleitem-id' });
-    expect(req.request.method).toEqual('POST');
+  describe('Load Schedule Items', () => {
+    it('should emit a list of items for the specified estimate when succesfully fetched from the API endpoint', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.loadScheduleItems('estimate-id').subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/listscheduleitems/estimate-id');
+      expect(req.request.method).toEqual('GET');
+    });
   });
 
-  it('saveScheduleItemType should make a request to the correct endpoint with the item type to be saved', () => {
-    const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-    config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+  describe('Load Schedule Item Types', () => {
+    it('should emit a list of types for the specified estimate when succesfully fetched from the API endpoint', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.loadScheduleItemTypes('estimate-id').subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/listscheduleitemtypes/estimate-id');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+  
+  describe('Save Schedule Item', ()=> {
+    it('should make a request to the correct correct API endpoint with the item to be saved', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' }).subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitem');
+      expect(req.request.body).toEqual({ id: 'scheduleitem-id' });
+      expect(req.request.method).toEqual('POST');
+    });
+  });
 
-    const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-    const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-
-    subject.saveScheduleItemType(<any>{ id: 'schedule-item-type-id', name: 'item-type' }).subscribe();
-
-    const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitemtype');
-    expect(req.request.body).toEqual({ id: 'schedule-item-type-id', name: 'item-type' });
-    expect(req.request.method).toEqual('POST');
+  describe('Save Schedule Item', ()=> {
+    it('should make a request to the correct API endpoint with the item type to be saved', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.saveScheduleItemType(<any>{ id: 'schedule-item-type-id', name: 'item-type' }).subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitemtype');
+      expect(req.request.body).toEqual({ id: 'schedule-item-type-id', name: 'item-type' });
+      expect(req.request.method).toEqual('POST');
+    });
   });
 });

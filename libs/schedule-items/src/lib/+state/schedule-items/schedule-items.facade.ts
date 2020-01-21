@@ -3,7 +3,10 @@ import { select, Store } from '@ngrx/store';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
-import { ScheduleItem, ScheduleItemType } from '../../models/schedule-item.model';
+import { ScheduleItem } from '../../models/schedule-item.model';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import { map } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Injectable()
 export class ScheduleItemsFacade {
@@ -12,7 +15,7 @@ export class ScheduleItemsFacade {
   );
 
   scheduleItemTypes$ = this.store.pipe(
-    select(scheduleItemsQuery.getScheduleItemTypes)
+    select(scheduleItemsQuery.getScheduleItemTypes),
   );
 
   constructor(private store: Store<ScheduleItemsPartialState>) { }

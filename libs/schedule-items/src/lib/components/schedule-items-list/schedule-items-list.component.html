@@ -27,7 +27,7 @@
       </dxi-column>
 
       <dxi-column dataField="description" headerCellTemplate="descHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'" [width]="300"
+        [cssClass]="'editable-cell'" [width]="280"
         [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
         <dxi-validation-rule 
           type="required" 
@@ -35,10 +35,10 @@
         </dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader"
+      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" cellTemplate="itemTypeCell"
         [cssClass]="'editable-cell'" [width]="150"
         [editorOptions]="lookupColumnOptions"
-        [showEditorAlways]="true">
+        [showEditorAlways]="false">
         <dxo-lookup
           [dataSource]="itemTypes"
           valueExpr="id"
@@ -47,7 +47,7 @@
         <dxi-validation-rule type="required" message="item Type required"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="labor" headerCellTemplate="laborHeader" cellTemplate="defaultCell" 
+      <dxi-column dataField="laborHours" headerCellTemplate="laborHeader" cellTemplate="defaultCell" 
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.000', step:0, onKeyPress: onKeyPress }">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
@@ -55,7 +55,7 @@
           message="{{ t('laborRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
+      <dxi-column dataField="unitPrice" headerCellTemplate="priceHeader" cellTemplate="defaultCell"
         [cssClass]="'editable-cell'" [width]="100"
         [editorOptions]="{format: '#0.00', step:0, onKeyPress: onKeyPress }">
         <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
@@ -63,8 +63,8 @@
           message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" cellTemplate="defaultCell"
-        [cssClass]="'editable-cell'">
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader"
+        [cssClass]="'editable-cell'" [showEditorAlways]="false">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description"></dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
@@ -91,6 +91,10 @@
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
+      </div>
+
+      <div *dxTemplate="let cell of 'itemTypeCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+        {{ getItemTypeName(cell.data) }}
       </div>
 
     </dx-data-grid>
