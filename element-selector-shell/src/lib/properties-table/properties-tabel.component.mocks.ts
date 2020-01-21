@@ -606,7 +606,9 @@ export class PropertiesTableComponentMocks {
   static get dataQueryResultWithcCompletProperties() {
     // return a full complete request; the last two sheets have complete data
     return [
-      ...this.doubleTeeList,
+      // TO_DO_RAI
+      // ...this.doubleTeeList,
+      ...this.dataQuery,
       {
         ...this.incompletDoubleTeeDiameters28And18,
         attributeSets: {
@@ -642,6 +644,799 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  private static readonly dataQuery = [
+    {
+      id: 'e9974939-be09-4eac-a9d2-7c7c16e07c90',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross Distributor F/F/F/F 18-18-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 16,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 16,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 18,
+            Diameter2Description: '18',
+            Length2: 16,
+            ExternalLength2: 20,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 18,
+            Diameter1Description: '18',
+            Length1: 16,
+            ExternalLength1: 20,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343412431',
+            ManufacturerArtNo: '1241811815.1',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross Distributor F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'Cross Distributor',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'e9974939-be09-4eac-a9d2-7c7c16e07c90_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: 'd75a6747-d16f-4b79-ab0a-28d1ca9d1fad',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 18-18-12-12',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 12,
+            Diameter4Description: '12',
+            Length4: 42.5,
+            ExternalLength4: 16,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 12,
+            Diameter3Description: '12',
+            Length3: 42.5,
+            ExternalLength3: 16,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 18,
+            Diameter2Description: '18',
+            Length2: 17,
+            ExternalLength2: 20,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 18,
+            Diameter1Description: '18',
+            Length1: 17,
+            ExternalLength1: 20,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334818',
+            ManufacturerArtNo: '1241801812',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'd75a6747-d16f-4b79-ab0a-28d1ca9d1fad_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: '45c608cb-29d1-4322-8901-4b69dc538b4b',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 22-22-12-12',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 12,
+            Diameter4Description: '12',
+            Length4: 42.5,
+            ExternalLength4: 16,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 12,
+            Diameter3Description: '12',
+            Length3: 42.5,
+            ExternalLength3: 16,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 22,
+            Diameter2Description: '22',
+            Length2: 11,
+            ExternalLength2: 24,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 22,
+            Diameter1Description: '22',
+            Length1: 11,
+            ExternalLength1: 24,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334832',
+            ManufacturerArtNo: '1241802212',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            '45c608cb-29d1-4322-8901-4b69dc538b4b_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: 'fd689278-756f-4ad1-b54e-fb915a3c5b7b',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross Distributor F/F/F/F 15-15-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 16,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 16,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 15,
+            Diameter2Description: '15',
+            Length2: 16,
+            ExternalLength2: 18,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 15,
+            Diameter1Description: '15',
+            Length1: 16,
+            ExternalLength1: 18,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343412424',
+            ManufacturerArtNo: '12418115.1',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross Distributor F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'Cross Distributor',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'fd689278-756f-4ad1-b54e-fb915a3c5b7b_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: '2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 18-18-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 42.5,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 42.5,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 18,
+            Diameter2Description: '18',
+            Length2: 16,
+            ExternalLength2: 20,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 18,
+            Diameter1Description: '18',
+            Length1: 16,
+            ExternalLength1: 20,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334825',
+            ManufacturerArtNo: '1241801815',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            '2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: 'd4ff3c35-d0f8-401e-9833-9020366c0d5f',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross Distributor F/F/F/F 22-22-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 16,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 16,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 22,
+            Diameter2Description: '22',
+            Length2: 16,
+            ExternalLength2: 24,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 22,
+            Diameter1Description: '22',
+            Length1: 16,
+            ExternalLength1: 24,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343412448',
+            ManufacturerArtNo: '1241812215.1',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross Distributor F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'Cross Distributor',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'd4ff3c35-d0f8-401e-9833-9020366c0d5f_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: 'aa60a0f5-379a-40b6-8beb-3b9f826a03f1',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 15-15-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 42.5,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 42.5,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 15,
+            Diameter2Description: '15',
+            Length2: 18,
+            ExternalLength2: 18,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 15,
+            Diameter1Description: '15',
+            Length1: 18,
+            ExternalLength1: 18,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334795',
+            ManufacturerArtNo: '12418015',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'aa60a0f5-379a-40b6-8beb-3b9f826a03f1_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: '82929670-4e5d-407b-8e1f-adbaffed5552',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross Distributor F/F/F/F 28-28-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 16,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 16,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 28,
+            Diameter2Description: '28',
+            Length2: 19,
+            ExternalLength2: 27,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 28,
+            Diameter1Description: '28',
+            Length1: 19,
+            ExternalLength1: 27,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343412455',
+            ManufacturerArtNo: '1241812815.1',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross Distributor F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'Cross Distributor',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            '82929670-4e5d-407b-8e1f-adbaffed5552_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: 'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 22-22-15-15',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 15,
+            Diameter4Description: '15',
+            Length4: 42.5,
+            ExternalLength4: 18,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 15,
+            Diameter3Description: '15',
+            Length3: 42.5,
+            ExternalLength3: 18,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 22,
+            Diameter2Description: '22',
+            Length2: 16,
+            ExternalLength2: 24,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 22,
+            Diameter1Description: '22',
+            Length1: 16,
+            ExternalLength1: 24,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334849',
+            ManufacturerArtNo: '1241802215',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
+        }
+      }
+    },
+    {
+      id: '18b98f3f-5953-44fb-9acc-2f0236d64966',
+      attributeSets: {
+        item: {
+          data: {
+            name: 'Cross F/F/F/F 15-15-12-12',
+            manufacturer: 'a51fb1b0-3b93-40e5-8aca-9196e1273816',
+            productLine: '431d0a82-6c5e-444c-bc42-99d6f2f9d0bf',
+            sheet: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
+            usage: 'Piping',
+            category: 'DOUBLETEE',
+            subcategory: 'STANDARD'
+          }
+        },
+        catalogArticle: {
+          data: {
+            Angle3: 90,
+            Angle4: -90,
+            ZAngle3: 0,
+            ZAngle4: 0,
+            ConnectionType4: 32,
+            Diameter4: 12,
+            Diameter4Description: '12',
+            Length4: 42.5,
+            ExternalLength4: 16,
+            OuterDiameter4: 0,
+            OuterDiameterLength4: 0,
+            ConnectionType3: 32,
+            Diameter3: 12,
+            Diameter3Description: '12',
+            Length3: 42.5,
+            ExternalLength3: 16,
+            OuterDiameter3: 0,
+            OuterDiameterLength3: 0,
+            ConnectionType2: 32,
+            Diameter2: 15,
+            Diameter2Description: '15',
+            Length2: 17,
+            ExternalLength2: 18,
+            OuterDiameter2: 0,
+            OuterDiameterLength2: 0,
+            ConnectionType1: 32,
+            Diameter1: 15,
+            Diameter1Description: '15',
+            Length1: 17,
+            ExternalLength1: 18,
+            OuterDiameter1: 0,
+            OuterDiameterLength1: 0,
+            BodyOuterDiameter: 0,
+            InsulationThickness: 0,
+            ArticleProviderName: 'SANHA GmbH & Co. KG',
+            GTIN: '4021343334801',
+            ManufacturerArtNo: '1241801512',
+            ManufacturerUrl:
+              'https://www.sanha.com/nl/about-sanha/downloads/brochures/',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'STANDARD',
+            Type: 'Cross F/F/F/F',
+            Language: 'EN-EN',
+            ProductSeries: 'FFFF',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
+        }
+      }
+    }
+  ];
+
   static get dataQueryResultWithoutDiam1Properties() {
     // returns an incomplete request; the last sheet misses Diameter1 and Diameter1Description properties
     return [
@@ -669,7 +1464,9 @@ export class PropertiesTableComponentMocks {
   static get dataQueryResultWithoutDiam2Properties() {
     // returns an incomplete request; the sheet before the last misses Diameter2 and Diameter2Description properties
     return [
-      ...this.doubleTeeList,
+      // TO_DO_RAI
+      // ...this.doubleTeeList,
+      ...this.dataQuery,
       this.incompletDoubleTeeDiameters28And18,
       {
         ...this.incompletDoubleTeeDiameters22And18,

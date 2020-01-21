@@ -826,9 +826,6 @@ describe('PropertiesTableComponent', () => {
 
         (component as any).filterSelectedColumns();
 
-        console.log(component.selectableProperties);
-        console.log(expectedSelectableProperties);
-
         expect(component.selectableProperties).toEqual(
           expectedSelectableProperties
         );
@@ -838,11 +835,11 @@ describe('PropertiesTableComponent', () => {
   it('test if focus is passes', () => {
     spyOn(component, 'passFocus').and.callThrough();
     spyOn(PropertiesTableComponentMocks.divMock, 'focus');
-    spyOn(document, 'getElementById').and.returnValue({
-      getElementsByClassName: className => {
+    spyOn(document, 'getElementById').and.returnValue(({
+      getElementsByClassName: () => {
         return PropertiesTableComponentMocks.collectionMock;
       }
-    } as HTMLElement);
+    } as unknown) as HTMLElement);
 
     component.passFocus(0);
     jasmine.clock().tick(50);
