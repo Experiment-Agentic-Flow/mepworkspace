@@ -23,6 +23,8 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from 'wijmo/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 const featureToggleData: any = {
   Twine_Estimate: true
@@ -78,7 +80,7 @@ describe('AppComponent', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule, FeatureToggleModule],
+      imports: [RouterTestingModule, MatIconModule, UiCommonModule, HttpClientModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
