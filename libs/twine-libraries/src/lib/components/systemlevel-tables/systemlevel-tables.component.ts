@@ -46,41 +46,46 @@ export class SystemlevelTablesComponent implements OnInit {
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',
-      name: this.translation.translate('libraries.systemLevelTables.tableName.costTypes'),
+      name: 'libraries.systemLevelTables.tableName.costTypes',
       status: true,
+      translationNeeded: true,
       elements: [
         {
           id: '',
-          name: this.translation.translate('libraries.systemLevelTables.tableName.costTypeTable'),
+          name: 'libraries.systemLevelTables.tableName.costTypeTable',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable',
           isOnline: false,
-          focused: false
+          focused: false,
+          translationNeeded: true
         }
       ]
     },
     {
       type: 'wbsType',
       status: true,
-      name: this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'),
+      name: 'libraries.systemLevelTables.tableName.wbsTable',
+      translationNeeded: true,
       elements: []
     },
     {
       type: 'units',
       status: true,
-      name: this.translation.translate('libraries.systemLevelTables.tableName.units'),
+      name: 'libraries.systemLevelTables.tableName.units',
+      translationNeeded: true,
       elements: [
         {
           id: '',
-          name: this.translation.translate('libraries.systemLevelTables.tableName.unitsTable'),
+          name: 'libraries.systemLevelTables.tableName.unitsTable',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/units/unitstable',
           isOnline: false,
-          focused: false
+          focused: false,
+          translationNeeded: true
         }
       ]
     }
@@ -124,7 +129,8 @@ export class SystemlevelTablesComponent implements OnInit {
               action: 'newPage',
               isOnline: wbsType.isOnline,
               route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
-              focused: false
+              focused: false,
+              translationNeeded: false
             });
           });
 
@@ -501,6 +507,7 @@ export class LibraryType {
   status: boolean;
   name: string;
   elements: LibraryElement[];
+  translationNeeded: boolean = false;
 }
 
 export class LibraryElement {
@@ -512,4 +519,5 @@ export class LibraryElement {
   route: string;
   isOnline: boolean;
   focused: boolean;
+  translationNeeded: boolean = false;
 }
