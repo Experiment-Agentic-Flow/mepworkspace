@@ -515,8 +515,8 @@ export class WbsItemRowComponent implements OnInit {
       data.title = this.translation.translate('wbs.modalPopup.deleteConfirmationTitle');
       data.paragraphs = [this.translation.translate('wbs.modalPopup.deleteConfirmationDescription')];
 
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
       data.confirmText = this.translation.translate('delete');
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');

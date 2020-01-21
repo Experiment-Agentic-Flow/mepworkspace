@@ -63,10 +63,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public allowFlat = false;
   public createHierarchyOfWbsTypes = true;
 
-  private defaultName = '';
-  private defaultWbsTypeName = '';
-  private defaultWbsTypeLabel = '';
-
   allWbsHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
 
@@ -110,15 +106,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   ngOnInit() {
-    this.defaultName = this.translation
-      .translate('wbsCL.defaultHierarchyName')
-      .replace('[[0]]', '{0}')
-      .trim();
-    this.defaultWbsTypeLabel = this.translation
-      .translate('wbsCL.defaultWbsTypeLabel')
-      .replace('[[0]]', '{0}')
-      .trim();
-
     if (this.hierarchyLevels.length == 0) {
       this.hierarchyAdd();
     }
@@ -261,18 +248,19 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     if (this.allWbsHierarchyNames.length) {
       while (true) {
+        let defaultName = this.translation.translate('wbsCL.defaultHierarchyName', { value: index });
         let existData = this.allWbsHierarchyNames.find(
-          wbsHierarchyName => wbsHierarchyName === this.defaultName.format(index.toString())
+          wbsHierarchyName => wbsHierarchyName === defaultName
         );
         if (!existData) {
-          this.name.value = this.defaultName.format(index.toString());
+          this.name.value = defaultName;
           return;
         } else {
           index++;
         }
       }
     } else {
-      this.name.value = this.defaultName.format(index.toString());
+      this.name.value = this.translation.translate('wbsCL.defaultHierarchyName', { value: index });
       return;
     }
   }
@@ -362,8 +350,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let levelNumberText = (levelIndex + 1).toString();
     hierarchyLevel.name = new TextInputLogic();
     hierarchyLevel.index = levelIndex;
-    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', {value: levelIndex + 1})
-    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', {value: levelNumberText})
+    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', { value: levelIndex + 1 })
+    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', { value: levelNumberText })
     hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
     hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
 

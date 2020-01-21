@@ -457,13 +457,13 @@ export class SystemlevelTablesComponent implements OnInit {
   showConfirmModalData() {
     if (this.wbsTypeDeleteConfirmModal) {
       const data = new ConfirmModalData();
-      data.width = "450px";
+      data.width = "500px";
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationTitle');
       data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription')];
 
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
       data.confirmText = this.translation.translate('delete');
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
 
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('ok');

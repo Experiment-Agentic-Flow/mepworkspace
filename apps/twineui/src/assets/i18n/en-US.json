@@ -52,7 +52,6 @@
     },
     "settingLevel": {
         "settingLevelLabel": "Hierarchy Level {{value}}",
-        "settingLevelPlaceHolder": "Hierarchy Level {{value}}",
         "settingLevelValue": "Level {{value}}"
     }
   },
@@ -68,7 +67,7 @@
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library [{0}]"
+    "defaultCostLibraryName": "Cost Library [{{value}}]"
   },
   "wbsCL": {
     "escTextWbs": "Esc",
@@ -78,7 +77,7 @@
     "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "WBS Hierarchy Levels",
     "createButtonWbs": "CREATE",
-    "defaultHierarchyName": "Work Breakdown Structure [[[0]]]",
+    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
     "defaultWbsTypeName": "Level {{value}}",
     "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
@@ -86,7 +85,7 @@
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
       "title": "Cost Libraries",
-      "addButton": "+ ADD COST LIBRARY",
+      "addButton": "ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",
         "moreButton": {
