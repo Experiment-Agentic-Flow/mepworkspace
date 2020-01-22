@@ -12,7 +12,7 @@
         [maxLength]="costTypeNameMaxLength + 1" [isCssMedium]="true" [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom" [title]="costType?.name" [isCssNoBorder]="true"
         (editingComplete)="saveOrUpdate()" [simulateNextInputControlOnEnter]="false" data-role="tagsinput"
-        [disabled]="isDisabled">
+        [disabled]="isDisabled" [isBubbleErrorToolTip]="true">
       </text-input>
     </div>
     <div class="col-4" style="width: 360px; ">
