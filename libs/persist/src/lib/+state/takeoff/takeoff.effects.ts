@@ -47,6 +47,13 @@ export class TakeoffEffects {
           action.payload.secondaryPayload.quantity = quantityVar;
         }
       }
+      //if no primaryPayload lets check to see if this is an edit from an existing ticksheet row
+      if(!action.payload.primaryPayload) {
+        const target = state.takeoff.list.find(x =>x.itemId === action.payload.itemId);
+        if(target && target.primaryPayload){
+          action.payload.primaryPayload =target.primaryPayload;
+        }
+      }
 
       if (action.payload.secondaryPayload) {
         action.payload.secondaryPayload.estimateId = state.estimates.selectedId;

@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
-import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
+import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 
 @Component({
@@ -128,15 +128,36 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   onTicksheetDataEvent(event: any) {
     const objectToSave: TakeoffViewModel = {
       groupId: this.activeDrawing.id,
-      itemId: event.id,
+      itemId: event.takeoff.id,
       auditType: 'composite',
-      primaryPayload: null,
-      secondaryPayload: event
+      primaryPayload: event.metrics ? this.extractRawShape(event.metrics) : null,
+      secondaryPayload: event.takeoff
     };
-
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
+
     this.takeoffFacade.saveTakeoff(objectToSave, null);
+    // this.takeoffFacade.runEnded(true);
   }
+
+  extractRawShape(objects) {
+    const rawShapes: CanvasObject[] = [];
+    for (const obj of objects) {
+      rawShapes.push(JSON.parse(obj.rawShape));
+    }
+    return rawShapes;
+  }
+  // onTicksheetDataEvent(event: any) {
+  //   const objectToSave: TakeoffViewModel = {
+  //     groupId: this.activeDrawing.id,
+  //     itemId: event.id,
+  //     auditType: 'composite',
+  //     primaryPayload: null,
+  //     secondaryPayload: event
+  //   };
+
+  //   objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
+  //   this.takeoffFacade.saveTakeoff(objectToSave, null);
+  // }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
     this.processCommandRequest(request);
