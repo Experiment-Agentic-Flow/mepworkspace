@@ -6,8 +6,8 @@ import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
 export class CloseoutGeneralExpensesPage {
 
   addOverheadButton = browser.element(by.id('btnAddGeneralExpense'));
-  newAddOverheadDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('input[role="textbox"]'));
-  deleteOverheadDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('.dx-template-wrapper .btn'));
+  newAddOverheadDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
+  deleteOverheadDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('.dx-template-wrapper .btn'));
   overheadsInitialCostFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(0);
   totalOverheadsCostFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(1);
   totalLabourHoursTitle = browser.element.all(by.css('.total-title')).get(0);

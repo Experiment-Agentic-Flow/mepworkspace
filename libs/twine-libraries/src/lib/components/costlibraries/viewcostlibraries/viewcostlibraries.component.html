@@ -1,4 +1,4 @@
-<div class="d-flex flex-row flex-wrap m-4 side-scrollbar">
+<div class="d-flex flex-row flex-wrap m-4 side-scrollbar" *transloco="let tl; read: 'libraries.costLibraries.view'">
   <ng-container *ngIf="costLibraryCollection != null">
     <div *ngFor="let lib of costLibraryCollection" id="cost-library-tile-view-card" class="cost-library-card mr-3">
       <div id="cost-library-card-default-image" class="cost-library-card-image" (click)="costLibraryNavigation(lib)"
@@ -17,47 +17,17 @@
             <span>{{ lib.name }}</span>
           </div>
           <div id="new-cost-libraries-card-owner-info" class="cost-library-owner-info useEllipses" data-placement="top">
-            <span>Owner: {{ lib.createdBy }}</span>
+            <span>{{'owner' | transloco }}: {{ lib.createdBy }}</span>
           </div>
           <div id="new-cost-libraries-card-date-info" class="cost-library-date-info useEllipses">
-            <span>Last Modified: {{ lib.lastModified | date: 'MMM dd y hh:mm:ss a' }}</span>
+            <span>{{'lastModified' | transloco }}: {{ lib.lastModified | date: 'MMM dd y hh:mm:ss a' }}</span>
           </div>
         </div>
       </div>
       <div *ngIf="!lib.isDefault" style="margin-left: 227px; margin-top: -28px;">
-        <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib, deleteInput)">
+        <more-menu id="cost-library-more-menu" [items]="getMoreItems(lib)" (onItem)="moreClicked($event, lib)">
         </more-menu>
       </div>
-
-      <!-- Modal based on bootstrap's -->
-      <div class="modal" id="cantDeleteModal{{lib.id}}">
-        <div class="modal-dialog twine-modal-dialog" style="width: 390px; margin-top: 300px">
-          <div id="dialog-box" class="modal-content flex-column" style="padding: 20px">
-            <div id="confirm-delete" class="modal-title flex-column">Confirm Delete Cost Library</div>
-
-            <div id="confirm-permanently-delete" class="flex-column"
-              style="color: #6A6976;	font-size: 12px; padding: 15px 0px;">
-              <span>Deleting the selected cost library will permanently delete all of the items and assemblies (and
-                associated data). This operation cannot be undone.</span>
-            </div>
-
-            <div class="d-flex flex-row" style="height: 48px; margin-bottom: 1.6rem;">
-              <div id="type-delete" class="flex-column align-self-center"
-                style="color: #6A6976;	font-size: 12px; margin: 0px 18px 0px 20px;">Type "delete" to confirm </div>
-              <div id="delete-text" class="flex-column"><input type="text" #deleteInput class="delete-textinput"
-                  [(ngModel)]="deleteText" /></div>
-            </div>
-
-            <div id="confirm-cancel-delete" class="modal-footer flex-row d-flex justify-content-between">
-              <primary-button text="CANCEL" (onButton)="hideDeletePopup()" isButtonMedium="true" isColorChanged="true"
-                width="112px" height="32px" borderRadius="2px"></primary-button>
-              <primary-button text="DELETE" [disabled]="deleteButtonDisabled" (onButton)="deleteCostLibrary(lib)"
-                isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-            </div>
-          </div>
-        </div>
-      </div>
-
     </div>
   </ng-container>
 </div>
@@ -65,25 +35,3 @@
 <bs-confirm-modal #costLibraryDeleteConfirmModal [id]="'costLibraryDeleteConfirmModal'" (okClicked)="confirmOk()"
   (cancelClicked)="confirmCancel()">
 </bs-confirm-modal>
-
-<!-- For TypeScript strings -->
-<ng-container>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleted"
-    i18n="Snackbar message for cost library deletion@@ViewCostLibrariesComponent_CostLibraryDeleted">Cost library
-    successfully deleted</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOnline"
-    i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOnline">Cost library
-    successfully set to online</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryIsOffline"
-    i18n="Snackbar message for cost library status@@ViewCostLibrariesComponent_CostLibraryIsOffline">Cost library
-    successfully set to offline</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Title"
-    i18n="costLibraryDeleteConfirmModal@@Title">Confirm Delete Cost Library</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_Paragraph"
-    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@Paragraph">Deleting the selected cost library will permanently delete all of the items and assemblies (and
-    associated data). This operation cannot be undone.</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmText"
-    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmText">Delete</span>
-  <span hidden id="ViewCostLibrariesComponent_CostLibraryDeleteConfirmModal_ConfirmTextIndicator"
-    i18n="ViewCostLibrariesComponent@@CostLibraryDeleteConfirmModal@@ConfirmTextIndicator">Type "delete" to confirm</span>
-</ng-container>

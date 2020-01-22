@@ -17,6 +17,8 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;
@@ -48,7 +50,7 @@ describe('WbsSettingsLevelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsLevelComponent,
         WbsSettingsComponent,
@@ -104,7 +106,7 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.nameLogic.validateBlur();
 
     component.setHierarchyLevel = hierarchyLevels[2];
-    hierarchyLevels[1].nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+    hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevel.nameLogic.validateBlur();
   });
 });
