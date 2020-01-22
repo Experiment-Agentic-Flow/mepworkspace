@@ -68,8 +68,13 @@
 
 .flex-container.show-assign-schedule {
   margin-right: 0;
-  width: 1212px;
-  margin-right: -24px;
+  margin-left: -24px;
+  width: calc(100% + 48px);
+}
+
+.flex-container.show-assign-schedule .card.card-large {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .assign-schedule-container {
@@ -77,5 +82,11 @@
   padding: 24px;
   background: white;
   width: 434px;
+  min-width: 434px;
   box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+}
+
+.assign-schedule-counteract {
+  width: 434px;
+
 }
