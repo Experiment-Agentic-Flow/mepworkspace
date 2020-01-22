@@ -8,6 +8,8 @@ import { BaseInputLogic } from "./BaseInputLogic"
 import { TextInputLogic, TextInputValidator } from "./TextInputLogic";
 import { InputLabelComponent } from "../inputlabel/InputLabelComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
@@ -16,7 +18,7 @@ describe(TextInputComponent.name, () => {
   beforeEach(async(() => {
       TestBed.configureTestingModule({
           declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-          imports: [FormsModule, MatIconModule]
+          imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
       });
   }));
 

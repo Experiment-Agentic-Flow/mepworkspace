@@ -9,6 +9,8 @@ import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChip
 import { TestHelper } from "../../../../test/TestHelper"
 // import { WizardSvgIconCollection } from "app/images/WizardSvgIconCollection"
 import { TwineCommonModule } from "../../../common/twine-common.module"
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
 
@@ -25,7 +27,9 @@ describe(`Filter ${ChipComponent.name}`, () => {
         FormsModule,
         HttpClientModule,
         MatIconModule,
-        TwineCommonModule
+        TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
       ]
     });
   }));

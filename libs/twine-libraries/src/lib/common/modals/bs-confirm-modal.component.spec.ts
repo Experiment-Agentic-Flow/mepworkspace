@@ -12,6 +12,8 @@ import { TextInputComponent } from "../textinput/TextInputComponent"
 import { TextInputErrorComponent } from "../textinput/TextInputErrorComponent"
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
 import { CostCenterDto } from "../../../../../../apps/twineui/src/app/dto/costcenter";
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(BsConfirmModalComponent.name, () => {
     let component: BsConfirmModalComponent;
@@ -21,7 +23,7 @@ describe(BsConfirmModalComponent.name, () => {
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             declarations: [ BsConfirmModalComponent, PrimaryButtonComponent, InputLabelComponent, TextInputComponent, TextInputErrorComponent, ErrorMessagesComponent ],
-            imports: [FormsModule, MatIconModule, RouterTestingModule]
+            imports: [FormsModule, MatIconModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
         })
         .compileComponents();
     }));
