@@ -53,9 +53,7 @@ describe(LibrariesComponent.name, () => {
     fixture.detectChanges();
   });
 
-  // TODO: Find out why it fails w/ below
-  // Error: ExpressionChangedAfterItHasBeenCheckedError: Expression has changed after it was checked. Previous value: 'height: 128px'. Current value: 'height: 135px'.
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 });
