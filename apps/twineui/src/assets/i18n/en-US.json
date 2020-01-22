@@ -2,15 +2,20 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
-  "delete": "delete",
+  "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
-  "duplicate": "duplicate",
+  "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "app": {
+    "signOut": "Sign Out",
+    "collapseNav": "Collapse the Navigation panel",
+    "expandNav": "Expand the Navigation panel"
+  },
   "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
     "title": "Wbs System-Level Table",
@@ -43,7 +48,11 @@
       "online": "Online",
       "offline": "Offline",
       "hierarchiesTitle": "WBS Hierarchy Levels",
-      "hierarchiesNumberTitle": "Total Number Of Hierarchies"
+      "hierarchiesNumberTitle": "Total Number of Hierarchies"
+    },
+    "settingLevel": {
+        "settingLevelLabel": "Hierarchy Level {{value}}",
+        "settingLevelValue": "Level {{value}}"
     }
   },
   "createCL": {
@@ -58,7 +67,7 @@
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
     "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library [{0}]"
+    "defaultCostLibraryName": "Cost Library [{{value}}]"
   },
   "wbsCL": {
     "escTextWbs": "Esc",
@@ -68,15 +77,15 @@
     "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "WBS Hierarchy Levels",
     "createButtonWbs": "CREATE",
-    "defaultHierarchyName": "Work Breakdown Structure [[[0]]]",
-    "defaultWbsTypeName": "Level [[0]]",
-    "defaultWbsTypeLabel": "Hierarchy Level [[0]]"
+    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
+    "defaultWbsTypeName": "Level {{value}}",
+    "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
-      "title": "COST LIBRARIES",
-      "addButton": "+ ADD COST LIBRARY",
+      "title": "Cost Libraries",
+      "addButton": "ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",
         "moreButton": {

@@ -136,7 +136,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   beginEdit() {
     setTimeout(() => {
-      if (this.wbsTypeNameInput != null) {
+      if (this.wbsTypeNameInput != null && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
         this.wbsTypeNameInput.input.nativeElement.focus();
       }
     });
