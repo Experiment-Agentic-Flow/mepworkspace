@@ -2,14 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { IdentifyService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -37,7 +37,8 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
+    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
+    private readonly identifyService: IdentifyService
   ) { }
 
   /**
@@ -52,28 +53,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setNumberOfPropertyColumns();
     this.setError();
 
-
-    if (window['aptrinsic']) {
-      // passing user and account objects:
-      window['aptrinsic']('identify',
-        {
-          // User Fields
-          'id': 'unique-user-id', // Required for logged in app users
-          'email': 'userEmail@address.com',
-          'firstName': 'John',
-          'lastName': 'Smith',
-          'signUpDate': 1522697426479, // unix time in ms
-          'plan': 'gold', // Custom attributes - please create those custom attributes in Aptrinsic via Account Settings to be tracked.
-          'price': 95.5,
-          'userHash': '' // optional transient for HMAC identification
-        },
-        {
-          // Account Fields
-          'id': 'IBM', // Required
-          'name': 'International Business Machine',
-          'Program': 'Platinum' // flat custom attributes
-        });
-    }
+    this.identifyService.setupAptrinsic();
   }
 
   /**
