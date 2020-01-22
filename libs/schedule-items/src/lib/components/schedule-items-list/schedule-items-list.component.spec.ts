@@ -149,26 +149,6 @@ describe('ScheduleItemsListComponent', () => {
       ]);
     });
 
-    it('should display the item type name when not in edit mode and an item type has been selected', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '1', name: 'item type name' }]);
-
-      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-      const subject = fixture.componentInstance;
-      const itemName = subject.getItemTypeName(<any>{ itemTypeId: '1'})
-      expect(itemName).toEqual('item type name');
-    });
-
-    it('should display a blank item type name when not in edit mode and an no item type has been selected', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '1', name: 'item type name' }]);
-
-      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-      const subject = fixture.componentInstance;
-      const itemName = subject.getItemTypeName(<any>{ itemTypeId: null})
-      expect(itemName).toEqual('');
-    });
-
     it('should select a pre-existing item type if the inputted value matches regardless of case and white space', () => {
       const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item type' }]);
