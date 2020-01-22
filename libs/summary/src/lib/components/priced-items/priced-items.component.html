@@ -161,24 +161,24 @@
         </dxi-column>
 
         <dxi-column dataField="originId" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-        groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
-      </dxi-column>
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
 
-      <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-      groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
-    </dxi-column>
+        <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
 
       <!-- <dxi-column dataField="Id" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
       groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
     </dxi-column> -->
   
-          <dxi-column dataField="vendorQuotes" [visible]="false">
+        <dxi-column dataField="vendorQuotes" [visible]="false">
           <!-- <dxo-lookup
               [dataSource]="vendorquotes$ | async"
               valueExpr="subject"
               displayExpr="subject">
           </dxo-lookup> -->
-      </dxi-column>  
+        </dxi-column>  
 
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
