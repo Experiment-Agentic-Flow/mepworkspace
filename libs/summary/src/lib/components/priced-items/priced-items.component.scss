@@ -90,11 +90,8 @@
     }
 }
 
-::ng-deep #priced-items-grid .vendor-column .dx-datagrid-revert-tooltip {
-    display: none;
-}
-
-::ng-deep #priced-items-grid .vendor-column .dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content {
+::ng-deep #priced-items-grid .vendor-column .dx-datagrid-revert-tooltip,
+::ng-deep #priced-items-grid .vendor-column div.dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content {
     display: none;
 }
 
