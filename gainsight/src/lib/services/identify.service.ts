@@ -45,7 +45,7 @@ export class IdentifyService {
      */
     private getAccount(): GainsightAccount {
         const accountFields: GainsightAccount = {
-            id: 'CS', // Required
+            id: 'ES', // Required
             name: 'Element Selector',
             Program: 'Platinum' // flat custom attributes
         };
