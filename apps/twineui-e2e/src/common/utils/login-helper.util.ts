@@ -10,7 +10,7 @@ export async function loginIfUserIsNotAlreadyLoggedIn(): Promise<void> {
     await librariesPage.addCostLibraryButton.isDisplayed();
   } 
   catch {
-    await logInPage.logIn().catch(() => { });
+    await logInPage.logIn().catch((err) => { });
   };
 
 };

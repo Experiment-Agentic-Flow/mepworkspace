@@ -22,7 +22,7 @@ export class CostTypeTablePage {
   addButtonText = element(by.css("button[id='Button'] span:nth-child(2)"));
   costTypeTableName = element(by.id('name'));
   costCategoryBar = element(by.id("nameBar"));
-  existingCostCategoryInputField = element(by.className("text-input-medium ng-pristine ng-valid ng-touched"));
+  existingCostCategoryInputField = element.all(by.css("input[placeholder='Enter a cost category name...']"));
   existingCostCategoryBar = element.all(by.className("text-input-div-medium text-input-div-noborder"));
   costCategoryInputField = element(by.id("costcategory-name-undefined"));
   existingCostCategoryFields = element(by.className("col-4 disabledExistingRows"));
@@ -31,8 +31,11 @@ export class CostTypeTablePage {
   undefinedCostCategoryBar = element(by.id("costcategory-name-undefinedBar"));
   undefinedCostTypeBar = element(by.id("costtype-undefined"));
   undefinedCostTypeDropDown = element(by.id("costtype-undefinedButton"));
+  existingCostTypeDropdown = element.all(by.className("dropdown-toggle bs-combo comboClass bs-combo-no-border"));
   undefinedCostTypeDropdownList = element(by.id("costtype-undefinedList"));
-  costCategoryError = element(by.id("costcategory-name-undefinedError"));
+  existingCostTypeDropdownList = element(by.className("dropdown-menu dropdown-list dropdown-menu-right show"));
+  //costCategoryError = element(by.id("costcategory-name-undefinedError"));
+  costCategoryError = element.all(by.className("speech-bubble speech-bubble-overlay"));
   costCategoryLabel = element(by.id("nameLabel"));
   costCategoryRowCount = element.all(by.className("row align-items-center w-100 cost-type-rows m-0"));
 
@@ -55,7 +58,8 @@ export class CostTypeTablePage {
   }
 
   public async getTheNameOfAnyExistingCostCategoryName(): Promise<string> {
-    return CostTypeTableGlobals.anyExistingCostCategoryName = await this.existingCostCategoryInputField.first().getText();
+   // await browser.actions().mouseMove(this.existingCostCategoryInputField.first());
+    return CostTypeTableGlobals.anyExistingCostCategoryName = await this.existingCostCategoryInputField.first().getAttribute("title");
   };
 
   public async isExistingCostTypesEnabled(): Promise<boolean> {
@@ -79,6 +83,7 @@ export class CostTypeTablePage {
   };
 
   public async clickOnAddButton(): Promise<void> {
+    await browser.sleep(3000);
     await this.addButton.click();
     await CostTypeTablePage.timeout;
   };
@@ -87,14 +92,21 @@ export class CostTypeTablePage {
     await this.undefinedCostTypeDropDown.click();
   };
 
+  public async clickOnExistingCostTypeDropDown(): Promise<void> {
+    await this.existingCostTypeDropdown.last().click();
+  };
+
   public async deleteUndefinedRow(): Promise<void> {
     await this.moreButton.last().click();
     await this.deleteOption.last().click();
   };
 
   public async getNameErrorString(): Promise<string> {
-    return await this.costCategoryError.getText();
+    await this.existingCostCategoryInputField.last().click();
+    return await this.costCategoryError.last().getText();
   };
+
+ 
 
   public async getBreadCrumbColor(): Promise<any> {
     return await this.breadCrumb.getCssValue("color");
@@ -121,17 +133,31 @@ export class CostTypeTablePage {
     return await this.undefinedCostTypeDropdownList.isDisplayed();
   };
 
+  public async getExistingCostTypeDropdownList(): Promise<any> {
+    return await this.existingCostTypeDropdownList.isDisplayed();
+  };
+
   public async getPageHeaderText(): Promise<string> {
     return await this.pageTitle.getText();
   };
 
   public async enterCostCategoryName(name: string): Promise<void> {
+    await this.costCategoryInputField.click();
     await this.costCategoryInputField.clear();
     await this.costCategoryInputField.sendKeys(name);
   };
 
   public async enterUniqueCostCategoryName(): Promise<void> {
+    await this.costCategoryInputField.click();
+    await this.costCategoryInputField.clear();
     await this.costCategoryInputField.sendKeys(generateUniqueName());
+  };
+
+  public async createCostCategory(): Promise<void> {
+    await this.costCategoryInputField.clear();
+    await this.costCategoryInputField.sendKeys(generateUniqueName());
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
+    await browser.sleep(5000);
   };
 
   public async getCostCategoryName(): Promise<string> {
@@ -145,10 +171,10 @@ export class CostTypeTablePage {
   };
 
   public async clearTheCostCategoryName() {
-    await this.costCategoryInputField.click();
+    await this.existingCostCategoryInputField.last().click();
 
     for (let i = 36; i > 0; i--) {
-      await this.costCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
+      await this.existingCostCategoryInputField.last().sendKeys(protractor.Key.BACK_SPACE);
     }
   };
 
@@ -187,7 +213,7 @@ export class CostTypeTablePage {
   };
 
   public async isExistingCostCategoryFieldBorderBottomBlue(): Promise<boolean> {
-    let result = await this.existingCostCategoryBar.first().getCssValue("border-bottom-color");
+    let result = await this.existingCostCategoryBar.last().getCssValue("border-bottom-color");
 
    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
      return true;
@@ -204,7 +230,7 @@ export class CostTypeTablePage {
  };
 
  public async isExistingCostCategoryFieldBorderBottomRed(): Promise<boolean> {
-   let result = await this.existingCostCategoryBar.first().getCssValue("border-bottom-color");
+   let result = await this.existingCostCategoryBar.last().getCssValue("border-bottom-color");
 
    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
      return true;

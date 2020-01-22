@@ -11,12 +11,14 @@ const costTypeTablePage = new CostTypeTablePage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Blank WBS name validations", () => {
+describe("Blank Cost Category name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.clickOnCostTypes();
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
+    await costTypeTablePage.clickOnAddButton();
+    await costTypeTablePage.createCostCategory();
   });
 
   afterAll(async () => {
@@ -25,19 +27,19 @@ describe("Blank WBS name validations", () => {
   });
 
   it("Test01 - Upon clearing the cost category name no error message should be displayed", async () => {
-   // await browser.sleep(3000);
+    await browser.sleep(3000);
     await costTypeTablePage.clearTheCostCategoryName();
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
+    expect(await costTypeTablePage.isExistingCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - The user should be allowed to tab out from the cost category name field by leaving it blank", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(true);
+    expect(await costTypeTablePage.isExistingCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - After tab out from the cost category name field cost type field should have the focus", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostTypeFieldBorderBottomBlue()).toBe(true);
+    expect(await costTypeTablePage.isExistingCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test04 - Verify the error string thrown for cost category name field", async () => {
@@ -49,12 +51,12 @@ describe("Blank WBS name validations", () => {
   });
 
   it("Test06 - The user should be allowed to access cost type drop down in the page when there is an error in the cost category name field", async () => {
-    await costTypeTablePage.clickOnUndefinedDropDown();
-    expect(await costTypeTablePage.getUndefinedCostTypeDropdownList()).toBeTruthy();
+    await costTypeTablePage.clickOnExistingCostTypeDropDown();
+    expect(await costTypeTablePage.getExistingCostTypeDropdownList()).toBeTruthy();
   });
 
   it("Test07 - Make sure that the required field error is still retained in the cost category name field", async () => {
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(true);
+    expect(await costTypeTablePage.isExistingCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test08 - Create button should remain to be in disabled state", async() => {

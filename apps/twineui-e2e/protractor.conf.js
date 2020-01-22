@@ -49,8 +49,12 @@ exports.config = {
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts'
         './src/**/specs/spec1-verify-breadcrumb-functionality-test.e2e-spec.ts',
         './src/**/specs/spec2-cursor-focus-on-clicking-addbutton-test.e2e-spec.ts',
-        './src/**/specs/spec3-user-should-allow-to-enter-valid-cost-category-name-test.e2e-spec.ts',
-        './src/**/specs/spec4-verify-min-length-for-cost-category-name-field-test.e2e-spec.ts'
+        './src/**/specs/spec3-blank-cost-category-name-test.e2e-spec.ts',
+        './src/**/specs/spec4-user-should-allow-to-enter-valid-cost-category-name-test.e2e-spec.ts',
+        './src/**/specs/spec5-min-length-for-cost-category-name-field-test.e2e-spec.ts',
+        './src/**/specs/spec6-max-length-for-cost-category-name-field-test.e2e-spec.ts',
+        './src/**/specs/spec7-cost-category-name-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec8-duplicate-cost-category-name-validations-test.e2e-spec.ts',
     ],
 
     suites: {
