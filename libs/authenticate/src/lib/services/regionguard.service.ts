@@ -17,7 +17,7 @@ export class RegionGuardService implements CanActivate {
       this.customerFacade.companySettings$,
       this.customerFacade.isCompanySettingsPending$
     ).pipe(
-      filter(([customer, _]) => customer != null && customer.accountId != null),
+      filter(([customer, settings, _]) => customer != null && settings != null && customer.accountId != null),
       switchMap(([customer, companySettings, isCompanySettingsPending]) => {
         if (companySettings.region && companySettings.region.length > 0) {
           return of(true);
