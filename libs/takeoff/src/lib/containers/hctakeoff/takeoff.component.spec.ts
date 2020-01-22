@@ -241,7 +241,8 @@ describe('TakeoffComponent', () => {
     clearAnnotations: () => null,
     rotateDrawing: () => null,
     loadDrawing: () => null,
-    endRun: () => null
+    endRun: () => null,
+    setRunValid: () => null
   };
 
   mockDrawings = [

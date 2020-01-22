@@ -115,7 +115,7 @@
           <div [hidden]="!newTakeoff.customItem"  style="width: 120px">
             <ng-select
               class="ticksheetItemSelect"
-              name="sizeSelectNewTakeoff"
+              ngDefaultControl
               [disabled]="!newTakeoff.itemId"
               #sizesSelectBoxNgNewTakeoff
               [items]="sizes"
