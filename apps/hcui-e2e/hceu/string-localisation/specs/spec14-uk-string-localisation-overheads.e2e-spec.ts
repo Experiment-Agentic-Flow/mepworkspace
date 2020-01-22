@@ -25,28 +25,23 @@ describe('Verify UK string localisation in overheads screen', () => {
     expect(await closeoutGeneralExpensesPage.getAddOverheadButtonText()).toContain(stringLocalisationData.generalExpenses.addGeneralExpenseButtonText);
   });
 
-  it('Test02 Ensure UK string in new add overhead description', async () => {
-    await closeoutGeneralExpensesPage.clickAddOverheadButton();
-    expect(await closeoutGeneralExpensesPage.getNewAddOverheadDescription()).toContain(stringLocalisationData.generalExpenses.newGeneralExpenseDescription);
-  });
-
-  it('Test03 Ensure UK string in delete overhead description', async () => {
+  it('Test02 Ensure UK string in delete overhead description', async () => {
     expect(await closeoutGeneralExpensesPage.getDeleteOverheadDescription()).toContain(stringLocalisationData.generalExpenses.deleteGeneralExpenseText);
   });
 
-  it('Test04 Ensure UK string in overheads initial cost footer title', async () => {
+  it('Test03 Ensure UK string in overheads initial cost footer title', async () => {
     expect(await closeoutGeneralExpensesPage.getOverheadsInitialCostFooterTitleText()).toContain(stringLocalisationData.generalExpenses.generalExpenseInitialCost);
   });
 
-  it('Test05 Ensure UK string in total overheads cost footer title', async () => {
+  it('Test04 Ensure UK string in total overheads cost footer title', async () => {
     expect(await closeoutGeneralExpensesPage.getTotalOverheadsCostFooterTitleText()).toContain(stringLocalisationData.generalExpenses.totalGeneralExpenseCost);
   });
 
-  it('Test06 Ensure UK string in total labour hours title', async () => {
+  it('Test05 Ensure UK string in total labour hours title', async () => {
     expect(await closeoutGeneralExpensesPage.getTotalLabourHoursTitleText()).toContain(stringLocalisationData.closeout.footer.totalLaborHours);
   });
 
-  it('Test07 Ensure UK string as estimate total', async () => {
+  it('Test06 Ensure UK string as estimate total', async () => {
     expect(await closeoutGeneralExpensesPage.getEstimateTotalTitleText()).toContain(stringLocalisationData.closeout.footer.projectTotal);
   });
 
