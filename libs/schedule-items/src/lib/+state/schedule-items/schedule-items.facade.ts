@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { ScheduleItemsPartialState } from './schedule-items.reducer';
-import { scheduleItemsQuery, unassignedScheduleItemsQuery } from './schedule-items.selectors';
+import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import { map } from 'rxjs/operators';
@@ -19,7 +19,7 @@ export class ScheduleItemsFacade {
   );
 
   unassignedScheduleItems$ = this.store.pipe(
-    select(unassignedScheduleItemsQuery.getUnassignedScheduleItems),
+    select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
 
   constructor(private store: Store<ScheduleItemsPartialState>) { }
