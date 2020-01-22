@@ -293,40 +293,46 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onCellPrepared(e) {
-    if(e.rowType === "group"){
-      if(e.column && !e.column.command && e.column.dataField == "vendor") {
+    if(e.rowType === "group"){ // Set group vendor dropdown
+      if(e.column && !e.column.command && e.column.dataField == "vendor" 
+        && this.pickedGroups$.value.length == 1 && this.pickedGroups$.value[0] == "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
         
-        let button = $("<div>", { "class": "raa"});
-        var test = new Lookup(button, {
-            dataSource: this.vendorList,
-            displayExpr: "vendor",
-            valueExpr: "vendor",
-            onValueChanged: function(e) {
-              console.log("value changed homie");
-            }
-          }
-        );
+        let dropdownHolder = $("<div>", { "class": "raa"});
 
-        //let lookup = $("<select><>", { "class": "raa"});
-        //$(e.cellElement).append(lookup);
-        // button.dxButton({ 
-        //     text: "grIndex" + e.row.rowIndex, 
-        //     elementAttr: { 
-        //         style: "float: right" 
-        //     } 
-        // });  
-        // button.dxLookup({
-        //   dataSource: this.vendorList,
-        //   displayExpr: "vendor",
-        //   valueExpr: "vendor",
-        //   onValueChanged: function(e) {
-        //     console.log("value changed homie");
-        //   }
-        // });
-        $(e.cellElement).append(button);
+        let groupKey = e.row.data.key;
+
+        let groupInfo = this.groupRowState[e.key.toString()];
+        let rowKeysSetVendor = [];
+        groupInfo.rowKeys.forEach(el => {
+          let splitUp = el.split(",");
+          splitUp.forEach(str => {
+            rowKeysSetVendor.push(str);
+          });
+        });
+
+        var test2 = new SelectBox(dropdownHolder, {
+          placeholder: "Enter or Select",
+          acceptCustomValue: true,
+          dataSource: this.vendorList,
+          displayExpr: "vendor",
+          valueExpr: "vendor",
+          onCustomItemCreating: function (args) {
+            console.log("custom item creating");
+            const newItem: VendorView = { vendor: args.text };
+            this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+            //no wait time/latency to make instantly available
+            return newItem;
+          }.bind(this),
+          onValueChanged: function (args) {
+            console.log("value changed");
+            this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
+            this.summaryFacade.saveSummary();
+          }.bind(this)
+        });
+        $(e.cellElement).append(dropdownHolder);
           
       }
-    }  
+    }
   }
 
   getGroupedColumns(gridComponent) {
