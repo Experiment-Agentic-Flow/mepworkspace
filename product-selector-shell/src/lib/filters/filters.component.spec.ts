@@ -6,10 +6,9 @@ import { of } from 'rxjs';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
@@ -21,11 +20,25 @@ import {
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
 import { keyCodes } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import {
+  ErrorState,
+  ProductsState,
+  FiltersState,
+  TrimbleIdState
+} from '../+state/ps-shell.reducer';
+import { Store } from '@ngrx/store';
+import DataSource from 'devextreme/data/data_source';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
+  let store: MockStore<{
+    Error: ErrorState;
+    Products: ProductsState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+  }>;
 
   const testCategories: FilterItem[] = [
     { id: 'id_butterfly_valve', name: 'test_butterfly_valve' },
@@ -55,25 +68,7 @@ describe('FiltersComponent', () => {
     }
   ];
 
-  const initialState = {
-    Filters: {
-      categories: [],
-      manufacturers: [],
-      diameters: [],
-
-      selectedCategory: undefined,
-      selectedManufacturers: [],
-      selectedDiameter: undefined,
-      showCategoriesLoadingScreen: false,
-      showManufacturersLoadingScreen: false,
-      showDiametersLoadingScreen: false
-    },
-    Error: {
-      error: null
-    }
-  };
-
-  const fieldMock = { click: () => { } };
+  const fieldMock = { click: () => {} };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -85,8 +80,21 @@ describe('FiltersComponent', () => {
         SharedLoadingScreenModule
       ],
       declarations: [FiltersComponent],
-      providers: [provideMockStore({ initialState })]
+      providers: [
+        provideMockStore({
+          initialState: FiltersComponentDataMocks.mockedState
+        })
+      ]
     }).compileComponents();
+
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        Products: ProductsState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+      }>
+    >(Store);
 
     fixture = TestBed.createComponent(FiltersComponent);
 
@@ -105,27 +113,32 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [undefined, undefined, undefined, [], undefined],
-      [[], [], [], [], []],
+      [undefined, undefined, undefined, []],
+      [[], [], [], []],
       [
         FiltersComponentDataMocks.categoriesFromStore,
         FiltersComponentDataMocks.categories,
         FiltersComponentDataMocks.manufacturers,
-        FiltersComponentDataMocks.manufacturers,
-        undefined
+        FiltersComponentDataMocks.manufacturers
       ]
     )
     .it(
       'ngOnInit - no data in state',
-      (categories, expectedCategories, manufacturers, expectedManufacturers, diameters) => {
+      (
+        categories,
+        expectedCategories,
+        manufacturers,
+        expectedManufacturers
+      ) => {
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
           of(categories),
-          of(manufacturers),
-          of(diameters),
-          of(false),
-          of(false),
-          of(false)
+          of(manufacturers)
         );
+
+        spyOn(component as any, 'subscribeLoadingScreen').and.callFake(
+          () => {}
+        );
+        spyOn(component as any, 'subscribeDiameters').and.callFake(() => {});
         spyOn(
           (component as any).filterService,
           'translateCategories'
@@ -134,10 +147,10 @@ describe('FiltersComponent', () => {
         component.ngOnInit();
         expect(component.categories).toEqual(expectedCategories);
         expect(component.manufacturers).toEqual(expectedManufacturers);
-
-        if (diameters && diameters.length > 0) {
-          expect(component.groupedDiameters.totalCount()).toBe(-1);
-        }
+        expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(
+          1
+        );
+        expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
       }
     );
 
@@ -145,10 +158,7 @@ describe('FiltersComponent', () => {
     spyOn((component as any).filtersStore, 'pipe').and.returnValues(
       of(FiltersComponentDataMocks.categoriesFromStore),
       of(FiltersComponentDataMocks.manufacturers),
-      of(FiltersComponentDataMocks.queryDiameters),
-      of(false),
-      of(false),
-      of(false)
+      of(FiltersComponentDataMocks.queryDiameters)
     );
 
     spyOn(
@@ -156,16 +166,84 @@ describe('FiltersComponent', () => {
       'translateCategories'
     ).and.returnValue(FiltersComponentDataMocks.categories);
 
+    spyOn(component as any, 'subscribeLoadingScreen').and.callFake(() => {});
+    spyOn(component as any, 'subscribeDiameters').and.callFake(() => {});
+
     component.ngOnInit();
     expect(component.categories).toEqual(FiltersComponentDataMocks.categories);
     expect(component.manufacturers).toEqual(
       FiltersComponentDataMocks.manufacturers
     );
 
-    expect(component.groupedDiameters.totalCount()).toBe(
-      FiltersComponentDataMocks.groupedDiameters.totalCount()
-    );
+    expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases(
+      [[], undefined, 0],
+      [
+        FiltersComponentDataMocks.ungroupedDiameters,
+        FiltersComponentDataMocks.groupedDiameters,
+        1
+      ]
+    )
+    .it(
+      'subscribeDiameters',
+      (diameters, groupedDiameters: DataSource, callGroupDiameter) => {
+        store.setState({
+          ...FiltersComponentDataMocks.mockedState,
+          Filters: {
+            ...FiltersComponentDataMocks.mockedState.Filters,
+            diameters
+          }
+        });
+        spyOn(component as any, 'groupDiameters').and.callFake(() => {
+          return groupedDiameters;
+        });
+
+        (component as any).subscribeDiameters();
+
+        expect(component.groupedDiameters).toEqual(groupedDiameters);
+
+        expect((component as any).groupDiameters).toHaveBeenCalledTimes(
+          callGroupDiameter
+        );
+      }
+    );
+
+  using
+    .cases([true, true, true], [false, false, false])
+    .it(
+      'subscribeLoadingScreen',
+      (
+        showCategoriesLoadingScreen,
+        showManufacturersLoadingScreen,
+        showDiametersLoadingScreen
+      ) => {
+        store.setState({
+          ...FiltersComponentDataMocks.mockedState,
+          Filters: {
+            ...FiltersComponentDataMocks.mockedState.Filters,
+            showCategoriesLoadingScreen,
+            showManufacturersLoadingScreen,
+            showDiametersLoadingScreen
+          }
+        });
+
+        (component as any).subscribeLoadingScreen();
+
+        expect(component.showCategoriesLoadingScreen).toBe(
+          showCategoriesLoadingScreen
+        );
+        expect(component.showManufacturersLoadingScreen).toBe(
+          showManufacturersLoadingScreen
+        );
+        expect(component.showDiametersLoadingScreen).toBe(
+          showDiametersLoadingScreen
+        );
+      }
+    );
 
   using
     .cases(['Danfoss', 'Danfos', 1], ['Dan', 'Dan', 0])
@@ -173,7 +251,7 @@ describe('FiltersComponent', () => {
       'test TextBox value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -210,7 +288,7 @@ describe('FiltersComponent', () => {
         // Create the event.
         const event = {
           component: {
-            open: () => { }
+            open: () => {}
           },
           element: {
             classList: inputElement.classList
@@ -247,7 +325,7 @@ describe('FiltersComponent', () => {
       // Create the event.
       const event = {
         component: {
-          open: () => { }
+          open: () => {}
         },
         element: {
           classList: inputElement.classList
@@ -275,13 +353,13 @@ describe('FiltersComponent', () => {
     });
 
   it('remove margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'remove').and.callFake(() => { });
+    spyOn(inputElement.classList, 'remove').and.callFake(() => {});
     (component as any).removeMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.remove).toHaveBeenCalledTimes(0);
   });
 
   it('add margin dropdown with null event', () => {
-    spyOn(inputElement.classList, 'add').and.callFake(() => { });
+    spyOn(inputElement.classList, 'add').and.callFake(() => {});
 
     (component as any).addMarginDropdown(null, inputElement.classList);
     expect(inputElement.classList.add).toHaveBeenCalledTimes(0);
@@ -331,7 +409,7 @@ describe('FiltersComponent', () => {
               element: () => {
                 return 1;
               },
-              close: () => { }
+              close: () => {}
             }
           }
         },
@@ -345,7 +423,7 @@ describe('FiltersComponent', () => {
               element: () => {
                 return 0;
               },
-              close: () => { }
+              close: () => {}
             }
           }
         },
@@ -354,7 +432,7 @@ describe('FiltersComponent', () => {
     )
     .it('test reset search text on close dropdown', (input, callTimes) => {
       component.currentElement = input.currentElement;
-      spyOn(component as any, 'removeMarginDropdown').and.callFake(() => { });
+      spyOn(component as any, 'removeMarginDropdown').and.callFake(() => {});
 
       component.resetSearchTextOnCloseDropdown(input.element);
 
@@ -374,7 +452,7 @@ describe('FiltersComponent', () => {
       'test selected category value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -415,7 +493,7 @@ describe('FiltersComponent', () => {
       'test selected manufacturers value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {
@@ -458,7 +536,7 @@ describe('FiltersComponent', () => {
       'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => { }
+          () => {}
         );
 
         const event = {

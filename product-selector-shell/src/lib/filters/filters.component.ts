@@ -55,6 +55,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
+    //  private readonly prductStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
@@ -88,37 +89,8 @@ export class FiltersComponent implements OnInit {
         );
       });
 
-    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(result => {
-      if (!result || result.length < 1) {
-        return;
-      }
-      const data = _.cloneDeep(result);
-
-      this.diametersList = sortObjectsArrayByProperties(
-        data,
-        nameof<Value>('sortingValue')
-      );
-
-      this.groupedDiameters = this.groupDiameters(this.diametersList);
-    });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getCategoriesLoadingScreen))
-      .subscribe(showState => {
-        this.showCategoriesLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getManufacturersLoadingScreen))
-      .subscribe(showState => {
-        this.showManufacturersLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getDiametersLoadingScreen))
-      .subscribe(showState => {
-        this.showDiametersLoadingScreen = showState;
-      });
+    this.subscribeDiameters();
+    this.subscribeLoadingScreen();
   }
 
   /**
@@ -260,6 +232,55 @@ export class FiltersComponent implements OnInit {
       this.dropdownContent = document.querySelector(util.dropdownContent);
       this.removeMarginDropdown();
     }
+  }
+  /**
+   * Subscribe to diameters selector
+   */
+  private subscribeManufacturers() {}
+
+  /**
+   * Subscribe to diameters selector
+   */
+  private subscribeDiameters() {
+    this.filtersStore
+      .pipe(select(fromPSState.getDiameters))
+      .subscribe(result => {
+        if (!result || result.length < 1) {
+          return;
+        }
+
+        const data = _.cloneDeep(result);
+
+        this.diametersList = sortObjectsArrayByProperties(
+          data,
+          nameof<Value>('sortingValue')
+        );
+
+        this.groupedDiameters = this.groupDiameters(this.diametersList);
+      });
+  }
+
+  /**
+   * Set booleans for loading screen based onsState
+   */
+  private subscribeLoadingScreen() {
+    this.filtersStore
+      .pipe(select(fromPSState.getCategoriesLoadingScreen))
+      .subscribe(showState => {
+        this.showCategoriesLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturersLoadingScreen))
+      .subscribe(showState => {
+        this.showManufacturersLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getDiametersLoadingScreen))
+      .subscribe(showState => {
+        this.showDiametersLoadingScreen = showState;
+      });
   }
 
   /**

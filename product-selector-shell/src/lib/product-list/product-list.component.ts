@@ -87,6 +87,9 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getEditProduct))
       .subscribe(product => {
         this.editProduct = product;
+        if (this.manufacturersList && this.manufacturersList.length > 0) {
+          this.getEntities();
+        }
       });
   }
 
@@ -95,9 +98,7 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
-        if (data && data.length > 0) {
-          this.getEntities();
-        }
+        this.setEditProduct();
       });
   }
 
@@ -142,6 +143,7 @@ export class ProductListComponent implements OnInit {
         store.selectedDiameter,
         store.searchedWord,
         this.manufacturersList,
+        this.editProduct,
         true
       );
       if (this.dataGrid && this.dataGrid.instance) {
@@ -160,6 +162,7 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
+    editProduct: Product,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
@@ -177,15 +180,25 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
+            if (editProduct) {
+              entities.push(editProduct);
+              store.dispatch(
+                fromPSShellAction.selectProduct({
+                  selectedProduct: editProduct
+                })
+              );
+            }
             if (
               productsQueryResults &&
               productsQueryResults.data &&
               productsQueryResults.data.length > 0
             ) {
-              entities = ProductListHelper.parseEntities(
-                productsQueryResults.data,
-                manufacturersList,
-                dataService
+              entities = entities.concat(
+                ProductListHelper.parseEntities(
+                  productsQueryResults.data,
+                  manufacturersList,
+                  dataService
+                )
               );
             }
             store.dispatch(

@@ -9,10 +9,7 @@ import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
-  valvesCategories,
-  pumpCategory,
   stringEmpty
 } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
