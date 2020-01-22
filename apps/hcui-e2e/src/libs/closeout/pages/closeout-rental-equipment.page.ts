@@ -28,7 +28,11 @@ export class CloseoutRentalEquipmentPage {
   overheadsButton = element(by.id('btnNext'));
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
-  
+  deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
+
+  getDeleteEquipmentImage(rowNumber: number): ElementFinder {
+    return this.getRequiredRow(rowNumber).element(by.id('deleteEquipmentImage'));
+  }
   getGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
     return this.rentalEquipmentGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
   }
@@ -41,6 +45,9 @@ export class CloseoutRentalEquipmentPage {
     return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
   }
 
+  async clickDeleteEquipmentImage(rowNumber: number): Promise<void> {
+    await this.getDeleteEquipmentImage(rowNumber).click();
+  }
   async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
     const allCellValues = [];
     const keys = Object.keys(RentalEquipmentGridColumns);
