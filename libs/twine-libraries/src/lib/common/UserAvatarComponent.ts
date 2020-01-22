@@ -18,6 +18,6 @@ export class UserAvatarComponent {
 
     ngOnInit() {
         // The image may not cover user's 1st letter, so don't use the span
-        this.usesEmailMember = this.avatar != undefined && this.avatar.indexOf(UserAvatarComponent.constEmailMember) != -1;
+        this.usesEmailMember = this.avatar != null && this.avatar.indexOf(UserAvatarComponent.constEmailMember) != -1;
     }
 }

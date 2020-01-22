@@ -16,7 +16,7 @@
             <text-input #textUnit *ngIf="isEditable; else nonSelectedRowUnit" [id]="'unit-' + unit?.unit?.id"
               [textInput]="unit?.unitLogic" placeHolder="{{tl('unitPlaceHolder')}}"
               [isCssMedium]="true" (focusout)="saveChanges()" [title]="toolTipUnitName"
-              [maxLength]="consts.maxLengths.unit + 1"
+              [maxLength]="consts.maxLengths.unit + 1" [isBubbleErrorToolTip]="true"
               [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
@@ -32,7 +32,7 @@
             <text-input #textAliases *ngIf="isEditable; else nonSelectedRowAliases"
               [id]="'unit-aliases-' + unit?.unit?.id" [textInput]="unit?.aliasesLogic" placeHolder="{{tl('aliasesPlaceHolder')}}"
               [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (focusout)="saveChanges()"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowAliases>
               <div class="row">
@@ -48,7 +48,7 @@
               [textInput]="unit?.nameLogic" placeHolder="{{tl('descriptionPlaceHolder')}}"
               [isCssMedium]="true" [title]="toolTipName" (focusout)="saveChanges()"
               [maxLength]="consts.maxLengths.name + 1" [disabled]="isDisabled" [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false">
+              [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowName>
               <div class="row">
