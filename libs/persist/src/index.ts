@@ -50,6 +50,7 @@ export * from './lib/+state/authenticate/auth.facade';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
+export * from './lib/ticksheet/models/catalog';
 
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';
