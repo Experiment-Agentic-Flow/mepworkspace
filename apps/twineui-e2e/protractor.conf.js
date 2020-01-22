@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@bharath.mxdev.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -35,7 +35,7 @@ exports.config = {
         // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
         // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
-        './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        //'./src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-wbs-name-min&max-length-test.e2e-spec.ts',
         // './src/**/specs/spec5-wbs-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
@@ -47,6 +47,10 @@ exports.config = {
         // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts'
+        './src/**/specs/spec1-verify-breadcrumb-functionality-test.e2e-spec.ts',
+        './src/**/specs/spec2-cursor-focus-on-clicking-addbutton-test.e2e-spec.ts',
+        './src/**/specs/spec3-user-should-allow-to-enter-valid-cost-category-name-test.e2e-spec.ts',
+        './src/**/specs/spec4-verify-min-length-for-cost-category-name-field-test.e2e-spec.ts'
     ],
 
     suites: {
