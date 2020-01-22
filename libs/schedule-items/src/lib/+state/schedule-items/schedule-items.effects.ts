@@ -111,7 +111,9 @@ export class ScheduleItemsEffects {
     const complete$ = collection$.pipe(
       filter(items => {
         const optmisticItem = items.find(item => item.id === id)
-        return (optmisticItem && (optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete || optmisticItem.optimisticStatus === undefined)); // Possibly split out check for exisiting items that never required insert.
+        return (optmisticItem && (optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete 
+          || optmisticItem.optimisticStatus === undefined) // Exisiting item not needed to have an optimistic update applied. Probably should be it's own check outside of this.
+        ); 
       }),
       mapTo(true)
     );

@@ -105,19 +105,21 @@ describe('Schedule Item Effects', () => {
 
     });
 
-    it('should NOT disptach an action to create an optimistically added schedule item when there is already an item with an operation in progress', () => {
+    it('should dispatch an action to create an optimistically added schedule item when the assigned item type is pre-existing', () => {
 
       const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Creating }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([]);
+      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
+      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type' }]);
 
       const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
       const emits = [];
       subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-      
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      expect(emits.length).toEqual(0);
 
+      // Act
+      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+      
+      // Assert
+      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
     });
 
     it('should ONLY dispatch an action to create an optimistically added schedule item once the assigned item type has been created', () => {
@@ -137,6 +139,21 @@ describe('Schedule Item Effects', () => {
       // Act / Assert (assigned item type no longer has pending operation)
       scheduleItemsFacade.scheduleItemTypes$.next([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Complete }]);
       expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+    });
+
+    it('should NOT disptach an action to create an optimistically added schedule item when there is already an item with an operation in progress', () => {
+
+      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Creating }]);
+      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([]);
+
+      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+      const emits = [];
+      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+      
+      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+      expect(emits.length).toEqual(0);
+
     });
 
     it('should NOT dispatch any further actions to create an optimistically added schedule item once an action for the item has been emitted', () => {
