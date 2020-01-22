@@ -75,7 +75,7 @@ export class CustomerEffects {
     run: (action: LoadCompanySettings, state: CustomerState) => {
       return this.companySettingsService.getCompanySettings(action.payload).pipe(
         map((settings: CompanySettings) => {
-          if(!settings.region){
+          if (!settings.region) {
             settings.region = '' as Region;
           }
           return new CompanySettingsLoaded(settings);
@@ -109,10 +109,14 @@ export class CustomerEffects {
   @Effect()
   buildCompanySettings$ = this.actions$.pipe(
     ofType(CustomerActionTypes.BuildCompanySettings),
-    map((action: BuildCompanySettings) => {
-      action.payload.regionSettings = this.regionalSettingsService.buildSettings(action.payload.region);
-      return new AddCompanySettings(action.payload);
-    })
+    switchMap((action: BuildCompanySettings) =>
+      this.regionalSettingsService.buildSettings(action.payload.region).pipe(
+        map(settings => {
+          action.payload.regionSettings = settings;
+          return new AddCompanySettings(action.payload);
+        })
+      )
+    )
   );
 
   @Effect({ dispatch: false })

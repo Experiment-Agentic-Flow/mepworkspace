@@ -37,6 +37,12 @@ export const initialStateCust: CustomerState = {
   isCompanySettingsPending: false
 };
 
+const initialCompanySettings = { 
+  region: null,
+  regionSettings: null,
+  tenant: null
+};
+
 export function customerReducer(
   state: CustomerState = initialStateCust,
   action: CustomerAction | AuthActionsUnion
