@@ -65,6 +65,7 @@ export class ChipWbsBoxComponent {
   public consts = ChipWbsBoxConsts;
   public chipHasError: boolean;
   public focusHelper = new FocusHelper();
+  @Input() isBubbleErrorToolTip: boolean = false;
 
   // Outputs
   @Output() onFocusEvent = new EventEmitter();
@@ -384,7 +385,8 @@ export class ChipWbsBoxComponent {
 
   onFocusOut() {
     this.inputBlur();
-    if (this.textInput.value.length > 0) return;
+    this.textInput.focused = false;
+    if (this.textInput.hasValue) return;
     if (!this.textInput.hasError) {
       this.editCompleted();
       if (this.escapeKeyReverts) this.textInput.commitChanges();
@@ -401,10 +403,9 @@ export class ChipWbsBoxComponent {
       }
     }
 
-    if (!this.textInput.hasError) {
-      this.textInput.focused = false;
+    //if (!this.textInput.hasError) {
       this.setInputWidth();
-    }
+    //}
     this.onFocusOutEvent.emit();
   }
 
@@ -514,7 +515,7 @@ export class ChipWbsBoxComponent {
   }
 
   setBorderBottom(): void {
-    if (!(this.cssBorderBottom && !this.textInput.focused)) {
+    if (!this.cssBorderBottom || this.textInput.focused || this.costCenterErrorCode) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
       this.cssBorderBottom = '3px solid transparent';

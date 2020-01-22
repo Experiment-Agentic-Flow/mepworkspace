@@ -61,11 +61,10 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   // Copied from combo-box
   focused = false;
-  public isError: boolean = false;
-  public errorArgs: object | string[];
+  hoverErrorIcon = false;
 
   public get hasError() {
-    return this.isError;
+    return this.dropDownErrorCode;
   }
 
   // May follow simple-text-input's
@@ -143,7 +142,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     if (item.text != undefined) {
-      this.isError = false;
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
     }
   }
 
@@ -161,7 +161,6 @@ export class BsComboBoxComponent extends BaseDropdown {
     */
 
   onClick() {
-    this.isError = false;
   }
 
   onKeyUp(event: KeyboardEvent) {
@@ -169,7 +168,6 @@ export class BsComboBoxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        this.isError = false;
         document.getElementById(this.id).focus();
       }
       return;
@@ -183,9 +181,10 @@ export class BsComboBoxComponent extends BaseDropdown {
   onFocusOut() {
     this.validateSelectedValue();
     if (this.selectedItem != undefined) {
-      this.isError = false;
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
     }
-    if (!this.hasError && (!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
       if (this.OnFocusOutEvent) {
