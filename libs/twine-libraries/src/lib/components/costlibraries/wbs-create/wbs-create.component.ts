@@ -17,6 +17,7 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
+import { TranslocoService } from '@ngneat/transloco';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -62,10 +63,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public allowFlat = false;
   public createHierarchyOfWbsTypes = true;
 
-  private defaultName = '';
-  private defaultWbsTypeName = '';
-  private defaultWbsTypeLabel = '';
-
   allWbsHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
 
@@ -79,7 +76,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public firstStep;
   public lastStep;
 
-  constructor(private router: Router, private systemWbsesFacade: SystemwbsesFacade) {
+  constructor(
+    private router: Router,
+    private systemWbsesFacade: SystemwbsesFacade,
+    private translation: TranslocoService
+  ) {
     // current design will be single-panel, just the second one
     this.firstStep = 2;
     this.lastStep = 2;
@@ -105,16 +106,6 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   ngOnInit() {
-    this.defaultName = LocalizationManager.getElementText('default_wbs_hierarchy_name')
-      .replace('[[0]]', '{0}')
-      .trim();
-    this.defaultWbsTypeName = LocalizationManager.getElementText('default_wbs_type_name')
-      .replace('[[0]]', '{0}')
-      .trim();
-    this.defaultWbsTypeLabel = LocalizationManager.getElementText('default_wbs_type_label')
-      .replace('[[0]]', '{0}')
-      .trim();
-
     if (this.hierarchyLevels.length == 0) {
       this.hierarchyAdd();
     }
@@ -257,18 +248,19 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
 
     if (this.allWbsHierarchyNames.length) {
       while (true) {
+        let defaultName = this.translation.translate('wbsCL.defaultHierarchyName', { value: index });
         let existData = this.allWbsHierarchyNames.find(
-          wbsHierarchyName => wbsHierarchyName === this.defaultName.format(index.toString())
+          wbsHierarchyName => wbsHierarchyName === defaultName
         );
         if (!existData) {
-          this.name.value = this.defaultName.format(index.toString());
+          this.name.value = defaultName;
           return;
         } else {
           index++;
         }
       }
     } else {
-      this.name.value = this.defaultName.format(index.toString());
+      this.name.value = this.translation.translate('wbsCL.defaultHierarchyName', { value: index });
       return;
     }
   }
@@ -358,8 +350,8 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     let levelNumberText = (levelIndex + 1).toString();
     hierarchyLevel.name = new TextInputLogic();
     hierarchyLevel.index = levelIndex;
-    hierarchyLevel.name.value = this.defaultWbsTypeName.format(levelNumberText);
-    hierarchyLevel.label = this.defaultWbsTypeLabel.format(levelNumberText);
+    hierarchyLevel.name.value = this.translation.translate('wbsCL.defaultWbsTypeName', { value: levelIndex + 1 })
+    hierarchyLevel.label = this.translation.translate('wbsCL.defaultWbsTypeLabel', { value: levelNumberText })
     hierarchyLevel.name.validateKey = () => this.validateHierarchyLevel(hierarchyLevel.index, true);
     hierarchyLevel.name.validateBlur = () => this.validateHierarchyLevel(hierarchyLevel.index, false);
 
@@ -563,7 +555,9 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   hierarchyLevelFocusOut(hierarchyLevel: HierarchyLevel) {
     // If the user erases the default value and does not enter their own, set it to the default value upon clicking off the field
     if (!hierarchyLevel.name.hasValue) {
-      hierarchyLevel.name.setInitialValue(`Level ${hierarchyLevel.index + 1}`);
+      hierarchyLevel.name.setInitialValue(
+        this.translation.translate<string>('wbsCL.defaultWbsTypeName', { value: hierarchyLevel.index + 1 })
+      );
       this.validateHierarchyLevel(hierarchyLevel.index, false);
     }
   }

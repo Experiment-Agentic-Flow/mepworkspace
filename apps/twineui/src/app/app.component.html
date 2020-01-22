@@ -1,4 +1,4 @@
-<div
+<div *transloco="let tl; read:'app'"
   class='row h-100 min-width'
   [mepBusy]="showBusy$ | async" mepBusySize="large">
   <div class="col d-flex flex-column h-100">
@@ -6,8 +6,7 @@
       <div class="col">
         <!-- <twine-header></twine-header> -->
         <div class="hamburger float-left" (click)="clickMenuExpandCollapse()"
-          i18n-title="isMenuExpanded ? 'Hamburger Tooltip Collapse the Navigation panel@@Hamburger_Tooltip_Collapse_the_Navigation_panel' : 'Hamburger Tooltip Expand the Navigation panel@@Hamburger_Tooltip_Expand_the_Navigation_panel'"
-          [title]="isMenuExpanded ? 'Collapse the Navigation panel' : 'Expand the Navigation panel'"
+          [title]="(isMenuExpanded ? tl('collapseNav') : tl('expandNav'))"
           tabindex="0" (keyup)="onKeyExpandCollapse($event)">
           <i class="ticons ticons-menu"></i>
         </div>
@@ -26,7 +25,7 @@
         <div class="float-right">
           <div class="dropdown">
             <button class="dropdown-toggle user-icon-button" type="button" id="userDropDownButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="ticons ticons-account_circle" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
+                <i class="ticons ticons-account_circle" title="{{tl('signOut')}}"></i>
             </button>
             <div class="dropdown-menu user-dropdown" aria-labelledby="userDropDownButton">
                 <!--<i class="ticons ticons-account_circle float-right" title="Sign out" i18n-title="Sign out@@Sign_out"></i>
@@ -39,7 +38,18 @@
                   <ui-version-banner></ui-version-banner>
                 </div>
                 <div style="margin-top: 24px; position: absolute; left: 70px;">
-                    <primary-button id="sign-out" width="160px" height="40px" text="SIGN OUT" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+                    <primary-button id="sign-out" width="160px" height="40px" text="{{tl('signOut') | uppercase}}" [rightIcon]="false" (onButton)="signOut()"></primary-button>
+                </div>
+                <div class="row" style="border-top: 1px solid black;">
+                    <div class="col text-center" (click)="setLanguage('en-US')" style="cursor: pointer;">
+                        English
+                    </div>
+                    <div class="col-auto" style="border-left: 1px solid black;">
+
+                    </div>
+                    <div class="col text-center" (click)="setLanguage('nl')" style="cursor: pointer;">
+                        Dutch
+                    </div>
                 </div>
             </div>
           </div>

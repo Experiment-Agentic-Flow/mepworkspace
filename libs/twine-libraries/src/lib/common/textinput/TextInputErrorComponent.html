@@ -1,2 +1,12 @@
-<div *ngIf="textInput && textInput.hasError || code" [id]="id" class="field-error-message">{{errorMessage}}</div>
-<div hidden><error-messages></error-messages></div>
+<ng-container *ngIf="textInput && textInput.hasError || code">
+  <div [id]="id" class="field-error-message" *ngIf="!isBubbleErrorToolTip; else bubbleErrorTooltip">{{errorMessage}}
+  </div>
+  <ng-template #bubbleErrorTooltip>
+    <span *ngIf="textInput.focused || textInput.hoverErrorIcon" [id]="id" class="speech-bubble speech-bubble-overlay">
+      {{errorMessage}}
+    </span>
+  </ng-template>
+</ng-container>
+<div hidden>
+  <error-messages></error-messages>
+</div>
