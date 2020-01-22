@@ -53,24 +53,23 @@ export class ScheduleItemsEffects {
     tap((action) => {
       this.toastService.error(action.payload)
     })
-    ),{ dispatch: false }
-  );
+  ), { dispatch: false });
 
-  createOptimisticScheduleItem$ = createEffect(() => this.actions$.pipe(
+  addScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemOptimistic.type),
     withLatestFrom(this.scheduleItemsFacade.scheduleItems$),
     filter(([action, items]) => !!items.find(item => item.id === action.payload.id && item.optimisticStatus === OptimisticUpdateStatus.Pending)),
     concatMap(([action, _]) => {
       return this.optimisticInsertComplete(this.scheduleItemsFacade.scheduleItemTypes$, action.payload.itemTypeId).pipe(
-        flatMap(success => success ?
-          of(ScheduleItemActions.addScheduleItem(action.payload)) :
-          of(ScheduleItemActions.addScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError')))
+        map(success => success ?
+          ScheduleItemActions.addScheduleItem(action.payload) :
+          ScheduleItemActions.addScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
         )
       )
     })
   ))
 
-  createScheduleItem$ = createEffect(() => this.actions$.pipe(
+  addScheduleItem$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItem.type),
     withLatestFrom(this.stateService.selectedEstimateId$),
     concatMap(([action, estimateId]) => {
@@ -86,14 +85,14 @@ export class ScheduleItemsEffects {
     })
   ))
 
-  createOptimisticScheduleItemType$ = createEffect(() => this.actions$.pipe(
+  addScheduleItemTypeOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemTypeOptimistic.type),
     withLatestFrom(this.scheduleItemsFacade.scheduleItemTypes$),
     filter(([action, types]) => !!types.find(type => type.id === action.payload.id && type.optimisticStatus === OptimisticUpdateStatus.Pending)),
     map(([action, _]) => ScheduleItemActions.addScheduleItemType(action.payload))
   ))
 
-  createScheduleItemType$ = createEffect(() => this.actions$.pipe(
+  addScheduleItemType$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemType.type),
     withLatestFrom(this.stateService.selectedEstimateId$, this.stateService.isUkLicense$),
     concatMap(([action, estimateId, isUkLicense]) => {
@@ -112,16 +111,15 @@ export class ScheduleItemsEffects {
     const complete$ = collection$.pipe(
       filter(items => {
         const optmisticItem = items.find(item => item.id === id)
-        return (optmisticItem && optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete);
+        return (optmisticItem && (optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete || optmisticItem.optimisticStatus === undefined)); // Possibly split out check for exisiting items that never required insert.
       }),
-      take(1),
       mapTo(true)
     );
     const removed$ = collection$.pipe(
       filter(items => !items.find(item => item.id === id)),
-      take(1),
       mapTo(false)
     );
-    return race(complete$, removed$);
+
+    return race(complete$, removed$).pipe(take(1));
   }
 }
