@@ -54,9 +54,9 @@ export class WbsItemRowComponent implements OnInit {
       this.wbs.nameInput = value;
     }
   }
-  @ViewChild('wbsItemsDeleteConfirmModal', { static: true }) wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild('wbsItemsCantDeleteModal', { static: true }) wbsItemsCantDeleteModal: BsSimpleModalComponent;
-  @ViewChild('wbsRowItem', { static: true }) wbsRowItem: ElementRef;
+  @ViewChild('wbsItemsDeleteConfirmModal', { static: false }) wbsItemsDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsItemsCantDeleteModal', { static: false }) wbsItemsCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('wbsRowItem', { static: false }) wbsRowItem: ElementRef;
 
   // wbs item object
   public units: MockUnits[] = [];
@@ -208,14 +208,14 @@ export class WbsItemRowComponent implements OnInit {
     this.wbs.codeLogic.errorCode = '';
 
     if (
-      this.wbs.nameLogic.errorCode === 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried' ||
-      this.wbs.nameLogic.errorCode === 'FieldDataError_WbsItemDescriptionAlreadyExists'
+      this.wbs.nameLogic.errorCode === 'eitherWbsItemCodeOrItemDescriptionIsRequried' ||
+      this.wbs.nameLogic.errorCode === 'wbsItemDescriptionAlreadyExists'
     ) {
       this.wbs.nameLogic.errorCode = '';
     }
 
     if (this.wbs.codeLogic.value != null && this.wbs.codeLogic.value.length > this.wbsCodeMaxLength) {
-      this.wbs.codeLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.wbs.codeLogic.errorCode = 'fieldMustBeFewerChars';
       this.wbs.codeLogic.errorArgs = { maxLength: this.wbsCodeMaxLength };
       this.setErrorId();
       return false;
@@ -230,7 +230,7 @@ export class WbsItemRowComponent implements OnInit {
     this.wbs.nameLogic.errorCode = '';
 
     if (this.wbs.nameLogic.value != null && this.wbs.nameLogic.value.length > this.wbsDescriptionMaxLength) {
-      this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.wbs.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.wbs.nameLogic.errorArgs = { maxLength: this.wbsDescriptionMaxLength };
       this.setErrorId();
       return false;
@@ -260,7 +260,7 @@ export class WbsItemRowComponent implements OnInit {
     }
 
     // if (this.wbs.nameLogic.hasValue && this.wbs.nameLogic.value.length < this.wbsDescriptionMinLength) {
-    //   this.wbs.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+    //   this.wbs.nameLogic.errorCode = 'fieldMustBeMoreChars';
     //   this.wbs.nameLogic.errorArgs = { minLength: this.wbsDescriptionMinLength };
     //   this.setErrorId();
     //   return false;
@@ -283,11 +283,11 @@ export class WbsItemRowComponent implements OnInit {
   checkDuplication(wbs: EditingWbsRow): boolean {
     if (this.wbs.codeLogic.value === wbs.codeLogic.value) {
       if (this.wbs.codeLogic.value && this.wbs.codeLogic.value !== '') {
-        this.wbs.codeLogic.errorCode = 'FieldDataError_WbsItemCodeAlreadyExists';
+        this.wbs.codeLogic.errorCode = 'wbsItemCodeAlreadyExists';
         return true;
       } else {
         if (this.wbs.nameLogic.value === wbs.nameLogic.value) {
-          this.wbs.nameLogic.errorCode = 'FieldDataError_WbsItemDescriptionAlreadyExists';
+          this.wbs.nameLogic.errorCode = 'wbsItemDescriptionAlreadyExists';
           return true;
         }
       }
@@ -404,7 +404,7 @@ export class WbsItemRowComponent implements OnInit {
 
   checkCodeAndDescriptionEmpty() {
     if (!this.wbs.codeLogic.hasValue && !this.wbs.nameLogic.hasValue) {
-      this.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
+      this.wbs.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
     }
   }
 

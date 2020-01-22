@@ -89,7 +89,7 @@ describe(TextInputComponent.name, () => {
     fixture.detectChanges();
 
     expect(comp.textInput.hasError).toBeTruthy();
-    expect(comp.textInput.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    expect(comp.textInput.errorCode).toBe('fieldMustBeMoreChars');
 
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${comp.id}Error`]);
