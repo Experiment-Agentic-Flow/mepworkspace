@@ -96,7 +96,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    component.moreClicked('Enable Library Sharing', library, null);
+    component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
@@ -106,7 +106,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     expect(elem).toBeNull();
 
     const spy = spyOn(component, 'showDeletePopup');
-    component.moreClicked('delete', library, null);
+    component.moreClicked('delete', library);
     fixture.detectChanges();
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
     expect(elem1).toBeDefined();
