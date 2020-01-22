@@ -11,6 +11,8 @@ import { TextInputLogic } from "./textinput/TextInputLogic";
 import { UnitSearchProvider } from "./autoComplete/SearchProviders"
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { TestHelper } from "../../test/TestHelper"
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
@@ -19,7 +21,7 @@ describe(AutoCompleteComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
         declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-        imports: [MatIconModule, FormsModule]
+        imports: [MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     });
   }));
 
@@ -38,7 +40,7 @@ describe(AutoCompleteComponent.name, () => {
       unit.unit = "ft";
       unit.abbreviations = "FT";
       units.push(unit);
-      
+
       unit = new UnitDto();
       unit.id = "2";
       unit.name = "Meters";
@@ -84,7 +86,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({code: 'a'} as KeyboardEvent);
     fixture.detectChanges();
 
-    expect(component.textInput.errorCode).toBe('FieldDataError_NoMatchesFound')
+    expect(component.textInput.errorCode).toBe('noMatchesFound')
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Error`]);
   });

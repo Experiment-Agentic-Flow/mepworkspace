@@ -5,11 +5,10 @@ import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/tw
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { TwineCommon } from '../../utils/common/common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
-import { Subject, forkJoin, Observable, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -19,7 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./unit.component.scss']
 })
 export class UnitComponent implements OnInit, OnDestroy {
-  @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('unitCantDeleteModal', { static: false }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
   allUnitsDto: UnitDto[] = [];
@@ -146,9 +145,16 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.loadAllUnits();
 
-    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
       });
   }
 
@@ -239,7 +245,7 @@ export class UnitComponent implements OnInit, OnDestroy {
                 } else {
                   unit.isRowSelected = true;
                   setTimeout(() => {
-                    if (unit.unitInput) {
+                    if (unit.unitInput && unit.unitInput && unit.unitInput.input.nativeElement) {
                       unit.unitInput.input.nativeElement.focus();
                     }
                   }, 0);
