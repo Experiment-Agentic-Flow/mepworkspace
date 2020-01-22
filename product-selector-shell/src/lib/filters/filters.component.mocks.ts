@@ -2,10 +2,46 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 export class FiltersComponentDataMocks {
+  static get divElement() {
+    return 'div';
+  }
+
+  static readonly mockedState = {
+    Error: {
+      error: null
+    },
+    Filters: {
+      categories: [],
+      manufacturers: [],
+      diameters: [],
+      suggestions: [],
+
+      selectedCategory: undefined,
+      selectedManufacturers: [],
+      selectedDiameter: undefined,
+      searchedWord: undefined,
+
+      showCategoriesLoadingScreen: false,
+      showManufacturersLoadingScreen: false,
+      showDiametersLoadingScreen: false,
+      error: undefined
+    },
+    Products: {
+      lastLoadedProducts: [],
+      showProductListLoadingScreen: false,
+      selectedProduct: null,
+      editProduct: null,
+      error: undefined,
+      editTrimbleId: stringEmpty
+    },
+    TrimbleId: {
+      trimbleId: stringEmpty
+    }
+  };
+
   static readonly categories = [
     { id: 'BALANCINGVALVE', name: 'Balancing valve' },
     { id: 'BALLVALVE', name: 'Ball valve' },
@@ -17,10 +53,6 @@ export class FiltersComponentDataMocks {
     'BALANCINGVALVE',
     'BALLVALVE'
   ];
-
-  static get divElement() {
-    return 'div';
-  }
 
   static readonly manufacturers = [
     {
@@ -96,29 +128,45 @@ export class FiltersComponentDataMocks {
     }
   ];
 
-  static readonly groupedDiameters = new DataSource({
-    store: new ArrayStore({
+  static readonly groupedDiameters = {
+    store: {
       data: [
         {
           sortingValue: 26.9,
-          type: 'Inches',
-          value: '3/4\'\''
+          type: 'Inch',
+          value: '3/4 in',
+          disabled: false,
+          dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
         },
         {
           sortingValue: 139.7,
           type: 'DN',
-          value: 'DN125'
-        },
-        {
-          sortingValue: 35,
-          type: 'Milimeters',
-          value: '35'
+          value: 'DN 125',
+          disabled: false,
+          dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
         }
       ],
       key: 'value'
-    }),
+    },
     group: [{ getter: 'type', desc: true }]
-  });
+  };
+
+  static readonly ungroupedDiameters = [
+    {
+      sortingValue: 26.9,
+      type: 'Inches',
+      value: '3/4\'\'',
+      disabled: false,
+      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+    },
+    {
+      sortingValue: 139.7,
+      type: 'DN',
+      value: 'DN125',
+      disabled: false,
+      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+    }
+  ];
 
   static readonly disabledDiameters = [
     {
@@ -133,23 +181,6 @@ export class FiltersComponentDataMocks {
       type: 'DN',
       value: 'DN125',
       disabled: true,
-      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
-    }
-  ];
-
-  static readonly activeDiameters = [
-    {
-      sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
-      disabled: false,
-      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
-    },
-    {
-      sortingValue: 139.7,
-      type: 'DN',
-      value: 'DN125',
-      disabled: false,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
   ];
