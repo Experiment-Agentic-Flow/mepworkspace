@@ -14,6 +14,7 @@ export class ScheduleItemsResolverService implements Resolve<boolean> {
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
     this.scheduleItemsFacade.loadAll();
+    this.scheduleItemsFacade.loadUnassignedScheduleItems();
 
     const itemsSuccess$ = this.actions$.pipe(
       ofType(ScheduleItemActions.scheduleItemsLoadSuccess),
@@ -23,11 +24,15 @@ export class ScheduleItemsResolverService implements Resolve<boolean> {
       ofType(ScheduleItemActions.scheduleItemTypesLoadSuccess),
     );
 
-    const loadSuccess$ = combineLatest(itemsSuccess$, itemTypesSuccess$).pipe(
+    const unassignedScheduleItemsSuccess$ = this.actions$.pipe(
+      ofType(ScheduleItemActions.unassignedScheduleItemsLoadSuccess),
+    );
+
+    const loadSuccess$ = combineLatest(itemsSuccess$, itemTypesSuccess$, unassignedScheduleItemsSuccess$).pipe(
       mapTo(true),
     );
     const loadError$ = this.actions$.pipe(
-      ofType(ScheduleItemActions.scheduleItemsLoadError, ScheduleItemActions.scheduleItemTypesLoadError),
+      ofType(ScheduleItemActions.scheduleItemsLoadError, ScheduleItemActions.scheduleItemTypesLoadError, ScheduleItemActions.unassignedScheduleItemsLoadError),
       switchMap((error) => throwError(error))
     );
 

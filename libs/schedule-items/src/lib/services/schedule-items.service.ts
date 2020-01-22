@@ -4,6 +4,7 @@ import { HttpClient } from "@angular/common/http";
 import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
 import { ScheduleItemType } from "../models/schedule-item-type.model";
+import { PickListViewModel } from "../models/picklist.model";
 
 @Injectable()
 export class ScheduleItemsService {
@@ -17,6 +18,13 @@ export class ScheduleItemsService {
   loadScheduleItemTypes(estimateId: string): Observable<ScheduleItemType[]> {
     const url = `${this.config.scheduleItemsURI}/listscheduleitemtypes/${estimateId}`;
     return this.httpClient.get<ScheduleItemType[]>(url);
+  }
+
+  loadUnassignedScheduleItems(estimateId: string): Observable<PickListViewModel[]> {
+    // TODO: set discrimanator and origin?
+    // endpoing: /estimates/ScheduleItem/listscheduletakeofflists/{estimateId}/{discriminator}/{origin}
+    const url = `${this.config.scheduleItemURI}/listscheduletakeofflists/${estimateId}/0/0`;
+    return this.httpClient.get<PickListViewModel[]>(url);
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {

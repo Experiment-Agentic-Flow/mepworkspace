@@ -1,6 +1,6 @@
 import {
   ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, addScheduleItemType,
-  addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo
+  addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, unassignedScheduleItemsLoadSuccess
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -22,6 +22,7 @@ export enum OptimisticUpdateStatus {
 export interface ScheduleItemsState {
   scheduleItems: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
+  unassignedScheduleItems: PickListViewModel[];
 }
 export interface ScheduleItemsPartialState {
   readonly [SCHEDULEITEMS_FEATURE_KEY]: ScheduleItemsState;
@@ -29,6 +30,7 @@ export interface ScheduleItemsPartialState {
 export const initialState: ScheduleItemsState = {
   scheduleItems: [],
   scheduleItemTypes: [] = [],
+  unassignedScheduleItems: []
 };
 
 export function scheduleItemsReducer(state = initialState, action: ScheduleItemsActionsUnion): ScheduleItemsState {
@@ -43,6 +45,12 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       return {
         ...state,
         scheduleItemTypes: [...action.payload]
+      };
+    }
+    case unassignedScheduleItemsLoadSuccess.type: {
+      return {
+        ...state,
+        unassignedScheduleItems: [...action.payload]
       };
     }
     case addScheduleItemOptimistic.type: {
