@@ -5,10 +5,11 @@ import { Component, Input } from "@angular/core";
     template: '',
 })
 export class DxNumberBoxTestDoubleComponent {
-  
+
   @Input() showSpinButtons;
   @Input() value;
   @Input() validationMessageMode;
   @Input() step;
+  @Input() disabled;
 
 }

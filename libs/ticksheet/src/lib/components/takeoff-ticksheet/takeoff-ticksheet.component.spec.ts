@@ -732,7 +732,7 @@ describe('TakeoffTicksheetComponent', () => {
       const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(spya).toHaveBeenCalled();
-      expect(spy).toHaveBeenCalled();
+     // expect(spy).toHaveBeenCalled(); no longer fires loading spinner
     });
 
     it('should execute item size changed without event.value', () => {
@@ -760,7 +760,7 @@ describe('TakeoffTicksheetComponent', () => {
       expect(ekp.data.isValid).toBeTruthy();
       expect(component.currentSizeOnEdit).toEqual(event);
       expect(component.currentRowIndexOnEdit).toEqual(ekp.row.rowIndex);
-      expect(spy).toHaveBeenCalled();
+    //  expect(spy).toHaveBeenCalled(); no longer fires loading spinner
       expect(selectItemSpy).toHaveBeenCalled();
     });
 
@@ -786,7 +786,7 @@ describe('TakeoffTicksheetComponent', () => {
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(component.currentSizeOnEdit).toEqual('1/2');
       expect(component.currentRowIndexOnEdit).toEqual(3);
-      expect(spy).toHaveBeenCalled();
+    //  expect(spy).toHaveBeenCalled(); no longer fires loading spinner
     });
 
     it('should create new size', () => {
@@ -1259,10 +1259,10 @@ describe('TakeoffTicksheetComponent', () => {
     it('startNewTakeoff should start a new run with no options and reset the picklist if there is no activeAuditTrail', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
-      subject.activeDrawing = { id: 'myDrawing' };
+      subject.activeDrawing = { id: 'myDrawing', estimateId: 'estimateId' };
 
       const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
-        expect(arguments[1]).toEqual(null);
+        expect(arguments[2]).toEqual(null);
       });
 
       const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
@@ -1276,11 +1276,11 @@ describe('TakeoffTicksheetComponent', () => {
     it('startNewTakeoff should start a new run with options and select the picklist if there is an activeAuditTrail', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
-      subject.activeDrawing = { id: 'myDrawing' };
+      subject.activeDrawing = { id: 'myDrawing', estimateId: 'estimateId' };
       subject.activeAuditTrail = mockAuditTrail;
 
       const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
-        expect(arguments[1]).not.toEqual(null);
+        expect(arguments[2]).not.toEqual(null);
       });
 
       const spySelectPicklist = spyOn(subject.picklistFacade, 'selectTakeoffPicklist');

@@ -42,7 +42,7 @@ describe('TakeoffService', () => {
   }));
 
   it('should create a new run takeoff object', inject([TakeoffService], (service: TakeoffService) => {
-   let newRun = takeoffService.createNewRun("DrawingId1")
+   let newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
    expect(newRun).toBeTruthy();
   }))
 
