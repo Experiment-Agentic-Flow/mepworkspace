@@ -96,7 +96,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
-    return !e.data.symbol || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
+    const result = !e.value || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.value.trim() && existing.id !== e.data.id);
+    return result;
   }
 
   onKeyPress = (e) => {

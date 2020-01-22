@@ -24,7 +24,7 @@ describe('ScheduleItemsService', () => {
   describe('Load Schedule Items', () => {
     it('should emit a list of items for the specified estimate when succesfully fetched from the API endpoint', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
   
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
@@ -39,7 +39,7 @@ describe('ScheduleItemsService', () => {
   describe('Load Schedule Item Types', () => {
     it('should emit a list of types for the specified estimate when succesfully fetched from the API endpoint', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
   
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
@@ -54,7 +54,7 @@ describe('ScheduleItemsService', () => {
   describe('Save Schedule Item', ()=> {
     it('should make a request to the correct correct API endpoint with the item to be saved', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
   
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
@@ -70,7 +70,7 @@ describe('ScheduleItemsService', () => {
   describe('Save Schedule Item', ()=> {
     it('should make a request to the correct API endpoint with the item type to be saved', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
-      config.scheduleItemV2_URI = 'http://scheduleitem.service/scheduleitem';
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
   
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
