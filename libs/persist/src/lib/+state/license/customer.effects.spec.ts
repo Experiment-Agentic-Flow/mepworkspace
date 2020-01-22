@@ -55,7 +55,7 @@ describe('CustomerEffects', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},   
+    buildSettings(): any {},
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -170,18 +170,25 @@ describe('CustomerEffects', () => {
 
   describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
+      const ukSettings: UKSettings = {
+        luckinsIdentifier: '1222222222222'
+      };
       const companySettings: CompanySettings = {
         region: 'UK',
         tenant: 'customer accountId',
-        regionSettings: null
+        regionSettings: ukSettings
       };
+
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(of(companySettings.regionSettings));
 
       actions$ = of(new BuildCompanySettings(companySettings));
 
-      let resultData: any = null;
-      subject.buildCompanySettings$.subscribe(d => (resultData = d));
+      let resultData = [];
+      subject.buildCompanySettings$.subscribe(d => resultData.push(d));
 
-      expect(resultData).toEqual(new AddCompanySettings(companySettings));
+      expect(resultData[0]).toEqual(new AddCompanySettings(companySettings));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 
