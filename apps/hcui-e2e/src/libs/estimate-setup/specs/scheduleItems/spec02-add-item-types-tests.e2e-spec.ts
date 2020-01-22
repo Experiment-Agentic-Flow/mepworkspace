@@ -7,9 +7,10 @@ import { EstimateSetupComponent } from "apps/hcui/src/app/estimate-setup/estimat
 import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
 import { ItemLists } from "../../../systems/pages/systems.page";
 import { browser } from "protractor";
+import { addNewScheduleItem, addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
 describe('spec02-add new item type',()=>{
-  const estimateName = generateUniqueName('takeOffItem')
+  const estimateName = generateUniqueName('itemType')
   const estimateSetupPage = new EstimateSetupPage();
   const scheduleItemsPage = new ScheduleItemsPage();
   
@@ -17,16 +18,18 @@ describe('spec02-add new item type',()=>{
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await estimateSetupPage.clickScheduleItemsLink();
+    await addMultipleItems(0, 5, [
+      ['Symbol1', 'Description01', 'Equipment01', '', '','Count based'],
+      ['Symbol2', 'Description2', 'Equipment02', '', '','Count based'],
+      ['Symbol3', 'Description2', 'Equipment03', '', '','Count based'],
+      ['Symbol4', 'Description2', 'Equipment04', '', '','Count based'],
+      ['Symbol5', 'Description2', 'Equipment05', '', '','Count based'],
+    ]);
     done()
   })
 
-  it('Test01- Ensure that item Type is added to the list',async()=>{
-    await scheduleItemsPage.enterNewValueInGridCell(0,ScheduleItemsGridColumns.ItemType,"Test1");
-    browser.sleep(5000);
-
-    
-
-
+  it('Test01 ensure that item Type is added to the list',async()=>{
+    expect(await scheduleItemsPage.getCountOfItemTypeDropDownList(5,ScheduleItemsGridColumns.ItemType)).toEqual(5);
 
   })
 
