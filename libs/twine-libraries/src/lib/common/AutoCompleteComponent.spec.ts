@@ -38,7 +38,7 @@ describe(AutoCompleteComponent.name, () => {
       unit.unit = "ft";
       unit.abbreviations = "FT";
       units.push(unit);
-      
+
       unit = new UnitDto();
       unit.id = "2";
       unit.name = "Meters";
@@ -84,7 +84,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUp({code: 'a'} as KeyboardEvent);
     fixture.detectChanges();
 
-    expect(component.textInput.errorCode).toBe('FieldDataError_NoMatchesFound')
+    expect(component.textInput.errorCode).toBe('noMatchesFound')
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${component.id}Error`]);
   });

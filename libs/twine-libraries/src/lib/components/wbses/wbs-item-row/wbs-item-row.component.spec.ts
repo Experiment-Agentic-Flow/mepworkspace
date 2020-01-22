@@ -126,7 +126,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.nameLogic.value = '';
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbs.nameLogic.errorCode).toBeTruthy();
-    component.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
+    component.wbs.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
   });
 
   it('on tab add child event', () => {

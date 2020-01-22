@@ -134,7 +134,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.onEditorFocusOut();
 
     fixture.detectChanges();
-    expect(t1.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
+    expect(t1.textInput.errorCode).toBe('chipNameMaxLength');
 
     t1.textInput.value = '012345678901234567890123456789';
     comp.onEditorFocusOut();
@@ -154,7 +154,7 @@ describe(`Input ${ChipComponent.name}`, () => {
     comp.applyChanges();
 
     fixture.detectChanges();
-    expect(t1.textInput.errorCode).toBe('FieldDataError_CostCenterAlreadyExists');
+    expect(t1.textInput.errorCode).toBe('costCenterAlreadyExists');
   });
 });
 
