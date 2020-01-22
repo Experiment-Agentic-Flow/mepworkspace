@@ -24,9 +24,9 @@ describe('Spec01 - Add schedule items tests', () => {
   })
 
   it('Test01 ensure that new row is not added when only symbol is entered', async () => {
-    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.Symbol, 'Symbol0');
+    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.Symbol, 'Symbol0');     
     await scheduleItemsPage.acceptNewGridValueUsingEnterKey(0, ScheduleItemsGridColumns.Symbol);
-    expect(await scheduleItemsPage.getNumberOfRows()).toEqual(2);
+    expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
   })
 
   it('Test02 ensure that new row is not added when only item type is entered', async () => {
@@ -35,12 +35,18 @@ describe('Spec01 - Add schedule items tests', () => {
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
   })
 
-  it('Test03 ensure that new row is added when valid symbol and item type are entered', async () => {
+  it('Test03 ensure that new row is not added when only quantity is is entered', async () => {
+    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.QuantityIs, 'Count based');
+    await scheduleItemsPage.acceptNewGridValueUsingEnterKey(0, ScheduleItemsGridColumns.QuantityIs);
+    expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
+  })
+
+  it('Test04 ensure that new row is added when valid symbol and item type are entered', async () => {
     await addNewScheduleItem(0, ['Symbol0', '', 'Equipment', '', '', '']);
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(2);
   })
 
-  it('Test04 ensure that same symbol cannot be entered when adding a new item', async () => {
+  it('Test05 ensure that same symbol cannot be entered when adding a new item', async () => {
     await scheduleItemsPage.enterNewValueInGridCell(1, ScheduleItemsGridColumns.Symbol, 'Symbol0');
     await scheduleItemsPage.acceptNewGridValueUsingEnterKey(1, ScheduleItemsGridColumns.Symbol);
     expect(await scheduleItemsPage.getInvalidErrorMessage(1, ScheduleItemsGridColumns.Symbol)).toEqual('Symbol must be unique');
