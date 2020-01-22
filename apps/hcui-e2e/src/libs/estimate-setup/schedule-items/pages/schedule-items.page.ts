@@ -3,7 +3,7 @@ import { browser, by, ElementFinder, protractor, ElementArrayFinder } from "prot
 export enum ScheduleItemsGridColumns {
   Symbol = "symbol",
   Description = "description",
-  ItemType = "itemType",
+  ItemType = "itemTypeId",
   Labor = "labor",
   Price = "price",
   QuantityIs = "quantityType",
@@ -30,6 +30,9 @@ export class ScheduleItemsPage {
   getColumnIndex(column: ScheduleItemsGridColumns): number {
     return Object.keys(ScheduleItemsGridColumns).map(key => ScheduleItemsGridColumns[key]).indexOf(column);
   }
+  itemTypedropDown = browser.element(by.css('div[class="dx-texteditor-buttons-container"]'));
+  elementOfItemTypeDropDown=browser.element(by.css('div[class="dx-overlay-content dx-popup-normal"]')).all(by.css('div[class^="dx-item dx-list-item"]'));
+    
 
   async isInvalidErrorMessageDisplayed(rowNumber: number, column: ScheduleItemsGridColumns): Promise<boolean> {
     return this.getInvalidErrorMessageElement(rowNumber, column).isDisplayed().then(() => {
@@ -88,5 +91,11 @@ export class ScheduleItemsPage {
 
   async acceptNewGridValueUsingEnterKey(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
     await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
+  }
+
+  async getCountOfItemTypeDropDownList(rowNumber:number,column:ScheduleItemsGridColumns){
+    await this.clickGridCell(rowNumber,column);
+    const noOfAllItems = this.elementOfItemTypeDropDown.count();
+    return noOfAllItems;
   }
 }
