@@ -22,8 +22,9 @@ describe("Duplicate cost category name validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.clickOnCostTypes();
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
-    await costTypeTablePage.clickOnAddButton();
     await costTypeTablePage.getTheNameOfAnyExistingCostCategoryName();
+    await costTypeTablePage.clickOnAddButton();
+    
   });
 
   afterAll(async () => {

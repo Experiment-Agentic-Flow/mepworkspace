@@ -12,13 +12,13 @@ export class SystemLevelTablePage {
   newTablebutton = element(by.id("system-new-tableButton"));
   newTableList = element(by.id("system-new-tableList"));
   wbsOption = element(by.css("ul[id='system-new-tableList'] li a"));
-  costType = element(by.id("Cost Types"));
+  costType = element.all(by.id("name + x.type"));
   costTypesSubMenu = element(by.id("table-name-cost"));
   expandCollapseIcon = element.all(by.id("grid-icon-button"));
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"))
 
   public async clickOnCostTypes(): Promise<void> {
-    await this.costType.click();
+    await this.costType.first().click();
   };
 
   public async clickOnCostTypeTableSubMenu(): Promise<void> {
