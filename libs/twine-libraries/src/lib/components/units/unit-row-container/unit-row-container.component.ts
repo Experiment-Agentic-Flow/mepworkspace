@@ -12,6 +12,8 @@ import { Key } from 'wijmo/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoService } from '@ngneat/transloco';
+import { takeUntil, filter } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 export const UnitComponentConsts = {
   maxLengths: {
@@ -119,13 +121,22 @@ export class UnitRowContainerComponent implements OnInit {
   targetUnits: UnitVM[];
   unitRowPageX: number;
   unitRowPageY: number;
+  private unsubscribe = new Subject<void>();
 
   constructor(private unitsFacade: UnitsFacade, private readonly _snackbarService: SnackbarService, private translation: TranslocoService) { }
 
   ngOnInit() {
-    var moreMenuItems = new DropdownItem(this.translation.translate('delete'));
-    moreMenuItems.key = MoreKeys.Delete;
-    this.moreItems.push(moreMenuItems);
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMoreMenu();
+      });
 
     this.unit.unitLogic.validateKey = () => this.validateUnitKey();
     this.unit.unitLogic.validateBlur = () => this.validateUnitBlur();
@@ -137,6 +148,18 @@ export class UnitRowContainerComponent implements OnInit {
     this.unit.aliasesLogic.validateBlur = () => this.validateAliasesBlur();
   }
 
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  loadMoreMenu() {
+    this.moreItems.clear();
+
+    var moreMenuItems = new DropdownItem(this.translation.translate('delete'));
+    moreMenuItems.key = MoreKeys.Delete;
+    this.moreItems.push(moreMenuItems);
+  }
   toggleExpandUnit() {
     if (!this.isDisabled) {
       this.unit.isExpanded = !this.unit.isExpanded;
@@ -543,7 +566,7 @@ export class UnitRowContainerComponent implements OnInit {
             element.click();
             element.focus();
           }
-          
+
           this.unitRowPageX = undefined;
           this.unitRowPageY = undefined;
         }, 0)
@@ -563,7 +586,7 @@ export class UnitRowContainerComponent implements OnInit {
       this.unit.lastFocusElement = event.relatedTarget as HTMLElement;
     }
 
-    let isCurrentRowElement: boolean = (event.relatedTarget != null && this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))
+    let isCurrentRowElement: boolean = (event.relatedTarget != null && this.unitRowContainer != null && this.unitRowContainer.nativeElement != null && this.unitRowContainer.nativeElement.contains(event.relatedTarget as HTMLElement))
 
     if (!this.unit.unitHasError) {
       this.unit.isRowSelected = isCurrentRowElement;
