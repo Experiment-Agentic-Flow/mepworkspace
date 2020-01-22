@@ -18,7 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./unit.component.scss']
 })
 export class UnitComponent implements OnInit, OnDestroy {
-  @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('unitCantDeleteModal', { static: false }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
   allUnitsDto: UnitDto[] = [];
