@@ -92,7 +92,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = longText;
     component.validateNameKey();
     expect(component.textInput.errorCode).toBeTruthy();
-    expect(component.textInput.errorCode).toBe('FieldDataError_ChipNameMaxLength');
+    expect(component.textInput.errorCode).toBe('chipNameMaxLength');
   });
 
   it('should be focused out', () => {
@@ -113,7 +113,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = longText;
     component.validateNameBlur();
     expect(component.textInput.errorCode).toBeTruthy();
-    expect(component.textInput.errorCode).toBe('FieldDataError_FieldIsRequired');
+    expect(component.textInput.errorCode).toBe('fieldIsRequired');
   });
 
   it('should not display error', () => {
@@ -239,7 +239,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.updateChipItem(item);
 
     expect(spy).toHaveBeenCalled();
-    expect(component.textInput.errorCode).toBe('FieldDataError_CostCenterAlreadyExists');
+    expect(component.textInput.errorCode).toBe('costCenterAlreadyExists');
   });
 
   it('should remove chip while editing', () => {
@@ -324,7 +324,7 @@ describe(ChipWbsBoxComponent.name, () => {
     const item = component.items.find(i => i.id === '2');
     component.textInput.value = 'west';
     item.text = component.textInput.value;
-    component.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+    component.textInput.errorCode = 'costCenterAlreadyExists';
     component.checkClearDuplicateError();
     expect(component.textInput.errorCode).toBeTruthy();
   });

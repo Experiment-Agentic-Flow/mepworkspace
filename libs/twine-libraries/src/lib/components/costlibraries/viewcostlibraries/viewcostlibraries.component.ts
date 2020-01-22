@@ -19,7 +19,7 @@ import { takeUntil, filter } from 'rxjs/operators';
   styleUrls: ['./viewcostlibraries.component.scss']
 })
 export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
-  @ViewChild('costLibraryDeleteConfirmModal', { static: true }) costLibraryDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('costLibraryDeleteConfirmModal', { static: false }) costLibraryDeleteConfirmModal: BsConfirmModalComponent;
 
   costLibrary: CostLibraryDto;
   newCostLibraries$;
@@ -168,7 +168,7 @@ export class ViewCostLibrariesComponent implements OnInit, OnDestroy {
 
       data.confirmText = this.translation.translate('delete');
       data.inputLabel = this.translation.translate('libraries.costLibraries.view.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
-      
+
       data.cancelText = this.translation.translate('cancel');
       data.okText = this.translation.translate('delete');
 

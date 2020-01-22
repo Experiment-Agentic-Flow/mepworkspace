@@ -24,14 +24,14 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class SystemlevelTablesComponent implements OnInit {
   private myScrollContainer: ElementRef;
-  @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
+  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
     }
   }
-  @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
-  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeDeleteConfirmModal', { static: false }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsTypeCantDeleteModal', { static: false }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: false }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
