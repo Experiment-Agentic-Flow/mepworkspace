@@ -21,8 +21,5 @@ const getUnassignedScheduleItems = createSelector(
 export const scheduleItemsQuery = {
   getScheduleItems,
   getScheduleItemTypes,
-};
-
-export const unassignedScheduleItemsQuery = {
   getUnassignedScheduleItems
 };
