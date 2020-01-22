@@ -1051,13 +1051,7 @@ describe('Priced items component', () => {
   describe('totalLaborHours$', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { laborHours: 1, laborFactor: 1, quantity: 1 },
-        { laborHours: 4, laborFactor: 2, quantity: 3 },
-        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
-        { laborHours: 13, laborFactor: 1, quantity: 5 },
-      ]
-      );
+      summaryFacade.totalLaborHours$ = of(10);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
@@ -1065,18 +1059,14 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([93]);
+      expect(emits).toEqual([10]);
     });
   });
 
   describe('totalMaterialCost$', () => {
     it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { netPrice: 0.00454, quantity: 15 },
-        { netPrice: 23, quantity: 12 },
-        { netPrice: 789, quantity: 1 }
-      ]);
+      summaryFacade.totalMaterialCosts$ = of(1065);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 

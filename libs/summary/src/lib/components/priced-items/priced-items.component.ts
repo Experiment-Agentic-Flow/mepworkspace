@@ -154,13 +154,9 @@ export class PricedItemsComponent implements OnDestroy {
       }
     });
 
-    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
-    );
+    this.totalLaborHours$ = this.summaryFacade.totalLaborHours$;
 
-    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
-    );
+    this.totalMaterialCost$ = this.summaryFacade.totalMaterialCosts$;
 
     this.summaryFacade.pricedItems$.subscribe(itemList => {
       itemList.forEach(item => {
