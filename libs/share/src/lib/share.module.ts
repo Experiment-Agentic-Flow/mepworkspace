@@ -16,8 +16,8 @@ import { UniqueQuoteNameValidatorDirective } from './components/send-quote/uniqu
     DxButtonModule,
     DxPopupModule,
     FormsModule],
-  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent],
-  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent]
+  exports: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective],
+  declarations: [ColorselectorComponent, AutoFocusDirective, SendQuoteComponent, UniqueQuoteNameValidatorDirective],
   providers: [ColorSelectorService]
 
 })
