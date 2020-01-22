@@ -284,7 +284,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
 
   itemSearchEnterClick() {
     if (document.getElementsByClassName('ng-option-marked').length === 0) {
-      const createItemDiv = document.getElementById('createNewItemDiv');
+      const createItemDiv = document.getElementById('createNewItemDivNewTakeoff');
       if (createItemDiv) {
         createItemDiv.click();
       }
