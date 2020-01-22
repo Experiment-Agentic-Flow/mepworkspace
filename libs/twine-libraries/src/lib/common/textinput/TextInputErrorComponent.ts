@@ -68,11 +68,23 @@ export class TextInputErrorComponent {
     }
 
     if (args) {
-      return this.translation.translate(`errorMessages.${code}`, args);
+      return this.translation.translate(`errorMessages.${code}`, this.objectToJson(args));
     }
     else {
       return this.translation.translate(`errorMessages.${code}`);
     }
+  }
+
+  private objectToJson(args) {
+    if (Array.isArray(args)) {
+      let argValue = {};
+      let argsArray = args as Array<string>;
+      for (let ix = 0; ix < argsArray.length; ix++) {
+        argValue = argsArray[ix];
+      }
+      return argValue;
+    }
+    return args;
   }
 
 }
