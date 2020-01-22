@@ -1,26 +1,11 @@
-<div class="row d-flex flex-row justify-content-between w-100 section-header">
+<div class="row d-flex flex-row justify-content-between w-100 section-header" *transloco="let tl; read:'libraries.costLibraries'">
   <div class="col" style="margin-right: 40px">
     <section-header>
       <!-- Title -->
-      <!-- <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb> -->
-      <div id="section-title" class="section-title" i18n="@@Generic_CostLibraries">COST LIBRARIES</div>
+      <div id="section-title" class="section-title">{{tl('title') | uppercase}}</div>
       <!-- Action buttons -->
       <div id="new-library-button" class="section-action btn-group">
-        <!--
-        <bs-dropdown
-          id="new-cost-library"
-          height="40px"
-          icon="wizard:chevrondown"
-          [items]="menuItems"
-          [text]="getElementText('Generic_NewLibrary')"
-          style="float: right"
-          menuWidth="240px"
-          itemTextAlign="left"
-          itemFontSize="14px"
-          toolTipTextForButton= "Create New Table"
-        ></bs-dropdown>
-        -->
-        <button class="btn btn-primary primary-button-mods" type="button" (click)="newCostLibraryFromScratch()">{{getElementText('Generic_NewLibrary')}}</button>
+        <button class="btn btn-primary primary-button-mods" type="button" (click)="newCostLibraryFromScratch()">+ {{tl('addButton')}}</button>
       </div>
     </section-header>
   </div>
@@ -30,21 +15,3 @@
   <!--Cost Libraries-->
   <hcworkspace-viewcostlibraries></hcworkspace-viewcostlibraries>
 </div>
-
-<!-- For TypeScript strings -->
-<ng-container>
-  <!--<span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">NEW LIBRARY</span>-->
-  <span hidden id="Generic_NewLibrary" i18n="@@Generic_NewLibrary">+ ADD COST LIBRARY</span>
-  <span
-    hidden
-    id="CostLibrariesComponent_ImportExistingCostLibrary"
-    i18n="New Cost Libraries Import Existing CostLibrary@@CostLibrariesComponent_ImportExistingCostLibrary"
-    >Import Existing Cost Library</span
-  >
-  <span
-    hidden
-    id="CostLibrariesComponent_StartFromScratch"
-    i18n="New Cost Libraries Start from scratch@@CostLibrariesComponent_StartFromScratch"
-    >Start from Scratch</span
-  >
-</ng-container>
