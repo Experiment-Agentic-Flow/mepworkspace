@@ -39,7 +39,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
-  @ViewChild('costTypeCantDeleteModal', { static: true }) costTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('costTypeCantDeleteModal', { static: false }) costTypeCantDeleteModal: BsSimpleModalComponent;
 
   constructor(private router: Router, public costtypefacade: CosttypesFacade,
     private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {

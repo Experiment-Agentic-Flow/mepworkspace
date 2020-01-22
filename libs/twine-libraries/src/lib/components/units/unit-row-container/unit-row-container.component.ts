@@ -104,8 +104,8 @@ export class UnitRowContainerComponent implements OnInit {
   set setTextName(value: TextInputComponent) {
     this.unit.nameInput = value;
   }
-  @ViewChild('unitRowContainer', { static: true }) unitRowContainer: ElementRef;
-  @ViewChild('unitRowExpandCollapse', { static: true }) unitRowExpandCollapse: ElementRef;
+  @ViewChild('unitRowContainer', { static: false }) unitRowContainer: ElementRef;
+  @ViewChild('unitRowExpandCollapse', { static: false }) unitRowExpandCollapse: ElementRef;
 
   unit: EditingUnitRow;
   allUnits: EditingUnitRow[];
@@ -266,19 +266,19 @@ export class UnitRowContainerComponent implements OnInit {
 
   validateUnitKey(): boolean {
     if (this.unit.unitLogic.value.length > this.consts.maxLengths.unit) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.unit.unitLogic.errorCode = 'fieldMustBeFewerChars';
       this.unit.unitLogic.errorArgs = { maxLength: this.consts.maxLengths.unit };
       return false;
     }
 
     if (this.unit.unitLogic.value.trim().startsWithNonNumber()) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_UnitMustBeginWithNonNumber';
+      this.unit.unitLogic.errorCode = 'unitMustBeginWithNonNumber';
       return false;
     }
 
     const res = this.unit.unitLogic.value.trim().isAlphaNumericWithSpace1();
     if (res) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_FieldMustBeSpecialUnit';
+      this.unit.unitLogic.errorCode = 'fieldMustBeSpecialUnit';
       return false;
     }
 
@@ -298,14 +298,14 @@ export class UnitRowContainerComponent implements OnInit {
     }
 
     if (!this.unit.unitLogic.hasValue) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_FieldIsRequired';
+      this.unit.unitLogic.errorCode = 'fieldIsRequired';
       return false;
     }
 
     if (
       this.allUnits.any(i => !i.unit.isDeleted && i.unit.id !== this.unit.unit.id && i.unitText === this.unit.unitText)
     ) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_UnitAlreadyExists';
+      this.unit.unitLogic.errorCode = 'unitAlreadyExists';
       return false;
     }
 
@@ -316,7 +316,7 @@ export class UnitRowContainerComponent implements OnInit {
         EditingUnitRow.splitAlias(i.aliases).indexOf(this.unit.unitText) > -1
     );
     if (units) {
-      this.unit.unitLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExistsinUnit';
+      this.unit.unitLogic.errorCode = 'unitAliasAlreadyExistsinUnit';
       this.unit.unitLogic.errorArgs = {
         assetType: units.unitText
       };
@@ -333,12 +333,12 @@ export class UnitRowContainerComponent implements OnInit {
       const alias = aliasesLogicList[index].trim();
 
       if (alias.startsWithNonNumber()) {
-        this.unit.aliasesLogic.errorCode = 'FieldDataError_MustBeginWithNonNumberAlias';
+        this.unit.aliasesLogic.errorCode = 'mustBeginWithNonNumberAlias';
         return false;
       }
 
       if (alias.isAlphaNumericWithSpace1()) {
-        this.unit.aliasesLogic.errorCode = 'FieldDataError_FieldMustBeSpecialAlias';
+        this.unit.aliasesLogic.errorCode = 'fieldMustBeSpecialAlias';
         return false;
       }
     }
@@ -372,7 +372,7 @@ export class UnitRowContainerComponent implements OnInit {
           EditingUnitRow.splitAlias(this.unit.aliases).indexOf(i.unitText) > -1
       );
       if (units && units.length > 0) {
-        this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+        this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
         this.unit.aliasesLogic.errorArgs = {
           assetType: EditingUnitRow.joinAlias(units.map(unit => unit.unitText), ', ')
         };
@@ -381,7 +381,7 @@ export class UnitRowContainerComponent implements OnInit {
 
       aliasesList.forEach(alias => {
         if (alias.length > this.consts.maxLengths.aliases) {
-          this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasMaxCharacter';
+          this.unit.aliasesLogic.errorCode = 'unitAliasMaxCharacter';
           return;
         }
 
@@ -394,7 +394,7 @@ export class UnitRowContainerComponent implements OnInit {
               unit.aliases.split(',').indexOf(alias) > -1
           )
         ) {
-          this.unit.aliasesLogic.errorCode = 'FieldDataError_UnitAliasAlreadyExists';
+          this.unit.aliasesLogic.errorCode = 'unitAliasAlreadyExists';
           return;
         }
       });
@@ -409,7 +409,7 @@ export class UnitRowContainerComponent implements OnInit {
 
   validateNameKey(): boolean {
     if (this.unit.nameLogic.value.length > this.consts.maxLengths.name) {
-      this.unit.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.unit.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.unit.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.name };
       return false;
     }
