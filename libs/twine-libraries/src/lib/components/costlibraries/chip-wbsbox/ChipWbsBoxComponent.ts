@@ -136,7 +136,7 @@ export class ChipWbsBoxComponent {
 
   updateChipItem(updatedChipItem: ChipItem) {
     if (this.costCenterExists(updatedChipItem)) {
-      this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+      this.textInput.errorCode = 'costCenterAlreadyExists';
       this.onErrorValidator.emit(this.textInput.hasError);
       return;
     }
@@ -156,7 +156,7 @@ export class ChipWbsBoxComponent {
     let dupItem: InputChipItem;
     for (let i = 0; i < this.items.length; i++) {
       let input = this.items[i] as InputChipItem;
-      if (input.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+      if (input.textInput.errorCode === 'costCenterAlreadyExists') {
         dupItem = input;
         break;
       }
@@ -183,7 +183,7 @@ export class ChipWbsBoxComponent {
   }
 
   checkClearDuplicateError() {
-    if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+    if (this.textInput.errorCode === 'costCenterAlreadyExists') {
       if (this.items.length > 1) {
         const first = this.items[0];
         const ln = first.text.toLocaleLowerCase();
@@ -294,7 +294,7 @@ export class ChipWbsBoxComponent {
             this.textInput.value = '';
           }
         } else {
-          this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+          this.textInput.errorCode = 'costCenterAlreadyExists';
           this.onErrorValidator.emit(this.textInput.hasError);
         }
       } else {
@@ -310,7 +310,7 @@ export class ChipWbsBoxComponent {
   // event: KeyboardEvent;
   validateNameKey(): boolean {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
-      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.textInput.errorCode = 'chipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
@@ -321,7 +321,7 @@ export class ChipWbsBoxComponent {
 
   validateNameBlur(): boolean {
     if (this.items.length < 1 && !this.textInput.hasValue) {
-      this.textInput.errorCode = 'FieldDataError_FieldIsRequired';
+      this.textInput.errorCode = 'fieldIsRequired';
       if (this.textInput.errorCode) {
         this.onErrorValidator.emit(this.textInput.hasError);
       }

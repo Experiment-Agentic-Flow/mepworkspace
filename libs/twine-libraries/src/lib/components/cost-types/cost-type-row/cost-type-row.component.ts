@@ -54,8 +54,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   // ED: Added to fix prod compile error.
   @ViewChild('bsComboBoxCostType', { static: false }) comboBoxCostType: BsComboBoxComponent;
-  @ViewChild('costTypeCantChangeModal', { static: true }) costTypeCantChangeModal: BsSimpleModalComponent;
-  @ViewChild('costCategoryCantChangeModal', { static: true }) costCategoryCantChangeModal: BsSimpleModalComponent;
+  @ViewChild('costTypeCantChangeModal', { static: false }) costTypeCantChangeModal: BsSimpleModalComponent;
+  @ViewChild('costCategoryCantChangeModal', { static: false }) costCategoryCantChangeModal: BsSimpleModalComponent;
 
   costType: EditingCostTypeRow;
   allCostTypes: EditingCostTypeRow[];
@@ -232,7 +232,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   validateNameKey(): boolean {
     if (this.costType.nameLogic.value.length > this.costTypeNameMaxLength) {
-      this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.costType.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.costType.nameLogic.errorArgs = { maxLength: this.costTypeNameMaxLength };
       return false;
     }
@@ -247,21 +247,21 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
 
     if (!this.costType.nameLogic.hasValue || this.costType.nameLogic.value.trim() == '') {
-      this.costType.nameLogic.errorCode = 'FieldDataError_FieldIsRequired';
+      this.costType.nameLogic.errorCode = 'fieldIsRequired';
       return false;
     }
 
     if (!this.costType.nameLogic.hasError && this.costType.nameLogic.dirty) {
       // better to check min length on Blur rather than Key
       if (this.costType.name.length < this.costTypeNameMinLength) {
-        this.costType.nameLogic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.costType.nameLogic.errorCode = 'fieldMustBeMoreChars';
         this.costType.nameLogic.errorArgs = { minLength: this.costTypeNameMinLength };
         return false;
       }
 
       const nameInUse = this.allCostTypes && this.allCostTypes.any(r => !r.costType.isDeleted && r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.name.toLowerCase())
       if (nameInUse) {
-        this.costType.nameLogic.errorCode = nameInUse ? 'FieldDataError_CostTypeAlreadyExists' : '';
+        this.costType.nameLogic.errorCode = nameInUse ? 'costTypeAlreadyExists' : '';
         this.costType.nameLogic.errorArgs = { assetType: 'CostCategory' }
       }
     }
@@ -292,10 +292,10 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   //           || (this.costType.nameLogic.value !== undefined && this.costTypeTemplate == undefined)
   //           || (this.costType.nameLogic.value == undefined && this.costTypeTemplate !== undefined)
   //           || (this.costType.nameLogic.hasError && this.costTypeTemplate !== undefined)
-  //           || this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired' || this.costType.nameLogic.value.trim() == '') {
+  //           || this.costType.nameLogic.errorCode == 'fieldIsRequired' || this.costType.nameLogic.value.trim() == '') {
   //           this.onEscNewRow.emit(this.costType.costType);
   //         }
-  //         else if ((this.costTypeTemplate !== undefined && this.costType.nameLogic.errorCode == 'FieldDataError_FieldIsRequired')) {
+  //         else if ((this.costTypeTemplate !== undefined && this.costType.nameLogic.errorCode == 'fieldIsRequired')) {
   //           return;
   //         }
   //         else if (this.costType.nameLogic.hasValue || this.costType.name == '') {
