@@ -4,7 +4,6 @@ import {
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { optimisticUpdate } from '@nrwl/nx';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
@@ -14,10 +13,9 @@ export interface OptimisticUpdate {
 };
 
 export enum OptimisticUpdateStatus {
-  Pending,
+  Pending, // Item has been added to state optmistically but no operation has yet been actioned, it is pending.
   Creating,
   Updating,
-  Deleting,
   Complete
 }
 
@@ -73,10 +71,8 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       };
     }
     case addScheduleItemUndo.type: {
-      
       return rollbackOptimisticInsert(state, 'scheduleItems', action.payload);
     }
-
     case addScheduleItemTypeOptimistic.type: {
       if(state.scheduleItemTypes.find(type => type.id === action.payload.id)) return state;
       
@@ -105,7 +101,6 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case addScheduleItemTypeUndo.type: {
       return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.itemTypeId);
     }
-
     default: {
       return state;
     }

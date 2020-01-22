@@ -148,15 +148,6 @@ describe('ScheduleItemsListComponent', () => {
         { id: '0', name: 'schedule item type', },
       ]);
     });
-  
-    it('should display a placeholder value for item types', () => {
-      const translocoService =  <TranslocoService>TestBed.get(TranslocoService);
-      translocoService.translateObject = () => <any>'item type placeholder';
-      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
-      const subject = fixture.componentInstance;
-  
-      expect(subject.lookupColumnOptions.placeholder).toEqual('item type placeholder');
-    });
 
     it('should display the item type name when not in edit mode and an item type has been selected', () => {
       const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
@@ -277,7 +268,7 @@ describe('ScheduleItemsListComponent', () => {
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
-      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+      subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
   
       const isUnique = subject.validateSymbolUnique({ value: 'symbol-a', data: <any>{ id: '1' } }); 
       expect(isUnique).toBeTruthy();
@@ -287,19 +278,19 @@ describe('ScheduleItemsListComponent', () => {
   
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
-      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+      subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
   
       const isUnique = subject.validateSymbolUnique({ value: 'symbol-b', data: <any>{ id: '2' } }); 
       expect(isUnique).toBeTruthy();
     });
   
-    it('should fail if the symbol being entered has previously been used', async () => {
+    it('should fail if the symbol being entered has previously been used including whitespace', async () => {
   
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
-      subject.scheduleItems = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
+      subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
   
-      const isUnique = subject.validateSymbolUnique({ value: 'symbol-a', data: <any>{ id: '2' } }); 
+      const isUnique = subject.validateSymbolUnique({ value: 'symbol-a ', data: <any>{ id: '2' } }); 
       expect(isUnique).toBeFalsy();
     });
   });
