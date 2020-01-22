@@ -88,25 +88,28 @@ describe('SystemlevelTablesComponent', () => {
   let libraryType: LibraryType[] = [
     {
       type: 'cost',
-      name: 'Cost Types',
+      name: 'libraries.systemLevelTables.tableName.costTypes',
       status: true,
+      translationNeeded: true,
       elements: [
         {
           id: '',
-          name: 'Cost Type Table',
+          name: 'libraries.systemLevelTables.tableName.costTypeTable',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable',
           isOnline: false,
-          focused: false
+          focused: false,
+          translationNeeded: true
         }
       ]
     },
     {
       type: 'wbsType',
       status: true,
-      name: 'Work Breakdown Structures (WBS)',
+      name: 'libraries.systemLevelTables.tableName.wbsTable',
+      translationNeeded: true,
       elements: []
     }
   ]
@@ -362,11 +365,11 @@ describe('SystemlevelTablesComponent', () => {
    expect(allWbsTypeDtos[0].isOnline).toBeFalsy();
   })
   it('should show the snackbar', () => {
-    component.showSnackbar('snackbar', [], SnackbarEntryActionType.None);
+    component.showSnackbar('snackbar', SnackbarEntryActionType.None);
     fixture.detectChanges();
     expect(component.showSnackbar).toBeTruthy();
 
-    component.showSnackbar('snackbar', [], SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
+    component.showSnackbar('snackbar', SnackbarEntryActionType.None, SnackbarEntryMessageType.Success);
     expect(component.showSnackbar).toBeTruthy();
 
     let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
