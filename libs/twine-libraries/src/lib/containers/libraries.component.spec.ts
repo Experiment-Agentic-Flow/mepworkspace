@@ -13,6 +13,8 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { SystemlevelTablesComponent } from '../components/systemlevel-tables/systemlevel-tables.component';
 import { ViewCostLibrariesComponent } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component';
 import { costLibrariesFacadeStub } from '../components/costlibraries/viewcostlibraries/viewcostlibraries.component.spec';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;
@@ -32,6 +34,8 @@ describe(LibrariesComponent.name, () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       providers: [

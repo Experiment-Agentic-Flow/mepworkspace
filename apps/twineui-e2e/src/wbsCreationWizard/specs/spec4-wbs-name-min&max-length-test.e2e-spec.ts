@@ -22,8 +22,7 @@ describe("Max length validations", () => {
 
   it("Test01 - Make sure that WBS name field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.singleChar);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await wbsCreationPage.editWBSName(jsonCommon.textInput.singleChar);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(false);
   });
 
@@ -33,7 +32,7 @@ describe("Max length validations", () => {
   });
 
   it("Test03 - WBS name field must be no more than 35 characters long", async () => {
-    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input36Characters);
+    await wbsCreationPage.enterNewWBSName(jsonCommon.textInput.input200Characters);
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
@@ -41,12 +40,12 @@ describe("Max length validations", () => {
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.maxLength35char);
   });
 
-  it("Test05 - Create button should be in the disabled state", async () => {
+  it("Test05 - Create button should be in the disabled state when there is a max length error in the WBS name field", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
   it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
+    expect(await wbsCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOneName()).toBe(true);
   });
 
   it("Test07 - On clearing the 36th character max length error message has to disappear", async () => {

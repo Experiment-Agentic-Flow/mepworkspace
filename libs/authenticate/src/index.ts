@@ -6,3 +6,5 @@ export * from './lib/services/eulaguard.service';
 export * from './lib/mcaa-authentication/mcaa-authentication.component';
 export * from './lib/services/mcaa-auth.service';
 export * from './lib/login/login.component';
+export * from './lib/region-selection/region-selection.component';
+export * from './lib/services/regionguard.service';

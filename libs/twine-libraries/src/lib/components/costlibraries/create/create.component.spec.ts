@@ -21,6 +21,8 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { Key } from 'wijmo/wijmo';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CreateComponent.name, () => {
   let component: CreateComponent;
@@ -48,7 +50,7 @@ describe(CreateComponent.name, () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent],
       providers: [{ provide: Store },
@@ -185,7 +187,7 @@ describe(CreateComponent.name, () => {
     component.name.value = "sample cost library";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
+    expect(component.name.errorCode).toMatch('costLibraryAlreadyExists');
   });
 
   it("should select available system wbses to create for cost library", () => {

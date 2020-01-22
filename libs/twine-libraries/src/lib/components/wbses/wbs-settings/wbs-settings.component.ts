@@ -10,8 +10,8 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-create.component';
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-wbssettings',
@@ -21,7 +21,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 export class WbsSettingsComponent implements OnInit, OnDestroy {
   @ViewChild(PlusMinusTextInputComponent, { static: false }) child: PlusMinusTextInputComponent;
   @ViewChild('wbsTypeNameInput', { static: false }) wbsTypeNameInput: TextInputComponent;
-  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: false }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
 
   wbsType: WbsTypeVM;
   wbsHierarchies: WbsTypeVM[] = [];
@@ -72,7 +72,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     public readonly dateTimeFormats: DateTimeFormats,
     public systemWbsesFacade: SystemwbsesFacade,
     public wbsItemsFacade: WbsItemsFacade,
-    private costLibraryService: CostLibraryService
+    private costLibraryService: CostLibraryService,
+    private translation: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -115,7 +116,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
     this.systemWbsesFacade.updateError$.subscribe(error => {
       if (error != null && error.status === 409) {
-        this.name.errorCode = 'FieldDataError_WbsAlreadyExists';
+        this.name.errorCode = 'wbsAlreadyExists';
         this.name.focused = true;
         this.systemWbsesFacade.clearWbsTypeUpdateError();
       }
@@ -135,7 +136,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   beginEdit() {
     setTimeout(() => {
-      if (this.wbsTypeNameInput != null) {
+      if (this.wbsTypeNameInput != null && this.wbsTypeNameInput.input && this.wbsTypeNameInput.input.nativeElement) {
         this.wbsTypeNameInput.input.nativeElement.focus();
       }
     });
@@ -149,7 +150,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
 
   validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorCode = 'fieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
@@ -161,20 +162,20 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   validateNameBlur(): boolean {
     if (!this.name.hasValue) {
       this.name.setValueDirect(this.name.value != null ? this.name.value.trim() : '');
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      this.name.errorCode = 'fieldIsRequired';
       return false;
     }
 
     this.name.setValueDirect(this.name.value.trim());
 
     if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.wbsHierarchyName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorCode = 'fieldMustBeMoreChars';
       this.name.errorArgs = { minLength: this.consts.minLengths.wbsHierarchyName };
       return false;
     }
 
     if (this.name.value.length > this.consts.maxLengths.wbsHierarchyName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorCode = 'fieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.wbsHierarchyName };
       return false;
     }
@@ -190,7 +191,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           break;
         }
       }
-      this.name.errorCode = nameInUse1 ? 'FieldDataError_WbsAlreadyExists' : '';
+      this.name.errorCode = nameInUse1 ? 'wbsAlreadyExists' : '';
     }
 
     if (!nameInUse1) {
@@ -236,10 +237,10 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
-      data.title = LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Title');
-      data.paragraphs = [LocalizationManager.getElementText('WbsTypeDeleteCantChangeOnlineWarning_Paragraph')];
+      data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineTitle');
+      data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.cantChangeWbsOfflineDescription')];
 
-      data.okText = LocalizationManager.getElementText('Generic_OK');
+      data.okText = this.translation.translate('ok');
 
       this.wbsTypeCantChangeOnlineModal.init(data);
       this.wbsTypeCantChangeOnlineModal.show();

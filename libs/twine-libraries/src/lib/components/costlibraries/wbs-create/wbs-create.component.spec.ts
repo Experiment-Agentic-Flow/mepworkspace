@@ -16,6 +16,8 @@ import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { Key } from 'wijmo/wijmo';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -45,7 +47,7 @@ describe('WbsCreateComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({})],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsCreateComponent,
         PrimaryButtonComponent,
@@ -121,7 +123,7 @@ describe('WbsCreateComponent', () => {
       component.name.value = minText;
       component.validateNameBlur();
       expect(component.name.errorCode).toBeTruthy();
-      expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+      expect(component.name.errorCode).toBe('fieldMustBeMoreChars');
     }
   });
 
@@ -139,7 +141,7 @@ describe('WbsCreateComponent', () => {
     component.name.value = maxText;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
   });
   it('should not create wbs library w/o name', () => {
     if (component.createHierarchyOfWbsTypes) {
@@ -218,7 +220,7 @@ describe('WbsCreateComponent', () => {
     component.numberOfLevelsLogic.integerValue == component.consts.maxLengths.numberOfHierarchyLevels;
     component.hierarchiesAdd('');
     expect(component.numberOfLevelsLogic.errorCode).toBeFalsy();
-    // expect(component.numberOfLevelsLogic.errorCode).toMatch('FieldDataError_MaximumSupportedLevelsReached');
+    // expect(component.numberOfLevelsLogic.errorCode).toMatch('maximumSupportedLevelsReached');
   });
 
   it('should validate all Hierarchies', () => {
@@ -226,7 +228,7 @@ describe('WbsCreateComponent', () => {
     component.hierarchysValidation();
     fixture.detectChanges();
     expect(component.numberOfLevelsLogic.errorCode).toBeFalsy();
-    //expect(component.numberOfLevelsLogic.errorCode).toMatch('FieldDataError_MaximumSupportedLevelsReached');
+    //expect(component.numberOfLevelsLogic.errorCode).toMatch('maximumSupportedLevelsReached');
   });
 
   /* Removing this test, it does not make sense
@@ -252,13 +254,13 @@ it("should be focused out", () => {
 
     component.hierarchyLevels[1].name.validateBlur();
 
-    component.hierarchyLevels[1].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+    component.hierarchyLevels[1].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels[2].name.validateBlur();
   });
 
   it('should create WBS', () => {
     component.name.setInitialValue('qwerty');
-   
+
     component.hierarchyLevels[0].name.setInitialValue('Level 1');
     component.hierarchyLevels[0].name.dirty = true;
     component.hierarchyLevels = []
@@ -302,6 +304,6 @@ it("should be focused out", () => {
    component.name.validateBlur();
    fixture.detectChanges();
    expect(component.name.errorCode).toBeFalsy();
-   //expect(component.name.errorCode).toBe('FieldDataError_WbsAlreadyExists');
+   //expect(component.name.errorCode).toBe('wbsAlreadyExists');
   })
 });

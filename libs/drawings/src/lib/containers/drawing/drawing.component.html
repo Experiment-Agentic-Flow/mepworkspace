@@ -37,13 +37,26 @@
 
   <div class="footer">
     <div class="next-button">
+
       <dx-button
-        text="{{ 'drawings.selectSystems' | transloco }}"
+        *ngIf="(scheduleItemsFeatureFlag$ | async ); else notScheduleItemsFeatureFlag"
+        text="{{ 'drawings.scheduleItems' | transloco }}"
         type="default"
         class="btn btn-primary float-right"
         id="select-systems-button"
-        routerLink="/picklist"
+        routerLink="/estimate-setup/scheduleitems"
       ></dx-button>
+
+      <ng-template #notScheduleItemsFeatureFlag>
+        <dx-button
+          text="{{ 'drawings.selectSystems' | transloco }}"
+          type="default"
+          class="btn btn-primary float-right"
+          id="select-systems-button"
+          routerLink="/picklist"
+        ></dx-button>
+      </ng-template>
+
     </div>
   </div>
 </div>

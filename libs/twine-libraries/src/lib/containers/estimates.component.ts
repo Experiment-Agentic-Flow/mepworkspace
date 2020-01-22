@@ -144,7 +144,7 @@ export class EstimatesComponent {
 
   private validateNameKey(): boolean {
     if (!this.name.value.isAlphaNumericSpecials()) {
-      this.name.errorCode = "FieldDataError_FieldMustBeSpecial";
+      this.name.errorCode = "fieldMustBeSpecial";
       return false;
     }
     if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) ||
@@ -160,7 +160,7 @@ export class EstimatesComponent {
     }
     if (this.estimates && this.name.dirty) {
       if (this.estimates.any(p => p.name === this.name.value)) {
-        this.name.errorCode = "FieldDataError_NameAlreadyExists";
+        this.name.errorCode = "nameAlreadyExists";
         //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeEstimate };
         return false;
       }
@@ -173,11 +173,11 @@ export class EstimatesComponent {
     // Allow digits, commas, periods only
     // TODO: LOC , and . for EU
     if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
-      this.size.errorCode = "FieldDataError_FieldMustBeNumeric";
+      this.size.errorCode = "fieldMustBeNumeric";
       return false;
     }
     if (this.size.value.length > this.size.maxNumberLength) {
-      this.size.errorCode = "FieldDataError_FieldMustBeFewerChars";
+      this.size.errorCode = "fieldMustBeFewerChars";
       this.size.errorArgs = { maxLength: this.size.maxNumberLength };
       return false;
     }

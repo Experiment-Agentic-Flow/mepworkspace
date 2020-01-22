@@ -23,7 +23,7 @@ describe("Esc button validations", () => {
   });
 
   afterAll(async () => {
-
+    await wbsCreationPage.clickEscButton();
   });
 
   it("Test01 - Clicking the Esc button should close the WBS creation wizard @smoke", async () => {

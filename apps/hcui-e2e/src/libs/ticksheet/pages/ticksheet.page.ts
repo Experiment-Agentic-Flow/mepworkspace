@@ -3,6 +3,7 @@ import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWa
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
+import { SystemsPage } from '../../systems/pages/systems.page';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -15,7 +16,7 @@ export enum TicksheetGridColumns {
 export class TicksheetPage {
   menuButton = browser.element(by.id('verticalMenuOpen'));
   systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
-
+  
   drawingSelectBox = browser.element(by.id('drawingSelect'));
   drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
   drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
@@ -98,6 +99,7 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
   }
 
+  
   async isEstimateSetUpLinkDisplayed() {
     await this.clickMenuButton();
     return await this.estimateSetUpLink.isDisplayed().then(() => {
