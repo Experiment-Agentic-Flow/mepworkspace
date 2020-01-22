@@ -50,6 +50,25 @@ describe('Schedule Item Effects', () => {
     })
   });
 
+  describe('loadUnassignedScheduleItems$', () => {
+    it('should disptach an action to load unassigned schedule items from the server for the selected estimate', () => {
+      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      scheduleItemsService.loadUnassignedScheduleItems = jasmine.createSpy('loadUnassignedScheduleItems').and.returnValue(of([]));
+      const subject = <ScheduleItemsEffects>TestBed.get(ScheduleItemsEffects);
+      const emits = [];
+      subject.loadUnassignedScheduleItems$.subscribe(action => emits.push(action))
+
+      // Act
+      actions$.next(ScheduleItemActions.loadUnassignedScheduleItems());
+
+      // Assert
+      expect(scheduleItemsService.loadUnassignedScheduleItems).toHaveBeenCalledWith('selected-estimate-id');
+      expect(emits[0]).toEqual(ScheduleItemActions.unassignedScheduleItemsLoadSuccess([]));
+    });
+  });
+
   describe('loadScheduleItems$', () => {
     it('should disptach an action to save the the items fetched from the API for the selected estimate', () => {
       const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);

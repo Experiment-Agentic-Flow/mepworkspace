@@ -4,6 +4,7 @@ import {
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import { PickListViewModel } from '../../models/picklist.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
