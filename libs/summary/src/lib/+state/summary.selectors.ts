@@ -23,6 +23,14 @@ const getSelectedPricedItemIds = createSelector(getSummaryState, getSummaryLoade
   return isLoaded ? state.selectedPricedItemIds : []
 });
 
+const getTotalMaterialCost = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+  return isLoaded ? state.summary.materialTotal : 0
+});
+
+const gettotalLaborHours = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState, isLoaded) => {
+  return isLoaded ? state.summary.totalLaborHours : 0
+})
+
 const getSelectedPricedItems = createSelector(getSummaryState, getSummaryLoaded, (state: SummaryState) => {
   let summary: TakeoffSummaryModel = new TakeoffSummaryModel();
   let pricedItemList = new Array<PricedItem>();
@@ -70,5 +78,7 @@ export const summaryQuery = {
   getSelectedPricedItemIds,
   getPriceUpdateStatus,
   getVendors,
-  getSelectedPricedItems
+  getSelectedPricedItems,
+  getTotalMaterialCost,
+  gettotalLaborHours
 };

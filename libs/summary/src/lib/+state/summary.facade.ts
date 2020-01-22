@@ -19,6 +19,8 @@ export class SummaryFacade {
   selectedPricedItemIds$ = this.store.select(summaryQuery.getSelectedPricedItemIds);
   vendors$ = this.store.select(summaryQuery.getVendors);
   selectedPricedItems$ = this.store.select(summaryQuery.getSelectedPricedItems);
+  totalMaterialCosts$ = this.store.select(summaryQuery.getTotalMaterialCost);
+  totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
 
   constructor(private store: Store<SummaryPartialState>) {}
 

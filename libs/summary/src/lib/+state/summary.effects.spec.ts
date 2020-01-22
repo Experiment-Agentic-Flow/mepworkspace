@@ -110,6 +110,8 @@ describe('SummaryEffects', () => {
 
       const summary: TakeoffSummary = {
         id: '1',
+        materialTotal: 0,
+        totalLaborHours: 0,
         pricedItems: [pricedItem]
       };
       spyOn(summaryService, 'getSummary').and.returnValue(of(summary));
