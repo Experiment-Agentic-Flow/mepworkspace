@@ -12,8 +12,22 @@ export class SystemLevelTablePage {
   newTablebutton = element(by.id("system-new-tableButton"));
   newTableList = element(by.id("system-new-tableList"));
   wbsOption = element(by.css("ul[id='system-new-tableList'] li a"));
+  costType = element(by.id("Cost Types"));
+  costTypesSubMenu = element(by.id("table-name-cost"));
   expandCollapseIcon = element.all(by.id("grid-icon-button"));
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"))
+
+  public async clickOnCostTypes(): Promise<void> {
+    await this.costType.click();
+  };
+
+  public async clickOnCostTypeTableSubMenu(): Promise<void> {
+    await this.costTypesSubMenu.click();
+  };
+  
+  public async getExpandCollapseStatusForCostTypes() : Promise<any> {
+    return await this.expandCollapseIcon.get(0).getAttribute("class");
+  }
 
   public async clickNewTableButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
