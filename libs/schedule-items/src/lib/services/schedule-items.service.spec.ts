@@ -21,6 +21,21 @@ describe('ScheduleItemsService', () => {
     expect(subject).toBeTruthy();
   });
 
+  describe('Load Unassigned Schedule Items', () => {
+    it('should emit a list of unassigned schedule items for the specified estimate when succesfully fetched from the API endpoint', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.loadUnassignedScheduleItems('estimate-id').subscribe();
+
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/listscheduletakeofflists/estimate-id/0/0');
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
   describe('Load Schedule Items', () => {
     it('should emit a list of items for the specified estimate when succesfully fetched from the API endpoint', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
