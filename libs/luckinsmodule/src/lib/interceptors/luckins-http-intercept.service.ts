@@ -18,7 +18,7 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
     //TODO: change the identifier in the region-selection component also
     finalRequest = request.clone({
       setHeaders: {
-        Luckins: `CustomerIdentifier 94940055004600E4989D000059DF01070007B70037AAD559 ClientIPAddress ${this.currentIp}`
+        Luckins: `CustomerIdentifier 8C8C00B400A10047B0110000563E01070190160053C64956 ClientIPAddress ${this.currentIp}`
       }
     });
 
