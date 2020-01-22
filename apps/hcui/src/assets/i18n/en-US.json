@@ -42,6 +42,7 @@
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
     "estimatorNameRequired": "Estimator name is required",
     "invalidFormatDateAndTime": "The date must have the following format: mm/dd/yyyy",

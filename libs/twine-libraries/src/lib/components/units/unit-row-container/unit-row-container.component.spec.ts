@@ -367,15 +367,15 @@ describe('UnitsRowContainerComponent', () => {
     component.unit.unitLogic.setInitialValue('a1234567891234567');
     valid = component.unit.unitLogic.validateKey();
     expect(valid).toBeFalsy();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.unit.unitLogic.errorCode).toBe('fieldMustBeFewerChars');
 
     component.unit.unitLogic.setInitialValue('1');
     component.unit.unitLogic.validateKey();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_UnitMustBeginWithNonNumber');
+    expect(component.unit.unitLogic.errorCode).toBe('unitMustBeginWithNonNumber');
 
     component.unit.unitLogic.setInitialValue('a[');
     component.unit.unitLogic.validateKey();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_FieldMustBeSpecialUnit');
+    expect(component.unit.unitLogic.errorCode).toBe('fieldMustBeSpecialUnit');
   });
 
   it('should validate unit blur', () => {
@@ -389,17 +389,17 @@ describe('UnitsRowContainerComponent', () => {
     component.allUnits[1].unitLogic.errorCode = '';
     component.unit.unitLogic.setInitialValue('    ');
     component.unit.unitLogic.validateBlur();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_FieldIsRequired');
+    expect(component.unit.unitLogic.errorCode).toBe('fieldIsRequired');
 
     component.unit.unitLogic.setInitialValue('cm');
     component.unit.unitLogic.dirty = true;
     component.unit.unitLogic.validateBlur();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_UnitAlreadyExists');
+    expect(component.unit.unitLogic.errorCode).toBe('unitAlreadyExists');
 
     component.allUnits[1].aliasesLogic.setInitialValue('cm1');
     component.unit.unitLogic.setInitialValue('cm1');
     component.unit.unitLogic.validateBlur();
-    expect(component.unit.unitLogic.errorCode).toBe('FieldDataError_UnitAliasAlreadyExistsinUnit');
+    expect(component.unit.unitLogic.errorCode).toBe('unitAliasAlreadyExistsinUnit');
     expect(component.unit.unitLogic.errorArgs).toEqual({ assetType: 'cm' });
   });
 
@@ -409,11 +409,11 @@ describe('UnitsRowContainerComponent', () => {
 
     component.unit.aliasesLogic.setInitialValue('1');
     component.unit.aliasesLogic.validateKey();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_MustBeginWithNonNumberAlias');
+    expect(component.unit.aliasesLogic.errorCode).toBe('mustBeginWithNonNumberAlias');
 
     component.unit.aliasesLogic.setInitialValue('a[');
     component.unit.aliasesLogic.validateKey();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_FieldMustBeSpecialAlias');
+    expect(component.unit.aliasesLogic.errorCode).toBe('fieldMustBeSpecialAlias');
   });
 
   it('should validate aliases blur', () => {
@@ -434,20 +434,20 @@ describe('UnitsRowContainerComponent', () => {
 
     component.unit.aliasesLogic.setInitialValue('cm[   ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_FieldMustBeSpecialAlias');
+    expect(component.unit.aliasesLogic.errorCode).toBe('fieldMustBeSpecialAlias');
 
     component.unit.aliasesLogic.setInitialValue('a1234567891234567   ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_UnitAliasMaxCharacter');
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasMaxCharacter');
 
     component.allUnits[1].aliasesLogic.setInitialValue('cm1');
     component.unit.aliasesLogic.setInitialValue('cm1     ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_UnitAliasAlreadyExists');
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
 
     component.unit.aliasesLogic.setInitialValue('cm   ');
     component.unit.aliasesLogic.validateBlur();
-    expect(component.unit.aliasesLogic.errorCode).toBe('FieldDataError_UnitAliasAlreadyExists');
+    expect(component.unit.aliasesLogic.errorCode).toBe('unitAliasAlreadyExists');
     expect(component.unit.aliasesLogic.errorArgs).toEqual({ assetType: 'cm' });
   });
 
@@ -458,7 +458,7 @@ describe('UnitsRowContainerComponent', () => {
     component.unit.nameLogic.setInitialValue('12345677891234567789123456778912345677891234567789');
     valid = component.unit.nameLogic.validateKey();
     expect(valid).toBeFalsy();
-    expect(component.unit.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.unit.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   it('should validate name blur', () => {
