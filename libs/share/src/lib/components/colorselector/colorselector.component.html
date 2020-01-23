@@ -1,5 +1,5 @@
-<div id="outerBox">
-  <div id="trigger" (click)="showPalette()" [ngStyle]="{'background-color': systemColor }"
+<div id="outerBox" (click)="showPalette()">
+  <div id="trigger"  [ngStyle]="{'background-color': systemColor }"
     [ngClass]="{ 'trigger-border' : systemColor == null }"></div>
 </div>
 <dx-popup [height]="133" [width]="200" [(visible)]="isPopupVisible" [closeOnOutsideClick]="true" [shading]="false"
