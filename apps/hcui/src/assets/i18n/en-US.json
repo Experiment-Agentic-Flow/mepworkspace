@@ -302,6 +302,7 @@
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Equipment",
+      "rateType": "Rate Type",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",

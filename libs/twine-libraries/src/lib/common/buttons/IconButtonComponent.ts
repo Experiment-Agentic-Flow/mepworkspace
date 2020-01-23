@@ -34,8 +34,8 @@ export class IconButtonComponent extends BaseButton {
   @Input() fontColor: string;
   @Input() fontIcon = false;
 
-  private hovering = false;
-  private focusing = false;
+  hovering = false;
+  focusing = false;
 
   private readonly defaultColor = '#7B7A86';
   showColor = this.defaultColor;

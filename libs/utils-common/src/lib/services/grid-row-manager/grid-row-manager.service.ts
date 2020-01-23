@@ -82,7 +82,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
-    this.dataGrid.paging.pageSize = 25; // Increasing this value slows down the grid performance.
+    this.dataGrid.paging.pageSize = 100;
     this.dataGrid.repaintChangesOnly = true;
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
 
@@ -292,6 +292,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   private onKeyDown = (e) => {
     if (!this.config.autoAddNewRow && e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
+      this.editingRowIndex = -1;
       this.newRowModel.reset();
       this.gridItems.pop()
     }
@@ -333,7 +334,7 @@ export class GridRowManagerService<T extends { id: string }> {
   private setupAutoEditNewRowStream() {
     this.autoEditNewRow.pipe(
       takeWhile(() => this.isAlive),
-      filter(()=> this.newRowModel.rowIndex !== this.editingRowIndex),
+      filter(()=> this.newRowModel.rowIndex !== this.editingRowIndex || !this.newRowModel.hasBeenAutoEdited),
       debounceTime(100), // Need slight delay to make sure previous edit has finished before editing again, also screen out too many requests via content ready.
     )
       .subscribe(() => {
