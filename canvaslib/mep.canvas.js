@@ -1,4 +1,4 @@
-
+/* //TODO: trackable class is not used at the moment, consider removing
 class trackable {
     constructor(arg = {}) {
         this.changes = {};
@@ -33,6 +33,7 @@ class trackable {
         };
     }
 };
+*/
 
 /* build: `node build.js modules=ALL exclude=gestures,accessors requirejs minifier=uglifyjs` */
 /*! Fabric.js Copyright 2008-2015, Printio (Juriy Zaytsev, Maxim Chernyak) */
@@ -29787,6 +29788,7 @@ var MEPCanvas = (function(self) {
   self.drawReviewResults = drawReviewResults;
   self.removeReviewAnnotations = removeReviewAnnotations;
   self.getObjectsByGroupId = getObjectsByGroupId;
+  self.svgExport = svgExport;
 
   // simple canvas commands
   self.updateObjectStyle = updateObjectStyle;
@@ -29868,8 +29870,8 @@ var MEPCanvas = (function(self) {
     self.bindToolSearchResult();
     self.bindToolDimensionLine();
     self.bindToolLinkedView();
-
     self.bindToolAutoCount();
+    self.bindToolBrush();
 
     //modes
     self.bindModePatternSearch();
@@ -30680,6 +30682,7 @@ var MEPCanvas = (function(self) {
   }
 
   function cancelRun(isExternal) {
+    self.callback({ name: self.CALLBACK.closeContextMenuCallBack, type: "notify", data: {} });
     self.canvas.fire(self.EVENTS.cancelRun, isExternal);
   }
 
@@ -30933,6 +30936,24 @@ var MEPCanvas = (function(self) {
     return self.selectors.getObjectGroup(groupId);
   }
 
+  function svgExport() {
+    const objects = self.canvas.getObjects();
+    self.utils.cloneObjects(objects).then(clones => {
+      if (!Array.isArray(clones) || clones.length < 1) {
+        return;
+      }
+
+      const group = new fabric.Group(clones);
+      const svg = group.toSVG();
+
+      self.callback({
+        name: self.CALLBACK.svgExportedCallback,
+        type: 'notify',
+        data: {svg},
+      });
+    });
+  }
+
   return self;
 })(MEPCanvas || {});
 
@@ -31065,7 +31086,8 @@ var MEPCanvas = (function (self) {
         linkedViewInitialPointPlaced: 'linkedViewInitialPointPlaced',
         linkedViewSecondaryPointPlaced: 'linkedViewSecondaryPointPlaced',
         reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
-        updateAnnotationReviewCallback: 'updateAnnotationReviewCallback'
+        updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
+        svgExportedCallback: 'svgExportedCallback',
     };
 
     self.EVENTS = {
@@ -31093,6 +31115,7 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
+
 var MEPCanvas = (function(self) {
   //various calculation helpers
 
@@ -32164,14 +32187,7 @@ var MEPCanvas = (function(self) {
 
     //standard circle with optional connections
     buildCircle: function(options, left, top, line1, line2) {
-      // use jquery.extend to merge options object with defaults object and create our object properties
-      // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
-      // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -32181,20 +32197,13 @@ var MEPCanvas = (function(self) {
       properties.baseVertexStroke = properties.vertexStroke;
 
       var circle = new fabric.Circle(properties);
-
       self.utils.setObjectSelectionBehavior(circle);
-
-
       return circle;
     },
 
     //simple circle with no connections used for search results preview
     buildCircleForReview: function(options, left, top, radius) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
@@ -32205,79 +32214,60 @@ var MEPCanvas = (function(self) {
       properties.baseVertexStroke = properties.vertexStroke;
 
       var circle = new fabric.Circle(properties);
-
       self.utils.setObjectSelectionBehavior(circle);
-
       return circle;
     },
 
     // vertex that changes shape based on lineEnding property see object.amorphouseVertex.js
     buildAmorphousVertex: function(options, left, top, radius, line1, line2) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       if (properties.strokeWidth > 4) properties.strokeWidth = 4;
 
       properties.left = left;
-
       properties.top = top;
       properties.width = 25;
       properties.height = 25;
       properties.stroke = properties.vertexStroke;
       properties.strokeDashArray = null;
       properties.baseVertexStroke = properties.vertexStroke;
+
       var amorphousVertex = new fabric.AmorphousVertex(properties);
-
       self.utils.setObjectSelectionBehavior(amorphousVertex);
-
       return amorphousVertex;
     },
 
     // vertex for polygon creation mostly deprecated
     buildPolyVertex: function(options, left, top, radius) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       properties.left = left;
       properties.top = top;
       properties.radius = radius;
 
       var polyVertex = new fabric.PolyVertex(properties);
-
       return polyVertex;
     },
 
     // standard rectangle
     buildRectangle: function(options, top, left, width, height) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
+      const properties = buildProperties(options);
 
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
       properties.top = top;
       properties.left = left;
       properties.width = width;
       properties.height = height;
       properties.stroke = properties.vertexStroke;
       properties.baseStroke = properties.vertexStroke;
-      var rectangle = new fabric.Rect(properties);
 
+      var rectangle = new fabric.Rect(properties);
       return rectangle;
     },
 
     // rectangle for workspace concept, can have a different scale than the drawing
     buildRectangleWorkspace: function(options, top, left, width, height) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
+      const properties = buildProperties(options);
 
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
       properties.top = top;
       properties.left = left;
       properties.width = width;
@@ -32289,32 +32279,22 @@ var MEPCanvas = (function(self) {
       }
 
       var rectangle = new fabric.RectangleWorkspace(properties);
-
       return rectangle;
     },
 
     // standard line
     buildLine: function(options, points) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       if (properties.strokeWidth > 20) properties.strokeWidth = 20;
 
       var line = new fabric.Line(points, properties);
-
       return line;
     },
 
     // triangle used as a vertex in arrow Line
     buildTriangle: function(options, angle, width, height) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       properties.angle = angle;
       properties.width = width;
@@ -32323,17 +32303,12 @@ var MEPCanvas = (function(self) {
       properties.baseStroke = properties.vertexStroke;
 
       var triangle = new fabric.Triangle(properties);
-
       return triangle;
     },
 
     // standard polygon
     buildPolygon: function(options, left, top, points) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
+      const properties = buildProperties(options);
 
       properties.left = left;
       properties.top = top;
@@ -32341,17 +32316,13 @@ var MEPCanvas = (function(self) {
       properties.baseStroke = properties.vertexStroke;
 
       var polygon = new fabric.Polygon(points, properties);
-
       return polygon;
     },
 
     // standard sticky note with hard coded fonts (TODO make fonts configurable)
     buildStickyNote: function(options, top, left, width, height) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
+      const properties = buildProperties(options);
 
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
       properties.fill = "#ffff00";
       properties.backgroundColor = "#ffff00";
       properties.baseFill = "#ffff00";
@@ -32373,25 +32344,37 @@ var MEPCanvas = (function(self) {
 
     // path group for SVGs
     buildPathGroup: function(options, objects, points) {
-      var properties = $.extend({}, self.objects.getDefaults(), options);
+      const properties = buildProperties(options);
+
       properties.left = points.x;
       properties.top = points.y;
-
-      if (properties.id === "") {
-        properties.id = self.utils.generateGuid();
-      }
 
       var pathGroup = new fabric.Group(objects, properties);
       return pathGroup;
     },
 
-    // individual svg object options for use in svg creation
-    buildPath: function(pathObj, options) {
-      var bundleOptions = $.extend({}, self.objects.getDefaults(), options);
+    /**
+     * Applies style and options (with highlighter specific constraints) to the given path object.
+     */
+    buildHighlighterPath: function(pathObj, options) {
+      pathObj = self.objects.buildPath(pathObj, options);
 
-      if (bundleOptions.id === "") {
-        bundleOptions.id = self.utils.generateGuid();
-      }
+      const color = self.utils.convertHexToRGBA(pathObj.stroke, 40);
+      pathObj.stroke = color;
+      pathObj.baseStroke = color;
+
+      const width = pathObj.strokeWidth < 10 ? 10 : pathObj.strokeWidth;
+      pathObj.strokeWidth = width;
+
+      return pathObj;
+    },
+
+    /**
+     * Applies style and options to the given path object.
+     */
+    buildPath: function(pathObj, options) {
+      const bundleOptions = buildProperties(options);
+
       pathObj.id = bundleOptions.id;
       pathObj.groupId = bundleOptions.groupId;
       pathObj.groupType = bundleOptions.groupType;
@@ -32401,16 +32384,27 @@ var MEPCanvas = (function(self) {
       pathObj.userId = bundleOptions.userId;
       pathObj.jobId = bundleOptions.jobId;
       pathObj.jobName = bundleOptions.jobName;
-      var color = self.utils.convertHexToRGBA(bundleOptions.stroke, 40);
-      var width = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-      pathObj.stroke = color;
-      pathObj.baseStroke = color;
-      pathObj.strokeWidth = width;
+      pathObj.stroke = bundleOptions.stroke;
+      pathObj.baseStroke = bundleOptions.baseStroke;
+      pathObj.strokeWidth = bundleOptions.strokeWidth;
       pathObj.linePattern = { strokeDashArray: null };
+
+      pathObj.dirty = true;
       return pathObj;
     },
 
   };
+
+  function buildProperties(options) {
+    // use jquery.extend to merge options object with defaults object and create our object properties
+    // we want a new object or defaults would change and that wouldn't really make it full of defaults now would it?
+    // defaults are stored in a function so they won't be executed at load time and cause an error if utils hasn't loaded yet
+    const properties = $.extend({}, self.objects.getDefaults(), options);
+    if (properties.id === '') {
+      properties.id = self.utils.generateGuid();
+    }
+    return properties;
+  }
 
   return self;
 })(MEPCanvas || {});
@@ -33212,7 +33206,29 @@ var MEPCanvas = (function(self) {
           }
         }
       }
-    }
+    },
+
+    /**
+     * @return {Promise<string[]>}
+     */
+    cloneObjects(objects) {
+      const promises = [];
+
+      objects.forEach(obj => {
+        const promise = new Promise((resolve, reject) => {
+          try {
+            obj.clone(cloneResult => {
+              resolve(cloneResult);
+            });
+          } catch(e) {
+            reject(e);
+          }
+        });
+        promises.push(promise);
+      });
+
+      return Promise.all(promises);
+    },
   };
 
   return self;
@@ -34615,6 +34631,114 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
+var MEPCanvas = (function(self) {
+  self.bindToolBrush = function() {
+    const TYPE_BRUSH = 'brush';
+
+    const options = {
+      groupId: '',
+      groupType: TYPE_BRUSH,
+    };
+
+    const objectsToSave = [];
+
+    self.canvas.on('mouse:up', createHandler(onMouseUp));
+    self.canvas.on('mouse:move', createHandler(onMouseMove));
+    self.canvas.on('path:created', createHandler(onPathCreated));
+    self.canvas.on('key:down', createHandler(onKeyDown));
+    self.canvas.on(self.EVENTS.endRun, createHandler(endRun));
+    self.canvas.on(self.EVENTS.cancelRun, createHandler(cancelRun));
+
+    return;
+
+    function onMouseUp() {
+      if (self.canvas.isDrawingMode === true) {
+        self.canvas.isDrawingMode = false;
+      }
+    }
+
+    function onMouseMove() {
+      if (self.canvas.isDrawingMode === false) {
+        self.canvas.isDrawingMode = true;
+
+        self.canvas.freeDrawingBrush.color = self.toolProperties.stroke;
+        self.canvas.freeDrawingBrush.width = self.toolProperties.strokeWidth;
+      }
+    }
+
+    function onPathCreated(event) {
+      if (!options.groupId) {
+        options.groupId = self.utils.generateGuid();
+      }
+
+      const path = self.objects.buildPath(event.path, options);
+      objectsToSave.push(path);
+      self.currentRun = objectsToSave;
+      self.callback({
+        name: self.CALLBACK.getCurrentRunCallBack,
+        type: 'notify',
+        data: {currentRun: self.currentRun},
+      });
+    }
+
+    function onKeyDown(e) {
+      if (e.which === self.HOTKEYS.Enter) {
+        endRun();
+      } else if (e.which === self.HOTKEYS.Escape) {
+        cancelRun();
+      }
+    }
+
+    function endRun() {
+      self.data.saveObjects(objectsToSave, {
+        isNew: true,
+        unCount: false,
+        notify: false,
+        context: null,
+      });
+      resetToolState();
+    }
+
+    function cancelRun(external) {
+      objectsToSave.forEach(obj => {
+        self.canvas.remove(objectsToSave[obj]);
+      });
+
+      resetToolState();
+
+      self.callback({
+        name: self.CALLBACK.cancelRunCallBack,
+        type: 'notify',
+        data: {external: Boolean(external)},
+      });
+    }
+
+    function resetToolState() {
+      self.tool.groupId = '';
+      self.tool.takeoffId = null;
+      options.groupId = '';
+
+      objectsToSave.length = 0;
+
+      self.utils.resetActiveTool();
+    }
+
+    /**
+     * Creates event handler (function) for this tool.
+     * @param {function} handler
+     */
+    function createHandler(handler) {
+      return function(eventArg) {
+        if (self.tool && self.tool.name === TYPE_BRUSH) {
+          handler(eventArg);
+        }
+      };
+    }
+  };
+
+  return self;
+})(MEPCanvas || {});
+
 var MEPCanvas = (function (self) {
 
     self.bindToolCalibrateScale = function() {
@@ -36178,12 +36302,15 @@ var MEPCanvas = (function (self) {
 
         self.canvas.on('path:created',
             function (event) {
+                if (!isHighlighter()) {
+                    return;
+                }
 
                 if (!options.groupId) {
                     options.groupId = self.utils.generateGuid();
                 }
 
-                var path = self.objects.buildPath(event.path, options);
+                const path = self.objects.buildHighlighterPath(event.path, options);
                 objectsToSave.push(path);
                 self.currentRun = objectsToSave;
               //  self.callback({ name: self.CALLBACK.getCurrentRunCallBack, type: "notify", data: { currentRun: self.currentRun } });
@@ -36247,6 +36374,7 @@ var MEPCanvas = (function (self) {
 
     return self;
 }(MEPCanvas || {}));
+
 var MEPCanvas = (function (self) {
 
     self.bindToolLinkedView = function () {
