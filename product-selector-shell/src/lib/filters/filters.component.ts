@@ -88,19 +88,21 @@ export class FiltersComponent implements OnInit {
         );
       });
 
-    this.filtersStore.pipe(select(fromPSState.getDiameters)).subscribe(result => {
-      if (!result || result.length < 1) {
-        return;
-      }
-      const data = _.cloneDeep(result);
+    this.filtersStore
+      .pipe(select(fromPSState.getDiameters))
+      .subscribe(result => {
+        if (!result || result.length < 1) {
+          return;
+        }
+        const data = _.cloneDeep(result);
 
-      this.diametersList = sortObjectsArrayByProperties(
-        data,
-        nameof<Value>('sortingValue')
-      );
+        this.diametersList = sortObjectsArrayByProperties(
+          data,
+          nameof<Value>('sortingValue')
+        );
 
-      this.groupedDiameters = this.groupDiameters(this.diametersList);
-    });
+        this.groupedDiameters = this.groupDiameters(this.diametersList);
+      });
 
     this.filtersStore
       .pipe(select(fromPSState.getCategoriesLoadingScreen))
@@ -246,7 +248,6 @@ export class FiltersComponent implements OnInit {
     if (element.instance.element() === this.currentElement) {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
-      element.instance.close();
     }
   }
 
