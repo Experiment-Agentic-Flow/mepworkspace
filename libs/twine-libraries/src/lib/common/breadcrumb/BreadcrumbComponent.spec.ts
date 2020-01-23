@@ -2,6 +2,7 @@ import { async, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
 import { TestHelper } from "../../../test/TestHelper"
 import { BreadcrumbComponent } from "./BreadcrumbComponent"
+import { Router } from "@angular/router";
 
 describe(BreadcrumbComponent.name, () => {
   let component: BreadcrumbComponent;
@@ -42,5 +43,29 @@ describe(BreadcrumbComponent.name, () => {
 
     elem = helper.getById("bcrumb2");
     expect(elem.innerText).toBe("ITEM3");
+  });
+  it('should navigate to the given url', () => {
+    component.items = [["Item1", "URL1"], ["Item2", "URL2"], ["Item3", ""]];
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.navigateTo(component.items[1]);
+    expect(routerSpy).toHaveBeenCalledWith(['URL2']);
+  });
+
+  it('should navigate to url with keyboard actions', () => {
+    component.items = [["Item1", "URL1"], ["Item2", "URL2"], ["Item3", ""]];
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.onTabKey(({ keyCode: 13 } as KeyboardEvent),component.items[1]);
+    expect(routerSpy).toHaveBeenCalledWith(['URL2']);
+
+    component.onTabKey(({ keyCode: 32 } as KeyboardEvent),component.items[0]);
+    fixture.detectChanges()
+    expect(routerSpy).toHaveBeenCalledWith(['URL1']);
+
+    const spy = spyOn(component, 'navigateTo');
+    component.onTabKey(({ keyCode: 27 } as KeyboardEvent),component.items[0]);
+    fixture.detectChanges()
+    expect(spy).not.toHaveBeenCalled();
   });
 });
