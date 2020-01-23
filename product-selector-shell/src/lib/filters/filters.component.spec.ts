@@ -14,10 +14,11 @@ import { FiltersComponent } from './filters.component';
 
 import {
   FilterItem,
-  Value
+  Value,
+  Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/shared/utils/pipes/mark-text';
-import { keyCodes } from '@contentselectorworkspacenew/ps/util';
+import { keyCodes, Product } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import {
   ErrorState,
@@ -125,6 +126,53 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
+      [
+        FiltersComponentDataMocks.groupedDiameters,
+        FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.editProduct,
+        1
+      ],
+      [
+        [],
+        FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.editProduct,
+        0
+      ],
+      [
+        FiltersComponentDataMocks.groupedDiameters,
+        [],
+        FiltersComponentDataMocks.editProduct,
+        1
+      ],
+      [[], [], FiltersComponentDataMocks.editProduct, 0]
+    )
+    .fit(
+      'preselectDiameter',
+      (
+        diameters: Value[],
+        manufacturers: Manufacturer[],
+        editProductInput: Product,
+        callsEditProductSubscribe
+      ) => {
+        spyOn((component as any).productStore, 'subscribe');
+        component.manufacturers = manufacturers;
+        component.diametersList = diameters;
+        store.setState({
+          ...FiltersComponentDataMocks.mockedState,
+          Products: {
+            ...FiltersComponentDataMocks.mockedState.Products,
+            editProduct: editProductInput
+          }
+        });
+
+        expect((component as any).productStore.subscribe).toHaveBeenCalledTimes(
+          callsEditProductSubscribe
+        );
+      }
+    );
+
+  using
+    .cases(
       [undefined, undefined],
       [[], undefined],
       [
@@ -157,11 +205,10 @@ describe('FiltersComponent', () => {
       [[], []],
       [
         FiltersComponentDataMocks.manufacturers,
-        FiltersComponentDataMocks.manufacturers,
-        1
+        FiltersComponentDataMocks.manufacturers
       ]
     )
-    .fit(
+    .it(
       'subscribeManufacturers',
       (manufacturersMock, expectedManufacturerList) => {
         spyOn((component as any).prductStore, 'dispatch');

@@ -34,6 +34,7 @@ export class FiltersComponent implements OnInit {
   groupedDiameters: DataSource;
   diametersList: Array<Value>;
 
+  // TODO : rename because is unclear
   currentElement: any;
   dropdownContent: any;
   currentCategory: string;
@@ -215,6 +216,8 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  private preselectDiameter() {}
+
   /**
    * Subscribe to categories selector
    */
@@ -227,22 +230,22 @@ export class FiltersComponent implements OnInit {
   }
 
   /**
-   * Subscribe to diameters selector
+   * Subscribe to manufacturers selector
    */
   private subscribeManufacturers() {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(result => {
-        // even if we don't have manufacturer we need to set the edit product
+        if (!result || result.length < 1) {
+          return;
+        }
+
         this.prductStore.dispatch(
           fromPSShellAction.setTrimbleIdEditMode({
             trimbleId: UserConfig.trimbleIdEditMode
           })
         );
 
-        if (!result || result.length < 1) {
-          return;
-        }
         const data = _.cloneDeep(result);
 
         this.manufacturers = sortObjectsArrayByProperties(
@@ -271,8 +274,6 @@ export class FiltersComponent implements OnInit {
         );
 
         this.groupedDiameters = this.groupDiameters(this.diametersList);
-
-        
       });
   }
 

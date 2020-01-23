@@ -42,6 +42,41 @@ export class FiltersComponentDataMocks {
     }
   };
 
+  static readonly editProduct = {
+    category: 'BALANCINGVALVE',
+    manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
+    manufacturerName: '-',
+    productLineId: '',
+    id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+    name: '',
+    diameter1Description: '12',
+    diameter1DisplayingValue: '12 mm',
+    diameter1: '12',
+    diameter2Description: 'unknown',
+    diameter2DisplayingValue: 'unknown',
+    diameter2: 'unknown',
+    valveAngle: 'unknown',
+    portToPortLength: NaN,
+    portToPortLengthDisplayingValue: 'unknown',
+    type: 'Pressure regulator, Inside thread 20-80 kPa',
+    etim: 'unknown',
+    controlType: 'unknown',
+    specification: 'unknown',
+    pressureStage: 'unknown',
+    image: 'assets/no-image.png',
+    maximumPressureDifference: 'unknown',
+    minimumMediumTemperature: 'unknown',
+    maximumMediumTemperature: 'unknown',
+    temperatureRange: 'unknown',
+    gtin: '4021343326127',
+    articleNumber: '124002A12',
+    trimbimUrl: 'unknown',
+    nominalVolumeFlowRate: 'unknown',
+    connectionType: 'unknown',
+    motorPower: 'unknown',
+    dischargeHead: 'unknown'
+  };
+
   static readonly categories = [
     { id: 'BALANCINGVALVE', name: 'Balancing valve' },
     { id: 'BALLVALVE', name: 'Ball valve' },
@@ -87,14 +122,14 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -155,7 +190,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -172,7 +207,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -189,7 +224,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
