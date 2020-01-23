@@ -77,7 +77,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
-    this.dataGrid.paging.pageSize = 25; // Increasing this value slows down the grid performance.
+    this.dataGrid.paging.pageSize = 125; // Increasing this value slows down the grid performance.
     this.dataGrid.repaintChangesOnly = true; // Only repaint data that has changed.
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
 
@@ -233,7 +233,6 @@ export class GridRowManagerService<T extends { id: string }> {
     // When in manual add mode we could have a race condition between the new row becoming valid and the user manually adding another new row. 
     // The model could be re-initalized (resulting in the valid flags being reset) at the same time this event fires and the save being lost.
     // A safer approach would be to check at the point of adding the row if all fields are valid and if so wait for the expected row added to finish before adding another.
-    console.log("row updating")
     if (this.newRowModel.key && e.key.id === this.newRowModel.key.id && !this.newRowModel.areAllRequiredFieldsValid) {
       console.log("ignoring row update not valid")
       return;
