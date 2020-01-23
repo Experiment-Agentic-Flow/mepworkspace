@@ -37,14 +37,6 @@ export class ProductSelectorShellComponent implements OnInit {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
 
-    if (UserConfig.trimbleIdEditMode) {
-      this.storeProducts.dispatch(
-        fromPSActions.setTrimbleIdEditMode({
-          trimbleId: UserConfig.trimbleIdEditMode
-        })
-      );
-    }
-
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
