@@ -24,5 +24,5 @@
             style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
     </button>
 </div>
-<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput">
+<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput" [isBubbleErrorToolTip]="isBubbleErrorToolTip">
 </text-input-error>
