@@ -8,7 +8,9 @@ import { browser, protractor, by, element } from 'protractor';
 describe('Element Selector Advanced', async () => {
   let page: AppPage;
   let index = 0;
-  const defaultTime = 1000;
+  const defaultTime = 500;
+  const numberOfRepeats = 5;
+  const noDataDropdownHeight = 36;
   const disabledAttribute = 'ng-reflect-disabled';
   const classAttribute = 'class';
   const selectedTreeItem = 'selected-tree-item';
@@ -193,6 +195,55 @@ describe('Element Selector Advanced', async () => {
     expect(
       await page.getFittingsFilter().getAttribute(classAttribute)
     ).toContain(redMarginDropdown);
+  });
+
+  it('Test if dropdown height and border resets every time', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.getFittingsFilter().click();
+      await browser.driver.sleep(defaultTime);
+
+      await browser
+        .actions()
+        .sendKeys(wrongString)
+        .perform();
+      await browser.driver.sleep(defaultTime);
+
+      expect(await page.getDropDown().getAttribute(classAttribute)).toContain(
+        redMarginDropdown
+      );
+      expect((await page.getDropDownContent().getSize()).height).toEqual(
+        noDataDropdownHeight
+      );
+
+      await page.getFittingsFilter().click();
+      await browser.driver.sleep(defaultTime);
+
+      expect(await page.getDropDown().isDisplayed()).toEqual(false);
+
+      expect(
+        await page.getFittingsFilter().getAttribute(classAttribute)
+      ).not.toContain(redMarginDropdown);
+    }
+  });
+
+  it('Test if dropdown resets and is removed upon every selection', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.getFittingsFilter().click();
+      await browser.driver.sleep(defaultTime);
+
+      await page.selectItem(1);
+      await browser.driver.sleep(defaultTime);
+
+      expect(await page.getDropDown().isDisplayed()).toEqual(false);
+
+      await page.getFittingsFilter().click();
+      await browser.driver.sleep(defaultTime);
+
+      await page.selectItem(0);
+      await browser.driver.sleep(defaultTime);
+
+      expect(await page.getDropDown().isDisplayed()).toEqual(false);
+    }
   });
 
   it('Test if after a wrong search there is a selected item in dropdown', async () => {
