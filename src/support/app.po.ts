@@ -19,7 +19,10 @@ export class AppPage {
   }
 
   getFittingsLabel() {
-    return element.all(by.className('dx-field-label')).get(1).getText();
+    return element
+      .all(by.className('dx-field-label'))
+      .get(1)
+      .getText();
   }
 
   getProductLineLabel() {
@@ -46,13 +49,14 @@ export class AppPage {
   }
 
   getErrorMessage() {
-    return element(by.className('alert alert-dismissible warning')).element(by.tagName('span'));
+    return element(by.className('alert alert-dismissible warning')).element(
+      by.tagName('span')
+    );
   }
 
   getInputs() {
     return element.all(by.className('dx-texteditor-input'));
   }
-
 
   // FILTERS
   getDisciplineFilter() {
@@ -70,6 +74,20 @@ export class AppPage {
 
   getClearButton() {
     return element.all(by.className('dx-clear-button-area'));
+  }
+
+  getDropDown() {
+    return element
+      .all(
+        by.className(
+          'dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'
+        )
+      )
+      .first();
+  }
+
+  getDropDownContent() {
+    return this.getDropDown().element(by.className('dx-popup-content'));
   }
 
   getInputFromDropdown() {
