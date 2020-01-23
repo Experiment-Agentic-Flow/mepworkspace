@@ -353,7 +353,7 @@
     "customItem": {
       "createNewItem": "Create new item",
       "enterName": "Enter name",
-      "choosePicklist": "Choose Picklist",
+      "choosePicklist": "Choose Takeoff List",
       "jobItemRequired": "Job Item is required",
       "itemName": "Item name",
       "itemNameRequired": "Item name is required",
