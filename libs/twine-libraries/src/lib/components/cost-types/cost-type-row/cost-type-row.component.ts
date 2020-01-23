@@ -388,7 +388,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   onCostTypeFocusOut() {
     if (!this.costType.costTypeTemplate) {
-      this.comboBoxCostType.dropDownErrorCode = 'FieldDataError_FieldIsRequired';
+      this.comboBoxCostType.dropDownErrorCode = 'fieldIsRequired';
     }
   }
 
