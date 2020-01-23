@@ -404,10 +404,15 @@
   }
 }
 
-
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
 ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
   overflow:visible;
+}
+
+// Fullscreen ticksheet make horizontal scrolling for datagrid
+::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
+::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+  overflow-x: auto;
 }
 
 ::ng-deep div.grid-collapsed > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
