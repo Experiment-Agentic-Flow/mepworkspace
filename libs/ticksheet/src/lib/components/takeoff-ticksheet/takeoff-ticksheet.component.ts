@@ -530,6 +530,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   onEditingStart(e) {
+    this.currentTarget = null;
     if (!this.pendingRunId && this.editIndex === -1) {
       this.editIndex = e.component.getRowIndexByKey(e.key);
     }
@@ -537,6 +538,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (!this.canEdit(e)) {
       e.cancel = true;
       e.isEditing = false;
+
       this.currentlyEditingTicksheet.emit(false);
     } else {
       //this.editIndex = e.component.getRowIndexByKey(e.key);
@@ -1173,6 +1175,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if (this.isEditing) {
       this.cancelEdit({ cancelBubble: false });
     }
+    this.currentTarget = null;
     let options = null;
     if (this.activeAuditTrail && this.activeAuditTrail.length > 0) {
       //devnote: copy values from last row taken off which will always be
