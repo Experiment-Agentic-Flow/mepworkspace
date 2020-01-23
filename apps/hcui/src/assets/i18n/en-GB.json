@@ -197,7 +197,10 @@
     "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type"
+    "itemTypePlaceholder": "Enter an item type",
+    "loadError": "Schedule items could not be loaded",
+    "saveError": "Schedule item could not be saved"
+
   },
   "closeout": {
     "totalHours": "Total Hours",

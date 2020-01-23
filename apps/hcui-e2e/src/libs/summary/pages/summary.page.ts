@@ -1,4 +1,4 @@
-import { browser, by, promise } from 'protractor';
+import { browser, by, promise, ElementFinder } from 'protractor';
 import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 
 export class SummaryPage {

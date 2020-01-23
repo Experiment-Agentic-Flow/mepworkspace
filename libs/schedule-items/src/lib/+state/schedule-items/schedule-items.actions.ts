@@ -1,0 +1,104 @@
+import {createAction, union} from '@ngrx/store';
+import { ScheduleItem } from '../../models/schedule-item.model';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
+
+export const unloadScheduleItems = createAction(
+  '[ScheduleItems] UnLoad ScheduleItems',
+);
+
+export const loadScheduleItems = createAction(
+  '[ScheduleItems] ScheduleItems Load',
+);
+
+export const scheduleItemsLoadSuccess = createAction(
+  '[ScheduleItems] ScheduleItems Load Success',
+  (payload: ScheduleItem[]) => ({payload})
+);
+
+export const scheduleItemsLoadError = createAction(
+  '[ScheduleItems] ScheduleItems Load Error',
+  (payload: any) => ({payload})
+);
+
+export const loadScheduleItemTypes = createAction(
+  '[ScheduleItems] Load ScheduleItemTypes',
+);
+
+export const scheduleItemTypesLoadSuccess = createAction(
+  '[ScheduleItems] ScheduleItemTypes Load Success',
+  (payload: ScheduleItemType[]) => ({ payload })
+);
+
+export const scheduleItemTypesLoadError = createAction(
+  '[ScheduleItems] ScheduleItemTypes Load Error',
+  (payload: any) => ({ payload })
+);
+
+export const addScheduleItemOptimistic = createAction(
+  '[ScheduleItems] ScheduleItem Add Optimistic',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const addScheduleItem = createAction(
+  '[ScheduleItems] ScheduleItem Add',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const addScheduleItemSuccess = createAction(
+  '[ScheduleItems] ScheduleItem Add Success',
+  (payload: string) => ({ payload })
+);
+
+export const addScheduleItemError = createAction(
+  '[ScheduleItems] ScheduleItem Add Error',
+  (payload: any) => ({ payload })
+);
+
+export const addScheduleItemUndo = createAction(
+  '[ScheduleItems] ScheduleItem Add Undo',
+  (payload: any) => ({ payload })
+);
+
+export const addScheduleItemTypeOptimistic = createAction(
+  '[ScheduleItems] ScheduleItemType Add Optimistic',
+  (payload: ScheduleItemType) => ({ payload })
+);
+
+export const addScheduleItemType = createAction(
+  '[ScheduleItems] ScheduleItemType Add',
+  (payload: ScheduleItemType) => ({ payload })
+);
+
+export const addScheduleItemTypeSuccess = createAction(
+  '[ScheduleItems] ScheduleItemType Add Success',
+  (payload: string) => ({ payload })
+);
+
+export const addScheduleItemTypeUndo = createAction(
+  '[ScheduleItems] ScheduleItemType Add Undo',
+  (payload: any) => ({ payload })
+);
+
+const allScheduleItemActions = union({
+  unloadScheduleItems,
+  loadScheduleItems,
+  scheduleItemsLoadSuccess,
+  scheduleItemsLoadError,
+  
+  loadScheduleItemTypes,
+  scheduleItemTypesLoadSuccess,
+  scheduleItemTypesLoadError,
+
+  addScheduleItem,
+  addScheduleItemOptimistic,
+  addScheduleItemSuccess,
+  addScheduleItemError,
+  addScheduleItemUndo,
+
+  addScheduleItemType,
+  addScheduleItemTypeOptimistic,
+  addScheduleItemTypeSuccess,
+  addScheduleItemTypeUndo
+});
+
+export type ScheduleItemsActionsUnion = typeof allScheduleItemActions;
