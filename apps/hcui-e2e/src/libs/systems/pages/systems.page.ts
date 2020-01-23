@@ -84,9 +84,8 @@ export class SystemsPage {
         await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue,12000)
     }
 
-    async clickremoveButtonOnRemoveSystemPopUpDialogue():Promise<void>{
+    async clickRemoveButtonOnRemoveSystemPopUpDialogue():Promise<void>{
         await this.removeButtonOnRemoveSystemPopUpDialogue.click();
-
     }
 
     async isRemoveThisSystemButtonDisplayed():Promise<void>{
