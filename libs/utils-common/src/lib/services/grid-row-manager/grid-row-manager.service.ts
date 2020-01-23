@@ -53,7 +53,7 @@ export class GridRowManagerService<T extends { id: string }> {
       map((item) => _.cloneDeep(item)),
     );
 
-    this.setupNewRowEditingStream();
+    this.setupNewRowFinishedEditingStream();
 
     this.setupDatasourceUpdateStream();
   }
@@ -288,7 +288,7 @@ export class GridRowManagerService<T extends { id: string }> {
     return isValid;
   }
 
-  private setupNewRowEditingStream() {
+  private setupNewRowFinishedEditingStream() {
     // When in manual add mode we need to identify when a newly added row has finished editing so that we can remove the "inserted" flag resulting in the
     // row being sorted as per the other items in the grid.
     // As we don't have a specific action for this we are assuming that if the user stops editing and does not edit again within a 1/4 second that they 
