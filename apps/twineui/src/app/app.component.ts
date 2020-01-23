@@ -121,7 +121,7 @@ export class AppComponent implements OnInit {
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
