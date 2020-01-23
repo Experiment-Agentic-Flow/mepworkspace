@@ -69,20 +69,6 @@ describe('Grid Row Manager Service', () => {
     expect(() => subject.initialize(<any>{ instance: null }, <any>{})).toThrow();
   });
 
-  it('should check that a grid instance has been provided before allowing the datasource to be set', () => {
-    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-    expect(() => subject.setDataSource([{}])).toThrow();
-  });
-
-  it('should set the grids datasource', () => {
-    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-    subject.initialize(<any>dataGridStub, newRowOptionsStub);
-    subject.setDataSource([{}]);
-
-    // Assert
-    expect(subject.dataGrid.dataSource).toEqual([{}]);
-  });
-
   it('should set the grids datasource when specified as part of the initialization', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
@@ -94,12 +80,11 @@ describe('Grid Row Manager Service', () => {
   });
 
   it('should set the grids datasource to be a copy of the data provided', () => {
-    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-    subject.initialize(<any>dataGridStub, newRowOptionsStub);
     const sourceItems = [{}];
-
+    const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+    
     // Act
-    subject.setDataSource([{}]);
+    subject.initialize(<any>dataGridStub, newRowOptionsStub, sourceItems);
 
     // Assert
     expect(subject.dataGrid.dataSource).not.toBe(sourceItems);
@@ -132,8 +117,7 @@ describe('Grid Row Manager Service', () => {
     const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
     dataGridStub.instance.editCell = jasmine.createSpy('editCell');
 
-    subject.initialize(<any>dataGridStub, newRowOptionsStub);
-    subject.setDataSource([]);
+    subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
     // Act
     const failArgs = { key: { rowIndex: 0 }, isValid: false, brokenRules: [{ isValid: false, columnIndex: 1 }] };

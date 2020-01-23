@@ -12,7 +12,7 @@
         [maxLength]="costTypeNameMaxLength + 1" [isCssMedium]="true" [backgroundColor]="getColor"
         [cssBorderBottom]="borderBottom" [title]="costType?.name" [isCssNoBorder]="true"
         (editingComplete)="saveOrUpdate()" [simulateNextInputControlOnEnter]="false" data-role="tagsinput"
-        [disabled]="isDisabled">
+        [disabled]="isDisabled" [isBubbleErrorToolTip]="true">
       </text-input>
     </div>
     <div class="col-4" style="width: 360px; ">
@@ -23,7 +23,7 @@
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           placeholder="{{tl('costTypePlaceHolder')}}" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
           iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut()"
-          isCssNoBorder="true">
+          isCssNoBorder="true" [isBubbleErrorToolTip]="true">
         </bs-combo-box>
       </div>
     </div>

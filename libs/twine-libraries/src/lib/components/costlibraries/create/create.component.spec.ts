@@ -187,7 +187,7 @@ describe(CreateComponent.name, () => {
     component.name.value = "sample cost library";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toMatch('FieldDataError_CostLibraryAlreadyExists');
+    expect(component.name.errorCode).toMatch('costLibraryAlreadyExists');
   });
 
   it("should select available system wbses to create for cost library", () => {
