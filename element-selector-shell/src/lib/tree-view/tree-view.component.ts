@@ -280,11 +280,12 @@ export class TreeViewComponent implements OnInit {
   /**
    * Checks if there are no product lines available after search.
    */
-  noProductLinesDisplayed(): boolean {
-    return (
+  productLinesAreDisplayed(): boolean {
+    // Do not return the check condition or errors will be thrown during Angular lifecycle stages
+    const noProductLinesDisplayed =
       document.getElementsByClassName(treeViewItem).length === 0 &&
-      this.searchValue === this.emptyString
-    );
+      this.searchValue === this.emptyString;
+    return noProductLinesDisplayed ? noProductLinesDisplayed : true;
   }
 
   /**
@@ -333,7 +334,9 @@ export class TreeViewComponent implements OnInit {
       // first item is on position 1 in elements list
       const firstFocusedItem = 0;
       const elements = document.getElementsByClassName(focusedTreeNode);
-      elements.item(firstFocusedItem).classList.remove(stateFocused);
+      if (elements && elements.length > 0) {
+        elements.item(firstFocusedItem).classList.remove(stateFocused);
+      }
     }
   }
 

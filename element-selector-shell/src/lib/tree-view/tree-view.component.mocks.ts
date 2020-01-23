@@ -972,7 +972,8 @@ export class TreeViewComponentMocks {
       },
       namedItem: () => {
         return TreeViewComponentMocks.elementMock;
-      }
+      },
+      length: 1
     };
     return collectionMock;
   }
