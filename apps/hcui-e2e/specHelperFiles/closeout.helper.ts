@@ -292,6 +292,9 @@ export class CloseoutHelper {
         
         await annotationHelper.endRun();
         await browser.sleep(5000);
+
+        // had to add extra click on screen to get the spinner of death to stop
+        await annotationHelper.moveMouseToXYCoordLeftClick(485, 205);
         
         await takeoffSideMenuPage.clickNextSummaryButton();
         await browser.sleep(5000);

@@ -56,7 +56,7 @@ export class EstimateHelper {
         const createEstimatePage = new CreateEstimatePage();
 
         await createEstimatePage.clickCreateEstimateButton();
-        //await browser.sleep(5000);
+        await browser.sleep(1000);
 
         await this.helperForCreatingEstimate(EstimateHelper.estimateName);
         //await browser.sleep(5000);

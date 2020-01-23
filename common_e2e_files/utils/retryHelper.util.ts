@@ -8,12 +8,12 @@ export class RetryHelper {
 
     
 
-    public async retryHelperAddFailedSpecFile(specFile, application): Promise<any> {
+    public async retryHelperAddFailedSpecFile(specFile, application, folder): Promise<any> {
 
         const fs = await require("fs");
         const path = './apps/' + application + '/retryTests.bat';
 
-        const data = 'call npm run e2e:' + application + ' -- --specs=' + specFile + '\r\n';
+        const data = 'call npm run e2e:feature -- --specs=./' + folder + '/' + specFile + '\r\n';
 
         await fs.appendFile(path, data, function(error) {
             if (error) {
@@ -25,12 +25,12 @@ export class RetryHelper {
         
     };
 
-    public async retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName, application): Promise<any> {
+    public async retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName, application, folder): Promise<any> {
 
         const retryHelper = new RetryHelper();
         const specName = 'zz_temp_' + specFileName;
 
-        await retryHelper.retryHelperAddFailedSpecFile(specName, application);
+        await retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
 
         let namesToRerun = '';        
         
