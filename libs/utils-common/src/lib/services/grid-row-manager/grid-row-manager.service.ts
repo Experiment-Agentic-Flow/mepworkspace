@@ -292,6 +292,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   private onKeyDown = (e) => {
     if (!this.config.autoAddNewRow && e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
+      this.editingRowIndex = -1;
       this.newRowModel.reset();
       this.gridItems.pop()
     }
@@ -333,7 +334,6 @@ export class GridRowManagerService<T extends { id: string }> {
   private setupAutoEditNewRowStream() {
     this.autoEditNewRow.pipe(
       takeWhile(() => this.isAlive),
-      filter(()=> this.newRowModel.rowIndex !== this.editingRowIndex),
       debounceTime(100), // Need slight delay to make sure previous edit has finished before editing again, also screen out too many requests via content ready.
     )
       .subscribe(() => {
