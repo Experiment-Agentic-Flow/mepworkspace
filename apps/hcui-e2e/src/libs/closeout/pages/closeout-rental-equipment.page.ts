@@ -51,6 +51,14 @@ export class CloseoutRentalEquipmentPage {
     return allCellValues;
   }
 
+  async isGridInputBoxDisplayed(rowNumber: number, column: RentalEquipmentGridColumns): Promise<boolean> {
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
   async getValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<string> {
     return await this.getGridCell(rowNumber, column).getText();
   }

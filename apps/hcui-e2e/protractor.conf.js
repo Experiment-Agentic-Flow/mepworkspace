@@ -14,7 +14,7 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 60000,
-  specs: [],
+  specs: [ ],
 
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
@@ -23,6 +23,8 @@ exports.config = {
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    Systems: './src/**/systems/*.e2e-spec.ts',
+    Closeout: './src/**/closeout/*.e2e-spec.ts'
   },
 
   capabilities: {
@@ -31,7 +33,6 @@ exports.config = {
     'maxInstances': 1,
     'chromeOptions': {
       w3c: false,
-      //w3c: true,
       args: [
         "--disable-gpu",
         '--start-maximized',
