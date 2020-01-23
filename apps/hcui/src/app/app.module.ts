@@ -64,6 +64,8 @@ import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.mo
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { LuckinsStateService } from './module-services/luckins-state.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -72,6 +74,7 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},

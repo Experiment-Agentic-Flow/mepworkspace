@@ -61,35 +61,6 @@ const getLuckinsItemPrice = createSelector(
   (state: ContentDataState) => state.price
 );
 
-const getLuckinsPriceUpdates = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => state.priceUpdates
-);
-
-const getLuckinsPriceUpdatesAvailable = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => {
-    if (state.priceUpdatesLoaded) {
-      return state.priceUpdates.length > 0 ? true : false;
-    }
-    return false;
-  }
-);
-
-const getDatePriceUpdateAvailable = createSelector(
-  getContentDataState,
-  (state: ContentDataState) => {
-    if (state.priceUpdatesLoaded) {
-      const dates = state.priceUpdates.map(item => {
-        return new Date(item.priceEffectiveDate);
-      });
-      const earliestDate = new Date(Math.min.apply(null, dates));
-      return earliestDate;
-    }
-    return null;
-  }
-);
-
 export const contentDataQuery = {
   getLoaded,
   getSelectedId,
@@ -97,8 +68,5 @@ export const contentDataQuery = {
   getSelectedContentData,
   getItemDetailsLoaded,
   getItemDetails,
-  getLuckinsItemPrice,
-  getLuckinsPriceUpdates,
-  getLuckinsPriceUpdatesAvailable,
-  getDatePriceUpdateAvailable
+  getLuckinsItemPrice
 };

@@ -3,7 +3,6 @@ import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 function isLuckinsSearchViewModel(data: any[]): data is LuckinsSearchResultsViewModel[] {
   return data[0].tsiItemCode !== undefined;
@@ -28,8 +27,6 @@ export interface ContentDataState {
   itemDetailsLoaded?: boolean;
   itemDetails?: LuckinsFittingViewModel;
   price: LuckinsItemPriceViewModel;
-  priceUpdatesLoaded: boolean;
-  priceUpdates: LuckinsItemPriceUpdate[];
 }
 
 export interface ContentDataPartialState {
@@ -42,9 +39,7 @@ export const initialState: ContentDataState = {
   loaded: false,
   itemDetailsLoaded: false,
   itemDetails: null,
-  price: null,
-  priceUpdatesLoaded: false,
-  priceUpdates: []
+  price: null
 };
 
 export function contentDataReducer(
@@ -117,22 +112,6 @@ export function contentDataReducer(
       state = {
         ...state,
         price: null
-      };
-      break;
-    }
-    case ContentDataActionTypes.PriceUpdatesLoaded: {
-      state = {
-        ...state,
-        priceUpdatesLoaded: true,
-        priceUpdates: action.payload
-      };
-      break;
-    }
-    case ContentDataActionTypes.CheckForPriceUpdates: {
-      state = {
-        ...state,
-        priceUpdatesLoaded: false,
-        priceUpdates: []
       };
       break;
     }

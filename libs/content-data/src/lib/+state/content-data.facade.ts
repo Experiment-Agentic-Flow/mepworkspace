@@ -14,14 +14,11 @@ import {
   CancelLoadPaging,
   CancelLoadItemDetails,
   FetchPriceForLuckinsItems,
-  UnloadPricing,
-  CheckForPriceUpdates,
-  CancelCheckForPriceUpdates
+  UnloadPricing
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { DataFilter } from '../models/data-filter.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 @Injectable()
 export class ContentDataFacade {
@@ -32,9 +29,6 @@ export class ContentDataFacade {
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
   takeOffItemPrice$ = this.store.select(contentDataQuery.getLuckinsItemPrice);
-  isPriceUpdatesAvailable$ = this.store.select(contentDataQuery.getLuckinsPriceUpdatesAvailable);
-  priceUpdatesResults$ = this.store.select(contentDataQuery.getLuckinsPriceUpdates);
-  datePriceUpdateAvailable$ = this.store.select(contentDataQuery.getDatePriceUpdateAvailable);
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
@@ -83,13 +77,5 @@ export class ContentDataFacade {
 
   unloadPricing() {
     this.store.dispatch(new UnloadPricing());
-  }
-
-  checkForPriceUpdate(luckinsPriceItems: LuckinsItemPriceUpdate[]) {
-    this.store.dispatch(new CheckForPriceUpdates(luckinsPriceItems));
-  }
-
-  cancelCheckForPriceUpdate() {
-    this.store.dispatch(new CancelCheckForPriceUpdates());
   }
 }

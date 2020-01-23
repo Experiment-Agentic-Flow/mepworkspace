@@ -4,17 +4,15 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
+import { map, distinctUntilChanged, take, skip, takeWhile, filter } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
-import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
-import { ContentDataFacade, LuckinsItemPriceUpdate } from "@hcworkspace/content-data";
 
 interface GroupRowInfo {
   key: string[],
@@ -64,13 +62,11 @@ export class PricedItemsComponent implements OnDestroy {
 
   private readonly keyFieldName = 'id';
 
-  currency$ = this.estimatesFacade.currency$;
+  currency$ = this.stateService.currency$;
   currencySymbol$: Observable<string>;
   countryCode: string;
 
   isUKLicense = false;
-
-  checkForPriceUpdateReady$: Observable<LuckinsItemPriceUpdate[]>;
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -90,18 +86,17 @@ export class PricedItemsComponent implements OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private itemTypeOrderService: PricedItemsOrderService,
-    private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
-    private contentDataFacade: ContentDataFacade) {
+    private itemTypeOrderService: PricedItemsOrderService) {
 
      this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
       skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
-      this.summaryFacade.priceUpdateStatus$
-    ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
+      this.summaryFacade.priceUpdateStatus$,
+      this.stateService.isLuckinsPriceUpdatePending$
+    ]).pipe(map(([loaded, bdsPriceUpdateStatus, isLuckinsPriceUpdatePending]) =>
+      bdsPriceUpdateStatus == PriceUpdateStatus.Pending || isLuckinsPriceUpdatePending || !loaded)
     );
 
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
@@ -152,6 +147,9 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   ngOnInit() {
+    this.checkForLuckinsPriceUpdate();
+    this.reloadSummaryOnLuckinsPriceUpdateSuccess();
+
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map( data => {
@@ -159,30 +157,12 @@ export class PricedItemsComponent implements OnDestroy {
       }
     ));
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
+    this.stateService.isUKLicense$.pipe(take(1)).subscribe(isUKLicense => {
       if (isUKLicense) {
         this.isUKLicense = true;
         this.countryCode = "en-GB";
       } else {
         this.countryCode = "en-US";
-      }
-    });
-
-    this.checkForPriceUpdateReady$ = combineLatest([
-      this.summaryFacade.summary$,
-      this.summaryFacade.priceUpdateStatus$
-    ]).pipe(
-      map(([summary, priceUpdateStatus]) => {
-        //prevent another call for check updates when there is an aleardy successful update - update for luckins items
-        if(summary != null && priceUpdateStatus !== PriceUpdateStatus.Success) {
-          return summary.pricedItems.map(item => (<any>{ tsiItemCode: item.fittingId, price: item.price }));
-        }
-      })
-    );
-
-    this.checkForPriceUpdateReady$.pipe(takeWhile(() => this.alive)).subscribe(items => {
-      if(items != null) {
-        this.contentDataFacade.checkForPriceUpdate(items);
       }
     });
   }
@@ -282,7 +262,9 @@ export class PricedItemsComponent implements OnDestroy {
 
   isPriceChanged$(cell): Observable<boolean> {
     const res = cell.column.dataField == 'price' && cell.data.isPriceChanged
-      ? this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
+      ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
+          : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
+        )
       : of(false);
 
     return res;
@@ -410,7 +392,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   applyPricingUpdate() {
     if(this.isUKLicense){
-      this.contentDataFacade.priceUpdatesResults$.pipe(take(1)).subscribe(result => this.summaryFacade.applyPricingUpdatewithPayload(result));
+      this.stateService.applyPriceUpdateForLuckinsItems();
     } else {
       this.summaryFacade.applyPricingUpdate();
     }
@@ -490,12 +472,33 @@ export class PricedItemsComponent implements OnDestroy {
     console.table(this.dataGrid.instance.getDataSource().items());
   }
 
+  checkForLuckinsPriceUpdate() {
+    combineLatest([this.summaryFacade.summary$, this.stateService.isLuckinsPriceUpdateUndefined$, this.stateService.isUKLicense$])
+    .pipe(
+      filter(([summary, isLuckinsPriceUpdateUndefined, isUKLicense]) => summary != null && isLuckinsPriceUpdateUndefined && isUKLicense)
+    )
+    .pipe(take(1))
+    .subscribe(() => {
+      this.stateService.checkForPriceUpdate();
+    });
+  }
+
+  reloadSummaryOnLuckinsPriceUpdateSuccess() {
+    combineLatest([this.stateService.isUKLicense$, this.stateService.isLuckinsPriceUpdateSuccess$]).pipe(
+      filter(([isUKLicense, isLuckinsPriceUpdateSuccess]) => isUKLicense && isLuckinsPriceUpdateSuccess)
+    )
+    .pipe(take(1))
+    .subscribe(() => {
+      this.summaryFacade.loadSummary();
+    });
+  }
+
   ngOnDestroy() {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
 
     if(this.isUKLicense) {
-      this.contentDataFacade.cancelCheckForPriceUpdate();
+      this.stateService.cancelCheckForPriceUpdate();
     }
   }
 }
