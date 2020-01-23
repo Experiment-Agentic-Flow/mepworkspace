@@ -12,6 +12,7 @@ export class SecondaryNavigationPage {
     secondaryNavRow = browser.element(by.css('body > div > mep-root > mep-parentnav > div'));
     ticksheetLink = browser.element(by.id('Ticksheet'));
     estimateSetUpLink = browser.element(by.id('Estimate Setup'));
+    ticksheetLink = browser.element(by.id('Ticksheet'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
 
     async isEstimateSetUpLinkDisplayed() {
