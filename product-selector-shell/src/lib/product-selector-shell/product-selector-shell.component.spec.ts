@@ -148,27 +148,6 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   using
-    .cases([stringEmpty, 0], [undefined, 0], [null, 0], ['12345', 1])
-    .it(
-      'Check edit mode',
-      (trimbleIdEditMode: string, getProductByIdCalls: number) => {
-        spyOn(UserConfig, 'setBoundObject').and.callFake(url => {
-          UserConfig.trimbleIdEditMode = trimbleIdEditMode;
-          return UserConfig.stringEmpty;
-        });
-        spyOn((component as any).storeProducts, 'dispatch').and.callFake(
-          () => {}
-        );
-
-        component.ngOnInit();
-
-        expect((component as any).storeProducts.dispatch).toHaveBeenCalledTimes(
-          getProductByIdCalls
-        );
-      }
-    );
-
-  using
     .cases([null, false], ['46365c0c-9c48-49c4-a3d2-6db6165399a9', true])
     .it('setTrimbleId', (returnedTrimbleId, buttonEnabledState) => {
       store.setState({

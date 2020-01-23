@@ -2,7 +2,6 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { of } from 'rxjs';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -111,77 +110,80 @@ describe('FiltersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(
-      [undefined, undefined, undefined, []],
-      [[], [], [], []],
-      [
-        FiltersComponentDataMocks.categoriesFromStore,
-        FiltersComponentDataMocks.categories,
-        FiltersComponentDataMocks.manufacturers,
-        FiltersComponentDataMocks.manufacturers
-      ]
-    )
-    .it(
-      'ngOnInit - no data in state',
-      (
-        categories,
-        expectedCategories,
-        manufacturers,
-        expectedManufacturers
-      ) => {
-        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-          of(categories),
-          of(manufacturers)
-        );
-
-        spyOn(component as any, 'subscribeLoadingScreen').and.callFake(
-          () => {}
-        );
-        spyOn(component as any, 'subscribeDiameters').and.callFake(() => {});
-        spyOn(
-          (component as any).filterService,
-          'translateCategories'
-        ).and.returnValue(expectedCategories);
-
-        component.ngOnInit();
-        expect(component.categories).toEqual(expectedCategories);
-        expect(component.manufacturers).toEqual(expectedManufacturers);
-        expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(
-          1
-        );
-        expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
-      }
-    );
-
-  it('ngOnInit - data in state', () => {
-    spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-      of(FiltersComponentDataMocks.categoriesFromStore),
-      of(FiltersComponentDataMocks.manufacturers),
-      of(FiltersComponentDataMocks.queryDiameters)
-    );
-
-    spyOn(
-      (component as any).filterService,
-      'translateCategories'
-    ).and.returnValue(FiltersComponentDataMocks.categories);
-
-    spyOn(component as any, 'subscribeLoadingScreen').and.callFake(() => {});
-    spyOn(component as any, 'subscribeDiameters').and.callFake(() => {});
+  it('ngOnInit - no data in state', () => {
+    spyOn(component as any, 'subscribeCategories');
+    spyOn(component as any, 'subscribeManufacturers');
+    spyOn(component as any, 'subscribeDiameters');
+    spyOn(component as any, 'subscribeLoadingScreen');
 
     component.ngOnInit();
-    expect(component.categories).toEqual(FiltersComponentDataMocks.categories);
-    expect(component.manufacturers).toEqual(
-      FiltersComponentDataMocks.manufacturers
-    );
 
     expect((component as any).subscribeLoadingScreen).toHaveBeenCalledTimes(1);
     expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
+    expect((component as any).subscribeManufacturers).toHaveBeenCalledTimes(1);
   });
 
   using
     .cases(
+      [undefined, undefined],
+      [[], undefined],
+      [
+        FiltersComponentDataMocks.categoriesFromStore,
+        FiltersComponentDataMocks.categories
+      ]
+    )
+    .it('subscribeCategories', (categories, expectedCategories) => {
+      spyOn(
+        (component as any).filterService,
+        'translateCategories'
+      ).and.returnValue(expectedCategories);
+      store.setState({
+        ...FiltersComponentDataMocks.mockedState,
+        Filters: {
+          ...FiltersComponentDataMocks.mockedState.Filters,
+          categories
+        }
+      });
+      // after we set categories on state the subscribeCategories will be called
+      expect(component.categories).toEqual(expectedCategories);
+      expect(
+        (component as any).filterService.translateCategories
+      ).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases(
+      [undefined, []],
+      [[], []],
+      [
+        FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.manufacturers,
+        1
+      ]
+    )
+    .fit(
+      'subscribeManufacturers',
+      (manufacturersMock, expectedManufacturerList) => {
+        spyOn((component as any).prductStore, 'dispatch');
+        store.setState({
+          ...FiltersComponentDataMocks.mockedState,
+          Filters: {
+            ...FiltersComponentDataMocks.mockedState.Filters,
+            manufacturers: manufacturersMock
+          }
+        });
+        // after we set manufacturer on state the subscribeManufacturers will be called
+        expect(component.manufacturers).toEqual(expectedManufacturerList);
+        expect((component as any).prductStore.dispatch).toHaveBeenCalledTimes(
+          1
+        );
+      }
+    );
+
+  using
+    .cases(
       [[], undefined, 0],
+      [undefined, undefined, 0],
       [
         FiltersComponentDataMocks.ungroupedDiameters,
         FiltersComponentDataMocks.groupedDiameters,
@@ -190,7 +192,16 @@ describe('FiltersComponent', () => {
     )
     .it(
       'subscribeDiameters',
-      (diameters, groupedDiameters: DataSource, callGroupDiameter) => {
+      (
+        diameters: Array<Value>,
+        groupedDiameters: DataSource,
+        callGroupDiameter: number
+      ) => {
+        spyOn(component as any, 'groupDiameters').and.returnValue(
+          groupedDiameters
+        );
+
+        spyOn((component as any).filtersStore, 'dispatch');
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
           Filters: {
@@ -198,12 +209,8 @@ describe('FiltersComponent', () => {
             diameters
           }
         });
-        spyOn(component as any, 'groupDiameters').and.callFake(() => {
-          return groupedDiameters;
-        });
 
-        (component as any).subscribeDiameters();
-
+        // after we set diameters on state the subscribeDiameters will be called
         expect(component.groupedDiameters).toEqual(groupedDiameters);
 
         expect((component as any).groupDiameters).toHaveBeenCalledTimes(
@@ -230,9 +237,7 @@ describe('FiltersComponent', () => {
             showDiametersLoadingScreen
           }
         });
-
-        (component as any).subscribeLoadingScreen();
-
+        // after we set diameters on state the subscribeDiameters will be called
         expect(component.showCategoriesLoadingScreen).toBe(
           showCategoriesLoadingScreen
         );

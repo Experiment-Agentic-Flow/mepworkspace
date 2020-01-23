@@ -55,7 +55,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
-    //  private readonly prductStore: Store<fromPSState.FiltersState>,
+    private readonly prductStore: Store<fromPSState.FiltersState>,
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
@@ -68,27 +68,8 @@ export class FiltersComponent implements OnInit {
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
-
-    this.filtersStore
-      .pipe(select(fromPSState.getCategories))
-      .subscribe(data => {
-        this.categories = this.filterService.translateCategories(data);
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getManufacturers))
-      .subscribe(result => {
-        if (!result || result.length < 1) {
-          return;
-        }
-        const data = _.cloneDeep(result);
-
-        this.manufacturers = sortObjectsArrayByProperties(
-          data,
-          nameof<Manufacturer>('name')
-        );
-      });
-
+    this.subscribeCategories();
+    this.subscribeManufacturers();
     this.subscribeDiameters();
     this.subscribeLoadingScreen();
   }
@@ -233,10 +214,43 @@ export class FiltersComponent implements OnInit {
       this.removeMarginDropdown();
     }
   }
+
+  /**
+   * Subscribe to categories selector
+   */
+  private subscribeCategories() {
+    this.filtersStore
+      .pipe(select(fromPSState.getCategories))
+      .subscribe(data => {
+        this.categories = this.filterService.translateCategories(data);
+      });
+  }
+
   /**
    * Subscribe to diameters selector
    */
-  private subscribeManufacturers() {}
+  private subscribeManufacturers() {
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturers))
+      .subscribe(result => {
+        // even if we don't have manufacturer we need to set the edit product
+        this.prductStore.dispatch(
+          fromPSShellAction.setTrimbleIdEditMode({
+            trimbleId: UserConfig.trimbleIdEditMode
+          })
+        );
+
+        if (!result || result.length < 1) {
+          return;
+        }
+        const data = _.cloneDeep(result);
+
+        this.manufacturers = sortObjectsArrayByProperties(
+          data,
+          nameof<Manufacturer>('name')
+        );
+      });
+  }
 
   /**
    * Subscribe to diameters selector
@@ -257,6 +271,8 @@ export class FiltersComponent implements OnInit {
         );
 
         this.groupedDiameters = this.groupDiameters(this.diametersList);
+
+        
       });
   }
 
@@ -283,6 +299,7 @@ export class FiltersComponent implements OnInit {
       });
   }
 
+  // TODO: see if is tested
   /**
    * Groups diameters
    * @param diameters from state
