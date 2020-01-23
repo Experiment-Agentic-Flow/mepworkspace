@@ -25,14 +25,14 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   translator: any;
   alive = true;
-  itemTypes: (ScheduleItemType & { inserted?: boolean })[] = [];
+  itemTypes: (ScheduleItemType & { isNew?: boolean })[] = [];
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
-  
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
@@ -47,22 +47,15 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
     this.gridService.rowAdded$
       .subscribe(newScheduleItem => {
-        const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.inserted)
+        const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.isNew)
         if (insertedItemType) {
-          const { inserted, ...newItemType } = insertedItemType;
+          const { isNew, ...newItemType } = insertedItemType;
           scheduleItemsFacade.saveScheduleItemType(newItemType);
         }
         this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
       });
 
-      this.setupItemTypeLookupEditor();
-  }
-
-  getItemTypeName(rowData: ScheduleItem): string {
-    if(rowData && rowData.itemTypeId) {
-      return this.itemTypes.find(x => x.id === rowData.itemTypeId).name;
-    }
-    return '';
+    this.setupItemTypeLookupEditor();
   }
 
   ngOnDestroy() {
@@ -101,7 +94,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onKeyPress = (e) => {
-    if (e.event.key === 46) {  e.event.preventDefault(); } // Delete key
+    if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
@@ -122,26 +115,25 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       maxLength: 20,
       placeholder: '',
       acceptCustomValue: true,
-      onKeyPress: () => { },
       onCustomItemCreating: (e) => {
         if (!e.text) {
           e.customItem = null;
-          return e.customItem;
-        }
-        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
-        if (!existingItemType) {
-          const newItem = {
-            id: Guid.create().toString(),
-            name: e.text.trim(),
-            inserted: true
-          };
-          this.itemTypes.push(newItem);
-          e.customItem = newItem;
         }
         else {
-          e.customItem = existingItemType;
+          const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+          if (!existingItemType) {
+            const newItem = {
+              id: Guid.create().toString(),
+              name: e.text.trim(),
+              isNew: true
+            };
+            this.itemTypes.push(newItem);
+            e.customItem = newItem;
+          }
+          else {
+            e.customItem = existingItemType;
+          }
         }
-        return e.customItem;
       }
     }
   }

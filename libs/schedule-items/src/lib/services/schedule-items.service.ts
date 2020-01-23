@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@angular/core";
-import { Observable, of } from "rxjs";
+import { Observable, throwError} from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
