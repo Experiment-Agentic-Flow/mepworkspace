@@ -3,6 +3,6 @@
     label="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}" placeHolder="{{tl('settingLevelLabel', {value: hierarchyLevel?.levelNo})}}"
     [isCssTextInput]="true" [maxLength]="consts.maxLengths.wbsTypeName + 1" (focusout)="hierarchyLevelFocusOut($event)"
     [restoreFocusOnError]="false" (editingCompleted)="hierarchyLevel?.nameLogic.dirty = true"
-    [simulateNextInputControlOnEnter]="false">
+    [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
   </text-input>
 </div>

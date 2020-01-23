@@ -2,11 +2,11 @@ import { browser, by, ExpectedConditions, protractor, promise } from 'protractor
 import { browserWaitUntilUrlIs, browserWaitUntilUrlContains } from '../../common/utils/browser-wait-helper.util';
 import { getBaseUrl } from 'apps/oldtwine/src/AppStartupModule';
 
-export class EstimateSetUpPage {
+export class EstimateSetupPage {
 
   estimateSetUpLink = browser.element(by.id('Estimate Setup'));
   drawingsLink = browser.element(by.id('Drawings'));
-  scheduleItemsLink = browser.element(by.id('Schedule items'));
+  scheduleItemsLink = browser.element(by.id('Schedule Items'));
   systemsLink = browser.element(by.id('Systems'));
   backToEstimateLink = browser.element(by.id('btnBackEstimates'));
 

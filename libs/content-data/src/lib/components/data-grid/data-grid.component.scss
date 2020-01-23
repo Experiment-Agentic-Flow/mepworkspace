@@ -1,16 +1,20 @@
-::ng-deep .dx-datagrid .dx-datagrid-content tr.customColor{
-  background-color: #FAF5DF;
+$highlighted_bg_read_only: #FAF5DF;
+$highlighted_border_read_only: #E3DDCD;
+$text_color: #363545;
+
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid .dx-datagrid-content tr.customColor {
+  background-color: $highlighted_bg_read_only;
 }
 
-::ng-deep .dx-datagrid .dx-datagrid-content tr.customColor td {
-  background-color: #FAF5DF;
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid .dx-datagrid-content tr.customColor td {
+  background-color: $highlighted_bg_read_only;
 }
 
-::ng-deep #bdGridView td.dx-datagrid-action {
+#searchDataGrid ::ng-deep #bdGridView td.dx-datagrid-action {
   position: relative;
 }
 
-::ng-deep #bdGridView .dx-column-indicators {
+#searchDataGrid ::ng-deep #bdGridView .dx-column-indicators {
   float: none !important;
   position: absolute;
   right:0;
@@ -20,25 +24,25 @@
   display: none;
 }
 
-::ng-deep #bdGridView td.dx-datagrid-action:hover .dx-column-indicators {
+#searchDataGrid ::ng-deep #bdGridView td.dx-datagrid-action:hover .dx-column-indicators {
   display: block;
 }
 
-::ng-deep #bdGridView td.dx-datagrid-action .dx-header-filter-indicator {
+#searchDataGrid ::ng-deep #bdGridView td.dx-datagrid-action .dx-header-filter-indicator {
   max-width: 100%;
   margin-right: 0px;
 }
 
-::ng-deep #bdGridView .dx-datagrid tr.dx-row.dx-data-row{
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid tr.dx-row.dx-data-row {
   border: none;
   //border-color: transparent;
 }
 
-::ng-deep #bdGridView .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-headers .dx-datagrid-table .dx-row > td {
   border-right: 1px solid rgb(226, 226, 231);
 }
 
-::ng-deep #bdGridView .dx-datagrid-rowsview {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview {
   height: 200px;
 
   &.dx-empty{
@@ -48,31 +52,57 @@
   }
 
   & span.dx-datagrid-nodata {
-    color: #363545;
+    color: $text_color;
     font-size:14px;
   }
 }
 
-::ng-deep #bdGridView .dx-datagrid-pager.dx-pager {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-pager.dx-pager {
   border: none;
 }
 
-::ng-deep #bdGridView .dx-datagrid-rowsview.dx-empty ~ .dx-datagrid-pager.dx-pager {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview.dx-empty ~ .dx-datagrid-pager.dx-pager {
   height: 0px;
   padding: 0px;
 }
 
-::ng-deep #bdGridView .dx-datagrid-pager .dx-page.dx-selection {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-pager .dx-page.dx-selection {
   border: none;
   background-color: white;
   font-weight: bold;
 }
 
-::ng-deep #bdGridView .dx-datagrid-rowsview {
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview {
   border: 1px solid rgb(226, 226, 231);
   //border-top: none;
 }
 
-::ng-deep #bdGridView .dx-scrollable-container {
+#searchDataGrid ::ng-deep #bdGridView .dx-scrollable-container {
   height: 205px;
+}
+
+//highlight the selected row
+//https://www.devexpress.com/Support/Center/Question/Details/T362376/how-to-highlight-color-selected-row-in-the-datagride
+
+#searchDataGrid ::ng-deep #bdGridView .dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row > td:not(.dx-focused).dx-datagrid-group-space,
+.dx-rtl .dx-datagrid-rowsview .dx-selection.dx-row:hover > td:not(.dx-focused).dx-datagrid-group-space {
+  border-left-color: $highlighted_border_read_only !important;
+}
+
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-lines) > td,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover:not(.dx-row-lines) > td {
+  border-bottom: 1px solid $highlighted_border_read_only !important;
+  border-top: 1px solid $highlighted_border_read_only !important;
+}
+
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td.dx-datagrid-group-space,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover > td.dx-datagrid-group-space {
+  border-right-color: $highlighted_border_read_only !important;
+}
+
+#searchDataGrid ::ng-deep #bdGridView .dx-datagrid-rowsview .dx-selection.dx-row > td,
+.dx-datagrid-rowsview .dx-selection.dx-row:hover > td {
+  border: 1px solid $highlighted_border_read_only !important;
+  background-color: $highlighted_bg_read_only !important;
+  color: $text_color;
 }
