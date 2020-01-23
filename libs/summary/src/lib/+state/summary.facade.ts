@@ -11,11 +11,9 @@ import {
   BulkUpdatePricedItemDiscountMultiplier,
   SaveSummary,
   ApplyPricingUpdate,
-  UpdatePricedItemVendor,
-  ApplyPricingUpdateWithPayload
+  UpdatePricedItemVendor
 } from './summary.actions';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/content-data';
 
 @Injectable()
 export class SummaryFacade {
@@ -62,9 +60,5 @@ export class SummaryFacade {
 
   applyPricingUpdate() {
     this.store.dispatch(new ApplyPricingUpdate());
-  }
-
-  applyPricingUpdatewithPayload(itemsPriceUpdates: LuckinsItemPriceUpdate[]) {
-    this.store.dispatch(new ApplyPricingUpdateWithPayload(itemsPriceUpdates));
   }
 }

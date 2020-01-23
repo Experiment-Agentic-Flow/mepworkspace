@@ -1,6 +1,5 @@
 import { Action } from '@ngrx/store';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
-import { LuckinsItemPriceUpdate } from '@hcworkspace/content-data';
 
 export enum SummaryActionTypes {
   LoadSummary = '[Summary] Load',
@@ -17,8 +16,7 @@ export enum SummaryActionTypes {
   SummarySaveError = '[Summary] Save Error',
   ApplyPricingUpdate = '[Summary] Apply Pricing Update',
   ApplyPricingUpdateSuccess = '[Summary] Apply Pricing Update Success',
-  ApplyPricingUpdateError = '[Summary] Apply Pricing Update Error',
-  ApplyPricingUpdateWithPayload = '[Summary] Apply Pricing Update With Payload'
+  ApplyPricingUpdateError = '[Summary] Apply Pricing Update Error'
 }
 
 export class LoadSummary implements Action {
@@ -96,15 +94,9 @@ export class ApplyPricingUpdateError implements Action {
   constructor(public payload: any) {}
 }
 
-export class ApplyPricingUpdateWithPayload implements Action {
-  readonly type = SummaryActionTypes.ApplyPricingUpdateWithPayload;
-  constructor(public payload: LuckinsItemPriceUpdate[]) { }
-}
-
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
-  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
-  ApplyPricingUpdateWithPayload;
+  SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -118,6 +110,5 @@ export const fromSummaryActions = {
   UpdatePricedItemVendor,
   SaveSummary,
   SummarySaved,
-  SummarySaveError,
-  ApplyPricingUpdateWithPayload
+  SummarySaveError
 };

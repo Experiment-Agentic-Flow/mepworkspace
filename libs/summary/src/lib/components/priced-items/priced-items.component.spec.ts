@@ -10,14 +10,12 @@ import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
 import { PricedItemsOrderService } from "../../services/priced-items-order.service";
 import { PricedItemViewModel } from "./priced-item.view-model";
-import { hot } from "jasmine-marbles";
-import { EstimatesFacade, Currency, LicenseFacade } from "@hcworkspace/persist";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ContentDataFacade } from "@hcworkspace/content-data";
+import { Currency } from "@hcworkspace/persist";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -78,20 +76,18 @@ describe('Priced items component', () => {
       getItemTypeIndex() { return; }
     }
 
-    const estimatesStub = <any>{
-      get currency$() {
-        return of();
-      }
-    }
-
-    const licenseFacadeStub = <any> {
-      isUkLicenseFlag$: of(false)
-    };
-
-    const contentDataFacadeStub = <any> {
-      priceUpdatesResults$: of(),
-      cancelCheckForPriceUpdate() {},
-      checkForPriceUpdate() {}
+    const stateServiceStub = <any>{
+      userId$: of(),
+      selectedEstimateId$: of(),
+      isPriceUpdateAvailable$: of(),
+      datePriceUpdateAvailable$: of(),
+      luckinsPriceUpdatesResults$: of(),
+      currency$: of(),
+      isUkLicense$: of(false),
+      luckinsDatePriceUpdateAvailable$: of(),
+      isLuckinsPriceUpdateAvailable$: of(),
+      checkForPriceUpdate() {},
+      cancelCheckForPriceUpdate() {}
     }
 
     TestBed.configureTestingModule({
@@ -109,11 +105,8 @@ describe('Priced items component', () => {
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
-        { provide: StateService, useValue: { userId$: of() } },
-        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade },
-        { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: PricedItemsOrderService, useFactory: () => pricedItemsOrderServiceFacade }
       ]
     }).compileComponents();
   }));
@@ -1414,12 +1407,12 @@ describe('Priced items component', () => {
   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const stateService: StateService = TestBed.get(StateService);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
     const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    stateService.currency$ = of(expectedCurrency);
     spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1449,9 +1442,8 @@ describe('Priced items component', () => {
   });
 
   it('should set the countryCode ', () => {
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-
-    expect(licenseFacade.isUkLicenseFlag$).toBeDefined();
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1462,11 +1454,9 @@ describe('Priced items component', () => {
 
   describe('applyPricingUpdate', () => {
     it('should call summaryFacade.applyPricingUpdatewithPayload when there is a UK license', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
-
-      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
-      contentDataFacade.priceUpdatesResults$ = of([<any>{ price: 12}]);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      stateService.luckinsPriceUpdatesResults$ = of([<any>{ price: 12}]);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdatewithPayload');
@@ -1481,8 +1471,8 @@ describe('Priced items component', () => {
     });
 
     it('should call summaryFacade.applyPricingUpdate when there is a US license', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       const spyOnApplyPricingUpdate = spyOn(summaryFacade, 'applyPricingUpdate');
@@ -1498,11 +1488,9 @@ describe('Priced items component', () => {
   });
 
   it('should call contentDataFacade.cancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnCancelCheckForPriceUpdate = spyOn(contentDataFacade, 'cancelCheckForPriceUpdate');
-
-    const licenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUKLicense$ = of(true);
+    const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'cancelCheckForPriceUpdate');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1513,9 +1501,9 @@ describe('Priced items component', () => {
     expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is not Success', () => {
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+  it('should call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is Undefined', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
@@ -1530,9 +1518,9 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).toHaveBeenCalledWith([<any>{tsiItemCode: '1234', price: 12}]);
   });
 
-  it('should not call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is Success', () => {
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+  it('should not call contentDataFacade.checkForPriceUpdate when summary is loaded and PriceUpdateStatus is different from Undefined', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
@@ -1547,9 +1535,9 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
   });
 
-  it('should not call contentDataFacade.checkForPriceUpdate when summary is not loaded and PriceUpdateStatus is not Success', () => {
-    const contentDataFacade = TestBed.get(ContentDataFacade);
-    const spyOnCheckForPriceUpdate = spyOn(contentDataFacade, 'checkForPriceUpdate');
+  it('should not call contentDataFacade.checkForPriceUpdate when summary is not loaded and PriceUpdateStatus is Undefined', () => {
+    const stateService: StateService = TestBed.get(StateService);
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
     summaryFacade.summary$ = of();

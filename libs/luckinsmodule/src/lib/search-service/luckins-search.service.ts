@@ -2,21 +2,34 @@ import { catchError } from 'rxjs/operators';
 import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError, BehaviorSubject } from 'rxjs';
 import { LuckinsConfig } from '../config/luckins.config';
 import {
   LuckinsSearchResultsViewModel,
   LuckinsFittingViewModel,
   LuckinsDataFilter,
-  LuckinsItemPriceViewModel,
-  LuckinsItemPriceUpdate
+  LuckinsItemPriceViewModel
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LuckinsSearchService {
+  constructor(
+    @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
+    private httpClient: LuckinsHttpClientService,
+    private logsFacade: LogsFacade
+  ) {}
+
+  private errorSource: BehaviorSubject<any> = new BehaviorSubject(null);
+  error$ = this.errorSource.asObservable();
+
+  setError(error: any) {
+    this.errorSource.next(error);
+  }
+
   getItemDetails(itemId: string): Observable<LuckinsFittingViewModel> {
     return this.httpClient
       .get<LuckinsFittingViewModel>(this.luckinsConfig.luckinsURI + '/luckins/itemdetail/' + itemId)
@@ -76,14 +89,13 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins checkForPriceUpdate', error)));
   }
 
+  applyPriceUpdate(estimateId: string, priceUpdates: LuckinsItemPriceUpdate[]): Observable<boolean> {
+    return this.httpClient.disableLuckinsInterceptor().post<boolean>(`${this.luckinsConfig.pricingUpdateURI}/PriceUpdate/${estimateId}`, priceUpdates)
+      .pipe(catchError(error => this.handleError('apply pricing updates for Luckins items', error)));
+  }
+
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);
   }
-
-  constructor(
-    @Inject(LuckinsConfig) private luckinsConfig: LuckinsConfig,
-    private httpClient: LuckinsHttpClientService,
-    private logsFacade: LogsFacade
-  ) {}
 }

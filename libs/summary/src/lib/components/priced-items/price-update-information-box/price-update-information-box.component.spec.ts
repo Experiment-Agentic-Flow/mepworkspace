@@ -3,15 +3,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { of, BehaviorSubject } from 'rxjs';
 import { PriceUpdateInformationBoxComponent } from './price-update-information-box.component';
-import { Component, Input, Output, EventEmitter, Directive } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ContentDataFacade } from '@hcworkspace/content-data';
-import { LicenseFacade } from '@hcworkspace/persist';
 
 // tslint:disable-next-line: component-selector
 @Component({ selector: 'trimble-info-box', template: '<ng-content></ng-content>' })
@@ -23,26 +21,29 @@ import { LicenseFacade } from '@hcworkspace/persist';
     @Output() actionClicked = new EventEmitter<any>();
   }
 
-  const licenseFacadeStub = <any> {
-    isUkLicenseFlag$: of()
-  };
-
-  const contentDataFacadeStub = <any> {
-    datePriceUpdateAvailable$: of(),
-    priceUpdatesAvailable$: of()
-  }
-
   describe('PriceUpdateInformationBoxComponent', () => {
+
+    const stateServiceStub = <any>{
+      userId$: of(),
+      selectedEstimateId$: of(),
+      isPriceUpdateAvailable$: of(),
+      datePriceUpdateAvailable$: of(),
+      luckinsPriceUpdatesResults$: of(),
+      currency$: of(),
+      isUkLicense$: of(false),
+      luckinsDatePriceUpdateAvailable$: of(),
+      isLuckinsPriceUpdateAvailable$: of(),
+      checkForPriceUpdate() {},
+      cancelCheckForPriceUpdate() {}
+    }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
-        { provide: StateService, useFactory: () => ({}) },
-        { provide: SummaryFacade, useFactory: () => ({ }) },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ContentDataFacade, useFactory: () => contentDataFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: SummaryFacade, useFactory: () => ({ }) }
       ]
     })
     .compileComponents();
@@ -70,17 +71,13 @@ import { LicenseFacade } from '@hcworkspace/persist';
     });
 
     it('should always display the price update notification box once a pricing update has occured', () => {
-      const stateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
+      stateService.isUKLicense$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
-
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
-      contentDataFacade.isPriceUpdatesAvailable$ = of(false);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -124,12 +121,8 @@ import { LicenseFacade } from '@hcworkspace/persist';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
-
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
-      contentDataFacade.datePriceUpdateAvailable$ = of(null);
+      stateService.luckinsDatePriceUpdateAvailable$ = of(null);
+      stateService.isUKLicense$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
@@ -145,15 +138,11 @@ import { LicenseFacade } from '@hcworkspace/persist';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.luckinsDatePriceUpdateAvailable$ = of(null);
+      stateService.isUKLicense$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
-
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
-      contentDataFacade.datePriceUpdateAvailable$ = of(null);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -284,6 +273,90 @@ import { LicenseFacade } from '@hcworkspace/persist';
                 .map(e => e.injector.get(DxButtonTestDoubleComponent))[0];
 
       expect(updatePricesButton.disabled).toBeTruthy();
+    });
+
+    it('should return datePriceUpdateAvailable if it is a US license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(false);
+      const expectedDate = new Date("12/12/12");
+      stateService.datePriceUpdateAvailable$ = of(expectedDate);
+      stateService.luckinsDatePriceUpdateAvailable$ = of(null);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let resultDate;
+      component.priceUpdateDate$.subscribe(result => resultDate = result);
+
+      fixture.detectChanges();
+
+      expect(resultDate).toEqual(expectedDate);
+    });
+
+    it('should return luckinsDatePriceUpdateAvailable if it is a UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      stateService.datePriceUpdateAvailable$ = of(null);
+      const expectedDate = new Date("12/12/12");
+      stateService.luckinsDatePriceUpdateAvailable$ = of(expectedDate);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let resultDate;
+      component.priceUpdateDate$.subscribe(result => resultDate = result);
+
+      fixture.detectChanges();
+
+      expect(resultDate).toEqual(expectedDate);
+    });
+
+    it('should return isPriceUpdateAvailable if it is a US license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(false);
+      const expected = true;
+      stateService.isPriceUpdateAvailable$ = of(expected);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(null);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let isPriceUpdateAvailable;
+      component.isPriceUpdateAvailable$.subscribe(result => isPriceUpdateAvailable = result);
+
+      fixture.detectChanges();
+
+      expect(isPriceUpdateAvailable).toEqual(expected);
+    });
+
+    it('should return isLuckinsPriceUpdateAvailable if it is a UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      const expected = true;
+      stateService.isPriceUpdateAvailable$ = of(null);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(expected);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let isPriceUpdateAvailable;
+      component.isPriceUpdateAvailable$.subscribe(result => isPriceUpdateAvailable = result);
+
+      fixture.detectChanges();
+
+      expect(isPriceUpdateAvailable).toEqual(expected);
     });
   });
 });

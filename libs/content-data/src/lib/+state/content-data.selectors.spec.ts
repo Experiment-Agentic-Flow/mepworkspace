@@ -2,8 +2,8 @@ import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
-import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';

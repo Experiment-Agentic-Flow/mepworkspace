@@ -1,11 +1,9 @@
 import { combineLatest } from 'rxjs';
-import { ContentDataFacade } from '@hcworkspace/content-data';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryFacade } from '../../../+state/summary.facade';
 import { map, filter } from 'rxjs/operators';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
-import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-price-update-information-box',
@@ -15,48 +13,47 @@ import { LicenseFacade } from '@hcworkspace/persist';
 export class PriceUpdateInformationBoxComponent {
   @Output() updatePricesClicked = new EventEmitter<boolean>();
 
+  constructor(private summaryFacade: SummaryFacade, private applicationStateService: StateService) {}
+
   priceUpdateDate$ = combineLatest([
     this.applicationStateService.datePriceUpdateAvailable$,
-    this.contentDataFacade.datePriceUpdateAvailable$,
-    this.licenseFacade.isUkLicenseFlag$
+    this.applicationStateService.luckinsDatePriceUpdateAvailable$,
+    this.applicationStateService.isUKLicense$
   ]).pipe(
-    map(([datePriceUpdateAvailableBds, datePriceUpdateAvailableLuckins, isUKLicense]) => {
+    map(([bdsDatePriceUpdateAvailable, luckinsDatePriceUpdateAvailable, isUKLicense]) => {
       if (isUKLicense) {
-        return datePriceUpdateAvailableLuckins;
+        return luckinsDatePriceUpdateAvailable;
       } else {
-        return datePriceUpdateAvailableBds;
+        return bdsDatePriceUpdateAvailable;
       }
     })
   );
 
   isPriceUpdateAvailable$ = combineLatest([
     this.applicationStateService.isPriceUpdateAvailable$,
-    this.contentDataFacade.isPriceUpdatesAvailable$,
-    this.licenseFacade.isUkLicenseFlag$
+    this.applicationStateService.isLuckinsPriceUpdateAvailable$,
+    this.applicationStateService.isUKLicense$
   ]).pipe(
-    map(([isPriceUpdatesAvailableBds, isPriceUpdatesAvailableLuckins, isUKLicense]) => {
+    map(([isBdsPriceUpdateAvailable, isLuckinsPriceUpdateAvailable, isUKLicense]) => {
       if (isUKLicense) {
-        return isPriceUpdatesAvailableLuckins;
+        return isLuckinsPriceUpdateAvailable;
       } else {
-        return isPriceUpdatesAvailableBds;
+        return isBdsPriceUpdateAvailable;
       }
     })
   );
 
-  priceUpdateSuccess$ = this.summaryFacade.priceUpdateStatus$.pipe(
+  bdsPriceUpdateSuccess$ = this.summaryFacade.priceUpdateStatus$.pipe(
     filter(status => status !== PriceUpdateStatus.Undefined),
     map(status => status === PriceUpdateStatus.Success)
   );
 
-  priceUpdateFailure$ = this.summaryFacade.priceUpdateStatus$.pipe(
+  bdsPriceUpdateFailure$ = this.summaryFacade.priceUpdateStatus$.pipe(
     filter(status => status !== PriceUpdateStatus.Undefined),
     map(status => status === PriceUpdateStatus.Failed)
   );
 
-  constructor(
-    private summaryFacade: SummaryFacade,
-    private applicationStateService: StateService,
-    private contentDataFacade: ContentDataFacade,
-    private licenseFacade: LicenseFacade
-  ) {}
+  luckinsPriceUpdateSuccess$ = this.applicationStateService.isLuckinsPriceUpdateSuccess$;
+
+  luckinsPriceUpdateFailure$ = this.applicationStateService.isLuckinsPriceUpdateFailed$;
 }
