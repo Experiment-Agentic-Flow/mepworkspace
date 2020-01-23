@@ -18,6 +18,10 @@ export async function navigateToEstimatesPage(): Promise<void> {
 ), 120000)
 }
 
+export async function navigateToCloseoutPage(): Promise<void> {
+  await browser.get(browser.baseUrl + '/closeout');
+}
+
 export async function navigateToSystemsPage(): Promise<void> {
   const systemsPage = new SystemsPage();
 

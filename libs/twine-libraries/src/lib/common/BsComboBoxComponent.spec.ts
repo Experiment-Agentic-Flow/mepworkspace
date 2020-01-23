@@ -5,6 +5,8 @@ import { TestHelper, MockMatIconComponent } from "../../test/TestHelper"
 
 import { BsComboBoxComponent } from "./BsComboBoxComponent"
 import { BsBaseItem } from "./BaseDropdown";
+import { TextInputErrorComponent } from "./textinput/TextInputErrorComponent";
+import { ErrorMessagesComponent } from "./errormessages/ErrorMessagesComponent";
 
 describe(BsComboBoxComponent.name, () => {
   let component: BsComboBoxComponent;
@@ -13,7 +15,7 @@ describe(BsComboBoxComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule],
-      declarations: [BsComboBoxComponent]
+      declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
     })
     .overrideModule(MatIconModule, {
       remove: {
@@ -62,15 +64,6 @@ describe(BsComboBoxComponent.name, () => {
     let elem = helper.getById(`${component.id}Sel`);
     expect(elem).toBeDefined();
     expect(elem.innerText).toBe("Name2");
-  });
-
-  it('should retain focus upon error', () =>{
-    component.isError = true;
-    component.onFocusOut();
-    fixture.detectChanges();
-
-    expect(component.focused).toBeTruthy();
-    expect(document.activeElement).toBeDefined();
   });
 
   it('can be disabled', () => {

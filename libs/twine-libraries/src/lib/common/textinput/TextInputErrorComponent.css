@@ -25,13 +25,8 @@
   left: calc(50% - 95px);
 }
 
-.speech-bubble-relative {
-  top: 9px;
-  position: relative;
-}
-
 .speech-bubble-overlay {
-  top: 42px;
+  top: calc(100% + 5px);
   position: absolute;
 }
 

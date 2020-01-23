@@ -13,10 +13,11 @@
         [id]="id" [(ngModel)]="textInput.value" [maxlength]="maxLength" [placeholder]="placeHolder"
         [disabled]="disabled" [title]="title" [readonly]="isReadOnly" (keydown)="onKeyDown($event)"
         (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
-        [style.background-color]="liveBackgroundColor" [style.color]="liveColor" data-toggle="tooltip"
-        data-trigger="focus hover" />
-    <div *ngIf="textInput.hasError && isBubbleErrorToolTip" style="cursor: pointer; padding-right: 16px; padding-top: 4px">
-        <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;" (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
+        [style.background-color]="liveBackgroundColor" [style.color]="liveColor" />
+    <div *ngIf="textInput.hasError && isBubbleErrorToolTip"
+        style="cursor: pointer; padding-right: 16px; padding-top: 4px">
+        <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+            (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
     </div>
     <div *ngIf="rightIcon" (click)="clickRightIcon()" [style.cursor]="!disabled? 'pointer' : ''">
         <mat-icon *ngIf="!rightIconIsMaterial" inline="true" [svgIcon]="rightIcon"
@@ -25,5 +26,9 @@
                 [ngClass]="'ticons ticons-' + rightIcon"></i></div>
     </div>
 </div>
-<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput"
-    [isBubbleErrorToolTip]="isBubbleErrorToolTip"></text-input-error>
+<div class="row">
+    <div class="col">
+        <text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error"
+            [textInput]="textInput" [isBubbleErrorToolTip]="isBubbleErrorToolTip"></text-input-error>
+    </div>
+</div>
