@@ -31,10 +31,10 @@
         [editorOptions]="{maxLength: 100, placeholder: t('descriptionPlaceholder') }">
       </dxi-column>
 
-      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" cellTemplate="itemTypeCell"
+      <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" 
         [cssClass]="'editable-cell'" [width]="150"
         [editorOptions]="lookupColumnOptions"
-        [showEditorAlways]="false">
+        [showEditorAlways]="true">
         <dxo-lookup
           [dataSource]="itemTypes"
           valueExpr="id"
@@ -60,7 +60,7 @@
       </dxi-column>
 
       <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader"
-        [cssClass]="'editable-cell'" [showEditorAlways]="false">
+        [cssClass]="'editable-cell'" [showEditorAlways]="true" [editorOptions]="{ placeholder: '' }">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description"></dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
@@ -87,10 +87,6 @@
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
-      </div>
-
-      <div *dxTemplate="let cell of 'itemTypeCell'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
-        {{ getItemTypeName(cell.data) }}
       </div>
 
     </dx-data-grid>

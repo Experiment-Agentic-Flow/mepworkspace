@@ -1,5 +1,4 @@
 import { browser, by, ElementFinder, protractor, ElementArrayFinder } from "protractor";
-import { browserWaitUntilVisibilityOf } from "../../../common/utils/browser-wait-helper.util";
 
 export enum ScheduleItemsGridColumns {
   Symbol = "symbol",
@@ -39,7 +38,11 @@ export class ScheduleItemsPage {
   }
 
   async getValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
-    return this.getGridCell(rowNumber, column).getText();
+    if(column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs){
+      return this.getGridInputBox(rowNumber, column).getAttribute('value');
+    }else{
+      return this.getGridCell(rowNumber, column).getText();
+    }
   }
 
   async selectItemTypeFromDropDownList(rowNumber: number, itemTypeToSelect: string): Promise<void> {
@@ -80,7 +83,6 @@ export class ScheduleItemsPage {
   }
 
   async clickItemTypeDropDownButton(rowNumber: number): Promise<void> {
-    await this.clickGridCell(rowNumber, ScheduleItemsGridColumns.ItemType);
     await this.getItemTypeDropDownButton(rowNumber).click();
   }
 

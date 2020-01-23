@@ -1,5 +1,5 @@
 import { ActivatedRouteSnapshot, RouterStateSnapshot, Resolve } from "@angular/router";
-import { switchMap, take, mapTo, tap } from "rxjs/operators";
+import { switchMap, take, mapTo, tap, map } from "rxjs/operators";
 import { ofType, Actions } from "@ngrx/effects";
 import { Injectable } from "@angular/core";
 import { throwError, merge, combineLatest } from "rxjs";
@@ -12,6 +12,7 @@ export class ScheduleItemsResolverService implements Resolve<boolean> {
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
+
     this.scheduleItemsFacade.loadAll();
 
     const itemsSuccess$ = this.actions$.pipe(

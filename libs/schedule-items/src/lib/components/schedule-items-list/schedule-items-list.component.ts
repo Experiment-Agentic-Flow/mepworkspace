@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxDataGridComponent } from 'devextreme-angular';
+import { DxDataGridComponent, DxLookupComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
@@ -8,6 +8,7 @@ import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import * as _ from 'lodash';
+import { BehaviorSubject, ReplaySubject } from 'rxjs';
 
 export class LocalizedQuantityType {
   id: string;
@@ -30,38 +31,17 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   lookupColumnOptions;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
-
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
       takeWhile(() => this.alive),
       map(types => _.cloneDeep(types))
     )
-      .subscribe(types => this.itemTypes = types);
-
-    this.lookupColumnOptions = {
-      maxLength: 20,
-      placeholder: translocoService.translateObject('scheduleitems.itemTypePlaceholder'),
-      acceptCustomValue: true,
-      onCustomItemCreating: (e) => {
-        if (!e.text) return;
-
-        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
-        if (!existingItemType) {
-          const newItem = {
-            id: Guid.create().toString(),
-            name: e.text.trim(),
-            inserted: true
-          };
-          this.itemTypes.push(newItem);
-          e.customItem = newItem;
-        }
-        else {
-          e.customItem = existingItemType;
-        }
-      }
-    }
+      .subscribe(types => {
+        this.itemTypes = types;
+      });
 
     this.quantityTypes = this.getQuantityTypes();
 
@@ -74,6 +54,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         }
         this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
       });
+
+      this.setupItemTypeLookupEditor();
   }
 
   getItemTypeName(rowData: ScheduleItem): string {
@@ -88,6 +70,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
+
     const config = new NewRowConfig<ScheduleItem>();
     config.newRowPosition = 'bottom';
     config.autoAddNewRow = true;
@@ -104,7 +87,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       take((1)),
     )
       .subscribe(items => {
-        //console.log("calling grid init");
         this.gridService.initialize(this.scheduleItemsGrid, config, items);
       });
   }
@@ -114,7 +96,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
-    return !e.data.symbol || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.data.symbol.trim() && existing.id !== e.data.id);
+    const result = !e.value || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.value.trim() && existing.id !== e.data.id);
+    return result;
   }
 
   onKeyPress = (e) => {
@@ -132,5 +115,34 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         description: this.translator[QuantityType.lengthBased.charAt(0).toLowerCase() + QuantityType.lengthBased.slice(1)]
       }
     ]
+  }
+
+  private setupItemTypeLookupEditor() {
+    this.lookupColumnOptions = {
+      maxLength: 20,
+      placeholder: '',
+      acceptCustomValue: true,
+      onKeyPress: () => { },
+      onCustomItemCreating: (e) => {
+        if (!e.text) {
+          e.customItem = null;
+          return e.customItem;
+        }
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+        if (!existingItemType) {
+          const newItem = {
+            id: Guid.create().toString(),
+            name: e.text.trim(),
+            inserted: true
+          };
+          this.itemTypes.push(newItem);
+          e.customItem = newItem;
+        }
+        else {
+          e.customItem = existingItemType;
+        }
+        return e.customItem;
+      }
+    }
   }
 }

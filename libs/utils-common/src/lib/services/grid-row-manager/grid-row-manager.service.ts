@@ -82,7 +82,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
-    this.dataGrid.paging.pageSize = 30; // Increasing this value slows down the grid performance.
+    this.dataGrid.paging.pageSize = 25; // Increasing this value slows down the grid performance.
     this.dataGrid.repaintChangesOnly = true;
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
 
@@ -212,6 +212,7 @@ export class GridRowManagerService<T extends { id: string }> {
       setTimeout(() => {
         var scrollable = this.dataGrid.instance.getScrollable();
         scrollable.scrollTo(scrollable.scrollHeight());
+        this.autoEditNewRow.next();
       }, 100);
     }
 
