@@ -488,6 +488,36 @@ describe('TreeViewComponent', () => {
           }
         }
       );
+
+    using
+      .cases([
+        TreeViewComponentMocks.clickOnManufacturerNoHTMLElement,
+        TreeViewComponentMocks.clickOnManufacturerNoHTMLElementExpected
+      ])
+      .it(
+        'test on item click with no query elements',
+        (input, expectedResult) => {
+          component.selectedRowElement = input.selectedItem;
+          document.getElementsByClassName = jasmine
+            .createSpy()
+            .and.returnValue(undefined);
+
+          component.onItemClick(input.event);
+
+          expect(
+            TreeViewComponentMocks.elementMock.classList.remove
+          ).toHaveBeenCalledTimes(expectedResult.removeCssCalls);
+          expect((component as any).isSelection).toEqual(
+            expectedResult.isSelection
+          );
+          expect(component.deselectElement).toHaveBeenCalledTimes(
+            expectedResult.deselectCalls
+          );
+          expect(component.selectedRowElement.itemData).toEqual(
+            expectedResult.selection.itemData
+          );
+        }
+      );
   });
 
   // Test if deselection is made when component items list changes
