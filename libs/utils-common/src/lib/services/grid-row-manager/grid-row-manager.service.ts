@@ -12,7 +12,6 @@ export class GridRowManagerService<T extends { id: string }> {
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
   private newRowEditing = new ReplaySubject<{ id: string, rowIndex: number, isEditing: boolean }>(1);
-  private autoEditNewRow = new ReplaySubject(1);
   private addedRow = new ReplaySubject<T>(1);
   private updatedRow = new ReplaySubject<T>(1);
   private deletedRow = new ReplaySubject<T>(1);
@@ -57,8 +56,6 @@ export class GridRowManagerService<T extends { id: string }> {
 
     this.setupNewRowEditingStream();
 
-    this.setupAutoEditNewRowStream();
-
     this.setupDatasourceUpdateStream();
   }
 
@@ -76,15 +73,21 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('rowRemoved', this.onRowRemoved);
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
-    this.dataGrid.instance.on('contentReady', this.onContentReady);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
-  
+
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
     this.dataGrid.paging.pageSize = 25; // Increasing this value slows down the grid performance.
-    this.dataGrid.repaintChangesOnly = true;
+    this.dataGrid.repaintChangesOnly = true; // Only repaint data that has changed.
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
+
+    this.setupAutoEditNewRowStream();
+    this.dataGrid.onFocusedCellChanged.subscribe(e => {
+      console.dir(e);
+      //this.editCell(e.rowIndex, e.columnIndex);
+      console.log("changed focused cell", e.row.isEditing);
+    });
 
     // Add an "inserted" column to allow for sorting the new row at the specified position.
     this.dataGrid.instance.addColumn({ dataField: 'inserted', sortOrder: config.newRowPosition === 'top' ? 'asc' : 'desc', sortIndex: 0, visible: false });
@@ -99,7 +102,7 @@ export class GridRowManagerService<T extends { id: string }> {
       }
 
       const columnOptions = this.dataGrid.instance.columnOption(property);
-      if(!columnOptions) continue;
+      if (!columnOptions) continue;
 
       this.newRowModel.columnInfo[columnOptions.visibleIndex] = { isRequired: false, hasPassedRequiredValidation: false };
       const requiredRuleIndex = (columnOptions.validationRules || []).findIndex(x => x.type === 'required');
@@ -204,30 +207,6 @@ export class GridRowManagerService<T extends { id: string }> {
     }
   }
 
-  private onContentReady = (e) => {
-    if (!this.newRowModel) return;
-
-    if (!this.newRowModel.hasScrolledIntoView && this.config.newRowPosition === 'bottom') {
-      this.newRowModel.hasScrolledIntoView = true;
-      setTimeout(() => {
-        var scrollable = this.dataGrid.instance.getScrollable();
-        scrollable.scrollTo(scrollable.scrollHeight());
-        this.autoEditNewRow.next();
-      }, 100);
-    }
-
-    // Automatically enter the first cell of a new row into edit mode when:
-    // - The row has been automatically inserted at first load.
-    // - The row has been automatically inserted and no other rows exist (occurs when a single new row is deleted).
-    // - The row has been manually inserted.
-    if ((!this.newRowModel.hasBeenAutoEdited) &&
-      this.config.autoAddNewRow && this.newRowModel.key && this.editingRowIndex === -1 ||
-      this.config.autoAddNewRow && this.newRowModel.key && this.gridItems.length === 1 ||
-      !this.config.autoAddNewRow && this.newRowModel.key) {
-      this.autoEditNewRow.next();
-    }
-  }
-
   private onRowPrepared = (e) => {
     if (e.isEditing) {
       this.editingRowIndex = e.rowIndex;
@@ -272,7 +251,6 @@ export class GridRowManagerService<T extends { id: string }> {
     }
     if (e.key.id === this.newRowModel.key) {
       this.addedRow.next(this.gridItems[updateIndex]);
-      if (this.config.autoAddNewRow) this.addRow();
     }
     else {
       this.updatedRow.next(this.gridItems[updateIndex]);
@@ -292,8 +270,13 @@ export class GridRowManagerService<T extends { id: string }> {
 
   private onKeyDown = (e) => {
     if (!this.config.autoAddNewRow && e.event.key === 'Escape' && this.editingRowIndex === this.newRowModel.rowIndex && !this.newRowModel.areAllRequiredFieldsValid) {
+      this.editingRowIndex = -1;
       this.newRowModel.reset();
       this.gridItems.pop()
+    }
+    
+    if(this.config.autoAddNewRow && (e.event.key ==='Enter' || e.event.key === 'Tab') && this.editingRowIndex === this.newRowModel.rowIndex && this.newRowModel.areAllRequiredFieldsValid) {
+      this.addRow();
     }
   }
 
@@ -318,7 +301,7 @@ export class GridRowManagerService<T extends { id: string }> {
     // have finished.
     // When in auto add mode the action of adding a new row clears this flag automatically.
     this.newRowEditing.pipe(
-      takeWhile(_ => this.isAlive),
+      takeWhile(_ => this.isAlive && !this.config.autoAddNewRow),
       filter(cellEdit => cellEdit.rowIndex === this.newRowModel.rowIndex),
       switchMap(cellEdit => !cellEdit.isEditing ? timer(250).pipe(take(1), mapTo(true)) : of(false)),
       filter(finishedEdit => finishedEdit && this.newRowModel.areAllRequiredFieldsValid),
@@ -331,33 +314,33 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   private setupAutoEditNewRowStream() {
-    this.autoEditNewRow.pipe(
+    this.dataGrid.onContentReady.pipe(
       takeWhile(() => this.isAlive),
-      filter(()=> this.newRowModel.rowIndex !== this.editingRowIndex),
-      debounceTime(100), // Need slight delay to make sure previous edit has finished before editing again, also screen out too many requests via content ready.
+      filter(_ => this.newRowModel.key && (this.editingRowIndex === -1 || !this.newRowModel.hasBeenAutoEdited)),
+      debounceTime(200), // Slight delay to make sure previous edit has completed before editing again, also screen out too many requests via content ready.
     )
       .subscribe(() => {
         this.newRowModel.hasBeenAutoEdited = true;
-        const targetIndex = this.config.newRowPosition === 'top' ? 0 : this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(x => x.id === this.newRowModel.key));
-        this.focusCell(targetIndex, 0);
-        this.editCell(targetIndex, 0);
+        const newRowIndex = this.dataGrid.instance.getRowIndexByKey(this.gridItems.find(x => x.id === this.newRowModel.key));
+        this.focusCell(newRowIndex, 0);
+        this.editCell(newRowIndex, 0);
       });
-  }
+    }
 
   private setupDatasourceUpdateStream() {
     this.dataSourceUpdate$.pipe(
       audit(_ => this.initalized$),
       map(data => _.cloneDeep(data))
     )
-    .subscribe(items => {
-      this.gridItems = items;
-      this.dataGrid.dataSource = this.gridItems;
+      .subscribe(items => {
+        this.gridItems = items;
+        this.dataGrid.dataSource = this.gridItems;
 
-      if (this.config.autoAddNewRow && !this.newRowModel.key) {
-        this.newRowModel.reset();
-        this.addRow();
-      }
-    });
+        if (this.config.autoAddNewRow && !this.newRowModel.key) {
+          this.newRowModel.reset();
+          this.addRow();
+        }
+      });
   }
 }
 
@@ -373,7 +356,7 @@ class NewRowModel<T> {
   columnInfo: {
     [columnIndex: number]: {
       /**
-       * A required field is one that is specified as part of the defaultData with a null value while also having a required validator defined to implement the required constraint.
+       * A required field is one that is specified as part of the defaultData with a null value whilst also having a required validator defined.
        **/
       isRequired: boolean;
       hasPassedRequiredValidation: boolean;

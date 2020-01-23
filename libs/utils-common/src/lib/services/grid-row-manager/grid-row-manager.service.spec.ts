@@ -1,5 +1,6 @@
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
 import { GridRowManagerService, NewRowConfig } from "./grid-row-manager.service";
+import { ReplaySubject } from "rxjs";
 
 describe('Grid Row Manager Service', () => {
 
@@ -9,6 +10,7 @@ describe('Grid Row Manager Service', () => {
       onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared, getRowIndexByKey,
       onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged, getScrollable
     },
+    onContentReady,
     ngOnDestroy
   };
   let newRowOptionsStub: NewRowConfig<any>
@@ -563,19 +565,21 @@ describe('Grid Row Manager Service', () => {
       });
     });
 
-    describe('Automatic Edit Mode of First Column', () => {
-      it('should NOT put the first cell of an existing row into edit mode when loaded', fakeAsync(() => {
+    describe('Automatic edit mode of new row', () => {
+
+      fit('should NOT put an existing row into edit mode after load', fakeAsync(() => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
         dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
-          dataGridStub.instance.focus = jasmine.createSpy('focus'),
-          dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
-          subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
+        dataGridStub.instance.focus = jasmine.createSpy('focus'),
+        dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
+        dataGridStub.onContentReady = new ReplaySubject(1);
+        subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
 
         // Act
-        dataGridStub.instance.onContentReady();
-        tick(100);
+        dataGridStub.onContentReady.next();
+        tick(200);
 
         // Assert
         expect(dataGridStub.instance.getCellElement).not.toHaveBeenCalled();
@@ -583,51 +587,51 @@ describe('Grid Row Manager Service', () => {
         expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
       }));
 
-      it('should ALWAYS put the first cell of a manually added row into edit mode', fakeAsync(() => {
+      fit('should put an auto added new row into edit mode', fakeAsync(() => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
         dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
         dataGridStub.instance.focus = jasmine.createSpy('focus'),
         dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
+        dataGridStub.onContentReady = new ReplaySubject(1);
+
+        newRowOptionsStub.autoAddNewRow = true;
+        subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 1, description: 'item a' }]);
+
+        // Act
+        dataGridStub.onContentReady.next();
+        tick(200);
+
+        // Assert
+        expect(dataGridStub.instance.getCellElement).toHaveBeenCalled();
+        expect(dataGridStub.instance.focus).toHaveBeenCalled();
+        expect(dataGridStub.instance.editCell).toHaveBeenCalled();
+      }));
+
+      fit('should put a manually added new row into edit mode', fakeAsync(() => {
+        // Arrange
+        const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+
+        dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
+        dataGridStub.instance.focus = jasmine.createSpy('focus'),
+        dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
+        dataGridStub.instance.getRowIndexByKey = ()=> 100;
         newRowOptionsStub.newRowData = { description: null }
+        dataGridStub.onContentReady = new ReplaySubject(1);
         subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
 
         // Act
         subject.addRow();
-        dataGridStub.instance.onContentReady();
-        tick(100);
+
+        dataGridStub.onContentReady.next();
+        tick(200);
 
         // Assert
-        expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(0, 0);
+        expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(100, 0);
         expect(dataGridStub.instance.focus).toHaveBeenCalledWith({ mockElement: true });
-        expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0, 0);
-      }));
-
-      it('should ONLY put the first cell of an auto added new row into edit mode when inserted and no other rows exist', fakeAsync(() => {
-        // Arrange
-        const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-
-        dataGridStub.instance.getCellElement = jasmine.createSpy('getCellElement').and.returnValue({ mockElement: true }),
-        dataGridStub.instance.focus = jasmine.createSpy('focus'),
-        dataGridStub.instance.editCell = jasmine.createSpy('editCell'),
-        newRowOptionsStub.autoAddNewRow = true;
-        newRowOptionsStub.newRowData = { description: null }
-        subject.initialize(<any>dataGridStub, newRowOptionsStub, []); // Will add an inital row with index 0
-        dataGridStub.instance.onContentReady();
-
-        // Act
-        subject.addRow(); // Adds a second row with index 1
-        dataGridStub.instance.onContentReady();
-        tick(100);
-
-        // Assert
-        expect(dataGridStub.instance.getCellElement).toHaveBeenCalledWith(0, 0);
-        expect(dataGridStub.instance.focus).toHaveBeenCalledWith({ mockElement: true });
-        expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(0, 0);
-
-        expect(dataGridStub.instance.getCellElement).not.toHaveBeenCalledWith(1, 0);
-        expect(dataGridStub.instance.editCell).not.toHaveBeenCalledWith(1, 0);
+        expect(dataGridStub.instance.editCell).toHaveBeenCalledWith(100, 0);
       }));
     });
   });
