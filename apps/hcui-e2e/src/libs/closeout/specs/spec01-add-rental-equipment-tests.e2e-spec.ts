@@ -30,7 +30,7 @@ describe('Spec01 - add rental equipment tests', () => {
     expect(await closeoutRentalEquipmentPage.getNumberOfDataRows()).toEqual(2);
   })
 
-  it('Test02 ensure that new row added is saved correctly', async () => {
+  it('FAILING !!! - Test02 ensure that new row added is saved correctly', async () => {
     await closeoutRentalEquipmentPage.clickAddPrelimsButton();
     await addNewRentalEquipment(0, ['Test Description','7','30','Daily','15.99','8.99','5.50','7.77']);
     expect(await closeoutRentalEquipmentPage.getAllCellValuesForRow(2)).toEqual([
