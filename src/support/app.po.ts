@@ -16,6 +16,18 @@ export class AppPage {
       .perform();
   }
 
+  async clickInput(index: number) {
+    await this.getTexteditorInputs()
+      .get(index)
+      .click();
+  }
+
+  async clickListItem(index: number) {
+    await this.getItems()
+      .get(index)
+      .click();
+  }
+
   getFiltersLabel(i: number) {
     return element.all(by.className('filter-label')).get(i);
   }
@@ -26,6 +38,20 @@ export class AppPage {
 
   getDropDowns() {
     return element.all(by.className('dx-dropdowneditor'));
+  }
+
+  getCurrentDropdown() {
+    return element
+      .all(
+        by.className(
+          'dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'
+        )
+      )
+      .first();
+  }
+
+  getCurrentDropdownContent() {
+    return this.getCurrentDropdown().element(by.className('dx-popup-content'));
   }
 
   getSelectedLabelText() {

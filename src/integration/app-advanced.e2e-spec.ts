@@ -6,13 +6,18 @@ import { AppPage } from '../support/app.po';
 import { browser, by } from 'protractor';
 
 const sleepTime = 500;
+const numberOfRepeats = 5;
+const noContentDropdownSize = 36;
 const unknown = 'Unknown';
+const wrongSearchValue = 'qwetrdfgre123';
 const type = 'Type';
 const manufacturer = 'Manufacturer';
 const specification = 'Specification';
 const articleNumber = 'Article number';
 const backgroundColor = 'background-color';
 const color = 'color';
+const classAttribute = 'class';
+const redMarginsClass = 'red-margins';
 const clickColor = 'rgba(0, 95, 158, 1)'; // dark blue
 const hoverColor = 'rgba(0, 154, 217, 1)'; // light blue
 const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
@@ -56,26 +61,14 @@ describe('Product Selector Advanced - valve category', async () => {
 
   // FILTERS
   it('Test should check if Categories switch is working', async () => {
-    await page
-      .getTexteditorInputs()
-      .get(1)
-      .click();
+    await page.clickInput(1);
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     const firstItemText = await page.getSelectBoxSelectedValueCategories();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getTexteditorInputs()
-      .get(1)
-      .click();
+    await page.clickInput(1);
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.clickListItem(1);
     const secondItemText = await page.getSelectBoxSelectedValueCategories();
     expect(firstItemText).not.toEqual(secondItemText);
   });
@@ -146,10 +139,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(1);
   });
@@ -160,15 +150,9 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     expect(await page.getManufacturersSelectBoxOptions().count()).toEqual(0);
   });
@@ -179,10 +163,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     expect(
       await page
@@ -198,10 +179,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     page
       .getDxTagRemoveButoon()
@@ -217,14 +195,8 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.clickListItem(0);
+    await page.clickListItem(1);
     await browser.driver.sleep(sleepTime);
     expect(await page.getSelectedItems().count()).toEqual(2);
   });
@@ -235,14 +207,8 @@ describe('Product Selector Advanced - valve category', async () => {
       .get(1)
       .click();
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.clickListItem(0);
+    await page.clickListItem(1);
     await browser.driver.sleep(sleepTime);
 
     expect(
@@ -302,10 +268,7 @@ describe('Product Selector Advanced - valve category', async () => {
       .getSelectBoxes()
       .get(1)
       .click();
-    await page
-      .getItems()
-      .get(2)
-      .click();
+    await page.clickListItem(2);
     await page
       .getSelectBoxes()
       .get(1)
@@ -328,27 +291,137 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check Diameters switch', async () => {
-    await page
-      .getTexteditorInputs()
-      .get(3)
-      .click();
+    await page.clickInput(3);
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(0)
-      .click();
+    await page.clickListItem(0);
     const firstItemText = await page.getSelectBoxSelectedValueDiameters();
-    await page
-      .getTexteditorInputs()
-      .get(3)
-      .click();
+    await page.clickInput(3);
     await browser.driver.sleep(sleepTime);
-    await page
-      .getItems()
-      .get(1)
-      .click();
+    await page.clickListItem(1);
     const secondItemText = await page.getSelectBoxSelectedValueDiameters();
     expect(firstItemText).not.toEqual(secondItemText);
+  });
+
+  it('Test should check Category dropdown with no content resets when closed', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.clickInput(1);
+      await browser.driver.sleep(sleepTime);
+      await page.sendKeyEvent(wrongSearchValue);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).toContain(redMarginsClass);
+      expect((await page.getCurrentDropdownContent().getSize()).height).toEqual(
+        noContentDropdownSize
+      );
+
+      // close
+      await page.clickInput(1);
+      await browser.driver.sleep(sleepTime);
+
+      // open
+      await page.clickInput(1);
+      await browser.driver.sleep(sleepTime);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).not.toContain(redMarginsClass);
+    }
+  });
+
+  it('Test should check Category dropdown closes on repeated clicks', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.clickInput(1);
+      await browser.driver.sleep(sleepTime);
+      await page.clickListItem(0);
+      await browser.driver.sleep(sleepTime);
+
+      expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
+
+      await page.clickInput(1);
+      await browser.driver.sleep(sleepTime);
+      await page.clickListItem(1);
+      await browser.driver.sleep(sleepTime);
+
+      expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
+    }
+  });
+
+  it('Test should check Manufacturers dropdown with no content resets when closed', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page
+        .getTexteditorInputs()
+        .get(2)
+        .click();
+      await browser.driver.sleep(sleepTime);
+      await page.sendKeyEvent(wrongSearchValue);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).toContain(redMarginsClass);
+      expect((await page.getCurrentDropdownContent().getSize()).height).toEqual(
+        noContentDropdownSize
+      );
+
+      // close
+      await page
+        .getTexteditorInputs()
+        .get(2)
+        .click();
+      await browser.driver.sleep(sleepTime);
+
+      // open and check
+      await page
+        .getTexteditorInputs()
+        .get(2)
+        .click();
+      await browser.driver.sleep(sleepTime);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).not.toContain(redMarginsClass);
+    }
+  });
+
+  it('Test should check Diameters dropdown with no content resets when closed', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.clickInput(3);
+      await browser.driver.sleep(sleepTime);
+      await page.sendKeyEvent(wrongSearchValue);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).toContain(redMarginsClass);
+      expect((await page.getCurrentDropdownContent().getSize()).height).toEqual(
+        noContentDropdownSize
+      );
+
+      await page.clickInput(3);
+      await browser.driver.sleep(sleepTime);
+      await page.clickInput(3);
+      await browser.driver.sleep(sleepTime);
+
+      expect(
+        await page.getCurrentDropdown().getAttribute(classAttribute)
+      ).not.toContain(redMarginsClass);
+    }
+  });
+
+  it('Test should check Diameters dropdown closes on repeated clicks', async () => {
+    for (let i = 0; i < numberOfRepeats; ++i) {
+      await page.clickInput(3);
+      await browser.driver.sleep(sleepTime);
+      await page.clickListItem(0);
+      await browser.driver.sleep(sleepTime);
+
+      expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
+
+      await page.clickInput(3);
+      await browser.driver.sleep(sleepTime);
+      await page.clickListItem(1);
+      await browser.driver.sleep(sleepTime);
+      expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
+    }
   });
 
   // AVAILABLE AREA
