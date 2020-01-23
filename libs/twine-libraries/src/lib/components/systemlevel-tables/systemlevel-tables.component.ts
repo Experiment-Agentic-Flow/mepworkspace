@@ -13,7 +13,7 @@ import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.comp
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
-import { takeUntil } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -24,14 +24,14 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class SystemlevelTablesComponent implements OnInit {
   private myScrollContainer: ElementRef;
-  @ViewChild('scroll', { static: true }) set setScrollContainer(value: ElementRef) {
+  @ViewChild('scroll', { static: false }) set setScrollContainer(value: ElementRef) {
     if (value) {
       this.myScrollContainer = value;
     }
   }
-  @ViewChild('wbsTypeDeleteConfirmModal', { static: true }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
-  @ViewChild('wbsTypeCantDeleteModal', { static: true }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
-  @ViewChild('wbsTypeCantChangeOnlineModal', { static: true }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeDeleteConfirmModal', { static: false }) wbsTypeDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild('wbsTypeCantDeleteModal', { static: false }) wbsTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('wbsTypeCantChangeOnlineModal', { static: false }) wbsTypeCantChangeOnlineModal: BsSimpleModalComponent;
   /*
   nomenclature = {
     title: 'SYSTEM-LEVEL TABLES',
@@ -46,41 +46,46 @@ export class SystemlevelTablesComponent implements OnInit {
   libraryTypes: LibraryType[] = [
     {
       type: 'cost',
-      name: this.translation.translate('libraries.systemLevelTables.tableName.costTypes'),
+      name: 'libraries.systemLevelTables.tableName.costTypes',
       status: true,
+      translationNeeded: true,
       elements: [
         {
           id: '',
-          name: this.translation.translate('libraries.systemLevelTables.tableName.costTypeTable'),
+          name: 'libraries.systemLevelTables.tableName.costTypeTable',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/cost/costtypetable',
           isOnline: false,
-          focused: false
+          focused: false,
+          translationNeeded: true
         }
       ]
     },
     {
       type: 'wbsType',
       status: true,
-      name: this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'),
+      name: 'libraries.systemLevelTables.tableName.wbsTable',
+      translationNeeded: true,
       elements: []
     },
     {
       type: 'units',
       status: true,
-      name: this.translation.translate('libraries.systemLevelTables.tableName.units'),
+      name: 'libraries.systemLevelTables.tableName.units',
+      translationNeeded: true,
       elements: [
         {
           id: '',
-          name: this.translation.translate('libraries.systemLevelTables.tableName.unitsTable'),
+          name: 'libraries.systemLevelTables.tableName.unitsTable',
           createdBy: '',
           lastModified: '',
           action: 'newPage',
           route: '/libraries/units/unitstable',
           isOnline: false,
-          focused: false
+          focused: false,
+          translationNeeded: true
         }
       ]
     }
@@ -124,7 +129,8 @@ export class SystemlevelTablesComponent implements OnInit {
               action: 'newPage',
               isOnline: wbsType.isOnline,
               route: `/libraries/wbs/${wbsType.rootWorkBreakDownTypeId}`,
-              focused: false
+              focused: false,
+              translationNeeded: false
             });
           });
 
@@ -157,13 +163,6 @@ export class SystemlevelTablesComponent implements OnInit {
     this.systemWbsesFacade.loadAllSystemWbses();
     this.loading = true;
 
-    let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
-    item.action = () => {
-      this.systemWbsesFacade.clearSelectedWbsTypes();
-      this.router.navigate([`/libraries/wbs/create`]);
-    };
-    this.menuItems.push(item);
-
     /*
     item = new DropdownItem(this.getElementText('SystemLevelTableComponent_Formulas'));
     item.action = () => this.router.navigate([`/libraries`]);
@@ -186,27 +185,31 @@ export class SystemlevelTablesComponent implements OnInit {
     this.menuItems.push(item);
     */
 
-    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
-    onlineItem.key = WbsMoreKeys.statusOnline;
-    this.moreMenuItems.push(onlineItem);
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadCreationMenu();
+        this.loadMoreMenu();
+      });
 
-    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
-    offlineItem.key = WbsMoreKeys.statusOffline;
-    this.moreMenuItems.push(offlineItem);
-
-    let deleteItem = new DropdownItem(this.translation.translate('delete'));
-    deleteItem.key = MoreKeys.Delete;
-    this.moreMenuItems.push(deleteItem);
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadCreationMenu();
+        this.loadMoreMenu();
+      });
 
     if (this.route.snapshot.url.last() != null) {
       const path = this.route.snapshot.url.last().path;
       const ltype = this.libraryTypes.find(lt => lt.type === path);
       ltype.status = false;
 
-      let containerElement = this.myScrollContainer.nativeElement;
+      if (this.myScrollContainer) {
+        let containerElement = this.myScrollContainer.nativeElement;
 
-      if (containerElement) {
-        containerElement.focus();
+        if (containerElement) {
+          containerElement.focus();
+        }
       }
 
       if (ltype.type !== 'wbsType') {
@@ -226,10 +229,40 @@ export class SystemlevelTablesComponent implements OnInit {
     this.unsubscribe.complete();
   }
 
+  loadMoreMenu() {
+    this.moreMenuItems.clear();
+
+    let onlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.enableSharing'));
+    onlineItem.key = WbsMoreKeys.statusOnline;
+    this.moreMenuItems.push(onlineItem);
+
+    let offlineItem = new DropdownItem(this.translation.translate('libraries.systemLevelTables.moreButton.disableSharing'));
+    offlineItem.key = WbsMoreKeys.statusOffline;
+    this.moreMenuItems.push(offlineItem);
+
+    let deleteItem = new DropdownItem(this.translation.translate('delete'));
+    deleteItem.key = MoreKeys.Delete;
+    this.moreMenuItems.push(deleteItem);
+  }
+
+  loadCreationMenu() {
+    this.menuItems.clear();
+
+    let item = new DropdownItem(this.translation.translate('libraries.systemLevelTables.tableName.wbsTable'));
+    item.action = () => {
+      this.systemWbsesFacade.clearSelectedWbsTypes();
+      this.router.navigate([`/libraries/wbs/create`]);
+    };
+    this.menuItems.push(item);
+  }
+
   resetToSelectedWbs() {
     const path = this.route.snapshot.url.last().path;
     const ltype = this.libraryTypes.find(lt => lt.type === path);
-    this.myScrollContainer.nativeElement.focus();
+
+    if (this.myScrollContainer && this.myScrollContainer.nativeElement) {
+      this.myScrollContainer.nativeElement.focus();
+    }
 
     if (ltype.type === 'wbsType') {
       if (ltype.elements && ltype.elements.length > 0) {
@@ -341,7 +374,7 @@ export class SystemlevelTablesComponent implements OnInit {
     this.deleteWbsTypeDto = undefined;
   }
 
-  private showCantDeleteModal() {
+  showCantDeleteModal() {
     if (this.wbsTypeCantDeleteModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -359,7 +392,7 @@ export class SystemlevelTablesComponent implements OnInit {
     }
   }
 
-  private showCantChangeOnlineModal() {
+  showCantChangeOnlineModal() {
     if (this.wbsTypeCantChangeOnlineModal) {
       const data = new BaseModalData();
       data.modalClass = "modal-lg";
@@ -424,16 +457,16 @@ export class SystemlevelTablesComponent implements OnInit {
   showConfirmModalData() {
     if (this.wbsTypeDeleteConfirmModal) {
       const data = new ConfirmModalData();
-      data.width = "450px";
+      data.width = "500px";
 
       data.title = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationTitle');
       data.paragraphs = [this.translation.translate('libraries.systemLevelTables.modalPopup.deleteWbsConfirmationDescription')];
 
-      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
       data.confirmText = this.translation.translate('delete');
+      data.inputLabel = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText', {value: data.confirmText.toLowerCase()});
 
       data.cancelText = this.translation.translate('cancel');
-      data.okText = this.translation.translate('libraries.systemLevelTables.modalPopup.deleteText');
+      data.okText = this.translation.translate('ok');
 
       data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
@@ -474,6 +507,7 @@ export class LibraryType {
   status: boolean;
   name: string;
   elements: LibraryElement[];
+  translationNeeded: boolean = false;
 }
 
 export class LibraryElement {
@@ -485,4 +519,5 @@ export class LibraryElement {
   route: string;
   isOnline: boolean;
   focused: boolean;
+  translationNeeded: boolean = false;
 }

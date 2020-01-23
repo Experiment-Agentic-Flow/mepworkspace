@@ -1,7 +1,6 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 
-
 export const CUSTOMER_FEATURE_KEY = 'customer';
 
 export interface Customer {
@@ -13,13 +12,18 @@ export interface Customer {
 	uuid: string;
 }
 
+export type Region = 'UK' | 'US' | 'CA';
+export type RegionRecord =  Record<Region, string>;
+
 export interface CustomerState {
-  list: Customer[]; // list of Customer; analogous to a sql normalized table 
+  list: Customer[]; // list of Customer; analogous to a sql normalized table
   selectedId?: string; // which Customer record has been selected
   loaded: boolean; // has the Customer list been loaded
   error?: any; // last none error (if any)
   deletedUserIndex: -1;
+  region: Region;
   customer: Customer;
+  isCompanySettingsPending : boolean
 }
 
 export const initialStateCust: CustomerState = {
@@ -27,7 +31,9 @@ export const initialStateCust: CustomerState = {
   loaded: false,
   deletedUserIndex: -1,
   selectedId: null,
-  customer: null
+  customer: null,
+  region: null,
+  isCompanySettingsPending: false
 };
 
 export function customerReducer(
@@ -72,13 +78,38 @@ export function customerReducer(
       break;
     }
 
+    case CustomerActionTypes.CompanySettingsLoaded: {
+      state = {
+        ...state,
+        region: action.payload.region,
+        isCompanySettingsPending: false
+      };
+      break;
+    }
+
+    case CustomerActionTypes.LoadCompanySettings: {
+      state = {
+        ...state,
+        isCompanySettingsPending: true
+      };
+      break;
+    }
+    
+    case CustomerActionTypes.CustomerLoadError: {
+      state = {
+        ...state,
+        isCompanySettingsPending: false
+      };
+      break;
+    }
+
     case AuthActionTypes.SetToken: {
       state = initialStateCust;
       break;
     }
 
 
-    
+
   }
   return state;
 }

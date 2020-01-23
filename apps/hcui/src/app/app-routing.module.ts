@@ -5,7 +5,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
-import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
+import { TheronGuard, EulaComponent, EulaGuardService, RegionSelectionComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, DetachedTicksheetComponent } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { picklistRoutes } from '@hcworkspace/picklist';
@@ -19,7 +19,7 @@ import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
+import { scheduleItemsRoutes } from '@hcworkspace/schedule-items'
 import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { RedirectGuard } from 'apps/oldtwine/src/redirect.guard';
@@ -65,6 +65,7 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
+    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },

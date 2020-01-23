@@ -28,6 +28,8 @@ export const environment = {
     pricingUpdateURI : "https://stg-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://stg-services.trimbleplatform.ninja/mcaaweblems",
 
+    scheduleItemsURI : "https://stg-services.trimbleplatform.ninja/estimates/scheduleitem/v1",
+
     socketsURI : "wss://stg-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
 
@@ -41,6 +43,7 @@ export const environment = {
     luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
     ipServiceURI: "https://api.ipify.org?format=json",
+    companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: false
 };

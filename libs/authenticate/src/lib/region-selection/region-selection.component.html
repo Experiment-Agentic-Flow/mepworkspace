@@ -1,0 +1,61 @@
+<div id="region" class="container">
+  <div class="row py-2">
+    <div class="col-3"></div>
+    <div class="col-6">
+      <div class="card text-center">
+        <div class="card-body region-form" *transloco="let t; read: 'region'">
+          <h1>{{ t('title') }}</h1>
+          <h5>{{ t('description') }}</h5>
+          <div class="row pb-5 pt-3">
+            <div class="col-2"></div>
+            <div class="col-8">
+              <form (submit)="onRegionSelectionFormSubmit($event)">
+                <dx-form [formData]="companySettingsModel" [showValidationSummary]="true" validationGroup="regionData">
+                  <dxi-item
+                    #regionSelectBox
+                    id="regionSelectBox"
+                    dataField="region"
+                    cssClass="form-row"
+                    editorType="dxSelectBox"
+                    [editorOptions]="{
+                        items: regions,
+                        displayExpr: 'localisedRegion',
+                        valueExpr: 'region',
+                        placeholder: selectBoxPlaceholder,
+                        readOnly: isRegionSaved
+                    }">
+                    <dxo-label [visible]="false"></dxo-label>
+                    <dxi-validation-rule type="required" message="{{ t('validationMessage') }}"></dxi-validation-rule>
+                  </dxi-item>
+                  <dxi-item
+                    *ngIf="!isRegionSaved"
+                    itemType="button"
+                    [buttonOptions]="{
+                      text: buttonText,
+                      type: 'default',
+                      useSubmitBehavior: true,
+                      elementAttr: { id: 'btnSelectRegion' },
+                      width: '150px'
+                    }"
+                    horizontalAlignment="center"
+                  ></dxi-item>
+                  <dx-validation-summary></dx-validation-summary>
+                </dx-form>
+              </form>
+              <dx-button
+                *ngIf="isRegionSaved"
+                id="btnContinue"
+                type="default"
+                text="{{ 'continue' | transloco }}"
+                (onClick)="goToEstimates($event)"
+              >
+              </dx-button>
+            </div>
+            <div class="col-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-3"></div>
+  </div>
+</div>
