@@ -258,7 +258,7 @@ describe('CostTypeRowComponent', () => {
 
     component.onCostTypeFocusOut();
     fixture.detectChanges();
-    expect(component.comboBoxCostType.isError).toBeTruthy();
+    expect(component.comboBoxCostType.dropDownErrorCode).toBeDefined();
   });
 
   it('should create new cost type', () => {
