@@ -8,7 +8,7 @@ import { ScheduleItemType } from '../../models/schedule-item-type.model';
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
 export interface OptimisticUpdate { 
-  id: string, 
+  id: string
   optimisticStatus?: OptimisticUpdateStatus 
 };
 
