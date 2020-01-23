@@ -50,6 +50,6 @@ describe('spec02-add new item type', () => {
     await scheduleItemsPage.selectItemTypeFromDropDownList(4, 'Vertical Inline');
     await scheduleItemsPage.acceptNewGridValueUsingEnterKey(4, ScheduleItemsGridColumns.ItemType);
     await scheduleItemsPage.tabToNextCell(4, ScheduleItemsGridColumns.ItemType);
-    expect(await scheduleItemsPage.getValueInGridCell(4, ScheduleItemsGridColumns.ItemType)).toEqual(' Vertical Inline ');
+    expect(await scheduleItemsPage.getValueInGridCell(4, ScheduleItemsGridColumns.ItemType)).toEqual('Vertical Inline');
   })
 })

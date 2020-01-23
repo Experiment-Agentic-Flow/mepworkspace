@@ -3,7 +3,7 @@
 
 let HtmlReporter = require('protractor-beautiful-reporter');
 const { SpecReporter } = require('jasmine-spec-reporter');
-var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
+//var Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 
 // load params defined in .env file into environment variables for a local environment. 
 var result = require('dotenv').config({ path: './apps/hcui-e2e/.env' });
@@ -14,8 +14,8 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/spec01-add-schedule-items-tests.e2e-spec.ts'
-    //'./src/**/spec02-add-item-types-tests.e2e-spec.ts',
+    './src/**/spec01-add-schedule-items-tests.e2e-spec.ts',
+    './src/**/spec02-add-item-types-tests.e2e-spec.ts',
     //'./src/**/systems/specs/*.e2e-spec.ts',
   ],
 
@@ -61,7 +61,7 @@ exports.config = {
     });
     
     jasmine.getEnv().addReporter(new SpecReporter({ spec: { displayStacktrace: true } }));
-    jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
+    //jasmine.getEnv().addReporter(new Jasmine2HtmlReporter({ savePath: process.env.E2E_REPORTS_PATH, displayStacktrace: true }));
 
     jasmine.getEnv().addReporter(new HtmlReporter({
       baseDirectory: './apps/hcui-e2e/reports',
