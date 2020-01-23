@@ -77,13 +77,17 @@ describe('Closeout Labor Indirect Labor', () => {
 
         suiteDone: function() {
 
-            let specFileName = 'closeout-labor-indirect-labor.e2e-spec.ts';
+            let specName = 'closeout-labor-indirect-labor.e2e-spec.ts';
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
             if (countOfFailedItStatments > 0) {
 
-                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName);
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
+
+                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specName, application, folder);
 
             }; // end if
             

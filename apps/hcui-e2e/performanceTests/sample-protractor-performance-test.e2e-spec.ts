@@ -68,10 +68,11 @@ describe('Sample performance test', () => {
             if (result.status === 'failed') {
 
                 let application = 'hcui-e2e';
+                let folder = 'performanceTests';
 
                 let specName = 'sample-protractor-performance-test.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName, application);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

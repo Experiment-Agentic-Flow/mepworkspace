@@ -86,13 +86,17 @@ describe('Closeout Labor Direct Labor', () => {
 
         suiteDone: function() {
 
-            let specFileName = 'closeout-labor-direct-labor.e2e-spec.ts';
+            let specName = 'closeout-labor-direct-labor.e2e-spec.ts';
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
             if (countOfFailedItStatments > 0) {
 
-                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName);
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
+
+                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specName, application, folder);
 
             }; // end if
             

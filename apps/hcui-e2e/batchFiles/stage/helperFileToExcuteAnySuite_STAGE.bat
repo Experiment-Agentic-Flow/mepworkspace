@@ -42,6 +42,13 @@ cd ..\..\
 
 REM ------------------------------------------------
 
+REM if the reports folder doesn't exist make one
+if not exist ".\reports\" (
+	mkdir .\reports
+)
+
+REM ------------------------------------------------
+
 
 REM change to the reports folder to delete the files
 REM - hcui-e2e\reports
@@ -153,7 +160,8 @@ REM ------------------------------------------------
 
 REM start running the suite for %Folder% - ex. %Folder% could be stage, dev or prod url
 REM call protractor protractor.conf.js --suite %Suite%  --params.HCUI_url=%URL%
-call npm run e2e:feature -- --suite %Suite% --baseUrl=%URL%
+REM call npm run e2e:feature -- --suite %Suite% --baseUrl=%URL%
+call npm run e2e:feature -- --suite %Suite%
 
 REM \mepworkspace\apps\hcui-e2e
 
@@ -269,7 +277,8 @@ SET "outfile1=%destdir1%\retryRanTests.bat"
 (
 	FOR /f "usebackqdelims=" %%a IN ("%filename1%") DO (
 		SET "line1=%%a"
-		SET "line1=!line1:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line1=!line1:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line1=!line1:e2e-spec.ts=e2e-spec.ts"
 		ECHO !line1!
 	)
 )>"%outfile1%"
@@ -285,6 +294,13 @@ REM ------------------------------------------------
 REM delete the retryTests.bat file
 del retryTests.bat /F /Q
 
+
+REM ------------------------------------------------
+
+REM if the reports folder doesn't exist make one
+if not exist ".\reports\" (
+	mkdir .\reports
+)
 
 REM ------------------------------------------------
 
@@ -463,7 +479,8 @@ SET "outfile2=%destdir2%\retryRanTestsTwo.bat"
 (
 	FOR /f "usebackqdelims=" %%b IN ("%filename2%") DO (
 		SET "line2=%%b"
-		SET "line2=!line2:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line2=!line2:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line2=!line2:e2e-spec.ts=e2e-spec.ts"
 		ECHO !line2!
 	)
 )>"%outfile2%"
@@ -525,6 +542,13 @@ REM move up one level to get to hcui-e2e folder from Retry1
 REM - \hcui-e2e\
 cd ..\
 
+
+REM ------------------------------------------------
+
+REM if the reports folder doesn't exist make one
+if not exist ".\reports\" (
+	mkdir .\reports
+)
 
 REM ------------------------------------------------
 
@@ -703,7 +727,8 @@ SET "outfile3=%destdir3%\retryTestsDuce.bat"
 (
 	FOR /f "usebackqdelims=" %%c IN ("%filename3%") DO (
 		SET "line3=%%c"
-		SET "line3=!line3:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line3=!line3:e2e-spec.ts=e2e-spec.ts --baseUrl=%URL%!"
+		REM SET "line3=!line3:e2e-spec.ts=e2e-spec.ts"
 		ECHO !line3!
 	)
 )>"%outfile3%"
@@ -785,7 +810,7 @@ REM ------------------------------------------------
 REM create dynamic folder to put test results into - TimeStamp
 set TimeStamp=%time::=%
 Set DateStamp=%date:~-4%%date:~4,2%%date:~7,2%
-Set Environment=LCC_%Folder%_Suite_%Suite%_
+Set Environment=HCUI_%Folder%_Suite_%Suite%_
 Set Underscore=_
 Set Target=C:\testResultsFolder\%Folder%\%Environment%%DateStamp%%Underscore%%TimeStamp%
 md "%Target%"

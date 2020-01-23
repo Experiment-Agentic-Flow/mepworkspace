@@ -73,13 +73,17 @@ describe('Add System Delete Picklist', () => {
 
         suiteDone: function() {
 
-            let specFileName = 'add-system-delete-picklist.e2e-spec.ts';
+            let specName = 'add-system-delete-picklist.e2e-spec.ts';
 
             let countOfFailedItStatments = nameOfFailedItStatementsArray.length;
 
             if (countOfFailedItStatments > 0) {
 
-                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName);
+                let application = 'hcui-e2e';
+                
+                let folder = 'specs';
+
+                retryHelper.retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specName, application, folder);
 
             }; // end if
             
