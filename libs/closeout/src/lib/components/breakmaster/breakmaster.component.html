@@ -57,17 +57,3 @@
     [showSystem]="showSystemBreakdown"></mep-breakremove>
   </div>
 </dx-popup>
-
-<dx-popup [width]="400" [height]="170" [showTitle]="true" [title]="modalSwitchBreakdown" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="switchBreakdDownPopupVisible" id="mdlSwitchBreakdown" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
-  <div class="breakdown-popup-title" *dxTemplate="let data of 'title'">
-    {{modalSwitchBreakdown}}
-  </div>
-
-  <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
-    <mep-breakswitch (cancelSwitch)="onCancelBreakdownSwitch($event)" (switchBreakdownType)="onSwitchBreakdownType($event)"
-    [showSystem]="showSystemBreakdown"></mep-breakswitch>
-  </div>
-</dx-popup>
