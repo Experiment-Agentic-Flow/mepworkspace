@@ -202,7 +202,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   addItem() {
     // Filtering and adding item are kind of exclusive: It makes no sense to filter the only expanded item, and new item added from expansion
     // may be filtered out if filter condition isn't met. So for adding item, filtering must be turned off; but for filtering, collapsing expanded item
-    // may hide errors (like duplicate code) returned from server after collapsing. 
+    // may hide errors (like duplicate code) returned from server after collapsing.
     if (this.showFilter) {
       this.filterButton.buttonClicked();
     }
@@ -480,7 +480,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   validateCostCenterInputKey() {
     if (this.costCenterInput.value.length > CostCenterDto.constraints.name.maxLength) {
-      this.costCenterInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.costCenterInput.errorCode = 'chipNameMaxLength';
       this.costCenterInput.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
       return false;
     }
@@ -492,7 +492,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.costCenterInput.dirty) {
       const ln = this.costCenterInput.value.trim().toLowerCase();
       if (this.library.costCenters.any(p => p.name.toLowerCase() === ln)) {
-        this.costCenterInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+        this.costCenterInput.errorCode = 'costCenterAlreadyExists';
         return false;
       }
     }
@@ -764,4 +764,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
   // End Filtering stuff
+
+  focusOutHideSidePanel: boolean = true;
+
+  onModalChanged(open: boolean) {
+    this.focusOutHideSidePanel = !open;
+    if (!open) {
+      document.getElementById("closeButton").focus();
+    }
+  }
 }

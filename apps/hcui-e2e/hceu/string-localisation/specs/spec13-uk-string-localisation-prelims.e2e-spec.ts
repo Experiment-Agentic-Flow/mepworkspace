@@ -25,32 +25,27 @@ describe('Verify UK string localisation in prelims screen', () => {
     expect(await closeoutRentalEquipmentPage.getAddPrelimsButtonText()).toContain(stringLocalisationData.rentalEquipments.addRentalEquipmentButtonText);
   });
 
-  it('Test02 Ensure UK string in new add prelims description', async () => {
-    await closeoutRentalEquipmentPage.clickAddPrelimsButton();
-    expect(await closeoutRentalEquipmentPage.getNewAddPrelimsDescription()).toContain(stringLocalisationData.rentalEquipments.newRentalEquipmentDescription);
-  });
-
-  it('Test03 Ensure UK string in delete prelims description', async () => {
+  it('Test02 Ensure UK string in delete prelims description', async () => {
     expect(await closeoutRentalEquipmentPage.getDeletePrelimsDescription()).toContain(stringLocalisationData.rentalEquipments.deleteRentalEquipmentText);
   });
 
-  it('Test04 Ensure UK string in prelims initial cost footer title', async () => {
+  it('Test03 Ensure UK string in prelims initial cost footer title', async () => {
     expect(await closeoutRentalEquipmentPage.getPrelimsInitialCostFooterTitleText()).toContain(stringLocalisationData.rentalEquipments.rentalEquipmentInitialCost);
   });
 
-  it('Test05 Ensure UK string in total prelims cost footer title', async () => {
+  it('Test04 Ensure UK string in total prelims cost footer title', async () => {
     expect(await closeoutRentalEquipmentPage.getTotalPrelimsCostFooterTitleText()).toContain(stringLocalisationData.rentalEquipments.totalRentalEquipmentCost);
   });
 
-  it('Test06 Ensure UK string in total labour hours title', async () => {
+  it('Test05 Ensure UK string in total labour hours title', async () => {
     expect(await closeoutRentalEquipmentPage.getTotalLabourHoursTitleText()).toContain(stringLocalisationData.closeout.footer.totalLaborHours);
   });
 
-  it('Test07 Ensure UK string as estimate total', async () => {
+  it('Test06 Ensure UK string as estimate total', async () => {
     expect(await closeoutRentalEquipmentPage.getEstimateTotalTitleText()).toContain(stringLocalisationData.closeout.footer.projectTotal);
   });
 
-  it('Test08 Ensure UK string in overheads button', async () => {
+  it('Test07 Ensure UK string in overheads button', async () => {
     expect(await closeoutRentalEquipmentPage.getOverheadsButtonText()).toContain(stringLocalisationData.rentalEquipments.overheadButton);
   });
 
