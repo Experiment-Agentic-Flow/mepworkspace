@@ -31,7 +31,7 @@ describe("Min length validations", () => {
   });
 
   it("Test03 - Ensure that the create button is disabled when there is an min length error in the name field", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
   });
 
   it("Test04 - Ensure that the min length error message is retained until the user enters the third character", async () => {
@@ -47,7 +47,7 @@ describe("Min length validations", () => {
   });
 
   it("Test06 - Ensure that the create button is enabled once the user rectifies the min length error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
   });
 
 });

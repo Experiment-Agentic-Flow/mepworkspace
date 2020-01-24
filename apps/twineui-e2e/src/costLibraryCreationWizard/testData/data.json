@@ -34,7 +34,8 @@
 
   "errorString":{
     "duplicateCLName": "Duplicate Cost Library names not permitted",
-    "duplicateCCName" : "Duplicate Cost Center names not permitted"
+    "duplicateCCName" : "Duplicate Cost Center names not permitted",
+    "maxLength30char": "Name cannot be more than 30 characters long"
   }
 
 }

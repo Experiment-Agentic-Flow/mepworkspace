@@ -15,7 +15,7 @@ export class SystemLevelTablePage {
   expandCollapseIcon = element.all(by.id("grid-icon-button"));
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"))
   wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
-  onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto status']//parent::div[@class='row']/child::div[1]"));
+  onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
   public async clickNewTableButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
@@ -36,7 +36,7 @@ export class SystemLevelTablePage {
 
   public async getTheNameOfAnyExistingWBSTable(): Promise<string> {
     await browser.actions().mouseMove(this.wbsTableNames.last());
-    return SLTGlobals.anyExistingWBSTableName = await this.wbsTableNames.first().getText();
+    return SLTGlobals.existingWBSTableName = await this.wbsTableNames.first().getText();
   };
 
   public async retrieveListOfOnlineWBSTables(): Promise<any> {
