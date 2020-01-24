@@ -387,9 +387,9 @@
       "qty": "Qty"
     },
     "footer": {
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "fullscreen": "Fullscreen",
+      "collapse": "Hide List",
+      "expand": "View List",
+      "fullscreen": "Detailed View",
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
