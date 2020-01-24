@@ -11,15 +11,19 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
-
 import { AppComponent } from './app.component';
 import { environment } from '../environments/environment';
 import {
   SharedErrorModule,
   ErrorHandlerService
 } from '@contentselectorworkspacenew/shared/error';
-import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import {
+  TranslocoModule,
+  TRANSLOCO_CONFIG,
+  TranslocoConfig
+} from '@ngneat/transloco';
 import { httpLoader } from './transloco.loader';
+import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 
 @NgModule({
   declarations: [AppComponent],
@@ -29,36 +33,44 @@ import { httpLoader } from './transloco.loader';
     SharedErrorModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
-    StoreModule.forRoot({}, {
-      runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+    StoreModule.forRoot(
+      {},
+      {
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false
+        }
       }
-    }),
+    ),
     StoreDevtoolsModule.instrument({ name: 'Node Solver', maxAge: 50 }),
     TranslocoModule
   ],
-  providers:
-  [
+  providers: [
     ErrorHandlerService,
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.msdsApiUrl },
+    {
+      provide: HubConnection,
+      useValue: new HubConnectionBuilder()
+        .withUrl(environment.msdsApiUrl.concat('/hub/entities'))
+        .build()
+    },
     { provide: 'nsApiUrl', useValue: environment.nsApiUrl },
     httpLoader,
     {
-        provide: TRANSLOCO_CONFIG,
-        useValue: {
-          availableLangs: ['en'],
-          reRenderOnLangChange: true,
-          fallbackLang: 'en',
-          defaultLang: 'en',
-          prodMode: environment.production,
-          scopeStrategy: 'shared'
-        } as TranslocoConfig
-      }
-    ],
+      provide: TRANSLOCO_CONFIG,
+      useValue: {
+        availableLangs: ['en'],
+        reRenderOnLangChange: true,
+        fallbackLang: 'en',
+        defaultLang: 'en',
+        prodMode: environment.production,
+        scopeStrategy: 'shared'
+      } as TranslocoConfig
+    }
+  ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
