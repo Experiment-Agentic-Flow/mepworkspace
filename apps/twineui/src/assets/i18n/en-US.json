@@ -2,15 +2,21 @@
   "lastModified": "Last Modified",
   "lastModifiedBy": "Last Modified By",
   "createdOn": "Created On",
-  "delete": "delete",
+  "delete": "Delete",
   "owner": "Owner",
   "cancel": "Cancel",
   "online": "Online",
   "offline": "Offline",
   "ok": "OK",
-  "duplicate": "duplicate",
+  "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "app": {
+    "signOut": "Sign Out",
+    "collapseNav": "Collapse the Navigation panel",
+    "expandNav": "Expand the Navigation panel"
+  },
+  "addCostCenters": " Add New Cost Center/Location",
   "wbs": {
     "title": "Wbs System-Level Table",
     "addButton": "ADD LEVEL {{value}}",
@@ -42,7 +48,11 @@
       "online": "Online",
       "offline": "Offline",
       "hierarchiesTitle": "WBS Hierarchy Levels",
-      "hierarchiesNumberTitle": "Total Number Of Hierarchies"
+      "hierarchiesNumberTitle": "Total Number of Hierarchies"
+    },
+    "settingLevel": {
+      "settingLevelLabel": "Hierarchy Level {{value}}",
+      "settingLevelValue": "Level {{value}}"
     }
   },
   "createCL": {
@@ -55,8 +65,9 @@
     "clChipWbs": "Choose Work Breakdown Structures (WBS)",
     "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "enableMultiDimension": "Enable multi-dimensional pricing for items",
+    "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
     "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
-    "defaultCostLibraryName": "Cost Library [{0}]"
+    "defaultCostLibraryName": "Cost Library [{{value}}]"
   },
   "wbsCL": {
     "escTextWbs": "Esc",
@@ -66,15 +77,15 @@
     "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
     "wbsSpinnerLabel": "WBS Hierarchy Levels",
     "createButtonWbs": "CREATE",
-    "defaultHierarchyName": "Work Breakdown Structure [[[0]]]",
-    "defaultWbsTypeName": "Level [[0]]",
-    "defaultWbsTypeLabel": "Hierarchy Level [[0]]"
+    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
+    "defaultWbsTypeName": "Level {{value}}",
+    "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
   },
   "libraries": {
     "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
     "costLibraries": {
-      "title": "COST LIBRARIES",
-      "addButton": "+ ADD COST LIBRARY",
+      "title": "Cost Libraries",
+      "addButton": "ADD COST LIBRARY",
       "view": {
         "costLibraryName": "",
         "moreButton": {
@@ -176,5 +187,47 @@
       "convertTo": "Convert To",
       "conversionPlaceHolder": "Specify conversion value..."
     }
+  },
+  "errorMessages": {
+    "fieldMustBeMoreChars": "This field must be at least {{minLength}} characters long",
+    "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
+    "blankFieldNotAllowed": "This field cannot be blank",
+    "fieldMustBeNumeric": "This field must be a number",
+    "fieldMustBeNumericInRange": "This field must be a number from {{value}} to {{value}}.",
+    "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{value}}.",
+    "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{value}}.",
+    "fieldMustBeAlphaNumeric": "This field must contain only letters, numbers, and spaces",
+    "fieldMustBeSpecial1": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
+    "fieldMustBeSpecial": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
+    "fieldMustBeSpecialAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "fieldMustBeSpecial2": "This field must only have letters, numbers, space, or any of -.,_~:#@()",
+    "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
+    "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
+    "nameAlreadyExists": "This name is already in use by another {{value}}",
+    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "fieldIsRequired": "This field is required",
+    "chipNameCannotBeBlank": "Name cannot be blank",
+    "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
+    "costTypeAlreadyExists": "Duplicate Cost Type names are not permitted",
+    "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
+    "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
+    "chipNameMaxLength": "Name cannot be more than {{value}} characters long",
+    "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
+    "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",
+    "invalidEmailAddress": "Invalid Email Address",
+    "maximumSupportedLevelsReached": "Maximum supported levels 7 reached",
+    "wbsAlreadyExists": "Duplicate WBS hierarchy names not permitted",
+    "wbsHierarchyLevelAlreadyExists": "Duplicate WBS level names not permitted",
+    "mustBeginWithNonNumber": "Cannot begin with a number",
+    "unitMustBeginWithNonNumber": "Unit must begin with a non-number",
+    "mustBeginWithNonNumberAlias": "Alias must begin with a non-number",
+    "unitAlreadyExists": "Duplicate Units not permitted",
+    "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
+    "unitAliasAlreadyExists": "Alias is already defined in another unit",
+    "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{value}}",
+    "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
+    "noMatchesFound": "No matches found"
   }
 }

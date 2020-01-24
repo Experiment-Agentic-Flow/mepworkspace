@@ -34,6 +34,6 @@ export const searchData = {
       "bendDescription": "Ansell ACONLED/FBEND Flexi Bend 200mm",
       "bendSize": "200mm",
       "quantity": 5,
-      "expectedSummaryMaterial": "£17.50"
+      "expectedSummaryMaterial": "£18.50"
     }
   }

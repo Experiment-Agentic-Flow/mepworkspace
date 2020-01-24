@@ -60,7 +60,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public focusHelper = new FocusHelper();
   hasCostCenterError: boolean = false;
   private Id: number;
-  private defaultName: string;
 
   nomenclature = {
     wizard1Title: 'CREATE NEW COST LIBRARY',
@@ -95,7 +94,6 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   }
 
   ngOnInit() {
-    this.defaultName =  this.translation.translate('createCL.defaultCostLibraryName');
     this.systemWbsesFacade.allSystemWbses$.subscribe(res => {
       this.systemWbses = res.filter(ow => ow.isOnline == true).sort((a, b) => a.name.localeCompare(b.name));
     });
@@ -225,7 +223,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     this.name.value = value;
 
     if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+      this.name.errorCode = 'fieldMustBeMoreChars';
       this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
       return false;
     }
@@ -237,7 +235,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
         sampleCostLibraryString.trim().toLowerCase() === value.toLowerCase().trim() ||
         this.costLibrary.any(p => p.name.trim().toLowerCase() === value.toLowerCase().trim())
       ) {
-        this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
+        this.name.errorCode = 'costLibraryAlreadyExists';
         return false;
       }
     }
@@ -250,16 +248,17 @@ export class CreateComponent implements OnInit, AfterViewChecked {
 
     if (this.costLibrary) {
       while (true) {
-        var existData = this.costLibrary.find(x => x.name === this.defaultName.format(this.Id.toString()));
+        let defaultName = this.translation.translate('createCL.defaultCostLibraryName', { value: this.Id });
+        var existData = this.costLibrary.find(x => x.name === defaultName);
         if (!existData) {
-          this.name.value = this.defaultName.format(this.Id.toString());
+          this.name.value = defaultName;
           return;
         } else {
           this.Id++;
         }
       }
     } else {
-      this.name.value = this.defaultName.format(this.Id.toString());
+      this.name.value = this.translation.translate('createCL.defaultCostLibraryName', { value: this.Id });
       return;
     }
   }
@@ -335,7 +334,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
       },
       error => {
         if (error.status === 409) {
-          this.name.errorCode = 'FieldDataError_CostLibraryAlreadyExists';
+          this.name.errorCode = 'costLibraryAlreadyExists';
         }
       }
     );

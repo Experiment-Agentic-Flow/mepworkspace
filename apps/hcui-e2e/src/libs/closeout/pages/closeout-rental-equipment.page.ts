@@ -1,13 +1,21 @@
-import { browser, by, element, $, $$, protractor } from 'protractor/built';
-import { BrowserWaitHelper } from '../../common/utils/browserWaitHelper.util';
+import { browser, by, element, $, $$, protractor, ElementFinder, Key } from 'protractor/built';
 
-
-
+export enum RentalEquipmentGridColumns {
+  Description = "equipment",
+  Quantity = "quantity",
+  RentalLength = "rentalLength",
+  RateType = "rateType",
+  RentalRate = "rentalRate",
+  SubTotal = "initialTotal",
+  Tax = "tax",
+  Overhead = "overhead",
+  Markup = "markup",
+  Total = "adjustedTotal",
+}
 export class CloseoutRentalEquipmentPage {
-
   addPrelimsButton = browser.element(by.id('btnAddEquipment'));
-  newAddPrelimsDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('input[role="textbox"]'));
-  deletePrelimsDescription = browser.element(by.css('[aria-rowindex="3"]')).element(by.css('.dx-template-wrapper .btn'));
+  newAddPrelimsDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
+  deletePrelimsDescription = browser.element(by.css('[aria-rowindex="1"]')).element(by.css('.dx-template-wrapper .btn'));
   prelimsInitialCostFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(0);
   totalPrelimsCostFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(1);
   totalLabourHoursTitle = browser.element.all(by.css('.total-title')).get(0);
@@ -18,6 +26,67 @@ export class CloseoutRentalEquipmentPage {
   totalEquipmentCost = browser.element.all(by.css('.closeout-footer-value')).last();
   projectTotal = browser.element.all(by.css('.total-value')).last();
   overheadsButton = element(by.id('btnNext'));
+  rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
+  allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
+  
+  getGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
+    return this.rentalEquipmentGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
+  }
+  getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
+  getColumnIndex(column: RentalEquipmentGridColumns): number {
+    return Object.keys(RentalEquipmentGridColumns).map(key=>RentalEquipmentGridColumns[key]).indexOf(column);
+  }
+  getGridInputBox(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
+    const columnNumber = this.getColumnIndex(column);
+    return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
+  }
+
+  async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
+    const allCellValues = [];
+    const keys = Object.keys(RentalEquipmentGridColumns);
+    for (let i = 0; i <= keys.length - 1; i++) {
+      const cellValue = await this.getGridCell(rowNumber, RentalEquipmentGridColumns[keys[i]]).getText();
+      allCellValues.push(cellValue);
+    }
+    return allCellValues;
+  }
+
+  async isGridInputBoxDisplayed(rowNumber: number, column: RentalEquipmentGridColumns): Promise<boolean> {
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
+
+  async getValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<string> {
+    return await this.getGridCell(rowNumber, column).getText();
+  }
+
+  async enterNewValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns, value: string): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(value);
+  }
+
+  async tabToNextCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
+  }
+
+  async acceptNewGridValueUsingEnterKey(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
+    await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
+  }
+
+  async getNumberOfDataRows(): Promise<number> {
+    return await this.allDataRowsInGrid.count();
+  }
+
+  async clearGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
+    await this.clickGridCell(rowNumber, column);
+    await this.getGridInputBox(rowNumber, column).clear();
+  }
+
+  async clickGridCell(rowNumber: number, column: RentalEquipmentGridColumns): Promise<void> {
+    await this.getGridCell(rowNumber, column).click();
+  }
 
   async clickAddPrelimsButton(): Promise<void> {
     await this.addPrelimsButton.click();
@@ -74,5 +143,4 @@ export class CloseoutRentalEquipmentPage {
   async getOverheadsButtonText(): Promise<string> {
     return await this.overheadsButton.getText();
   }
-
 }; 

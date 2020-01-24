@@ -197,14 +197,14 @@ describe('CostTypeRowComponent', () => {
     component.costType.nameLogic.value = '';
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldIsRequired');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldIsRequired');
   });
 
   it('should not create cost category with less than 3 char length', () => {
     component.costType.nameLogic.value = 'AB';
     component.validateNameBlur();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldMustBeMoreChars');
   });
 
   it('should have required UI items', () => {
@@ -218,7 +218,7 @@ describe('CostTypeRowComponent', () => {
     component.validateNameKey();
     fixture.detectChanges();
     expect(component.costType.nameLogic.errorCode).toBeTruthy();
-    expect(component.costType.nameLogic.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.costType.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
   });
 
   it('should not allow undefined values', () => {
@@ -258,7 +258,7 @@ describe('CostTypeRowComponent', () => {
 
     component.onCostTypeFocusOut();
     fixture.detectChanges();
-    expect(component.comboBoxCostType.isError).toBeTruthy();
+    expect(component.comboBoxCostType.dropDownErrorCode).toBeDefined();
   });
 
   it('should create new cost type', () => {

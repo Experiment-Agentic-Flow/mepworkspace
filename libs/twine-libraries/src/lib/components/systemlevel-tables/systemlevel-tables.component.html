@@ -10,7 +10,7 @@
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
-          text="{{ tl('newTable') }}" toolTipTextForButton="Create New Table" style="float: right"
+          text="{{ tl('newTable') }}" toolTipTextForButton="{{ tl('newTable') }}" style="float: right"
           itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
     </div>
@@ -40,7 +40,7 @@
               style="position: relative; font-size: 24px" tabindex="0">
             </i>
           </span>
-          <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
+          <div class="col-4" title="{{ x.translationNeeded ? (x.name | transloco) : x.name }}" data-placement="top">{{ x.translationNeeded ? (x.name | transloco) : x.name }}</div>
           <div class="col-3" style="margin-left:23px;"></div>
           <div class="col-3"></div>
           <div class="col-2"></div>
@@ -53,7 +53,7 @@
               (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)"
               tabindex="0">
               <div class="row">
-                <div class="col-4 name useEllipses" title="{{ y.name }}" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
+                <div class="col-4 name useEllipses" title="{{ y.translationNeeded ? (y.name | transloco) : y.name }}" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.translationNeeded ? (y.name | transloco) : y.name }}
                 </div>
 
                 <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id"

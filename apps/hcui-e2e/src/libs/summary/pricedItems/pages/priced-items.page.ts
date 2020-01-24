@@ -501,6 +501,10 @@ export class PricedItemsPage {
         return allCellValues;
     }
 
+    async getText(element: ElementFinder) {
+        return element.getText()
+    }
+
     async enterNewValueInGridCell(rowIndex: number, column: PricedItemsGridColumns, newValue) {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
         await this.getGridCell(rowIndex, column).click();
