@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
@@ -23,7 +23,7 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const drawingName = 'E1.1 - Trimble WCO';
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();

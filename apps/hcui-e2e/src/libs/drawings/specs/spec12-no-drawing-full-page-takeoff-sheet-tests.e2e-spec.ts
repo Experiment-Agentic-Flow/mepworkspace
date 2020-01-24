@@ -1,5 +1,5 @@
 import { createNewEstimates, deleteAllEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SystemsPage } from '../../systems/pages/systems.page';
@@ -21,7 +21,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const ticksheetPage = new TicksheetPage();
 
     beforeAll(async () => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     });
 
