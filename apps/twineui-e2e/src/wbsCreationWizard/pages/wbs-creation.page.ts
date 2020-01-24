@@ -9,6 +9,7 @@ import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElem
 const wbsItemsPage = new WBSItemsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonWBSItemsData = require('../testData/data.json');
 
 export class WBSCreationPage {
   static timeout = 30000;
@@ -27,7 +28,8 @@ export class WBSCreationPage {
   escButtonText = element(by.id("esc-text"));
   wbsLevelNameTextInput = element.all(by.css("input[id*='wbsType']"));
   wbsLevelInputBar = element.all(by.css("div[id*='wbsType']"));
-  wbsLevelNameError = element.all(by.css("div[class='field-error-message'][id*='wbsType']"));
+  wbsLevelNameError = element.all(by.css("span[id*='wbsType']"));
+  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"))
 
   public async clickCreateButton() {
     await this.createButton.click();
@@ -229,7 +231,7 @@ export class WBSCreationPage {
   };
 
   public async getWBSLevelNameDuplicateErrorsCount(): Promise<number> {
-    return await this.wbsLevelNameError.count();
+    return await this.wbsLevelNameInfoIcon.count();
   };
 
   public async isWBSHierarchyLevelsSpinnerBorderBottomRed(): Promise<boolean> {
@@ -353,7 +355,7 @@ export class WBSCreationPage {
     return await this.wbsLevelNameTextInput.get(indexNumber).getAttribute("title");
   };
 
-  public async editAwbsLevelNameTextInputField(indexNumber: number, value: string): Promise<void> {
+  public async editAWBSLevelNameTextInputField(indexNumber: number, value: string): Promise<void> {
     await this.enterWBSLevelNameValue(indexNumber, value);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
   };
