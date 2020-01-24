@@ -1,17 +1,12 @@
-import { CustomerLoaded } from './customer.actions';
-import {
-  CustomerState,
-  Customer,
-  initialStateCust,
-  customerReducer
-} from './customer.reducer';
+import { CustomerLoaded, CompanySettingsLoaded, LoadCompanySettings, CustomerLoadError } from './customer.actions';
+import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
+import { CompanySettings } from '../../license/models/company-settings.model';
 
 describe('Customer Reducer', () => {
   const getCustomerId = it => it['accountId'];
   let createCustomer;
 
   beforeEach(() => {
-
     createCustomer = (accountId: string, accountName = ''): Customer => ({
       accountId,
       accountName: accountName || `name-${accountId}`,
@@ -24,10 +19,7 @@ describe('Customer Reducer', () => {
 
   describe('valid Customer actions ', () => {
     it('should return set the list of known Customer', () => {
-      const customers = [
-        createCustomer('123', 'Company A'),
-        createCustomer('xyz', 'Company B')
-      ];
+      const customers = [createCustomer('123', 'Company A'), createCustomer('xyz', 'Company B')];
       const action = new CustomerLoaded(customers);
       const result: CustomerState = customerReducer(initialStateCust, action);
       const selId: string = getCustomerId(result.list[1]);
@@ -45,5 +37,46 @@ describe('Customer Reducer', () => {
 
       expect(result).toBe(initialStateCust);
     });
+  });
+
+  it('should return the region and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
+    const settings: CompanySettings = <any>{
+      region: 'UK'
+    };
+    const action = new CompanySettingsLoaded(settings);
+    const state = <any>{ loaded: true, customer: <any>{}, region: null, isCompanySettingsPending: true };
+
+    const result: CustomerState = customerReducer(state, action);
+
+    expect(result.region).toEqual(settings.region);
+    expect(result.isCompanySettingsPending).toEqual(false);
+  });
+
+  it('should set isCompanySettingsPending to true on LoadCompanySettings', () => {
+    const action = new LoadCompanySettings(<any>{});
+    const state = <any>{ loaded: false, customer: <any>{}, region: null, isCompanySettingsPending: false };
+
+    const result: CustomerState = customerReducer(state, action);
+
+    //state values should be the same, only isCompanySettingsPending should change to true
+    expect(result.isCompanySettingsPending).toEqual(true);
+    expect(result.loaded).toEqual(state.loaded);
+    expect(result.customer).toEqual(state.customer);
+    expect(result.region).toEqual(state.region);
+  });
+
+  it('should set isCompanySettingsPending to false on CustomerLoadError', () => {
+    const action = new CustomerLoadError(<any>{});
+    const state = <any>{
+      loaded: false,
+      customer: <any>{},
+      region: 'UK',
+      isCompanySettingsPending: true,
+      error: 'Error'
+    };
+
+    const result: CustomerState = customerReducer(state, action);
+
+    expect(result.isCompanySettingsPending).toEqual(false);
   });
 });
