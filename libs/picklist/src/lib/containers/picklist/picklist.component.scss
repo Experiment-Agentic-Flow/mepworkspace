@@ -22,25 +22,21 @@
   background-color: #f9f9fb;
 }
 
+.card-body-main-no-systems {
+  background-color: #f9f9fb;
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 .background-edit{
   background-color: #F3F3F7 !important;
 }
 
 .background-view{
   background: #F5F5F5 !important;
-}
-
-// center the 'no systems' message
-.no-systems {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  width: 100%;
-}
-
-#no-systems-txt {
-  text-align: center;
 }
 
 #txtSystemPicklists {
@@ -72,6 +68,9 @@
   border: 1px solid #e2e2e7;
   min-height: 593px; 
   background-color: #F3F3F7 !important;
+
+  display: flex;
+  flex-direction: column;
 }
 
 .card-body {
