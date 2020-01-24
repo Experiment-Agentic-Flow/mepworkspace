@@ -139,8 +139,8 @@
             >
               <div *transloco="let t; read:'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <!-- horizontal scroll in ticksheet datagrid: [useNative]="true" seems to prevent multiple scrollbars -->
+                <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
