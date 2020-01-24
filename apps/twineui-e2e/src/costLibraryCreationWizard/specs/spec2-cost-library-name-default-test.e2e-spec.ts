@@ -27,11 +27,11 @@ describe("Cost Library name field validations", () => {
   });
 
   it("Test02 - By default, Cost Library should have a name", async () => {
-    expect(await costLibraryCreationPage.getCostLibraryName()).toBe(jsonCLCreationData.expectedText.defaultCLName);
+    expect(await costLibraryCreationPage.getCostLibraryName()).toContain(jsonCLCreationData.expectedText.defaultCLName);
   });
 
   it("Test03 - By default, the create button should be in the enabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
   });
 
 });

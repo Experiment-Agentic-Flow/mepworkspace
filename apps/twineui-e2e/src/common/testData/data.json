@@ -5,6 +5,7 @@
     "singleChar": "C",
     "leadingTrailingSpace" : "  Twine  Est  ",
     "input30Characters" : "abcdefghijklmnopqrstuvwxyzabcd",
+    "input31Characters" : "abcdefghijklmnopqrstuvwxyzabcde",
     "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
     "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
     "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",

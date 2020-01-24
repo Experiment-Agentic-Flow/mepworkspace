@@ -31,8 +31,12 @@ export class CostLibraryCreationPage {
   costCenterBar = element(by.id("cl-wizard-costcenter"));
   costCenterInput = element(by.id("cl-wizard-costcenter-input"));
   addCostCenterDropDown = element(by.id("add-new-cost-center-row"));
-  costCenterChips = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
-  costCenterChipTexts = element.all(by.css("div[class='text-input-div-border w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-text useEllipses']"));
+  costCenterChips = element.all(by.css("div[class='col w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
+  costCenterChipTexts = element.all(by.css("div[class='col w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-text useEllipses']"));
+  costCenterChipRemoveIcon = element.all(by.css("div[class='col w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-icon centerVertical']"));
+  // costCenterInEdit = element(by.css("text-input[class='chip-edtor']"));
+  costCenterInEditBar = element(by.css("div[class='col w-100 main-scrollbar'] chip div[class='text-input-div-medium text-input-div-flat-border']"));
+  costCenterInEditInput = element(by.css("div[class='flexColumnContainer'] chip div [class='text-input-medium ng-valid ng-dirty ng-touched']"))
 
 
   public async isCreateButtonEnabledDisable(): Promise<boolean> {
@@ -80,7 +84,7 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostLibraryName(): Promise<string> {
-    return CLCreationGlobals.costLibraryName = await this.costLibraryName.getText();
+    return CLCreationGlobals.costLibraryName = await this.costLibraryName.getAttribute('title');
   };
 
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
@@ -137,6 +141,7 @@ export class CostLibraryCreationPage {
   };
 
   public async getNameErrorString(): Promise<string> {
+    await this.costLibraryName.click();
     return await this.nameError.getText();
   };
 
@@ -336,12 +341,16 @@ export class CostLibraryCreationPage {
 
   public async addingANewCCName(newName: string = generateUniqueName()) {
     await this.costCenterInput.sendKeys(newName);
-    await this.clickAddCostCenterOption();
+    let result = await this.costCenterInput.getAttribute('title');
+    await this.clickAddCostCenterOption();    
+    return CLCreationGlobals.costCenterName = result;
   };
 
   public async addingANewCCNameByPressingEnterKey(newName: string = generateUniqueName()) {
     await this.costCenterInput.sendKeys(newName);
+    let result = await this.costCenterInput.getAttribute('title');
     await this.costCenterInput.sendKeys(protractor.Key.ENTER);
+    return CLCreationGlobals.costCenterName = result;
   };
 
   public async newlyAddedCostCenterChip(indexNumber: number): Promise<boolean> {
@@ -357,17 +366,22 @@ export class CostLibraryCreationPage {
 
     for (let i = 101; i > 0; i--) {
       await this.costCenterInput.sendKeys(protractor.Key.BACK_SPACE);
+      await this.costCenterInput.sendKeys(protractor.Key.DELETE);
     };
   };
 
-  public async enterDuplicateCostCentername(indexNumber: number): Promise<void> {
+  public async enterDuplicateCostCentername(): Promise<void> {
+    await this.getCostCenterChipName(0)
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterChipName);
+  };
+
+  public async enterNewCostCenter(newName: string = generateUniqueName()) {
     await this.clearCostCenterName();
-    return await (this.costCenterChipTexts.get(indexNumber)).getText().then(async (value) => {
-    await this.costCenterInput.sendKeys(value);
-    })
+    await this.costCenterInput.sendKeys(newName);
   };
 
   public async getCostCenterErrorString(): Promise<string> {
+    await this.costCenterInput.click();
     return await this.costCenterError.getText();
   };
 
@@ -377,4 +391,98 @@ export class CostLibraryCreationPage {
     await this.costCenterInput.sendKeys(result.toLowerCase());
   }
 
+  public async doesKeystrokeStopsOnReachingMaxLengthPlusOneInCostCenter(): Promise<boolean> {
+    await this.getCostCenterName();
+    if (CLCreationGlobals.costCenterName.length === 31) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async getCostCenterName(): Promise<string> {
+    return CLCreationGlobals.costCenterName = await this.costCenterInput.getAttribute('title');
+  };
+
+  public async getCostCenterChipName(indexNumber: number): Promise<string> {
+    return CLCreationGlobals.costCenterChipName = await (this.costCenterChipTexts.get(indexNumber)).getText();
+  }
+
+  public async removeCostCenterChip(indexNumber: number): Promise<void> {
+    await this.costCenterChipRemoveIcon.get(indexNumber).click();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+  }
+
+  public async editingCostCenterChip(indexNumber: number): Promise<void> {
+    await browser.sleep(3000);
+    await browser.actions().doubleClick(this.costCenterChips.get(indexNumber)).perform();
+  }
+
+  public async costCenterInEditState(): Promise<boolean> {
+    return await this.costCenterChips.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isCostCenterFieldInEditBorderBottomRed(): Promise<boolean> {
+    let result = await this.costCenterInEditBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isCostCenterFieldInEditBorderBottomBlue(): Promise<boolean> {
+    let result = await this.costCenterInEditBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async costCenterCaseFieldInEditCaseInsensitive(): Promise<void> {
+    await this.getCostCenterChipName(0)
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterChipName.toLowerCase());
+  }
+
+  public async enterCostCenterInEdit(name: string): Promise<void> {
+    await browser.driver.switchTo().activeElement().sendKeys(name);
+  };
+
+  public async doesKeystrokeStopsOnReachingMaxLengthPlusOneInEditingCostCenter(): Promise<boolean> {
+    await this.getEditingCostCenterName();
+    await console.log(CLCreationGlobals.costCenterName);
+    await console.log("Result")
+    if (CLCreationGlobals.costCenterName.length === 31) {
+      return true;
+    }
+    else {
+      return false;
+    };
+  };
+
+  public async getEditingCostCenterName(): Promise<string> {
+    await browser.sleep(2000);
+    return CLCreationGlobals.costCenterName = await this.costCenterInEditInput.getAttribute('placeholder title maxlength');
+  };
 };

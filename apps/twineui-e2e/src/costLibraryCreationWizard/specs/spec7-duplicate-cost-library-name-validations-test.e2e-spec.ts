@@ -51,7 +51,7 @@ describe("Duplicate Cost Library name validations", () => {
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+  it("Test07 - Ensure that the create button is enabled once the user rectifies the duplicate error", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
   });
 
