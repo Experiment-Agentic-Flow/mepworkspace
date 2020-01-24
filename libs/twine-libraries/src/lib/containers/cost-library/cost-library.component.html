@@ -129,9 +129,9 @@
           </div>
         </div>
         <side-panel #settingsPanel id="settingsPanel" class="drop-shadow-left" style="top: 0; right: 0;"
-          (close)="clSettings.onPanelClose()" [focusOutHide]="true">
+          (close)="clSettings.onPanelClose()" [focusOutHide]="focusOutHideSidePanel">
           <cost-library-settings #clSettings [library]="library" (libraryUpdated)="onLibraryUpdated($event)" (costCenterRemoved)="removeCostCenter($event)"
-            (wbsTypeRemoved)="onRemoveWbsType($event)"></cost-library-settings>
+            (wbsTypeRemoved)="onRemoveWbsType($event)" (modalChanged)="onModalChanged($event)"></cost-library-settings>
         </side-panel>
       </div>
     </div>
