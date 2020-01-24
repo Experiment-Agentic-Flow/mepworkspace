@@ -429,6 +429,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: vm });
     this.addingCostCenter = false;
+    if (this.itemsContainerComponent)
     this.itemsContainerComponent.costCenterAdded(vm);
   }
 
