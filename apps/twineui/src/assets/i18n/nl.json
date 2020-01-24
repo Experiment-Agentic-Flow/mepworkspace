@@ -229,5 +229,11 @@
     "unitAliasAlreadyExistsinUnit": "nl - Unit is already defined as an alias for Unit {{value}}",
     "aliasAlreadyExistsinUnit": "nl - Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "nl - No matches found"
+  },
+  "costLibrary": {
+    "title": "nl - Cost Libraries",
+    "addButton": "nl - ADD ITEM",
+    "settings": "nl - Settings",
+    "filter": "nl - Filter"
   }
 }
