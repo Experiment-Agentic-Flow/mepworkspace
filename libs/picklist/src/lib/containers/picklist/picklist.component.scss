@@ -30,7 +30,18 @@
   background: #F5F5F5 !important;
 }
 
+// center the 'no systems' message
+.no-systems {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
 
+#no-systems-txt {
+  text-align: center;
+}
 
 #txtSystemPicklists {
   width: 542px;
