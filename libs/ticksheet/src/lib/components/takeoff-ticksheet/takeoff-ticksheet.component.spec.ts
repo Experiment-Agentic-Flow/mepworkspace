@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 
 import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -35,6 +35,8 @@ import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-model';
+import { assert } from 'wijmo/wijmo';
+import { componentFactoryName } from '@angular/compiler';
 
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
@@ -1406,5 +1408,122 @@ describe('TakeoffTicksheetComponent', () => {
     component.ngOnDestroy();
 
     expect(spyOnUnloadPricing).toHaveBeenCalled();
+  });
+
+  it('deleteSelectedRow should call deleteRow with the current editIndex data', () => {
+    //expect(true).toBeFalsy();
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    const spy = spyOn(component, 'deleteRow');
+    component.editIndex = 0;
+
+    component.deleteSelectedRow();
+
+    expect(component.deleteRow).toHaveBeenCalled();
+  });
+
+  it('mouseUp should fire if there is a mouseup event', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    var debugEl = fixture.nativeElement.querySelector('.grid-scroll-helper');
+    //var randomThingToClick = debugEl.query(By.css(".grid-scroll-helper"));
+    var event = new Event('mouseup', {bubbles: true});
+
+    component.isEditing = false;
+    var spy = spyOn(component, "mouseUp");
+
+    debugEl.dispatchEvent(event);
+
+    expect(component.mouseUp).toHaveBeenCalled();
+  });
+
+  it('mouseUp should call saveData if a row not currently being edited is clicked', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    component.isEditing = true;
+    component.editIndex = 0;
+    var mockDiv = document.createElement("div");
+    mockDiv.setAttribute("aria-rowindex", "4");
+    var mockEvent = { target: {
+      closest: function(str) {
+        if(str == ".dx-data-row") {
+          return mockDiv;
+        }
+      }
+    }};
+
+    var spy = spyOn(component, "saveData");
+
+    component.mouseUp(mockEvent);
+
+    expect(component.saveData).toHaveBeenCalled();
+  });
+
+  it('mouseUp should call saveData if clicked div is not a row or dropdown (or delete button)', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    component.isEditing = true;
+    component.editIndex = 0;
+    var mockDiv = document.createElement("div");
+    mockDiv.setAttribute("aria-rowindex", "4");
+    var mockEvent = { target: {
+      closest: function(str) {
+        return null;
+      }
+    }};
+
+    var spy = spyOn(component, "saveData");
+
+    component.mouseUp(mockEvent);
+
+    expect(component.saveData).toHaveBeenCalled();
+  });
+
+  it('mouseUp should not call saveData if clicked div is the delete button', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    component.isEditing = true;
+    component.editIndex = 0;
+    var mockDiv = document.createElement("div");
+    mockDiv.setAttribute("aria-rowindex", "4");
+    var mockEvent = { target: {
+      closest: function(str) {
+        return null;
+      },
+      id: "delete-selected-row"
+    }};
+
+    var spy = spyOn(component, "saveData");
+
+    component.mouseUp(mockEvent);
+
+    expect(component.saveData).not.toHaveBeenCalled();
+  });
+
+  it('mouseUp should not call saveData if clicked div is in the current row', () => {
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+
+    component.isEditing = true;
+    component.editIndex = 3;
+    var mockDiv = document.createElement("div");
+    mockDiv.setAttribute("aria-rowindex", "4");
+    var mockEvent = { target: {
+      closest: function(str) {
+        if(str == ".dx-data-row") {
+          return mockDiv;
+        }
+      }
+    }};
+
+    var spy = spyOn(component, "saveData");
+
+    component.mouseUp(mockEvent);
+
+    expect(component.saveData).not.toHaveBeenCalled();
   });
 });
