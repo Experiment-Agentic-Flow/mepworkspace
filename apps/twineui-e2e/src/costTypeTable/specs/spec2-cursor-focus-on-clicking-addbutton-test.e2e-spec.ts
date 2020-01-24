@@ -10,7 +10,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const jsonCostTypeTableData = require('../testData/data.json');
 
-describe("On clicking ADD button new row should be added with cursor focus being in cost category field", () => {
+describe("cursor focus on clicking addbutton in cost category field", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -19,7 +19,7 @@ describe("On clicking ADD button new row should be added with cursor focus being
   });
 
   afterAll(async () => {
-    await costTypeTablePage.deleteUndefinedRow();
+    await costTypeTablePage.deleteNewlyAddedRow();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
@@ -28,7 +28,7 @@ describe("On clicking ADD button new row should be added with cursor focus being
   });
 
   it("Test02 - On clicking ADD button new row should be added", async () => {
-    await costTypeTablePage.clickOnAddButton();
+    await costTypeTablePage.clickAddButton();
     await browser.sleep(3000)
     expect(await costTypeTablePage.getRowCountOfCostTypeTable()).toBeGreaterThan(1);
   });
@@ -42,11 +42,11 @@ describe("On clicking ADD button new row should be added with cursor focus being
   });
 
   it("Test05 - Existing cost category should be in the disabled state until the user defines both the cost category and cost type", async () => {
-    expect(await costTypeTablePage.isExistingCostCategorriesEnabled()).toBe(false);
+    expect(await costTypeTablePage.isExistingCostCategorriesEnabled(0)).toBe(false);
   });
 
   it("Test06 - Existing cost type should be in the disabled state until the user defines both the cost category and cost type", async () => {
-    expect(await costTypeTablePage.isExistingCostCategorriesEnabled()).toBe(false);
+    expect(await costTypeTablePage.isExistingCostTypesEnabled(0)).toBe(false);
   });
 
 
