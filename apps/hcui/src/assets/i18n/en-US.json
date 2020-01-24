@@ -8,6 +8,7 @@
   "quantity": "Quantity",
   "labor": "Labor",
   "start": "Start",
+  "continue": "Continue",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -41,6 +42,7 @@
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
     "estimatorNameRequired": "Estimator name is required",
     "invalidFormatDateAndTime": "The date must have the following format: mm/dd/yyyy",
@@ -195,7 +197,9 @@
     "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type"
+    "itemTypePlaceholder": "Enter an item type",
+    "loadError": "Schedule items could not be loaded",
+    "saveError": "Schedule item could not be saved"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -298,6 +302,7 @@
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Equipment",
+      "rateType": "Rate Type",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
@@ -315,7 +320,7 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },
+  },  
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
@@ -364,7 +369,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },
+  },  
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -410,7 +415,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  },
+  }, 
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -451,11 +456,21 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
+  }, 
   "status": {
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Pending",
     "won": "Won"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "selectBoxText": "Please select your region",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Please select your region",
+    "description": "This impacts the way that you will be using TruEst.",
+    "validationMessage": "You need to select a region before starting!"
   }
 }

@@ -29,7 +29,7 @@
         <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true" label="{{tl('clLabel')}}"
           placeHolder="{{tl('clPlaceholder')}}" [maxLength]="consts.maxLengths.costLibraryName + 1" [title]="name.value"
           [isCssTextInput]="true" (initialized)="nameEditor.autoFocus(false)" [restoreFocusOnError]="false"
-          [simulateNextInputControlOnEnter]="false">
+          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
         </text-input>
       </div>
 
@@ -60,13 +60,11 @@
       </div>
       <div *ngIf="enableOrDisableButtons" class="flexColumnContainer">
         <chip-wbsbox #costCenter [id]="'cl-wizard-costcenter'" [isReadOnly]="false" [isVisible]="true" [maxLength]="30"
-          [includeMagicLabel]="true"
-          label="Enter cost center or location names, and press Enter, or click Add new Cost Center/Location"
-          [config]="wizardCostCenterChipConfig" [multiple]="true" [itemsSource]="costCenters"
-          (onCostCenter)="addCostCenter($event, costCenter)" (onCostCenterUpdate)="updateCostCenter($event)"
-          (onCostCenterRemove)="removeCostCenter($event)" (onEditCostCenterRemove)="removeEditCostCenter($event)"
-          (onErrorValidator)="hasCostCenterError = $event" placeHolder="{{tl('costCenterPlaceholder')}}"
-          style="width: 100%">
+          [includeMagicLabel]="true" label="{{tl('costCenterLabelName')}}" [config]="wizardCostCenterChipConfig"
+          [multiple]="true" [itemsSource]="costCenters" (onCostCenter)="addCostCenter($event, costCenter)"
+          (onCostCenterUpdate)="updateCostCenter($event)" (onCostCenterRemove)="removeCostCenter($event)"
+          (onEditCostCenterRemove)="removeEditCostCenter($event)" (onErrorValidator)="hasCostCenterError = $event"
+          placeHolder="{{tl('costCenterPlaceholder')}}" style="width: 100%" [isBubbleErrorToolTip]="true" >
         </chip-wbsbox>
       </div>
     </div>

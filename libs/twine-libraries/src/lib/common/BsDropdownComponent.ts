@@ -53,7 +53,7 @@ export class BsDropdownComponent extends BaseDropdown {
             this.onItem.emit(item.key);
     }
 
-    onFocus(event: FocusEvent){
+    onFocus(event: FocusEvent) {
         this.focus.emit(event);
     }
 }

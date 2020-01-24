@@ -27,6 +27,7 @@ describe('Estimates Reducer', () => {
         physicalDrawings: [],
         currency: Currency.USD,
         mcaaLaborChosen: false,
+        region: 'US',
         status: draft
       });
   });
