@@ -19,14 +19,14 @@ describe("User should be allowed to enter a valid cost category name", () => {
   });
 
   afterAll(async () => {
-    await costTypeTablePage.deleteUndefinedRow();
+    await costTypeTablePage.deleteNewlyAddedRow();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
 
   it("Test01 - On clicking ADD button new row should be added", async () => {
     await browser.sleep(3000)
-    await costTypeTablePage.clickOnAddButton();
+    await costTypeTablePage.clickAddButton();
     expect(await costTypeTablePage.getRowCountOfCostTypeTable()).toBeGreaterThan(1);
   });
 
@@ -41,8 +41,8 @@ describe("User should be allowed to enter a valid cost category name", () => {
 
   it("Test04 - On tab out of the cost category field, error should not display in cost category field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    await CostTypeTablePage.timeout;
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
+    // await CostTypeTablePage.timeout;
+    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(false);
   });
 
 

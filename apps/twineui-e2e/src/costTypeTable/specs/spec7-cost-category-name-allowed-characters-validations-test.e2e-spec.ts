@@ -16,11 +16,11 @@ describe("Allowed characters check", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.clickOnCostTypes();
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
-    await costTypeTablePage.clickOnAddButton();
+    await costTypeTablePage.clickAddButton();
   });
 
   afterAll(async () => {
-    await costTypeTablePage.deleteUndefinedRow();
+    await costTypeTablePage.deleteNewlyAddedRow();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
@@ -35,7 +35,7 @@ describe("Allowed characters check", () => {
     expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - WBS name field should accept all the special characters", async () => {
+  it("Test03 - Cost category name field should accept all the special characters", async () => {
     await costTypeTablePage.enterCostCategoryName(jsonCommon.textInput.specialCharacters);
     expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });

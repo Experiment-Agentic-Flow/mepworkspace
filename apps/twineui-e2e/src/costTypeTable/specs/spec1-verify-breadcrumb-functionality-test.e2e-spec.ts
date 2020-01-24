@@ -24,7 +24,7 @@ describe("Verify the breadcrumb functionality in cost type table", () => {
   });
 
   it("Test02 - Verify that clicking COST TYPES breadcrumb it should take the user to libraries landing page with Cost types in expanded state", async () => {
-    await costTypeTablePage.clickOnCostTypesBreadCrumb();
+    await costTypeTablePage.clickCostTypesBreadCrumb();
     expect(await systemLevelTablePage.getExpandCollapseStatusForCostTypes()).toBe(jsonSystemLevelTableData.expandCollapseIcons.collapseIcon);
   });
 
