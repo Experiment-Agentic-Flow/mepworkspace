@@ -30,7 +30,8 @@ export class DxDataGridTestDoubleComponent {
     clearGrouping() { },
     getDataSource() { return { load() { } } },
     saveEditData() { },
-    totalCount() { }
+    totalCount() { },
+    getVisibleRows() { return [ { row: {rowIndex: null}, rowIndex: null } ] }
   }
   constructor() { }
 }

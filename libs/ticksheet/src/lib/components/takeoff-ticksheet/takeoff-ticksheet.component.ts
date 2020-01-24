@@ -761,7 +761,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   deleteRow(event, data) {
     let key = data.key ? data.key : data.data.id;
 
-    if (this.editIndex !== -1 || (this.pendingRunId && this.pendingRunId !== key)) {
+    if (this.pendingRunId && this.pendingRunId !== key) {
       return;
     }
 
@@ -782,6 +782,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.currentlyEditingTicksheet.emit(false);
     this.editIndex = -1;
     this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, data.data.id);
+  }
+
+  deleteSelectedRow() {
+    var rowData = this.tickSheetDataGrid.instance.getVisibleRows()[this.editIndex];
+    rowData.row = { rowIndex: rowData.rowIndex }; // Need to nest it like this to reuse deleteRow
+    this.deleteRow(null, rowData);
   }
 
   cancelEdit(event) {
@@ -819,9 +825,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         const newRecord = this.consolidateChanges(event.oldData, event.newData);
         if (this.isValidRecord(newRecord)) {
           this.updateRecord(newRecord); //update
+          this.editIndex = -1;
         }
-
-        //console.log('record was Updated');
       } else {
         this.updateRecord(event.data); //insert
         //console.log('record Inserted');
@@ -1333,4 +1338,18 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     event.drawingId = this.activeDrawing.id;
     this.takeoffFacade.endNewRun(true, event);
   }
+
+  @HostListener('window:mouseup', ['$event'])
+  mouseUp(event){
+    if(this.isEditing) {
+      var targetRow = event.target.closest('.dx-data-row');
+      var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
+      // make sure click is not in row or in one of the dropdowns in editable row
+      if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
+        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) { 
+        this.saveData();
+      }
+    }
+  }
+
 }
