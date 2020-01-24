@@ -1,5 +1,5 @@
 <!-- Header row -->
-<div class="row m-0 p-0 mt-3 d-flex flex-row">
+<div class="row m-0 p-0 mt-3 d-flex flex-row" *transloco="let tl; read:'costLibrarySetting'">
     <div class="col m-0 p-0">
         <!-- Move it a bit left -->
         <h1 id="costLibraryName" style="font-size: 20px; margin-left: -6px">
@@ -40,11 +40,11 @@
             <div class="col card">
                 <div class="card-body">
                     <h1 class="card-title" i18n="Title for sharing in cost library settings@@CostLibrarySettingsComponent_SharingTitle">
-                        Cost Library Sharing
+                        {{ 'costLibrarySetting.costLibrarySharing' | transloco }}
                     </h1>
                     <div class="d-flex flex-row justify-content-between align-items-center">
                         <div i18n="Label for sharing in cost library settings@@CostLibrarySettingsComponent_SharingLabel">
-                            Allow sharing of cost library
+                            {{ 'costLibrarySetting.allowSharing' | transloco }}
                         </div>
                         <div id="toggleOnlineSwitch" tabindex="0" class="toggle-button"
                             (click)="toggleOnline()" (keyup)="onKeyUpOnline($event)">
