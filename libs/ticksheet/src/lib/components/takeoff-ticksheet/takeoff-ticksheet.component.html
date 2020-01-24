@@ -123,27 +123,17 @@
           </div>
         </div>
 
-        <div
-          class="grid-scroll-helper"
+        <div class="grid-scroll-helper"
           [ngClass]="{
             'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
-            'visible-overflow': ticksheetCollapsed$ | async
-          }"
-        >
-          <div
-            [ngClass]="{
+            'visible-overflow': ticksheetCollapsed$ | async,
+            'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }" >
+
+
+          <div [ngClass]="{
               'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
               'grid-collapsed': ticksheetCollapsed$ | async,
-              'sidebar-grid': enableOST
-            }"
-          >
-
-
-
-
-
-
-
+              'sidebar-grid': enableOST }"  >
 
             <dx-data-grid
               #ticksheetGridView
@@ -164,11 +154,12 @@
               (onRowClick)="rowClicked($event)"
               (onKeyDown)="onKeyDown($event)"
               [disabled]="runActive$ | async"
+              (onSelectionChanged)="console.log('selection changed')"
             >
               <div *transloco="let t; read: 'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling>
+                <!-- <dxo-scrolling mode="virtual"></dxo-scrolling> -->
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
@@ -366,15 +357,13 @@
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '50' : null"
+                  [width]="enableOST ? '67' : null"
                 >
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
                     <!-- &nbsp; -->
-                    <label>{{
-                      data.data.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                    }}</label>
-                    <div div *ngIf="enableOST" class="delete-row-button">
+                    <label class="quantity-label">{{ data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</label>
+                    <!-- <div div *ngIf="enableOST" class="delete-row-button">
                       <button
                         style="padding:0;color:#b2b2b7;height:40px;"
                         class="btn"
@@ -386,9 +375,9 @@
                           id="deleteTakeoffImage"
                           title="Delete Takeoff"
                         ></i>
-                        <!-- <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff"> -->
+                        <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff">
                       </button>
-                    </div>
+                    </div> -->
                   </div>
 
                   <!-- edit mode button and quantity input -->
@@ -407,7 +396,7 @@
                     >
                     </dx-number-box>
 
-                    <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
+                    <!-- <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
                       <button
                         style="padding:7px;color:#b2b2b7;"
                         *ngIf="data.data.isValid"
@@ -416,7 +405,7 @@
                       >
                         <i class="fas fa-check"></i>
                       </button>
-                    </div>
+                    </div> -->
                   </div>
                 </dxi-column>
 
@@ -599,7 +588,11 @@
 
     <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
       <div class="row" *ngIf="enableOST">
-        <div id="input_container" *transloco="let t; read: 'ticksheet'">
+        <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
+          Delete
+        </button>
+
+        <div id="input_container" *transloco="let t; read:'ticksheet'">
           <dx-text-box
             valueChangeEvent="keyup"
             [showClearButton]="true"

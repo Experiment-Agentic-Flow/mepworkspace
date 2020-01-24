@@ -52,7 +52,7 @@
 }
 
 .sidebar-inner-container {
-  height: calc(100% - 148px);
+  height: calc(100% - 56px);
 }
 
 .sidebar-inner-container-reduced {
@@ -62,16 +62,20 @@
 
 
 .ostTicksheet .grid-scroll-helper{
-  height: calc( 100%);
-  width: calc(100% + 51px);
+  height: calc(100% - 34px);
+  width: 100%;
 
   overflow-y:auto;
-  overflow-x:visible;
+  overflow-x:hidden;
   // &::-webkit-scrollbar{
   //   width: 0 !important;
   // }
 
-  transform:scaleX(-1);
+  //transform:scaleX(-1);
+}
+
+.ostTicksheet .grid-scroll-helper.show-delete-button {
+  height: calc(100% - 66px);
 }
 
 .row.align-items-start.instructions-shown .ostTicksheet .grid-scroll-helper {
@@ -83,9 +87,9 @@
 }
 
 .ostTicksheet .sidebar-grid {
-  width:482px;
-  transform:scaleX(-1);
-  margin-right: -17px;
+  width: 100%;
+  //transform:scaleX(-1);
+  //margin-right: -17px;
 }
 
 .ticksheet-link {
@@ -104,7 +108,7 @@
 .searchAuditTextBox {
   width: 463px;
   display: flex;
-  margin-top: 5px;
+  //margin-top: 5px;
   padding-left: 10px;
   border-radius: 0px;
 
@@ -221,7 +225,7 @@
 
 #drawingScalePanel {
   width: 397px;
-  margin-left:7px;
+  margin-left:24px;
   padding-top:36px;
   padding-bottom: 24px;
   overflow-x:hidden;
@@ -262,12 +266,13 @@
 // non-hover styles to show/hide the delete/save icon
 ::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
   width:50px;
-  background-color: rgba(0,0,0,0);
+  background-color: white;
   overflow:visible;
   padding-right:0px;
   //display: none;
   & .quantity-delete-cell {
-    width:41px;
+    width:58px;
+    padding-right: 16px;
 
     & .delete-row-button {
       display:none;
@@ -280,14 +285,20 @@
   }
 
   & .quantity-save-cell {
-    width:41px;
+    width:66px;
     background-color: transparent;
+    height: 100%;
 
-    & .delete-row-button {
-      display:none;
-    }
+    // & .delete-row-button {
+    //   display:none;
+    // }
   }
 }
+
+label.quantity-label {
+  cursor: pointer;
+}
+
 ::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
   background-color: rgb(255, 250, 227);
 }
@@ -301,85 +312,85 @@
 }
 
 // hover styles to show/hide the delete/save icon
-::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell,
-::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-save-cell {
-  width:78px;
+// ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell,
+// ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-save-cell {
+//   width:78px;
 
-  & label {
-    padding-right: 4px;
-  }
+//   & label {
+//     padding-right: 4px;
+//   }
 
-  & .delete-row-button{
-    float:right;
-    display: block;
-    background-color: #F5E9EA;
-    border-radius: 0 4px 4px 0;
-    border: 1px solid #E2E2E7;
-  }
-}
+//   & .delete-row-button{
+//     float:right;
+//     display: block;
+//     background-color: #F5E9EA;
+//     border-radius: 0 4px 4px 0;
+//     border: 1px solid #E2E2E7;
+//   }
+// }
 
-// Force show save button while row is selected (not just hovered)
-// ::ng-deep #ticksheetGridView tr td.dx-focused~td[aria-colindex='4'] .quantity-save-cell .delete-row-button,
-// ::ng-deep #ticksheetGridView tr td.dx-focused .quantity-save-cell .delete-row-button,
-::ng-deep #ticksheetGridView tr.dx-edit-row:not(.dx-row-inserted) td[aria-colindex='4'] .quantity-save-cell .delete-row-button{
-  float:right;
-  display: block;
-  background-color: #F5E9EA;
-  border-radius: 0 4px 4px 0;
-  border: 1px solid #E2E2E7;
-}
+// // Force show save button while row is selected (not just hovered)
+// // ::ng-deep #ticksheetGridView tr td.dx-focused~td[aria-colindex='4'] .quantity-save-cell .delete-row-button,
+// // ::ng-deep #ticksheetGridView tr td.dx-focused .quantity-save-cell .delete-row-button,
+// ::ng-deep #ticksheetGridView tr.dx-edit-row:not(.dx-row-inserted) td[aria-colindex='4'] .quantity-save-cell .delete-row-button{
+//   float:right;
+//   display: block;
+//   background-color: #F5E9EA;
+//   border-radius: 0 4px 4px 0;
+//   border: 1px solid #E2E2E7;
+// }
 
 
-::ng-deep #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
-  width: 50px;
-  background-color: transparent;
+// ::ng-deep #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
+//   width: 50px;
+//   background-color: transparent;
 
-  & .delete-row-button{
-    display: none;
-  }
-}
+//   & .delete-row-button{
+//     display: none;
+//   }
+// }
 
-::ng-deep div.noOstTicksheet #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
-  width: 100%;
-  background-color: transparent;
-}
+// ::ng-deep div.noOstTicksheet #ticksheetGridView tr.dx-row-inserted td[aria-colindex='4'] .quantity-save-cell {
+//   width: 100%;
+//   background-color: transparent;
+// }
 
-// Base styles for the delete/save button
-.delete-row-button{
-  height: 40px;
-  width:34px;
-  box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
-  border-right-width: 0px;
-  border-top-width: 0px;
-  border-bottom-width:0px;
-  & button {
-    height: 36px;
-    width: 32px;
-    display:block;
-  }
-}
+// // Base styles for the delete/save button
+// .delete-row-button{
+//   height: 40px;
+//   width:34px;
+//   box-shadow: 2px 1px 3px 1px rgba(174,174,182,0.7);
+//   border-right-width: 0px;
+//   border-top-width: 0px;
+//   border-bottom-width:0px;
+//   & button {
+//     height: 36px;
+//     width: 32px;
+//     display:block;
+//   }
+// }
 
-.quantity-delete-cell,
-.quantity-save-cell {
-  //position: relative;
-  border-radius: 0 4px 4px 0;
-  overflow: visible;
-  text-align: right;
-  padding-right:3px;
-  background-color: transparent;
-}
+// .quantity-delete-cell,
+// .quantity-save-cell {
+//   //position: relative;
+//   border-radius: 0 4px 4px 0;
+//   overflow: visible;
+//   text-align: right;
+//   padding-right:3px;
+//   background-color: transparent;
+// }
 
-.quantity-save-cell .btn {
-  font-size: 12px;
-}
+// .quantity-save-cell .btn {
+//   font-size: 12px;
+// }
 
-.quantity-save-cell .input-group {
-  width: 100px;
-}
+// .quantity-save-cell .input-group {
+//   width: 100px;
+// }
 
-.quantity-save-cell{
-  display:flex;
-}
+// .quantity-save-cell{
+//   display:flex;
+// }
 
 ::ng-deep .quantity-save-cell dx-text-box{
   padding: 0px;
@@ -398,6 +409,10 @@
   & div.dx-texteditor-input-container {
     width: 48px;
     background-color: transparent;
+    & input {
+      padding-right: 16px;
+      padding-left: 4px;
+    }
   }
 }
 
@@ -405,6 +420,7 @@
   min-width: 100%;
   & div.dx-texteditor-input-container input {
     min-width: 100%;
+    padding-right: 16px
   }
 }
 
@@ -450,4 +466,8 @@
 
 ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid-rowsview table.dx-datagrid-table-fixed {
   width: auto; // Required weird thing for Edge browser
+}
+
+#delete-selected-row {
+  width: calc(100% - 30px);
 }
