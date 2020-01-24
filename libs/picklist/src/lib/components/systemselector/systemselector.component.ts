@@ -29,7 +29,7 @@ export class SystemselectorComponent implements OnInit {
   newSystem: any;
   defaultMeasurementSystem: MeasurementSystem;
   uoms: string[];
-  translationSystems: { saveSystem: any, selectSystem: any, createSystem: any };
+  translationSystems: { saveSystem: any, selectSystem: any, createSystem: any, addSystem: any };
 
   submitButtonOptions: any = {
     type: 'default',
