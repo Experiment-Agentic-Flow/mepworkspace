@@ -39,7 +39,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
-  @ViewChild('costTypeCantDeleteModal', { static: true }) costTypeCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('costTypeCantDeleteModal', { static: false }) costTypeCantDeleteModal: BsSimpleModalComponent;
 
   constructor(private router: Router, public costtypefacade: CosttypesFacade,
     private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {
@@ -70,8 +70,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         let costType = this.allCostTypes.find(ct => ct.costType.id === this.duplicatedCostTypeId);
         if (costType) {
           setTimeout(() => {
-            let element = costType.nameInput.input.nativeElement;
-
+            if (costType.nameInput && costType.nameInput.input) {
+              var element = costType.nameInput.input.nativeElement;
+            }
             if (element) {
               element.focus();
             }
@@ -116,7 +117,14 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.setBreadcrumbs();
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.setBreadcrumbs();
       });
@@ -144,7 +152,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       this.allCostTypes = [...this.allCostTypes, costTypeRow];
 
       setTimeout(() => {
-        if (costTypeRow.nameInput) {
+        if (costTypeRow.nameInput && costTypeRow.nameInput && costTypeRow.nameInput.input.nativeElement) {
           costTypeRow.nameInput.input.nativeElement.focus();
         }
 

@@ -14,7 +14,7 @@ export class TextInputLogic extends BaseInputLogic {
         this._numberValue = 0;
         this._floatingPointFormat = "N2";
         this._valueOriginal = undefined;
- 
+
         if (numberFormatterParser)
             this._numberFormatterParser = numberFormatterParser;
         else {
@@ -31,7 +31,7 @@ export class TextInputLogic extends BaseInputLogic {
 
     private _value: string;
     private _valueOriginal: string | undefined;
-    private _numberFormatterParser: NumberFormatterParser; 
+    private _numberFormatterParser: NumberFormatterParser;
     private _numberValue: number;
     private _floatingPointFormat: string;
 
@@ -50,7 +50,7 @@ export class TextInputLogic extends BaseInputLogic {
 
     // Turn it off if caller shows input error itself
     showError = true;
-    
+
     // largest useful max integer is approx 9E^16, so we will go with 15 here
     // and for floats, 30 digits is quite reasonable
     maxNumberLength: number;
@@ -157,9 +157,9 @@ export class TextInputLogic extends BaseInputLogic {
                     result = this._numberFormatterParser.parseNumber(value, this._floatingPointFormat);
                 }
             }
-            
+
             if (Number.isNaN(result) && this.isFloatingPointThrowError) {
-                this.errorCode = "FieldDataError_FieldMustBeNumeric";
+                this.errorCode = "fieldMustBeNumeric";
             } else {
                 this.errorCode = "";
                 this._numberValue = result;
@@ -180,7 +180,7 @@ export class TextInputValidator {
     // 2nd param must match ErrorMessagesComponent's
     static validateMinLength(logic: TextInputLogic, minLength: number) {
         if (logic.value.length > 0 && logic.value.length < minLength) {
-            logic.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            logic.errorCode = 'fieldMustBeMoreChars';
             logic.errorArgs = { minLength: minLength };
             return false;
         }
@@ -190,7 +190,7 @@ export class TextInputValidator {
     // Ditto
     static validateMaxLength(logic: TextInputLogic, maxLength: number) {
         if (logic.value.length > maxLength) {
-            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorCode = 'fieldMustBeFewerChars';
             logic.errorArgs = { maxLength: maxLength };
             return false;
         }
@@ -199,7 +199,7 @@ export class TextInputValidator {
 
     static validateRequired(logic: TextInputLogic) {
         if (!logic.hasValue || logic.value.trim() == '') {
-            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            logic.errorCode = 'fieldIsRequired';
             return false;
         }
         return true;

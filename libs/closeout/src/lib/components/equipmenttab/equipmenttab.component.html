@@ -50,9 +50,8 @@
           </dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="rateType" caption="Rate Type" dataType="text" [width]="85" [cssClass]="'editable-cell'">
+        <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
           <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
-          <!-- <dxi-validation-rule type="required" message="Rate Type is a required value"></dxi-validation-rule> -->
         </dxi-column>
 
         <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
@@ -113,6 +112,10 @@
           {{ t('rentalEquipmentTab.rentalRate') }}
         </div>
 
+        <div *dxTemplate="let cell of 'rentalRateTypeHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('rentalEquipmentTab.rateType') }}
+        </div>
+
         <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('description') }}
         </div>
@@ -133,7 +136,8 @@
       </div>
 
       <!-- Cell Templates-->
-      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+     
+     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>

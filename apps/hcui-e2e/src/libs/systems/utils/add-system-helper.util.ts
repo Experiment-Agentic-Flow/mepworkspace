@@ -46,7 +46,7 @@ export async function addNewCustomSystem(systemName: string, itemList: ItemLists
 
   await systemsPage.clickAddSystemButton();
   await systemsPage.enterNewCustomSystemName(systemName);
-  await systemsPage.clickAddItemLink();
+  await systemsPage.clickAddSystemLink();
   await systemsPage.clickCreateNewSystemButton();
   await systemsPage.clickAddItemListButton();
   await systemsPage.clickItemListDropDownBoxForCustomSystem();

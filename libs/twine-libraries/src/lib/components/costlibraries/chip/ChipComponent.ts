@@ -134,7 +134,7 @@ export class InputChipItem extends ChipItem {
   validateNameBlur(): boolean {
     //return !this.textInput.hasError;
     if (!this.textInput.hasValue || this.textInput.value.trim() == '') {
-      this.textInput.errorCode = 'FieldDataError_ChipNameCannotBeBlank';
+      this.textInput.errorCode = 'chipNameCannotBeBlank';
       return false;
     }
     if (this.textInput.hasError) return false;
@@ -145,7 +145,7 @@ export class InputChipItem extends ChipItem {
   validateNameKey(): boolean {
     const ml = (this.config as InputChipConfig).maxLength;
     if (this.textInput.value.length > ml) {
-      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.textInput.errorCode = 'chipNameMaxLength';
       this.textInput.errorArgs = { maxLength: ml };
       // Raise
       this.chipItemError = { code: this.textInput.errorCode, args: this.textInput.errorArgs };
@@ -160,7 +160,7 @@ export class InputChipItem extends ChipItem {
       this.chipItemError = undefined;
     }
     // if (this.textInput.value && this.textInput.value.trim() == "") {
-    //     this.textInput.errorCode = "FieldDataError_ChipNameCannotBeBlank";
+    //     this.textInput.errorCode = "chipNameCannotBeBlank";
     //     return false;
     // }
     this.textInput.errorCode = '';
@@ -415,8 +415,8 @@ export class ChipComponent implements AfterViewChecked {
         let inputChipItemNew = chipItem as InputChipItem ;
         if(inputChipItemNew && inputChipItemNew.id!= this.item.id && (inputChipItemNew.chipItemError != undefined && inputChipItemNew.chipItemError.code !=""))
         {
-          allowEditing = false;        
-        }      
+          allowEditing = false;
+        }
       });
     }
     if (this.onErrorWhileEditing && allowEditing)
@@ -451,7 +451,7 @@ export class ChipComponent implements AfterViewChecked {
       // Don't fire for Enter since focus out will do it
       const exists = t1.itemExists(this.item);
       if (!exists) {
-        if (t1.chipItemError && t1.chipItemError.code === 'FieldDataError_CostCenterAlreadyExists') {
+        if (t1.chipItemError && t1.chipItemError.code === 'costCenterAlreadyExists') {
           // Clear error
           t1.chipItemError = { code: '' };
         } else {
@@ -464,7 +464,7 @@ export class ChipComponent implements AfterViewChecked {
         setTimeout(() => this.getWidth(), 250);
       } else {
         // Raise error
-        t1.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+        t1.textInput.errorCode = 'costCenterAlreadyExists';
         t1.chipItemError = { code: t1.textInput.errorCode };
       }
     }

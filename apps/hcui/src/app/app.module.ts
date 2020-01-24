@@ -60,10 +60,13 @@ import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
 import { MepFeatureApiService } from './module-services/MepFeatureApi.service';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.module';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { scheduleItemConfig } from './module-configs/schedule-items.config';
+import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
+import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
+import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -71,6 +74,7 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
@@ -95,7 +99,7 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
-    ScheduleItemsModule,
+    ScheduleItemsModule.forRoot(scheduleItemConfig),
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
