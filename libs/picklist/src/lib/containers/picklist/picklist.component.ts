@@ -1,5 +1,5 @@
 import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, AfterViewInit, Renderer2, TemplateRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
 import { takeWhile, map, tap, filter, switchMapTo, switchMap, distinctUntilChanged, skip, mapTo } from 'rxjs/operators';
@@ -14,7 +14,7 @@ import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.
   templateUrl: './picklist.component.html',
   styleUrls: ['./picklist.component.scss']
 })
-export class PicklistComponent implements OnInit, OnDestroy, AfterViewInit {
+export class PicklistComponent implements OnInit, OnDestroy {
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
@@ -26,10 +26,7 @@ export class PicklistComponent implements OnInit, OnDestroy, AfterViewInit {
 
   private isModifyingSystem$ = new BehaviorSubject(false);
 
-  @ViewChild('cardInnerBody', { static: true }) innerBody!: ElementRef;
-  // @ViewChild('cardBodyHeader', { static: true }) bodyHeader: ElementRef;
-
-  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService, private renderer: Renderer2) {
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
@@ -64,13 +61,6 @@ export class PicklistComponent implements OnInit, OnDestroy, AfterViewInit {
       this.tenantPicklistsForEstimateCopy = [...y];
     });
 
-    console.log(this.innerBody);
-    // console.log(this.bodyHeader);
-
-  }
-
-
-  ngAfterViewInit() {
   }
   
   addSystem() {
