@@ -27,7 +27,7 @@ describe("Default WBS level names validations", () => {
   });
 
   it("Test02 - WBS level name text input field should be user-editable @smoke", async () => {
-    await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonWBSCreationData.textInput.wbsLevelNewName);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonWBSCreationData.textInput.wbsLevelNewName);
     expect(await wbsCreationPage.getWBSLevelNameValue(0)).toBe(jsonWBSCreationData.textInput.wbsLevelNewName);
   });
 
