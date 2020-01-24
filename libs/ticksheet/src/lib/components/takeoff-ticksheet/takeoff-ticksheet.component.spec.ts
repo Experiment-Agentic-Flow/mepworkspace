@@ -284,7 +284,8 @@ describe('TakeoffTicksheetComponent', () => {
     selectTakeoffItem(id) {},
     createNewJobItem(item) {},
     startSpinnerForGettingPricing() {},
-    selectedItemSizeLoaded() {}
+    selectedItemSizeLoaded() {},
+    loadedPicklistParts$: of([])
   };
 
   const licenseFacadeStub: LicenseFacade = <any>{
