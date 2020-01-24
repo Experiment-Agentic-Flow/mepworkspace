@@ -232,8 +232,12 @@
   },
   "costLibrary": {
     "title": "Cost Libraries",
-    "addButton": "nl - ADD ITEM",
+    "addButton": "ADD ITEM",
     "settings": "Settings",
     "filter": "Filter"
+  },
+  "costLibrarySetting": {
+    "costLibrarySharing": "Cost Library Sharing",
+    "allowSharing": "Allow sharing of cost library"
   }
 }

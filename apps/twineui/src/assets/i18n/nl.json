@@ -235,5 +235,9 @@
     "addButton": "nl - ADD ITEM",
     "settings": "nl - Settings",
     "filter": "nl - Filter"
+  },
+  "costLibrarySetting": {
+    "costLibrarySharing": "nl - Cost Library Sharing",
+    "allowSharing": "nl - Allow sharing of cost library"
   }
 }
