@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { browser } from "protractor";
 import { UserSettingsPage } from "../pages/user-settings.page";
@@ -21,7 +21,7 @@ describe('Spec02 - MCAA Authentication Pass Tests', () => {
   const estimateName = generateUniqueName('MCAAAuthenticatedUserEstimate');
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     done();
   })
 

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { createNewEstimate,deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
@@ -13,7 +13,7 @@ describe('Verify UK string localisation - edit estimate screen', () => {
   const drawingsPage = new DrawingsPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     done();
   });

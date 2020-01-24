@@ -1,5 +1,5 @@
 import { browser } from "protractor";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
@@ -20,7 +20,7 @@ describe('spec03 - Hide Drawing Tab from Estimate Setup when physical drawing pr
   const manageDrawingListPage = new ManageDrawingListPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingsLink();
     await systemPage.clickBeginTakeoffButton();
