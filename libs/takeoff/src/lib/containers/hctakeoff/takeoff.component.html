@@ -29,21 +29,17 @@
           [currencySymbol$]="currencySymbol$" (currentlyEditingTicksheet)="onEditingTicksheet($event)">
         </mep-takeoff-ticksheet>
 
-        <div class="row ticksheetfooter" style="padding-left:10px;padding-right:10px" *transloco="let t; read: 'takeoff.footer'">
-          <div *ngIf="collapseVisible" class="col-md-6 text-primary">
-            <span (click)="collapsePanel()" class="sidebar-controls" style="float:left;">
-              {{ t('collapse') }} <i class="fas fa-caret-up" title="Collapse panel"></i>
-            </span>
-          </div>
-          <div *ngIf="!collapseVisible" class="col-md-6 text-primary">
-            <span (click)="expandPanel()" class="sidebar-controls" style="float:left;">
-              {{ t('expand') }} <i class="fas fa-caret-down" title="Expand panel"></i>
+        <div *ngIf="collapseVisible" class="row ticksheetfooter" style="padding-left:10px;padding-right:10px">
+          <div class="col-md-6 text-primary">
+            <span (click)="collapsePanel()" class="sidebar-controls" style="float:left;" *transloco="let t; read: 'takeoff.footer'">
+              {{ t('collapse') }} <i class="fas fa-caret-down" title="Collapse panel"></i>
             </span>
           </div>
           <div class="col-md-6">
             <span class="float-right sidebar-controls">
-              <a target="_blank" routerLink="/ticksheet" routerLinkActive="active">
-                {{ t('fullscreen') }} <i class="fas fa-external-link-alt" title="Open in new window"></i>
+              <a id="fullscreen-ticksheet-link" target="_blank" routerLink="/ticksheet" routerLinkActive="active" *transloco="let t; read: 'takeoff.footer'">
+                {{ t('fullscreen') }} <i class="ticons ticons-launch" title="Open in new window"></i>
+                <!-- <i class="fas fa-external-link-alt" title="Open in new window"></i> -->
               </a></span>
           </div>
         </div>
@@ -54,6 +50,12 @@
         (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
         (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)">
       </mep-canvas>
+    </div>
+
+    <div *ngIf="!collapseVisible" class="expand-list text-primary">
+      <span (click)="expandPanel()" class="sidebar-controls" style="float:left;" *transloco="let t; read: 'takeoff.footer'">
+        {{ t('expand') }} <i class="fas fa-caret-up" title="Expand panel"></i>
+      </span>
     </div>
   </div>
 </div>
