@@ -26,6 +26,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   private isModifyingSystem$ = new BehaviorSubject(false);
 
+  
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
@@ -60,9 +61,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.allPicklistsForTenant$.pipe(takeWhile(() => this.alive)).subscribe(y => {
       this.tenantPicklistsForEstimateCopy = [...y];
     });
-
   }
-  
+
   addSystem() {
     this.newSystemAddVisible = true;
     this.isModifyingSystem$.next(true);
