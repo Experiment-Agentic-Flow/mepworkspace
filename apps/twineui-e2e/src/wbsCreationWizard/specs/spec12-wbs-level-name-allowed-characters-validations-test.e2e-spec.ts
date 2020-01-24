@@ -22,7 +22,7 @@ describe("WBS level name text input field allowed characters check", () => {
 
   it("Test01 - Leading and trailing spaces should be trimmed from a WBS level name text input field", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonCommon.textInput.leadingTrailingSpace);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonCommon.textInput.leadingTrailingSpace);
     expect(await wbsCreationPage.getWBSLevelNameValue(0)).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
