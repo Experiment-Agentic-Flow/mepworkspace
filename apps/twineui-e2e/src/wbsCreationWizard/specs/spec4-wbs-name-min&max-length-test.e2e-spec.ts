@@ -9,7 +9,7 @@ const wbsCreationPage = new WBSCreationPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Max length validations", () => {
+describe("Min & Max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();

@@ -764,4 +764,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     }
   }
   // End Filtering stuff
+
+  focusOutHideSidePanel: boolean = true;
+
+  onModalChanged(open: boolean) {
+    this.focusOutHideSidePanel = !open;
+    if (!open) {
+      document.getElementById("closeButton").focus();
+    }
+  }
 }
