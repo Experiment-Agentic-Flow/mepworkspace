@@ -1,5 +1,5 @@
 import { browser } from "protractor";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
@@ -14,7 +14,7 @@ describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await estimateSetUp.clickEstimateSetUpLink();
     done();
