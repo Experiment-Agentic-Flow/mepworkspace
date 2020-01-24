@@ -1,5 +1,4 @@
-import { by } from 'protractor';
-import { browser } from "protractor";
+import { by, element, browser } from 'protractor';
 import { LibrariesPage } from '../../libraries/pages/libraries.page';
 import { browserWaitUntilVisibilityOf } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 
@@ -10,9 +9,9 @@ export class LogInPage {
 
   static timeout = 60000;
 
-  username = browser.driver.findElement(by.id('user'));
-  password = browser.driver.findElement(by.id('password'));
-  signInButton = browser.driver.findElement(by.id('signin'));
+  username = element(by.id('user'));
+  password = element(by.id('password'));
+  signInButton = element(by.id('signin'));
 
   public async enterUsername(): Promise<void> {
     await this.username.clear();

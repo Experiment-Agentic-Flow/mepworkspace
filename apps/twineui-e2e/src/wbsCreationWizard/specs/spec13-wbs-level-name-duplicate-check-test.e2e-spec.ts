@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { async } from "q";
 import { WBSCreationPage } from "../pages/wbs-creation.page";
+import { browser, protractor } from "protractor";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -21,11 +22,12 @@ describe("WBS level name - Duplicate check", () => {
   });
 
   it("Test01 - Duplicate WBS level names not permitted", async () => {
-    await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonWBSCreationData.expectedText.defaultWBSLevelNames[1]);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonWBSCreationData.expectedText.defaultWBSLevelNames[1]);
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(true);
   });
 
   it("Test02 - Verify the duplicate WBS level name error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await wbsCreationPage.getWBSLevelNameErrorString(0)).toBe(jsonWBSCreationData.errorString.duplicateWBSLevel);
   });
 
@@ -51,28 +53,33 @@ describe("WBS level name - Duplicate check", () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(1)).toBe(true);
   });
 
-  it("Test08 - Create button should be in the disabled state when there is a duplicate WBS level error", async () => {
+  it("Test08 - Verify the duplicate WBS level name error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB);
+    expect(await wbsCreationPage.getWBSLevelNameErrorString(0)).toBe(jsonWBSCreationData.errorString.duplicateWBSLevel);
+  });
+
+  it("Test09 - Create button should be in the disabled state when there is a duplicate WBS level error", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
-  it("Test09 - Verify the number of duplicate WBS level errors", async () => {
+  it("Test10 - Verify the number of duplicate WBS level errors", async () => {
     expect(await wbsCreationPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(1);
   });
 
-  it("Test10 - User should be allowed to increment the WBS level by clicking on the plus spinner when there is a duplicate WBS level error", async () => {
+  it("Test11 - User should be allowed to increment the WBS level by clicking on the plus spinner when there is a duplicate WBS level error", async () => {
     await wbsCreationPage.addALevel();
-    expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(1)).toBe(true);
-  });
-
-  it("Test11 - Newly added WBS level should not contain any error", async () => {
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(2)).toBe(false);
   });
 
-  it("Test12 - Verify the number of duplicate WBS level errors", async () => {
+  it("Test12 - Make sure that the duplicate WBS level name error is still retained", async () => {
+    expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(1)).toBe(true);
+  });
+
+  it("Test13 - Verify the number of duplicate WBS level errors", async () => {
     expect(await wbsCreationPage.getWBSLevelNameDuplicateErrorsCount()).toEqual(1);
   });
 
-  it("Test13 - Create button should remain to be in the disabled state", async () => {
+  it("Test14 - Create button should remain to be in the disabled state", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
