@@ -35,6 +35,7 @@ import { nameof } from "../../utils/nameof";
 import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -78,7 +79,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private unitService: UnitService,
-    private chipPanelService: ChipPanelService) {
+    private chipPanelService: ChipPanelService, 
+    private translation: TranslocoService) {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
@@ -108,6 +110,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
           instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
+          // Sometimes it may be undef
+          if (this.itemsContainerComponent)
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
@@ -425,6 +429,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: vm });
     this.addingCostCenter = false;
+    if (this.itemsContainerComponent)
     this.itemsContainerComponent.costCenterAdded(vm);
   }
 
