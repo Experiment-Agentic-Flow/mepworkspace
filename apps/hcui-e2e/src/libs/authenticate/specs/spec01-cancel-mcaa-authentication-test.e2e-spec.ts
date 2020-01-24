@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { browser } from "protractor";
 import { UserSettingsPage } from "../pages/user-settings.page";
@@ -10,7 +10,7 @@ describe('Spec01 - Cancel MCAA Authentication test', () => {
   const enterMcaaTokenPopUpPage = new EnterMcaaTokenPopUpPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     done();
   })
 

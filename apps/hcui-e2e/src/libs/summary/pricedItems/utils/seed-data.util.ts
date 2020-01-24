@@ -1,9 +1,5 @@
-import * as request from 'request-promise-native';
-import { CoreOptions } from 'request';
-import * as fs from 'fs';
 import * as path from 'path';
 import { HttpService } from './http.service';
-import { UserService } from './user.service';
 import { Estimate } from './models/estimate.model';
 import { Takeoff } from './models/takeoff.model';
 import { browser } from 'protractor';
@@ -12,7 +8,7 @@ import { EstimatesPage } from '../../../estimates/pages/estimates.page';
 import { setDrawingScale } from '../../../takeoff/utils/set-drawing-scale-helper.util';
 import { navigateToSystemsPage, navigateToTakeoffPage } from '../../../common/utils/navigation-helper.util';
 import { addSystems } from '../../../systems/utils/add-system-helper.util';
-
+import { getAuthInfo } from './user.service';
 export class SeedDataUtils {
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
@@ -20,16 +16,14 @@ export class SeedDataUtils {
   private takeoffUrl = 'https://dev-services.trimbleplatform.ninja/takeoffs/takeoff';
   private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
   private queryConvertJobUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert/query';
-
-  private isUserLoggedIn: boolean;
+ 
   private uuid: string;
   private pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
   private httpService = new HttpService();
-  private userService = new UserService();
 
   async login() {
-    const authInfo = await this.userService.getAuthInfo();
+    const authInfo = await getAuthInfo();
     this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
   }
 
@@ -236,7 +230,6 @@ export class SeedDataUtils {
     await browser.executeScript(deleteLocalStorageGridUserStateKey);
     await estimatesPage.clickOnEstimate(estimateName);
     await navigateToSystemsPage();
-    //await addChilledWaterSupplySystem();
     await navigateToTakeoffPage();
     await setDrawingScale(drawingNames);
 
