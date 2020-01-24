@@ -1,9 +1,7 @@
-<div class="row h-100">
+<div class="row h-100" *transloco="let tl; read:'costLibrary'">
   <div class="col d-flex flex-column">
-    <!--Title-->
     <div id="library-title" class="row">
-      <combo-title title="Cost Libraries"
-        i18n-title="Cost Libraries@@Libraries_CostLibraries"
+      <combo-title title="{{tl('title')}}"
         isSearchIconVisible="true" style="width: 100%">
       </combo-title>
     </div>
@@ -19,9 +17,8 @@
               <!-- Breadcrumb -->
               <div class="col-auto crumb-title pl-1" id="bcrumb0">
                 <a style="cursor: pointer;" tabindex="0"
-                  (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')"
-                  i18n="@@Generic_CostLibraries">
-                  COST LIBRARIES
+                  (keyup)="onKeyUpBreadcrumb($event,'/libraries')" (click)="navigateTo('/libraries')">
+                  {{tl('title') | uppercase}}
                 </a>
                 &nbsp;&gt;&nbsp;
               </div>
@@ -33,7 +30,7 @@
                 <icon-button
                   id="settings"
                   fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
-                  i18n-title="Settings@@Settings" title="Settings"
+                  title="{{tl('settings')}}"
                   (onButton)="settingsPanel.show()">
                 </icon-button>
                 <!-- TODO: Uncomment when needed
@@ -48,12 +45,12 @@
                 <icon-button
                   id="filter" #filter
                   fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
-                  i18n-title="Filter@@Filter" title="Filter"
+                  title="{{tl('filter')}}"
                   (onButton)="toggleFilter()">
                 </icon-button>
-                <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="ADD ITEM" height="2.5em" style="margin-left: 10px;"
-                              i18n-buttonText="ADD ITEM@@CostLibraryComponent_Lables_AddItem" id="add-item" [disabled]="!library"
-                              (onButton)="addItem()">
+                <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;"
+                  text="{{tl('addButton')}}" [disabled]="!library" charIcon="+" [rightIcon]="false"
+                  (onButton)="addItem()">
                 </primary-button>
               </div>
             </div>
