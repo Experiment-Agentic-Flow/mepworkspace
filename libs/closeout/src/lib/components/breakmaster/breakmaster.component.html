@@ -10,40 +10,6 @@
   </div>
 </div>
 
-<!-- 
-<div class="row">
-  <div class="col-6"></div>
-  <div class="col-2">
-    <h5> Labor Hours Sub-Total</h5>
-    <h4>{{(breakdownAsync | async)?.unfactoredLaborHours | number:'1.3-3'}}</h4>
-
-  </div>
-
-  <div class="col-2">
-    <h5> Total Additive Factor</h5>
-    <h4>{{(breakdownAsync | async)?.totalLaborFactor | number:'1.3-3'}}</h4>
-  </div>
-  <div class="col-2">
-    <h5> Labor Hours Total</h5>
-    <h4>{{(breakdownAsync | async)?.totalLaborHours | number:'1.3-3'}}</h4>
-  </div>
-</div> -->
-
-
-<!-- <dx-popup [width]="400" [height]="170" [showTitle]="true" [title]="modalTitleRemove" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="removeBreakdDownPopupVisible" id="mdlRemoveBreakdown" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
-  <div *dxTemplate="let data of 'title'">
-    {{modalTitleRemove}}
-  </div>
-
-  <div *dxTemplate="let data of 'content'">
-    <mep-breakremove (cancelRemove)="onCancelBreakdownRemove($event)" (removeBreakdownType)="onRemoveBreakdownType($event)"
-    [showSystem]="showSystemBreakdown"></mep-breakremove>
-  </div>
-</dx-popup> -->
-
 <dx-popup [width]="400" [height]="170" [showTitle]="true" [title]="modalTitleRemove" [dragEnabled]="false" [shading]="true"
   [closeOnOutsideClick]="false" [(visible)]="removeBreakdDownPopupVisible" id="mdlRemoveBreakdown" [showCloseButton]="false"
   [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
@@ -55,19 +21,5 @@
   <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
     <mep-breakremove (cancelRemove)="onCancelBreakdownRemove($event)" (removeBreakdownType)="onRemoveBreakdownType($event)"
     [showSystem]="showSystemBreakdown"></mep-breakremove>
-  </div>
-</dx-popup>
-
-<dx-popup [width]="400" [height]="170" [showTitle]="true" [title]="modalSwitchBreakdown" [dragEnabled]="false" [shading]="true"
-  [closeOnOutsideClick]="false" [(visible)]="switchBreakdDownPopupVisible" id="mdlSwitchBreakdown" [showCloseButton]="false"
-  [elementAttr]="{ class: 'breakdown-popup'}" titleTemplate="title">
-
-  <div class="breakdown-popup-title" *dxTemplate="let data of 'title'">
-    {{modalSwitchBreakdown}}
-  </div>
-
-  <div class="breakdown-popup-content" *dxTemplate="let data of 'content'">
-    <mep-breakswitch (cancelSwitch)="onCancelBreakdownSwitch($event)" (switchBreakdownType)="onSwitchBreakdownType($event)"
-    [showSystem]="showSystemBreakdown"></mep-breakswitch>
   </div>
 </dx-popup>
