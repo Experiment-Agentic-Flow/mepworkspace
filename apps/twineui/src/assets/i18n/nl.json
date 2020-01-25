@@ -264,5 +264,20 @@
       "itemDeleted": "nl - Item \"[[0]]\" successfully deleted",
       "itemDuplicated": "nl - Item successfully duplicated"
     }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "nl - Costs",
+    "tabTitleWbs": "nl - Work Breakdown Structures",
+    "noCost1": "nl - No Cost Fields",
+    "noCost2": "nl - Try adding a cost category for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "nl - No Cost Information Available",
+    "noCost2FilteredOut": "nl - Try enabling a cost center filter to view information.",
+    "noWbs1": "nl - No WBS Information Available",
+    "noWbs2": "nl - Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "nl - No WBS Information Available",
+    "noWbsTypes2": "nl - Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "nl - Grand"
   }
 }
