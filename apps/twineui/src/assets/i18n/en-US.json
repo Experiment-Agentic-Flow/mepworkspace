@@ -264,5 +264,20 @@
       "itemDeleted": "Item \"[[0]]\" successfully deleted",
       "itemDuplicated": "Item successfully duplicated"
     }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "Costs",
+    "tabTitleWbs": "Work Breakdown Structures",
+    "noCost1": "No Cost Fields",
+    "noCost2": "Try adding a cost category for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "No Cost Information Available",
+    "noCost2FilteredOut": "Try enabling a cost center filter to view information.",
+    "noWbs1": "No WBS Information Available",
+    "noWbs2": "Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "No WBS Information Available",
+    "noWbsTypes2": "Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "Grand"
   }
 }
