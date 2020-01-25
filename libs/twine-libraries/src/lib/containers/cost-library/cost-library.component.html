@@ -74,8 +74,8 @@
               <div class="col-6 pr-3">
                 <chip-panel #panelWbsTypes id="panelWbsTypes"
                   [config]="wbsTypeChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="WORK BREAKDOWN STRUCTURES" i18n-panelTitle="WORK BREAKDOWN STRUCTURES@@CostLibraryComponent_Labels_Wbs"
-                  addButtonTitle="+ Add WBS" i18n-addButtonTitle="+ Add WBS@@CostLibraryComponent_Labels_AddWbsType"
+                  panelTitle="{{tl('panelTitleWbs')}}"
+                  addButtonTitle="{{tl('addButtonTitleWbs')}}"
                   [itemsSource]="getChipWbsTypes()"
                   (onSelect)="onSelectWbsType($event)">
                   <!-- Add new wbs type editor -->
@@ -95,8 +95,8 @@
                 <!-- Hide it if multi-dimensional pricing is OFF. In future, distinguish removing all CC from turning off multi-dim pricing -->
                 <chip-panel #panelCostCenters id="panelCostCenters"
                   [config]="costCenterChipConfig" maxLength="128" [multiple]="true"
-                  panelTitle="COST CENTERS" i18n-panelTitle="COST CENTERS@@CostLibraryComponent_Labels_CostCenters"
-                  addButtonTitle="+ Add Cost Center" i18n-addButtonTitle="+ Add Cost Center@@CostLibraryComponent_Labels_AddCostCenter"
+                  panelTitle="{{tl('panelTitleCc')}}"
+                  addButtonTitle="{{tl('addButtonTitleCc')}}"
                   [itemsSource]="getChipCostCenters()"
                   (onSelect)="onSelectCostCenter($event)">
                   <!-- Notice [] for id and restoreFocusOnError, where the latter gives up focus for other inputs -->
