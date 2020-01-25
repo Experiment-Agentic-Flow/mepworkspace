@@ -5,7 +5,6 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";

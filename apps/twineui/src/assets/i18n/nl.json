@@ -279,5 +279,10 @@
   },
   "itemFormGrandRow": {
     "grand": "nl - Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "nl - (Unassigned)",
+    "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
   }
 }
