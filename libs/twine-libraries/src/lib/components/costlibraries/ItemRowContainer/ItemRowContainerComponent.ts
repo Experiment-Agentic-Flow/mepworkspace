@@ -140,6 +140,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         return this.itemRow ? this.itemRow.item : undefined;
     }
 
+    public myTl(key: string): string {
+        return this.translation.translate('itemRowContainer.' + key);
+    }
 
     initFromInputs() {
     }
