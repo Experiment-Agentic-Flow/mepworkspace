@@ -259,7 +259,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   public myTl(key: string): string {
     return this.translation.translate('costLibrary.' + key);
-}
+  }
 
   private _chipCostCenters: CostCenterVM[];
 
