@@ -279,5 +279,10 @@
   },
   "itemFormGrandRow": {
     "grand": "Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "(Unassigned)",
+    "incompleteHierarchyWarning": "TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "TODO: WbsAssignmentUpdateError"
   }
 }
