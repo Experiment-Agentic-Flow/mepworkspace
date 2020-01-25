@@ -234,10 +234,35 @@
     "title": "nl - Cost Libraries",
     "addButton": "nl - ADD ITEM",
     "settings": "nl - Settings",
-    "filter": "nl - Filter"
+    "filter": "nl - Filter",
+    "noMatchesFound": "nl - No Matches Found",
+    "panelTitleWbs": "nl - WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "nl - + Add WBS",
+    "panelTitleCc": "nl - COST CENTERS",
+    "addButtonTitleCc": "nl - + Add Cost Center"
   },
   "costLibrarySetting": {
     "costLibrarySharing": "nl - Cost Library Sharing",
     "allowSharing": "nl - Allow sharing of cost library"
+  },
+  "itemsContainer": {
+    "code": "nl - Item Code",
+    "description": "nl - Description",
+    "takeOffUnit": "nl - Unit",
+    "formulaId": "nl - Description",
+    "costTypes": "nl - Cost Category",
+    "placeHolders": {
+      "code": "nl - Specify a code...",
+      "description": "nl - Provide a brief description...",
+      "takeOffUnit": "nl - Select a formula...",
+      "formulaId": "nl - Select a unit...",
+      "costTypes": "nl - Select one or more categories..."
+    },
+    "comingSoon": "nl - Coming Soon...",
+    "snackbar": {
+      "itemAdded": "nl - Item successfully added",
+      "itemDeleted": "nl - Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "nl - Item successfully duplicated"
+    }
   }
 }

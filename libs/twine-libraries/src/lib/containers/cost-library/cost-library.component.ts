@@ -45,7 +45,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
 
-  @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild(ItemsContainerComponent, { static: false }) itemsContainerComponent: ItemsContainerComponent;
   @ViewChild("filter", { static: true }) filterButton: IconButtonComponent;
 
   @Input() id: string;
@@ -110,8 +110,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           const costTypes = systemCostTypes.map(ctDto => CostTypeVM.fromDto(ctDto));
 
           instance.library = LibraryDataVM.fromDto(libraryDto, systemWbsTypes, systemWbses, costTypes, units);
-          // Sometimes it may be undef
-          if (this.itemsContainerComponent)
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
@@ -254,10 +252,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var noResults = new WbsTypeVM();
     noResults.id = undefined;
-    noResults.name = "No matches found";
+    noResults.name = this.myTl('noMatchesFound');
 
     return [noResults];
   }
+
+  public myTl(key: string): string {
+    return this.translation.translate('costLibrary.' + key);
+}
 
   private _chipCostCenters: CostCenterVM[];
 
@@ -429,7 +431,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     this.chipPanelService.chipAdded.emit({ panelId: "panelCostCenters", vm: vm });
     this.addingCostCenter = false;
-    if (this.itemsContainerComponent)
     this.itemsContainerComponent.costCenterAdded(vm);
   }
 

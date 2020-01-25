@@ -234,10 +234,35 @@
     "title": "Cost Libraries",
     "addButton": "ADD ITEM",
     "settings": "Settings",
-    "filter": "Filter"
+    "filter": "Filter",
+    "noMatchesFound": "No Matches Found",
+    "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "+ Add WBS",
+    "panelTitleCc": "COST CENTERS",
+    "addButtonTitleCc": "+ Add Cost Center"
   },
   "costLibrarySetting": {
     "costLibrarySharing": "Cost Library Sharing",
     "allowSharing": "Allow sharing of cost library"
+  },
+  "itemsContainer": {
+    "code": "Item Code",
+    "description": "Description",
+    "takeOffUnit": "Unit",
+    "formulaId": "Description",
+    "costTypes": "Cost Category",
+    "placeHolders": {
+      "code": "Specify a code...",
+      "description": "Provide a brief description...",
+      "takeOffUnit": "Select a formula...",
+      "formulaId": "Select a unit...",
+      "costTypes": "Select one or more categories..."
+    },
+    "comingSoon": "Coming Soon...",
+    "snackbar": {
+      "itemAdded": "Item successfully added",
+      "itemDeleted": "Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "Item successfully duplicated"
+    }
   }
 }
