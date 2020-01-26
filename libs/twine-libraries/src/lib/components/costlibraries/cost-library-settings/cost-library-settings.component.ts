@@ -38,6 +38,7 @@ export class CostLibrarySettingsComponent {
     @Output() libraryUpdated = new EventEmitter<{ library: LibraryDataDto, fieldName: string, extra?: any }>();
     @Output() costCenterRemoved = new EventEmitter<string>();
     @Output() wbsTypeRemoved = new EventEmitter<string>();
+    @Output() modalChanged = new EventEmitter<boolean>();
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -177,6 +178,7 @@ export class CostLibrarySettingsComponent {
     }
 
     togglePricing() {
+        this.sendModalChanged(true);
         if (this.library.costCenters.length == 0) {
             // Enable
             this.showPricingEnabledPopup();
@@ -268,12 +270,22 @@ export class CostLibrarySettingsComponent {
         if (input != undefined && !input.checked) {
             input.checked = true;
         }
+        this.sendModalChanged(false);
+    }
+
+    private sendModalChanged(open: boolean) {
+        if (open) {
+            this.modalChanged.emit(true);
+        } else {
+            setTimeout(() => this.modalChanged.emit(false), 250);
+        }
     }
 
     // CC chip removal
     private centerToRemove: CostCenterVM;
 
     private onRemoveCostCenter(center: CostCenterVM) {
+        this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
             this.showRemoveCenterPopup();
@@ -345,6 +357,7 @@ export class CostLibrarySettingsComponent {
     private wbsTypeToRemove: WbsTypeVM;
 
     private onRemoveWbsType(type: WbsTypeVM) {
+        this.sendModalChanged(true);
         this.wbsTypeToRemove = type;
 
         this.confirmWhat = ModalOps.removeWbs;
@@ -396,6 +409,7 @@ export class CostLibrarySettingsComponent {
         }
 
         this.confirmWhat = undefined;
+        this.sendModalChanged(false);
     }
 
     confirmCancel() {
@@ -412,6 +426,7 @@ export class CostLibrarySettingsComponent {
         }
 
         this.confirmWhat = undefined;
+        this.sendModalChanged(false);
     }
 
     onPanelClose() {

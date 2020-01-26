@@ -22,7 +22,7 @@ describe("WBS level name text input field min and max length validations", () =>
 
   it("Test01 - Make sure that WBS level name text input field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonCommon.textInput.singleChar);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonCommon.textInput.singleChar);
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(false);
   });
 

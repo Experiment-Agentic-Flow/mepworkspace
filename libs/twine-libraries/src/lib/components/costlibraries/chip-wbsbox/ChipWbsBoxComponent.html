@@ -23,7 +23,7 @@
                 (onClick)="chipClicked($event)" (onRemoveWhileEditing)="removeEditingChip($event)"
                 (onErrorWhileEditing)="errorEditingChip($event)"></chip>
             <input id="{{id}}-input" #inputElem [(ngModel)]="textInput.value" class="text-input" data-role="tagsinput"
-                autocomplete="off" [placeholder]="placeHolder" [maxLength]="maxLength + 1" (focus)="onFocus()"
+                autocomplete="off" [placeholder]="placeHolder" [maxLength]="maxLength + 1" [title]="textInput.value" (focus)="onFocus()"
                 (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
         </div>
         <div class="col-auto">
