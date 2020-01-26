@@ -239,7 +239,10 @@
     "panelTitleWbs": "nl - WORK BREAKDOWN STRUCTURES",
     "addButtonTitleWbs": "nl - + Add WBS",
     "panelTitleCc": "nl - COST CENTERS",
-    "addButtonTitleCc": "nl - + Add Cost Center"
+    "addButtonTitleCc": "nl - + Add Cost Center",
+    "filterItemCode": "nl - Item Code",
+    "filterCostCategory": "nl - Cost Category",
+    "filterBlank": "nl - (Blanks)"
   },
   "costLibrarySetting": {
     "costLibrarySharing": "nl - Cost Library Sharing",
@@ -284,5 +287,37 @@
     "Unassigned_Wbs": "nl - (Unassigned)",
     "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
     "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "nl - Filter by Values",
+    "selectAll": "nl - Select All",
+    "clear": "nl - Clear",
+    "ok": "nl - OK",
+    "cancel": "nl - Cancel",
+    "filterByConditions": "nl - Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "nl - None",
+    "FCT_Empty": "nl - Is empty",
+    "FCT_NotEmpty": "nl - Is not empty",
+    "FCT_Contain": "nl - Text contains",
+    "FCT_NotContain": "nl - Text does not contain",
+    "FCT_StartWith": "nl - Text starts with",
+    "FCT_EndWith": "nl - Text ends with",
+    "FCT_Exact": "nl - Text is exactly",
+    "FCT_DateIs": "nl - Date is",
+    "FCT_DateBefore": "nl - Date is before",
+    "FCT_DateAfter": "nl - Date is after",
+    "FCT_Greater": "nl - Greater than",
+    "FCT_GreaterEqual": "nl - Greater than or equal to",
+    "FCT_Less": "nl - Less than",
+    "FCT_LessEqual": "nl - Less than or equal to",
+    "FCT_Equal": "nl - Is equal to",
+    "FCT_NotEqual": "nl - Is not equal to",
+    "FCT_Between": "nl - Is between",
+    "FCT_NotBetween": "nl - Is not between"
+  },
+  "filterCondition": {
+    "value": "nl - Value"
   }
 }
