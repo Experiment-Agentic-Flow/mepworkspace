@@ -35,7 +35,7 @@ describe('Delete all automation estimates', () => {
 
     });
 
-    it('Test01 should delete all automation estimates',
+    xit('Test01 should delete all automation estimates',
         async () => {
 
             await estimateHelper.deleteAllAuotmationEstimates();
@@ -49,9 +49,13 @@ describe('Delete all automation estimates', () => {
     
             if (result.status === 'failed') {
 
-                let logonSpec = 'delete-all-auotmation-estimates.e2e-spec.ts';
+                let application = 'hcui-e2e';
 
-                retryHelper.retryHelperAddFailedSpecFile(logonSpec);
+                let folder = 'specs';
+
+                let specName = 'delete-all-auotmation-estimates.e2e-spec.ts';
+
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

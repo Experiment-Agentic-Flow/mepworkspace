@@ -1,0 +1,48 @@
+import { browser } from "protractor";
+import { HttpService } from '../../summary/pricedItems/utils/http.service';
+
+export type Region = 'UK' | 'US' | 'CA';
+type CustomerInfo = {
+  selectedId: string,
+  list: { accountId: string, accountName: string }[]
+}
+export class CompanySettings {
+  region: string;
+  tenant: string;
+  regionSettings: any;
+}
+
+export async function getAuthInfo(): Promise<{ accessToken: string }> {
+  const authInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'auth\');');
+  if (!authInfo) { throw 'No authorization details found in local storage.'; }
+  return JSON.parse(authInfo);
+}
+
+export async function resetRegionSettings(customerName: string): Promise<void> {
+  const httpService = new HttpService();
+  const companySettingsUrl = "https://dev-services.trimbleplatform.ninja/companysettings";
+
+  const authInfo = await getAuthInfo();
+  httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
+
+  const customersInfo = await getCustomersInfo();
+
+  const customer = customersInfo.list.find(customer => {
+    return customer.accountName === customerName;
+  })
+  if (!customer) { throw 'Customer details for ' + customerName + ' not found.'; }
+
+  const companySettings = await httpService.get<CompanySettings>(companySettingsUrl + '/companysettings/' + customer.accountId);
+  companySettings.region = '';
+  companySettings.tenant = customer.accountId;
+
+  await httpService.post(companySettingsUrl + '/companysettings', companySettings)
+}
+
+export async function getCustomersInfo(): Promise<CustomerInfo> {
+  const customerInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'customer\');');
+   if (!customerInfo) { throw 'No customer details found in local storage.'; }
+  const customerInfoModel = <CustomerInfo>JSON.parse(customerInfo);
+  return customerInfoModel;
+}
+
