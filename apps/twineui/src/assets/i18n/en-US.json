@@ -239,7 +239,10 @@
     "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
     "addButtonTitleWbs": "+ Add WBS",
     "panelTitleCc": "COST CENTERS",
-    "addButtonTitleCc": "+ Add Cost Center"
+    "addButtonTitleCc": "+ Add Cost Center",
+    "filterItemCode": "Item Code",
+    "filterCostCategory": "Cost Category",
+    "filterBlank": "(Blanks)"
   },
   "costLibrarySetting": {
     "costLibrarySharing": "Cost Library Sharing",
@@ -279,5 +282,42 @@
   },
   "itemFormGrandRow": {
     "grand": "Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "(Unassigned)",
+    "incompleteHierarchyWarning": "TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "Filter by Values",
+    "selectAll": "Select All",
+    "clear": "Clear",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "filterByConditions": "Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "None",
+    "FCT_Empty": "Is empty",
+    "FCT_NotEmpty": "Is not empty",
+    "FCT_Contain": "Text contains",
+    "FCT_NotContain": "Text does not contain",
+    "FCT_StartWith": "Text starts with",
+    "FCT_EndWith": "Text ends with",
+    "FCT_Exact": "Text is exactly",
+    "FCT_DateIs": "Date is",
+    "FCT_DateBefore": "Date is before",
+    "FCT_DateAfter": "Date is after",
+    "FCT_Greater": "Greater than",
+    "FCT_GreaterEqual": "Greater than or equal to",
+    "FCT_Less": "Less than",
+    "FCT_LessEqual": "Less than or equal to",
+    "FCT_Equal": "Is equal to",
+    "FCT_NotEqual": "Is not equal to",
+    "FCT_Between": "Is between",
+    "FCT_NotBetween": "Is not between"
+  },
+  "filterCondition": {
+    "value": "Value"
   }
 }
