@@ -20,7 +20,6 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { takeUntil } from "rxjs/operators";
