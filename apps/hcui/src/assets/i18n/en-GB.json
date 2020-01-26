@@ -146,7 +146,7 @@
   },
   "systems": {
     "title": "Define your systems",
-    "noSystemsPlaceholder": "You don't have any systems yet. \n Click \"Add new system\" to add one to your estimate!",
+    "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
     "addSystem":  "Add system",
     "addThisSystem": "Add this system",
