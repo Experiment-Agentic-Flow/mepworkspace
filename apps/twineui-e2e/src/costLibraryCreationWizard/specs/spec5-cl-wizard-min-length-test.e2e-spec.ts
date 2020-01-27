@@ -8,7 +8,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Cost library name min length validations", () => {
+describe("Min length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -16,12 +16,12 @@ describe("Cost library name min length validations", () => {
   });
 
   afterAll(async () => {
-    await costLibraryCreationPage.clickOnEscButton();
+    await costLibraryCreationPage.clickEscButton();
   });
 
   it("Test01 - On entering single character, Error message for minimum length has to be displayed", async () => {
     await costLibraryCreationPage.enterCostLibraryname(jsonCommon.textInput.singleChar);
-    await costLibraryCreationPage.clickOnNameField();
+    await costLibraryCreationPage.clickNameField();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
@@ -31,23 +31,23 @@ describe("Cost library name min length validations", () => {
   });
 
   it("Test03 - Ensure that the create button is disabled when there is an min length error in the name field", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
   });
 
   it("Test04 - Ensure that the min length error message is retained until the user enters the third character", async () => {
-    await costLibraryCreationPage.clickOnNameField();
+    await costLibraryCreationPage.clickNameField();
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test05 - As soon as the user enters the third character error message displayed for minimum length has to disappear", async () => {
-    await costLibraryCreationPage.clickOnNameField();
+    await costLibraryCreationPage.clickNameField();
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomWhite()).toBe(true);
   });
 
   it("Test06 - Ensure that the create button is enabled once the user rectifies the min length error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
   });
 
 });
