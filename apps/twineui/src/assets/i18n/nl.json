@@ -154,6 +154,13 @@
       "CostTypeCantChangeWarningTitle": "nl - Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "nl - Type \"{{value}}\" to confirm "
+    },
+    "costTypeTemplate":{
+      "labor": "nl - Labor",
+      "equipment": "nl - Equipment",
+      "material": "nl - Material",
+      "subcontractor": "nl - Subcontractor",
+      "other": "nl - Other"
     }
   },
   "units": {
