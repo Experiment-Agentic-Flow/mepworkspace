@@ -604,7 +604,7 @@ describe('PropertiesTableComponent', () => {
             displayValue: '12',
             disabled: false,
             softSelected: false,
-            measureUnit: MeasureUnit.DN
+            measureUnit: MeasureUnit.mm
           },
           property: 'Diameter1'
         };
@@ -754,7 +754,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
-        PropertiesTableComponentMocks.dataQueryResult1
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
       ],
       [[], [], {}, {}, []],
       [
@@ -762,7 +762,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.unselectedColumns,
         PropertiesTableComponentMocks.selectablePropertiesForFiltering,
         PropertiesTableComponentMocks.expectedSelectablePropertiesWithDisableElement,
-        PropertiesTableComponentMocks.dataQueryResult2
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam1Properties
       ]
     )
     .it(
@@ -799,7 +799,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns,
-        PropertiesTableComponentMocks.dataQueryResult1
+        PropertiesTableComponentMocks.dataQueryResultWithcCompletProperties
       ],
       [[], [], {}, {}, []],
       [
@@ -807,7 +807,7 @@ describe('PropertiesTableComponent', () => {
         PropertiesTableComponentMocks.selectedColumns,
         PropertiesTableComponentMocks.expectedSelectablePropertiesForFiltering,
         PropertiesTableComponentMocks.selectablePropsForFilterColumns2,
-        PropertiesTableComponentMocks.dataQueryResult3
+        PropertiesTableComponentMocks.dataQueryResultWithoutDiam2Properties
       ]
     )
     .it(
@@ -835,11 +835,11 @@ describe('PropertiesTableComponent', () => {
   it('test if focus is passes', () => {
     spyOn(component, 'passFocus').and.callThrough();
     spyOn(PropertiesTableComponentMocks.divMock, 'focus');
-    spyOn(document, 'getElementById').and.returnValue({
-      getElementsByClassName: className => {
+    spyOn(document, 'getElementById').and.returnValue(({
+      getElementsByClassName: () => {
         return PropertiesTableComponentMocks.collectionMock;
       }
-    } as HTMLElement);
+    } as unknown) as HTMLElement);
 
     component.passFocus(0);
     jasmine.clock().tick(50);

@@ -155,7 +155,6 @@ export class FiltersComponent implements OnInit {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
     }
-    selectBox.instance.close();
   }
 
   /**
@@ -174,12 +173,14 @@ export class FiltersComponent implements OnInit {
    * Tells if the red border should be displayed for inputs
    */
   public displayRedBorder(event: any): boolean {
-    return (
+    // Do not return the check condition directly or errors will be thrown during Angular lifecycle stages
+    const shouldDisplay =
+      event &&
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith
-    );
+      !this.inputStartsWith;
+    return shouldDisplay ? shouldDisplay : false;
   }
 
   /**
