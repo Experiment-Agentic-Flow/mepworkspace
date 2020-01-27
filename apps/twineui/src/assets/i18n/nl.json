@@ -252,14 +252,37 @@
     "filterBlank": "nl - (Blanks)"
   },
   "costLibrarySetting": {
+    "namePlaceholder": "nl - Enter a name...",
     "lastModified": "nl - Last Modified",
     "lastModifiedBy": "nl - Last Modified By",
     "createdOn": "nl - Created On",
-    "costLibrarySharing": "nl - Cost Library Sharing",
-    "allowSharing": "nl - Allow sharing of cost library",
+    "sharingTitle": "nl - Cost Library Sharing",
+    "sharingLabel": "nl - Allow sharing of cost library",
     "online": "nl - Online",
-    "offline": "nl - Offline"
-    
+    "offline": "nl - Offline",
+    "manageWbsTitle": "nl - Manage Associated WBS",
+    "manageWbsLabel": "nl - Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+    "pricingTitle": "nl - Multi-Dimensional Pricing",
+    "pricingLabel": "nl - Allow items to support multiple prices",
+    "enabled": "nl - Enabled",
+    "disabled": "nl - Disabled",
+    "manageCostCenterTitle": "nl - Manage Associated Cost Center/Location",
+    "manageCostCenterLabel": "nl - Removing previously associated Cost Center/Location will result in any defined cost type information also being removed",
+    "cantDisableModal_title": "nl - Unable to Disable Multi-Dimensional Pricing",
+    "cantDisableModal_para1": "nl - Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.",
+    "cantDisableModal_para2": "nl - In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.",
+    "priceEnabled_title": "nl - Multi-Dimensional Pricing Enabled",
+    "priceEnabled_para1": "nl - You currently have items in {{library.name}} that are not yet assigned to a cost center or location.",
+    "priceEnabled_para2": "nl - To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.",
+    "priceEnabled_label": "nl - Cost center or location:",
+    "removeCenter_title": "nl - Confirm Remove Cost Center / Location",
+    "removeCenter_para1": "nl - Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.",
+    "removeCenter_label": "nl - Type \"remove\" to confirm",
+    "removeCenter_remove": "nl - Remove",
+    "removeLastCenter_title": "nl - Confirm Reassignment of Cost Type Information",
+    "removeLastCenter_para1": "nl - Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.",
+    "removeWbs_title": "nl - Confirm Remove WBS",
+    "removeWbs_para1": "nl - Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
   },
   "sidePanel": {
     "close": "nl - Close"
