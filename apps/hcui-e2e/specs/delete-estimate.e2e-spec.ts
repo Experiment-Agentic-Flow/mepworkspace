@@ -49,9 +49,13 @@ describe('Delete estimate', () => {
     
             if (result.status === 'failed') {
 
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
+
                 let specName = 'delete-estimate.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

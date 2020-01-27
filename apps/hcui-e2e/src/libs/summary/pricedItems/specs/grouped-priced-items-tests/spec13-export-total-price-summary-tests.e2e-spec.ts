@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows } from "../../utils/export-helper.util";
@@ -112,7 +112,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [drawingName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();

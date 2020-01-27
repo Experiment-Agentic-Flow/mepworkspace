@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteEstimate, createNewEstimate  } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { browser, protractor } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
@@ -11,7 +11,7 @@ describe('Spec07 - Blank drawing name tests', () => {
     const estimateName = generateUniqueName('BlankDrawingNameTests');
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile('E1.1 - Trimble WCO.pdf');
         await drawingsPage.uploadSingleFile('E2.1 - Trimble WCO.pdf');

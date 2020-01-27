@@ -1,5 +1,5 @@
 import { browser } from "protractor";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
@@ -9,18 +9,18 @@ import { SystemsPage } from "../../systems/pages/systems.page";
 import { ManageDrawingListPage } from "../../ticksheet/pages/manageDrawingList.page";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { openManageDrawingsDialogue, addPhysicalDrawings } from "../../drawings/utils/physical-drawing-helper.util";
-import { EstimateSetUpPage } from "../pages/estimate-setup.page";
+import { EstimateSetupPage } from "../pages/estimate-setup.page";
 
 describe('spec03 - Hide Drawing Tab from Estimate Setup when physical drawing present', () => {
   const estimateName = generateUniqueName('HideDrawingsTabWhenPhysicalDrawingPresent');
   const ticksheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();
   const systemPage = new SystemsPage();
-  const estimateSetupPage = new EstimateSetUpPage();
+  const estimateSetupPage = new EstimateSetupPage();
   const manageDrawingListPage = new ManageDrawingListPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingsLink();
     await systemPage.clickBeginTakeoffButton();

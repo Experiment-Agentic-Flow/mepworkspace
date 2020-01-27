@@ -9,7 +9,8 @@ export class LogonPage {
     userName = element(by.id('email'));
     password = element(by.id('password')); 
     signIn = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));    
-    failedLogonMessage = element(by.css('[class="alert alert-info"]'));
+    //failedLogonMessage = element(by.css('[class="alert alert-info"]'));
+    failedLogonMessage = element(by.css('[class="alert alert-danger"]'));
     nextButton = element(by.css('[class="btn btn-block btn-trimble-yellow"]'));
     twineEmail = element(by.id('user'));
     twinePassword = element(by.id('password'));

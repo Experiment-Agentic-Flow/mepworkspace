@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { browser } from "protractor";
 import { UserSettingsPage } from "../pages/user-settings.page";
@@ -15,7 +15,7 @@ describe('Spec03 - MCAA Authentication Fail Tests', () => {
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     done();
   })
 

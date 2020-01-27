@@ -49,9 +49,13 @@ describe('Closeout Labor Indirect Labor Delete Indirect Labor', () => {
                 
             if (result.status === 'failed') {
 
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
+
                 let specName = 'closeout-labor-indirect-labor-delete-indirect-labor.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

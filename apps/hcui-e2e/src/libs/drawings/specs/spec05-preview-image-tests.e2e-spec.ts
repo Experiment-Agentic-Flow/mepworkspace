@@ -1,6 +1,6 @@
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { browserWaitUntilVisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { PreviewImagePopUpPage } from '../pages/preview-image-pop-up.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -12,7 +12,7 @@ describe('Spec05 - Preview image tests', ()=>{
     const estimateName = generateUniqueName('Preview Image Tests');
 
     beforeAll(async (done)=>{   
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile('E3.03 Level 3 Lighting Plan.pdf');
         done();

@@ -27,6 +27,8 @@ import { CostTypeTemplates } from 'libs/twine-libraries/src/lib/components/cost-
 import { MockCostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/mock.costlibrary.service";
 import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe(ItemFormItemRowComponent.name, () => {
   let component: ItemFormItemRowComponent;
@@ -41,7 +43,7 @@ describe(ItemFormItemRowComponent.name, () => {
       declarations: [
         ItemFormItemRowComponent
       ],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule ],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, TwineCommonModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [{provide: Store},
         {provide: ItemFormItemRowComponent, useFactory: () => createComponentStub},
         { provide: TwinePersistConfigService, useValue: {costLibraryURI:"http://localhost:49792/costlibraries"}}]

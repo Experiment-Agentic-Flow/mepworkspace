@@ -50,9 +50,8 @@
           </dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="rateType" caption="Rate Type" dataType="text" [width]="85" [cssClass]="'editable-cell'">
+        <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
           <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
-          <!-- <dxi-validation-rule type="required" message="Rate Type is a required value"></dxi-validation-rule> -->
         </dxi-column>
 
         <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
@@ -96,11 +95,13 @@
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+          [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;" class="btn"
-              title="{{ t('rentalEquipmentTab.deleteEquipment') }}" (click)="deleteEquipmentItem(data)">
-              <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteEquipmentImage">
+            <span (click)="deleteEquipmentItem(data)" 
+              title="{{ t('rentalEquipmentTab.deleteEquipment') }}" 
+              class="btn deleteEquipmentItemIcon">
+              <i class="ticons ticons-trash_outline" id="deleteEquipmentImage"></i>
             </span>
           </div>
         </dxi-column>
@@ -111,6 +112,10 @@
         </div>
         <div *dxTemplate="let cell of 'rentalRateHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{ t('rentalEquipmentTab.rentalRate') }}
+        </div>
+
+        <div *dxTemplate="let cell of 'rentalRateTypeHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('rentalEquipmentTab.rateType') }}
         </div>
 
         <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
@@ -133,7 +138,8 @@
       </div>
 
       <!-- Cell Templates-->
-      <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+     
+     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
