@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
@@ -19,7 +19,7 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();

@@ -48,10 +48,14 @@ describe('Closeout Labor Direct Labor Crew Rate (Default Option)', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
+
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
                 
                 let specName = 'closeout-labor-direct-labor-crew-rate-default-option.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

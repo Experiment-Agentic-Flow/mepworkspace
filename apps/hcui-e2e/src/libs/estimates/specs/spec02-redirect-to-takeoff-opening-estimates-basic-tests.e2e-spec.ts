@@ -1,6 +1,6 @@
 import { browser } from 'protractor';
 import { createNewEstimate, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util'
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -13,7 +13,7 @@ describe('Spec02 - RedirectToTakeoffPage-BasicTests:', ()=>{
     const estimateName = generateUniqueName('RedirectToTakeoffPage-BasicTests');
     
     beforeAll(async (done)=>{
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         done();
     })

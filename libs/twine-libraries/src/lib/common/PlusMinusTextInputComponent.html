@@ -11,18 +11,30 @@
         <input [ngClass]="(isCssMedium)?'plus-minus-number-medium':'plus-minus-number'" [(ngModel)]="textInput.value"
             [id]="id" [maxlength]="maxLength" [disabled]="inputDisabled" [title]="title"
             class="flexColumnFill centerVertical" (keyup)="onKeyUp($event)" (focus)="onFocus()"
-            (focusout)="onFocusOut()" (keypress)="numericOnlyKeyPress($event)" (paste)="numericOnlyPaste($event)" style="margin-left: 56px;" />
+            (focusout)="onFocusOut()" (keypress)="numericOnlyKeyPress($event)" (paste)="numericOnlyPaste($event)"
+            style="margin-left: 56px;" />
         <div *ngIf="unitTextForNumber" tabindex="0" id="{{id}}UnitText"
             [ngClass]="(isCssMedium)?'text-input-medium':'text-input'" (focus)="onFocus()" (focusout)="onFocusOut()"
             class="flexColumnFill centerVertical">{{'&nbsp;' + unitTextForNumber}}</div>
     </div>
-    <button class="plus-minus-button" [disabled]="plusButtonDisabled" (click)="onClickPlus($event)" (keyup)="onKeyUpPlus($event)" (keypress)="onButtonKeyPress($event)" (focus)="onFocus()"
+    <button class="plus-minus-button" [disabled]="plusButtonDisabled" (click)="onClickPlus($event)"
+        (keyup)="onKeyUpPlus($event)" (keypress)="onButtonKeyPress($event)" (focus)="onFocus()"
         (focusout)="onFocusOut()">
         <i class="ticons ticons-add" alt="Decrement"
             i18n-alt="Decrement Button Alt Label@@PlusMinusTextInputComponent_DecrementButtonAltLabel"
             [ngClass]="(isCssMedium) ? 'plus-minus-icon-medium' : 'plus-minus-icon'"
             style="margin-right: auto;font-size: 24px;color: #2A9FD8;"></i>
     </button>
+    <div *ngIf="textInput.hasError && isBubbleErrorToolTip"
+            style="cursor: pointer; padding-right: 16px; padding-top: 4px">
+            <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px; right: 16px; top: 4px;"
+                (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
+        </div>
 </div>
-<text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error" [textInput]="textInput" [isBubbleErrorToolTip]="isBubbleErrorToolTip">
-</text-input-error>
+<div class="row">
+    <div class="col">
+        <text-input-error *ngIf="textInput.errorCode && textInput.showError == true" id="{{id}}Error"
+            [textInput]="textInput" [isBubbleErrorToolTip]="isBubbleErrorToolTip">
+        </text-input-error>
+    </div>
+</div>

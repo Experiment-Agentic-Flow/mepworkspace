@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
@@ -29,7 +29,7 @@ describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and 
   const drawingName = 'E1.1 - Trimble WCO';
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await mcaaAuthenticateUser('56A3D6EFC7D3D75F0C99E68688888888');
     await mcaaAuthenticationPassPage.clickBackToEstimating();
     done();

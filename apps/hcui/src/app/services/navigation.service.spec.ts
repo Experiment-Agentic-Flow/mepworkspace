@@ -175,7 +175,7 @@ describe('Navigation service', () => {
         ]);
       });
     
-      it('should NOT be displayed if featureScheduleitems is false.', () => {
+      it('should NOT be displayed if featureScheduleItems is false.', () => {
         const setupTranslationsMenu = <any>{ estimateSetup: 'Estimate Setup' };
         const subject = new NavigationService(
           <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
