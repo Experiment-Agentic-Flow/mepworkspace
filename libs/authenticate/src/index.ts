@@ -8,3 +8,4 @@ export * from './lib/services/mcaa-auth.service';
 export * from './lib/login/login.component';
 export * from './lib/region-selection/region-selection.component';
 export * from './lib/services/regionguard.service';
+export * from './lib/application-services/state.service';
