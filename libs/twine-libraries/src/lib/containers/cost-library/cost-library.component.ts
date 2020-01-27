@@ -20,12 +20,10 @@ import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/c
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsService } from 'libs/twine-persist/src/lib/wbses/services/wbs.service';
 import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
-import { LocalizationManager } from "../../common/localization/LocalizationManager";
 import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
-import { FieldUtils } from '../../utils/fieldutils/fieldutils';
 import { forkJoin } from 'rxjs';
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
@@ -35,6 +33,7 @@ import { nameof } from "../../utils/nameof";
 import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-cost-library',
@@ -44,7 +43,7 @@ import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.serv
 })
 export class CostLibraryComponent implements OnInit, OnDestroy {
 
-  @ViewChild(ItemsContainerComponent, { static: true }) itemsContainerComponent: ItemsContainerComponent;
+  @ViewChild(ItemsContainerComponent, { static: false }) itemsContainerComponent: ItemsContainerComponent;
   @ViewChild("filter", { static: true }) filterButton: IconButtonComponent;
 
   @Input() id: string;
@@ -78,7 +77,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     private wbsTypeService: WbsTypeService,
     private wbsService: WbsService,
     private unitService: UnitService,
-    private chipPanelService: ChipPanelService) {
+    private chipPanelService: ChipPanelService, 
+    private translation: TranslocoService) {
     this.library = new LibraryDataVM();
 
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
@@ -250,9 +250,13 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     var noResults = new WbsTypeVM();
     noResults.id = undefined;
-    noResults.name = "No matches found";
+    noResults.name = this.myTl('noMatchesFound');
 
     return [noResults];
+  }
+
+  public myTl(key: string): string {
+    return this.translation.translate('costLibrary.' + key);
   }
 
   private _chipCostCenters: CostCenterVM[];
@@ -627,7 +631,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
   private setFilterSource() {
     // Library is loaded already
-    this.dataItemCode = new FilterSource("code", LocalizationManager.getElementText("Filter_Item_Code"));
+    this.dataItemCode = new FilterSource("code", this.myTl('filterItemCode'));
     // May just use item codes now that they're unique in a library
     this.dataItemCode.source = this.library.items;
     // Use ItemVM.code as display
@@ -637,7 +641,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.dataItemCode.condition = new fc.NoneCondition();
     this.dataItemCode.isDataNullable = false;
 
-    this.dataCostCategory = new FilterSource("costs", LocalizationManager.getElementText("Filter_Cost_Category"));
+    this.dataCostCategory = new FilterSource("costs", this.myTl('filterCostCategory'));
     // Use CostType.name as display by default
     this.dataCostCategory.filterFunc = CostLibraryComponent.filterByCostCategory;
     // Enable condition in future
@@ -655,7 +659,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     if (this.library.items.length > 0) {
       const ctNone = new CostTypeVM();
       ctNone.id = CostLibraryComponent.noneCtId;
-      ctNone.name = LocalizationManager.getElementText("CostType_Name_Blanks");
+      ctNone.name = this.myTl('filterBlank');
       this.costTypesWithNone.push(ctNone);
 
       this.library.systemCostTypes.forEach(ct => {

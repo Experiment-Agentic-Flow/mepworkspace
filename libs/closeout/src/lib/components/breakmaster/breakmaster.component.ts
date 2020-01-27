@@ -15,9 +15,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   showSystemBreakdown: boolean;
   showDrawingBreakdown: boolean;
   removeBreakdDownPopupVisible = false;
-  switchBreakdDownPopupVisible = false;
   modalTitleRemove: string;
-  modalSwitchBreakdown: string;
   showBreakdownDdl: boolean;
   breakdownPayloadModelCopy: BreakdownPayloadModel;
   alive = true;
@@ -36,13 +34,11 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
           if (breakdownType.toString() === '0') {
             this.showSystemBreakdown = true;
             this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
-            this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToDrawing');
 
           }
           else if (breakdownType.toString() === '1') {
             this.showDrawingBreakdown = true;
             this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
-            this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToSystem');
           }
         }
         else{
@@ -77,20 +73,12 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
     }
-    //devnote: only need to ask them if they want to switch if a selectedBreakdown already exists
-    if (existingselectedBreakdown !== null) {
-      this.switchBreakdDownPopupVisible = true;
-    }
-    else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan
-      //so no reason to interrupt with popup
-      this.changeBreakDown();
-    }
+    this.changeBreakDown();
   }
 
   private changeBreakDown() {
     if (this.switchBreakdownType === 'System') {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
-      this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToDrawing');
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
 
@@ -100,7 +88,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     else if (this.switchBreakdownType === "Drawing") //e must = 'Drawing'
     {
       this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
-      this.modalSwitchBreakdown = this.translocoService.translate('breakdownFactoring.switchToSystem');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
 
@@ -117,10 +104,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.removeBreakdDownPopupVisible = false;
   }
 
-  onCancelBreakdownSwitch(e) {
-    this.switchBreakdDownPopupVisible = false;
-  }
-
   onRemoveBreakdownType(e: boolean) {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
@@ -130,7 +113,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   onSwitchBreakdownType(e: boolean) {
     this.changeBreakDown();
-    this.switchBreakdDownPopupVisible = false;
   }
 
   ngOnDestroy() {
