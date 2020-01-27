@@ -18,7 +18,7 @@ import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel, SendQuoteComponent } from "@hcworkspace/share";
 import SelectBox from "devextreme/ui/select_box";
- // Jquery import to call $ selector for DevExtreme hack
+// Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 
@@ -39,7 +39,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   fromName: null,
   fromAddress: null,
   vendors: [
-    { vendorName: "",
+    {
+      vendorName: "",
       vendorEmail: ""
     }
   ],
@@ -47,7 +48,7 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   textContent: null,
   htmlContent: null,
   estimateName: null,
-  tenantName:null,
+  tenantName: null,
   summaryView: null,
   attachments: [],
   id: null,
@@ -100,7 +101,7 @@ export class PricedItemsComponent implements OnDestroy {
   currencySymbol$: Observable<string>;
   countryCode: string;
 
-  
+
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
 
@@ -114,7 +115,7 @@ export class PricedItemsComponent implements OnDestroy {
   get allowEditing$(): Observable<boolean> {
     return this.pickedGroups$.pipe(takeWhile(() => this.alive),
       map(groups => groups.length === 0 || (groups.length === 1 && groups[0] === "sendQuoteModelSubject")));
-   // map(groups => groups.length === 0));
+    // map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
@@ -160,13 +161,13 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.summaryFacade.pricedItems$.subscribe(itemList => {
       itemList.forEach(item => {
-        if(item.vendorQuotes) {
+        if (item.vendorQuotes) {
           item.vendorQuotes.forEach(vendorQuote => {
             this.vendorQuoteList.add(vendorQuote.subject);
           })
         }
       });
-      emptySendQuoteModel.subject = "Vendor Quote " + (this.vendorQuoteList.size + 1); 
+      emptySendQuoteModel.subject = "Vendor Quote " + (this.vendorQuoteList.size + 1);
     });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
@@ -238,7 +239,7 @@ export class PricedItemsComponent implements OnDestroy {
         {
           this.summaryFacade.updatePricedItemVendor(pricedItem.getItemIds(), updateValuetring);
           break;
-        }        
+        }
     }
     this.summaryFacade.saveSummary();
   }
@@ -289,56 +290,48 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onCellPrepared(e) {
-    if(e.rowType === "group"){ // Set group vendor dropdown
-      if(e.column && !e.column.command && e.column.dataField == "vendor" 
-        && this.pickedGroups$.value.length == 1 && this.pickedGroups$.value[0] == "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
-        
-        let dropdownHolder = $("<div>", { "class": "raa"});
+    if (e.rowType === "group") { // Set group vendor dropdown
+      if (e.column && !e.column.command && e.column.dataField == "vendor"
+        && this.pickedGroups$.value.length === 1 && this.pickedGroups$.value[0] === "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
 
-        let groupKey = e.row.data.key;
-
-        let groupInfo = this.groupRowState[e.key.toString()];
+        let dropdownHolder = $("<div>", { "class": "raa" });
         let rowKeysSetVendor = [];
-        groupInfo.rowKeys.forEach(el => {
-          let splitUp = el.split(",");
-          splitUp.forEach(str => {
-            rowKeysSetVendor.push(str);
-          });
-        });
-
+    
         var test2 = new SelectBox(dropdownHolder, {
           placeholder: "Enter or Select",
           acceptCustomValue: true,
           dataSource: this.vendorList,
           displayExpr: "vendor",
           valueExpr: "vendor",
-          onCustomItemCreating: function (args) {
-            console.log("custom item creating");
+          onCustomItemCreating: function (args) {          
             const newItem: VendorView = { vendor: args.text };
             this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
             //no wait time/latency to make instantly available
             return newItem;
           }.bind(this),
           onValueChanged: function (args) {
-            console.log("value changed");
+            if (e.row.data.items) {
+              e.row.data.items.forEach(el => {
+                rowKeysSetVendor.push(el.id);
+              });
+              }
             this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
             this.summaryFacade.saveSummary();
           }.bind(this)
         });
         $(e.cellElement).append(dropdownHolder);
-          
       }
     }
   }
 
   getGroupedColumns(gridComponent) {
-    var colCount=0, colNames=[];  
-    for (let i=0; i<gridComponent.columnCount(); i++){  
-      if(gridComponent.columnOption(i,"groupIndex") > -1){  
-        colCount++;  
-        colNames.push(gridComponent.columnOption(i,"dataField"));  
-      }  
-    }  
+    var colCount = 0, colNames = [];
+    for (let i = 0; i < gridComponent.columnCount(); i++) {
+      if (gridComponent.columnOption(i, "groupIndex") > -1) {
+        colCount++;
+        colNames.push(gridComponent.columnOption(i, "dataField"));
+      }
+    }
     return colNames;
   }
 
@@ -497,7 +490,7 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   showSendGroupPanel() {
-    if(!this.showSendQuote) {
+    if (!this.showSendQuote) {
       this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
       this.showSendQuote = true;
       this.sendQuoteComponent.startEditSubject();
@@ -509,19 +502,19 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
-      let summarySelected = new TakeoffSummaryModel();
-      this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
-        summarySelected = x;
-      });
-      sendQuoteModel.summaryView = summarySelected;
-      this.summaryFacade.sendQuoteRequest(sendQuoteModel);
+    let summarySelected = new TakeoffSummaryModel();
+    this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      summarySelected = x;
+    });
+    sendQuoteModel.summaryView = summarySelected;
+    this.summaryFacade.sendQuoteRequest(sendQuoteModel);
 
-      // Maybe we should listen to success and add a spinner?
-      
-      this.closeSendQuotePanel();
-      
-      this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
-    }
+    // Maybe we should listen to success and add a spinner?
+
+    this.closeSendQuotePanel();
+
+    this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
+  }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
 
