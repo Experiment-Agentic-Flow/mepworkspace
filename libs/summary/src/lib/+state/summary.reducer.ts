@@ -176,10 +176,10 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.UpdatePricedItemVendor: {
       const updates = [];
       action.payload.ids.forEach(updateId => {
-        const item = state.summary.pricedItems.find(existing => existing.id === updateId);
-        if (item) {
+        const index = state.summary.pricedItems.findIndex(existing => existing.id === updateId);
+        if (index !== -1) {
           updates.push({
-            id: item.id,
+            id: state.summary.pricedItems[index].id,
             updateItems: [
               {
                 property: 'vendor',
