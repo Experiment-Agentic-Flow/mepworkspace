@@ -1,4 +1,4 @@
-import { element, by } from "protractor";
+import { element, by, protractor } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
@@ -129,8 +129,15 @@ export class CostLibraryCreationPage {
     }
   };
 
+  public async clearTheCLName() {
+    await this.costLibraryName.click();
+
+    for (let i = 101; i > 0; i--) {
+      await this.costLibraryName.sendKeys(protractor.Key.BACK_SPACE);
+    }
+  };
+
   public async enterCostLibraryname(): Promise<void> {
-    await this.costLibraryName.clear();
     await this.costLibraryName.sendKeys(generateUniqueName());
   };
 
