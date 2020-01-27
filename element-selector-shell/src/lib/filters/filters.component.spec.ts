@@ -44,10 +44,10 @@ describe('FiltersComponent', () => {
         }
       });
     },
-    dispatch() {}
+    dispatch() { }
   };
 
-  const fieldMock = { click: () => {} };
+  const fieldMock = { click: () => { } };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -191,6 +191,7 @@ describe('FiltersComponent', () => {
         spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {
           return of(true);
         });
+        spyOn((component as any).aptrinsicService, 'aptrinsicTrack').and.callFake(() => { });
 
         const event = {
           element: {
@@ -234,7 +235,7 @@ describe('FiltersComponent', () => {
             }
           },
           component: {
-            open: () => {}
+            open: () => { }
           }
         };
 
@@ -282,7 +283,7 @@ describe('FiltersComponent', () => {
           }
         },
         component: {
-          open: () => {}
+          open: () => { }
         }
       };
 
@@ -305,7 +306,7 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testDiscipline_1',
           disciplineName: 'testDiscipline_1',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => { }, remove: () => { } } }
         },
         0
       ],
@@ -321,7 +322,7 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testDiscipline_1',
           disciplineName: 'testDiscipline_2',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => { }, remove: () => { } } }
         },
         0
       ],
@@ -383,7 +384,7 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_1',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => { }, remove: () => { } } }
         },
         0
       ],
@@ -399,7 +400,7 @@ describe('FiltersComponent', () => {
         {
           dropdownValue: 'testFitting_1',
           fittingName: 'testFitting_2',
-          dropdownElement: { classList: { add: () => {}, remove: () => {} } }
+          dropdownElement: { classList: { add: () => { }, remove: () => { } } }
         },
         0
       ],
