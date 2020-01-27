@@ -719,7 +719,7 @@ export class TreeViewComponentMocks {
         component: { expandItem: () => {}, collapseItem: () => {} },
         itemData: TreeViewComponentMocks.manufacturers[0],
         event: { type: eventType.DxClick },
-        itemElement: TreeViewComponentMocks.element
+        itemElement: undefined
       },
       selectedItem: {
         itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
@@ -732,6 +732,35 @@ export class TreeViewComponentMocks {
     return {
       addCssCalls: 0,
       removeCssCalls: 1,
+      deselectCalls: 0,
+      isSelection: false,
+      selection: {
+        itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
+        itemElement: TreeViewComponentMocks.element
+      }
+    };
+  }
+
+  static get clickOnManufacturerNoHTMLElement() {
+    return {
+      event: {
+        node: { expanded: false, key: TreeViewComponentMocks.element.id },
+        component: { expandItem: () => {}, collapseItem: () => {} },
+        itemData: TreeViewComponentMocks.manufacturers[0],
+        event: { type: eventType.DxClick },
+        itemElement: TreeViewComponentMocks.element
+      },
+      selectedItem: {
+        itemData: TreeViewComponentMocks.manufacturers[0].productLineList[1],
+        itemElement: TreeViewComponentMocks.element
+      }
+    };
+  }
+
+  static get clickOnManufacturerNoHTMLElementExpected() {
+    return {
+      addCssCalls: 0,
+      removeCssCalls: 0,
       deselectCalls: 0,
       isSelection: false,
       selection: {
@@ -972,7 +1001,8 @@ export class TreeViewComponentMocks {
       },
       namedItem: () => {
         return TreeViewComponentMocks.elementMock;
-      }
+      },
+      length: 1
     };
     return collectionMock;
   }

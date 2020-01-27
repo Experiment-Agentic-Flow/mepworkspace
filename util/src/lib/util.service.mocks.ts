@@ -11,76 +11,30 @@ import {
 import { SelectableProperties } from './selectable-properties';
 import { MeasureUnit } from './measure-unit';
 
-// TO_DO_RAI check this mock
-
 export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
     return {
       Diameter1Description: [
-        {
-          disabled: false,
-          displayValue: '16',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
-          value: '16'
-        },
-        {
-          disabled: false,
-          displayValue: '50',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: '50',
-          value: '50'
-        },
-        {
-          disabled: false,
-          displayValue: '60',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
-          value: '60'
-        },
-        {
-          disabled: false,
-          displayValue: '89',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: '89',
-          value: '89'
-        },
-        {
-          disabled: false,
-          displayValue: 'Flexible Pipe',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
-          value: 'Flexible Pipe'
-        },
-        {
-          disabled: false,
-          displayValue: 'Pipe',
-          measureUnit: MeasureUnit.none,
-          softSelected: false,
-          sortingValue: undefined,
-          value: 'Pipe'
-        },
-        {
-          disabled: false,
-          displayValue: '1mm',
-          measureUnit: MeasureUnit.mm,
-          softSelected: false,
+        this.generateDiameter({ value: '16', sortingValue: undefined }),
+        this.generateDiameter({ value: '50', sortingValue: '50' }),
+        this.generateDiameter({ value: '60', sortingValue: undefined }),
+        this.generateDiameter({ value: '89', sortingValue: '89' }),
+        this.generateDiameter({
+          value: 'Flexible Pipe',
+          sortingValue: undefined
+        }),
+        this.generateDiameter({ value: 'Pipe', sortingValue: undefined }),
+        this.generateDiameter({
+          value: '1mm',
           sortingValue: '1',
-          value: '1mm'
-        },
-        {
-          disabled: false,
+          measureUnit: MeasureUnit.mm
+        }),
+        this.generateDiameter({
+          value: 'DN15',
           displayValue: 'DN 15',
-          measureUnit: MeasureUnit.DN,
-          softSelected: false,
           sortingValue: '15',
-          value: 'DN15'
-        }
+          measureUnit: MeasureUnit.DN
+        })
       ]
     };
   }
@@ -328,6 +282,40 @@ export class UtilServiceMocks {
     return {
       category: UtilServiceMocks.category,
       component: undefined
+    };
+  }
+
+  /**
+   * Generates diameter with sorting value
+   * @param value string
+   * @param sortingValue string
+   * @param [disabled] = false
+   * @param [softSelected] = false
+   * @param [measureUnit] = MeasureUnit.none
+   * @returns Obj - Returns a specified diameter based on the input data.
+   */
+  private static generateDiameter({
+    value,
+    sortingValue,
+    displayValue,
+    disabled = false,
+    softSelected = false,
+    measureUnit = MeasureUnit.none
+  }: {
+    value: string;
+    displayValue?: string;
+    sortingValue?: string;
+    disabled?: boolean;
+    softSelected?: boolean;
+    measureUnit?: MeasureUnit;
+  }) {
+    return {
+      value,
+      displayValue: displayValue ? displayValue : value,
+      sortingValue,
+      disabled,
+      softSelected,
+      measureUnit
     };
   }
 }
