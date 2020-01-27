@@ -83,6 +83,7 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostLibraryName(): Promise<string> {
+    await browser.sleep(1000);
     return CLCreationGlobals.costLibraryName = await this.costLibraryName.getAttribute('title');
   };
 
@@ -487,6 +488,5 @@ export class CostLibraryCreationPage {
 
   public async clickCostLibraryCreateButton(): Promise<void> {
     await this.createButton.click();
-    // await browserWaitUntilVisibilityOf(systemLevelTablePage.newTablebutton, CostLibraryCreationPage.timeout);
   };
 };
