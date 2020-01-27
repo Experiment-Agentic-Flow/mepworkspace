@@ -25,12 +25,10 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <input type="hidden" attribute attribute-name="Last Modified" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" 
-                i18n-attribute-name="Last Modified@@CostLibrarySettingsComponent_Attributes_LastModified"/>
-            <input type="hidden" attribute attribute-name="Last Modified By" [attribute-value]="library.lastModifiedBy" 
-                i18n-attribute-name="Last Modified By@@CostLibrarySettingsComponent_Attributes_LastModifiedBy"/>
-            <input type="hidden" attribute attribute-name="Created On" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" 
-                i18n-attribute-name="CreatedOn@@CostLibrarySettingsComponent_Attributes_CreatedOn"/>
+            <!-- For strange reason, tl() doesn't work here! -->
+            <input type="hidden" attribute attribute-name="{{myTl('lastModified')}}" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
+            <input type="hidden" attribute attribute-name="{{myTl('lastModifiedBy')}}" [attribute-value]="library.lastModifiedBy" />
+            <input type="hidden" attribute attribute-name="{{myTl('createdOn')}}" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" />
         </attribute-list-panel>
     </div>
 </div>
@@ -53,8 +51,8 @@
                         </div>
                     </div>
                     <div style="text-align: right">
-                        <span style="margin-right: 5px" *ngIf="library.isOnline" i18n="Online@@CostLibrarySettingsComponent_SharingText1" id="online-text">Online</span>
-                        <span style="margin-right: 5px" *ngIf="!library.isOnline" i18n="Offline@@CostLibrarySettingsComponent_SharingText2" id="online-text">Offline</span>
+                        <span style="margin-right: 5px" *ngIf="library.isOnline" id="online-text">{{myTl('online')}}</span>
+                        <span style="margin-right: 5px" *ngIf="!library.isOnline" id="online-text">{{myTl('offline')}}</span>
                     </div>
                 </div>
             </div>

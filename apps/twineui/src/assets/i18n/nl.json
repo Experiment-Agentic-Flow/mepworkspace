@@ -252,8 +252,17 @@
     "filterBlank": "nl - (Blanks)"
   },
   "costLibrarySetting": {
+    "lastModified": "nl - Last Modified",
+    "lastModifiedBy": "nl - Last Modified By",
+    "createdOn": "nl - Created On",
     "costLibrarySharing": "nl - Cost Library Sharing",
-    "allowSharing": "nl - Allow sharing of cost library"
+    "allowSharing": "nl - Allow sharing of cost library",
+    "online": "nl - Online",
+    "offline": "nl - Offline"
+    
+  },
+  "sidePanel": {
+    "close": "nl - Close"
   },
   "itemsContainer": {
     "code": "nl - Item Code",

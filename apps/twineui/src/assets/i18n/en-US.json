@@ -252,8 +252,16 @@
     "filterBlank": "(Blanks)"
   },
   "costLibrarySetting": {
+    "lastModified": "Last Modified",
+    "lastModifiedBy": "Last Modified By",
+    "createdOn": "Created On",
     "costLibrarySharing": "Cost Library Sharing",
-    "allowSharing": "Allow sharing of cost library"
+    "allowSharing": "Allow sharing of cost library",
+    "online": "Online",
+    "offline": "Offline"
+  },
+  "sidePanel": {
+    "close": "Close"
   },
   "itemsContainer": {
     "code": "Item Code",
