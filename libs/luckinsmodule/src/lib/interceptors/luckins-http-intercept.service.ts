@@ -12,7 +12,9 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
   private currentIp: string;
   private customerIdentifier: string;
 
-  constructor(private ipAddressFacade: IpAddressFacade, private customerFacade: CustomerFacade) {
+  constructor(private ipAddressFacade: IpAddressFacade, private customerFacade: CustomerFacade) {}
+
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     this.ipAddressFacade.userIpAddress$.pipe(take(1)).subscribe((ip: string) => (this.currentIp = ip));
     this.customerFacade.companySettings$.pipe(take(1)).subscribe(companySettings => {
       let regionSettings = companySettings.regionSettings as UKSettings;
@@ -23,9 +25,7 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
         this.customerIdentifier = '8C8C00B400A10047B0110000563E01070190160053C64956';
       }
     });
-  }
 
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     finalRequest = request.clone({
       setHeaders: {
