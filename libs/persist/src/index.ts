@@ -1,5 +1,5 @@
 export * from './lib/persist.module';
-export * from './lib/aplication-services/state.service';
+export * from './lib/application-services/state.service';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';
@@ -64,7 +64,6 @@ export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
 export * from './lib/license/models/company-settings.model';
-export * from './lib/license/models/customer-detail.model';
 
 export * from './lib/+state/closeout/closeout.actions';
 export * from './lib/+state/closeout/closeout.effects';

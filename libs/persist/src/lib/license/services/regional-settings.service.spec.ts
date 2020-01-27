@@ -3,27 +3,27 @@ import { RegionalSettingsService } from './regional-settings.service';
 import { USSettings, CASettings } from '../models/company-settings.model';
 import { Region } from '../../+state/license/customer.reducer';
 import { StoreModule } from '@ngrx/store';
-import { StateService } from '../../aplication-services/state.service';
+import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { LuckinsCustomer } from '@hcworkspace/luckinsmodule';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 
-let stateServiceStub: StateService = <any> {
+let stateServiceStub: StateService = <any>{
   createCustomer: () => {}
 };
 
-let customerFacadeStub: CustomerFacade = <any> {
+let customerFacadeStub: CustomerFacade = <any>{
   selectedCustomer$: of()
 };
 
 describe('RegionalSettingsService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [ StoreModule.forRoot({}) ],
+      imports: [StoreModule.forRoot({})],
       providers: [
         RegionalSettingsService,
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: CustomerFacade, useFactory: () => customerFacadeStub} ]
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
+      ]
     })
   );
 
@@ -34,18 +34,15 @@ describe('RegionalSettingsService', () => {
 
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
-    const luckinsCustomer: LuckinsCustomer = {
-      identifier: "12333"
-    }
-    spyOn(stateServiceStub, 'createCustomer').and.returnValue(of(luckinsCustomer));
+    const identifier = '12333';
+    spyOn(stateServiceStub, 'createCustomer').and.returnValue(of(identifier));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
       ukSettings.push(value);
     });
     expect(ukSettings).not.toBeNull();
-    expect(ukSettings[0].luckinsIdentifier).toEqual(luckinsCustomer.identifier);
-
+    expect(ukSettings[0].luckinsIdentifier).toEqual(identifier);
   });
 
   it('should return USSettings typeof object for "US" region', () => {

@@ -3,8 +3,7 @@ import { UKSettings, USSettings, CASettings } from '../models/company-settings.m
 import { Injectable } from '@angular/core';
 import { take, filter, map } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
-import { StateService } from '../../aplication-services/state.service';
-import { LuckinsCustomer } from '@hcworkspace/luckinsmodule';
+import { StateService } from '../../application-services/state.service';
 import { Observable, of } from 'rxjs';
 
 @Injectable({
@@ -25,9 +24,9 @@ export class RegionalSettingsService {
     switch (region) {
       case 'UK': {
         return this.persistStateService.createCustomer(this.accountName).pipe(
-          map((luckinsCustomer: LuckinsCustomer) => {
+          map((identifier: string) => {
             const ukSettings: UKSettings = {
-              luckinsIdentifier: luckinsCustomer.identifier
+              luckinsIdentifier: identifier
             };
             return ukSettings;
           })

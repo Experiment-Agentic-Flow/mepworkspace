@@ -1,4 +1,4 @@
-import { LuckinsSearchService, LuckinsCustomer } from '@hcworkspace/luckinsmodule';
+import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
 import { StateService } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { Injectable } from '@angular/core';
@@ -10,7 +10,7 @@ export class PersistStateService extends StateService {
   constructor(private luckinsService: LuckinsSearchService) {
     super();
   }
-  createCustomer(name: string): Observable<LuckinsCustomer> {
+  createCustomer(name: string): Observable<string> {
     return this.luckinsService.createCustomer(name);
   }
 }

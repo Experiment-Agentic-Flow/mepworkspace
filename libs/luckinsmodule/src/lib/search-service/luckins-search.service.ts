@@ -1,4 +1,3 @@
-import { CustomerDetail } from '@hcworkspace/persist';
 import { catchError } from 'rxjs/operators';
 import { LuckinsHttpClientService } from './../httpclient/luckins-http-client.service';
 import { Injectable, Inject } from '@angular/core';
@@ -12,7 +11,7 @@ import {
   LuckinsItemPriceViewModel
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
-import { LuckinsCustomer } from '../models/luckins-customer.model';
+import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -71,12 +70,15 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
   }
 
-  createCustomer(name: string): Observable<LuckinsCustomer> {
-    const customerDetail: CustomerDetail = {
-      customerName : name
+  createCustomer(customerName: string): Observable<string> {
+    const headers = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      responseType: 'text' as 'json'
     };
     return this.httpClient
-      .post<LuckinsCustomer>(this.luckinsConfig.luckinsURI + '/luckins/customer', customerDetail)
+      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
       .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
   }
 

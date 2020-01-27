@@ -1,5 +1,4 @@
 import { mergeMap, tap } from 'rxjs/operators';
-import { LogsFacade } from './../../../../../logger/src/lib/+state/logs.facade';
 import { CompanySettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
@@ -25,6 +24,7 @@ import { CustomerClaimAdded } from './license.actions';
 import { CompanySettingsService } from '../../license/services/company-settings.service';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class CustomerEffects {
