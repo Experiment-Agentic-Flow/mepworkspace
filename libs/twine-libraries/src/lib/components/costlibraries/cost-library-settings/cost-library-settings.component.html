@@ -6,8 +6,7 @@
             <text-input 
                 [id]="'name-'"
                 [textInput]="name"
-                bind-placeHolder="'Enter a name...'"
-                i18n-bind-placeHolder="Placeholder for Header Name@@CostLibrarySettingsComponent_CostLibraryNamePlaceholder"
+                placeHolder="{{myTl('namePlaceholder')}}"
                 [isCssMedium]="true"
                 [maxLength]="consts.maxLengths.costLibraryName + 1"
                 [title]="toolTipLibraryName"
@@ -25,7 +24,8 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <!-- For strange reason, tl() doesn't work here! -->
+            <!-- For strange reason, tl() doesn't work here! 
+            TODO: LOC date -->
             <input type="hidden" attribute attribute-name="{{myTl('lastModified')}}" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
             <input type="hidden" attribute attribute-name="{{myTl('lastModifiedBy')}}" [attribute-value]="library.lastModifiedBy" />
             <input type="hidden" attribute attribute-name="{{myTl('createdOn')}}" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" />
@@ -37,12 +37,12 @@
         <div class="row">
             <div class="col card">
                 <div class="card-body">
-                    <h1 class="card-title" i18n="Title for sharing in cost library settings@@CostLibrarySettingsComponent_SharingTitle">
-                        {{ 'costLibrarySetting.costLibrarySharing' | transloco }}
+                    <h1 class="card-title">
+                        {{ 'costLibrarySetting.sharingTitle' | transloco }}
                     </h1>
                     <div class="d-flex flex-row justify-content-between align-items-center">
-                        <div i18n="Label for sharing in cost library settings@@CostLibrarySettingsComponent_SharingLabel">
-                            {{ 'costLibrarySetting.allowSharing' | transloco }}
+                        <div>
+                            {{ 'costLibrarySetting.sharingLabel' | transloco }}
                         </div>
                         <div id="toggleOnlineSwitch" tabindex="0" class="toggle-button"
                             (click)="toggleOnline()" (keyup)="onKeyUpOnline($event)">
@@ -60,13 +60,11 @@
         <div class="row">
             <div class="col card">
                 <div class="card-body">
-                    <h1 class="card-title" i18n="Title for managing WBSes in cost library settings@@CostLibrarySettingsComponent_ManageWbsTitle">
-                        Manage Associated WBS
+                    <h1 class="card-title">
+                        {{myTl('manageWbsTitle')}}
                     </h1>
-                    <p class="card-text" i18n="Label for managing WBSes in cost library settings@@CostLibrarySettingsComponent_ManageWbsLabel">
-                        Removing previously associated WBS will 
-                        result in any defined WBS hierarchies also
-                        being removed
+                    <p class="card-text">
+                        {{myTl('manageWbsLabel')}}
                     </p>
                     <div *ngIf="wbsTypes" class="d-flex flex-row flex-wrap">
                         <chip-lite-delete *ngFor="let type of wbsTypes" id="{{type.id}}-wbsType" class="m-1" [label]="type.name" (delete)="onRemoveWbsType(type)"></chip-lite-delete>
@@ -77,12 +75,12 @@
         <div class="row">
             <div class="col card">
                 <div class="card-body">
-                    <h1 class="card-title" i18n="Title for princing in cost library settings@@CostLibrarySettingsComponent_PricingTitle">
-                        Multi-Dimensional Pricing
+                    <h1 class="card-title">
+                        {{myTl('pricingTitle')}}
                     </h1>
                     <div class="d-flex flex-row justify-content-between">
-                        <div i18n="Label for princing in cost library settings@@CostLibrarySettingsComponent_PricingLabel">
-                            Allow items to support multiple prices
+                        <div>
+                            {{myTl('pricingLabel')}}
                         </div>
                         <div id="togglePricingSwitch" tabindex="0" class="toggle-button"
                             (click)="togglePricing()" (keyup)="onKeyUpPricing($event)">
@@ -91,8 +89,8 @@
                         </div>
                     </div>
                     <div style="text-align: right">
-                        <span style="margin-right: 5px" *ngIf="hasCostCenters" i18n="Enabled@@CostLibrarySettingsComponent_PricingText1" id="enabled-text">Enabled</span>
-                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" i18n="Disabled@@CostLibrarySettingsComponent_PricingText2" id="enabled-text">Disabled</span>
+                        <span style="margin-right: 5px" *ngIf="hasCostCenters" id="enabled-text">{{myTl('enabled')}}</span>
+                        <span style="margin-right: 5px" *ngIf="!hasCostCenters" id="enabled-text">{{myTl('disabled')}}</span>
                     </div>
                 </div>
             </div>
@@ -100,13 +98,11 @@
         <div class="row" *ngIf="hasCostCenters">
             <div class="col card">
                 <div class="card-body">
-                    <h1 class="card-title" i18n="Title for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterTitle">
-                        Manage Associated Cost Center/Location
+                    <h1 class="card-title">
+                        {{myTl('manageCostCenterTitle')}}
                     </h1>
-                    <p class="card-text" i18n="Label for managing cost centers in cost library settings@@CostLibrarySettingsComponent_ManageCostCenterLabel">
-                        Removing previously associated Cost Center/
-                        Location will result in any defined cost type
-                        information also being removed
+                    <p class="card-text">
+                        {{myTl('manageCostCenterLabel')}}
                     </p>
 
                     <div *ngIf="costCenters" class="d-flex flex-row flex-wrap">
@@ -120,48 +116,3 @@
 
 <bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
 <bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="cantDisableWarned()"></bs-simple-modal>
-
-<!-- For TypeScript strings -->
-<ng-container>
-    <span hidden id="priceEnabled_title" i18n="@@CostLibrarySettingsComponent_PricingEnabledModal_Title">
-        Multi-Dimensional Pricing Enabled
-    </span>
-    <span hidden id="priceEnabled_para1" i18n="@@CostLibrarySettingsComponent_PricingEnabledModal_Para1">
-        You currently have items in {{library.name}} that are not yet assigned to a cost center or location.
-    </span>
-    <span hidden id="priceEnabled_para2" i18n="@@CostLibrarySettingsComponent_PricingEnabledModal_Para2">
-        To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.
-    </span>
-    <span hidden id="priceEnabled_label" i18n="Input label@@CostLibrarySettingsComponent_PricingEnabledModal_Label">Cost center or location:</span>    
-
-    <span hidden id="removeCenter_title" i18n="@@CostLibrarySettingsComponent_RemoveCostCenter_Title">
-        Confirm Remove Cost Center / Location
-    </span>
-    <span hidden id="removeCenter_para1" i18n="@@CostLibrarySettingsComponent_RemoveCostCenter_Para1">
-        Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.
-    </span>
-    <span hidden id="removeCenter_label" i18n="Input label@@CostLibrarySettingsComponent_RemoveCostCenter_Label">Type "remove" to confirm</span>
-    <span hidden id="removeCenter_remove" i18n="Input text@@CostLibrarySettingsComponent_RemoveCostCenter_Remove">Remove</span>
-
-    <span hidden id="removeLastCenter_title" i18n="@@CostLibrarySettingsComponent_RemoveLastCostCenter_Title">
-        Confirm Reassignment of Cost Type Information
-    </span>
-    <span hidden id="removeLastCenter_para1" i18n="@@CostLibrarySettingsComponent_RemoveLastCostCenter_Para1">
-        Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.
-    </span>
-
-    <span hidden id="cantDisableModal_title" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Title">Unable to Disable Multi-Dimensional Pricing</span>
-    <span hidden id="cantDisableModal_para1" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Para1">
-        Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.
-    </span>
-    <span hidden id="cantDisableModal_para2" i18n="@@CostLibrarySettingsComponent_CantDisableModal_Para2">
-        In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.
-    </span>
-
-    <span hidden id="removeWbs_title" i18n="@@CostLibrarySettingsComponent_RemoveWbs_Title">
-        Confirm Remove WBS
-    </span>
-    <span hidden id="removeWbs_para1" i18n="@@CostLibrarySettingsComponent_RemoveWbs_Para1">
-        Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone.
-    </span>
-</ng-container>

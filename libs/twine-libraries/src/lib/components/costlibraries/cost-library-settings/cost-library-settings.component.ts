@@ -4,7 +4,6 @@ import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
@@ -31,9 +30,6 @@ export class CostLibrarySettingsComponent {
 
     @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
     @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
-
-    // Shortcut
-    LocalizationManager = LocalizationManager;
 
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<{ library: LibraryDataDto, fieldName: string, extra?: any }>();
@@ -203,16 +199,16 @@ export class CostLibrarySettingsComponent {
         const data = new ConfirmModalData();
         data.width = "460px";
 
-        data.title = LocalizationManager.getElementText('priceEnabled_title');
-        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
+        data.title = this.myTl('priceEnabled_title');
+        data.paragraphs = [this.myTl('priceEnabled_para1'), this.myTl('priceEnabled_para2')];
 
-        data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
+        data.inputLabel = this.myTl('priceEnabled_label');
         data.validatorKey = (logic: any) => this.validateCenterNameKey(logic);
         data.validatorBlur = (logic: any) => this.validateCenterNameBlur(logic);
         data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.translation.translate('ok');
 
         this.confirmModal.init(data);
         this.confirmModal.show();
@@ -259,12 +255,12 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "560px";
 
-        data.title = LocalizationManager.getElementText('cantDisableModal_title');
+        data.title = this.myTl('cantDisableModal_title');
         data.paragraphs = [
-            LocalizationManager.getElementText('cantDisableModal_para1'), LocalizationManager.getElementText('cantDisableModal_para2')
+            this.myTl('cantDisableModal_para1'), this.myTl('cantDisableModal_para2')
         ];
 
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.okText = this.translation.translate('ok');
 
         this.simpleModal.init(data);
         this.simpleModal.show();
@@ -307,14 +303,14 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "520px";
 
-        data.title = LocalizationManager.getElementText('removeCenter_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeCenter_para1')];
+        data.title = this.myTl('removeCenter_title');
+        data.paragraphs = [this.myTl('removeCenter_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.myTl('removeCenter_remove');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
@@ -332,14 +328,14 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "620px";
 
-        data.title = LocalizationManager.getElementText('removeLastCenter_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeLastCenter_para1')];
+        data.title = this.myTl('removeLastCenter_title');
+        data.paragraphs = [this.myTl('removeLastCenter_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.translation.translate('ok');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
@@ -371,14 +367,14 @@ export class CostLibrarySettingsComponent {
         const data = new ConfirmModalData();
         data.width = "400px";
 
-        data.title = LocalizationManager.getElementText('removeWbs_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeWbs_para1')];
+        data.title = this.myTl('removeWbs_title');
+        data.paragraphs = [this.myTl('removeWbs_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.myTl('removeCenter_remove');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
