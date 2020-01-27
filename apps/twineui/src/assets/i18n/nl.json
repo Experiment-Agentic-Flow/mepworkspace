@@ -154,6 +154,13 @@
       "CostTypeCantChangeWarningTitle": "nl - Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "nl - Type \"{{value}}\" to confirm "
+    },
+    "costTypeTemplate":{
+      "labor": "nl - Labor",
+      "equipment": "nl - Equipment",
+      "material": "nl - Material",
+      "subcontractor": "nl - Subcontractor",
+      "other": "nl - Other"
     }
   },
   "units": {
@@ -199,8 +206,8 @@
     "fieldMustBeAlphaNumeric": "nl - This field must contain only letters, numbers, and spaces",
     "fieldMustBeSpecial1": "nl - This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
     "fieldMustBeSpecial": "nl - This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
-    "fieldMustBeSpecialAlias": "nl - {{'Alias contains an unsupported character (+-/^*;<>(){}[])'}}",
-    "fieldMustBeSpecialUnit": "nl - {{'Unit contains an unsupported character (+-/^*,;<>(){}[])'}}",
+    "fieldMustBeSpecialAlias": "nl - Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "nl - Unit contains an unsupported character (+-/^*,;<>(){}[])",
     "fieldMustBeSpecial2": "nl - This field must only have letters, numbers, space, or any of -.,_~:#@()",
     "fieldMustBeCtrlCharFree": "nl - This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
     "charNotAllowedUnit": "nl - This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
@@ -229,5 +236,95 @@
     "unitAliasAlreadyExistsinUnit": "nl - Unit is already defined as an alias for Unit {{value}}",
     "aliasAlreadyExistsinUnit": "nl - Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "nl - No matches found"
+  },
+  "costLibrary": {
+    "title": "nl - Cost Libraries",
+    "addButton": "nl - ADD ITEM",
+    "settings": "nl - Settings",
+    "filter": "nl - Filter",
+    "noMatchesFound": "nl - No Matches Found",
+    "panelTitleWbs": "nl - WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "nl - + Add WBS",
+    "panelTitleCc": "nl - COST CENTERS",
+    "addButtonTitleCc": "nl - + Add Cost Center",
+    "filterItemCode": "nl - Item Code",
+    "filterCostCategory": "nl - Cost Category",
+    "filterBlank": "nl - (Blanks)"
+  },
+  "costLibrarySetting": {
+    "costLibrarySharing": "nl - Cost Library Sharing",
+    "allowSharing": "nl - Allow sharing of cost library"
+  },
+  "itemsContainer": {
+    "code": "nl - Item Code",
+    "description": "nl - Description",
+    "takeOffUnit": "nl - Unit",
+    "formulaId": "nl - Description",
+    "costTypes": "nl - Cost Category",
+    "placeHolders": {
+      "code": "nl - Specify a code...",
+      "description": "nl - Provide a brief description...",
+      "takeOffUnit": "nl - Select a formula...",
+      "formulaId": "nl - Select a unit...",
+      "costTypes": "nl - Select one or more categories..."
+    },
+    "comingSoon": "nl - Coming Soon...",
+    "snackbar": {
+      "itemAdded": "nl - Item successfully added",
+      "itemDeleted": "nl - Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "nl - Item successfully duplicated"
+    }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "nl - Costs",
+    "tabTitleWbs": "nl - Work Breakdown Structures",
+    "noCost1": "nl - No Cost Fields",
+    "noCost2": "nl - Try adding a cost category for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "nl - No Cost Information Available",
+    "noCost2FilteredOut": "nl - Try enabling a cost center filter to view information.",
+    "noWbs1": "nl - No WBS Information Available",
+    "noWbs2": "nl - Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "nl - No WBS Information Available",
+    "noWbsTypes2": "nl - Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "nl - Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "nl - (Unassigned)",
+    "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "nl - Filter by Values",
+    "selectAll": "nl - Select All",
+    "clear": "nl - Clear",
+    "ok": "nl - OK",
+    "cancel": "nl - Cancel",
+    "filterByConditions": "nl - Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "nl - None",
+    "FCT_Empty": "nl - Is empty",
+    "FCT_NotEmpty": "nl - Is not empty",
+    "FCT_Contain": "nl - Text contains",
+    "FCT_NotContain": "nl - Text does not contain",
+    "FCT_StartWith": "nl - Text starts with",
+    "FCT_EndWith": "nl - Text ends with",
+    "FCT_Exact": "nl - Text is exactly",
+    "FCT_DateIs": "nl - Date is",
+    "FCT_DateBefore": "nl - Date is before",
+    "FCT_DateAfter": "nl - Date is after",
+    "FCT_Greater": "nl - Greater than",
+    "FCT_GreaterEqual": "nl - Greater than or equal to",
+    "FCT_Less": "nl - Less than",
+    "FCT_LessEqual": "nl - Less than or equal to",
+    "FCT_Equal": "nl - Is equal to",
+    "FCT_NotEqual": "nl - Is not equal to",
+    "FCT_Between": "nl - Is between",
+    "FCT_NotBetween": "nl - Is not between"
+  },
+  "filterCondition": {
+    "value": "nl - Value"
   }
 }

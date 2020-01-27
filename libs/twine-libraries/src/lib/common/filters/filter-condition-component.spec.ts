@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { TestHelper } from "../../../test/TestHelper"
 import * as fc from "./filter-conditions"
 import { FilterConditionComponent } from "./filter-condition-component"
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(FilterConditionComponent.name, () => {
     let component: FilterConditionComponent;
@@ -10,7 +12,7 @@ describe(FilterConditionComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-          imports: [FormsModule],
+          imports: [FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
             FilterConditionComponent
           ]

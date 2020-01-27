@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { HoneycombIndexPage } from "../../../app/pages/honeycomb-index.page";
 import { browser } from "protractor";
 import { UserSettingsPage } from "../pages/user-settings.page";
@@ -38,7 +38,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   const drawingName = 'E1.1 - Trimble WCO';
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await indexPage.clickUserSettingsButton();
     await userSettingsPage.clickMcaaTokenButton();
     await enterMcaaTokenPopUpPage.enterMcaaToken('56A3D6EFC7D3D75F0C99E68688888888');
