@@ -15,6 +15,7 @@ import { Key } from 'wijmo/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
 import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"
+import { TranslocoService } from '@ngneat/transloco';
 
 /**
  * Settings panel for Cost Libraries.
@@ -62,10 +63,15 @@ export class CostLibrarySettingsComponent {
         return this.name.hasValue ? this.name.value : '';
     }
 
-    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
+    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService,
+        private translation: TranslocoService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
     }
+
+    public myTl(key: string): string {
+        return this.translation.translate('costLibrarySetting.' + key);
+      }
 
     ngOnInit() {
         this.service.get().subscribe(
