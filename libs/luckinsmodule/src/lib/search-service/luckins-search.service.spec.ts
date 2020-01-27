@@ -7,7 +7,6 @@ import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
-import { LuckinsCustomer } from '../models/luckins-customer.model';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
@@ -382,23 +381,19 @@ describe('LuckinsSearchService', () => {
 
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
-      let dataResult: LuckinsCustomer;
-      const name: string = "customerName";
+      let result: string;
+      const name: string = 'customerName';
 
-      service.createCustomer(name).subscribe(result => (dataResult = result));
+      service.createCustomer(name).subscribe(identifier => (result = identifier));
 
       const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/customer', name);
 
-      const expectedResult =
-        <LuckinsCustomer> {
-          identifier: "12333"
-        };
+      const expectedIdentifier = '12333';
 
-      testRequest.flush(expectedResult);
-      expect(dataResult).not.toBeNull();
-      expect(dataResult.identifier).toEqual(expectedResult.identifier);
+      testRequest.flush(expectedIdentifier);
+      expect(result).not.toBeNull();
+      expect(result).toEqual(expectedIdentifier);
     });
-
 
     it('should catchError when the httpClient POST throws an error for createCustomer', () => {
       const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
