@@ -121,7 +121,7 @@ export class AppComponent implements OnInit {
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
@@ -135,8 +135,9 @@ export class AppComponent implements OnInit {
 
     this.translation.langChanges$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
+      .subscribe((lang) => {
         this.loadMenuItems();
+        localStorage.setItem('languageId', lang);
       });
 
     this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))

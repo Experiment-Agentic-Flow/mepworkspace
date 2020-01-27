@@ -236,6 +236,10 @@ i.clickable {
     margin-left: 20%;
 }
 
+.default-height {
+    line-height: unset;
+}
+
 ::ng-deep #createEstimateContent ,
 ::ng-deep #editEstimateContent ,
 ::ng-deep #dupeEstimateContent {
