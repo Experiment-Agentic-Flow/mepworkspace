@@ -1,14 +1,14 @@
-import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxDataGridComponent, DxLookupComponent } from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
+import { take, takeWhile, map, filter } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import * as _ from 'lodash';
-import { BehaviorSubject, ReplaySubject } from 'rxjs';
+import { formatDate } from '@angular/common';
 
 export class LocalizedQuantityType {
   id: string;
@@ -63,7 +63,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-
     const config = new NewRowConfig<ScheduleItem>();
     config.newRowPosition = 'bottom';
     config.autoAddNewRow = true;
@@ -137,4 +136,14 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       }
     }
   }
+
+  exportToExcel() {
+    this.scheduleItemsGrid.instance.exportToExcel(false);
+  }
+
+  onExporting(e) {
+    const estimateName = 'myEstName'; //!!!WIP
+    const fileName = `${estimateName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+    e.fileName = fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal character with underscore
+  };
 }

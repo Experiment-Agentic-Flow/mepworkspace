@@ -19,3 +19,9 @@
     </div>
   </div>
 </div>
+
+<div class="footer" *transloco="let t; read:'scheduleitems'">
+  <button *ngIf="scheduleItems.length > 0" type="button" class="btn btn-export" (click)="exportToExcel()" id="schedule-items-grid-export-button">
+    {{ t('exportScheduleItems') }}
+  </button>
+</div>
