@@ -56,7 +56,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly prductStore: Store<fromPSState.FiltersState>,
+    private readonly prductStore: Store<fromPSState.ProductsState>,
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
