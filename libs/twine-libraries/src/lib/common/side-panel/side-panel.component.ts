@@ -68,7 +68,7 @@ export class SidePanelComponent {
   }
 
   onFocusOut(event: FocusEvent) {
-    if (this.focusOutHide && (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement))) {
+    if (this.focusOutHide && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
       this.hide();
     }
   }
