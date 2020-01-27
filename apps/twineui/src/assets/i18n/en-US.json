@@ -154,6 +154,13 @@
       "CostTypeCantChangeWarningTitle": "Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "Type \"delete\" to confirm "
+    },
+    "costTypeTemplate":{
+      "labor": "Labor",
+      "equipment": "Equipment",
+      "material": "Material",
+      "subcontractor": "Subcontractor",
+      "other": "Other"
     }
   },
   "units": {

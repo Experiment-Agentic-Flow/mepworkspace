@@ -135,8 +135,9 @@ export class AppComponent implements OnInit {
 
     this.translation.langChanges$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
+      .subscribe((lang) => {
         this.loadMenuItems();
+        localStorage.setItem('languageId', lang);
       });
 
     this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
