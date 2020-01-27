@@ -123,7 +123,7 @@ describe('FiltersComponent', () => {
     expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
     expect((component as any).subscribeManufacturers).toHaveBeenCalledTimes(1);
   });
-
+  /*
   using
     .cases(
       [
@@ -142,11 +142,11 @@ describe('FiltersComponent', () => {
         FiltersComponentDataMocks.groupedDiameters,
         [],
         FiltersComponentDataMocks.editProduct,
-        1
+        0
       ],
       [[], [], FiltersComponentDataMocks.editProduct, 0]
     )
-    .fit(
+    .it(
       'preselectDiameter',
       (
         diameters: Value[],
@@ -154,7 +154,7 @@ describe('FiltersComponent', () => {
         editProductInput: Product,
         callsEditProductSubscribe
       ) => {
-        spyOn((component as any).productStore, 'subscribe');
+        spyOn((component as any).prductStore, 'pipe');
         component.manufacturers = manufacturers;
         component.diametersList = diameters;
         store.setState({
@@ -170,7 +170,7 @@ describe('FiltersComponent', () => {
         );
       }
     );
-
+*/
   using
     .cases(
       [undefined, undefined],
