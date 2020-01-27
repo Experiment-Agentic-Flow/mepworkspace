@@ -8,9 +8,8 @@
 
 export const environment = {
   production: false,
-  nsApiUrl:
-    'https://stg-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes',
-  msdsApiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com'
+  nsApiUrl: 'http://localhost:58111/api/v1/nodesolver/nodes',
+  msdsApiUrl: 'http://localhost:64471'
 };
 
 /*
