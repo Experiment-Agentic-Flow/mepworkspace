@@ -16,14 +16,22 @@ export class AptrinsicService {
     readonly tagChangeFitting = 'Filters - Change Fitting';
     readonly tagNewFitting = 'New Fitting Selected';
 
+    readonly aptrinsic = 'aptrinsic';
+
+    /**
+     * Creates an instance of aptrinsic service.
+     */
     constructor() {
         this.ChangeFitting = this.tagChangeFitting;
         this.NewFitting = this.tagNewFitting;
     }
 
+    /**
+     * Aptrinsics track
+     * @param event event to record
+     * @param parameters value to record
+     */
     aptrinsicTrack(event, parameters) {
-        // tslint:disable-next-line: no-string-literal
-        window['aptrinsic']('track', event, parameters);
+        window[this.aptrinsic]('track', event, parameters);
     }
-
 }
