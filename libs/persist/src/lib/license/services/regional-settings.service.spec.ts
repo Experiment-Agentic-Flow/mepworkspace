@@ -12,7 +12,7 @@ let stateServiceStub: StateService = <any>{
 };
 
 let customerFacadeStub: CustomerFacade = <any>{
-  selectedCustomer$: of()
+  selectedCustomer$: of(<any>{ accountId: '123', accountName: 'name' })
 };
 
 describe('RegionalSettingsService', () => {

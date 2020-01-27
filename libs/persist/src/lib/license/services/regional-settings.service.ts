@@ -1,34 +1,33 @@
-import { Region, Customer } from '../../+state/license/customer.reducer';
+import { Region } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
 import { Injectable } from '@angular/core';
-import { take, filter, map } from 'rxjs/operators';
+import { filter, map, switchMap } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../application-services/state.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionalSettingsService {
-  accountName: string;
-  constructor(private customerFacade: CustomerFacade, private persistStateService: StateService) {
-    this.customerFacade.selectedCustomer$
-      .pipe(
-        filter(customer => customer != null),
-        take(1)
-      )
-      .subscribe((customer: Customer) => (this.accountName = customer.accountName));
-  }
+  constructor(private customerFacade: CustomerFacade, private persistStateService: StateService) { }
 
   public buildSettings(region: Region): Observable<any> {
     switch (region) {
       case 'UK': {
-        return this.persistStateService.createCustomer(this.accountName).pipe(
-          map((identifier: string) => {
-            const ukSettings: UKSettings = {
-              luckinsIdentifier: identifier
-            };
-            return ukSettings;
+        return combineLatest(
+          this.customerFacade.selectedCustomer$
+        ).pipe(
+          filter(([customer]) => customer != null),
+          switchMap(([customer]) => {
+            return this.persistStateService.createCustomer(customer.accountName).pipe(
+              map((identifier: string) => {
+                const ukSettings: UKSettings = {
+                  luckinsIdentifier: identifier
+                };
+                return ukSettings;
+              })
+            )
           })
         );
       }
