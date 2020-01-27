@@ -49,23 +49,24 @@ export class BsComboBoxComponent extends BaseDropdown {
     return this._selectedItem;
   }
   @Input() set selectedItem(value: any) {
-    if (value && this.items && this.items.length > 0) this.findSelected(value);
+    this._selectedSourceItem = value;
+    this.findSelected(this._selectedSourceItem);
   }
 
   get selectedValue() {
     return this._selectedValue;
   }
   @Input() set selectedValue(value: string) {
-    this.findSelectedValue(value);
+    this._selectedValue = value;
+    this.findSelectedValue(this._selectedValue);
   }
 
   // Copied from combo-box
   focused = false;
-  public isError: boolean = false;
-  public errorArgs: object | string[];
+  hoverErrorIcon = false;
 
   public get hasError() {
-    return this.isError;
+    return this.dropDownErrorCode;
   }
 
   // May follow simple-text-input's
@@ -115,12 +116,10 @@ export class BsComboBoxComponent extends BaseDropdown {
         this.keyPath
       );
 
-    if (this.items && this.items.length > 0) {
-      if (changes.selectedItem && changes.selectedItem.currentValue) {
-        this.findSelected(changes.selectedItem.currentValue);
-      } else if (changes.selectedValue && changes.selectedValue.currentValue) {
-        this.findSelectedValue(changes.selectedValue.currentValue);
-      }
+    if (this._selectedSourceItem) {
+      this.findSelected(this._selectedSourceItem);
+    } else if (this._selectedValue) {
+      this.findSelectedValue(this._selectedValue);
     }
   }
 
@@ -143,7 +142,8 @@ export class BsComboBoxComponent extends BaseDropdown {
     }
 
     if (item.text != undefined) {
-      this.isError = false;
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
     }
   }
 
@@ -161,7 +161,6 @@ export class BsComboBoxComponent extends BaseDropdown {
     */
 
   onClick() {
-    this.isError = false;
   }
 
   onKeyUp(event: KeyboardEvent) {
@@ -169,7 +168,6 @@ export class BsComboBoxComponent extends BaseDropdown {
       // This will flicker the blue line. Still need the line?
       this.focused = true;
       if (this.focused) {
-        this.isError = false;
         document.getElementById(this.id).focus();
       }
       return;
@@ -183,9 +181,10 @@ export class BsComboBoxComponent extends BaseDropdown {
   onFocusOut() {
     this.validateSelectedValue();
     if (this.selectedItem != undefined) {
-      this.isError = false;
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
     }
-    if (!this.hasError && (!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
       this.focused = false;
       this.focusout.emit();
       if (this.OnFocusOutEvent) {
@@ -213,19 +212,29 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
-    let key = this.keyPath ? value[this.keyPath] : value;
-    this._selectedItem = this.items.mustFind(i => i.key == key);
+    if (value && this.items && this.items.length > 0) {
+      let key = this.keyPath ? value[this.keyPath] : value;
+
+      let selectedItem = this.items.find(i => i.key == key)
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
     //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
   private findSelectedValue(value: any) {
-    this._selectedValue = value;
-    if (value && this.items && this.items.length > 0)
-      this._selectedItem = this.items.mustFind(i => i.key == value);
-    else
-      this._selectedItem = undefined;
+    if (value && this.items && this.items.length > 0) {
+      let selectedItem = this.items.find(i => i.key == value) || undefined;
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
   }
 
+  private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
 }

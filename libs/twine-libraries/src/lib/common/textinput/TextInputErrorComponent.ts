@@ -11,13 +11,15 @@ import { TranslocoService } from "@ngneat/transloco";
   ]
 })
 export class TextInputErrorComponent {
-  @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
-  @Input() id: string;
-  @Input() textInput: TextInputLogic;
-  // Use these if input isn't given
-  @Input() code: string;
-  @Input() args: object | string[];
-  @Input() isBubbleErrorToolTip: boolean = false;
+    @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
+    @Input() id: string;
+    @Input() textInput: TextInputLogic;
+    // Use these if input isn't given
+    @Input() code: string;
+    @Input() args: object | string[];
+    @Input() isBubbleErrorToolTip: boolean = false;
+    @Input() focused: boolean = false;
+    @Input() hoverErrorIcon:boolean = false;
 
   constructor(private translation: TranslocoService) { }
 

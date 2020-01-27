@@ -19,6 +19,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   alive = true;
   showDefine: boolean;
   enableTrashIcon: boolean;
+  enableDropdown: boolean;
   selectedBreakdownVal: string;
   constructor(private closeoutFacade: CloseoutFacade) {
     this.onValueChanged = this.onValueChanged.bind(this);
@@ -38,12 +39,16 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
           else if (breakdownTypeSel.toString() === '1') {
             this.selectedBreakdownVal = "Drawing";
           }
+          this.enableDropdown = true;
           this.enableTrashIcon = true;
           this.closeoutFacade.BreakdownDefineDDLShow(true);
           // else { don't believe used
           //   this.closeoutFacade.BreakdownDefineDDLShow(false);
           //   this.enableTrashIcon = false;
           // }
+        }
+        else {
+          this.enableDropdown = true;
         }
       }
     });
@@ -56,6 +61,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
     });
   }
   onValueChanged(e) {
+    this.enableDropdown = false;
     this.enableTrashIcon = true;
     this.breakdownTypeSelected = e.value;
     this.selectedBreakdownVal = e.value;

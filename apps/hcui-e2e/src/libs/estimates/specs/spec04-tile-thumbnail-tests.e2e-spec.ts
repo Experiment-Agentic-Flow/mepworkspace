@@ -1,5 +1,5 @@
 import { createNewEstimates, deleteAllEstimates, deleteEstimate, createNewEstimate } from '../utils/create-view-delete-estimates-helper.util'
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
@@ -14,7 +14,7 @@ describe('Spec04 - TileThumbnailTests:', ()=>{
     const estimateName = generateUniqueName('TileThumbnailTests');
     
     beforeAll(async (done)=>{
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })

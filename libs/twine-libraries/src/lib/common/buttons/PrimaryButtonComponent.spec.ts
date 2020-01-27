@@ -3,6 +3,8 @@ import { RouterTestingModule } from "@angular/router/testing"
 import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
 import { PrimaryButtonComponent } from "./PrimaryButtonComponent"
+import { Router } from "@angular/router";
+import { TextButton } from "./TextButton";
 
 describe(PrimaryButtonComponent.name, () => {
   let component: PrimaryButtonComponent;
@@ -67,5 +69,24 @@ describe(PrimaryButtonComponent.name, () => {
     let elem = helper.getById(`${component.id}Right`);
     expect(elem).toBeDefined();
     expect(elem.innerText).toBe(component.charIcon);
+  });
+
+  it('should navigate to the given router link', () => {
+    component.routerLink = "libraries";
+    fixture.detectChanges();
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.buttonClicked();
+    expect(routerSpy).toHaveBeenCalledWith(['libraries']);
+  });
+
+  
+  it('should call the child component method', () => {
+    TextButton.prototype.buttonClicked = jasmine.createSpy('buttonClicked');
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.buttonClicked();
+    expect(TextButton.prototype.buttonClicked).toHaveBeenCalled();
+    expect(routerSpy).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 import { DrawingsPage } from "../../pages/drawings.page";
@@ -14,7 +14,7 @@ describe('Sepc04 - Redirect to ticksheet page from drawing page test', () => {
   const systemsPage = new SystemsPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     done();
   });

@@ -19,12 +19,11 @@ import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
+import { scheduleItemsRoutes } from '@hcworkspace/schedule-items'
 import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
-import { RedirectGuard } from 'apps/oldtwine/src/redirect.guard';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
-
+import { RedirectGuard } from './services/guards/redirect.guard';
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 

@@ -38,16 +38,16 @@ export class EstimateHelper {
         const createEstimatePage = new CreateEstimatePage();
         
         await createEstimatePage.enterNameInEstimateNameTextbox(estimateName);
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
         await createEstimatePage.enterEstimateIdInEstimateIDTextbox(estimateName);
-        await browser.sleep(5000);             
+        //await browser.sleep(5000);             
 
         await createEstimatePage.clickUsCustomaryUnitsRadioButton();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
         await createEstimatePage.clickCreateEstimateButtonOnPopup();
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
 
@@ -56,10 +56,10 @@ export class EstimateHelper {
         const createEstimatePage = new CreateEstimatePage();
 
         await createEstimatePage.clickCreateEstimateButton();
-        await browser.sleep(5000);
+        await browser.sleep(1000);
 
         await this.helperForCreatingEstimate(EstimateHelper.estimateName);
-        await browser.sleep(5000);
+        //await browser.sleep(5000);
 
     };
 

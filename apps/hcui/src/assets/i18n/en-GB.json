@@ -42,6 +42,7 @@
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
     "estimatorNameRequired": "Estimator name is required",
     "invalidFormatDateAndTime": "The date must have the following format: dd/mm/yyyy",
@@ -145,7 +146,7 @@
   },
   "systems": {
     "title": "Define your systems",
-    "noSystemsPlaceholder": "You don't have any systems yet. \n Click \"Add new system\" to add one to your estimate!",
+    "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be colour-coded by the system of the material you've selected.",
     "addSystem":  "Add system",
     "addThisSystem": "Add this system",
@@ -196,7 +197,10 @@
     "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type"
+    "itemTypePlaceholder": "Enter an item type",
+    "loadError": "Schedule items could not be loaded",
+    "saveError": "Schedule item could not be saved"
+
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -299,6 +303,7 @@
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Prelims",
+      "rateType": "Rate Type",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Prelims Initial Cost",
@@ -349,7 +354,7 @@
     "customItem": {
       "createNewItem": "Create new item",
       "enterName": "Enter name",
-      "choosePicklist": "Choose Picklist",
+      "choosePicklist": "Choose Takeoff List",
       "jobItemRequired": "Job Item is required",
       "itemName": "Item name",
       "itemNameRequired": "Item name is required",
@@ -422,15 +427,10 @@
     "system": "System",
     "drawing": "Drawing",
     "removeSystemBreakdown": "Remove System Breakdown?",
-    "switchToDrawing": "Switch to Drawing Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "switchToSystem": "Switch to System Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "switchBreakdownBtn": "Switch Breakdown",
-    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
-    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
