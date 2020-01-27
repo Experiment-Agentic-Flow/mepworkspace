@@ -1,18 +1,14 @@
-import { async } from "q";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { WBSCreationPage } from "../../wbsCreationWizard/pages/wbs-creation.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { SLTGlobals } from "../../globals/system-level-table-global";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
-const wbsCreationPage = new WBSCreationPage();
 const costTypeTablePage = new CostTypeTablePage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonCostTypeTableData = require('../testData/data.json');
 
@@ -24,17 +20,14 @@ describe("Duplicate cost category name validations", () => {
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
     await costTypeTablePage.getExistingCostCategoryName();
     await costTypeTablePage.clickAddButton();
-    
   });
 
   afterAll(async () => {
     await costTypeTablePage.deleteNewlyAddedRow();
-    const leftNavigationPage = new LeftNavigationPage();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field", async () => {
-    // await browser.sleep(3000);
+  it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field after entering duplicate name", async () => {
     await costTypeTablePage.enterCostCategoryName(CostTypeTableGlobals.existingCostCategoryName);
     expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
