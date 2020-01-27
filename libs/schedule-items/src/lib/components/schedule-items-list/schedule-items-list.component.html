@@ -1,6 +1,7 @@
 <div class="scheduleitems-list" data-test="scheduleitems-list" *transloco="let t; read:'scheduleitems'">
   <div class="scheduleitems-list-grid-holder">
     <dx-data-grid id="scheduleItemsGrid" #scheduleItemsGrid
+      (onExporting)="onExporting($event)"
       [showRowLines]="true" [showBorders]="true" [allowColumnResizing]="true"
       [columnMinWidth]="40" noDataText="{{ t('noItems') }}">
 
