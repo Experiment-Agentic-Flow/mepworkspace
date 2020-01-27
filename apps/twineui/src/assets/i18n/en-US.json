@@ -252,8 +252,40 @@
     "filterBlank": "(Blanks)"
   },
   "costLibrarySetting": {
-    "costLibrarySharing": "Cost Library Sharing",
-    "allowSharing": "Allow sharing of cost library"
+    "namePlaceholder": "Enter a name...",
+    "lastModified": "Last Modified",
+    "lastModifiedBy": "Last Modified By",
+    "createdOn": "Created On",
+    "sharingTitle": "Cost Library Sharing",
+    "sharingLabel": "Allow sharing of cost library",
+    "online": "Online",
+    "offline": "Offline",
+    "manageWbsTitle": "Manage Associated WBS",
+    "manageWbsLabel": "Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+    "pricingTitle": "Multi-Dimensional Pricing",
+    "pricingLabel": "Allow items to support multiple prices",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "manageCostCenterTitle": "Manage Associated Cost Center/Location",
+    "manageCostCenterLabel": "Removing previously associated Cost Center/Location will result in any defined cost type information also being removed",
+    "cantDisableModal_title": "Unable to Disable Multi-Dimensional Pricing",
+    "cantDisableModal_para1": "Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.",
+    "cantDisableModal_para2": "In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.",
+    "priceEnabled_title": "Multi-Dimensional Pricing Enabled",
+    "priceEnabled_para1": "You currently have items in {{library.name}} that are not yet assigned to a cost center or location.",
+    "priceEnabled_para2": "To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.",
+    "priceEnabled_label": "Cost center or location:",
+    "removeCenter_title": "Confirm Remove Cost Center / Location",
+    "removeCenter_para1": "Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.",
+    "removeCenter_label": "Type \"remove\" to confirm",
+    "removeCenter_remove": "Remove",
+    "removeLastCenter_title": "Confirm Reassignment of Cost Type Information",
+    "removeLastCenter_para1": "Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.",
+    "removeWbs_title": "Confirm Remove WBS",
+    "removeWbs_para1": "Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
+  },
+  "sidePanel": {
+    "close": "Close"
   },
   "itemsContainer": {
     "code": "Item Code",
