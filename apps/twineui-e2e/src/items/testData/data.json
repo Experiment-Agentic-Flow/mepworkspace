@@ -1,22 +1,18 @@
 {
   "colorCodeRgb": {
-    "addItemButtonFocussed": "rgb(23,125,182)",
+    "addItemButtonFocused": "rgb(23,125,182)",
     "listItemOnHoverState": "rgb(226,226,231)"
   },
 
   "colorCodeRgba": {
-    "addItemButtonFocussed": "rgb(23, 125, 182, 1)",
+    "addItemButtonFocused": "rgb(23, 125, 182, 1)",
     "listItemOnHoverState": "rgba(226, 226, 231, 1)"
   },
 
   "expectedText": {
     "addItemButtonText": "ADD ITEM",
-    "duplicateText": "Duplicate",
-    "deleteText": "Delete",
-    "itemCodePlaceholderText": "Specify a code...",
-    "itemDescriptionPlaceholderText": "Provide a brief description...",
-    "itemAddedSnackBarText": "Item successfully added",
-    "itemDeletedSnackBarText": "Item successfully deleted"
+    "addSnackBarText": "Item successfully added",
+    "deleteSnackBarText": "Item successfully deleted"
   },
 
   "errorString": {
@@ -24,6 +20,7 @@
   },
 
   "inputText": {
-    "itemdDescription": "sample data"
+    "itemDescription": "Sample data",
+    "itemCode": "1111"
   }
 }

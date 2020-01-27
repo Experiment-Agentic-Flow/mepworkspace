@@ -8,6 +8,7 @@ export class CreateNewCLUtil {
 
   public async createNewCL() {
     await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.clearTheCLName();
     await costLibraryCreationPage.enterCostLibraryname();
     await costLibraryCreationPage.clickOnWBSChip();
     await costLibraryCreationPage.clickMultiPricingToggle();

@@ -1,6 +1,8 @@
-import { element, by, protractor } from "protractor";
+import { element, by, protractor, browser } from "protractor";
 import { ItemsGlobals } from "../../globals/items-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../items/testData/data.json');
@@ -10,27 +12,53 @@ export class ItemsPage {
 
   gearIcon = element(by.id("settingsButton"));
   costLibraryName = element(by.id("bcrumb1"));
-  addItemButton = element(by.css("primary-button[id='add-item']"));
+  addItemButton = element(by.id("add-itemButton"));
+  addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
   itemCodeBar = element.all(by.css("div[id*='codeBar']"));
   itemCodeInputText = element.all(by.css("input[id*=':code']"));
-  itemRow = element.all(by.css("div[class='item-row-container']"));
-  itemCodeError = element(by.id("item--codeError"));
-  newItemRowExpanded = element(by.css("div[class='item-row-container'][id*='ircundefinedexp']"));
-  moreButton = element.all(by.css("button[class='dropdown-toggle d-flex flex-row more-button']"));
-  moreButtonDropDownListItems = element.all(by.css("more-menu > div > ul > li > a"));
-  moreButtonDropDownList = element.all(by.css("ul[id='List']"));
+  itemRow = element.all(by.css("div[class='item-row centerVertical']"));
+  newItemRow = element(by.id("ircundefinedexp"));
+  itemCodeError = element(by.id("item::codeError"));
+  expandCollapseIcon = element(by.css("div[id*=':expand-collapse'] i"));
+  moreButton = element.all(by.id("Button"));
+  moreMenuItems = element.all(by.css("a[id*='bsdropdown-noroute-item-']"));
+  moreMenu = element.all(by.css("ul[id='List']"));
   deleteOption = element.all(by.css("a[title='Delete']"));
   duplicateOption = element.all(by.css("a[title='Duplicate']"));
   itemDescriptionInputText = element(by.css("input[id*=':description']"));
   itemDescriptipnBar = element(by.id("item::descriptionBar"));
   itemDescriptionError = element(by.css("div[id='item::descriptionError']"));
-  tableCostCategoryColumn = element.all(by.css("div[class='column-heading-cell']")).get(4);
-  itemsPageSnackbar = element(by.css("tr td[class='snacktext']"));
-  itemsPageSnackbarUndoButton = element(by.css("td span[id='snackbar-btn-txt']"));
+  snackbar = element(by.css("table[id='snackbar']"));
+  snackbarText = element(by.css("tr td[class='snacktext']"));
+  snackbarUndoButton = element(by.css("td span[id='snackbar-btn-txt']"));
+  costCategoryCombobox = element.all(by.css("button[id*=':costTypesButton']"));
+  costCategoryComboboxValue = element.all(by.css("button[id*=':costTypesButton']"));
+  costCategoryComboboxList = element.all(by.css("ul[id*='costTypesList']"));
+  costCategoryDropdownListItem = element.all(by.css("span[id*='item::costTypesSuggestions-checkbox-label-']"));
+  costTypeTabLabel = element.all(by.css("span[id*=':COSTLABEL']"));
 
+
+  public async isItemRowExpanded(): Promise<boolean> {
+    let result = await this.expandCollapseIcon.getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      return true;
+    }
+    else {
+      return false;
+    };
+  };
 
   public async isNewItemRowDisplayed(): Promise<boolean> {
-    return await this.itemRow.first().isDisplayed().then(() => {
+    return await this.newItemRow.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isCostCategoryComboboxListDisplayed(indexNumber: number): Promise<boolean> {
+    return await this.costCategoryComboboxList.get(indexNumber).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -38,7 +66,7 @@ export class ItemsPage {
   };
 
   public async isSnackBarDisplayed(): Promise<boolean> {
-    return await this.itemsPageSnackbar.isDisplayed().then(() => {
+    return await this.snackbar.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
@@ -46,32 +74,39 @@ export class ItemsPage {
   };
 
   public async isSnackbarUndoButtonDisplayed(): Promise<boolean> {
-    return await this.itemsPageSnackbarUndoButton.isDisplayed().then(() => {
+    return await this.snackbarUndoButton.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
   };
 
-  public async isItemMoreButtonDropdownDisplayed(): Promise<boolean> {
-    return await this.moreButtonDropDownList.first().isDisplayed().then(() => {
+  public async isMoreMenuDisplayed(indexNumber: number): Promise<boolean> {
+    return await this.moreMenu.get(indexNumber).isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
   };
 
-  public async getDropDownListItemTextOfNewlyAddedItemRow(): Promise<string> {
-    return await this.moreButtonDropDownListItems.first().getText();
+  // public async getDropDownListItemTextOfNewlyAddedItemRow(): Promise<string> {
+  //   return await this.moreButtonDropDownListItems.first().getText();
+  // };
+
+  public async getMoreMenuItems(): Promise<any> {
+    return await this.moreMenuItems.getText();
   };
 
-  public async isNewItemRowDisplayedInExpandedState(): Promise<boolean> {
-    return await this.newItemRowExpanded.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
+
+  // public async retrieveAddItemButtonText(): Promise<any> {
+  //   await this.addItemButton.getText().then(async (text) => {
+  //     const retrievedText = await text;
+  //     const a = await retrievedText.split('+');
+  //     await console.log(a);
+  //     const b = await a[1];
+  //     return b;
+  //   })
+  // }
 
   public async isItemCodeFieldBorderBottomBlue(): Promise<boolean> {
     let result = await this.itemCodeBar.getCssValue("border-bottom");
@@ -81,22 +116,6 @@ export class ItemsPage {
     }
 
     else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
-      return true;
-    }
-
-    else {
-      return false;
-    }
-  };
-
-  public async isMoreButtonListItemHighlightedOnHovering(): Promise<boolean> {
-    let result = await this.moreButtonDropDownListItems.first().getCssValue("background-color");
-
-    if (result === jsonItems.colorCodeRgb.listItemOnHoverState) {
-      return true;
-    }
-
-    else if (result === jsonItems.colorCodeRgba.listItemOnHoverState) {
       return true;
     }
 
@@ -124,23 +143,45 @@ export class ItemsPage {
   public async getItemCodeErrorString(): Promise<string> {
     return await this.itemCodeError.getText();
   };
-  
+
   public async getItemDescriptionErrorString(): Promise<string> {
     return await this.itemDescriptionError.getText();
   };
 
-  public async getItemSnackbarText(): Promise<string> {
-    return await this.itemsPageSnackbar.getText();
+  public async getSnackbarText(): Promise<string> {
+    return await this.snackbarText.getText();
   };
 
   public async isAddItemButtonInFocus(): Promise<boolean> {
     let result = await this.addItemButton.getCssValue("background-color");
 
-    if (result === jsonItems.colorCodeRgb.addItemButtonFocussed) {
+    if (result === jsonItems.colorCodeRgb.addItemButtonFocused) {
       return true;
     }
 
-    else if (result === jsonItems.colorCodeRgb.addItemButtonFocussed) {
+    else if (result === jsonItems.colorCodeRgb.addItemButtonFocused) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async doesKeystrokeStopOnReachingMaxLengthPlusOneCharInItemCode(): Promise<boolean> {
+    await this.getItemCode(0);
+    if (ItemsGlobals.itemCode.length === 31) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async doesKeystrokeStopOnReachingMaxLengthPlusOneCharInItemDescription(): Promise<boolean> {
+    await this.getItemCode(0);
+    if (ItemsGlobals.itemCode.length === 301) {
       return true;
     }
 
@@ -151,81 +192,118 @@ export class ItemsPage {
 
   public async clickAddItemButton(): Promise<void> {
     await this.addItemButton.click();
-  };
-
-  public async clickTableColumnHeader(): Promise<void> {
-    await this.tableCostCategoryColumn.click();
+    await browserWaitUntilVisibilityOf(this.newItemRow, ItemsPage.timeout);
   };
 
   public async clickCostLibraryName(): Promise<void> {
     await this.costLibraryName.click();
   };
 
-  public async clickDeleteOptionUnderMoreButton(): Promise<void> {
-    await this.deleteOption.first().click();
+  public async clickItemCodeField(indexNumber: number): Promise<void> {
+    await this.itemCodeInputText.get(indexNumber).click();
   };
 
-  public async clickDuplicateOptionUnderMoreButton(): Promise<void> {
-    await this.duplicateOption.first().click();
+  public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
+    await this.costCategoryCombobox.get(indexNumber).click();
+    await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
+  };
+
+  public async clickCostCategoryDropdownListItem(indexNumber: number): Promise<void> {
+    await this.costCategoryDropdownListItem.get(indexNumber).click();
+  };
+
+  
+  public async isMoreMenuHavingOnHoverState(indexNumber: number): Promise<boolean> {
+    let result = await this.moreMenuItems.get(indexNumber).getCssValue("background-color");
+
+    if (result === jsonItems.colorCodeRgb.listItemOnHoverState) {
+      return true;
+    }
+
+    else if (result === jsonItems.colorCodeRgba.listItemOnHoverState) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async clickMoreDelete(indexNumber: number): Promise<void> {
+    await this.clickMoreButton(0);
+    await this.deleteOption.get(indexNumber).click();
+    await waitForTextToBePresentInElement(this.snackbarText, jsonItems.expectedText.deleteSnackBarText);
+  };
+
+  public async clickMoreDuplicate(indexNumber: number): Promise<void> {
+    await this.clickMoreButton(0);
+    await this.duplicateOption.get(indexNumber).click();
+    await waitForTextToBePresentInElement(this.snackbarText, jsonItems.expectedText.duplicateSnackBarText);
   };
 
   public async getAddItemButtonText(): Promise<string> {
-    return await this.addItemButton.getText();
+    return await this.addItemButtonText.getText();
   };
 
-  public async clickMoreButtonOfAnItemRow(): Promise<void> {
-    await this.moreButton.first().click();
+  public async clickMoreButton(indexNumber: number): Promise<void> {
+    await this.moreButton.get(indexNumber).click();
+    await browserWaitUntilVisibilityOf(this.moreMenu, ItemsPage.timeout);
   };
 
-  async retrieveItemRowCount(): Promise<number> {
+  public async clickSnackBarUndoButton(): Promise<void> {
+    await this.snackbarUndoButton.click();
+  };
+
+  async getItemRowCount(): Promise<number> {
     await this.itemRow.count().then((count) => {
-      ItemsGlobals.retrievedCount = count;
+      ItemsGlobals.retrievedRowCount = count;
     })
-    return ItemsGlobals.retrievedCount;
+    return ItemsGlobals.retrievedRowCount;
   }
 
-  async retrieveItemRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
-    await this.retrieveItemRowCount().then(() => {
-      ItemsGlobals.itemRowCountBeforeAdditionDeletionDuplication = ItemsGlobals.retrievedCount;
+  async getItemRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
+    await this.getItemRowCount().then(() => {
+      ItemsGlobals.itemRowCountBeforeAdditionDeletionDuplication = ItemsGlobals.retrievedRowCount;
     })
     return ItemsGlobals.itemRowCountBeforeAdditionDeletionDuplication;
   }
 
-  async retrieveItemRowCountAfterAdditionDeletionDuplication(): Promise<number> {
-    await this.retrieveItemRowCount().then(() => {
-      ItemsGlobals.itemRowCountAfterAdditionDeletionDuplication = ItemsGlobals.retrievedCount + 1;
+  async getItemRowCountAfterAdditionDeletionDuplication(): Promise<number> {
+    await this.getItemRowCount().then(() => {
+      ItemsGlobals.itemRowCountAfterAdditionDeletionDuplication = ItemsGlobals.retrievedRowCount;
     })
     return ItemsGlobals.itemRowCountAfterAdditionDeletionDuplication;
   }
 
-  
-  public async clearTheItemCodeField() {
-    await this.itemCodeInputText.click();
 
-    for (let i = 31; i > 0; i--) {
-      await this.itemCodeInputText.sendKeys(protractor.Key.BACK_SPACE);
-    }
+  public async clearTheItemCodeField(indexNumber: number) {
+    await this.itemCodeInputText.get(indexNumber).clear();
+
+    // for (let i = 31; i > 0; i--) {
+    //   await this.itemCodeInputText.sendKeys(protractor.Key.BACK_SPACE);
+    // }
   };
 
-  public async enterNewItemCode(itemCode: string = generateUniqueName()) {
-    await this.clearTheItemCodeField();
+  public async enterNewItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
+    await this.clearTheItemCodeField(indexNumber);
     await this.itemCodeInputText.sendKeys(itemCode);
   };
 
-  public async clearTheDescriptionField() {
-    await this.itemDescriptionInputText.click();
+  public async clearTheDescriptionField(indexNumber: number) {
+    await this.itemDescriptionInputText.get(indexNumber).click();
 
     for (let i = 301; i > 0; i--) {
       await this.itemDescriptionInputText.sendKeys(protractor.Key.BACK_SPACE);
     }
   };
 
-  public async enterNewDescription(itemDescription: string = generateUniqueName()) {
-    await this.clearTheDescriptionField();
+  public async enterNewDescription(indexNumber: number, itemDescription: string = generateUniqueName()) {
+    await this.clearTheDescriptionField(indexNumber);
     await this.itemDescriptionInputText.sendKeys(itemDescription);
   };
 
-  public async getItemCode(): Promise<string> {
+  public async getItemCode(indexNumber: number): Promise<string> {
+    await this.itemCodeInputText.get(indexNumber).getText();
     return ItemsGlobals.itemCode = await this.itemCodeInputText.getText();
   };
 
@@ -265,4 +343,23 @@ export class ItemsPage {
     }
   };
 
+  public async getCostCategoryDropdownListItemText(): Promise<void> {
+    this.costCategoryDropdownListItem.first().getText().then((costLabel) => {
+      ItemsGlobals.costTypeTabLabel = costLabel;
+    })
+  };
+
+  // public async 
+
+  // public async getCostTypeSuggestions(): Promise<any> {
+
+  // }
+  
+
+  // public async clickOnComboBoxToOpenOrCloseDropDownList(comboBox, dropDownList): void {
+  //   this.clickCostCategoryField();
+  //   browserWaitHelper.waitForElement(dropDownList);
+  //   browser.driver.switchTo().activeElement().click();
+  //   browserWaitHelper.waitForInvisibilityOfElement(dropDownList);
+  // }
 };

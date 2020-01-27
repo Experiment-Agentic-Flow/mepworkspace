@@ -21,6 +21,10 @@
 
   "expectedText": {
     "defaultCLName": "Cost Library"
+  },
+
+  "inputText": {
+    "costCenterName": "East"
   }
 
 }
