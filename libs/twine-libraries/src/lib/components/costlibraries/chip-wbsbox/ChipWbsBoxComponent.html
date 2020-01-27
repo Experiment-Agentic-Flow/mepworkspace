@@ -2,38 +2,58 @@
 <div *ngIf="isReadOnly" [id]="id" class="chip-wbsbox">
     <div *ngIf="items.length > 0" id="{{id}}-list" class="chips-list">
         <ng-container *ngFor="let item of items">
-            <chip [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event, item)"></chip>
+            <chip [item]="item" (onSave)="updateChipItem($event)" (onRemove)="removeChip($event)"
+                (onClick)="chipClicked($event, item)"></chip>
         </ng-container>
     </div>
     <div *ngIf="items.length < 1" id="wbs-not-available" style="padding-top:8px;">
-      <span class="wbs-not-available">No Work Breakdown Structures (WBS) currently available</span>
+        <span class="wbs-not-available">No Work Breakdown Structures (WBS) currently available</span>
     </div>
 </div>
 <div *ngIf="isVisible && !isReadOnly" [style.height]="'120px'">
-    <label for="{{id}}" *ngIf="includeMagicLabel" id="{{id}}-label" class="chip-wbsbox-title">{{showMagicLabel ? label : "&nbsp;"}}</label>
+    <label for="{{id}}" *ngIf="includeMagicLabel" id="{{id}}-label"
+        class="chip-wbsbox-title">{{showMagicLabel ? label : "&nbsp;"}}</label>
     <!-- These bottom margins may not needed: [style.margin-bottom]="cssMarginBottom"-->
-    <div id="{{id}}" class="chip-costCenter w-100 text-input-div" [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor" (click)="onInputDivFocus()">
-        <div class="text-input-div-border w-100 main-scrollbar" style="display: flex; flex-wrap: wrap; background-color: white; max-width: 100%; max-height: 275px; width: 100% !important; align-items: center;">
-            <chip *ngFor="let item of items" [items]= "items" [item]="item" (onSave)="updateChipItem($event)" (onAllowEditingWhileAdding)="disableEditWhileAdding($event.onResult)" (onRemove)="removeChip($event)" (onClick)="chipClicked($event)"
-                (onRemoveWhileEditing)="removeEditingChip($event)" (onErrorWhileEditing)="errorEditingChip($event)"></chip>
-            <input id="{{id}}-input" #inputElem [(ngModel)]="textInput.value" class="text-input" data-role="tagsinput" autocomplete="off"
-                   [placeholder]="placeHolder" [maxLength]="maxLength + 1" [title]="textInput.value" (focus)="onFocus()" (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
+    <div id="{{id}}" class="chip-costCenter w-100 row text-input-div text-input-div-border"
+        [style.border-bottom]="cssBorderBottom" [style.backgroundColor]="backgroundColor" (click)="onInputDivFocus()">
+        <div class="col w-100 main-scrollbar"
+            style="display: flex; flex-wrap: wrap; background-color: white; max-width: 100%; max-height: 275px; width: 100% !important; align-items: center;">
+            <chip *ngFor="let item of items" [items]="items" [item]="item" (onSave)="updateChipItem($event)"
+                (onAllowEditingWhileAdding)="disableEditWhileAdding($event.onResult)" (onRemove)="removeChip($event)"
+                (onClick)="chipClicked($event)" (onRemoveWhileEditing)="removeEditingChip($event)"
+                (onErrorWhileEditing)="errorEditingChip($event)"></chip>
+            <input id="{{id}}-input" #inputElem [(ngModel)]="textInput.value" class="text-input" data-role="tagsinput"
+                autocomplete="off" [placeholder]="placeHolder" [maxLength]="maxLength + 1" [title]="textInput.value" (focus)="onFocus()"
+                (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
+        </div>
+        <div class="col-auto">
+            <div *ngIf="textInput.hasError && isBubbleErrorToolTip"
+                style="cursor: pointer; padding-right: 16px; padding-top: 4px">
+                <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+                    (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
+            </div>
         </div>
     </div>
     <!-- [style.margin-bottom]="cssMarginBtm"-->
     <div *ngIf="textInput.hasValue && !textInput.hasError">
-        <div id="add-new-cost-center-row" class="add-new-cost-center-row text-input-div-border" (click)="addingCostCenter()" (keyup)="onTabKeyAddCostCenter($event)" tabindex="0">
+        <div id="add-new-cost-center-row" class="add-new-cost-center-row text-input-div-border"
+            (click)="addingCostCenter()" (keyup)="onTabKeyAddCostCenter($event)" tabindex="0">
             <div class="svg-size-small" style="margin: 2px 12px 2px 9px;">
-               <mat-icon id="add-new-cost-center-button" svgIcon="common:addcircle" inline="true"></mat-icon>
+                <mat-icon id="add-new-cost-center-button" svgIcon="common:addcircle" inline="true"></mat-icon>
                 <!-- <mat-icon id="add-new-cost-center-button" fontSet="twine" fontIcon="icon-add-box" style="font-size: 24px;"></mat-icon> -->
             </div>
-            <div id="add-new-cost-center-text" i18n="Add New Cost Center/Location@@CostWbsBox_AddNewCostCenter" class="add-new-cost-center-text">
-                Add New Cost Center/Location
+            <div id="add-new-cost-center-text" i18n="Add New Cost Center/Location@@CostWbsBox_AddNewCostCenter"
+                class="add-new-cost-center-text">
+                {{ 'addCostCenters' | transloco}}
             </div>
         </div>
     </div>
     <!-- [style.margin-bottom]="cssMarginBtmForError"-->
-    <div>
-        <text-input-error id="{{id}}Error" [code]="costCenterErrorCode" [args]="costCenterErrorArgs"></text-input-error>
+    <div class="row">
+        <div class="col">
+            <text-input-error id="{{id}}Error" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
+                [code]="costCenterErrorCode" [args]="costCenterErrorArgs" [focused]="textInput.focused" [hoverErrorIcon]="textInput.hoverErrorIcon">
+            </text-input-error>
+        </div>
     </div>
 </div>

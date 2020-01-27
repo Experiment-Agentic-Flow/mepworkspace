@@ -49,6 +49,7 @@ export * from './lib/+state/authenticate/auth.facade';
 export * from './lib/authenticate/services/httpintercept.service';
 export * from './lib/ticksheet/models/takeoffPart.model';
 export * from './lib/ticksheet/models/newitem-model';
+export * from './lib/ticksheet/models/catalog';
 
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';
@@ -61,6 +62,7 @@ export * from './lib/+state/license/license.effects';
 export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
+export * from './lib/license/models/company-settings.model';
 
 export * from './lib/+state/closeout/closeout.actions';
 export * from './lib/+state/closeout/closeout.effects';

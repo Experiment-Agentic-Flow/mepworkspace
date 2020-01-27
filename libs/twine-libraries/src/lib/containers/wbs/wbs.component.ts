@@ -3,7 +3,7 @@ import { SystemwbsesFacade, WbsEntities, WbsItemsFacade } from '@hcworkspace/twi
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-settings/wbs-settings.component';
-import { Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -94,7 +94,16 @@ export class WbsComponent implements OnInit, OnDestroy {
       }
     });
 
-    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+    this.translation.langChanges$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(() => {
+      if(this.wbsTypeData){
+        this.setBreadcrumbs(this.wbsTypeData.name);
+      }
+    });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    .pipe(takeUntil(this.unsubscribe))
     .subscribe(() => {
       if(this.wbsTypeData){
         this.setBreadcrumbs(this.wbsTypeData.name);
@@ -130,7 +139,7 @@ export class WbsComponent implements OnInit, OnDestroy {
       EditingWbsRow.errorId = 'new';
 
       setTimeout(() => {
-        if (wbsRow.codeInput) {
+        if (wbsRow.codeInput && wbsRow.codeInput.input && wbsRow.codeInput.input.nativeElement) {
           wbsRow.codeInput.input.nativeElement.focus();
         }
       }, 0);

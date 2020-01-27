@@ -2,26 +2,3 @@
     <filter-combobox [id]="'fcb'+row" [filterSource]="data" [selectedOptionsToFilter] ="selectedOptionsToFilter" (searchFilter)="search()" 
         (clearFilter)="clearFilters($event)"></filter-combobox>
 </td>
-
-<!-- Texts for filter condition types -->
-<ng-container>
-    <span hidden id="FCT_None" i18n="@@FCT_None">None</span>
-    <span hidden id="FCT_Empty" i18n="@@FCT_Empty">Is empty</span>
-    <span hidden id="FCT_NotEmpty" i18n="@@FCT_NotEmpty">Is not empty</span>
-    <span hidden id="FCT_Contain" i18n="@@FCT_Contain">Text contains</span>
-    <span hidden id="FCT_NotContain" i18n="@@FCT_NotContain">Text does not contain</span>
-    <span hidden id="FCT_StartWith" i18n="@@FCT_StartWith">Text starts with</span>
-    <span hidden id="FCT_EndWith" i18n="@@FCT_EndWith">Text ends with</span>
-    <span hidden id="FCT_Exact" i18n="@@FCT_Exact">Text is exactly</span>
-    <span hidden id="FCT_DateIs" i18n="@@FCT_DateIs">Date is</span>
-    <span hidden id="FCT_DateBefore" i18n="@@FCT_DateBefore">Date is before</span>
-    <span hidden id="FCT_DateAfter" i18n="@@FCT_DateAfter">Date is after</span>
-    <span hidden id="FCT_Greater" i18n="@@FCT_Greater">Greater than</span>
-    <span hidden id="FCT_GreaterEqual" i18n="@@FCT_GreaterEqual">Greater than or equal to</span>
-    <span hidden id="FCT_Less" i18n="@@FCT_Less">Less than</span>
-    <span hidden id="FCT_LessEqual" i18n="@@FCT_LessEqual">Less than or equal to</span>
-    <span hidden id="FCT_Equal" i18n="@@FCT_Equal">Is equal to</span>
-    <span hidden id="FCT_NotEqual" i18n="@@FCT_NotEqual">Is not equal to</span>
-    <span hidden id="FCT_Between" i18n="@@FCT_Between">Is between</span>
-    <span hidden id="FCT_NotBetween" i18n="@@FCT_NotBetween">Is not between</span>
-</ng-container>

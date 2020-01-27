@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { exportSelectedRows } from "../../utils/export-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -101,7 +101,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [drawingFileName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();

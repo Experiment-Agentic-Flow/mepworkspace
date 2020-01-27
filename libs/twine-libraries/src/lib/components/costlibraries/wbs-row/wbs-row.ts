@@ -8,7 +8,7 @@ import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from "libs/twine-persist/src/lib/CrudService";
 import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager";
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "wbs-row",
@@ -29,7 +29,7 @@ export class WbsRowComponent {
     private _wbstypes: WbsTypeVM[];
 
     //TODO: i18n
-    unassignText = LocalizationManager.getElementText("Unassigned_Wbs");
+    unassignText: string;
     //unassignText = "(unassign)";
 
     //a list of all, or child system wbs items of the type that has focus
@@ -46,16 +46,22 @@ export class WbsRowComponent {
 
     constructor (
         private itemService: CostLibraryItemService,
-        private readonly snackbarService: SnackbarService) {
+        private readonly snackbarService: SnackbarService,
+        private readonly translation: TranslocoService) {
     }
 
     get id() {
         return "wbsType" + this.wbsType.id;
     }
 
+    public myTl(key: string): string {
+        return this.translation.translate('wbsRow.' + key);
+    }
+
     ngOnInit() {
+        this.unassignText = this.myTl('Unassigned_Wbs');
         if (this.collapseChildWbsLists)
-        this.collapseChildWbsLists.subscribe(event => {
+        this.collapseChildWbsLists.subscribe(() => {
             //collapse dropdowns
             for (let ix = 0; ix < this.droplists.length; ix++) {
                 this.droplists[ix] = null;
@@ -105,12 +111,12 @@ export class WbsRowComponent {
     }
 
     // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any = undefined) {
-        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => {}, data);
+    public showSnackbar(message: string, actionType: SnackbarEntryActionType, data: any = undefined) {
+        this.snackbarService.show("wbs-row", SnackbarEntryMessageType.Success, message, actionType, () => {}, data);
     }
 
-    public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
-        this.snackbarService.show("items-container", SnackbarEntryMessageType.Error, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => { if (action) action(data); }, data);
+    public showSnackbarError(message: string, actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
+        this.snackbarService.show("wbs-row", SnackbarEntryMessageType.Error, message, actionType, data => { if (action) action(data); }, data);
     }
 
     onkeydown (e: KeyboardEvent) {
@@ -397,7 +403,7 @@ export class WbsRowComponent {
 
         //incomplete hierarchy
         if (wbs.id && !bottomwbs.id) {
-            this.showSnackbar("WbsRowComponent_IncompleteHierarchyWarning", [], SnackbarEntryActionType.None);
+            this.showSnackbar(this.myTl('incompleteHierarchyWarning'), SnackbarEntryActionType.None);
 
             //display what we got
             this._wbses = tempWbses.slice();
@@ -456,7 +462,7 @@ export class WbsRowComponent {
         },
         error => {
             //let user know
-            this.showSnackbarError("WbsRowComponent_WbsAssignmentUpdateError", [], SnackbarEntryActionType.None);
+            this.showSnackbarError(this.myTl('wbsAssignmentUpdateError'), SnackbarEntryActionType.None);
             console.log("error updating item wbs assignment" + error);
         });
 
