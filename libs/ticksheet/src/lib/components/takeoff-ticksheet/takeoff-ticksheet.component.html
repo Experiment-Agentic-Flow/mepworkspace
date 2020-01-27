@@ -398,7 +398,7 @@
 
                 <div *featureToggle="'TruEst_Takeoff_FullPricing'">
 
-                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="precisionThreeCellBold"
+                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="discountMultiplierPrecisionThreeCellBold"
                     [allowEditing]="false" headerCellTemplate="discountMultiplierHeader">
                   </dxi-column>
 
@@ -541,7 +541,16 @@
                   {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
                 </div>
 
+                <div
+                *dxTemplate="let cell of 'discountMultiplierPrecisionThreeCellBold'"
+                [attr.data-test-row]="cell.rowIndex"
+                [attr.data-test-field]="cell.column.dataField"
+                [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+              >
+              <span *ngIf="cell.data.unitPrice > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
               </div>
+            </div>
+              
             </dx-data-grid>
 
             <div *ngIf="showScaleInstructions" id="drawingScalePanel">
