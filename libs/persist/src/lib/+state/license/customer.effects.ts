@@ -78,7 +78,11 @@ export class CustomerEffects {
           if (!settings.region) {
             settings.region = '' as Region;
           }
-          return new CompanySettingsLoaded(settings);
+          return new CompanySettingsLoaded(<CompanySettings>{
+            region: settings.region,
+            tenant: settings.tenant,
+            regionSettings: settings.regionSettings
+          });
         })
       );
     },
