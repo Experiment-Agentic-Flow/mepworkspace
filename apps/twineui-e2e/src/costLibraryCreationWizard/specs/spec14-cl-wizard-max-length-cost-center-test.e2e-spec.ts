@@ -3,7 +3,6 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();

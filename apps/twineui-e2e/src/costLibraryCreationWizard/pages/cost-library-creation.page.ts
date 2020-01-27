@@ -36,8 +36,7 @@ export class CostLibraryCreationPage {
   costCenterChipRemoveIcon = element.all(by.css("div[class='col w-100 main-scrollbar'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect'] div[class='chip-icon centerVertical']"));
   // costCenterInEdit = element(by.css("text-input[class='chip-edtor']"));
   costCenterInEditBar = element(by.css("div[class='col w-100 main-scrollbar'] chip div[class='text-input-div-medium text-input-div-flat-border']"));
-  costCenterInEditInput = element(by.css("div[class='flexColumnContainer'] chip div [class='text-input-medium ng-valid ng-dirty ng-touched']"))
-
+  costCenterInEditInput = element(by.css("div[class='flexColumnContainer'] chip div [class='text-input-medium ng-valid ng-dirty ng-touched']"));
 
   public async isCreateButtonEnabledDisable(): Promise<boolean> {
     return await this.createButton.isEnabled();
@@ -484,5 +483,10 @@ export class CostLibraryCreationPage {
   public async getEditingCostCenterName(): Promise<string> {
     await browser.sleep(2000);
     return CLCreationGlobals.costCenterName = await this.costCenterInEditInput.getAttribute('placeholder title maxlength');
+  };
+
+  public async clickCostLibraryCreateButton(): Promise<void> {
+    await this.createButton.click();
+    // await browserWaitUntilVisibilityOf(systemLevelTablePage.newTablebutton, CostLibraryCreationPage.timeout);
   };
 };

@@ -3,14 +3,12 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCLCreationData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
-describe("Editing Cost Center Chips Validation", () => {
+describe("Editing Cost Center Chips Duplicate Validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -25,7 +23,7 @@ describe("Editing Cost Center Chips Validation", () => {
     await browser.sleep(3000);
     await costLibraryCreationPage.enableMultiPricingToggle();
     await costLibraryCreationPage.addingANewCCName();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
   });
 
   it("Test02 - Double clicking on a cost center chip should change the respective cost center to display its edit state", async () => {
@@ -36,7 +34,7 @@ describe("Editing Cost Center Chips Validation", () => {
   it("Test03 - User should be allowed to add new cost center by pressing the enter key", async () => {
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await costLibraryCreationPage.addingANewCCNameByPressingEnterKey();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(1)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(1)).toBe(true);
   });
 
   it("Test04 - Upon editing the cost center chips duplicate cost center names are not allowed", async () => {

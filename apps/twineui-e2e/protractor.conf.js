@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'twine@venkatesh.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -61,12 +61,12 @@ exports.config = {
         './src/**/specs/spec12-adding-cost-center-validations-test.e2e-spec.ts',
         './src/**/specs/spec13-duplicate-cost-center-validations-test.e2e-spec.ts',
         './src/**/specs/spec14-cl-wizard-max-length-cost-center-test.e2e-spec.ts',
-        './src/**/spec15-cl-wizard-cost-center-allowed-characters-specialcharacters-validations-test.e2e-spec.ts',
-        './src/**/spec16-cl-wizard-remove-cost-center-validations-test.e2e-spec.ts',
-        './src/**/spec17-cl-wizard-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
-        './src/**/spec18-cl-wizard-editing-cost-center-chips-case-insensitive-validations-test.e2e-spec.ts',
-        './src/**/spec19-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
-        './src/**/spec20-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts'
+        './src/**/specs/spec15-cl-wizard-cost-center-allowed-characters-specialcharacters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec16-cl-wizard-remove-cost-center-validations-test.e2e-spec.ts',
+        './src/**/specs/spec17-cl-wizard-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
+        './src/**/specs/spec18-cl-wizard-editing-cost-center-chips-case-insensitive-validations-test.e2e-spec.ts',
+        './src/**/specs/spec19-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec20-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts'
     ],
 
     suites: {
