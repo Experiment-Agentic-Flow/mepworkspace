@@ -139,8 +139,8 @@
             >
               <div *transloco="let t; read:'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <!-- horizontal scroll in ticksheet datagrid: [useNative]="true" seems to prevent multiple scrollbars -->
+                <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
@@ -460,10 +460,15 @@
                   cellTemplate="commandTemplate"
                   editCellTemplate="commandEditTemplate"
                   [width]="34"
+                  [cssClass]="'editable-cell'"
                 >
                   <div *dxTemplate="let data of 'commandTemplate'" class="delete-row-cell">
                     <div class="delete-row-cell-inner" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                      <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff" />
+                      <i
+                          class="ticons ticons-trash_outline"
+                          id="deleteTakeoffImage"
+                          title="Delete Takeoff"
+                        ></i>
                     </div>
                   </div>
                   <div *dxTemplate="let data of 'commandEditTemplate'">

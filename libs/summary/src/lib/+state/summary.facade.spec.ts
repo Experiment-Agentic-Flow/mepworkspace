@@ -13,15 +13,12 @@ import {
   ApplyPricingUpdate, 
   UpdatePricedItemVendor} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-import { cold } from 'jasmine-marbles';
-
 
 describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
-
-    storeStub = storeStub = <any>{
+    storeStub = <any>{
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }

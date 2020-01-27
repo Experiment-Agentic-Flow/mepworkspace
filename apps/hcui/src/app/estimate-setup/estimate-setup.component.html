@@ -1,7 +1,11 @@
 <div class="flex-container" 
   [ngClass]="{'estimate-setup-container-large': router.url.includes('scheduleitems'),
     'estimate-setup-container' : !router.url.includes('scheduleitems'),
-    'show-assign-schedule' : (scheduleItemsFeatureFlag$ | async) }" >
+    'show-assign-schedule' : ( (scheduleItemsFeatureFlag$ | async) && router.url.includes('systems') ) }" >
+
+  <div *ngIf="router.url.includes('systems') && (scheduleItemsFeatureFlag$ | async)" class="assign-schedule-counteract">
+  </div>
+
   <div class="card" [ngClass]="router.url.includes('scheduleitems') ? 'card-xlarge' : 'card-large'"  >
     <div id="estimateSetupNavigation">
         <div id="innerNavDiv">

@@ -6,7 +6,7 @@
         <text-input #wbsTypeNameInput [id]="'name-'" [textInput]="name" bind-placeHolder="tl('namePlaceholder')"
           [isCssMedium]="true" [maxLength]="consts.maxLengths.wbsHierarchyName + 1" [title]="toolTipWbsName"
           [isCssNoBorder]="true" [escapeKeyReverts]="true" (editingComplete)="changeName()"
-          [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+          [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
         </text-input>
       </h1>
     </div>

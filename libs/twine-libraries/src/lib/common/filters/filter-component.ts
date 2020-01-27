@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges } from "@angular/core";
-import { LocalizationManager } from "../../common/localization/LocalizationManager"
 import { IFilterComponent, FilterSource} from './filter-source'
 import * as fc from "./filter-conditions"
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "filters",
@@ -20,6 +20,8 @@ export class FilterComponent implements IFilterComponent {
     // Can't remove it since UsersComponent uses activeUsers as filtered view
     originalRecordSrc: any[];
 
+    constructor(private readonly translation: TranslocoService) {}
+
     ngOnChanges(changes: SimpleChanges){
         if (changes["source"] && changes["source"].currentValue){
             changes["source"].currentValue.forEach((fs: FilterSource) => fs.filterComponent = this);
@@ -32,7 +34,7 @@ export class FilterComponent implements IFilterComponent {
         const values = Object.values(fc.FilterConditionTypes);
         for (let i = 0; i < values.length / 2; i++){
             let value = values[i];
-            let text = LocalizationManager.getElementText(`FCT_${value}`);
+            let text = this.translation.translate(`filter.FCT_${value}`);
             fc.filterConditionInfos[value].text = text;
         }
     }

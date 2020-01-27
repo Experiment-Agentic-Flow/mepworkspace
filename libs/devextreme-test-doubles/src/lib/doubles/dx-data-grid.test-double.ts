@@ -117,7 +117,11 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowReordering;
   @Input() allowResizing;
   @Input() sortOrder;
+<<<<<<< HEAD
   @Input() groupIndex;
+=======
+  @Input() showEditorAlways;
+>>>>>>> develop
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
