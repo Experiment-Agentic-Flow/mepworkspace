@@ -93,7 +93,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-
+  isGettingPricing = false;
   newRun$ = this.takeoffFacade.newRun$;
 
   appendExistingTakeoff = true;
@@ -284,6 +284,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         });
       }
     });
+
+    this.picklistFacade.isGettingPricing$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(result => (this.isGettingPricing = result));
 
     this.picklistFacade.takeoffPicklistId$
       .pipe(takeWhile(() => this.alive))
@@ -480,8 +484,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
         // this.cancelRun();
-        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
-        this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
+      //  this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
+      //  this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
 
         // this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
         // if (this.initNewRun) {
@@ -822,6 +826,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.userQuantityEdit = true; ///this is a hijack to assign to secondaryPayload userQuantityEdit
         //attribute but will tell takeoff and ticksheet component
         //to call the facade for save takeoff, renaming this attribute to dirtyFlag would be better
+
+        if(event.newData && event.newData.sizeId && typeof event.newData.sizeId !== 'string'){
+          const oldSize = event.newData.sizeId.previousValue;
+          event.newData.sizeId = oldSize;
+          event.newData.unitPrice = event.oldData.unitPrice;
+          event.newData.unitLabor = event.oldData.unitLabor;
+        }
+
         const newRecord = this.consolidateChanges(event.oldData, event.newData);
         if (this.isValidRecord(newRecord)) {
           this.updateRecord(newRecord); //update
@@ -888,6 +900,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isValidRecord(record) {
     if (record) {
       let isValid = true;
+      if(typeof record.sizeId !== "string"){
+        return false;
+      }
       if (
         !record.fittingEntryId ||
         !record.systemId ||
@@ -1346,8 +1361,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
       // make sure click is not in row or in one of the dropdowns in editable row
       if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
-        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) { 
-        this.saveData();
+        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) {
+          if(this.isGettingPricing){
+            this.cancelEdit({cancelBubble: false});
+          } else{
+          this.saveData();
+          }
+
       }
     }
   }
