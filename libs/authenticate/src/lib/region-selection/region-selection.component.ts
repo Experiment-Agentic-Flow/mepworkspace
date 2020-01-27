@@ -1,9 +1,9 @@
 import { CustomerFacade, CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { take, filter } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
-import { Subscription } from 'rxjs';
+
 import { Router } from '@angular/router';
 
 @Component({
@@ -27,28 +27,30 @@ export class RegionSelectionComponent implements OnInit {
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
     return { region: regionKey, localisedRegion: regionValue };
   });
-
-  companySettingsSubscription: Subscription;
-  customerSubscription: Subscription;
   buttonText: string;
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
-  constructor(private customerFacade: CustomerFacade, private router: Router, private translocoService: TranslocoService) {}
+  constructor(
+    private customerFacade: CustomerFacade,
+    private router: Router,
+    private translocoService: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
     this.buttonText = this.translocoService.translate('continue');
 
-    this.customerSubscription = this.customerFacade.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+    this.customerFacade.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
 
-    this.companySettingsSubscription = this.customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+    this.customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
-        this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[companySettings.region];
+        this.selectBoxPlaceholder =
+          this.translocoService.translate('region.selectBoxTextReadOnly') + this.regionsRecord[companySettings.region];
       }
     });
   }
@@ -59,12 +61,7 @@ export class RegionSelectionComponent implements OnInit {
       this.customerFacade.addCompanySettings(this.companySettingsModel);
     }
   }
-
-  ngOnDestroy() {
-    this.companySettingsSubscription.unsubscribe();
-    this.customerSubscription.unsubscribe();
-  }
-
+  
   goToEstimates() {
     this.router.navigate(['estimates']);
   }
