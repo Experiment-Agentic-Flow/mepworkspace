@@ -49,14 +49,16 @@ export class BsComboBoxComponent extends BaseDropdown {
     return this._selectedItem;
   }
   @Input() set selectedItem(value: any) {
-    if (value && this.items && this.items.length > 0) this.findSelected(value);
+    this._selectedSourceItem = value;
+    this.findSelected(this._selectedSourceItem);
   }
 
   get selectedValue() {
     return this._selectedValue;
   }
   @Input() set selectedValue(value: string) {
-    this.findSelectedValue(value);
+    this._selectedValue = value;
+    this.findSelectedValue(this._selectedValue);
   }
 
   // Copied from combo-box
@@ -114,12 +116,10 @@ export class BsComboBoxComponent extends BaseDropdown {
         this.keyPath
       );
 
-    if (this.items && this.items.length > 0) {
-      if (changes.selectedItem && changes.selectedItem.currentValue) {
-        this.findSelected(changes.selectedItem.currentValue);
-      } else if (changes.selectedValue && changes.selectedValue.currentValue) {
-        this.findSelectedValue(changes.selectedValue.currentValue);
-      }
+    if (this._selectedSourceItem) {
+      this.findSelected(this._selectedSourceItem);
+    } else if (this._selectedValue) {
+      this.findSelectedValue(this._selectedValue);
     }
   }
 
@@ -212,19 +212,29 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   private findSelected(value: any) {
     // Doesn't handle undefined/unfound value
-    let key = this.keyPath ? value[this.keyPath] : value;
-    this._selectedItem = this.items.mustFind(i => i.key == key);
+    if (value && this.items && this.items.length > 0) {
+      let key = this.keyPath ? value[this.keyPath] : value;
+
+      let selectedItem = this.items.find(i => i.key == key)
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
     //console.log(`found selected: ${this._selectedItem.text}`);
   }
 
   private findSelectedValue(value: any) {
-    this._selectedValue = value;
-    if (value && this.items && this.items.length > 0)
-      this._selectedItem = this.items.mustFind(i => i.key == value);
-    else
-      this._selectedItem = undefined;
+    if (value && this.items && this.items.length > 0) {
+      let selectedItem = this.items.find(i => i.key == value) || undefined;
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
   }
 
+  private  _selectedSourceItem: any;
   private _selectedItem: BsBaseItem;
   private _selectedValue: string;
 }
