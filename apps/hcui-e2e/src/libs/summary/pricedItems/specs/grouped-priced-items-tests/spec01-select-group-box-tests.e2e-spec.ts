@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -12,7 +12,7 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
     const groupingDropDownList = new GroupingDropDownList();
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await navigateToSummaryPage();
         done();

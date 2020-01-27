@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
@@ -99,7 +99,7 @@ describe('Spec08 - Ungrouped Priced Items - Project total when net price changed
     ]
 
     beforeAll(async (done) => {        
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         
         rolledUpQuantityForRow1 = dataArray[0].quantity + dataArray[1].quantity;

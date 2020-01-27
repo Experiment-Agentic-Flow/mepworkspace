@@ -1,10 +1,10 @@
-import { CustomerFacade, CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
+import { CompanySettings, Customer, RegionRecord } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxiItemComponent } from 'devextreme-angular/ui/nested/item-dxi';
-
 import { Router } from '@angular/router';
+import { StateService } from '../application-services/state.service';
 
 @Component({
   selector: 'mep-region-selection',
@@ -31,7 +31,7 @@ export class RegionSelectionComponent implements OnInit {
   selectBoxPlaceholder: string;
   isRegionSaved: boolean = false;
   constructor(
-    private customerFacade: CustomerFacade,
+    private customerStateService: StateService,
     private router: Router,
     private translocoService: TranslocoService
   ) {}
@@ -40,13 +40,13 @@ export class RegionSelectionComponent implements OnInit {
     this.selectBoxPlaceholder = this.translocoService.translate('region.selectBoxText');
     this.buttonText = this.translocoService.translate('continue');
 
-    this.customerFacade.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
+    this.customerStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
       }
     });
 
-    this.customerFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
+    this.customerStateService.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       if (companySettings.region && companySettings.region.length > 0) {
         this.isRegionSaved = true;
         this.selectBoxPlaceholder =
@@ -58,10 +58,10 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
     if (this.companySettingsModel.region) {
-      this.customerFacade.addCompanySettings(this.companySettingsModel);
+      this.customerStateService.addCompanySettings(this.companySettingsModel);
     }
   }
-  
+
   goToEstimates() {
     this.router.navigate(['estimates']);
   }

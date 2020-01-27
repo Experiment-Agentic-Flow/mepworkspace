@@ -11,6 +11,8 @@ export class LibrariesComponent implements OnInit {
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
+    
     this.cdr.detectChanges();
-  }
+  
+}
 }
