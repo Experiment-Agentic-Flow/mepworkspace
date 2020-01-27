@@ -15,7 +15,7 @@ import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { EditingCostTypeRow } from './editing-cost-type-row';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
-import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
+import { SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -67,7 +67,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   public costTypeNameMinLength = CostTypeDto.constraints.name.minLength;
 
   constructor(private costTypesFacade: CosttypesFacade, private costTypeService: CosttypeService, private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {
-    this.costTypesTemplates = CostTypeTemplates.getTemplates();
   }
 
   ngOnInit() {
@@ -100,12 +99,14 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
+        this.loadCostTypeTemplates();
       });
 
     this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.loadMoreMenu();
+        this.loadCostTypeTemplates();
       });
   }
 
@@ -114,7 +115,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
-  loadMoreMenu(){
+  loadMoreMenu() {
     this.moreMenuItems.clear();
 
     let moreMenuItems = new DropdownItem(this.translation.translate('delete'));
@@ -124,6 +125,32 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     moreMenuItems = new DropdownItem(this.translation.translate('duplicate'));
     moreMenuItems.key = MoreKeys.Duplicate;
     this.moreMenuItems.push(moreMenuItems);
+  }
+
+  loadCostTypeTemplates() {
+    let translocoCostType = {};
+    let translocoCommon = 'costTypes.costTypeTemplate.';
+    translocoCostType["labor"] = `${translocoCommon}labor`;
+    translocoCostType["equipment"] = `${translocoCommon}equipment`;
+    translocoCostType["material"] = `${translocoCommon}material`;
+    translocoCostType["subcontractor"] = `${translocoCommon}subcontractor`;
+    translocoCostType["other"] = `${translocoCommon}other`;
+
+    let costTypeTemplates = [];
+
+    for (let costTypeTemplate of CostTypeTemplates.getTemplates()) {
+      costTypeTemplates.push({
+        ...costTypeTemplate,
+        name: this.translation.translate(translocoCostType[costTypeTemplate.name.toLowerCase()])
+      });
+    }
+
+    this.costTypesTemplates = [...costTypeTemplates];
+    // this.costTypeTemplateId = undefined;
+
+    // setTimeout(() => {
+    //   this.costTypeTemplateId = this.costType.costTypeTemplate.id;
+    // }, 0)
   }
 
   saveOrUpdate() {
@@ -196,7 +223,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   }
 
   templateComboBoxChanged(key: string) {
-    let selectedTemplate = this.costTypesTemplates.find(x => x.id === key);
+    let costTypeTemplates = CostTypeTemplates.getTemplates();
+    let selectedTemplate = costTypeTemplates.find(x => x.id === key);
     if (selectedTemplate) {
       this.costType.costTypeTemplate = selectedTemplate;
       this.saveOrUpdate();
