@@ -3,12 +3,10 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCLCreationData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Duplicate cost center validations", () => {
 
@@ -25,7 +23,7 @@ describe("Duplicate cost center validations", () => {
     await costLibraryCreationPage.enableMultiPricingToggle();
     await costLibraryCreationPage.addingANewCCNameByPressingEnterKey();
     await costLibraryCreationPage.enterDuplicateCostCentername();
-    expect (await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
+    expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - Duplicate check has to be made as son as the user hit enter from the cost center field", async () => {

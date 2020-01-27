@@ -3,12 +3,9 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
-const jsonCLCreationData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Remove Cost Center Chips Validation", () => {
 
@@ -24,7 +21,7 @@ describe("Remove Cost Center Chips Validation", () => {
   it("Test01 - The user should be allowed to add new cost center by clicking on the Add new Cost Center/Location option", async () => {
     await costLibraryCreationPage.enableMultiPricingToggle();
     await costLibraryCreationPage.addingANewCCName();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
   });
 
   it("Test02 - The user should be able to remove a cost center by clicking on delete icon of the respective cost center chip", async () => {
@@ -35,7 +32,7 @@ describe("Remove Cost Center Chips Validation", () => {
 
   it("Test03 - The user should be allowed to add new cost center by clicking on the Add new Cost Center/Location option", async () => {
     await costLibraryCreationPage.addingANewCCName();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
   });
 
   it("Test04 - Ensure that the user is able to remove a cost center chip by clearing the respective cost center's text while editing", async () => {

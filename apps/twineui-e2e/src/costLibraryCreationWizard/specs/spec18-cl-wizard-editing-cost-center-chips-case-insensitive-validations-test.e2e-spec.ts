@@ -3,12 +3,10 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCLCreationData = require('../testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Editing Cost Center Chips Validation", () => {
 
@@ -25,13 +23,13 @@ describe("Editing Cost Center Chips Validation", () => {
     await browser.sleep(3000);
     await costLibraryCreationPage.enableMultiPricingToggle();
     await costLibraryCreationPage.addingANewCCName();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
   });
 
   it("Test02 - User should be allowed to add one more new cost center by pressing the enter key", async () => {
     browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await costLibraryCreationPage.addingANewCCNameByPressingEnterKey();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(1)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(1)).toBe(true);
   });
 
   it("Test03 - Upon editing the cost center chips should be case insensitive", async () => {
@@ -43,7 +41,7 @@ describe("Editing Cost Center Chips Validation", () => {
     expect(await costLibraryCreationPage.isCostCenterFieldInEditBorderBottomRed()).toBe(true);
   });
 
-  it("Test04 -  Duplicate error message should disappear once the user rectifies the error", async () => {
+  it("Test04 -  Verify the duplicate error string on Editing", async () => {
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.duplicateCCName);
   });
 });

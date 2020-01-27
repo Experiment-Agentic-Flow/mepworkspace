@@ -3,11 +3,9 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
-import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
-const jsonCLCreationData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 describe("Editing the Cost Center chip allowed characters and special characters check", () => {
@@ -25,7 +23,7 @@ describe("Editing the Cost Center chip allowed characters and special characters
     await browser.sleep(3000);
     await costLibraryCreationPage.enableMultiPricingToggle();
     await costLibraryCreationPage.addingANewCCName();
-    expect (await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
+    expect(await costLibraryCreationPage.newlyAddedCostCenterChip(0)).toBe(true);
   });
 
   it("Test02 - Leading and trailing spaces should be trimmed by editing the cost center field", async () => {
