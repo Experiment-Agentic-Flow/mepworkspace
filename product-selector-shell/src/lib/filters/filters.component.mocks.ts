@@ -3,6 +3,7 @@
  */
 
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class FiltersComponentDataMocks {
   static get divElement() {
@@ -77,6 +78,13 @@ export class FiltersComponentDataMocks {
     dischargeHead: 'unknown'
   };
 
+  static editProductWithAExistingDiameter = {
+    ...FiltersComponentDataMocks.editProduct,
+    diameter1Description: 'DN125',
+    diameter1DisplayingValue: 'DN 125',
+    diameter1: '139.7'
+  };
+
   static readonly categories = [
     { id: 'BALANCINGVALVE', name: 'Balancing valve' },
     { id: 'BALLVALVE', name: 'Ball valve' },
@@ -118,7 +126,7 @@ export class FiltersComponentDataMocks {
     }
   ];
 
-  static readonly queryDiameters = [
+  static readonly diametersList: Value[] = [
     {
       sortingValue: 26.9,
       type: 'Inches',
@@ -162,6 +170,13 @@ export class FiltersComponentDataMocks {
       dictionary: null
     }
   ];
+  static readonly currentDimaeter = {
+    sortingValue: 139.7,
+    type: 'DN',
+    value: 'DN 125',
+    disabled: true,
+    dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+  };
 
   static readonly groupedDiameters = {
     store: {

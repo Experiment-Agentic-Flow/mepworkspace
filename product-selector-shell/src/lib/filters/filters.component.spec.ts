@@ -123,54 +123,75 @@ describe('FiltersComponent', () => {
     expect((component as any).subscribeDiameters).toHaveBeenCalledTimes(1);
     expect((component as any).subscribeManufacturers).toHaveBeenCalledTimes(1);
   });
-  /*
+
   using
     .cases(
       [
-        FiltersComponentDataMocks.groupedDiameters,
+        FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.editProduct,
+        undefined,
         1
       ],
       [
-        [],
+        FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
-        FiltersComponentDataMocks.editProduct,
+        FiltersComponentDataMocks.editProductWithAExistingDiameter,
+        FiltersComponentDataMocks.currentDimaeter,
+        1
+      ],
+      [
+        FiltersComponentDataMocks.diametersList,
+        FiltersComponentDataMocks.manufacturers,
+        null,
+        undefined,
         0
       ],
       [
-        FiltersComponentDataMocks.groupedDiameters,
-        [],
+        null,
+        FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.editProduct,
+        undefined,
         0
       ],
-      [[], [], FiltersComponentDataMocks.editProduct, 0]
+      [
+        FiltersComponentDataMocks.diametersList,
+        [],
+        FiltersComponentDataMocks.editProduct,
+        undefined,
+        0
+      ],
+      [[], [], FiltersComponentDataMocks.editProduct, undefined, 0]
     )
     .it(
       'preselectDiameter',
       (
-        diameters: Value[],
-        manufacturers: Manufacturer[],
+        diametersList: Value[],
+        manufacturersList: Manufacturer[],
         editProductInput: Product,
-        callsEditProductSubscribe
+        currentDiameter,
+        callsSelectCurrentDiameter
       ) => {
-        spyOn((component as any).prductStore, 'pipe');
-        component.manufacturers = manufacturers;
-        component.diametersList = diameters;
+        spyOn(component as any, 'selectCurrentDiameter').and.callThrough();
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
+          Filters: {
+            ...FiltersComponentDataMocks.mockedState.Filters,
+            diameters: diametersList,
+            manufacturers: manufacturersList
+          },
           Products: {
             ...FiltersComponentDataMocks.mockedState.Products,
             editProduct: editProductInput
           }
         });
-
-        expect((component as any).productStore.subscribe).toHaveBeenCalledTimes(
-          callsEditProductSubscribe
+        expect((component as any).selectCurrentDiameter).toHaveBeenCalledTimes(
+          callsSelectCurrentDiameter
         );
+        expect(component.currentDiameter).toEqual(currentDiameter);
       }
     );
-*/
+
   using
     .cases(
       [undefined, undefined],
@@ -201,17 +222,19 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [undefined, []],
-      [[], []],
+      [undefined, [], 0],
+      [[], [], 0],
       [
         FiltersComponentDataMocks.manufacturers,
-        FiltersComponentDataMocks.manufacturers
+        FiltersComponentDataMocks.manufacturers,
+        1
       ]
     )
     .it(
       'subscribeManufacturers',
-      (manufacturersMock, expectedManufacturerList) => {
-        spyOn((component as any).prductStore, 'dispatch');
+      (manufacturersMock, expectedManufacturerList, callProduct) => {
+        spyOn((component as any).productStore, 'dispatch');
+        spyOn(component as any, 'preselectDiameter');
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
           Filters: {
@@ -221,8 +244,8 @@ describe('FiltersComponent', () => {
         });
         // after we set manufacturer on state the subscribeManufacturers will be called
         expect(component.manufacturers).toEqual(expectedManufacturerList);
-        expect((component as any).prductStore.dispatch).toHaveBeenCalledTimes(
-          1
+        expect((component as any).productStore.dispatch).toHaveBeenCalledTimes(
+          callProduct
         );
       }
     );

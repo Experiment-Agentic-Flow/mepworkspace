@@ -28,7 +28,6 @@ export class ProductSelectorShellComponent implements OnInit {
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
-    private readonly storeProducts: Store<fromPSState.ProductsState>,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>
   ) {}

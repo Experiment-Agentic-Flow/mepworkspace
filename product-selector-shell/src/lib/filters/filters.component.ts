@@ -38,7 +38,7 @@ export class FiltersComponent implements OnInit {
   currentElement: any;
   dropdownContent: any;
   currentCategory: string;
-  currentDiameter: Value;
+  currentDiameter: Value = undefined;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
   searchInput: any;
@@ -56,7 +56,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
-    private readonly prductStore: Store<fromPSState.ProductsState>,
+    private readonly productStore: Store<fromPSState.ProductsState>,
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
@@ -126,17 +126,7 @@ export class FiltersComponent implements OnInit {
     ) {
       return;
     }
-    this.currentDiameter = event.value;
-    const newDiameter = event.value
-      ? event.value.sortingValue
-        ? event.value.sortingValue
-        : event.value.value
-      : undefined;
-    this.filtersStore.dispatch(
-      fromPSShellAction.changeDiameter({
-        newDiameter
-      })
-    );
+    this.selectCurrentDiameter(event.value);
   }
 
   /**
@@ -216,7 +206,48 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  private preselectDiameter() {}
+  // TODO : Refactor this beacuse .value has any type and newDiameter has number type
+  /**
+   * Select current diameter
+   */
+  private selectCurrentDiameter(diameter: Value) {
+    const newDiameter = diameter
+      ? diameter.sortingValue
+        ? diameter.sortingValue
+        : diameter.value
+      : undefined;
+    this.currentDiameter = diameter;
+    this.filtersStore.dispatch(
+      fromPSShellAction.changeDiameter({
+        newDiameter
+      })
+    );
+  }
+
+  /**
+   * Preselect diameter
+   */
+  private preselectDiameter() {
+    if (
+      this.manufacturers &&
+      this.manufacturers.length > 0 &&
+      this.diametersList &&
+      this.diametersList.length > 0 &&
+      !this.currentDiameter
+    ) {
+      this.productStore
+        .pipe(select(fromPSState.getEditProduct))
+        .subscribe(editProduct => {
+          if (editProduct) {
+            const diameter = this.diametersList.find(
+              diameterElement =>
+                diameterElement.value === editProduct.diameter1DisplayingValue
+            );
+            this.selectCurrentDiameter(diameter);
+          }
+        });
+    }
+  }
 
   /**
    * Subscribe to categories selector
@@ -240,7 +271,7 @@ export class FiltersComponent implements OnInit {
           return;
         }
 
-        this.prductStore.dispatch(
+        this.productStore.dispatch(
           fromPSShellAction.setTrimbleIdEditMode({
             trimbleId: UserConfig.trimbleIdEditMode
           })
@@ -252,6 +283,8 @@ export class FiltersComponent implements OnInit {
           data,
           nameof<Manufacturer>('name')
         );
+
+        this.preselectDiameter();
       });
   }
 
@@ -272,8 +305,8 @@ export class FiltersComponent implements OnInit {
           data,
           nameof<Value>('sortingValue')
         );
-
         this.groupedDiameters = this.groupDiameters(this.diametersList);
+        this.preselectDiameter();
       });
   }
 
