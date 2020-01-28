@@ -195,8 +195,6 @@ export class PSEffects {
         )
       ),
       catchError(error => {
-        error = { message: error.message, stack: error.stack };
-
         return of(actions.displayError({ newError: error }));
       })
     )
