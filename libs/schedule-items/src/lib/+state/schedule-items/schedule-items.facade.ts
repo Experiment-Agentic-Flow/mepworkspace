@@ -7,9 +7,17 @@ import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import { map } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable()
 export class ScheduleItemsFacade {
+  private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
+  SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
+
+  setSelectedScheduleItems(items: string[]) {
+    this.SelectedScheduleItems.next(items);
+  }
+
   scheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItems)
   );
