@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 
 let stateServiceStub: StateService = <any>{
-  createCustomer: () => {}
+  createLuckinsCustomer: () => {}
 };
 
 let customerFacadeStub: CustomerFacade = <any>{
@@ -35,7 +35,7 @@ describe('RegionalSettingsService', () => {
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
-    spyOn(stateServiceStub, 'createCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
