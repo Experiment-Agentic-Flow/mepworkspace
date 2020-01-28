@@ -67,7 +67,7 @@ export class TreeViewComponent implements OnInit {
   ngOnInit() {
     this.initialPreselection = true;
     this.productsStore
-      .pipe(select(fromESState.getManufacturers))
+      .pipe(select(fromESState.getTreeViewManufacturers))
       .subscribe(result => {
         // after reading the result from state we must create a deep colone
         // to add the additional needed data
