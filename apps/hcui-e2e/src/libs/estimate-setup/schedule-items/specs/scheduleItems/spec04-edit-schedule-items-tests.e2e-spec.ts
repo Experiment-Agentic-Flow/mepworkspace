@@ -15,7 +15,6 @@ describe('Spec01 - Edit schedule items tests', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-    await browser.sleep(12000)
     await estimateSetupPage.clickScheduleItemsLink();
     await addMultipleItems(0, 1, [
       ['CHWP-1', 'Description01', 'Vertical Inline', '16.97', '2,315.00', 'Count based'],
@@ -39,5 +38,6 @@ describe('Spec01 - Edit schedule items tests', () => {
   it('Test02 ensure that a validation error message is displayed when item type is blank in an already added row', async () => {
     await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.ItemType, '');
     expect(await scheduleItemsPage.getInvalidErrorMessage(0, ScheduleItemsGridColumns.ItemType)).toEqual('Item type is required');
+    await scheduleItemsPage.enterNewValueInGridCell(0, ScheduleItemsGridColumns.ItemType, 'Vertical Inline');
   })
 })
