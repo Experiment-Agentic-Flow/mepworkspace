@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 // Base class for all CRUD services (which can be used in persist layer) based on oldtwine's
@@ -56,12 +56,12 @@ export class CrudService {
   // CRUD impl. (asynchrounous)
   protected getRequest<T>(requestTarget: string): Observable<T> {
     requestTarget = this.getApiUri(requestTarget);
-    return this.client.get<T>(requestTarget, { headers: this.getHeaders });
+    return this.client.get<T>(requestTarget, { headers: this.getHeaders, params: this.getParams});
   }
 
   protected postRequest<T>(requestTarget: string, value: any | undefined): Observable<T> {
     requestTarget = this.getApiUri(requestTarget);
-    return this.client.post<T>(requestTarget, value, { headers: this.getHeaders });
+    return this.client.post<T>(requestTarget, value, { headers: this.getHeaders, params: this.getParams});
   }
 
   // requestTarget could just be entity's id
@@ -69,12 +69,12 @@ export class CrudService {
   protected patchRequest<T>(requestTarget: string, patch: JsonPatch): Observable<T> {
     requestTarget = this.getApiUri(requestTarget);
     //console.log("patchRequest", requestTarget)
-    return this.client.patch<T>(requestTarget, patch.items, { headers: this.getHeaders });
+    return this.client.patch<T>(requestTarget, patch.items, { headers: this.getHeaders, params: this.getParams });
   }
 
   protected deleteRequest<T>(requestTarget: string): Observable<T> {
     requestTarget = this.getApiUri(requestTarget);
-    return this.client.delete<T>(requestTarget, { headers: this.getHeaders });
+    return this.client.delete<T>(requestTarget, { headers: this.getHeaders, params: this.getParams });
   }
 
   // Helpers
@@ -88,6 +88,12 @@ export class CrudService {
   get getHeaders(): HttpHeaders {
     this.headers = this.headers.append('LanguageId', localStorage.getItem('languageId'));
     return this.headers;
+  }
+  protected params = new HttpParams().set('culture', 'en-US');   
+
+  get getParams(): HttpParams {
+    this.params = this.params.set('culture', localStorage.getItem('languageId'));
+    return this.params;
   }
 }
 
