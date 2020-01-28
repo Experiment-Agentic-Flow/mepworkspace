@@ -39,7 +39,8 @@
       "description": "Description",
       "codePlaceholder": "Specify code...",
       "descriptionPlaceholder": "Add description...",
-      "addSuccess": "Wbs Item successfully added."
+      "addSuccess": "Wbs Item successfully added.",
+      "level": "LEVEL"
     },
     "setting": {
       "namePlaceholder": "Enter a name...",
@@ -95,7 +96,7 @@
         "modalPopup": {
           "deleteConfirmationTitle": "Confirm Delete Cost Library",
           "deleteConfirmationDescription": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
-          "deleteText": "Type \"delete\" to confirm "
+          "deleteText": "Type \"{{value}}\" to confirm "
         },
         "snackBar": {
           "successfullyDeleted": "Cost library successfully deleted",
@@ -123,7 +124,7 @@
         "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
         "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
         "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
-        "deleteText": "Type \"delete\" to confirm"
+        "deleteText": "Type \"{{value}}\" to confirm"
       },
       "moreButton": {
         "enableSharing": "Enable WBS Table Sharing",
@@ -153,7 +154,7 @@
       "CostCategoryCantChangeWarningParagraph": "Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
       "CostTypeCantChangeWarningTitle": "Unable to Change Cost Type",
       "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
-      "deleteText": "Type \"delete\" to confirm "
+      "deleteText": "Type \"{{value}}\" to confirm "
     },
     "costTypeTemplate":{
       "labor": "Labor",
@@ -215,9 +216,9 @@
     "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
     "blankFieldNotAllowed": "This field cannot be blank",
     "fieldMustBeNumeric": "This field must be a number",
-    "fieldMustBeNumericInRange": "This field must be a number from {{value}} to {{value}}.",
-    "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{value}}.",
-    "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{value}}.",
+    "fieldMustBeNumericInRange": "This field must be a number from {{minimumValue}} to {{maximumValue}}.",
+    "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{maximumValue}}.",
+    "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{minimumValue}}.",
     "fieldMustBeAlphaNumeric": "This field must contain only letters, numbers, and spaces",
     "fieldMustBeSpecial1": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
     "fieldMustBeSpecial": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
@@ -226,7 +227,7 @@
     "fieldMustBeSpecial2": "This field must only have letters, numbers, space, or any of -.,_~:#@()",
     "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
     "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
-    "nameAlreadyExists": "This name is already in use by another {{value}}",
+    "nameAlreadyExists": "This name is already in use by another {{assetType}}",
     "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
     "fieldIsRequired": "This field is required",
     "chipNameCannotBeBlank": "Name cannot be blank",
@@ -235,7 +236,7 @@
     "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
     "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
     "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
-    "chipNameMaxLength": "Name cannot be more than {{value}} characters long",
+    "chipNameMaxLength": "Name cannot be more than {{maxLength}} characters long",
     "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
     "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",
     "invalidEmailAddress": "Invalid Email Address",
@@ -248,7 +249,7 @@
     "unitAlreadyExists": "Duplicate Units not permitted",
     "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
     "unitAliasAlreadyExists": "Alias is already defined in another unit",
-    "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{value}}",
+    "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found"
   },
