@@ -107,6 +107,9 @@ describe('ESShell Reducer', () => {
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
     }
   };
 

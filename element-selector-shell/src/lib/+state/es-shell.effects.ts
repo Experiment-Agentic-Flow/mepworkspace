@@ -39,7 +39,9 @@ export class ESEffects {
           map(categoriesQueryResult =>
             actions.loadFittingsSuccess({
               fittingsList: categoriesQueryResult.categoriesList,
-              newFitting: categoriesQueryResult.defaultFitting
+              newFitting: action.editComponent
+                ? action.editComponent.attributeSets.item.data.category.toLowerCase()
+                : categoriesQueryResult.defaultFitting
             })
           )
         )
@@ -47,6 +49,42 @@ export class ESEffects {
       catchError(err => of(actions.displayError({ newError: err })))
     )
   );
+
+  //   /**
+  //  * Load manufacturers effect
+  //  */
+  // loadInitialManufacturers$ = createEffect(() =>
+  //   this.actions$.pipe(
+  //     ofType(
+  //       actions.loadFittingsSuccess
+  //     ),
+  //     withLatestFrom(this.store$.select(store => store)),
+  //     switchMap(([action, store]) =>
+  //       this.dataService
+  //         .getManufacturersAndProductLines(store.Filters.discipline, [
+  //           store.Filters.fitting
+  //         ])
+  //         .pipe(
+  //           map(manufacturerQueryResult =>
+  //             manufacturerQueryResult.length !== 0
+  //               ? actions.loadManufacturersSuccess({
+  //                   manufacturers: manufacturerQueryResult,
+  //                   noContent: false,
+  //                   preselectedManufacturer: store.,
+  //                   preselectedProductLine: null
+  //                 })
+  //               : actions.loadManufacturersSuccess({
+  //                   manufacturers: [],
+  //                   noContent: true,
+  //                   preselectedManufacturer: null,
+  //                   preselectedProductLine: null
+  //                 })
+  //           )
+  //         )
+  //     ),
+  //     catchError(err => of(actions.displayError({ newError: err })))
+  //   )
+  // );
 
   /**
    * Load manufacturers effect
@@ -217,7 +255,34 @@ export class ESEffects {
           )
         )
       ),
-      catchError(err => of(actions.displayError({ newError: err })))
+      catchError(err => of(actions.loadToBeEditedComponentFail({ error: err })))
+    )
+  );
+
+  /**
+   * Load edit component fail effect
+   */
+  loadEditComponentFail$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadToBeEditedComponentFail),
+      map(action => {
+        return actions.displayError({ newError: action.error });
+      })
+    )
+  );
+
+  initializeFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(
+        actions.loadToBeEditedComponentSuccess,
+        actions.loadToBeEditedComponentFail
+      ),
+      withLatestFrom(this.store$.select(store => store.EditComponent)),
+      map(([action, store]) => {
+        return actions.initializeFilters({
+          editComponent: store.editComponent
+        });
+      })
     )
   );
 }

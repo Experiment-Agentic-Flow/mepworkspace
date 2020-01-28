@@ -40,7 +40,7 @@
   <div class="dx-field" *ngIf="isFitting && currentFitting">
     <div
       class="dx-field-label"
-      [ngClass]="{ 'text-disabled': categories.length === 1 }"
+      [ngClass]="{ 'text-disabled': categories && categories.length === 1 }"
     >
       {{ t('filters.fittings') }}
     </div>
@@ -51,7 +51,7 @@
         #fitting
         placeholder="{{ t('search/select') }}"
         id="fiitingClearButton"
-        [disabled]="categories.length === 1"
+        [disabled]="categories && categories.length === 1"
         [dataSource]="categories"
         displayExpr="name"
         valueExpr="id"
@@ -62,7 +62,7 @@
         [searchTimeout]="searchTimeoutOption"
         [minSearchLength]="minSearchLengthOption"
         [searchEnabled]="true"
-        (onItemClick)="selectFittingByEvent($event)"
+        (onItemClick)="selectFitting($event)"
         (onInput)="inputValueChange($event, categories)"
         showClearButton="true"
         (onFocusOut)="resetSearchTextOnCloseDropdown(fitting, currentFitting)"

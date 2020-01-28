@@ -31,7 +31,8 @@ import {
   TreeViewState,
   SelectablePropertiesState,
   FiltersState,
-  TrimbleIdState
+  TrimbleIdState,
+  EditComponentState
 } from '../+state/es-shell.reducer';
 import { loadToBeEditedComponent } from '../+state/es-shell.actions';
 import { of } from 'rxjs';
@@ -122,6 +123,9 @@ describe('ElementSelectorShellComponent', () => {
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
     }
   };
 
@@ -158,6 +162,7 @@ describe('ElementSelectorShellComponent', () => {
         SelectableProperties: SelectablePropertiesState;
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
+        EditComponent: EditComponentState;
       }>
     >(Store);
     fixture = TestBed.createComponent(ElementSelectorShellComponent);

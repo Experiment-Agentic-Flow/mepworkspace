@@ -102,12 +102,12 @@ describe('FiltersComponent', () => {
     (component as any).currentFitting = undefined;
 
     const expectedCategories = [
-      { id: 'bend', name: 'Bend' },
-      { id: 'endPiece', name: 'End piece' }
+      { id: 'bend', name: 'en.bend' },
+      { id: 'endpiece', name: 'en.endpiece' }
     ];
-    const expectedCurrentFitting = { id: 'bend', name: 'Bend' };
+    const expectedCurrentFitting = { id: 'bend', name: 'en.bend' };
     const state = {
-      fittingsList: ['bend', 'endPiece'],
+      fittingsList: ['bend', 'endpiece'],
       discipline: 'Piping',
       fitting: 'bend'
     };

@@ -48,6 +48,9 @@ describe('ESEffects', () => {
     },
     TrimbleId: {
       trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
     }
   };
 
@@ -334,7 +337,7 @@ describe('ESEffects', () => {
 
   it('loadFittings$', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters()
+      a: actions.initializeFilters({ editComponent: null })
     });
 
     const service = TestBed.get(FiltersService);
@@ -357,7 +360,7 @@ describe('ESEffects', () => {
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.initializeFilters()
+      a: actions.initializeFilters({ editComponent: null })
     });
 
     const service = TestBed.get(FiltersService);
@@ -404,7 +407,7 @@ describe('ESEffects', () => {
 
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: 'Error' })
+        a: actions.loadToBeEditedComponentFail({ error: 'Error' })
       })
     );
   });
@@ -428,6 +431,20 @@ describe('ESEffects', () => {
             id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
             catalogArticle: {}
           }
+        })
+      })
+    );
+  });
+
+  it('loadEditComponentFail$', () => {
+    actions$ = hot('a', {
+      a: actions.loadToBeEditedComponentFail({ error: 'Error' })
+    });
+
+    expect(esEffects.loadEditComponentFail$).toBeObservable(
+      hot('a', {
+        a: actions.displayError({
+          newError: 'Error'
         })
       })
     );
