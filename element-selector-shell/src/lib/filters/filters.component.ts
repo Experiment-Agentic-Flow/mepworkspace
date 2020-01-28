@@ -12,6 +12,7 @@ import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { FiltersService } from './filters.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'app-filters',
@@ -36,49 +37,32 @@ export class FiltersComponent implements OnInit {
   inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly editCompStore: Store<
-      fromESShellReducer.EditComponentState
-    >,
-    private readonly filterService: FiltersService
+    private readonly filterService: FiltersService,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
-    this.filtersStore.dispatch(fromESShellAction.initializeFilters());
-
     this.filtersStore
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
-        this.filterService
-          .translateCategories(data.fittingsList)
-          .subscribe(translatedData => {
-            this.categories = translatedData;
-
-            if (this.categories && data.fitting) {
-              this.editCompStore
-                .pipe(select(fromESShellReducer.getEditComponent))
-                .subscribe(editComponent => {
-                  if (editComponent) {
-                    const foundCategory = this.categories.find(
-                      category =>
-                        category.id ===
-                        editComponent.attributeSets.item.data.category.toLowerCase()
-                    );
-                    if (foundCategory) {
-                      this.selectFitting(foundCategory);
-                    }
-                  }
-                });
-
-              if (this.currentFitting) {
-                this.currentFitting =
-                  this.categories.find(f => f.id === data.fitting) ||
-                  this.categories[0];
-              }
-              if (UserConfig.pipesCategory === data.fitting) {
-                this.isFitting = false;
-              }
-            }
+        if (data.fittingsList && data.fittingsList.length > 0) {
+          this.categories = data.fittingsList.map(fitting => {
+            return {
+              id: fitting,
+              name: this.translocoService.translate(fitting)
+            };
           });
+        }
+        if (this.categories && data.fitting) {
+          this.currentFitting =
+            this.categories.find(f => {
+              return f.id === data.fitting;
+            }) || this.categories[0];
+
+          if (UserConfig.pipesCategory === data.fitting) {
+            this.isFitting = false;
+          }
+        }
       });
 
     if (util.disciplines && util.disciplines.length > 0) {
@@ -109,29 +93,26 @@ export class FiltersComponent implements OnInit {
     }
   }
 
-  selectFitting(fitting: { id: string; name: string }) {
-    if (
-      !this.currentFitting ||
-      (this.currentFitting && this.currentFitting.name !== fitting.name)
-    ) {
-      this.currentFitting = fitting;
-      this.filtersStore.dispatch(
-        fromESShellAction.changeFitting({
-          newFitting: fitting.id
-        })
-      );
-    }
-  }
-
   /**
    * Selects fitting
    * TO_DO RAI duplicate code with selectDiscipline
    */
-  selectFittingByEvent(event: any) {
+  selectFitting(event: any) {
     if (!event.itemData) {
       return;
     }
-    this.selectFitting(event.itemData);
+
+    if (
+      !this.currentFitting ||
+      (this.currentFitting && this.currentFitting.name !== event.itemData.name)
+    ) {
+      this.currentFitting = event.itemData;
+      this.filtersStore.dispatch(
+        fromESShellAction.changeFitting({
+          newFitting: event.itemData.id
+        })
+      );
+    }
   }
 
   /**

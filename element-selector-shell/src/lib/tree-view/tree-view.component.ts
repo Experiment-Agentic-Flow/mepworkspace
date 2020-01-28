@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import * as fromESState from '../+state/es-shell.reducer';
 import { Store, select } from '@ngrx/store';
 import * as _ from 'lodash';
@@ -59,11 +59,13 @@ export class TreeViewComponent implements OnInit {
   searchValue = this.emptyString;
   selectedRowElement: any;
   private isSelection = false;
+  private initialPreselection = false;
 
   /**
    * on init
    */
   ngOnInit() {
+    this.initialPreselection = true;
     this.productsStore
       .pipe(select(fromESState.getManufacturers))
       .subscribe(result => {
@@ -89,36 +91,12 @@ export class TreeViewComponent implements OnInit {
           this.manufacturers = this.placeGenericManufacturer(
             data.manufacturers
           );
-          this.editCompStore
-            .pipe(select(fromESState.getEditComponent))
-            .subscribe(editComponent => {
-              if (editComponent) {
-                const selectedManufacturer = this.manufacturers.find(
-                  manufacturer =>
-                    manufacturer.id ===
-                    editComponent.attributeSets.item.data.manufacturer
-                );
-                if (
-                  selectedManufacturer &&
-                  selectedManufacturer.productLineList &&
-                  selectedManufacturer.productLineList.length > 0
-                ) {
-                  const selectedProductLine = selectedManufacturer.productLineList.find(
-                    productline =>
-                      productline.id ===
-                      editComponent.attributeSets.item.data.productLine
-                  );
-                  if (selectedProductLine) {
-                    this.selectedProductLine = selectedProductLine;
-                    this.filtersStore.dispatch(
-                      fromESShellAction.changeProductLine({
-                        newSelectedProductLine: selectedProductLine.id
-                      })
-                    );
-                  }
-                }
-              }
-            });
+          if (this.initialPreselection) {
+            this.preselectProductLine();
+            this.initialPreselection = false;
+          } else {
+            this.selectedProductLine = this.emptyProductLine;
+          }
         }
         data.noContent
           ? this.handlerService.noDataError()
@@ -133,6 +111,34 @@ export class TreeViewComponent implements OnInit {
           this.deselectElement();
         }
         this.showLoadingScreenOnTreeView = showState;
+      });
+  }
+
+  preselectProductLine() {
+    this.editCompStore
+      .pipe(select(fromESState.getEditComponent))
+      .subscribe(editComponent => {
+        if (editComponent) {
+          const selectedManufacturer = this.manufacturers.find(
+            manufacturer =>
+              manufacturer.id ===
+              editComponent.attributeSets.item.data.manufacturer
+          );
+          if (
+            selectedManufacturer &&
+            selectedManufacturer.productLineList &&
+            selectedManufacturer.productLineList.length > 0
+          ) {
+            const selectedProductLine = selectedManufacturer.productLineList.find(
+              productline =>
+                productline.id ===
+                editComponent.attributeSets.item.data.productLine
+            );
+            if (selectedProductLine) {
+              this.selectItem({ itemData: selectedProductLine });
+            }
+          }
+        }
       });
   }
 
@@ -154,13 +160,6 @@ export class TreeViewComponent implements OnInit {
         })
       );
     }
-  }
-
-  /**
-   * Resets current selection when list content changes
-   */
-  resetList() {
-    this.selectedProductLine = this.emptyProductLine;
   }
 
   /**
@@ -408,6 +407,15 @@ export class TreeViewComponent implements OnInit {
   onSearchValueChange() {
     if (!this.isSelection && this.selectedRowElement) {
       this.deselectElement();
+    }
+  }
+
+  /**
+   * When tree view content is ready, we expand the tree view if a productline is preselected
+   */
+  onContentReady(event: any) {
+    if (this.selectedProductLine.id) {
+      event.component.expandItem(this.selectedProductLine.manufacturerId);
     }
   }
 

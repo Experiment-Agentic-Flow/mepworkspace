@@ -166,11 +166,27 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>(
   'TreeView'
 );
 
-export const getManufacturers = createSelector(
+/**
+ * categories selector
+ */
+export const getManufacturers2 = createSelector(
   getTreeViewState,
-  (state: TreeViewState) => ({
-    manufacturers: state.manufacturers,
-    noContent: state.noContent
+  (state: TreeViewState) => state.manufacturers
+);
+/**
+ * categories selector
+ */
+export const getManufacturers3 = createSelector(
+  getTreeViewState,
+  (state: TreeViewState) => state.noContent
+);
+
+export const getManufacturers = createSelector(
+  getManufacturers2,
+  getManufacturers3,
+  (manufacturers: Manufacturer[], noContent) => ({
+    manufacturers,
+    noContent
   })
 );
 
@@ -337,6 +353,13 @@ const editComponentReducer = createReducer(
     (state, { editComponent }): EditComponentState => ({
       ...state,
       editComponent
+    })
+  ),
+  on(
+    ESActions.loadToBeEditedComponentFail,
+    (state): EditComponentState => ({
+      ...state,
+      editComponent: null
     })
   )
 );

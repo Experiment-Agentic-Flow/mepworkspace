@@ -42,12 +42,12 @@
     displayExpr="name"
     [searchExpr]="['name', 'tags']"
     (onItemClick)="onItemClick($event)"
+    (onContentReady)="onContentReady($event)"
     (onItemRendered)="onItemRendered($event)"
     (searchValueChange)="onSearchValueChange()"
     [noDataText]="
       showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
     "
-    (itemsChange)="resetList()"
     [focusStateEnabled]="productLinesAreDisplayed()"
   ></dx-tree-view>
   <contentselectorworkspacenew-list-loading-screen

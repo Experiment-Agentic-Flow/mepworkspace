@@ -107,7 +107,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'doubleTee',
+    'doubletee',
     [
       {
         propertyName: 'Type',
@@ -137,7 +137,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'endPiece',
+    'endpiece',
     [
       {
         propertyName: 'Type',
@@ -172,7 +172,7 @@ export const categories: Map<string, Property[]> = new Map([
     ]
   ],
   [
-    'saddleRoundRound',
+    'saddleroundround',
     [
       {
         propertyName: 'Type',
