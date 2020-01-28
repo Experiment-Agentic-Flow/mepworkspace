@@ -16,11 +16,16 @@ export class LuckinsEffects {
     private luckinsFacade: LuckinsFacade
   ) {}
 
-  loadError$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(LuckinsActions.luckinsLoadError),
-      tap(action => this.luckinsService.setError(action.payload))
-    )
+  loadError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LuckinsActions.luckinsLoadError),
+        map(action => action.payload),
+        tap(error => {
+          this.luckinsService.setError(error);
+        })
+      ),
+    { dispatch: false }
   );
 
   checkForPriceUpdates$ = createEffect(() =>
