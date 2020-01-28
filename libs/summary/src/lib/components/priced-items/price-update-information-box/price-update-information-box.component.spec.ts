@@ -51,6 +51,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.isLuckinsPriceUpdateFailed$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
@@ -61,7 +62,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       const infoBoxStub = fixture.debugElement
                 .queryAll(By.directive(InfoBoxTestDoubleComponent))
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
-
 
       expect(infoBoxStub.boxType).toBe('info');
     });
@@ -182,6 +182,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.isUKLicense$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
@@ -235,6 +238,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateFailed$ = of(false);
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Failed);
