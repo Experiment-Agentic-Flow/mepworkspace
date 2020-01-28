@@ -28,13 +28,13 @@ class RouterLinkTestDoubleDirective {
   @Component({ template: '', selector: 'mep-equipmenttab' })
   class EquipmentMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() equipmentPayloadModel: EquipmentPayloadModel;
+    @Input() payloadModel: EquipmentPayloadModel;
   }
 
   @Component({ template: '', selector: 'mep-getab' })
   class GetabMockComponent {
     @Input() currencySymbol$: Observable<string>;
-    @Input() generalExpensePayloadModel: GeneralExpensePayloadModel;
+    @Input() payloadModel: GeneralExpensePayloadModel;
   }
 
   @Component({ template: '', selector: 'mep-subgrouplist' })
@@ -404,8 +404,6 @@ describe('CloseoutComponent', () => {
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
   });
 
-
-
   it('should save general labor calc burden', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
       id: string; estimateId: string;
@@ -459,8 +457,6 @@ describe('CloseoutComponent', () => {
     component.onSaveLabor(laborPayloadModel);
     expect(closeoutFacade.saveLabor).toHaveBeenCalled();
   });
-
-
 
   it('should update footer nav for mep-crewrate', () => {
     const callingComponentMock = 'mep-crewrate';
@@ -577,79 +573,6 @@ describe('CloseoutComponent', () => {
 
   });
 
-  // it('should showPreviousPanel when labor passed', () => {
-
-  //   const panel = 'labor'
-  //   component.selectedPanel = panel;
-
-  //   const callingComponentMock = 'mep-crewrate';
-  //   component.callingComponetRef = callingComponentMock;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when equipment passed', () => {
-
-  //   const panel = 'equipment'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when ge passed', () => {
-
-  //   const panel = 'ge'
-  //    component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-  // it('should showPreviousPanel when subContractors passed', () => {
-
-  //   const panel = 'subContractors'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-  // it('should showPreviousPanel when final passed', () => {
-
-  //   const panel = 'final'
-  //   component.selectedPanel = panel;
-  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-  //   component.showPreviousPanel();
-
-
-  //   expect(spyshowLabor).toBeTruthy();
-
-  // });
-
-
-
   it('should showNextPanelNext when labor passed', () => {
 
     const panel = 'labor'
@@ -657,8 +580,6 @@ describe('CloseoutComponent', () => {
 
     const callingComponentMock = 'mep-crewrate';
     component.callingComponetRef = callingComponentMock;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
-
     const translocoService = TestBed.get(TranslocoService);
     const translateSpy = spyOn(translocoService, 'translate');
 
@@ -669,25 +590,19 @@ describe('CloseoutComponent', () => {
 
   });
 
-
   it('should showNextPanel when equipment passed', () => {
 
     const panel = 'equipment'
     component.selectedPanel = panel;
-   // const spyshowLabor = spyOn(component, 'showLabor')
-
     component.showNextPanel();
     expect(component.showGE).toBeTruthy();
 
   });
 
-
   it('should showNextPanel when ge passed', () => {
 
     const panel = 'ge'
-     component.selectedPanel = panel;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
-
+    component.selectedPanel = panel;
     component.showNextPanel();
     fixture.detectChanges();
 
@@ -695,12 +610,10 @@ describe('CloseoutComponent', () => {
 
   });
 
-
   it('should showNextPanel when subContractors passed', () => {
 
     const panel = 'subContractors'
     component.selectedPanel = panel;
-  //  const spyshowLabor = spyOn(component, 'showLabor')
 
     component.showNextPanel();
     fixture.detectChanges();
@@ -708,19 +621,6 @@ describe('CloseoutComponent', () => {
     expect(component.showFinal).toBeTruthy();
 
   });
-
-//   it('should showNextPanel when final passed', () => {
-
-//     const panel = 'final'
-//     component.selectedPanel = panel;
-//  //   const spyshowLabor = spyOn(component, 'showLabor')
-
-//     component.showNextPanel();
-//     fixture.detectChanges();
-
-//     expect(component.showLabor).toBeTruthy();
-
-//   });
 
   it('should get the currency$ from EstimatesFacade and set the belonging currencySymbol$', () => {
     const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);

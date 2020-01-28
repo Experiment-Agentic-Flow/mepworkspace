@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
@@ -6,12 +6,12 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in takeoff screen', () => {
-  const estimateName = generateUniqueName('UK login e2e takeoff');
+  const estimateName = generateUniqueName('UK currency localisation takeoff');
   const takeoffPage = new TakeoffPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickTakeoffLink();
     done();

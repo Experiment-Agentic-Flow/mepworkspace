@@ -1,4 +1,4 @@
-import { LoginPage } from "../../../src/pageObjects/loginPage";
+import { LoginPage } from "../../../oldScripts/pageObjects/loginPage";
 import { TwineNavigationHelperUtil } from "../../commonUtils/twine-navigation-helper.util";
 import { CostLibraryPage } from "../../costLibrary/pages/cost-library.page";
 import { LibrariesPage } from "../pages/libraries.page";
@@ -49,10 +49,11 @@ describe('Grouped Priced Items - Select group box Tests', () => {
               
           if (result.status === 'failed') {
 
-              let specName = './sampleScripts/libraries/specs/spec1-create-cost-library-test.e2e-spec.ts';
-              let application = 'twineui-e2e'
+              let specName = 'spec1-create-cost-library-test.e2e-spec.ts';
+              let application = 'twineui-e2e';
+              let folder = 'sampleScripts/libraries/specs';
 
-              retryHelper.retryHelperAddFailedSpecFile(specName, application);
+              retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
           };
       },
   };

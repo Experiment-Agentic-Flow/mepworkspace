@@ -1,0 +1,362 @@
+{
+  "lastModified": "Last Modified",
+  "lastModifiedBy": "Last Modified By",
+  "createdOn": "Created On",
+  "delete": "Delete",
+  "owner": "Owner",
+  "cancel": "Cancel",
+  "online": "Online",
+  "offline": "Offline",
+  "ok": "OK",
+  "duplicate": "Duplicate",
+  "undo": "UNDO",
+  "retry": "RETRY",
+  "app": {
+    "signOut": "Sign Out",
+    "collapseNav": "Collapse the Navigation panel",
+    "expandNav": "Expand the Navigation panel"
+  },
+  "addCostCenters": " Add New Cost Center/Location",
+  "wbs": {
+    "title": "Wbs System-Level Table",
+    "addButton": "ADD LEVEL {{value}}",
+    "hierarchyAppliedTitle": "Hierarchy Levels Applied",
+    "breadcrumbTitle": "WORK BREAKDOWN STRUCTURES",
+    "modalPopup": {
+      "deleteConfirmationTitle": "Confirm Delete WBS Hierarchy",
+      "deleteConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+      "cantDeleteTitle": "WBS Hierarchy Cannot be Deleted",
+      "cantDeleteDescription": "The selected WBS hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "Error occured while deleting wbs item.",
+      "cantTakeOfflineTitle": "Cannot take WBS System-Level Table offline",
+      "cantTakeOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
+    },
+    "itemsContainer": {
+      "deleteSuccess": "WBS Items successfully deleted."
+    },
+    "itemRowHeader": {
+      "code": "Code",
+      "description": "Description",
+      "codePlaceholder": "Specify code...",
+      "descriptionPlaceholder": "Add description...",
+      "addSuccess": "Wbs Item successfully added."
+    },
+    "setting": {
+      "namePlaceholder": "Enter a name...",
+      "title": "WBS Table Sharing",
+      "description": "Allow sharing of Wbs Table",
+      "online": "Online",
+      "offline": "Offline",
+      "hierarchiesTitle": "WBS Hierarchy Levels",
+      "hierarchiesNumberTitle": "Total Number of Hierarchies"
+    },
+    "settingLevel": {
+      "settingLevelLabel": "Hierarchy Level {{value}}",
+      "settingLevelValue": "Level {{value}}"
+    }
+  },
+  "createCL": {
+    "titleClWizard": "CREATE NEW COST LIBRARY",
+    "labelName": "Cost Library Name",
+    "escText": "Esc",
+    "createButton": "CREATE",
+    "clLabel": "Cost Library Name",
+    "clPlaceholder": "Cost Library Name",
+    "clChipWbs": "Choose Work Breakdown Structures (WBS)",
+    "costCenterPlaceholder": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "enableMultiDimension": "Enable multi-dimensional pricing for items",
+    "costCenterLabelName": "Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "muliPricingOn": "By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
+    "defaultCostLibraryName": "Cost Library [{{value}}]"
+  },
+  "wbsCL": {
+    "escTextWbs": "Esc",
+    "wbsPageTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsNameLabel": "Work Breakdown Structure (WBS) Name",
+    "wbsNamePlaceholder": "Work Breakdown Structure (WBS) Name",
+    "wbsCreateInfo": "To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
+    "wbsSpinnerLabel": "WBS Hierarchy Levels",
+    "createButtonWbs": "CREATE",
+    "defaultHierarchyName": "Work Breakdown Structure [{{value}}]",
+    "defaultWbsTypeName": "Level {{value}}",
+    "defaultWbsTypeLabel": "Hierarchy Level {{value}}"
+  },
+  "libraries": {
+    "title": "COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "costLibraries": {
+      "title": "Cost Libraries",
+      "addButton": "ADD COST LIBRARY",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "Enable Library Sharing",
+          "disableSharing": "Disable Library Sharing"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "Confirm Delete Cost Library",
+          "deleteConfirmationDescription": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+          "deleteText": "Type \"delete\" to confirm "
+        },
+        "snackBar": {
+          "successfullyDeleted": "Cost library successfully deleted",
+          "successfullySetToOnline": "Cost library successfully set to online",
+          "successfullySetToOffline": "Cost library successfully set to offline"
+        }
+      }
+    },
+    "systemLevelTables": {
+      "title": "SYSTEM-LEVEL TABLES",
+      "name": "Name",
+      "status": "Status",
+      "newTable": "NEW TABLE",
+      "tableName": {
+        "costTypeTable": "Cost Type Table",
+        "wbsTable": "Work Breakdown Structures (WBS)",
+        "unitsTable": "Units Table",
+        "costTypes": "Cost Types",
+        "units": "Units"
+      },
+      "modalPopup": {
+        "cantDeleteWbsTitle": "Cannot Delete WBS System-Level Table",
+        "cantDeleteWbsDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantChangeWbsOfflineTitle": "Cannot take WBS System-Level Table offline",
+        "cantChangeWbsOfflineDescription": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
+        "deleteWbsConfirmationTitle": "Confirm Delete WBS Hierarchy",
+        "deleteWbsConfirmationDescription": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+        "deleteText": "Type \"delete\" to confirm"
+      },
+      "moreButton": {
+        "enableSharing": "Enable WBS Table Sharing",
+        "disableSharing": "Disable WBS Table Sharing"
+      },
+      "snackBar": {
+        "successfullyDeleted": "WBS successfully deleted"
+      }
+    }
+  },
+  "costTypes": {
+    "title": "Cost Types System-Level Table",
+    "breadcrumbTitle": "COST TYPES",
+    "breadcrumbTableName": "COST TYPE TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Cost type successfully added.",
+    "deleteSuccess": "Cost type successfully deleted",
+    "costCategoryPlaceHolder": "Enter a cost category name...",
+    "costTypePlaceHolder": "Select a cost type...",
+    "costTypesHeader": {
+      "costCategory": "Cost Category",
+      "costType": "Cost Type",
+      "dateModified": "Date Modified"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "Unable to Change Cost Category",
+      "CostCategoryCantChangeWarningParagraph": "Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "CostTypeCantChangeWarningTitle": "Unable to Change Cost Type",
+      "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "deleteText": "Type \"delete\" to confirm "
+    },
+    "costTypeTemplate":{
+      "labor": "Labor",
+      "equipment": "Equipment",
+      "material": "Material",
+      "subcontractor": "Subcontractor",
+      "other": "Other"
+    }
+  },
+  "units": {
+    "title": "Units System-Level Table",
+    "breadcrumbTitle": "UNITS",
+    "breadcrumbTableName": "UNITS TABLE",
+    "addButton": "ADD",
+    "addSuccess": "Unit successfully added",
+    "deleteSuccess": "Unit successfully deleted",
+    "unitPlaceHolder": "Specify Unit...",
+    "aliasesPlaceHolder": "Separate Multiple aliases with commas...",
+    "descriptionPlaceHolder": "Specify Description...",
+    "unitsTableHeader": {
+      "unit": "Unit",
+      "aliases": "Aliases",
+      "description": "Description",
+      "type": "Type",
+      "system": "System"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "Cannot Delete Unit",
+      "cantDeleteUnitParagraph": "The selected unit is currently being used by other units and cannot be deleted."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "Converting units",
+      "convertingUnitsDescription": "If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this will ensure units are converted seamlessly between the two systems.",
+      "conversionUnitLable": "Default Conversion Unit",
+      "conversionFactorsTitle": "Unique Conversion Factors",
+      "conversionFactorsDescription": "If You need to define unique conversion factors for the unit, specify the unique conversion factors to be applied.",
+      "convertFrom": "Convert From",
+      "convertTo": "Convert To",
+      "conversionPlaceHolder": "Specify conversion value..."
+    }
+  },
+  "errorMessages": {
+    "fieldMustBeMoreChars": "This field must be at least {{minLength}} characters long",
+    "fieldMustBeFewerChars": "This field must be no more than {{maxLength}} characters long",
+    "blankFieldNotAllowed": "This field cannot be blank",
+    "fieldMustBeNumeric": "This field must be a number",
+    "fieldMustBeNumericInRange": "This field must be a number from {{value}} to {{value}}.",
+    "fieldMustBeNumericGreaterThan": "This field must be a number greater than or equal to {{value}}.",
+    "fieldMustBeNumericLessThan": "This field must be a number less than or equal to {{value}}.",
+    "fieldMustBeAlphaNumeric": "This field must contain only letters, numbers, and spaces",
+    "fieldMustBeSpecial1": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
+    "fieldMustBeSpecial": "This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
+    "fieldMustBeSpecialAlias": "Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "fieldMustBeSpecial2": "This field must only have letters, numbers, space, or any of -.,_~:#@()",
+    "fieldMustBeCtrlCharFree": "This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
+    "charNotAllowedUnit": "This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
+    "nameAlreadyExists": "This name is already in use by another {{value}}",
+    "fieldValueAlreadyExists": "This {{value}} is already in use by another {{value}}",
+    "fieldIsRequired": "This field is required",
+    "chipNameCannotBeBlank": "Name cannot be blank",
+    "costCenterAlreadyExists": "Duplicate Cost Center names not permitted",
+    "costTypeAlreadyExists": "Duplicate Cost Type names are not permitted",
+    "wbsItemCodeAlreadyExists": "Duplicate codes not permitted",
+    "wbsItemDescriptionAlreadyExists": "Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemDescriptionIsRequried": "Either code or description is required",
+    "chipNameMaxLength": "Name cannot be more than {{value}} characters long",
+    "costLibraryAlreadyExists": "Duplicate Cost Library names not permitted",
+    "itemCodeAlreadyExists": "Duplicate Item Codes are not permitted",
+    "invalidEmailAddress": "Invalid Email Address",
+    "maximumSupportedLevelsReached": "Maximum supported levels 7 reached",
+    "wbsAlreadyExists": "Duplicate WBS hierarchy names not permitted",
+    "wbsHierarchyLevelAlreadyExists": "Duplicate WBS level names not permitted",
+    "mustBeginWithNonNumber": "Cannot begin with a number",
+    "unitMustBeginWithNonNumber": "Unit must begin with a non-number",
+    "mustBeginWithNonNumberAlias": "Alias must begin with a non-number",
+    "unitAlreadyExists": "Duplicate Units not permitted",
+    "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
+    "unitAliasAlreadyExists": "Alias is already defined in another unit",
+    "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{value}}",
+    "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
+    "noMatchesFound": "No matches found"
+  },
+  "costLibrary": {
+    "title": "Cost Libraries",
+    "addButton": "ADD ITEM",
+    "settings": "Settings",
+    "filter": "Filter",
+    "noMatchesFound": "No Matches Found",
+    "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "+ Add WBS",
+    "panelTitleCc": "COST CENTERS",
+    "addButtonTitleCc": "+ Add Cost Center",
+    "filterItemCode": "Item Code",
+    "filterCostCategory": "Cost Category",
+    "filterBlank": "(Blanks)"
+  },
+  "costLibrarySetting": {
+    "namePlaceholder": "Enter a name...",
+    "lastModified": "Last Modified",
+    "lastModifiedBy": "Last Modified By",
+    "createdOn": "Created On",
+    "sharingTitle": "Cost Library Sharing",
+    "sharingLabel": "Allow sharing of cost library",
+    "online": "Online",
+    "offline": "Offline",
+    "manageWbsTitle": "Manage Associated WBS",
+    "manageWbsLabel": "Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+    "pricingTitle": "Multi-Dimensional Pricing",
+    "pricingLabel": "Allow items to support multiple prices",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "manageCostCenterTitle": "Manage Associated Cost Center/Location",
+    "manageCostCenterLabel": "Removing previously associated Cost Center/Location will result in any defined cost type information also being removed",
+    "cantDisableModal_title": "Unable to Disable Multi-Dimensional Pricing",
+    "cantDisableModal_para1": "Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.",
+    "cantDisableModal_para2": "In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.",
+    "priceEnabled_title": "Multi-Dimensional Pricing Enabled",
+    "priceEnabled_para1": "You currently have items in {{library.name}} that are not yet assigned to a cost center or location.",
+    "priceEnabled_para2": "To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.",
+    "priceEnabled_label": "Cost center or location:",
+    "removeCenter_title": "Confirm Remove Cost Center / Location",
+    "removeCenter_para1": "Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.",
+    "removeCenter_label": "Type \"remove\" to confirm",
+    "removeCenter_remove": "Remove",
+    "removeLastCenter_title": "Confirm Reassignment of Cost Type Information",
+    "removeLastCenter_para1": "Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.",
+    "removeWbs_title": "Confirm Remove WBS",
+    "removeWbs_para1": "Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
+  },
+  "sidePanel": {
+    "close": "Close"
+  },
+  "itemsContainer": {
+    "code": "Item Code",
+    "description": "Description",
+    "takeOffUnit": "Unit",
+    "formulaId": "Description",
+    "costTypes": "Cost Category",
+    "placeHolders": {
+      "code": "Specify a code...",
+      "description": "Provide a brief description...",
+      "takeOffUnit": "Select a formula...",
+      "formulaId": "Select a unit...",
+      "costTypes": "Select one or more categories..."
+    },
+    "comingSoon": "Coming Soon...",
+    "snackbar": {
+      "itemAdded": "Item successfully added",
+      "itemDeleted": "Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "Item successfully duplicated"
+    }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "Costs",
+    "tabTitleWbs": "Work Breakdown Structures",
+    "noCost1": "No Cost Fields",
+    "noCost2": "Try adding a cost category for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "No Cost Information Available",
+    "noCost2FilteredOut": "Try enabling a cost center filter to view information.",
+    "noWbs1": "No WBS Information Available",
+    "noWbs2": "Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "No WBS Information Available",
+    "noWbsTypes2": "Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "(Unassigned)",
+    "incompleteHierarchyWarning": "TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "Filter by Values",
+    "selectAll": "Select All",
+    "clear": "Clear",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "filterByConditions": "Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "None",
+    "FCT_Empty": "Is empty",
+    "FCT_NotEmpty": "Is not empty",
+    "FCT_Contain": "Text contains",
+    "FCT_NotContain": "Text does not contain",
+    "FCT_StartWith": "Text starts with",
+    "FCT_EndWith": "Text ends with",
+    "FCT_Exact": "Text is exactly",
+    "FCT_DateIs": "Date is",
+    "FCT_DateBefore": "Date is before",
+    "FCT_DateAfter": "Date is after",
+    "FCT_Greater": "Greater than",
+    "FCT_GreaterEqual": "Greater than or equal to",
+    "FCT_Less": "Less than",
+    "FCT_LessEqual": "Less than or equal to",
+    "FCT_Equal": "Is equal to",
+    "FCT_NotEqual": "Is not equal to",
+    "FCT_Between": "Is between",
+    "FCT_NotBetween": "Is not between"
+  },
+  "filterCondition": {
+    "value": "Value"
+  }
+}

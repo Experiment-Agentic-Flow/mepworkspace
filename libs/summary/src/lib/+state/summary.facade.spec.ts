@@ -19,8 +19,7 @@ describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
-
-    storeStub = storeStub = <any>{
+    storeStub = <any>{
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }

@@ -8,6 +8,7 @@
   "quantity": "Quantity",
   "labor": "Labor",
   "start": "Start",
+  "continue": "Continue",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -41,6 +42,7 @@
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
     "estimatorNameRequired": "Estimator name is required",
     "invalidFormatDateAndTime": "The date must have the following format: mm/dd/yyyy",
@@ -49,7 +51,11 @@
     "unitsRequired": "Units is required",
     "mcaaExpiredWarningPart1": "MCAA Token expired. Click",
     "mcaaExpiredWarningPart2": "here",
-    "mcaaExpiredWarningPart3": "to update token."
+    "mcaaExpiredWarningPart3": "to update token.",
+    "createFirstEstimate": "Create your first estimate",
+    "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
+    "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
+    "loggingOut": "Logging Out..."
   },
   "menu": {
     "drawings": "Drawings",
@@ -128,7 +134,8 @@
     "browseFiles": "Browse files",
     "searchByDrawingName": "Search by drawing name",
     "uploaded": "Uploaded",
-    "selectSystems": "Next: Select systems",
+    "scheduleItems": "Next: Schedule Items",
+    "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings"
   },
   "settingsMenu": {
@@ -139,7 +146,9 @@
   },
   "systems": {
     "title": "Define your systems",
+    "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
+    "addSystem":  "Add system",
     "addThisSystem": "Add this system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
@@ -180,6 +189,7 @@
     "countBased": "Count based",
     "lengthBased": "Length based",
     "symbolRequiredValidation": "Symbol is required",
+    "symbolUniqueValidation": "Symbol must be unique",
     "descriptionRequiredValidation": "Description is required",
     "itemTypeRequiredValidation": "Item type is required",
     "quantityTypeRequiredValidation": "Quantity type is required",
@@ -187,7 +197,9 @@
     "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type"
+    "itemTypePlaceholder": "Enter an item type",
+    "loadError": "Schedule items could not be loaded",
+    "saveError": "Schedule item could not be saved"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -234,6 +246,9 @@
       "fringeRequired": "Fringe is a required value",
       "indirectLaborTab": {
         "addIndirectLabor": "Add Indirect Labor",
+        "description": "Description",
+        "descriptionPlaceholder": "Enter a description",
+        "descriptionRequired": "Description is a required value",
         "hoursMessage": "Hours must be a number between 0.000 and 10000.000",
         "hoursRequired": "Hours is a required value",
         "hourlyCost": "Hourly cost",
@@ -261,6 +276,15 @@
     },
     "generalExpenses": {
       "addGeneralExpense": "Add General Expense",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter a description",
+      "descriptionRequired": "Description is a required value",
+      "quantity": "Quantity",
+      "tax": "Tax",
+      "overhead": "Overhead",
+      "cost": "Cost",
+      "subTotal": "Sub-Total",
+      "markup": "Markup",
       "deleteGeneralExpense": "Delete General Expense",
       "geInitialCost": "General Expenses Initial Cost",
       "totalGeneralExpensesCost": "Total General Expenses Cost",
@@ -269,13 +293,16 @@
     },
     "rentalEquipmentTab":{
       "addRentalEquipment": "Add Rental Equipment",
-      "descriptionMessage": "Equipment is a required value",
+      "descriptionPlaceholder": "Enter a description",
+      "descriptionRequired": "Description is a required value",
+      "quantityMessage": "Quantity is a required value",
       "rentalLengthMessage": "Rental Length must be a number between 0 and 1,000,000,000",
       "rentalLengthRequiredhMessage": "Rental Length is a required value",
       "rentalRateMessage": "Rental Rate must be a number between 0.00 and 1,000,000,000.00",
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Equipment",
+      "rateType": "Rate Type",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
@@ -293,7 +320,7 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },
+  },  
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
@@ -318,7 +345,7 @@
       "netPrice": "Net Price"
     },
     "footer": {
-      "takeoffLabor": "Takeoff Labor",
+      "takeoffLabor": "Takeoff Labor Hours",
       "takeoffMaterial": "Takeoff Material",
       "nextSummary": "Next: Summary",
       "hrs": "hrs"
@@ -326,7 +353,7 @@
     "customItem": {
       "createNewItem": "Create new item",
       "enterName": "Enter name",
-      "choosePicklist": "Choose Picklist",
+      "choosePicklist": "Choose Takeoff List",
       "jobItemRequired": "Job Item is required",
       "itemName": "Item name",
       "itemNameRequired": "Item name is required",
@@ -342,7 +369,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },
+  },  
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -388,7 +415,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  },
+  }, 
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -399,15 +426,10 @@
     "system": "System",
     "drawing": "Drawing",
     "removeSystemBreakdown": "Remove System Breakdown?",
-    "switchToDrawing": "Switch to Drawing Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "switchToSystem": "Switch to System Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "switchBreakdownBtn": "Switch Breakdown",
-    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
-    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -429,11 +451,21 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
+  }, 
   "status": {
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Pending",
     "won": "Won"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "selectBoxText": "Please select your region",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Please select your region",
+    "description": "This impacts the way that you will be using TruEst.",
+    "validationMessage": "You need to select a region before starting!"
   }
 }

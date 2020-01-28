@@ -67,14 +67,14 @@
             </div>
           </div>
 
-          <div class="drawing-select-holder-ost" *ngIf="enableOST" style="display: none;">
+          <!-- <div class="drawing-select-holder-ost" *ngIf="enableOST" style="display: none;">
             <mep-drawing-select
               [manageDrawings]="isManageDrawingsAllowed$ | async"
               [showUploadDrawing]="showUploadDrawing$ | async"
               [isDisabled]="isEditing"
               (drawingSelectedEvent)="onDrawingSelected($event)" >
             </mep-drawing-select>
-          </div>
+          </div> -->
 
           <div class="takeoff-button-ost" *ngIf="enableOST">
             <button
@@ -139,8 +139,8 @@
             >
               <div *transloco="let t; read:'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <!-- horizontal scroll in ticksheet datagrid: [useNative]="true" seems to prevent multiple scrollbars -->
+                <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
@@ -164,6 +164,7 @@
                 <dxi-column dataField="customItem" [visible]="false"></dxi-column>
                 <dxi-column dataField="jobItem" [visible]="false"></dxi-column>
                 <dxi-column dataField="picklistId" [visible]="false"></dxi-column>
+                <dxi-column dataField="catalog" [visible]="false"></dxi-column>
                 <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="ascOrder" dataType="datetime">
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
@@ -277,7 +278,7 @@
                           (click)="createCustomItem(search || '', ekp.data.picklistId)"
                         >
                         {{t('searchAndCreateItem')}}<span *ngIf="search != null && search.length > 0"
-                            >: "{{t('search')}}"</span
+                            >: "{{ search }}"</span
                           >
                         </div>
                       </ng-template>
@@ -396,30 +397,30 @@
                 </dxi-column>
 
                 <div *featureToggle="'TruEst_Takeoff_FullPricing'">
-                
-                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="precisionThreeCellBold"
+
+                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="discountMultiplierPrecisionThreeCellBold"
                     [allowEditing]="false" headerCellTemplate="discountMultiplierHeader">
                   </dxi-column>
-                
+
                   <dxi-column dataField="discountMultiplierManuallyChanged" [visible]="false">
                   </dxi-column>
-                
+
                   <dxi-column dataField="netPrice" [visible]="!enableOST" cellTemplate="precisionTwoCellBold" [allowEditing]="false"
                     headerCellTemplate="netPriceHeader">
                   </dxi-column>
-                
+
                   <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                   </dxi-column>
 
                 </div>
-                
+
                   <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
                     headerCellTemplate="unitLaborHeader">
                   </dxi-column>
-                  
+
                   <dxi-column dataField="unitLaborChanged" [visible]="false">
                   </dxi-column>
-                  
+
                   <div *featureToggle="'TruEst_Takeoff_FullPricing'">
                     <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
                       cellTemplate="ptTemplate">
@@ -431,7 +432,7 @@
                   </div>
 
                   <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
-                  
+
                     <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
                       cellTemplate="ptTemplate">
                       <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
@@ -439,9 +440,9 @@
                         <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
                       </div>
                     </dxi-column>
-  
+
                   </div>
-                
+
                 <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="laborTotalHeader"
                   cellTemplate="ltTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
@@ -459,10 +460,15 @@
                   cellTemplate="commandTemplate"
                   editCellTemplate="commandEditTemplate"
                   [width]="34"
+                  [cssClass]="'editable-cell'"
                 >
                   <div *dxTemplate="let data of 'commandTemplate'" class="delete-row-cell">
                     <div class="delete-row-cell-inner" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                      <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff" />
+                      <i
+                          class="ticons ticons-trash_outline"
+                          id="deleteTakeoffImage"
+                          title="Delete Takeoff"
+                        ></i>
                     </div>
                   </div>
                   <div *dxTemplate="let data of 'commandEditTemplate'">
@@ -482,7 +488,7 @@
                 </div>
 
                 <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.discountMultiplier')}} 
+                  {{t('grid.discountMultiplier')}}
                 </div>
                 <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
                   {{t('grid.netPrice')}} ({{ currencySymbol$ | async }})
@@ -535,7 +541,16 @@
                   {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
                 </div>
 
+                <div
+                *dxTemplate="let cell of 'discountMultiplierPrecisionThreeCellBold'"
+                [attr.data-test-row]="cell.rowIndex"
+                [attr.data-test-field]="cell.column.dataField"
+                [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+              >
+              <span *ngIf="cell.data.unitPrice > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
               </div>
+            </div>
+              
             </dx-data-grid>
 
             <div *ngIf="showScaleInstructions" id="drawingScalePanel">

@@ -1,12 +1,21 @@
-import { TestBed, fakeAsync, tick } from "@angular/core/testing";
+import { TestBed, fakeAsync, tick, flush } from "@angular/core/testing";
 import { EstimateSetupComponent } from './estimate-setup.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component } from '@angular/core';
 import { Routes, Router } from '@angular/router';
 import { NavigationService } from '../services/navigation.service';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Location } from "@angular/common";
+import { PicklistModule } from "@hcworkspace/picklist";
+import { StoreModule } from "@ngrx/store";
+import { PersistConfigService, LicenseFacade } from "@hcworkspace/persist";
+import { MepFeatureConfigService } from "libs/mepfeature/src/lib/config/MepFeatureConfigService";
+import { HttpClientTestingModule } from "@angular/common/http/testing";
+import { LoggerConfigService } from "@hcworkspace/logger";
+import { DataPersistence } from "@nrwl/nx";
+import { provideMockActions } from "@ngrx/effects/testing";
+import { EffectsModule } from "@ngrx/effects";
 
 
 @Component({ template: '' })
@@ -14,6 +23,7 @@ class FakeComponent { }
 
 describe('EstimateSetupComponent', () => {
 
+  let actions$: Observable<any>;
   let location: Location;
   let router: Router;
 
@@ -25,15 +35,26 @@ describe('EstimateSetupComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule.withRoutes(routes)],
+      imports: [RouterTestingModule.withRoutes(routes),
+        PicklistModule,
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([]),
+        HttpClientTestingModule ],
       providers: [
-        { provide: NavigationService, useValue: { menuEstimateSetupItems$: <any>of([]) } }
+        { provide: NavigationService, useValue: { menuEstimateSetupItems$: <any>of([]) } },
+        { provide: PersistConfigService, useValue: {}},
+        { provide: MepFeatureConfigService, useValue: {}},
+        { provide: LoggerConfigService, useValue: {}},
+        DataPersistence,
+        provideMockActions(() => actions$)
       ],
       declarations: [EstimateSetupComponent, FakeComponent]
     });
 
     router = TestBed.get(Router);
     location = TestBed.get(Location);
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
 
     router.initialNavigation();
   });
@@ -64,11 +85,12 @@ describe('EstimateSetupComponent', () => {
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
     router.navigate(["scheduleitems"]);
-    tick();
+    flush();
     fixture.detectChanges();
 
     expect(location.path()).toBe("/scheduleitems");
-    expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('estimate-setup-container-large');
+    expect(flexContainer.classList.contains('estimate-setup-container-large')).toBeTruthy();
+    tick();
   }));
 
   it('Should have the css class "estimate-setup-container" applied if the route does not contain "scheduleitems"', fakeAsync(async () => {
@@ -76,11 +98,12 @@ describe('EstimateSetupComponent', () => {
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
     router.navigate(["drawings"]);
-    tick();
+    flush();
     fixture.detectChanges();
 
     expect(location.path()).toBe("/drawings");
-    expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('estimate-setup-container');
+    expect(flexContainer.classList.contains('estimate-setup-container')).toBeTruthy();
+    tick();
   }));
 
   it('Should have the css class "card-xlarge" applied if the route contains "scheduleitems"', fakeAsync(async () => {
@@ -88,11 +111,12 @@ describe('EstimateSetupComponent', () => {
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
     router.navigate(["scheduleitems"]);
-    tick();
+    flush();
     fixture.detectChanges();
 
     expect(location.path()).toBe("/scheduleitems");
     expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('card-xlarge');
+    tick();
   }));
 
   it('Should have the css class "card-large" applied if the route does not contain "scheduleitems"', fakeAsync(async () => {
@@ -100,10 +124,11 @@ describe('EstimateSetupComponent', () => {
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
     router.navigate(["drawings"]);
-    tick();
+    flush();
     fixture.detectChanges();
 
     expect(location.path()).toBe("/drawings");
     expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('card-large');
+    tick();
   }));
 });

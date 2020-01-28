@@ -2,7 +2,7 @@
   <div *transloco="let t; read: 'closeout.laborTab'">
     <header style="padding-bottom: 8px;">
       <dx-button id="btnAddLabor" template="buttonTemplate" text="+ {{ t('indirectLaborTab.addIndirectLabor') }}"
-        (onClick)="addLabor();$event.stopPropagation;">
+        (onClick)="addLabor()">
         <div *dxTemplate="let itemData of 'buttonTemplate'">
           <i class="ticons ticons-add_circle_outline"
             style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('indirectLaborTab.addIndirectLabor') }}
@@ -11,21 +11,23 @@
     </header>
   </div>
 
-
-  <dx-data-grid id="gridContainerIndirectLabor" [dataSource]="dataSource$ | async" showRowLines="true"
-    [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
-    (onContentReady)="onContentReady($event)">
-    <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-    </dxo-filter-row>
-
+  <dx-data-grid id="gridIndirectLabor" #indirectLaborGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true">
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
-
-    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+      <dxo-texts confirmDeleteMessage=""></dxo-texts>
+    </dxo-editing>
     <div *transloco="let t; read: 'closeout'">
-      <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-        <dxi-validation-rule type="required" message="{{ t('laborTab.descriptionRequired') }}"></dxi-validation-rule>
-      </dxi-column>
+        <!-- Column Definitions-->
+        <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
+          [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
+          <dxi-validation-rule 
+            type="required" 
+            message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+          </dxi-validation-rule>
+        </dxi-column>
 
       <dxi-column dataField="hours" headerCellTemplate="hoursHeader" cellTemplate="defaultCell"
         [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{ step:0 }">
@@ -61,21 +63,22 @@
       <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="precisionTwoCell" width="100">
       </dxi-column>
 
-
       <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
         [allowEditing]="false" alignment="right">
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        [cssClass]="'editable-cell'"
         editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
         <div *dxTemplate="let data of 'commandTemplate'">
-          <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;"
-            (click)="$event.stopPropagation(); deleteRow(data)" title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" class="btn">
-            <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
+          <span (click)="deleteIndirectLabor(data)" 
+            title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" 
+            class="btn deleteIndirectLaborIcon">
+            <i class="ticons ticons-trash_outline" id="deleteIndirectLaborImage"></i>
           </span>
         </div>
-
       </dxi-column>
+
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
         {{ t('description') }}
@@ -115,7 +118,5 @@
       <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
       </div>
     </div>
-
   </dx-data-grid>
-
 </div>

@@ -11,7 +11,10 @@
     text-align: left !important;
 }
 
-  
+::ng-deep .dx-revert-button {
+  display: none !important;
+}
+
 ::ng-deep #btnAddGeneralExpense {
   border-radius: 8px;
   border: 1px dashed $col_gray_2;
@@ -41,7 +44,6 @@
 #btnAddGeneralExpense:hover {
   background-color: gainsboro;
 }
-
 
 .closeout-footer {
   width: 100%;
@@ -80,4 +82,14 @@ color: $col_gray_dark_2;
 
 .closeout-footer-totalcost {
 margin-left: 24px;
+}
+
+.deleteGeneralExpenseIcon {
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+}
+
+::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
+  border-color: transparent;  
 }

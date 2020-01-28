@@ -13,6 +13,8 @@ import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // Share w/ others
 export const costLibrariesFacadeStub = <any>{
@@ -42,7 +44,8 @@ describe(ViewCostLibrariesComponent.name, () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ViewCostLibrariesComponent],
-      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, StoreModule.forRoot({}), TwineCommonModule],
+      imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule,
+        TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
       providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }, { provide: Router, useFactory: () => routerMock },
       { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
@@ -93,7 +96,7 @@ describe(ViewCostLibrariesComponent.name, () => {
     library.isOnline = true;
 
     const editCostTypeSpy = spyOn(costLibrariesFacadeStub, 'updateCostLibrary').and.callThrough();
-    component.moreClicked('Enable Library Sharing', library, null);
+    component.moreClicked('Enable Library Sharing', library);
     fixture.detectChanges();
     expect(editCostTypeSpy).toHaveBeenCalled();
   });
@@ -102,8 +105,8 @@ describe(ViewCostLibrariesComponent.name, () => {
     const elem = document.getElementById("dialog-box") as HTMLElement;
     expect(elem).toBeNull();
 
-    const spy= spyOn(component, 'showDeletePopup');
-    component.moreClicked('delete', library, null);
+    const spy = spyOn(component, 'showDeletePopup');
+    component.moreClicked('delete', library);
     fixture.detectChanges();
     const elem1 = document.getElementById("dialog-box") as HTMLElement;
     expect(elem1).toBeDefined();
@@ -111,7 +114,7 @@ describe(ViewCostLibrariesComponent.name, () => {
   });
 
   it('should delete cost library', () => {
-    const spy= spyOn(component, 'showCostLibraryDeleteConfirmModal')
+    const spy = spyOn(component, 'showCostLibraryDeleteConfirmModal')
     component.showDeletePopup(library);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();

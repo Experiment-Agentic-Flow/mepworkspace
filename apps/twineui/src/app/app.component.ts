@@ -1,9 +1,9 @@
 import { Component, Renderer2, OnInit, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import { environment } from '../environments/environment';
@@ -12,6 +12,7 @@ import { watch } from 'rxjs-watcher';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'twine-root',
@@ -35,6 +36,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  private unsubscribe = new Subject<void>();
 
   clickMenuExpandCollapse() {
     //toggle menu width
@@ -53,7 +55,8 @@ export class AppComponent implements OnInit {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
-    @Inject(TwinePersistConfigService) public env: TwinePersistConfig
+    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    private translation: TranslocoService
   ) {
 
     this.router.events
@@ -118,7 +121,7 @@ export class AppComponent implements OnInit {
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
@@ -129,10 +132,35 @@ export class AppComponent implements OnInit {
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
     ];
+
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((lang) => {
+        this.loadMenuItems();
+        localStorage.setItem('languageId', lang);
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMenuItems();
+      });
   }
 
   ngOnDestroy() {
     this.alive = false;
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  loadMenuItems() {
+    this.menuItems = [
+      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
+      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
+      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
+      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
+    ];
   }
 
   clickMenu(menuText) {
@@ -178,5 +206,9 @@ export class AppComponent implements OnInit {
 
   signOut() {
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
+
+  setLanguage(lang: string) {
+    this.translation.setActiveLang(lang);
   }
 }

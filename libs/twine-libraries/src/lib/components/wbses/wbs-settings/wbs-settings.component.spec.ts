@@ -18,6 +18,8 @@ import { Key } from 'wijmo/wijmo';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -58,7 +60,7 @@ describe('WbsSettingsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsComponent,
         WbsSettingsLevelComponent,

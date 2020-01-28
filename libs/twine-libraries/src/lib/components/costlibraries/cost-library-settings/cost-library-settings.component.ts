@@ -4,7 +4,6 @@ import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { CostCenterVM } from "apps/twineui/src/app/viewModel/costcenter";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { DateTimeFormats } from "../../../common/localization/DateTimeFormats";
 import { TextInputLogic, TextInputValidator } from '../../../common/textinput/TextInputLogic';
 import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "../create/create.component";
@@ -15,6 +14,7 @@ import { Key } from 'wijmo/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
 import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"
+import { TranslocoService } from '@ngneat/transloco';
 
 /**
  * Settings panel for Cost Libraries.
@@ -31,13 +31,11 @@ export class CostLibrarySettingsComponent {
     @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
     @ViewChild('simpleModal', { static: true }) simpleModal: BsSimpleModalComponent;
 
-    // Shortcut
-    LocalizationManager = LocalizationManager;
-
     @Input() library: LibraryDataVM;
     @Output() libraryUpdated = new EventEmitter<{ library: LibraryDataDto, fieldName: string, extra?: any }>();
     @Output() costCenterRemoved = new EventEmitter<string>();
     @Output() wbsTypeRemoved = new EventEmitter<string>();
+    @Output() modalChanged = new EventEmitter<boolean>();
 
     consts = CostLibraryCreationComponentConsts;
     readonly name = new TextInputLogic();
@@ -61,10 +59,15 @@ export class CostLibrarySettingsComponent {
         return this.name.hasValue ? this.name.value : '';
     }
 
-    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService) {
+    constructor(public readonly dateTimeFormats: DateTimeFormats, private readonly service: CostLibraryService,
+        private translation: TranslocoService) {
         this.name.validatorKey = () => this.validateNameKey();
         this.name.validatorBlur = () => this.validateNameBlur();
     }
+
+    public myTl(key: string): string {
+        return this.translation.translate('costLibrarySetting.' + key);
+      }
 
     ngOnInit() {
         this.service.get().subscribe(
@@ -116,7 +119,7 @@ export class CostLibrarySettingsComponent {
         this.name.value = value;
 
         if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
-            this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            this.name.errorCode = 'fieldMustBeMoreChars';
             this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
             return false;
         }
@@ -129,7 +132,7 @@ export class CostLibrarySettingsComponent {
                     break;
                 }
             }
-            this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
+            this.name.errorCode = nameInUse ? 'costLibraryAlreadyExists' : '';
         }
 
         return !nameInUse;
@@ -177,6 +180,7 @@ export class CostLibrarySettingsComponent {
     }
 
     togglePricing() {
+        this.sendModalChanged(true);
         if (this.library.costCenters.length == 0) {
             // Enable
             this.showPricingEnabledPopup();
@@ -195,16 +199,16 @@ export class CostLibrarySettingsComponent {
         const data = new ConfirmModalData();
         data.width = "460px";
 
-        data.title = LocalizationManager.getElementText('priceEnabled_title');
-        data.paragraphs = [LocalizationManager.getElementText('priceEnabled_para1'), LocalizationManager.getElementText('priceEnabled_para2')];
+        data.title = this.myTl('priceEnabled_title');
+        data.paragraphs = [this.myTl('priceEnabled_para1'), this.myTl('priceEnabled_para2')];
 
-        data.inputLabel = LocalizationManager.getElementText('priceEnabled_label');
+        data.inputLabel = this.myTl('priceEnabled_label');
         data.validatorKey = (logic: any) => this.validateCenterNameKey(logic);
         data.validatorBlur = (logic: any) => this.validateCenterNameBlur(logic);
         data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.translation.translate('ok');
 
         this.confirmModal.init(data);
         this.confirmModal.show();
@@ -222,7 +226,7 @@ export class CostLibrarySettingsComponent {
 
     validateCenterNameKey(logic: any) {
         if (logic.value.length > CostCenterDto.constraints.name.maxLength) {
-            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorCode = 'fieldMustBeFewerChars';
             logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
             return false;
         }
@@ -232,7 +236,7 @@ export class CostLibrarySettingsComponent {
 
     validateCenterNameBlur(logic: any): boolean {
         if (!logic.hasValue) {
-            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            logic.errorCode = 'fieldIsRequired';
             return false;
         }
 
@@ -251,12 +255,12 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "560px";
 
-        data.title = LocalizationManager.getElementText('cantDisableModal_title');
+        data.title = this.myTl('cantDisableModal_title');
         data.paragraphs = [
-            LocalizationManager.getElementText('cantDisableModal_para1'), LocalizationManager.getElementText('cantDisableModal_para2')
+            this.myTl('cantDisableModal_para1'), this.myTl('cantDisableModal_para2')
         ];
 
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.okText = this.translation.translate('ok');
 
         this.simpleModal.init(data);
         this.simpleModal.show();
@@ -268,12 +272,22 @@ export class CostLibrarySettingsComponent {
         if (input != undefined && !input.checked) {
             input.checked = true;
         }
+        this.sendModalChanged(false);
+    }
+
+    private sendModalChanged(open: boolean) {
+        if (open) {
+            this.modalChanged.emit(true);
+        } else {
+            setTimeout(() => this.modalChanged.emit(false), 250);
+        }
     }
 
     // CC chip removal
     private centerToRemove: CostCenterVM;
 
     private onRemoveCostCenter(center: CostCenterVM) {
+        this.sendModalChanged(true);
         this.centerToRemove = center;
         if (this.library.costCenters.length >= 2) {
             this.showRemoveCenterPopup();
@@ -289,14 +303,14 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "520px";
 
-        data.title = LocalizationManager.getElementText('removeCenter_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeCenter_para1')];
+        data.title = this.myTl('removeCenter_title');
+        data.paragraphs = [this.myTl('removeCenter_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.myTl('removeCenter_remove');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
@@ -314,14 +328,14 @@ export class CostLibrarySettingsComponent {
         data.modalClass = "modal-lg";
         data.width = "620px";
 
-        data.title = LocalizationManager.getElementText('removeLastCenter_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeLastCenter_para1')];
+        data.title = this.myTl('removeLastCenter_title');
+        data.paragraphs = [this.myTl('removeLastCenter_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('Generic_OK');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.translation.translate('ok');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
@@ -345,6 +359,7 @@ export class CostLibrarySettingsComponent {
     private wbsTypeToRemove: WbsTypeVM;
 
     private onRemoveWbsType(type: WbsTypeVM) {
+        this.sendModalChanged(true);
         this.wbsTypeToRemove = type;
 
         this.confirmWhat = ModalOps.removeWbs;
@@ -352,14 +367,14 @@ export class CostLibrarySettingsComponent {
         const data = new ConfirmModalData();
         data.width = "400px";
 
-        data.title = LocalizationManager.getElementText('removeWbs_title');
-        data.paragraphs = [LocalizationManager.getElementText('removeWbs_para1')];
+        data.title = this.myTl('removeWbs_title');
+        data.paragraphs = [this.myTl('removeWbs_para1')];
 
-        data.inputLabel = LocalizationManager.getElementText('removeCenter_label');
-        data.confirmText = LocalizationManager.getElementText("removeCenter_remove").toLocaleLowerCase();
+        data.inputLabel = this.myTl('removeCenter_label');
+        data.confirmText = this.myTl("removeCenter_remove").toLocaleLowerCase();
 
-        data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-        data.okText = LocalizationManager.getElementText('removeCenter_remove');
+        data.cancelText = this.translation.translate('cancel');
+        data.okText = this.myTl('removeCenter_remove');
 
         data.validatorBlur = (logic): boolean => {
             logic.value = logic.value.trim();
@@ -396,6 +411,7 @@ export class CostLibrarySettingsComponent {
         }
 
         this.confirmWhat = undefined;
+        this.sendModalChanged(false);
     }
 
     confirmCancel() {
@@ -412,6 +428,7 @@ export class CostLibrarySettingsComponent {
         }
 
         this.confirmWhat = undefined;
+        this.sendModalChanged(false);
     }
 
     onPanelClose() {

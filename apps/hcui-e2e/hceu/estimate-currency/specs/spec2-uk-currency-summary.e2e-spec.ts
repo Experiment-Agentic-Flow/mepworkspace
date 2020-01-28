@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
@@ -8,12 +8,12 @@ import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/
 
 describe('Verify UK currency in summary screen', () => {
   const estimatesPage = new EstimatesPage();
-  const estimateName = generateUniqueName('UK login e2e summary');
+  const estimateName = generateUniqueName('UK currency localisation summary');
   const summaryPage = new SummaryPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickSummaryLink();
     done();

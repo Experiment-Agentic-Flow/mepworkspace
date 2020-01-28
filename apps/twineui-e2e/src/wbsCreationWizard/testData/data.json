@@ -1,0 +1,24 @@
+{
+  "textInput": {
+    "wbsLevelNewName": "Division",
+    "wbsLevelCaseInsensitive" : "LEVEL 4"
+  },
+  
+  "expectedText": {
+    "defaultWBSName": "Work Breakdown Structure",
+    "defaultWBSLevelNames": [ 
+      "Level 1",
+      "Level 2",
+      "Level 3",
+      "Level 4",
+      "Level 5",
+      "Level 6",
+      "Level 7" ]
+  },
+
+  "errorString": {
+    "duplicateWBSName": "Duplicate WBS hierarchy names not permitted",
+    "maxSupportedLevels": "Maximum supported levels 7 reached",
+    "duplicateWBSLevel": "Duplicate WBS level names not permitted"
+  }
+}
