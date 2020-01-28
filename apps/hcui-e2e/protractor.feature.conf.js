@@ -17,7 +17,8 @@ exports.config = {
     // './src/**/spec01-add-schedule-items-tests.e2e-spec.ts',
     // './src/**/spec02-add-item-types-tests.e2e-spec.ts',
     // './src/**/closeout/specs/*.e2e-spec.ts',
-    './src/**/spec04-edit-schedule-items-tests.e2e-spec.ts'
+    //'./src/**/spec04-edit-schedule-items-tests.e2e-spec.ts',
+    './src/**/spec05-schedule-items-and-systems-and-ticksheet-tests.e2e-spec.ts'
   ],
 
    suites: {
