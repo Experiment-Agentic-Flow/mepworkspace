@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import {
   AuditTrailRecord,
   TakeoffFacade,
@@ -164,8 +164,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   }
 
   processCommandRequest(request: CanvasCommandRequest) {
-
-
     switch (request.command) {
       case COMMAND.startRun:
         this.takeoffFacade.startRun(request.commandArgs, null);
@@ -205,5 +203,11 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+    this.takeoffFacade.runCancelled();
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  beforeunloadHandler(event) {
+    this.takeoffFacade.runCancelled();
   }
 }
