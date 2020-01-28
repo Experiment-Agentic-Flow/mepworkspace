@@ -2,14 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { IdentifyService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -37,8 +37,9 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>
-  ) {}
+    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
+    private readonly identifyService: IdentifyService
+  ) { }
 
   /**
    * on init
@@ -51,6 +52,8 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setTrimbleId();
     this.setNumberOfPropertyColumns();
     this.setError();
+
+    this.identifyService.setupAptrinsic();
   }
 
   /**

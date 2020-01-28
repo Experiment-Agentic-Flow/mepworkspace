@@ -12,6 +12,7 @@ import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { FiltersService } from './filters.service';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-filters',
@@ -36,8 +37,9 @@ export class FiltersComponent implements OnInit {
   inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly filterService: FiltersService
-  ) {}
+    private readonly filterService: FiltersService,
+    private readonly aptrinsicService: AptrinsicService
+  ) { }
 
   ngOnInit() {
     this.filtersStore.dispatch(fromESShellAction.initializeFilters());
@@ -87,6 +89,7 @@ export class FiltersComponent implements OnInit {
           newDiscipline: event.itemData.id
         })
       );
+
     }
   }
 
@@ -109,6 +112,9 @@ export class FiltersComponent implements OnInit {
           newFitting: event.itemData.id
         })
       );
+
+      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.ChangeFitting,
+        { [this.aptrinsicService.NewFitting]: this.currentFitting.name });
     }
   }
 
@@ -149,7 +155,6 @@ export class FiltersComponent implements OnInit {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
     }
-    selectBox.instance.close();
   }
 
   /**
@@ -168,12 +173,14 @@ export class FiltersComponent implements OnInit {
    * Tells if the red border should be displayed for inputs
    */
   public displayRedBorder(event: any): boolean {
-    return (
+    // Do not return the check condition directly or errors will be thrown during Angular lifecycle stages
+    const shouldDisplay =
+      event &&
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith
-    );
+      !this.inputStartsWith;
+    return shouldDisplay ? shouldDisplay : false;
   }
 
   /**
