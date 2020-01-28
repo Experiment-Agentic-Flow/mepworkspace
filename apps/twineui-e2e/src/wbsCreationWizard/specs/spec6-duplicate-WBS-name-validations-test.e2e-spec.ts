@@ -16,8 +16,9 @@ describe("Duplicate WBS name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandWBSMenu();
+    await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.getTheNameOfAnyExistingWBSTable();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
   });
 

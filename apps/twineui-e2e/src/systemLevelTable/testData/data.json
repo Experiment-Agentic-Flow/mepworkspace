@@ -1,0 +1,16 @@
+{
+  "expectedText": {
+    "sectionHeader": "SYSTEM-LEVEL TABLES",
+    "newTableButtonText": "NEW TABLE",
+    "newTableDropDownListItems": [
+      "Work Breakdown Structures (WBS)"
+    ]
+  },
+
+  "sampleData": {
+    "wbses": [
+      "UniFormat",
+      "MasterFormat"
+    ]
+  }
+}

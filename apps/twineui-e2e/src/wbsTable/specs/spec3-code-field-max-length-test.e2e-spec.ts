@@ -15,6 +15,7 @@ describe("Code field must be no more than 30 characters long", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await createNewWBSUtil.createNewWBS(7);
   });
