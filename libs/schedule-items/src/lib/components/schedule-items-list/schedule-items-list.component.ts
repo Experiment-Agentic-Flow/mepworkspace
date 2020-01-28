@@ -46,10 +46,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       takeWhile(() => this.alive),
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
-          const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if(itemType) {
-            items[i].itemTypeName = itemType.name;
-          }
+          items[i].itemTypeName = this.lookupItemTypeName(items[i].itemTypeId);
         }
         return items;
       })
@@ -107,6 +104,15 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
   }
 
+  /**
+   * Used to set both the id and name values for item type. This is required as we are using calculateDisplayValue
+   * and as such for new entries this value has to be set otherwise we would see a blank cell.
+   */
+  setItemTypeValue = (rowData, itemTypeId) => {
+    rowData.itemTypeId = itemTypeId;
+    rowData.itemTypeName = this.lookupItemTypeName(itemTypeId);
+  }
+
   private getQuantityTypes(): LocalizedQuantityType[] {
     return [
       {
@@ -124,10 +130,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
-      noDataText: 'Add item type',
       acceptCustomValue: true,
       onEnterKey: (e) => {
-        this.scheduleItemsGrid.instance.saveEditData();
         this.scheduleItemsGrid.instance.closeEditCell();
       },
       onCustomItemCreating: (e) => {
@@ -148,5 +152,13 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         }
       }
     }
+  }
+
+  private lookupItemTypeName(typeId: string) {
+    const itemType = this.itemTypes.find(type => type.id === typeId);
+    if(itemType) {
+      return itemType.name;
+    }
+    return '';
   }
 }
