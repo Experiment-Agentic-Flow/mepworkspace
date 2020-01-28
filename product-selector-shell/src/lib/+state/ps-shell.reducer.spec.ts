@@ -6,7 +6,7 @@ import * as PsShellReducer from './ps-shell.reducer';
 import * as PSActions from './ps-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
-import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('PSShell reducer', () => {
   describe('TrimbleId', () => {
