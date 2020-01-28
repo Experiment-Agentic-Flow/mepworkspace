@@ -65,7 +65,8 @@ import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/sha
     StoreModule.forFeature('TrimbleId', reducerTrimbleId),
     StoreModule.forFeature('Error', reducerErrors),
     EffectsModule.forRoot([PSEffects]),
-    EffectsModule.forFeature([PSEffects])
+    EffectsModule.forFeature([PSEffects]),
+
   ],
   declarations: [
     FiltersComponent,
@@ -81,4 +82,4 @@ import { SharedUtilsPipesMarkTextModule } from '@contentselectorworkspacenew/sha
   ],
   exports: [ProductSelectorShellComponent]
 })
-export class PsProductSelectorShellModule {}
+export class PsProductSelectorShellModule { }
