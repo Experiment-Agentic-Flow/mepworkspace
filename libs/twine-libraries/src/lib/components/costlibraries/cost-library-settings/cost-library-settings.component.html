@@ -24,8 +24,7 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <!-- For strange reason, tl() doesn't work here! 
-            TODO: LOC date -->
+            <!-- For strange reason, tl() doesn't work here! -->
             <input type="hidden" attribute attribute-name="{{myTl('lastModified')}}" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
             <input type="hidden" attribute attribute-name="{{myTl('lastModifiedBy')}}" [attribute-value]="library.lastModifiedBy" />
             <input type="hidden" attribute attribute-name="{{myTl('createdOn')}}" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" />
