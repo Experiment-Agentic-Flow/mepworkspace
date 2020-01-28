@@ -38,6 +38,13 @@ import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-mod
 import { assert } from 'wijmo/wijmo';
 import { componentFactoryName } from '@angular/compiler';
 
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+  @Input() mepBusyPosition;
+}
+
 @Component({ selector: 'mep-job-item', template: '' })
 class MepJobItemTestDoubleComponent {
   @Input() jobItem;
@@ -316,7 +323,8 @@ describe('TakeoffTicksheetComponent', () => {
         MepTakeoffInstructTestDoubleComponent,
         MepDrawingScaleTestDoubleComponent,
         MepJobItemTestDoubleComponent,
-        MepNewSizeTestDoubleComponent
+        MepNewSizeTestDoubleComponent,
+        BusyStubDirective
       ],
       providers: [
         { provide: Store, useFactory: () => store },
