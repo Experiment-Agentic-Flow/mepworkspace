@@ -12,6 +12,8 @@ import { CustomCheckBoxComponent } from '../checkbox/CustomCheckBoxComponent';
 import { FilterConditionComponent } from './filter-condition-component';
 import { FilterSource } from './filter-source';
 import { NoneCondition } from "./filter-conditions"
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
@@ -19,7 +21,7 @@ describe(FilterComboBoxComponent.name, () => {
 
     beforeEach(async(() => {
         TestBed.configureTestingModule({
-          imports: [MatIconModule, RouterTestingModule, FormsModule],
+          imports: [MatIconModule, RouterTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
           declarations: [
               CustomCheckBoxComponent, PrimaryButtonComponent, SecondaryButtonComponent, ComboBoxComponent, 
               FilterComboBoxComponent, FilterConditionComponent

@@ -37,6 +37,7 @@ describe("Duplicate WBS name validations", () => {
   });
 
   it("Test03 - Verify the duplicate error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonWBSCreationData.errorString.duplicateWBSName);
   });
 

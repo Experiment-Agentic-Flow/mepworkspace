@@ -28,11 +28,6 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        // './src/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
-        // './src/**/specs/spec2-name-min-length-test.e2e-spec.ts',
-        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
-        // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        // './src/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
         // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
@@ -46,6 +41,8 @@ exports.config = {
         // './src/**/specs/spec11-wbs-level-name-min&max-length-test.e2e-spec.ts',
         // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
         './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
         './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
@@ -70,6 +67,7 @@ exports.config = {
     ],
 
     suites: {
+        WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
         // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
         // WBSTable: './src/**/specs/*.e2e-spec.ts',
     },

@@ -4,6 +4,7 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -32,7 +33,8 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the error string thrown for mandatory field", async () => {
+  it("Test03 - Verify the required field error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await wbsCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 
@@ -49,7 +51,7 @@ describe("Blank WBS name validations", () => {
     expect(await wbsCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test07 - Create button should remain to be in disabled state", async() => {
+  it("Test07 - Create button should remain to be in disabled state", async () => {
     expect(await wbsCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 

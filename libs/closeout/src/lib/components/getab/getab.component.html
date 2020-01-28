@@ -73,13 +73,13 @@
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+          [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span style="padding:0;color:#b2b2b7;cursor: pointer; vertical-align: middle;"
-              (click)="deleteGeneralExpense(data)" 
+            <span (click)="deleteGeneralExpense(data)" 
               title="{{ t('generalExpenses.deleteGeneralExpense') }}" 
-              class="btn">
-              <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteGEImage">
+              class="btn deleteGeneralExpenseIcon">
+              <i class="ticons ticons-trash_outline" id="deleteGEImage"></i>
             </span>
           </div>
         </dxi-column>

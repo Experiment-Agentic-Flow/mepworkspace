@@ -1,5 +1,5 @@
 import { createNewEstimates, deleteAllEstimates, deleteEstimate } from '../utils/create-view-delete-estimates-helper.util';
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../pages/estimates.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -16,7 +16,7 @@ describe('Spec01 - Filtering estimates tests', () => {
     const estimateName5 = generateUniqueName('FilteringEstimates123');
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await deleteAllEstimates(); 
         await createNewEstimates([estimateName1, estimateName2, estimateName3, estimateName4, estimateName5], EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.clickBackToEstimatesLink(estimateName5);

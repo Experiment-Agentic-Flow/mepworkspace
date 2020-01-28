@@ -19,7 +19,7 @@ describe("Create button validations", () => {
   });
 
   afterAll(async () => {
-    await wbsCreationPage.clickEscButton();
+    await wbsItemsPage.clickOnBreadCrumb();
   });
 
   it("Test01 - Verify the create button text", async () => {
@@ -29,6 +29,6 @@ describe("Create button validations", () => {
   it("Test02 - Clicking the create button should take the user to WBS landing page @smoke", async () => {
     await wbsCreationPage.getWBSName();
     await wbsCreationPage.clickCreateButton();
-    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName);
+    expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toBe(WBSGlobals.wbsName.toLocaleUpperCase());
   });
 });
