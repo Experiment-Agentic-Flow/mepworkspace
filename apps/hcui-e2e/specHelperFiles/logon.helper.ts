@@ -39,6 +39,12 @@ export class LogonHelper {
 
         await logonPage.clickNextButton();
         await browser.sleep(5000);
+ 
+        // Enter Password 
+        await logonPage.enterPassword(password);
+ 
+        // Click Sign In 
+        await logonPage.clickSignIn();
 
     };
 

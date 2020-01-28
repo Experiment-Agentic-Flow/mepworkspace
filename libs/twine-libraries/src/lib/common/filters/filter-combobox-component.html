@@ -1,4 +1,4 @@
-<div style="align-items: center; display: flex; margin-right:15px;">
+<div style="align-items: center; display: flex; margin-right:15px;" *transloco="let tl; read:'filterComboBox'">
     <div class="dropdown button">
         <button id="{{id}}" class="dropdown-toggle btn btn-primary filter-size" type="button" data-toggle="dropdown" data-placement="top" aria-expanded="false" (click)="openDropDown()">
             <span id="{{id}}-text">{{filterSource.displayName}}</span>
@@ -15,7 +15,7 @@
                     <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="toggleCondition()" (keydown)="onKeyDownCond($event)" tabindex="0">
                         <i *ngIf="!showFilterCondition" class="ticons ticons-arrow_drop_down arrow-button"></i>
                         <i *ngIf="showFilterCondition" class="ticons ticons-arrow_next arrow-button"></i>
-                        <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByCondition" id="bycondition">Filter by Condition</span>
+                        <span class="filter-by" id="bycondition">{{tl('filterByConditions')}}</span>
                     </div>
                     <div *ngIf="!showFilterCondition">
                         <div style="border: 1px solid rgba(0,0,0,.2); height: 40px; margin: 1px">
@@ -43,17 +43,17 @@
                 <div class="expandCollapse centerVertical" style="cursor: pointer;" (click)="onExpandCollapseClick()" (keydown)="onKeyDownValue($event)" tabindex="0">
                     <i *ngIf="!showFilterOptions" class="ticons ticons-arrow_drop_down arrow-button arrow-button"></i>
                     <i *ngIf="showFilterOptions" class="ticons ticons-arrow_next arrow-button"></i>
-                    <span class="filter-by" i18n="@@FilterComboBoxComponent_FilterByValues" id="byvalue">Filter by Values</span>
+                    <span class="filter-by" id="byvalue">{{tl('filterByValues')}}</span>
                 </div>
                 <div *ngIf="!showFilterOptions">
 
                     <!--Select all & Clear-->
                     <div style="margin-top:6px;padding-bottom: 16px;">
                         <a (click)="selectAll()" (keydown)="onKeyDownSelectAll($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
-                           i18n="@@FilterComboBoxComponent_SelectAll" id="select-all" tabindex="0">Select All</a>
+                           id="select-all" tabindex="0">{{tl('selectAll')}}</a>
                         <span style="margin: 5px 5px;">&nbsp;</span>
                         <a (click)="clearFilterOption()" (keydown)="onKeyDownClear($event)" [ngClass]="filterSource.dispalySource.length > 0? 'link-btn': 'link-btn-disabled'"
-                           i18n="@@FilterComboBoxComponent_Clear" id="clear" tabindex="0">Clear</a>
+                           id="clear" tabindex="0">{{tl('clear')}}</a>
                     </div>
                     <!--Search textbox-->
                     <div class="d-flex flex-row" style="border: 1px solid rgba(0,0,0,.2); height: 46px; width: 100%; padding: 0.750em 1.0em; margin-bottom:1px; margin-left: 1px;">
@@ -88,11 +88,11 @@
             </div>
             <div class="d-flex flex-row" style="margin: 16px;">
                 <div id="ok-button" style="padding-left: 8px; padding-right: 8px;">
-                    <secondary-button [isButtonMedium]="true" text="CANCEL" i18n-text="@@Generic_Cancel" (onButton)="cancelFilter()" width="7em" height="2.5em"></secondary-button>
+                    <secondary-button [isButtonMedium]="true" text="{{tl('cancel') | uppercase}}" (onButton)="cancelFilter()" width="9em" height="2.5em"></secondary-button>
                 </div>
                 <div class="flex-fill"></div>
                 <div id="cancel-button">
-                    <primary-button text="OK" i18n-text="@@Generic_Ok" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
+                    <primary-button text="{{tl('ok') | uppercase}}" (onButton)="filterData()" isButtonMedium="true" width="7em" height="2.5em"
                         [disabled]="okDisabled"></primary-button>
                 </div>
             </div>
