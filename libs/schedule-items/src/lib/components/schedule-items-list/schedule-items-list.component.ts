@@ -9,6 +9,7 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import * as _ from 'lodash';
 import { formatDate } from '@angular/common';
+import { StateService } from '../../application-services/state.service';
 
 export class LocalizedQuantityType {
   id: string;
@@ -32,7 +33,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
+    private stateService: StateService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
@@ -142,8 +144,12 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onExporting(e) {
-    const estimateName = 'myEstName'; //!!!WIP
-    const fileName = `${estimateName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
-    e.fileName = fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal character with underscore
+    this.stateService.estimateName$.pipe(
+      take(1)
+    )
+      .subscribe(estName => {
+        const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+        e.fileName = fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal character with underscore
+      });
   };
 }
