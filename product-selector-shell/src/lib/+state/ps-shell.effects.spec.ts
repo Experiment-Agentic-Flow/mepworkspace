@@ -19,8 +19,8 @@ import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
-import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
 import { ProductListHelper } from '../product-list/product-list-helper';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('PSEffects', () => {
   let psEffects: PSEffects;
