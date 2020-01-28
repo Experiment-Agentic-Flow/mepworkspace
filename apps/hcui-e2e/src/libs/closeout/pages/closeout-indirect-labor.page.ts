@@ -12,8 +12,8 @@ export class CloseoutIndirectLaborPage {
     projectManagerDescription = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[class="dx-texteditor-input"]'));
-    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="4"]')).element(by.css('input[role="textbox"]'));
-
+    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
+   
     // Buttons
     addIndirectLaborButton = element(by.id('btnAddLabor'));
     deleteEstimatorTrashCan = element.all(by.id('deleteIndirectLaborImage')).get(2);

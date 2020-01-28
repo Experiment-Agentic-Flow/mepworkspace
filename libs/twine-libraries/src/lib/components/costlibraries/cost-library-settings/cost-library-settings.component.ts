@@ -116,7 +116,7 @@ export class CostLibrarySettingsComponent {
         this.name.value = value;
 
         if (value.length > 0 && value.length < CostLibraryCreationComponentConsts.minLengths.costLibraryName) {
-            this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+            this.name.errorCode = 'fieldMustBeMoreChars';
             this.name.errorArgs = { minLength: CostLibraryCreationComponentConsts.minLengths.costLibraryName };
             return false;
         }
@@ -129,7 +129,7 @@ export class CostLibrarySettingsComponent {
                     break;
                 }
             }
-            this.name.errorCode = nameInUse ? 'FieldDataError_CostLibraryAlreadyExists' : '';
+            this.name.errorCode = nameInUse ? 'costLibraryAlreadyExists' : '';
         }
 
         return !nameInUse;
@@ -222,7 +222,7 @@ export class CostLibrarySettingsComponent {
 
     validateCenterNameKey(logic: any) {
         if (logic.value.length > CostCenterDto.constraints.name.maxLength) {
-            logic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+            logic.errorCode = 'fieldMustBeFewerChars';
             logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
             return false;
         }
@@ -232,7 +232,7 @@ export class CostLibrarySettingsComponent {
 
     validateCenterNameBlur(logic: any): boolean {
         if (!logic.hasValue) {
-            logic.errorCode = 'FieldDataError_FieldIsRequired';
+            logic.errorCode = 'fieldIsRequired';
             return false;
         }
 

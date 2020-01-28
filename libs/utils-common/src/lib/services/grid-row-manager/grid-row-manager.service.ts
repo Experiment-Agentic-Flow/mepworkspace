@@ -77,8 +77,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
     this.dataGrid.paging.enabled = true;
-    this.dataGrid.paging.pageSize = 125;
-    this.dataGrid.repaintChangesOnly = true; // Only repaint data that has changed.
+    this.dataGrid.paging.pageSize = 100;
+    this.dataGrid.repaintChangesOnly = true;
     this.dataGrid.ngOnDestroy = () => this.isAlive = false;
 
     this.setupAutoEditNewRowStream();

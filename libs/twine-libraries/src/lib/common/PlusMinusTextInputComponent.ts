@@ -67,7 +67,7 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
             this.textInput.validatorKey = () => {
                 const res = this.textInput.value.isInt();
                 if (!res) {
-                    this.textInput.errorCode = "FieldDataError_FieldMustBeNumeric";
+                    this.textInput.errorCode = "fieldMustBeNumeric";
                     return false;
                 }
 
@@ -83,11 +83,11 @@ export class PlusMinusTextInputComponent extends TextInputComponent {
                     this.hasMinimum && this.textInput.integerValue < this.minimumValue) {
 
                     if (this.hasMaximum && this.hasMinimum)
-                        this.textInput.errorCode = "FieldDataError_FieldMustBeNumericInRange";
+                        this.textInput.errorCode = "fieldMustBeNumericInRange";
                     else if (this.hasMinimum)
-                        this.textInput.errorCode = "FieldDataError_FieldMustBeNumericGreaterThan";
+                        this.textInput.errorCode = "fieldMustBeNumericGreaterThan";
                     else
-                        this.textInput.errorCode = "FieldDataError_FieldMustBeNumericLessThan";
+                        this.textInput.errorCode = "fieldMustBeNumericLessThan";
 
                     this.textInput.errorArgs = { minimumValue: this.minimumValue, maximumValue: this.maximumValue };
                 }

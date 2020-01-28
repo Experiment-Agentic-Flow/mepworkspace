@@ -29,7 +29,7 @@
         <text-input [id]="'name'" #nameEditor [textInput]="name" [includeMagicLabel]="true" label="{{tl('clLabel')}}"
           placeHolder="{{tl('clPlaceholder')}}" [maxLength]="consts.maxLengths.costLibraryName + 1" [title]="name.value"
           [isCssTextInput]="true" (initialized)="nameEditor.autoFocus(false)" [restoreFocusOnError]="false"
-          [simulateNextInputControlOnEnter]="false">
+          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
         </text-input>
       </div>
 
@@ -64,7 +64,7 @@
           [multiple]="true" [itemsSource]="costCenters" (onCostCenter)="addCostCenter($event, costCenter)"
           (onCostCenterUpdate)="updateCostCenter($event)" (onCostCenterRemove)="removeCostCenter($event)"
           (onEditCostCenterRemove)="removeEditCostCenter($event)" (onErrorValidator)="hasCostCenterError = $event"
-          placeHolder="{{tl('costCenterPlaceholder')}}" style="width: 100%">
+          placeHolder="{{tl('costCenterPlaceholder')}}" style="width: 100%" [isBubbleErrorToolTip]="true" >
         </chip-wbsbox>
       </div>
     </div>
