@@ -22,8 +22,7 @@ import {
   SummarySaveError,
   ApplyPricingUpdate,
   ApplyPricingUpdateError,
-  ApplyPricingUpdateSuccess,
-  ApplyPricingUpdateWithPayload
+  ApplyPricingUpdateSuccess
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -221,45 +220,6 @@ describe('SummaryEffects', () => {
       );
 
       expect(logsFacade.saveLog).toHaveBeenCalled();
-    });
-  });
-
-  describe('applyPricingUpdateWithPayload$', () =>{
-    it('should return ApplyPricingUpdateSuccess and LoadSummary actions', () => {
-      actions$ = of(new ApplyPricingUpdateWithPayload(<any>{}));
-
-      const applicationState: StateService = TestBed.get(StateService);
-      applicationState.selectedEstimateId$ = of('estimate-id');
-
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      spyOn(summaryService, 'applyPricingUpdatesForLuckinsItems').and.returnValue(of(true));
-
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-
-      let resultActions: any[] = [];
-      subject.applyPricingUpdateWithPayload$.subscribe(result => (resultActions.push(result)));
-
-      expect(resultActions.length).toEqual(2);
-      expect(resultActions[0]).toEqual( new ApplyPricingUpdateSuccess('estimate-id') );
-      expect(resultActions[1]).toEqual( new LoadSummary() );
-    });
-
-    it('should emit a ApplyPricingUpdateError when an error occurs', () => {
-
-      actions$ = hot('a', { a: new ApplyPricingUpdateWithPayload(<any>{}) });
-
-      const applicationState: StateService = TestBed.get(StateService);
-      applicationState.selectedEstimateId$ = of('estimate-id');
-
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      logsFacade.saveLog = jasmine.createSpy('saveLog');
-
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      spyOn(summaryService, 'applyPricingUpdatesForLuckinsItems').and.returnValue(cold('#', {}, 'error!'));
-
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-
-      expect(subject.applyPricingUpdateWithPayload$).toBeObservable(hot('a', { a: new ApplyPricingUpdateError('error!') }));
     });
   });
 });

@@ -9,10 +9,10 @@ export class LuckinsFacade {
   isPriceUpdatesAvailable$ = this.store.select(luckinsQuery.getLuckinsPriceUpdatesAvailable);
   priceUpdatesResults$ = this.store.select(luckinsQuery.getLuckinsPriceUpdates);
   datePriceUpdateAvailable$ = this.store.select(luckinsQuery.getDatePriceUpdateAvailable);
-  priceUpdateSuccess$ = this.store.select(luckinsQuery.getIsPriceUpdateSuccess);
-  priceUpdateFailed$ = this.store.select(luckinsQuery.getIsPriceUpdateFailed);
-  priceUpdatePending$ = this.store.select(luckinsQuery.getIsPriceUpdatePending);
-  priceUpdateUndefined$ = this.store.select(luckinsQuery.getIsPriceUpdateUndefined);
+  isPriceUpdateSuccess$ = this.store.select(luckinsQuery.getIsPriceUpdateSuccess);
+  isPriceUpdateFailed$ = this.store.select(luckinsQuery.getIsPriceUpdateFailed);
+  isPriceUpdatePending$ = this.store.select(luckinsQuery.getIsPriceUpdatePending);
+  isPriceUpdateUndefined$ = this.store.select(luckinsQuery.getIsPriceUpdateUndefined);
 
   constructor(private store: Store<LuckinsPartialState>) {}
 

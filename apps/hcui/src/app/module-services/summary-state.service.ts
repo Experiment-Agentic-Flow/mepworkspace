@@ -44,10 +44,10 @@ export class SummaryStateService extends StateService {
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
-    this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.priceUpdateSuccess$;
-    this.isLuckinsPriceUpdateFailed$ = luckinsFacade.priceUpdateFailed$;
-    this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.priceUpdateUndefined$;
-    this.isLuckinsPriceUpdatePending$ = luckinsFacade.priceUpdatePending$;
+    this.isLuckinsPriceUpdateSuccess$ = luckinsFacade.isPriceUpdateSuccess$;
+    this.isLuckinsPriceUpdateFailed$ = luckinsFacade.isPriceUpdateFailed$;
+    this.isLuckinsPriceUpdateUndefined$ = luckinsFacade.isPriceUpdateUndefined$;
+    this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
   }
 
   checkForPriceUpdate() {

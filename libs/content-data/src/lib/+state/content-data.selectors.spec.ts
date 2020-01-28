@@ -143,29 +143,5 @@ describe('ContentData Selectors', () => {
 
       expect(result).toEqual(<any>{ price: '10.3' });
     });
-
-    it('getLuckinsPriceUpdates() should return the price updates', () => {
-      const result = contentDataQuery.getLuckinsPriceUpdates(storeState);
-
-      expect(result).toEqual([<any>{price: 12, priceEffectiveDate: <any>{}}]);
-    });
-
-    it('getLuckinsPriceUpdatesAvailable() should return true if there are price updates', () => {
-      const result = contentDataQuery.getLuckinsPriceUpdatesAvailable(storeState);
-
-      expect(result).toEqual(true);
-    });
-
-    it('getDatePriceUpdateAvailable() should return the earliest price effective date for the price update', () => {
-      let storeState = {
-        contentData: {
-          priceUpdates: [createItemPriceUpdates(12, '1/10/2019'), createItemPriceUpdates(12, '2/10/2020')],
-          priceUpdatesLoaded: true
-        }
-      };
-      const result = contentDataQuery.getDatePriceUpdateAvailable(storeState);
-
-      expect(result).toEqual(new Date('1/10/2019'));
-    });
   });
 });

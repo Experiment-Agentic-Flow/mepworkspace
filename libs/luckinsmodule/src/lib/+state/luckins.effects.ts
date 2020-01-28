@@ -35,7 +35,7 @@ export class LuckinsEffects {
               map(data => {
                 return LuckinsActions.priceUpdatesLoaded({ payload: data });
               }),
-              catchError(error => of(LuckinsActions.luckinsLoadError(error)))
+              catchError(error => of(LuckinsActions.luckinsLoadError({ payload: error })))
             )
       )
     )
@@ -51,7 +51,9 @@ export class LuckinsEffects {
           map(() => {
             return LuckinsActions.applyPriceUpdateSuccess();
           }),
-          catchError(() => of(LuckinsActions.applyPriceUpdateFailed()))
+          catchError(error =>
+            of(LuckinsActions.applyPriceUpdateFailed(), LuckinsActions.luckinsLoadError({ payload: error }))
+          )
         )
       )
     )

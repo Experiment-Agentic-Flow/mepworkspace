@@ -11,8 +11,7 @@ import {
   BulkUpdatePricedItemDiscountMultiplier,
   SaveSummary,
   ApplyPricingUpdate,
-  UpdatePricedItemVendor,
-  ApplyPricingUpdateWithPayload} from './summary.actions';
+  UpdatePricedItemVendor} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
 
@@ -210,15 +209,5 @@ describe('SummaryFacade', () => {
     subject.updatePricedItemVendor(['id'], "Sears");
 
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
-  });
-
-  it('applyPricingUpdatewithPayload should dispatch an ApplyPricingUpdateWithPayload action', () => {
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-
-    const subject = new SummaryFacade(<any>storeStub);
-
-    subject.applyPricingUpdatewithPayload(<any>{});
-
-    expect(dispatchSpy).toHaveBeenCalledWith(new ApplyPricingUpdateWithPayload(<any>{}));
   });
 });

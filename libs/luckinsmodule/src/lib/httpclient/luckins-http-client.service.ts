@@ -19,7 +19,7 @@ export class LuckinsHttpClientService extends HttpClient {
   ) {
     super(new LuckinsHttpHandlerService(backend, injector, HTTP_LUCKINS_INTERCEPTORS));
 
-    if (this.interceptors.length === 0) {
+    if (!this.interceptors) {
       // Configure default interceptors that can be disabled here
       this.interceptors = [this.injector.get(LuckinsHttpInterceptService)];
     }

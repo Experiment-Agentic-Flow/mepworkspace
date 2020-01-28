@@ -7,12 +7,20 @@ import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { of } from 'rxjs';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
 
 let logsFacade: LogsFacade = <any>{
   saveLog() {}
+};
+
+const ipAddressFacade: IpAddressFacade = <any>{
+  get userIpAddress$() {
+    return of('10.0.75.1');
+  }
 };
 
 describe('LuckinsSearchService', () => {
@@ -23,7 +31,11 @@ describe('LuckinsSearchService', () => {
         LuckinsSearchService,
         { provide: LuckinsConfig, useFactory: () => config },
         { provide: LoggerConfig, useFactory: () => loggerConfig },
-        { provide: LogsFacade, useFactory: () => logsFacade }
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        {
+          provide: IpAddressFacade,
+          useFactory: () => ipAddressFacade
+        }
       ]
     })
   );
@@ -389,10 +401,12 @@ describe('LuckinsSearchService', () => {
 
       const testRequest = httpTestingController.expectOne(concheckForPriceUpdateUri, pricedItems);
 
-      const expectedResult = [<any>{
-        tsiItemCode: '1234',
-        price: 10.5,
-      }];
+      const expectedResult = [
+        <any>{
+          tsiItemCode: '1234',
+          price: 10.5
+        }
+      ];
 
       testRequest.flush(expectedResult);
       expect(priceUpdatesResult).toEqual(expectedResult);
@@ -423,6 +437,66 @@ describe('LuckinsSearchService', () => {
 
       const expectedError = `Http failure response for ${checkForPriceUpdateUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins checkForPriceUpdate failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('applyPriceUpdate()', () => {
+    it('should call applyPriceUpdate() and httpClient post with correct URL.', () => {
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe();
+
+      const testRequest = httpTestingController.expectOne(
+        config.pricingUpdateURI + '/PriceUpdate/' + estimateId,
+        priceItemsToUpdate
+      );
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+    });
+
+    it('should catchError when the httpClient POST throws an error for applyPriceUpdate', () => {
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+      let errors = [];
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(
+        'http://priceupdate.service/PriceUpdate/' + estimateId,
+        priceItemsToUpdate
+      );
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${config.pricingUpdateURI +
+        '/PriceUpdate/' +
+        estimateId}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(
+        `apply price updates for Luckins items failed: ${expectedError}`,
+        'error'
+      );
     });
   });
 });
