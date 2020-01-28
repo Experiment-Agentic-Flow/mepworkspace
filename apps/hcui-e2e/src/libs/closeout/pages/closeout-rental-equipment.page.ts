@@ -38,7 +38,7 @@ export class CloseoutRentalEquipmentPage {
   }
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
   getColumnIndex(column: RentalEquipmentGridColumns): number {
-    return Object.keys(RentalEquipmentGridColumns).map(key=>RentalEquipmentGridColumns[key]).indexOf(column);
+    return Object.keys(RentalEquipmentGridColumns).map(key => RentalEquipmentGridColumns[key]).indexOf(column);
   }
   getGridInputBox(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
     const columnNumber = this.getColumnIndex(column);
@@ -59,9 +59,9 @@ export class CloseoutRentalEquipmentPage {
   }
 
   async isGridInputBoxDisplayed(rowNumber: number, column: RentalEquipmentGridColumns): Promise<boolean> {
-    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(() => {
       return true;
-    },()=>{
+    }, () => {
       return false;
     })
   }
@@ -71,6 +71,10 @@ export class CloseoutRentalEquipmentPage {
   }
 
   async enterNewValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns, value: string): Promise<void> {
+    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
+    if (gridInputBoxDisplayed === true) { } else {
+      await this.clickGridCell(rowNumber, column);
+    }
     await this.getGridInputBox(rowNumber, column).sendKeys(value);
   }
 

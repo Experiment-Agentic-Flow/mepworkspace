@@ -1,8 +1,11 @@
 import { CloseoutRentalEquipmentPage, RentalEquipmentGridColumns } from "../pages/closeout-rental-equipment.page";
+import { browser } from "protractor";
 
 export async function addNewRentalEquipment(rowNumber, values: string[]): Promise<void> {
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
   const keys = Object.keys(RentalEquipmentGridColumns);
+
+  await browser.waitForAngularEnabled(false);
 
   await closeoutRentalEquipmentPage.clickAddPrelimsButton();
 
@@ -17,6 +20,7 @@ export async function addNewRentalEquipment(rowNumber, values: string[]): Promis
       colIndex++;
     }
   }
+  await browser.waitForAngularEnabled(true);
 }
 
 export async function addMultipleRentalEquipments(rowNumber: number, noOfRows: number, values: string[][]): Promise<void> {
