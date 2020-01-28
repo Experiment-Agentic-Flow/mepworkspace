@@ -1,5 +1,5 @@
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { CloseoutPage } from "../pages/closeout.page";
@@ -8,13 +8,13 @@ import { navigateToCloseoutPage, navigateToSummaryPage } from "../../common/util
 import { deleteRentalEquipments, addMultipleRentalEquipments } from "../utils/add-edit-delete-rental-equipment.util";
 import { calculateTotalEquipmentCost } from "../utils/calculations-helper.util";
 
-describe('Spec02 - delete rental equipment tests', () => {
+describe('Spec03 - delete rental equipment tests', () => {
   const estimateName = generateUniqueName('DeleteRentalEquipmentTests');
   const closeoutPage = new CloseoutPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await navigateToCloseoutPage();
     await closeoutPage.clickRentalEquipmentTab();
