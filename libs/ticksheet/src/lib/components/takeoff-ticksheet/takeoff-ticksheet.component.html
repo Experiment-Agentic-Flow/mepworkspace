@@ -370,9 +370,10 @@
                     <dx-number-box
                       #tbQuantity
                       id="tbQuantity"
-                      value="{{data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}"
+                      value="{{data.data.quantity}}"
                       (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)"
                       valueChangeEvent="change"
+                      format="#,##0.##"
                       [step]="0"
                       dataType="number"
                       (onFocusIn)="onFocusInAction($event)"
