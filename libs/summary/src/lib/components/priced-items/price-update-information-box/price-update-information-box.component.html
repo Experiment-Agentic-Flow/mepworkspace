@@ -1,7 +1,7 @@
 <trimble-info-box data-test="price-update-information"
   *transloco="let t; read:'summary.priceUpdate'"
   [visible]="(isPriceUpdateAvailable$ | async)"
-  [boxType]="(priceUpdateFailure$ | async) ? 'error' : 'info'"
+  [boxType]="(bdsPriceUpdateFailure$ | async) || (luckinsPriceUpdateFailure$ | async) ? 'error' : 'info'"
   [headerText]="t('pricingUpdate')">
     <div>
       <span>{{ t('itemsHaveANewPrice') }}</span><br>

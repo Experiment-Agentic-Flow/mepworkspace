@@ -1,6 +1,6 @@
 import { LuckinsDataFilter } from './../models/luckins-data-filter.model';
 import { GridColumn } from './../models/grid-column.model';
-import { TestBed, flush, fakeAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
 import { TicksheetService } from '@hcworkspace/persist';
 import { LuckinsSearchService } from '@hcworkspace/luckinsmodule';
@@ -523,72 +523,5 @@ describe('ContentDataService', () => {
     expect(errors).toEqual([true]);
     expect(luckinsServiceSpy).toHaveBeenCalled();
     expect(handleErrorSpy).toHaveBeenCalledWith(`get fetchDataPrice failed: ${errorMessage.message}`, 'error');
-  });
-
-  it('should checkForPriceUpdate() when using a UK license', () => {
-    const luckinsSearch = TestBed.get(LuckinsSearchService);
-    const stateService: StateService = TestBed.get(StateService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    stateService.isUkLicense$ = of(true);
-
-    const priceUpdateResult = [
-      <any>{
-        tsiItemCode: '1234',
-        price: 10.5,
-        priceEffectiveDate: '1/10/2020'
-      }
-    ];
-    const luckinsSearchSpy = spyOn(luckinsSearch, 'checkForPriceUpdate').and.returnValue(of(priceUpdateResult));
-
-    const emits = [];
-    service.checkForPriceUpdate([<any>{}]).subscribe(value => {
-      emits.push(value);
-      expect(luckinsSearchSpy).toHaveBeenCalled();
-    });
-
-    expect(emits[0]).toEqual(priceUpdateResult);
-  });
-
-  it('checkForPriceUpdate() should return EMPTY when using a US license ', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
-
-    stateService.isUkLicense$ = of(false);
-    const luckinsServiceSpy = spyOn(luckinsService, 'checkForPriceUpdate');
-
-    const emits = [];
-    service.checkForPriceUpdate(<any>{}).subscribe(item => {
-      emits.push(item);
-    });
-
-    expect(emits.length).toBe(0);
-    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should catchError when trying to checkForPriceUpdate() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
-    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
-
-    const stateService: StateService = TestBed.get(StateService);
-    stateService.isUkLicense$ = of(true);
-
-    const errorMessage = { message: 'Server error' };
-    const luckinsServiceSpy = spyOn(luckinsService, 'checkForPriceUpdate').and.returnValue(throwError(errorMessage));
-
-    const service: ContentDataService = TestBed.get(ContentDataService);
-
-    const errors = [];
-    service.checkForPriceUpdate(<any>{}).subscribe({
-      error: value => {
-        errors.push(true);
-      }
-    });
-
-    expect(errors).toEqual([true]);
-    expect(luckinsServiceSpy).toHaveBeenCalled();
-    expect(handleErrorSpy).toHaveBeenCalledWith(`get checkForPriceUpdate failed: ${errorMessage.message}`, 'error');
   });
 });

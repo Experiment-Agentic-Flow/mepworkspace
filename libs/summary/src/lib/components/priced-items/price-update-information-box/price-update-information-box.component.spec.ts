@@ -24,17 +24,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
   describe('PriceUpdateInformationBoxComponent', () => {
 
     const stateServiceStub = <any>{
-      userId$: of(),
-      selectedEstimateId$: of(),
       isPriceUpdateAvailable$: of(),
       datePriceUpdateAvailable$: of(),
-      luckinsPriceUpdatesResults$: of(),
-      currency$: of(),
-      isUkLicense$: of(false),
-      luckinsDatePriceUpdateAvailable$: of(),
-      isLuckinsPriceUpdateAvailable$: of(),
-      checkForPriceUpdate() {},
-      cancelCheckForPriceUpdate() {}
+      isUKLicense$: of(false),
+      luckinsDatePriceUpdateAvailable$: of(false),
+      isLuckinsPriceUpdateAvailable$: of(false),
+      isLuckinsPriceUpdateSuccess$: of(false),
+      isLuckinsPriceUpdateFailed$: of(false)
     }
 
   beforeEach(async(() => {
@@ -70,7 +66,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(infoBoxStub.boxType).toBe('info');
     });
 
-    it('should always display the price update notification box once a pricing update has occured', () => {
+    it('should always display the price update notification box once a pricing update has occured for a US license', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.isUKLicense$ = of(false);
@@ -94,6 +90,25 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       infoBoxStub = fixture.debugElement
                 .queryAll(By.directive(InfoBoxTestDoubleComponent))
                 .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+      expect(infoBoxStub.visible).toBeTruthy();
+    });
+
+    it('should always display the price update notification box if a price update is available for a UK license', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isUKLicense$ = of(true);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(true);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      fixture.detectChanges();
+
+      let infoBoxStub = fixture.debugElement
+                .queryAll(By.directive(InfoBoxTestDoubleComponent))
+                .map(e => e.injector.get(InfoBoxTestDoubleComponent))[0];
+
       expect(infoBoxStub.visible).toBeTruthy();
     });
 
@@ -163,13 +178,30 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(updateDate).toBeFalsy();
     });
 
-    it('should display a message that the prices are up to date when the price update was succesfull', () => {
+    it('should display a message that the prices are up to date when the price update was succesfull for bds items', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      fixture.detectChanges();
+
+      const successMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-success']");
+      expect(successMessage).toBeTruthy();
+    });
+
+    it('should display a message that the prices are up to date when the price update was succesfull for luckins items', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(true);
+      stateService.luckinsDatePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.isLuckinsPriceUpdateSuccess$ = of(true);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -199,13 +231,30 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       expect(updateSuccess).toBeTruthy();
     });
 
-    it('should display a message that the prices failed to update when the price update fails', () => {
+    it('should display a message that the prices failed to update when the price update fails for bds items', () => {
       const stateService: StateService = TestBed.get(StateService);
       stateService.isPriceUpdateAvailable$ = of(true);
       stateService.datePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
 
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Failed);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      fixture.detectChanges();
+
+      const failureMessage = fixture.debugElement.nativeElement.querySelector("[data-test='price-update-failed']");
+      expect(failureMessage).toBeTruthy();
+    });
+
+    it('should display a message that the prices failed to update when the price update fails for luckins items', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isUKLicense$ = of(true);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(true);
+      stateService.luckinsDatePriceUpdateAvailable$ = of(new Date('2019-10-05 GMT-0600'));
+      stateService.isLuckinsPriceUpdateFailed$ = of(true);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
       const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
       fixture.detectChanges();
@@ -357,6 +406,42 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       fixture.detectChanges();
 
       expect(isPriceUpdateAvailable).toEqual(expected);
+    });
+
+    it('should return luckinsPriceUpdateSuccess$ if it is isLuckinsPriceUpdateSuccess true', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isLuckinsPriceUpdateSuccess$ = of(true);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Success);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let luckinsPriceUpdateSuccess;
+      component.luckinsPriceUpdateSuccess$.subscribe(result => luckinsPriceUpdateSuccess = result);
+
+      fixture.detectChanges();
+
+      expect(luckinsPriceUpdateSuccess).toEqual(true);
+    });
+
+    it('should return luckinsPriceUpdateFailure$ if it is isLuckinsPriceUpdateFailed true', () => {
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.isLuckinsPriceUpdateFailed$ = of(true);
+
+      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Failed);
+
+      const fixture = TestBed.createComponent(PriceUpdateInformationBoxComponent);
+      const component = fixture.componentInstance;
+
+      let luckinsPriceUpdateFailure;
+      component.luckinsPriceUpdateFailure$.subscribe(result => luckinsPriceUpdateFailure = result);
+
+      fixture.detectChanges();
+
+      expect(luckinsPriceUpdateFailure).toEqual(true);
     });
   });
 });
