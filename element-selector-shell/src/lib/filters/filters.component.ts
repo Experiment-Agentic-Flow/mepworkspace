@@ -11,8 +11,8 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESShellReducer from './../+state/es-shell.reducer';
 import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { FiltersService } from './filters.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-filters',
@@ -37,8 +37,8 @@ export class FiltersComponent implements OnInit {
   inputStartsWith = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private readonly filterService: FiltersService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit() {
@@ -111,6 +111,11 @@ export class FiltersComponent implements OnInit {
         fromESShellAction.changeFitting({
           newFitting: event.itemData.id
         })
+      );
+
+      this.aptrinsicService.aptrinsicTrack(
+        this.aptrinsicService.ChangeFitting,
+        { [this.aptrinsicService.NewFitting]: this.currentFitting.name }
       );
     }
   }
