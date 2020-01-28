@@ -3,6 +3,8 @@ import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule
 import { AssignScheduleComponent } from './assign-schedule.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
@@ -10,14 +12,16 @@ describe('AssignScheduleComponent', () => {
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
-      unassignedScheduleItems$: of(),
+      unassignedScheduleItems$: of([]),
       loadUnassignedScheduleItems() { },
+      setSelectedScheduleItems() { },
+      SelectedScheduleItems$: of([])
     };
 
     TestBed.configureTestingModule({
       providers: [ { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub } ],
       declarations: [ AssignScheduleComponent ],
-      imports: [ DxDataGridModule ]
+      imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule ]
     })
     .compileComponents();
   }));

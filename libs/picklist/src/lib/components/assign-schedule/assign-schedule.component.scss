@@ -32,18 +32,69 @@
   border-top: 1px solid $col_gray_1;
 }
 
-// col width for assign schedule items list select box cells
-::ng-deep #assign-schedule-grid .dx-datagrid-rowsview .dx-command-select {
-  width: 40px;
-  min-width: 40px;
-}
-
-// bg color for assign schedule items list selection column header 
-::ng-deep #assign-schedule-grid .dx-datagrid-headers .dx-command-select {
+.items-list-row {
+  width: 100%;
+  display: flex;
   background-color: $col_gray_half;
 }
 
-// remove 1px border on dx header from apps\hcui\src\styles\hcui-devextreme-styles\dx-list-overrides.scss
-::ng-deep #assign-schedule-grid .dx-datagrid-headers {
-  border: 0;
+.draggable-row.dragging-row {
+  border: 1px solid $col_gray_1;
+  width: 384px;
+}
+
+.items-list-header.items-list-row .check-box-holder {
+  background-color: $col_gray_half;
+}
+
+.items-list-header .items-list-name {
+  font-weight: 600;
+}
+
+.items-list-row .check-box-holder {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border-right: 1px solid $col_gray_1;
+}
+
+.items-list-row .items-list-name {
+  flex-grow: 1;
+  vertical-align: middle;
+  line-height: 40px;
+  padding-left: 8px;
+  font-size: 12px;
+}
+
+.items-list-row:not(.items-list-header) {
+  border-top: 1px solid $col_gray_1;
+}
+
+.assign-schedule-list div.items-list-row:last-of-type {
+  border-bottom: 1px solid $col_gray_1;
+}
+
+.items-list-item.selected-row .items-list-row {
+  cursor: pointer;
+}
+
+.items-list-item.selected-row,
+.items-list-item.selected-row .check-box-holder,
+.items-list-item.selected-row .items-list-name,
+.draggable-row.dragging-row .check-box-holder,
+.draggable-row.dragging-row .items-list-name {
+  background-color: #FFFBE3;
+}
+
+::ng-deep #assign-schedule-pane dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: #07599B;
+  color: white;
+}
+
+::ng-deep .draggable-row.dragging-row dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: #07599B;
+  color: white;
 }
