@@ -1,6 +1,6 @@
 import {
   ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, addScheduleItemType,
-  addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo
+  addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, deleteScheduleItemSuccess
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -100,6 +100,13 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     }
     case addScheduleItemTypeUndo.type: {
       return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.itemTypeId);
+    }
+    case deleteScheduleItemSuccess.type: {
+      const targetIndex = state.scheduleItems.splice(state.scheduleItems.findIndex(item => item.id === action.payload.id),1); 
+      return {
+        ...state,
+        scheduleItems: [...state.scheduleItems]
+      };
     }
     default: {
       return state;
