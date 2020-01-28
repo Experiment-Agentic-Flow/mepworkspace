@@ -14,6 +14,7 @@ const jsonWBSItemsData = require('../testData/data.json');
 export class WBSCreationPage {
   static timeout = 30000;
 
+  wizardTitle = element(by.id("wizard2-title"));
   wbsName = element(by.id("name"));
   wbsNameBar = element(by.id("nameBar"));
   wbsNameError = element(by.id("nameError"));
@@ -29,7 +30,11 @@ export class WBSCreationPage {
   wbsLevelNameTextInput = element.all(by.css("input[id*='wbsType']"));
   wbsLevelInputBar = element.all(by.css("div[id*='wbsType']"));
   wbsLevelNameError = element.all(by.css("span[id*='wbsType']"));
-  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"))
+  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"));
+
+  public async getWizardTitle(): Promise<string> {
+    return await this.wizardTitle.getText();
+  };
 
   public async clickCreateButton() {
     await this.createButton.click();

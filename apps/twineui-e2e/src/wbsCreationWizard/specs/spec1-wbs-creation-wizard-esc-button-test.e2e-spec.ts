@@ -19,6 +19,7 @@ describe("Esc button validations", () => {
   });
 
   beforeEach(async () => {
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
   });
 

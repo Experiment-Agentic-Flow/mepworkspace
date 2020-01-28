@@ -168,7 +168,7 @@ export class WBSItemsPage {
     return await result.length;
   };
 
-  public async clickOnBreadCrumb(): Promise<void> {
+  public async clickBreadcrumb(): Promise<void> {
     await this.breadcrumb.click();
   };
 

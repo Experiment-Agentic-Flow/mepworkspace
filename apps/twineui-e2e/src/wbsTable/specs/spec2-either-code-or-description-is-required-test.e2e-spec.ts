@@ -19,6 +19,7 @@ describe("Either code or description is required", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await createNewWBSUtil.createNewWBS(7);
   });
