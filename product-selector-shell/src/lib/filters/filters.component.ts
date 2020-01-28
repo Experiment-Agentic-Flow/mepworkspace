@@ -190,7 +190,6 @@ export class FiltersComponent implements OnInit {
     if (element.instance.element() === this.currentElement) {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
-      element.instance.close();
     }
   }
 
