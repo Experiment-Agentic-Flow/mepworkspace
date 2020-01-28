@@ -31,8 +31,10 @@ describe("Cost center edit bar duplicate validation", () => {
   });
 
   it("Test02 - Upon editing the cost center chips duplicate cost center names are not allowed", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await costLibraryCreationPage.doubleClickCostCenterChip(1);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, CLCreationGlobals.costCenterChipText, protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterChipText, protractor.Key.ENTER);
     expect(await costLibraryCreationPage.isCCEditBarRedInColor()).toBe(true);
   });
 
@@ -45,8 +47,8 @@ describe("Cost center edit bar duplicate validation", () => {
   });
 
   it("Test05 - Upon editing the cost center chips should be case insensitive", async () => {
-    await costLibraryCreationPage.clearCostCenterEditBar();
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(), CLCreationGlobals.costCenterChipText.toLocaleLowerCase(), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.DELETE);
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterChipText.toLocaleLowerCase(), protractor.Key.TAB);
     expect(await costLibraryCreationPage.isCCEditBarRedInColor()).toBe(true);
   });
 
@@ -55,8 +57,8 @@ describe("Cost center edit bar duplicate validation", () => {
   });
 
   it("Test07 - On entering a valid cost center name duplicate error message should disappear", async () => {
-    await costLibraryCreationPage.clearCostCenterEditBar();
-    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(), protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.DELETE);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName());
     expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
   });
 
