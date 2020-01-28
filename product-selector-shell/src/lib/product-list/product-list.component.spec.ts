@@ -125,7 +125,7 @@ describe('ProductListComponent', () => {
         ...mockedState,
         Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
       });
-      // when change manufacturer list will be called subscribe from setManufacturerList
+      // when manufacturer list is changed in state, the subscribe from setManufacturerList will be triggerd
 
       expect(component.manufacturersList).toBe(manufacturersList);
       expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
@@ -139,7 +139,7 @@ describe('ProductListComponent', () => {
         showProductListLoadingScreen: showLoadingScreen
       }
     });
-    // when change loading screen will be called subscribe from setLoadingScreen
+    // when show loading screen boolean is changed in state, the subscribe from setShowLoadingScreen will be triggerd
     expect(component.showLoadingScreen).toBe(showLoadingScreen);
   });
 
@@ -154,6 +154,7 @@ describe('ProductListComponent', () => {
         }
       });
 
+      // TODO: view if is necessarry call this function
       component.setEditProduct();
 
       expect(component.editProduct).toBe(editProduct);
