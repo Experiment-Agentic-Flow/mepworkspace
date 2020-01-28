@@ -24,7 +24,8 @@ describe("Max length check upon editing a cost center chip", () => {
 
   it("Test01 - Upon editing cost center field must be no more than 30 characters long", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, jsonCommon.textInput.input31Characters);
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input31Characters);
     expect(await costLibraryCreationPage.isCCEditBarRedInColor()).toBe(true);
   });
 
@@ -37,7 +38,7 @@ describe("Max length check upon editing a cost center chip", () => {
   });
 
   it("Test04 - Keystroke should be stopped upon reaching the max length plus one while editing a cost center", async () => {
-    await costLibraryCreationPage.clearCostCenterEditBar();
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input200Characters);
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOneInCCEditBar()).toBe(true);
   });
@@ -52,7 +53,8 @@ describe("Max length check upon editing a cost center chip", () => {
   });
 
   it("Test07 - Make sure that the changes are saved upon editing a cost center chip", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, jsonCLCreationData.buttonText.create, protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCLCreationData.buttonText.create, protractor.Key.ENTER);
     expect(await costLibraryCreationPage.getCostCenterChipText(0)).toBe(jsonCLCreationData.buttonText.create);
   });
 

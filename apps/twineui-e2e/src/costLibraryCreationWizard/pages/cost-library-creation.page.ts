@@ -347,12 +347,13 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterTextInputBar = await this.costCenterInputText.getAttribute('title');
   };
 
-  public async addACoupleOfCCChips(newName: string = generateUniqueName()): Promise<void> {
-    await this.addNewCC(newName);
-    await this.addNewCC(newName);
+  public async addACoupleOfCCChips(newName1: string = generateUniqueName(), newName2: string = generateUniqueName()): Promise<void> {
+    await this.addNewCC(newName1);
+    await this.addNewCC(newName2);
   };
 
   public async addNewCC(newName: string = generateUniqueName()) {
+    await browser.sleep(3000);
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await this.clickAddCostCenterOption();
@@ -416,7 +417,7 @@ export class CostLibraryCreationPage {
 
   public async doubleClickCostCenterChip(indexNumber: number): Promise<void> {
     await browser.actions().doubleClick(this.costCenterChips.get(indexNumber)).perform();
-    await browser.sleep(4000);
+    await browser.sleep(6000);
   }
 
   public async isCCEditBarBlueInColor(): Promise<boolean> {

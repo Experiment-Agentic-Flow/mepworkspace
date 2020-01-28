@@ -31,7 +31,7 @@ describe("Remove Cost Center Chips Validation", () => {
 
   it("Test02 - Ensure that the user is able to remove a cost center chip by clearing the respective cost center's text while editing", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, protractor.Key.ENTER);
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 

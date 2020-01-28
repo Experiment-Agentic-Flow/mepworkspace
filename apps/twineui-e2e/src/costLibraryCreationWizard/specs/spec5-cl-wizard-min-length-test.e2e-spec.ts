@@ -26,7 +26,7 @@ describe("Min length validations", () => {
   });
 
   it("Test02 - Verify the min length error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT);
     expect(await costLibraryCreationPage.getNameErrorString()).toBe(jsonCommon.errorString.minLength3Char);
   });
 
@@ -40,7 +40,7 @@ describe("Min length validations", () => {
   });
 
   it("Test05 - As soon as the user enters the third character error message displayed for minimum length has to disappear", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), jsonCommon.textInput.singleChar, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.ARROW_RIGHT, jsonCommon.textInput.singleChar, protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomWhite()).toBe(true);
   });
 

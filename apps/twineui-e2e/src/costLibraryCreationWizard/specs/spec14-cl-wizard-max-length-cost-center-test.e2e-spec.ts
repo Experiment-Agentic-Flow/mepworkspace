@@ -22,6 +22,8 @@ describe("Max length validations - Cost center", () => {
   });
 
   it("Test01 - Cost Center name field has to accept upto 30 characters", async () => {
+    await browser.sleep(5000);
+    await costLibraryCreationPage.clearCostCenterName();
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input30Characters);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
@@ -49,8 +51,5 @@ describe("Max length validations - Cost center", () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
-
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
-  });
+  
 });

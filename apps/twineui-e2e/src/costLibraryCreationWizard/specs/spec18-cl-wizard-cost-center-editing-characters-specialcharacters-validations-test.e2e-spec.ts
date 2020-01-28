@@ -24,20 +24,21 @@ describe("Cost center edit bar allowed characters check", () => {
 
   it("Test01 - Leading and trailing spaces should be trimmed by editing the cost center field", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE, jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.leadingTrailingSpace, protractor.Key.TAB);
     await costLibraryCreationPage.getCostCenterChipText(0);
     expect(await CLCreationGlobals.costCenterChipText).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - Upon editing cost center edit bar should accept alphanumeric characters", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
-    await costLibraryCreationPage.clearCostCenterEditBar();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.inputAlphanumeric);
     expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
   });
 
   it("Test03 - Upon editing cost center edit bar should accept all the special characters", async () => {
-    await costLibraryCreationPage.clearCostCenterEditBar();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
     expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
   });
