@@ -58,7 +58,7 @@ export class DateTimeFormats {
         if (this.useGermanDate)
             return "dd.MM.yyyy"
 
-        if (this.useFranceDate || this.useIndiaDate)
+        if (this.useFranceDate || this.useIndiaDate || this.localeId.primary == "nl")
             return "dd-MM-yyyy";
 
         return "MMM dd yyyy";
