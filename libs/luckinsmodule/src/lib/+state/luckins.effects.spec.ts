@@ -22,7 +22,8 @@ describe('LuckinsEffects', () => {
     },
     applyPriceUpdate() {
       return of();
-    }
+    },
+    setError: () => {}
   };
 
   const luckinsFacadeStub: LuckinsFacade = <any>{
@@ -100,6 +101,20 @@ describe('LuckinsEffects', () => {
           b: LuckinsActions.luckinsLoadError({ payload: 'error!' })
         })
       );
+    });
+  });
+
+  describe('loadError$', () => {
+    it('should call setError on luckinsLoadError action', () => {
+      const payloadError = 'error message';
+      actions$ = of(LuckinsActions.luckinsLoadError({ payload: payloadError }));
+
+      const luckinsServiceStub = TestBed.get(LuckinsSearchService);
+      const spyOnSetError = spyOn(luckinsServiceStub, 'setError');
+
+      luckinsEffects.loadError$.subscribe();
+
+      expect(spyOnSetError).toHaveBeenCalledWith(payloadError);
     });
   });
 });
