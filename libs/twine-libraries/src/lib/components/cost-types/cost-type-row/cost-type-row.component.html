@@ -23,7 +23,7 @@
           (onItem)="templateComboBoxChanged($event)" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
           placeholder="{{tl('costTypePlaceHolder')}}" fontIcon="true" [icon]="'arrow_drop_down'" iconColor="#363545"
           iconSize="24px" [cssBorderBottom]="borderBottom" [disabled]="isDisabled" (focusout)="onCostTypeFocusOut()"
-          isCssNoBorder="true">
+          isCssNoBorder="true" [isBubbleErrorToolTip]="true">
         </bs-combo-box>
       </div>
     </div>

@@ -123,7 +123,7 @@ describe('WbsCreateComponent', () => {
       component.name.value = minText;
       component.validateNameBlur();
       expect(component.name.errorCode).toBeTruthy();
-      expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+      expect(component.name.errorCode).toBe('fieldMustBeMoreChars');
     }
   });
 
@@ -141,7 +141,7 @@ describe('WbsCreateComponent', () => {
     component.name.value = maxText;
     component.validateNameKey();
     expect(component.name.errorCode).toBeTruthy();
-    expect(component.name.errorCode).toBe('FieldDataError_FieldMustBeFewerChars');
+    expect(component.name.errorCode).toBe('fieldMustBeFewerChars');
   });
   it('should not create wbs library w/o name', () => {
     if (component.createHierarchyOfWbsTypes) {
@@ -220,7 +220,7 @@ describe('WbsCreateComponent', () => {
     component.numberOfLevelsLogic.integerValue == component.consts.maxLengths.numberOfHierarchyLevels;
     component.hierarchiesAdd('');
     expect(component.numberOfLevelsLogic.errorCode).toBeFalsy();
-    // expect(component.numberOfLevelsLogic.errorCode).toMatch('FieldDataError_MaximumSupportedLevelsReached');
+    // expect(component.numberOfLevelsLogic.errorCode).toMatch('maximumSupportedLevelsReached');
   });
 
   it('should validate all Hierarchies', () => {
@@ -228,7 +228,7 @@ describe('WbsCreateComponent', () => {
     component.hierarchysValidation();
     fixture.detectChanges();
     expect(component.numberOfLevelsLogic.errorCode).toBeFalsy();
-    //expect(component.numberOfLevelsLogic.errorCode).toMatch('FieldDataError_MaximumSupportedLevelsReached');
+    //expect(component.numberOfLevelsLogic.errorCode).toMatch('maximumSupportedLevelsReached');
   });
 
   /* Removing this test, it does not make sense
@@ -254,7 +254,7 @@ it("should be focused out", () => {
 
     component.hierarchyLevels[1].name.validateBlur();
 
-    component.hierarchyLevels[1].name.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+    component.hierarchyLevels[1].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevels[2].name.validateBlur();
   });
 
@@ -304,6 +304,6 @@ it("should be focused out", () => {
    component.name.validateBlur();
    fixture.detectChanges();
    expect(component.name.errorCode).toBeFalsy();
-   //expect(component.name.errorCode).toBe('FieldDataError_WbsAlreadyExists');
+   //expect(component.name.errorCode).toBe('wbsAlreadyExists');
   })
 });
