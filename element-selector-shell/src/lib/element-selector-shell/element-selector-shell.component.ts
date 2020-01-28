@@ -2,8 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnInit } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import * as fromESShellAction from './../+state/es-shell.actions';
@@ -12,6 +11,7 @@ import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { IdentifyService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -43,7 +43,7 @@ export class ElementSelectorShellComponent implements OnInit {
       fromESState.SelectablePropertiesState
     >,
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly dataService: DataAccessMsdsService
+    private readonly identifyService: IdentifyService
   ) {}
 
   /**
@@ -59,6 +59,7 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setNumberOfPropertyColumns();
     this.setError();
     this.loadEditComponent();
+    this.identifyService.setupAptrinsic();
   }
 
   /**

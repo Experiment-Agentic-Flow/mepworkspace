@@ -36,8 +36,8 @@ import {
   UtilsService,
   EsUtilModule
 } from '@contentselectorworkspacenew/es/util';
-
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { EsGainsightModule } from '@contentselectorworkspacenew/es/gainsight';
 
 @NgModule({
   imports: [
@@ -60,6 +60,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
     StoreModule.forFeature('EditComponent', reducerEditComponent),
     EffectsModule.forRoot([ESEffects]),
     SharedDataAccessMsdsModule,
+    EsGainsightModule,
     HttpClientModule,
     TranslocoModule
   ],
