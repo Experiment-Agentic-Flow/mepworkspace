@@ -14,6 +14,7 @@
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="false"
                 [shouldCompactSpaces]="logic.shouldCompactSpaces"
+                [title]="logic.textInputLogic.value"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
                 (onFocusEvent)="onFocusEvent.next()"
                 [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip">
