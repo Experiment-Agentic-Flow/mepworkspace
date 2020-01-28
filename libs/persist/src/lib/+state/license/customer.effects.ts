@@ -78,11 +78,7 @@ export class CustomerEffects {
           if (!settings.region) {
             settings.region = '' as Region;
           }
-          return new CompanySettingsLoaded(<CompanySettings>{
-            region: settings.region,
-            tenant: settings.tenant,
-            regionSettings: settings.regionSettings
-          });
+          return new CompanySettingsLoaded(settings);
         })
       );
     },
@@ -95,16 +91,14 @@ export class CustomerEffects {
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(CustomerActionTypes.AddCompanySettings, {
     run: (action: AddCompanySettings, state: CustomerState) => {
-      return this.companySettingsService.addCompanySettings(action.payload).pipe(
-        mergeMap((companySettings: CompanySettings) => [
-          new CompanySettingsLoaded(<CompanySettings>{
-            region: companySettings.region,
-            tenant: companySettings.tenant,
-            regionSettings: companySettings.regionSettings
-          }),
-          new CompanySettingsLoadedSuccess(companySettings)
-        ])
-      );
+      return this.companySettingsService
+        .addCompanySettings(action.payload)
+        .pipe(
+          mergeMap((companySettings: CompanySettings) => [
+            new CompanySettingsLoaded(companySettings),
+            new CompanySettingsLoadedSuccess(companySettings)
+          ])
+        );
     },
     onError: (action: AddCompanySettings, error) => {
       console.error('Error', error);

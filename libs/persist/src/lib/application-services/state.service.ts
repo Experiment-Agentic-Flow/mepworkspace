@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract createCustomer(name: string): Observable<string>;
+  abstract createLuckinsCustomer(name: string): Observable<string>;
 }
