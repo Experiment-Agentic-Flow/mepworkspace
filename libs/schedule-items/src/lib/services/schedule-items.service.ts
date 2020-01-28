@@ -21,9 +21,7 @@ export class ScheduleItemsService {
   }
 
   loadUnassignedScheduleItems(estimateId: string): Observable<PickListViewModel[]> {
-    // TODO: set discrimanator and origin?
-    // endpoint: /estimates/ScheduleItem/listscheduletakeofflists/{estimateId}/{discriminator}/{origin}
-    const url = `${this.config.scheduleItemsURI}/listscheduletakeofflists/${estimateId}/0/0`;
+    const url = `${this.config.scheduleItemsURI}/listscheduletakeofflists/${estimateId}`;
     return this.httpClient.get<PickListViewModel[]>(url);
   }
 

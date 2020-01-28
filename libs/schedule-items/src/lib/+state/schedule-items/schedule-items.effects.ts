@@ -63,20 +63,7 @@ export class ScheduleItemsEffects {
     })
   )
 
-  loadUnassignedScheduleItems$ = this.dataPersistence.fetch(ScheduleItemActions.loadUnassignedScheduleItems.type, {
-    run: (action: any) => {
-      return this.stateService.selectedEstimateId$.pipe(
-        take(1),
-        concatMap(estimateId => this.scheduleItemsService.loadUnassignedScheduleItems(estimateId)),
-        map(scheduleItems => ScheduleItemActions.unassignedScheduleItemsLoadSuccess(scheduleItems))
-      );
-    },
-    onError: (_: any, error) => {
-      return ScheduleItemActions.unassignedScheduleItemsLoadError(this.translocoService.translateObject('scheduleitems.loadError'));
-    }
-  });
-
-  scheduleItemsError$ = this.actions$.pipe(
+  scheduleItemsError$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemError, ScheduleItemActions.scheduleItemsLoadError, ScheduleItemActions.scheduleItemTypesLoadError),
     tap((action) => {
       this.toastService.error(action.payload)
