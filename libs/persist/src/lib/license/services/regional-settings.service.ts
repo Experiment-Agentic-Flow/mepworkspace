@@ -20,7 +20,7 @@ export class RegionalSettingsService {
         ).pipe(
           filter(([customer]) => customer != null),
           switchMap(([customer]) => {
-            return this.persistStateService.createCustomer(customer.accountName).pipe(
+            return this.persistStateService.createLuckinsCustomer(customer.accountName).pipe(
               map((identifier: string) => {
                 const ukSettings: UKSettings = {
                   luckinsIdentifier: identifier

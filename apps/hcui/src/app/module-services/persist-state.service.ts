@@ -10,7 +10,7 @@ export class PersistStateService extends StateService {
   constructor(private luckinsService: LuckinsSearchService) {
     super();
   }
-  createCustomer(name: string): Observable<string> {
+  createLuckinsCustomer(name: string): Observable<string> {
     return this.luckinsService.createCustomer(name);
   }
 }
