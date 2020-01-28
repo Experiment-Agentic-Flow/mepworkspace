@@ -55,6 +55,16 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
       });
 
+    this.gridService.rowDeleted$
+      .subscribe(itemToDelete => {
+        console.dir(itemToDelete);
+        const scheduleItemToDelete = this.scheduleItems.find(scheduleItem => scheduleItem.id === itemToDelete.id)
+        if (scheduleItemToDelete) {
+          scheduleItemsFacade.deleteScheduleItem(scheduleItemToDelete);
+        }
+      });
+
+
     this.setupItemTypeLookupEditor();
   }
 

@@ -32,4 +32,8 @@ export class ScheduleItemsFacade {
   saveScheduleItemType(scheduleItemType: ScheduleItemType) {
     this.store.dispatch(ScheduleItemActions.addScheduleItemTypeOptimistic(scheduleItemType));
   }
+
+  deleteScheduleItem(scheduleItem: ScheduleItem) {
+    this.store.dispatch(ScheduleItemActions.deleteScheduleItem(scheduleItem));
+  }
 }

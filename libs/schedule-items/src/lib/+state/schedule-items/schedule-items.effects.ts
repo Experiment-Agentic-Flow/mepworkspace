@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
-import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, flatMap } from 'rxjs/operators';
+import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, flatMap, switchMap } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -107,6 +107,24 @@ export class ScheduleItemsEffects {
     }),
   ))
 
+deleteScheduleItem$ = createEffect(() =>
+  this.dataPersistence.fetch(ScheduleItemActions.deleteScheduleItem.type, {
+    run: (action: any) => {
+      return this.scheduleItemsService.deleteScheduleItem(action.id).pipe(
+        take(1),
+          map((returnedValue) => {
+            if (returnedValue === true){
+               return ScheduleItemActions.deleteScheduleItemSuccess(action);
+            }
+          })
+        );
+      },
+      onError: (_: any, error) => {
+        return ScheduleItemActions.scheduleItemsLoadError(this.translocoService.translateObject('scheduleitems.loadError'));
+      }
+    })
+  )
+ 
   private optimisticInsertComplete<T extends OptimisticUpdate>(collection$: Observable<T[]>, id: string) {
     const complete$ = collection$.pipe(
       filter(items => {
