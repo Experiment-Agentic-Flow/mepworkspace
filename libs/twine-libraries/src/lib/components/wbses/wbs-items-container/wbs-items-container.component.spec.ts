@@ -16,6 +16,8 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { of } from 'rxjs';
 import { ɵpatchComponentDefWithScope } from '@angular/core';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
@@ -38,6 +40,8 @@ describe('WbsItemsContainerComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [

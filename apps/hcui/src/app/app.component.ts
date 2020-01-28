@@ -36,7 +36,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.showVerticalMenu = false;
       });
 
-    this.menuItems$ = navigationService.menuItems$;
+    this.menuItems$ = navigationService.menuItems$;   
   }
 
   ngOnInit() {

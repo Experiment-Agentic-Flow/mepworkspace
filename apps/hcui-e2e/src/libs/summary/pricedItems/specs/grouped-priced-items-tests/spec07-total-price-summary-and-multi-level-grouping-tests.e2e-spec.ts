@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -87,7 +87,7 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName1, fileName2], [dataArray.slice(0, 3),dataArray.slice(3, 4)]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -143,15 +143,5 @@ describe('Spec07 - Grouped Priced Items - Multi level grouping and total price s
         expect(displayedProjectTotal).toEqual('$' + expectedProjectTotal);
     })
 
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec7-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
+    
 });

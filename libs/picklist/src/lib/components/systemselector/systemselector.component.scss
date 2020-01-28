@@ -23,6 +23,10 @@ a {
     padding: 0;
 }
 
+::ng-deep .ng-option.ng-option-marked span {
+    font-size: 12px !important;
+}
+
 .system-select-option{
     display: flex;
     align-items: center;

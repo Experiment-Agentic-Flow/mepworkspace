@@ -1,4 +1,5 @@
-<div [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
+<div *transloco="let tl; read: 'wbs.itemRowHeader'"
+  [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1" (focus)="wbsItemRowFocus($event, true)"
   (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)" #wbsRowItem>
   <div class="col-auto" style="width: calc(100% - 127px);">
@@ -26,34 +27,34 @@
           </div>
         </div>
       </div>
-      <div class="col-4 pl-2 text-left text-truncate"  style= "cursor: text;">
-        <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowCode">
-          <text-input #textCode [textInput]="wbs?.codeLogic" [id]="'wbs-code'" bind-placeHolder="'Specify code...'"
-            [disabled]="isDisabled"
-            i18n-bind-placeHolder="Placeholder for wbs code@@WbsItemRowComponent_wbsCodePlaceholder"
-            [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true"
-            [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.code" [isCssNoBorder]="true"
-            [escapeKeyReverts]="true" [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
-            [simulateNextInputControlOnEnter]="false">
-          </text-input>
-        </div>
+      <div class="col-4 pl-2 text-left" style="cursor: text;">
+        <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowCode" #textCode [textInput]="wbs?.codeLogic"
+          [id]="'wbs-code-' + wbs?.wbs?.id" bind-placeHolder="tl('codePlaceholder')" [disabled]="isDisabled"
+          [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [title]="this.wbs.code" [escapeKeyReverts]="true"
+          [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
+          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
+        </text-input>
         <ng-template #nonSelectedRowCode>
-          <span class="wbs-row-label"> {{ wbs?.code }} </span>
+          <div class="row">
+            <div class="col text-truncate">
+              <span [id]="'wbs-code-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.code }} </span>
+            </div>
+          </div>
         </ng-template>
       </div>
-      <div class="col-6 pl-2 text-left text-truncate"  style= "cursor: text;">
-        <div class="wbs-row-input" *ngIf="wbs.isRowSelected; else nonSelectedRowDescription">
-          <text-input #textDescription [textInput]="wbs?.nameLogic" [id]="'wbs-desc'"
-            bind-placeHolder="'Add description...'" [disabled]="isDisabled"
-            i18n-bind-placeHolder="Placeholder for wbs description@@WbsItemRowComponent_wbsDescriptionPlaceholder"
-            [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true"
-            [cssBorderBottom]="(wbs?.isNewParentWbs ? 'none' : null)" [title]="this.wbs.name" [isCssNoBorder]="true"
-            [escapeKeyReverts]="true" [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
-            [simulateNextInputControlOnEnter]="false">
-          </text-input>
-        </div>
+      <div class="col-6 pl-2 text-left" style="cursor: text;">
+        <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowDescription" #textDescription
+          [textInput]="wbs?.nameLogic" [id]="'wbs-desc-' + wbs?.wbs?.id" bind-placeHolder="tl('descriptionPlaceholder')"
+          [disabled]="isDisabled" [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [title]="this.wbs.name"
+          [escapeKeyReverts]="true" [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
+          [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
+        </text-input>
         <ng-template #nonSelectedRowDescription>
-          <span class="wbs-row-label"> {{ wbs?.name }} </span>
+          <div class="row">
+            <div class="col text-truncate">
+              <span [id]="'wbs-desc-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.name }} </span>
+            </div>
+          </div>
         </ng-template>
       </div>
       <!-- <div class="col-3 pl-2" [ngClass]="(wbs?.wbsHasError || isDisabled) ? 'disableClickEvent' : 'enableClickEvent'">
@@ -72,8 +73,7 @@
       [ngClass]="((showSettingsPanel  || wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)"
       (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" (click)="addChildLevels()"
-      [tabindex]="((showSettingsPanel || wbs?.wbsHasError || isDisabled) ? '-1' : '0')"
-      id="wbs-child-level-add">
+      [tabindex]="((showSettingsPanel || wbs?.wbsHasError || isDisabled) ? '-1' : '0')" id="wbs-child-level-add">
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>

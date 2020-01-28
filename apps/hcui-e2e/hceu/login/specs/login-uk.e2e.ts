@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { createNewEstimate, deleteEstimate,clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
@@ -20,28 +20,28 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     done();
   });
 
-  it('Test 001 Ensure labour units drop down not displayed in create estimate screen', async () => {
+  it('Test01 Ensure labour units drop down not displayed in create estimate screen', async () => {
     await estimatesPage.navigate();
     await clickCreateEstimateOrCreateFirstEstimateButton();
     expect(await estimatesPage.isLabourUnitsDisplayed()).toBe(false);
   });
 
-  it('Test 002 Ensure measurement units radio buttons are not displayed in create estimate screen', async () => {
+  it('Test02 Ensure measurement units radio buttons are not displayed in create estimate screen', async () => {
     expect(await estimatesPage.isMeasurementUnitsDisplayed()).toBe(false);
     await createEstimatePopUpPage.cancelEstimate();
   });
 
-  it('Test 003 Ensure default US systems not displayed in systems screen', async () => {
+  it('Test03 Ensure default US systems not displayed in systems screen', async () => {
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await drawingsPage.clickSelectSystemButton();
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
   });
 
-  it('Test 004 - Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
+  it('Test04 Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
     await systemsPage.clickBeginTakeoffButton();
     await takeoffPage.hasPageLoaded();
     await ticksheetPage.clickStartTakeoffButton();

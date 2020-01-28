@@ -27,7 +27,8 @@ describe('Estimates Selectors', () => {
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
-          mcaaLaborChosen: false,
+          mcaaLaborChosen: false,         
+          region: 'US',
           status: draft
         });
 

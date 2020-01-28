@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { browserIsElementVisible } from "../../common/utils/browser-wait-helper.util";
@@ -9,7 +9,7 @@ describe('Spec03 - Secondary navigation on estimates page', () => {
     const secondaryNavigationPage = new SecondaryNavigationPage();
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await browser.get(browser.baseUrl);
         done();
     })

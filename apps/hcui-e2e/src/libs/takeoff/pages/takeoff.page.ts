@@ -10,6 +10,7 @@ export class TakeoffPage {
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
+    closeoutDropDownLink = browser.element(by.css('[data-test="closeout-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     backToEstimateLink = browser.element(by.className('vertical-menu-popover')).element(by.css('a[href="/"]'))
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
@@ -20,6 +21,7 @@ export class TakeoffPage {
     startTakeoffButton = browser.element(by.id('btnAddItem'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
+    takeoffLabour = browser.element.all(by.css('.total-title')).first();
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -95,6 +97,14 @@ export class TakeoffPage {
 
     async getTakeoffMaterial(): Promise<string> {
         return await this.takeoffMaterial.getText();
-      }
+    }
+
+    async getCloseoutDropdownLinkText(): Promise<string> {
+        return await this.closeoutDropDownLink.getText();
+    }
+
+    async getTakeoffLabour(): Promise<string> {
+        return await this.takeoffLabour.getText();
+    }
 }
 

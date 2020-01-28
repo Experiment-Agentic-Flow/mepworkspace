@@ -277,6 +277,7 @@ describe('ViewComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
+      region: 'US',
       status: draft
     };
     const index = 1;

@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
@@ -7,13 +7,13 @@ import { CloseoutRentalEquipmentPage } from "../../../src/libs/closeout/pages/cl
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 
 describe('Verify UK currency in prelims screen', () => {
-  const estimateName = generateUniqueName('UK login e2e prelims');
+  const estimateName = generateUniqueName('UK currency localisation prelims');
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickRentalEquipmentTab();

@@ -23,6 +23,14 @@ export class CloseoutFinalPricingPage {
 
   estimateTotal = browser.element.all(by.css('.total-value')).last();
 
+  labourTitle = browser.element.all(by.css('.calc-title')).last();
+  prelimsTitle = browser.element.all(by.css('.final-pricing-title')).get(0);
+  overheadsTitle = browser.element.all(by.css('.final-pricing-title')).get(1);
+  directLabourTitle = browser.element.all(by.css('.line-item-title')).get(1);
+  inDirectLabourTitle = browser.element.all(by.css('.line-item-title')).get(3);
+  totalLabourHoursTitle = browser.element.all(by.css('.footer-totals .total-title')).first();
+  estimateTotalTitle = browser.element.all(by.css('.footer-totals .total-title')).last();
+
   async getMaterialSubTotal(): Promise<string> {
     return await this.materialSubTotal.getText();
   }
@@ -81,6 +89,34 @@ export class CloseoutFinalPricingPage {
 
   async getEstimateTotal(): Promise<string> {
     return await this.estimateTotal.getText();
+  }
+
+  async getLaborTitleText(): Promise<string> {
+    return await this.labourTitle.getText();
+  }
+
+  async getDirectLaborTitleText(): Promise<string> {
+    return await this.directLabourTitle.getText();
+  }
+
+  async getIndirectLaborTitleText(): Promise<string> {
+    return await this.inDirectLabourTitle.getText();
+  }
+
+  async getPrelimsTitleText(): Promise<string> {
+    return await this.prelimsTitle.getText();
+  }
+
+  async getOverheadsTitleText(): Promise<string> {
+    return await this.overheadsTitle.getText();
+  }
+
+  async getTotalLaborHoursTitleText(): Promise<string> {
+    return await this.totalLabourHoursTitle.getText();
+  }
+
+  async getEstimateTotalTitleText(): Promise<string> {
+    return await this.estimateTotalTitle.getText();
   }
 
 }; 

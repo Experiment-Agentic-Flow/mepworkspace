@@ -1,101 +1,87 @@
-import { Component, OnInit, Output, EventEmitter, LOCALE_ID, Inject, Input, OnDestroy, ViewChild } from '@angular/core';
-import { GeneralExpenseViewModel, GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
+import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { GeneralExpensePayloadModel, CloseoutFacade, LicenseFacade, GeneralExpenseViewModel } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
+import * as _ from 'lodash';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-getab',
   templateUrl: './getab.component.html',
-  styleUrls: ['./getab.component.scss']
+  styleUrls: ['./getab.component.scss'],
+  providers: [GridRowManagerService]
 })
-export class GetabComponent implements OnInit, OnDestroy {
+export class GetabComponent {
+  @ViewChild('generalExpenseGrid', { static: false }) dataGrid: DxDataGridComponent;
   @Input() currencySymbol$: Observable<string>;
+  @Output() save: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
 
-
-  public _generalExpensePayloadModel: GeneralExpensePayloadModel;
-
-  @Input() set generalExpensePayloadModel(value: GeneralExpensePayloadModel) {
-    //devnote: if we don't do if/else logic here, the else condition would run continually
-    //as proven by clicking anywhere in the page will cause the for loop to get hit w/o the if/else
-    //because of the required if block/we handle the add with a push and a delete with a splice
-    //per if block won't be hit on add/delete row
-    if (!this._generalExpensePayloadModel || this._generalExpensePayloadModel == undefined) {
-      this._generalExpensePayloadModel = value;
+  _payloadModel: GeneralExpensePayloadModel;
+  @Input() set payloadModel(updatedPayload:GeneralExpensePayloadModel) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
     }
     else {
-      for (let i = 0; i < this._generalExpensePayloadModel.generalExpenseList.length; i++) {
-
-        if (this._generalExpensePayloadModel.generalExpenseList[i] && value.generalExpenseList[i]) {
-          this._generalExpensePayloadModel.generalExpenseList[i].id = value.generalExpenseList[i].id;
-          if (this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal !== value.generalExpenseList[i].adjustedTotal) {
-            this._generalExpensePayloadModel.generalExpenseList[i].adjustedTotal = value.generalExpenseList[i].adjustedTotal;
-          }
-          if (this._generalExpensePayloadModel.generalExpenseList[i].initialTotal !== value.generalExpenseList[i].initialTotal) {
-            this._generalExpensePayloadModel.generalExpenseList[i].initialTotal = value.generalExpenseList[i].initialTotal;
-          }
-        }
-      }
-      this._generalExpensePayloadModel.generalExpenseTotalCost = value.generalExpenseTotalCost;
-      this._generalExpensePayloadModel.generalExpenseInitialCost = value.generalExpenseInitialCost;
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.generalExpenseList.forEach(latest => {
+         this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.adjustedTotal = latest.adjustedTotal;
+          current.initialTotal = latest.initialTotal;
+          return current;
+        });
+      });
     }
   }
 
-  get generalExpensePayloadModel() {
-    return this._generalExpensePayloadModel;
-  }
-
-  @Output() saveGeneralExpense: EventEmitter<GeneralExpensePayloadModel> = new EventEmitter();
-
-  currentDate = Date.now();
   currentFilter = { key: 'auto', name: 'Immediately' };
-  generalExpenseAsync = this.closeoutFacade.generalExpense$;
-  alive = true;
+  equipment$ = this.closeoutFacade.equipment$;
+  generalExpense$ = this.closeoutFacade.generalExpense$;
 
+  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade,
+    private gridService: GridRowManagerService<GeneralExpenseViewModel>) {
 
-  @ViewChild('gridContainerGeneralExpense', { static: true }) generalExpenseDataGrid;
-  added = false;
-  gridRowLength: number;
-
-  constructor(private closeoutFacade: CloseoutFacade, @Inject(LOCALE_ID) public locale: string, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) { }
-
-  ngOnInit() {
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // publish our local snapsnot of state without updating from the server.
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.save.emit(this.generatePayload(addedItem));
+    });
+    this.gridService.rowUpdated$.subscribe((updatedItem) => {
+      this.save.emit(this.generatePayload(updatedItem));
+    });
+    this.gridService.rowDeleted$.subscribe((deletedItem) => {
+      deletedItem.delete = true;
+      this.save.emit(this.generatePayload(deletedItem));
+    });
   }
 
-  onRowUpdating(event) {
-    if (event.oldData && event.newData) {
-      const newRecord = this.consolidateChanges(event.oldData, event.newData);
-      const equipmentUpdatedRecIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(x => x.id === newRecord.id);
-      this._generalExpensePayloadModel.generalExpenseList[equipmentUpdatedRecIndex] = newRecord;
-      this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
+  private generatePayload(item: GeneralExpenseViewModel) {
+    const targetIndex = this._payloadModel.generalExpenseList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1) {
+      this._payloadModel.generalExpenseList.push(item);
     }
-  }
-
-  consolidateChanges(oldData, newData) {
-    for (const property in oldData) {
-      if (!newData.hasOwnProperty(property)) {
-        newData[property] = oldData[property];
-      }
+    else  {
+      this._payloadModel.generalExpenseList[targetIndex] = item;
     }
-    return newData;
+    return this._payloadModel;
   }
 
-  deleteRow(data) {
-    this.dataSourceDeleting(data.row.key.id);
-  }
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1))
+      .subscribe(isUkFlag => {
+        if (isUkFlag) {
+          this.dataGrid.instance.columnOption("tax", "visible", false);
+          this.dataGrid.instance.columnOption("overhead", "visible", false);
+        }
+      });
 
-  dataSourceDeleting(key: string) {
-    const targetIndex = this._generalExpensePayloadModel.generalExpenseList.findIndex(ep => ep.id === key);
-    this._generalExpensePayloadModel.generalExpenseList[targetIndex].delete = true;
-    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
-    this._generalExpensePayloadModel.generalExpenseList.splice(targetIndex, 1);
-  }
-
-  addGeneralExpense() {
-
-    const newGeneralExpense: GeneralExpenseViewModel = {
-      id: null,
-      generalExpense: '[' + this.translocoService.translate('closeout.generalExpenses.addGeneralExpense') + ']',
+    const config = new NewRowConfig<GeneralExpenseViewModel>();
+    config.newRowPosition = 'top';
+    config.newRowData = {
+      generalExpense: null,
       quantity: 0,
       cost: 0,
       initialTotal: 0,
@@ -105,58 +91,28 @@ export class GetabComponent implements OnInit, OnDestroy {
       adjustedTotal: 0,
       delete: false
     };
-    this._generalExpensePayloadModel.generalExpenseList.push(newGeneralExpense);
-    this.saveGeneralExpense.emit(this._generalExpensePayloadModel);
-    this.added = true;
+
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.generalExpenseList);
+    
   }
 
-  onEditorPreparing(e) {
-    if (e.parentType === "dataRow") {
-
-      e.editorOptions.onFocusIn = function (args) {
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
-    }
-  }
-
-  //allows for integer only value
   onKeyPress(e) {
 
-    if (e.event.keyCode === 46 /* period/decimal sign */) {
+    if (e.event.keyCode === 46 /* period/decimal sign */) { //allows for integer only value
       e.event.preventDefault();
     }
   }
 
-  //allows columnn 1 to be ready to enter text on add new row
-  onContentReady(e) {
-    const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.generalExpenseDataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
-
-      //console.log("gridRowLength "+this.gridRowLength)
-      if (this.added) {
-        this.added = false;
-        setTimeout(() => {
-          const cell = this.generalExpenseDataGrid.instance.getCellElement(this.gridRowLength, 'generalExpense');
-          this.generalExpenseDataGrid.instance.focus(cell);
-          this.generalExpenseDataGrid.instance.editCell(this.gridRowLength, 'generalExpense');
-        }, 700);
-      }
-    }
+  addExepnse() {
+    this.gridService.addRow();
   }
 
-  ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1))
-      .subscribe(flag => {
-        if (flag) {
-          this.generalExpenseDataGrid.instance.columnOption("tax", "visible", false);
-          this.generalExpenseDataGrid.instance.columnOption("overhead", "visible", false);
-        }
-      });
+  deleteGeneralExpense = (e) => {
+    this.gridService.deleteRow(e.row.key.id);
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  validateNotEmpty = (e) => {
+    const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
+    return isValid;
   }
 }

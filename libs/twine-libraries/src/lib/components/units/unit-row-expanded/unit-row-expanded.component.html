@@ -1,19 +1,18 @@
-<div style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;">
+<div *transloco="let tl; read: 'units.rowExpanded'" style="padding: 16px; background-color: #ECF3F8; border-left: 5px solid #F5F5F5;">
   <div class="card pl-4 pr-2 pt-2 pb-2 mw-100" [style.border-left]="'5px solid #009AD9'">
     <div class="row">
       <div class="col pb-2" style="font-weight: 600;">
-        Converting units
+        {{tl('convertingUnitsTitle')}}
       </div>
     </div>
     <div class="row">
       <div class="col pb-2" style="font-weight: 200;">
-        If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this
-        will ensure units are converted seamlessly between the two systems.
+        {{tl('convertingUnitsDescription')}}
       </div>
     </div>
     <div class="row">
       <div class="col pb-2">
-        <div class="total-hierarchy">Default Conversion Unit</div>
+        <div class="total-hierarchy">{{tl('conversionUnitLable')}}</div>
         <div class="row">
           <div class="col col-3" style="height: 37px;">
             <bs-combo-box #comboBoxDefault [id]="'default-conversion-unit' + unit?.unit?.id" [fontSize]="'14px'"
@@ -29,43 +28,42 @@
     </div>
     <div class="row">
       <div class="col pb-2" style="font-weight: 600;">
-        Unique Conversion Factors
+        {{tl('conversionFactorsTitle')}}
       </div>
     </div>
     <div class="row">
       <div class="col pb-2" style="font-weight: 200;">
-        If You need to define unique conversion factors for the unit, specify the unique conversion factors to be
-        applied.
+        {{tl('conversionFactorsDescription')}}
       </div>
     </div>
     <div class="row col-8">
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
-          [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
+          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}" [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">
-        <div class="total-hierarchy">Convert From</div>
+        <div class="total-hierarchy">{{tl('convertFrom')}}</div>
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
             <text-input #textConvertDisable [id]="'textConvertDisable' + unit?.unit?.id"
               [textInput]="unit?.sourceUnitLogic" [isCssMedium]="true" [disabled]="true"
-              bind-placeHolder="'Specify Unit...'" [restoreFocusOnError]="false">
+              placeHolder="{{ 'units.unitPlaceHolder' | transloco }}" [restoreFocusOnError]="false">
             </text-input>
           </div>
         </div>
       </div>
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
-          [isCssMedium]="true" bind-placeHolder="'Specify conversion value...'"
+          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"  [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
       </div>
       <div class="col">
-        <div class="total-hierarchy">Convert To</div>
+        <div class="total-hierarchy">{{tl('convertTo')}}</div>
         <div class="row">
           <div class="col" style="height: 37px;padding-right: 24px;">
             <bs-combo-box #comboBoxTargetUnits [id]="'convert-to' + unit?.unit?.id" [fontSize]="'14px'" fontIcon="true"

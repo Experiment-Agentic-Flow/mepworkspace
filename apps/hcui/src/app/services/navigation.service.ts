@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { DrawingsFacade } from "@hcworkspace/drawings";
 import { Observable, combineLatest, of } from "rxjs";
-import { map, switchMapTo, switchMap } from "rxjs/operators";
+import { map } from "rxjs/operators";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { TranslocoService } from "@ngneat/transloco";
 
@@ -12,7 +12,7 @@ export class NavigationService {
 
   constructor(private estimateFacade: EstimatesFacade, private drawingsFacade: DrawingsFacade, private licenseFacade: LicenseFacade, private translocoService: TranslocoService) {
     this.buildMainMenu();
-    this.buildEstimateSetupMenu();    
+    this.buildEstimateSetupMenu();
   }
 
   buildMainMenu() {

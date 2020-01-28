@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'poovinraj_rajan@trimble.com',
-        password: 'Welcome@987',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -28,16 +28,27 @@ exports.config = {
     ],
     framework: 'jasmine',
     specs: [
-        // './sampleSpecs/**/specs/spec1-verify-cost-library-creation-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-name-min-length-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
-        // './sampleSpecs/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
-        './sampleSpecs/**/specs/spec3-code-field-max-length-test.e2e-spec.ts'
+        // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-wbs-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-wbs-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-plus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-minus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-spinner-control-text-input-area-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec11-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
     ],
 
     suites: {
-        // CostLibraryCreation: './sampleSpecs/**/specs/*.e2e-spec.ts',
-        // WBSTable: './sampleSpecs/**/specs/*.e2e-spec.ts',
+        WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
+        // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
+        // WBSTable: './src/**/specs/*.e2e-spec.ts',
     },
 
     jasmineNodeOpts: {

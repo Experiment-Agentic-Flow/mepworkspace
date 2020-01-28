@@ -12,7 +12,7 @@ import {
   ChangeDetectorRef
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap, filter, tap, take } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 import {
   EstimatesFacade,
@@ -23,7 +23,8 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  LicenseFacade
+  LicenseFacade,
+  Catalog
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -400,7 +401,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.tickSheetDataGrid.instance.cellValue(0, 'type', customItem.type);
           this.tickSheetDataGrid.instance.cellValue(0, 'fittingEntryId', customItem.fittingEntryId);
           this.tickSheetDataGrid.instance.cellValue(0, 'itemId', customItem.fittingEntryId);
-          this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
+          this.tickSheetDataGrid.instance.cellValue(0, 'catalog', customItem.catalog);
+
+          if(customItem.catalog == Catalog.Custom) {
+            this.tickSheetDataGrid.instance.cellValue(0, 'customItem', true);
+          } else {
+            this.tickSheetDataGrid.instance.cellValue(0, 'customItem', false);
+          }
           this.picklistFacade.selectTakeoffItem(customItem.fittingEntryId);
         }
       });
@@ -858,16 +865,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   takeoffItemChanged(event, ekp, setValueMethod) {
     if (event) {
+      let isCustomItem = false;
       if (event.fittingEntryId) {
         ekp.data.isValid = true;
         this.cancelRun();
         const itemType = event.type;
+
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'type', itemType);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
-        if (event.fittingEntryId.startsWith('cust_')) {
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', true);
+        this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
+
+        if (event.fittingEntryId.startsWith('cust_') && event.catalog == Catalog.Custom) {
+          isCustomItem = true;
+          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         } else {
-          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', false);
+          this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         }
         setValueMethod(event.fittingEntryId);
         this.picklistFacade.selectTakeoffItem(event.fittingEntryId);
@@ -881,7 +893,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         ekp.data.type = event.type;
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
 
-        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, event.fittingEntryId);
+        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, event.fittingEntryId, isCustomItem);
 
         if (ekp.data.quantity === 0) {
           //start a new run if quantity is 0 and size has been changed
@@ -915,7 +927,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           ekp.data.isValid = true;
         }
         setValueMethod(value);
-        this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId);
+        this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId, ekp.data.customItem);
       }
       if (ekp.data.quantity === 0) {
         //start a new run if quantity is 0 and size has been changed
@@ -1058,8 +1070,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.contentDataFacade.fetchPriceForLuckinsItems(id);
   }
 
-  loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string) {
-    if(this.isUKLicense) {
+  loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string, isCustomItem: boolean) {
+
+    if(this.isUKLicense && !isCustomItem) {
       this.fetchPriceForLuckinsItems(fittingEntryId);
     } else {
       this.picklistFacade.selectItemSize(sizeId, rowIndex);

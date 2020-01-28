@@ -45,6 +45,7 @@ describe('LaborComponent', () => {
   @Component({ template: '', selector: 'mep-indirectlabor' })
   class IndirectLaborMockComponent {
     @Input() currencySymbol$: Observable<string>;
+    @Input() payloadModel: any;
   }
 
   const dummyBoolean = true;

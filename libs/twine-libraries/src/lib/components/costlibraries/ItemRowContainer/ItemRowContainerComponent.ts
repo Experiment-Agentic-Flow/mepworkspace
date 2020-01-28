@@ -5,11 +5,9 @@ import { DropdownItem } from '../../../common/BaseDropdown';
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { ItemVM as Item, ItemVM } from "apps/twineui/src/app/viewModel/item";
 import { CostVM as CostItem } from "apps/twineui/src/app/viewModel/cost";
-import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemColumn } from "../ItemsContainer/ItemsContainerComponent";
 import { ItemRow, GrandCostItem } from "../ItemRowContainer/item-row";
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 //import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
@@ -19,6 +17,7 @@ import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
 import { ItemFieldNames } from 'apps/twineui/src/app/dto/item';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "item-row-container",
@@ -96,7 +95,8 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         return this._flatWbses;
     }
 
-    constructor(private rowHelper: RowHelper) {//}, private itemRowService: ItemRowService){}
+    constructor(private rowHelper: RowHelper,
+        private readonly translation: TranslocoService) {//}, private itemRowService: ItemRowService){}
     }
 
     collapseWbsLists(dummy: any) {
@@ -114,12 +114,12 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         if (changes["itemRow"] && changes["itemRow"].currentValue) {
             this.menuItems.clear();
 
-            let menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Duplicate'));
+            let menuItem = new DropdownItem(this.translation.translate('duplicate'));
             menuItem.key = MoreKeys.Duplicate;
             menuItem.visible = !this.itemRow.item.isNewRow;
             this.menuItems.push(menuItem);
 
-            menuItem = new DropdownItem(LocalizationManager.getElementText('Generic_Delete'));
+            menuItem = new DropdownItem(this.translation.translate('delete'));
             menuItem.key = MoreKeys.Delete;
             menuItem.disabled = this.itemRow.item.pendingDelete;
             this.menuItems.push(menuItem);
@@ -139,6 +139,9 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         return this.itemRow ? this.itemRow.item : undefined;
     }
 
+    public myTl(key: string): string {
+        return this.translation.translate('itemRowContainer.' + key);
+    }
 
     initFromInputs() {
     }
@@ -266,37 +269,59 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
         let id1 = `${this.id}-tab1content`;
         let id2 = `${this.id}-tab2content`;
 
-        if (this.tabsComp) {
-            let index = -1;
-            for (let i = 0; i < this.tabsComp.tabs.length; i++) {
-                if (this.tabsComp.tabs[i].active) {
-                    index = i;
-                    break;
-                }
-            }
-            if (index == 1) {
-                const tmp = id1;
-                id1 = id2;
-                id2 = tmp;
-            }
-        }
+        if (! this.tabsComp)
+            return;
 
         const client = window.innerHeight;
-        let div = document.getElementById(id1);
+        let height = 0;
 
+        //costs tab
+        let costdiv = document.getElementById(id1);
+
+        //account for if there is no tab1content
+        if (!costdiv) {
+            id1 = `${this.id}-nocost`;
+            costdiv = document.getElementById(id1);
+        }
+
+        //wbs tab
+        let wbsdiv = document.getElementById(id2);
+
+        //account for if there is no tab2content
+        if (!wbsdiv) {
+            id1 = `${this.id}-nobws`;
+            wbsdiv = document.getElementById(id1);
+        }
+        if (!wbsdiv) {
+            id1 = `${this.id}-nobwstypes`;
+            wbsdiv = document.getElementById(id1);
+        }
+
+        //the active tab div
+        let div: HTMLElement = null;
+
+        //only measure the active tab div
+        if (this.tabsComp.tabs[0].active) {
+            div = costdiv;
+        }
+        else {
+            div = wbsdiv;
+        }
+
+        //measure the active tab
         if (div !== undefined && div !== null) {
             const top = div.getBoundingClientRect().top;
 
             //the bottom should be 32 pixels up from the bottom of the interior of the browser window
-            const height = Math.max(0, client - top - 32);
-            div.style.height = height + "px";
-
-            // Apply same height to the other tab even if it's hidden
-            div = document.getElementById(id2);
-            if (div !== undefined && div !== null) {
-                div.style.height = height + "px";
-            }
+            height = Math.max(0, client - top - 32);
         }
+
+        //set both tab heights to the measured height
+        if (costdiv && div)
+            costdiv.style.height = height + "px";
+
+        if (wbsdiv && div)
+            wbsdiv.style.height = height + "px";
     }
 
     setCollapseExpandState(isExpanded: boolean) {

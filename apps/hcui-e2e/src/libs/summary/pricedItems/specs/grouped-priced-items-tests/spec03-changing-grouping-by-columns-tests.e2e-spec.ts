@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -24,7 +24,7 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     const ticksheetPage = new TicksheetPage();
     
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawing1);
         await drawingsPage.uploadSingleFile(drawing2);
@@ -85,16 +85,4 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
         await expect(pricedItemsPage.getNumberOfAllDataRows()).toEqual(1);
         await pricedItemsPage.collapseGroups('Tee');
     })
-
-    const myReporter = {
-        specDone: function (result) {
-            if (result.status === 'failed') {
-                const retryHelper = new RetryHelper();
-                const specName = 'spec3-changing-grouping-by-columns-tests.e2e-spec.ts';
-                retryHelper.retryHelperAddFailedSpecFile(specName);
-            };
-        },
-    };
-
-    jasmine.getEnv().addReporter(myReporter);
 });

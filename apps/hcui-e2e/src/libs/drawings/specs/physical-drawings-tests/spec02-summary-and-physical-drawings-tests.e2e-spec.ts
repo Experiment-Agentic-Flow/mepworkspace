@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 import { DrawingsPage } from "../../pages/drawings.page";
@@ -24,7 +24,7 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   const groupingDropDownList = new GroupingDropDownList();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.clickContinueWithoutDrawingLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);

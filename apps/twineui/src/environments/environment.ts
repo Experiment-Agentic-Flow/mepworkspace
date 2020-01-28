@@ -47,8 +47,8 @@ export const environment = {
   costLibraryURI: "http://localhost:49992/costlibraries",
   unitURI: "http://localhost:49791/units",
   wbsURI: "http://localhost:60888/workbreakdowns",
-
-  logRocketProjectId: "4ozw0m/twine-localhost"
+  logRocketProjectId: "4ozw0m/twine-localhost",
+  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
 };
 
 /*
