@@ -7,7 +7,11 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { IdentifyService, GainsightAccount, GainsightUser } from '@contentselectorworkspacenew/shared/gainsight';
+import {
+  IdentifyService,
+  GainsightAccount,
+  GainsightUser
+} from '@contentselectorworkspacenew/shared/gainsight';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -31,7 +35,7 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>,
     private readonly identifyService: IdentifyService
-  ) { }
+  ) {}
 
   ngOnInit() {
     const url = new URL(window.location.href);
@@ -41,6 +45,7 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setTrimbleId();
     this.setError();
 
+    // Default user
     const userFields: GainsightUser = {
       // Required for logged in app users
       id: 'unique-user-id',
@@ -48,9 +53,10 @@ export class ProductSelectorShellComponent implements OnInit {
       firstName: 'Jane',
       lastName: 'Doe',
       // unix time in ms
-      signUpDate: 1522697426479,
+      signUpDate: 1522697426479
     };
 
+    // Default account
     const accountFields: GainsightAccount = {
       id: 'PS', // Required
       name: 'Product Selector',
