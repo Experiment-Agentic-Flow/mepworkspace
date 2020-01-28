@@ -193,6 +193,21 @@
       "convertFrom": "nl - Convert From",
       "convertTo": "nl - Convert To",
       "conversionPlaceHolder": "nl - Specify conversion value..."
+    },
+    "unitType": {
+      "count": "nl - Count",
+      "length": "nl - Length",
+      "weight": "nl - Weight",
+      "money": "nl - Money",
+      "time": "nl - Time",
+      "area": "nl - Area",
+      "volume": "nl - Volume",
+      "custom": "nl - Custom"
+    },
+    "unitSystem": {
+      "none": "nl - None",
+      "USCustomary": "nl - US Customary",
+      "metric": "nl - Metric"
     }
   },
   "errorMessages": {
