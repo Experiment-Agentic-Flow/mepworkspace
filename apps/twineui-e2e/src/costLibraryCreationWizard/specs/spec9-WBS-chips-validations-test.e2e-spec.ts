@@ -20,22 +20,22 @@ describe("WBS chips validations", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - Verify that the user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
-    await costLibraryCreationPage.selectWBSChip(0);
-    expect(await costLibraryCreationPage.isWBSChipSelectedBlue(0)).toBe(true);
-  })
+  it("Test01 - The user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    expect(await costLibraryCreationPage.isSelectedWBSChipBlueInColor(0)).toBe(true);
+  });
 
-  it("Test02 - Verify that the user should be able to deselect a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
-    await costLibraryCreationPage.selectWBSChip(0);
-    expect(await costLibraryCreationPage.isWBSChipSelectedBlue(0)).toBe(false);
-  })
+  it("Test02 - The user should be able to deselect a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    expect(await costLibraryCreationPage.isDeselectedWBSChipGreyInColor(0)).toBe(false);
+  });
 
-  it("Test03 - Verify that the user should be able to select all the available WBS chips by clicking on each one of those", async () => {
-    expect(await costLibraryCreationPage.eachAndEveryChipShouldBeClickable()).toBe(true);
-  })
+  it("Test03 - The user should be able to select all the available WBS chips by clicking on each one of those", async () => {
+    expect(await costLibraryCreationPage.eachAndEveryWBSChipShouldBeSelectable()).toBe(true);
+  });
 
-  it("Test04 - Verify that the user should be able to deselect all the available WBS chips by clicking on each one of the selected chips", async () => {
-    expect(await costLibraryCreationPage.eachAndEveryChipShouldBeClickable()).toBe(false);
-  })
+  it("Test04 - The user should be able to deselect all the available WBS chips by clicking on each one of the selected chips", async () => {
+    expect(await costLibraryCreationPage.eachAndEveryWBSChipShouldBeSelectable()).toBe(false);
+  });
 
 });

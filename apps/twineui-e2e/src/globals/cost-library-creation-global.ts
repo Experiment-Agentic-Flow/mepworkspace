@@ -1,7 +1,8 @@
 export class CLCreationGlobals {
 
   static costLibraryName = "";
-  static costCenterName = "";
-  static costCenterChipName = "";
-  static wbsChipsList = new Array();
+  static costCenterTextInputBar = "";
+  static costCenterChipText = "";
+  static costCenterEditBarText = "";
+  static availableWBSChipsForSelection = new Array();
 }

@@ -8,7 +8,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCLCreationData = require('../testData/data.json');
 
-describe("Cost library wizard esc key validations", () => {
+describe("Cost library creation wizard - Esc key validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -22,7 +22,7 @@ describe("Cost library wizard esc key validations", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - Verify that the user is able to close the cost library creation wizard by clicking on Esc button", async () => {
+  it("Test01 - Verify that the user is able to close the cost library creation wizard by clicking the Esc button", async () => {
     await costLibraryCreationPage.clickEscButton();
     expect(await librariesPage.isAddCostLibraryButtonDisplayed()).toBe(true);
   });
@@ -33,7 +33,7 @@ describe("Cost library wizard esc key validations", () => {
   });
 
   it("Test03 - Verify the esc button text", async () => {
-    expect(await costLibraryCreationPage.getExcButtonText()).toBe(jsonCLCreationData.buttonText.esc);
+    expect(await costLibraryCreationPage.getEscButtonText()).toBe(jsonCLCreationData.buttonText.esc);
   });
 
 });

@@ -34,11 +34,11 @@ describe("Max length validations", () => {
   });
 
   it("Test04 - Create button should be in the disabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
   it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await costLibraryCreationPage.doesKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
+    expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
   });
 
   it("Test06 - On clearing the 101 character max length error message has to disappear", async () => {
@@ -47,7 +47,7 @@ describe("Max length validations", () => {
   });
 
   it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
 });

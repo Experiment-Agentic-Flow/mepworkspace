@@ -23,15 +23,6 @@
     "defaultCLName": "Cost Library"
   },
 
-  "toggleEnableDisable":{
-    "ToggleDisable": "ticons ticons-toggle_off",
-    "toggleEnable" : "ticons ticons-toggle_on"
-  },
-
-  "defaultCLName":{
-    "clName": "Sample Cost Library"
-  },
-
   "errorString":{
     "duplicateCLName": "Duplicate Cost Library names not permitted",
     "duplicateCCName" : "Duplicate Cost Center names not permitted",
