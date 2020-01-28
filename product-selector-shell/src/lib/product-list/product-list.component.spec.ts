@@ -9,9 +9,7 @@ import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import {
-  stringEmpty
-} from '@contentselectorworkspacenew/ps/util';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -111,26 +109,26 @@ describe('ProductListComponent', () => {
   it('ngOnInit method', () => {
     spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
     spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
-    spyOn(component as any, 'setEditProduct').and.callFake(() => {});
 
     component.ngOnInit();
 
     expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
     expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
-    expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
   });
 
   using
     .cases([of(ProductListMocks.manufacturersList)], [of([])])
     .it('setManufacturersList', manufacturersList => {
+      spyOn(component as any, 'setEditProduct').and.callFake(() => {});
+
       store.setState({
         ...mockedState,
         Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
       });
-
-      component.setManufacturersList();
+      // when change manufacturer list will be called subscribe from setManufacturerList
 
       expect(component.manufacturersList).toBe(manufacturersList);
+      expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
     });
 
   using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
@@ -141,9 +139,7 @@ describe('ProductListComponent', () => {
         showProductListLoadingScreen: showLoadingScreen
       }
     });
-
-    component.setShowLoadingScreen();
-
+    // when change loading screen will be called subscribe from setLoadingScreen
     expect(component.showLoadingScreen).toBe(showLoadingScreen);
   });
 

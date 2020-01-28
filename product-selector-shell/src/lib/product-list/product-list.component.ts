@@ -77,7 +77,6 @@ export class ProductListComponent implements OnInit {
       }
     ];
 
-    this.setEditProduct();
     this.setManufacturersList();
     this.setShowLoadingScreen();
   }
