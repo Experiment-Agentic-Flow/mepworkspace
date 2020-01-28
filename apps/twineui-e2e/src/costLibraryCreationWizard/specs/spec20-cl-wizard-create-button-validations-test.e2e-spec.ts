@@ -14,20 +14,19 @@ describe("Editing the Cost Center chip maximum character", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.getCostLibraryName();
   });
 
   afterAll(async () => {
     await itemsPage.clickBreadCrumb();
   });
 
-  it("Test01 - Ensure that the create button is enabled state", async () => {
-    await costLibraryCreationPage.getCostLibraryName();
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
+  it("Test01 - Ensure that the create button is in the enabled state", async () => {
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
   it("Test02 - Clicking the create button should create the cost library", async () => {
     await costLibraryCreationPage.clickCostLibraryCreateButton();
-    await browserWaitUntilVisibilityOf(itemsPage.costLibraryNameBreadCrumb, CostLibraryCreationPage.timeout);
-    expect(await itemsPage.getBreadCrumbText()).toBe(CLCreationGlobals.costLibraryName.toUpperCase());
+    expect(await itemsPage.getBreadCrumbCLNameText()).toBe(CLCreationGlobals.costLibraryName.toUpperCase());
   });
 });

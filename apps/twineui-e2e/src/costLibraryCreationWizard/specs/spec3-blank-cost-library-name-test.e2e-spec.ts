@@ -8,7 +8,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Blank Cost Library name name validations", () => {
+describe("Blank Cost Library name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,8 +30,8 @@ describe("Blank Cost Library name name validations", () => {
   });
 
   it("Test03 - The user should be allowed to access other components in the page when there is an error in the cost library name field ", async () => {
-    await costLibraryCreationPage.selectWBSChip(0);
-    expect(await costLibraryCreationPage.isWBSChipSelectedBlue(0)).toBe(true);
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    expect(await costLibraryCreationPage.isSelectedWBSChipBlueInColor(0)).toBe(true);
   })
 
   it("Test04 - Verify the error message thrown for mandatory field", async () => {
@@ -39,7 +39,7 @@ describe("Blank Cost Library name name validations", () => {
   });
 
   it("Test05 - Create button should be in the disabled state when there is an error in the CL name field", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
 });

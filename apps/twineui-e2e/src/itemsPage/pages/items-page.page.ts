@@ -5,15 +5,15 @@ import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/ut
 export class ItemsPage {
   static timeout = 60000;
 
-  costLibraryNameBreadCrumb = element(by.id("bcrumb1"));
+  breadcrumb = element(by.id("bcrumb0"));
+  bcrumbCLName = element(by.id("bcrumb1"));
 
-  public async getBreadCrumbText(): Promise<string> {
-    return ItemsPageGlobals.costLibraryNameBreadCrumb = await this.costLibraryNameBreadCrumb.getText();
+  public async getBreadCrumbCLNameText(): Promise<string> {
+    return await this.bcrumbCLName.getText();
   };
 
   public async clickBreadCrumb(): Promise<void> {
-    await browserWaitUntilVisibilityOf(this.costLibraryNameBreadCrumb, ItemsPage.timeout);
-    await this.costLibraryNameBreadCrumb.click();
+    await this.breadcrumb.click();
   };
 
 }
