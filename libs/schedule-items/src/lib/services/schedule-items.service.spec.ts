@@ -31,7 +31,7 @@ describe('ScheduleItemsService', () => {
   
       subject.loadUnassignedScheduleItems('estimate-id').subscribe();
 
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/listscheduletakeofflists/estimate-id/0/0');
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/listscheduletakeofflists/estimate-id');
       expect(req.request.method).toEqual('GET');
     });
   });
