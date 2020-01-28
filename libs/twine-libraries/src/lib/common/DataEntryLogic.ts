@@ -37,6 +37,7 @@ export class DataEntryLogic {
     required: boolean;
     item: ItemVM;
     shouldCompactSpaces: boolean = true;
+    isBubbleErrorToolTip: boolean = false;
 
     get isNewItem(): boolean {
         return this.item && this.item.isNewRow;
@@ -77,6 +78,7 @@ export class DataEntryLogic {
         this.alwaysShowLabel = true;
         this.noBorder = false;
         this.showPlaceHolders = true;
+        this.isBubbleErrorToolTip = true;
 
         if (dataEntryMode === DataEntryMode.ComboBox) {
             this.comboBoxSource = [];
