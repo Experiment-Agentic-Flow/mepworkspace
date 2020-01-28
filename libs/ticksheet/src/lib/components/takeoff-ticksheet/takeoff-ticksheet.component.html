@@ -130,7 +130,7 @@
             'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }" >
 
 
-          <div [ngClass]="{
+          <div [mepBusy]="isLoadingParts" [ngClass]="{
               'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
               'grid-collapsed': ticksheetCollapsed$ | async,
               'sidebar-grid': enableOST }"  >
@@ -154,7 +154,6 @@
               (onRowClick)="rowClicked($event)"
               (onKeyDown)="onKeyDown($event)"
               [disabled]="runActive$ | async"
-              (onSelectionChanged)="console.log('selection changed')"
             >
               <div *transloco="let t; read: 'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
@@ -569,7 +568,7 @@
               <span *ngIf="cell.data.unitPrice > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
               </div>
             </div>
-              
+
             </dx-data-grid>
 
             <div *ngIf="showScaleInstructions" id="drawingScalePanel">

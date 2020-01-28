@@ -93,6 +93,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
+  isLoadingParts = false;
   isGettingPricing = false;
   newRun$ = this.takeoffFacade.newRun$;
 
@@ -287,7 +288,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
     this.picklistFacade.isGettingPricing$
       .pipe(takeWhile(() => this.alive))
-      .subscribe(result => (this.isGettingPricing = result));
+      .subscribe(result => {
+        this.isGettingPricing = result;
+        console.log(this.isGettingPricing);
+      });
 
     this.picklistFacade.takeoffPicklistId$
       .pipe(takeWhile(() => this.alive))
@@ -299,6 +303,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         withLatestFrom(this.picklistFacade.allPicklistParts$)
       )
       .subscribe(([isLoaded, parts]) => {
+        if(isLoaded){
+          this.isLoadingParts = false;
+        }
         if (this.currentTarget !== null && isLoaded && parts.findIndex(x => x.fittingEntryId === this.currentTarget) !== -1) {
           this.picklistFacade.selectTakeoffItem(this.currentTarget);
         }
@@ -535,6 +542,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   onEditingStart(e) {
     this.currentTarget = null;
+    this.isLoadingParts = false;
     if (!this.pendingRunId && this.editIndex === -1) {
       this.editIndex = e.component.getRowIndexByKey(e.key);
     }
@@ -547,6 +555,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       //this.editIndex = e.component.getRowIndexByKey(e.key);
       this.currentlyEditingTicksheet.emit(true);
+      this.isLoadingParts = this.selectedPicklistId === e.data.picklistId ? false : true;
       this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
       this.currentTarget = e.data.itemId;
 
