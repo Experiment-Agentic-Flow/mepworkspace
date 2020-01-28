@@ -139,8 +139,8 @@
             >
               <div *transloco="let t; read:'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <!-- horizontal scroll in ticksheet datagrid: [useNative]="true" seems to prevent multiple scrollbars -->
+                <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
@@ -398,7 +398,7 @@
 
                 <div *featureToggle="'TruEst_Takeoff_FullPricing'">
 
-                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="precisionThreeCellBold"
+                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="discountMultiplierPrecisionThreeCellBold"
                     [allowEditing]="false" headerCellTemplate="discountMultiplierHeader">
                   </dxi-column>
 
@@ -460,10 +460,15 @@
                   cellTemplate="commandTemplate"
                   editCellTemplate="commandEditTemplate"
                   [width]="34"
+                  [cssClass]="'editable-cell'"
                 >
                   <div *dxTemplate="let data of 'commandTemplate'" class="delete-row-cell">
                     <div class="delete-row-cell-inner" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                      <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff" />
+                      <i
+                          class="ticons ticons-trash_outline"
+                          id="deleteTakeoffImage"
+                          title="Delete Takeoff"
+                        ></i>
                     </div>
                   </div>
                   <div *dxTemplate="let data of 'commandEditTemplate'">
@@ -536,7 +541,16 @@
                   {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
                 </div>
 
+                <div
+                *dxTemplate="let cell of 'discountMultiplierPrecisionThreeCellBold'"
+                [attr.data-test-row]="cell.rowIndex"
+                [attr.data-test-field]="cell.column.dataField"
+                [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+              >
+              <span *ngIf="cell.data.unitPrice > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
               </div>
+            </div>
+              
             </dx-data-grid>
 
             <div *ngIf="showScaleInstructions" id="drawingScalePanel">
