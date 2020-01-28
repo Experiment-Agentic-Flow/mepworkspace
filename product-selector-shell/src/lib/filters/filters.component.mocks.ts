@@ -130,14 +130,14 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: "3/4''",
+      value: '3/4\'\'',
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: "3/4''",
+      value: '3/4\'\'',
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -205,7 +205,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: "3/4''",
+      value: '3/4\'\'',
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -222,7 +222,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: "3/4''",
+      value: '3/4\'\'',
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -239,7 +239,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: "3/4''",
+      value: '3/4\'\'',
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
