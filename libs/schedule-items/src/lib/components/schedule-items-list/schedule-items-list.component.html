@@ -30,8 +30,7 @@
       </dxi-column>
       
       <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" [width]="150" [cssClass]="'editable-cell'"
-        calculateDisplayValue="itemTypeName"
-        [editorOptions]="lookupColumnOptions">
+        calculateDisplayValue="itemTypeName" [setCellValue]="setItemTypeValue" [editorOptions]="lookupColumnOptions">
         <dxo-lookup [dataSource]="itemTypes"
           valueExpr="id" 
           displayExpr="name" searchMode="startswith">
