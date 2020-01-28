@@ -44,7 +44,8 @@ describe('CanvasComponent', () => {
     clearAnnotations: () => null,
     rotateDrawing: (rotation: any) => null,
     loadDrawing: (drawing: any) => null,
-    endRun: (externalRequest: boolean) => null
+    endRun: (externalRequest: boolean) => null,
+    setRunValid: (valid: boolean) => null
   };
 
   beforeEach(async(() => {
