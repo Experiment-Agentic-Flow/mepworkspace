@@ -25,7 +25,7 @@ import {
   ProductsState,
   ErrorState
 } from '../+state/ps-shell.reducer';
-import { stringEmpty } from 'libs/ps/util/src/lib/util-data';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 const mockedState = {
   Error: {
