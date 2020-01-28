@@ -1,7 +1,7 @@
 import { browser } from 'protractor';
 import { DrawingsPage } from '../pages/drawings.page';
 import { createNewEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util'
-import { loginIfUserIsNotAlreadyLoggedIn } from '../../authenticate/utils/login-helper.util';
+import { login } from '../../authenticate/utils/login-helper.util';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
 import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
@@ -13,7 +13,7 @@ describe('Spec03 - Next select system button tests', ()=>{
     const estimateName = generateUniqueName('Next: Select Syetsm Tests');
     
     beforeAll(async (done)=>{
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         done();
     })

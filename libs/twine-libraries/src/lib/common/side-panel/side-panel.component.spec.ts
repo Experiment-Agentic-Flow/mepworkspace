@@ -7,6 +7,8 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { IconButtonComponent } from '../buttons/IconButtonComponent';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(SidePanelComponent.name, () => {
     let component: SidePanelComponent;
@@ -15,7 +17,7 @@ describe(SidePanelComponent.name, () => {
     beforeEach(async(() => {
         TestBed.configureTestingModule({
             declarations: [ SidePanelComponent,IconButtonComponent ],
-            imports: [FormsModule,HttpClientModule,MatIconModule]
+            imports: [FormsModule,HttpClientModule,MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
         })
         .compileComponents();
     }));

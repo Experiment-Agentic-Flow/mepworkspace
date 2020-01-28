@@ -1,6 +1,6 @@
 import { browser } from "protractor";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../authenticate/utils/login-helper.util";
+import { login } from "../../authenticate/utils/login-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
@@ -14,7 +14,7 @@ describe('New Menu Items', () => {
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     done();
   });

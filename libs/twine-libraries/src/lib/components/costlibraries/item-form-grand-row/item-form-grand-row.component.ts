@@ -8,6 +8,7 @@ import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { GrandCostItem} from "../ItemRowContainer/item-row";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "item-form-grand-row", // [] is required in selector for the component to be used as table row
@@ -28,7 +29,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     private _updatedSubscription: Subscription;
     private nameof = <T>(name: keyof T) => name;
 
-    constructor() {
+    constructor(private readonly translation: TranslocoService) {
         this.label = "";
         this.width = 150;
     }
@@ -81,7 +82,7 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     private setLabel() {
-        this.label = "Grand";
+        this.label = this.translation.translate('itemFormGrandRow.grand');
         if (this.grandCostItem && this.grandCostItem.costCenter)
             this.label += " (" + this.grandCostItem.costCenter.name + ")";
     }
