@@ -17,7 +17,7 @@ import {
   initialTrimbleIdState,
   getError,
   getSelectablePropertiesList,
-  getManufacturers,
+  getTreeViewManufacturers,
   getCurrentFitting,
   getTrimbleId,
   getTreeViewLoadingScreen,
@@ -475,7 +475,7 @@ describe('ESShell Reducer', () => {
     });
 
     it('getManufacturersAndPls()', () => {
-      const results = getManufacturers(storeState);
+      const results = getTreeViewManufacturers(storeState);
       expect(results.manufacturers).toBe(storeState.TreeView.manufacturers);
       expect(results.noContent).toBe(storeState.TreeView.noContent);
     });

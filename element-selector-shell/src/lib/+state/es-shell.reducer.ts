@@ -151,13 +151,53 @@ export const getSelectablePropsState = createFeatureSelector<
   SelectablePropertiesState
 >('SelectableProperties');
 
-export const getSelectablePropertiesList = createSelector(
+/**
+ * selectable properties content selector
+ */
+export const getSelectablePropertiesContent = createSelector(
   getSelectablePropsState,
-  (state: SelectablePropertiesState) => ({
-    selectablePropertiesContent: state.selectablePropertiesContent,
-    selectablePropertiesHeader: state.selectablePropertiesHeader,
-    components: state.components,
-    noContent: state.noContent
+  (state: SelectablePropertiesState) => state.selectablePropertiesContent
+);
+
+/**
+ * selectable properties header selector
+ */
+export const getSelectablePropertiesHeader = createSelector(
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => state.selectablePropertiesHeader
+);
+
+/**
+ * selectable properties components selector
+ */
+export const getSelectablePropertiesComponents = createSelector(
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => state.components
+);
+
+/**
+ * selectable properties no content selector
+ */
+export const getSelectablePropertiesNoContent = createSelector(
+  getSelectablePropsState,
+  (state: SelectablePropertiesState) => state.noContent
+);
+
+export const getSelectablePropertiesList = createSelector(
+  getSelectablePropertiesContent,
+  getSelectablePropertiesHeader,
+  getSelectablePropertiesComponents,
+  getSelectablePropertiesNoContent,
+  (
+    selectablePropertiesContent: SelectableProperties,
+    selectablePropertiesHeader: Property[],
+    components: any,
+    noContent: boolean
+  ) => ({
+    selectablePropertiesContent,
+    selectablePropertiesHeader,
+    components,
+    noContent
   })
 );
 
@@ -167,23 +207,24 @@ export const getTreeViewState = createFeatureSelector<TreeViewState>(
 );
 
 /**
- * categories selector
+ * manufacturers selector
  */
-export const getManufacturers2 = createSelector(
+export const getManufacturers = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.manufacturers
 );
+
 /**
- * categories selector
+ * no content for tree view selector
  */
-export const getManufacturers3 = createSelector(
+export const getNoContent = createSelector(
   getTreeViewState,
   (state: TreeViewState) => state.noContent
 );
 
-export const getManufacturers = createSelector(
-  getManufacturers2,
-  getManufacturers3,
+export const getTreeViewManufacturers = createSelector(
+  getManufacturers,
+  getNoContent,
   (manufacturers: Manufacturer[], noContent) => ({
     manufacturers,
     noContent
