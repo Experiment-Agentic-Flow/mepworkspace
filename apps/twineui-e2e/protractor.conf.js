@@ -58,7 +58,8 @@ exports.config = {
         // './src/**/specs/spec9-cost-type-dropdown-open-close-validation-test.e2e-spec.ts',
         // './src/**/specs/spec10-cost-type-field-validations-test.e2e-spec.ts',
         // './src/**/specs/spec11-cost-category-row-should-save-on-defining-both-the-fields-test.e2e-spec.ts',
-         './src/**/specs/spec12-delete-validations-test.e2e-spec.ts'
+         './src/**/specs/spec12-cost-category-date-modified-validations-test.e2e-spec.ts',
+         './src/**/specs/spec13-delete-validations-test.e2e-spec.ts'
     ],
 
     suites: {

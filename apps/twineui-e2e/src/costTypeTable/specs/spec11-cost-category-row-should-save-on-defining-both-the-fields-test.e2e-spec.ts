@@ -52,9 +52,5 @@ describe("On defining both the fields, cost category row should saved with displ
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
   });
 
-  xit("Test06 - get date modified time", async () => {
-    await costTypeTablePage.getDateModified();
-  });
-
  
 })

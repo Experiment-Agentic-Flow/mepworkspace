@@ -51,11 +51,5 @@ describe("Cost category name min length validations", () => {
     await costTypeTablePage.enterCostCategoryNameForMin(jsonCommon.textInput.singleChar);
     expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
-
-  xit("Test06 - Ensure that the add button is disabled", async () => {
-    expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
-  });
-
-
   
 });
