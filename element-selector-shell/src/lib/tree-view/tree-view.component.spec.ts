@@ -247,17 +247,6 @@ describe('TreeViewComponent', () => {
     expect(dummyElement.focus).toHaveBeenCalledTimes(1);
   }));
 
-  it('test if selected ProductLine is emptied when list values change', () => {
-    component.selectedProductLine = TreeViewComponentMocks.productLine;
-    spyOn(component, 'resetList').and.callThrough();
-
-    component.resetList();
-
-    expect(component.selectedProductLine).toEqual(
-      TreeViewComponentMocks.emptyProductLine
-    );
-  });
-
   using
     .cases(
       // no manufacturers

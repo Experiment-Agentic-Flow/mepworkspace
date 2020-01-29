@@ -50,42 +50,6 @@ export class ESEffects {
     )
   );
 
-  //   /**
-  //  * Load manufacturers effect
-  //  */
-  // loadInitialManufacturers$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(
-  //       actions.loadFittingsSuccess
-  //     ),
-  //     withLatestFrom(this.store$.select(store => store)),
-  //     switchMap(([action, store]) =>
-  //       this.dataService
-  //         .getManufacturersAndProductLines(store.Filters.discipline, [
-  //           store.Filters.fitting
-  //         ])
-  //         .pipe(
-  //           map(manufacturerQueryResult =>
-  //             manufacturerQueryResult.length !== 0
-  //               ? actions.loadManufacturersSuccess({
-  //                   manufacturers: manufacturerQueryResult,
-  //                   noContent: false,
-  //                   preselectedManufacturer: store.,
-  //                   preselectedProductLine: null
-  //                 })
-  //               : actions.loadManufacturersSuccess({
-  //                   manufacturers: [],
-  //                   noContent: true,
-  //                   preselectedManufacturer: null,
-  //                   preselectedProductLine: null
-  //                 })
-  //           )
-  //         )
-  //     ),
-  //     catchError(err => of(actions.displayError({ newError: err })))
-  //   )
-  // );
-
   /**
    * Load manufacturers effect
    */
