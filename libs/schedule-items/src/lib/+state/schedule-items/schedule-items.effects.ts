@@ -107,12 +107,12 @@ export class ScheduleItemsEffects {
     }),
   ))
 
-deleteScheduleItem$ = createEffect(() =>
+deleteScheduleItem$ = createEffect(() => 
   this.dataPersistence.fetch(ScheduleItemActions.deleteScheduleItem.type, {
     run: (action: any) => {
       return this.scheduleItemsService.deleteScheduleItem(action.payload.id).pipe(       
-          map((returnedValue) => {
-            return ScheduleItemActions.deleteScheduleItemSuccess(action);
+          map(() => {
+            return ScheduleItemActions.deleteScheduleItemSuccess(action.payload.id);
           })
         );
       },
