@@ -19,7 +19,7 @@ export class HttpLoader implements TranslocoLoader {
 export const translocoLoader = { provide: TRANSLOCO_LOADER, useClass: HttpLoader };
 
 const browserLang = getBrowserCultureLang();
-const availableLangs = ['en-US', 'nl'];
+const availableLangs = ['en-US', 'nl-SX'];
 
 export const defaultsTranslocoConfig = {
   reRenderOnLangChange: true,

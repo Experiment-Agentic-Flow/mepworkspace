@@ -171,6 +171,7 @@ export class PricedItemsComponent implements OnDestroy {
     });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
+      watch('pricedItems Grid Datasource', 500),
       map(([items, groups]) => {
         const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size', ...groups);
         return new DataSource({
