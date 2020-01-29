@@ -1,9 +1,10 @@
 import { takeoffQuery } from './takeoff.selectors';
+import { TakeoffState } from './takeoff.reducer';
 
 describe('Takeoff Selectors', () => {
   const ERROR_MSG = 'No Error Available';
   const getTakeoffId = it => it['id'];
-
+//todo this needs to be typed
   let storeState;
 
   beforeEach(() => {
@@ -16,7 +17,13 @@ describe('Takeoff Selectors', () => {
         ],
         selectedId: 'PRODUCT-BBB',
         error: ERROR_MSG,
-        loaded: true 
+        runActive: true,
+        runValid: true,
+        newRun: {
+          id: 'newRun',
+          takeoffId: 'takeoffId'
+        },
+        loaded: true
       }
     };
   });
@@ -49,5 +56,19 @@ describe('Takeoff Selectors', () => {
 
       expect(result).toBe(ERROR_MSG);
     });
+
+
+    it("getRunActive() should return the current 'runActive' storeState", () => {
+      const result = takeoffQuery.getRunActive(storeState);
+
+      expect(result).toBe(true);
+    });
+
+    it("getRunValid() should return the current 'runValid' storeState", () => {
+      const result = takeoffQuery.getRunValid(storeState);
+
+      expect(result).toBe(true);
+    });
+
   });
 });
