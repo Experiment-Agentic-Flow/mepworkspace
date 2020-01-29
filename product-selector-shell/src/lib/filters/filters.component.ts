@@ -43,6 +43,7 @@ export class FiltersComponent implements OnInit {
   suggestionsList = new Array<string>();
   searchInput: any;
   searchButton: any;
+  setEditDiameterFirstTime = false;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -232,7 +233,7 @@ export class FiltersComponent implements OnInit {
       this.manufacturers.length > 0 &&
       this.diametersList &&
       this.diametersList.length > 0 &&
-      !this.currentDiameter
+      !this.setEditDiameterFirstTime
     ) {
       this.productStore
         .pipe(select(fromPSState.getEditProduct))
@@ -244,6 +245,7 @@ export class FiltersComponent implements OnInit {
             );
             this.selectCurrentDiameter(diameter);
           }
+          this.setEditDiameterFirstTime = true;
         });
     }
   }
@@ -270,11 +272,13 @@ export class FiltersComponent implements OnInit {
           return;
         }
 
-        this.productStore.dispatch(
-          fromPSShellAction.setTrimbleIdEditMode({
-            trimbleId: UserConfig.trimbleIdEditMode
-          })
-        );
+        if (!this.setEditDiameterFirstTime) {
+          this.productStore.dispatch(
+            fromPSShellAction.setTrimbleIdEditMode({
+              trimbleId: UserConfig.trimbleIdEditMode
+            })
+          );
+        }
 
         const data = _.cloneDeep(result);
 
