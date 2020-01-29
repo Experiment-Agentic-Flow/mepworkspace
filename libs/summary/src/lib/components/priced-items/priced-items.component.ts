@@ -297,7 +297,7 @@ export class PricedItemsComponent implements OnDestroy {
         let dropdownHolder = $("<div>", { "class": "raa" });
         let rowKeysSetVendor = [];
     
-        var test2 = new SelectBox(dropdownHolder, {
+        new SelectBox(dropdownHolder, {
           placeholder: "Enter or Select",
           acceptCustomValue: true,
           dataSource: this.vendorList,
@@ -310,10 +310,15 @@ export class PricedItemsComponent implements OnDestroy {
             return newItem;
           }.bind(this),
           onValueChanged: function (args) {
-            if (e.row.data.items) {
+            if (e.row.data.items) { //means vendor change happened when grid rows were uncollapsed/expanded
               e.row.data.items.forEach(el => {
                 rowKeysSetVendor.push(el.id);
               });
+              }
+              else if (e.row.data.collapsedItems) { //means vendor change happened when grid rows were collapsed
+                e.row.data.collapsedItems.forEach(el => {
+                  rowKeysSetVendor.push(el.id);
+                });
               }
             this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
             this.summaryFacade.saveSummary();
