@@ -18,7 +18,7 @@ describe('HttpErrorInterceptor Service', () => {
   let interceptor: HttpErrorInterceptor;
 
   beforeEach(() => {
-    const testBed = TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         {
@@ -28,8 +28,8 @@ describe('HttpErrorInterceptor Service', () => {
         }
       ]
     });
-    httpMock = testBed.get(HttpTestingController);
-    httpClient = testBed.get(HttpClient);
+    httpMock = TestBed.get(HttpTestingController);
+    httpClient = TestBed.get(HttpClient);
     interceptor = TestBed.get(HttpErrorInterceptor);
   });
 
@@ -52,16 +52,13 @@ describe('HttpErrorInterceptor Service', () => {
           message: 'Server Error',
           status: 404,
           name: 'Error404',
-          headers: { url: 'mock' },
           statusText: 'Error 404',
           url: 'MockURL'
         },
         {
-          error: undefined,
           message: 'Server Error',
           status: 404,
           name: 'Error404',
-          headers: undefined,
           statusText: 'Error 404',
           url: 'MockURL'
         }
