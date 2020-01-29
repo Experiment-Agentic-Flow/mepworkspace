@@ -16,8 +16,8 @@ describe("WBS Levels - Duplicate check", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.addALevel();
-    await wbsCreationPage.editAwbsLevelNameTextInputField(0, jsonWBSCreationData.expectedText.defaultWBSLevelNames[2]);
-    await wbsCreationPage.editAwbsLevelNameTextInputField(1, jsonWBSCreationData.expectedText.defaultWBSLevelNames[3]);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonWBSCreationData.expectedText.defaultWBSLevelNames[2]);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(1, jsonWBSCreationData.expectedText.defaultWBSLevelNames[3]);
     await wbsCreationPage.editWBSHierarchyLevels(4);
   });
 
@@ -62,7 +62,7 @@ describe("WBS Levels - Duplicate check", () => {
   });
 
   it("Test09 - WBS level names should be case insensitive", async () => {
-    await wbsCreationPage.editAwbsLevelNameTextInputField(1, jsonWBSCreationData.textInput.wbsLevelCaseInsensitive);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(1, jsonWBSCreationData.textInput.wbsLevelCaseInsensitive);
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(1)).toBe(true);
   });
 

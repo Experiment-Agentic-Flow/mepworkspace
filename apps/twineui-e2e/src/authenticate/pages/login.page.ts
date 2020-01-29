@@ -1,5 +1,4 @@
-import { by, element } from 'protractor';
-import { browser } from "protractor";
+import { by, element, browser } from 'protractor';
 import { LibrariesPage } from '../../libraries/pages/libraries.page';
 import { browserWaitUntilVisibilityOf } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 

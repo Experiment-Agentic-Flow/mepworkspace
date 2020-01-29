@@ -49,10 +49,14 @@ describe('Add System Color picker', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
+
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
                 
                 let specName = 'add-system-color-picker.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

@@ -49,10 +49,11 @@ describe('Grouped Priced Items - Select group box Tests', () => {
               
           if (result.status === 'failed') {
 
-              let specName = './sampleScripts/libraries/specs/spec1-create-cost-library-test.e2e-spec.ts';
-              let application = 'twineui-e2e'
+              let specName = 'spec1-create-cost-library-test.e2e-spec.ts';
+              let application = 'twineui-e2e';
+              let folder = 'sampleScripts/libraries/specs';
 
-              retryHelper.retryHelperAddFailedSpecFile(specName, application);
+              retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
           };
       },
   };

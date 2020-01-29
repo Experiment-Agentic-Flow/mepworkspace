@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../authenticate/utils/login-helper.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
@@ -12,7 +12,7 @@ describe('Spec01 - Add schedule items tests', () => {
   const estimateSetupPage = new EstimateSetupPage();
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await estimateSetupPage.clickScheduleItemsLink();
     done();
