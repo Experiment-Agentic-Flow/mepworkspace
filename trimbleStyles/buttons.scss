@@ -23,6 +23,19 @@
 
   }
 
+  &.delete-button {
+    background-color: $col_red_light_legacy;
+    color: white;
+    &:hover {
+      background-color: $col_red_dark;
+    }
+
+    &:focus {
+      background-color: $col_red_dark;
+    }
+
+  }
+
   &:disabled {
     opacity: 0.5;
   }
