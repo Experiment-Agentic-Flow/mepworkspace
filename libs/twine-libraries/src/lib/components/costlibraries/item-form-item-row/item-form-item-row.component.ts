@@ -20,9 +20,7 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { takeUntil } from "rxjs/operators";
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -75,8 +73,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService, private readonly _snackbarService: SnackbarService,
-        private readonly translation: TranslocoService) {//, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = nameof<Item>("code") as string;
@@ -105,7 +102,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.unsubscribeUpdated();
         this.unsubscribe.next();
         this.unsubscribe.complete();
-        this._snackbarService.clearEntry();
     }
 
     unsubscribeUpdated() {
