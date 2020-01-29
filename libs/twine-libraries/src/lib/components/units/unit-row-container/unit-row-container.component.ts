@@ -67,7 +67,6 @@ export class UnitRowContainerComponent implements OnInit {
 
       this.localUnitSystems = this.unitSystems
         .map(us => {
-          debugger;
           let item = new BsBaseItem(us.localizedSystemName);
           item.key = us.id;
           item.visible = true;
