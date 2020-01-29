@@ -9,7 +9,11 @@ import { Subscription } from 'rxjs';
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { IdentifyService } from '@contentselectorworkspacenew/es/gainsight';
+import {
+  IdentifyService,
+  GainsightAccount,
+  GainsightUser
+} from '@contentselectorworkspacenew/shared/gainsight';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -37,9 +41,11 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly storeSelProps: Store<fromESState.SelectablePropertiesState>,
+    private readonly storeSelProps: Store<
+      fromESState.SelectablePropertiesState
+    >,
     private readonly identifyService: IdentifyService
-  ) { }
+  ) {}
 
   /**
    * on init
@@ -53,7 +59,25 @@ export class ElementSelectorShellComponent implements OnInit {
     this.setNumberOfPropertyColumns();
     this.setError();
 
-    this.identifyService.setupAptrinsic();
+    // Default user
+    const userFields: GainsightUser = {
+      // Required for logged in app users
+      id: 'unique-user-id',
+      email: 'userEmail@address.com',
+      firstName: 'John',
+      lastName: 'Smith',
+      // unix time in ms
+      signUpDate: 1522697426479
+    };
+
+    // Default account
+    const accountFields: GainsightAccount = {
+      id: 'ES', // Required
+      name: 'Element Selector',
+      Program: 'Platinum' // flat custom attributes
+    };
+
+    this.identifyService.setupAptrinsic(userFields, accountFields);
   }
 
   /**

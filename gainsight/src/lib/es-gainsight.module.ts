@@ -5,9 +5,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { SharedGainsightModule } from '@contentselectorworkspacenew/shared/gainsight';
-
 @NgModule({
-  imports: [CommonModule, SharedGainsightModule]
+  imports: [CommonModule]
 })
 export class EsGainsightModule { }
