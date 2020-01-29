@@ -4,13 +4,11 @@ import { ScheduleItemsComponent } from './schedule-items.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
+import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 
 describe('ScheduleItemsComponent', () => {
-  let component: ScheduleItemsComponent;
-  let fixture: ComponentFixture<ScheduleItemsComponent>;
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
@@ -39,28 +37,49 @@ describe('ScheduleItemsComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ScheduleItemsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+    const subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
   });
 
-  it('should call exportToExcel() when the export button is clicked', fakeAsync(async () => {
+  it('should call exportToExcel() when the export button is clicked', async () => {
     const stateService: StateService = TestBed.get(StateService);
-
     stateService.estimateName$ = of('estimate-name');
-    component.showExportOption$ = of(true);  // For *ngIf test
+    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+    const subject = fixture.componentInstance;
+    subject.showExportOption$ = of(true); 
+    fixture.detectChanges();
+    const exportSpy = spyOn(subject.scheduleItemsListComponent, 'exportToExcel');
+    const exportButton = fixture.debugElement.query(By.css('[data-test="export-button"]')).nativeElement;
+    
+    // Act
+    exportButton.click();
+
+    // Assert
+    expect(exportSpy).toHaveBeenCalled();
+  });
+
+  it('should ONLY display the export button when schedule items exist', async () => {
+    const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+    scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([]); // Start with 0 schedule items
+
+    const fixture = TestBed.createComponent(ScheduleItemsComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // Assert
+    let exportButton = fixture.debugElement.query(By.css('[data-test="export-button"]'));
+    expect(exportButton).toBe(null);
+
+    // Act (schedule item exists)
+    scheduleItemsFacade.scheduleItems$.next([{}]);
     fixture.detectChanges();
 
-    const exportSpy = spyOn(component.scheduleItemsListComponent, 'exportToExcel');
-
-    const exportButton = fixture.debugElement.query(By.css('[data-test="export-button"]')).nativeElement;
-    await exportButton.click();
-    flush();
-
-    expect(exportSpy).toHaveBeenCalled();
-  }));
+    // Assert
+    exportButton = fixture.debugElement.query(By.css('[data-test="export-button"]'));
+    expect(exportButton).not.toBe(null);
+  });
 });
