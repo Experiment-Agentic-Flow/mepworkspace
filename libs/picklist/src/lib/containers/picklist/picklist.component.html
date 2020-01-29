@@ -28,7 +28,8 @@
             <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
               [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
               [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
-              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
+              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)"
+              (moveScheduleItems)="onMoveScheduleItems($event)">
             </mep-systemhostlist>
           </div>
         </div>
