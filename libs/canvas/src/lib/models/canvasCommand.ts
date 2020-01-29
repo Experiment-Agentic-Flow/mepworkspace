@@ -77,7 +77,7 @@ export enum COMMAND {
   toggleCrosshair = 'toggleCrosshair',
   togglePolar = 'togglePolar',
   toolActivationRequested = 'toolActivationRequested',
-  startRun ='startRun',
+  startRun = 'startRun',
   endRun = 'endRun',
   cancelRun = 'cancelRun',
   updateObjectStyle = 'updateObjectStyle',
@@ -91,7 +91,8 @@ export enum COMMAND {
   drawPaths = 'drawPaths',
   calibrateScaleMode = 'calibrateScaleMode',
   setCalibrateKnownLength = 'setCalibrateKnownLength',
-  cleanupCalibration = 'cleanupCalibration'
+  cleanupCalibration = 'cleanupCalibration',
+  updateRun = 'updateRun'
 }
 
 export enum KEY_BINDING_ACTION {
@@ -124,6 +125,7 @@ export enum CANVAS_CALLBACK {
   notifyActionPreventedCallBack = 'notifyActionPreventedCallBack',
   saveAnnotationsCallBack = 'saveAnnotationsCallBack',
   cancelRunCallBack = 'cancelRunCallBack',
+  endRunCallBack = 'endRunCallBack',
   presentCalibratedScaleCallBack = 'presentCalibratedScaleCallBack',
   calibrationCompleteCallBack = 'calibrationCompleteCallBack',
   startLoadScreenCallBack = 'startLoadScreenCallBack',

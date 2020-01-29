@@ -7,7 +7,7 @@ import { DxColorBoxModule, DxTextBoxModule, DxSelectBoxModule } from 'devextreme
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 
-import { PersistConfigService} from '@hcworkspace/persist';
+
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -88,8 +88,7 @@ describe('EditObjectComponent', () => {
       imports: [DxColorBoxModule, FormsModule, DxTextBoxModule, DxSelectBoxModule, HttpClientModule, TranslocoTestingModule],
       providers:[
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        { provide: LogsFacade, useFactory: () => logsFacade},
-        {provide: PersistConfigService, useValue: {}}
+        { provide: LogsFacade, useFactory: () => logsFacade}
       ]
     }).compileComponents();
   }));
