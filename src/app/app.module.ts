@@ -9,14 +9,20 @@ import { RouterModule } from '@angular/router';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { EffectsModule } from '@ngrx/effects';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { EsElementSelectorShellModule } from '@contentselectorworkspacenew/es/element-selector-shell';
 import {
   SharedErrorModule,
-  ErrorHandlerService
+  ErrorHandlerService,
+  HttpErrorInterceptor
 } from '@contentselectorworkspacenew/shared/error';
 import { environment } from '../environments/environment';
 import { httpLoader } from './transloco.loader';
-import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import {
+  TRANSLOCO_CONFIG,
+  TranslocoConfig,
+  TranslocoModule
+} from '@ngneat/transloco';
 
 @NgModule({
   declarations: [AppComponent],
@@ -24,14 +30,17 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     BrowserModule,
     EffectsModule.forRoot([]),
     RouterModule.forRoot([]),
-    StoreModule.forRoot({}, {
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+    StoreModule.forRoot(
+      {},
+      {
+        runtimeChecks: {
+          strictStateImmutability: true,
+          strictActionImmutability: true,
+          strictStateSerializability: true,
+          strictActionSerializability: true
+        }
       }
-    }),
+    ),
     StoreDevtoolsModule.instrument({ name: 'Element Selector', maxAge: 50 }),
     EsElementSelectorShellModule,
     SharedErrorModule,
@@ -39,6 +48,11 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
   ],
   providers: [
     ErrorHandlerService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpErrorInterceptor,
+      multi: true
+    },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     httpLoader,
@@ -56,4 +70,4 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
   ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
