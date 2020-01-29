@@ -6,13 +6,14 @@ import { of, ReplaySubject } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { StateService } from '../../application-services/state.service';
+import { QuantityType } from '../../models/schedule-item.model';
 
 describe('ScheduleItemsListComponent', () => {
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
-      scheduleItems$: of(),
-      scheduleItemTypes$: of(),
+      scheduleItems$: of([]),
+      scheduleItemTypes$: of([]),
       loadAll() { },
       saveScheduleItem() { }
     };
@@ -97,7 +98,7 @@ describe('ScheduleItemsListComponent', () => {
 
   it('should provide the grid service with the schedule items to populate the grid', async () => {
     const gridServiceStub = TestBed.get(GridRowManagerService);
-    gridServiceStub.initialize = jasmine.createSpy('initialize');
+    gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
 
     const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
     scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1' }]);
@@ -109,10 +110,11 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1' }]);
+    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1' }]);
   });
 
-  it('should add new rows with default data', async () => {
+  it('should add new rows with default data', () => {
+
     const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
     scheduleitemsFacadeStub.scheduleItems$ = of([]);
 
@@ -134,7 +136,7 @@ describe('ScheduleItemsListComponent', () => {
         laborHours: 0.000,
         unitPrice: 0.00,
         itemTypeId: null,
-        quantityType: null
+        quantityType: QuantityType.countBased
       }
     }));
   });
@@ -225,10 +227,31 @@ describe('ScheduleItemsListComponent', () => {
 
       expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
     });
+
+    it('should force save and close of item type editing on Enter keypress', () => {
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+      subject.scheduleItemsGrid = <any>{
+        instance: {
+          saveEditData: jasmine.createSpy(''),
+          closeEditCell: jasmine.createSpy('')
+        }
+      }
+
+      // Act
+      subject.lookupColumnOptions.onEnterKey({});
+
+      // Assert
+      expect(subject.scheduleItemsGrid.instance.saveEditData).toHaveBeenCalled();
+      expect(subject.scheduleItemsGrid.instance.closeEditCell).toHaveBeenCalled();
+    });
   });
 
-  describe('Schedule Item', () => {
-    it('should save the added schedule item', () => {
+  describe('Schedule Items', () => {
+    it('should save added schedule items', () => {
       const gridServiceStub = TestBed.get(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowAdded$ = new ReplaySubject(1);
@@ -244,9 +267,28 @@ describe('ScheduleItemsListComponent', () => {
       // Assert
       expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
+
+    it('should lookup the item type name for the assigned item type id to improve grid performance', () => {
+      const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: 'item-id-1', itemTypeId: 'item-type-id-1'}]);
+      scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name'}]);
+
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
+
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([
+        { id: 'item-id-1', itemTypeId: 'item-type-id-1', itemTypeName: 'item type name'}]
+      );
+    });
   });
 
-  describe('Validate Symbol Unique', () => {
+  describe('Validate unique symbol', () => {
     it('should pass if the symbol being validated is for the same row', async () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
@@ -257,6 +299,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should pass if the symbol being entered has not been used', async () => {
+
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
@@ -266,6 +309,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should fail if the symbol being entered has previously been used including whitespace', async () => {
+
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
@@ -274,4 +318,5 @@ describe('ScheduleItemsListComponent', () => {
       expect(isUnique).toBeFalsy();
     });
   });
+
 });

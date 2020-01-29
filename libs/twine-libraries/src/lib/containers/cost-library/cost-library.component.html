@@ -114,7 +114,7 @@
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">
-              <filters [recordSrc]="library.items" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
+              <filters [recordSrc]="existingItems" [source]="filterSource" [selectedOptionsToFilter] ="filterSourceComp" (filterResult)="updateSearchResult($event)"></filters>
             </div>
           </div>
         </div>

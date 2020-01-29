@@ -45,6 +45,22 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.itemTypes = types;
       });
 
+    this.scheduleItemsFacade.scheduleItems$.pipe(
+      takeWhile(() => this.alive),
+      map(items => {
+        for (let i = 0; i <= items.length - 1; i++) {
+          const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
+          if(itemType) {
+            items[i].itemTypeName = itemType.name;
+          }
+        }
+        return items;
+      })
+    )
+      .subscribe(items => {
+        this.gridService.setDataSource(items);
+      });
+
     this.quantityTypes = this.getQuantityTypes();
 
     this.gridService.rowAdded$
@@ -74,15 +90,10 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       laborHours: 0.000,
       unitPrice: 0.00,
       itemTypeId: null,
-      quantityType: null
+      quantityType: QuantityType.countBased
     }
 
-    this.scheduleItemsFacade.scheduleItems$.pipe(
-      take((1)),
-    )
-      .subscribe(items => {
-        this.gridService.initialize(this.scheduleItemsGrid, config, items);
-      });
+    this.gridService.initialize(this.scheduleItemsGrid, config);
   }
 
   deleteRow = (e) => {
@@ -115,21 +126,23 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
+      noDataText: 'Add item type',
       acceptCustomValue: true,
+      onEnterKey: (e) => {
+        this.scheduleItemsGrid.instance.saveEditData();
+        this.scheduleItemsGrid.instance.closeEditCell();
+      },
       onCustomItemCreating: (e) => {
-        if (!e.text) {
-          e.customItem = null;
-        }
-        else {
+        if (e.text) {
           const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
           if (!existingItemType) {
-            const newItem = {
+            const newItemType = {
               id: Guid.create().toString(),
               name: e.text.trim(),
               isNew: true
             };
-            this.itemTypes.push(newItem);
-            e.customItem = newItem;
+            this.itemTypes.push(newItemType);
+            e.customItem = newItemType;
           }
           else {
             e.customItem = existingItemType;
