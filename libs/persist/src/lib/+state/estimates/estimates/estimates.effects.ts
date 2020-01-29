@@ -170,7 +170,6 @@ export class EstimatesEffects {
         mergeMap(data =>
           [
             new EstimateDuplicated(action.payload, data),
-            new LoadEstimates(),
             new EstimateSelected(data.id)
           ]
         )
