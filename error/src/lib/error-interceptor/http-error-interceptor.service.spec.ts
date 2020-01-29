@@ -88,7 +88,6 @@ describe('HttpErrorInterceptor Service', () => {
           expect(err.message).toEqual(expectedError.message);
           expect(err.status).toEqual(expectedError.status);
           expect(err.name).toEqual(expectedError.name);
-          expect(err.headers).toEqual(expectedError.headers);
           expect(err.statusText).toEqual(expectedError.statusText);
           expect(err.url).toEqual(expectedError.url);
         }
