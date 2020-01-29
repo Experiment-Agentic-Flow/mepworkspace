@@ -1,4 +1,13 @@
 <div *transloco="let t; read: 'ticksheet'">
+  <div *ngIf="isRunActive && !showNewTakeoffForm" class="add-btn-container">
+    <button
+      class="btn btn-warning btn-lg btn-block"
+      id="btnAddNewTakeoffDisabled"
+      [disabled]="isRunActive && !showNewTakeoffForm"
+    >
+      {{ t('startTakeoff') }}
+    </button>
+  </div>
   <div *ngIf="!isRunActive && !showNewTakeoffForm" class="add-btn-container">
     <button
       class="btn btn-warning btn-lg btn-block"
@@ -94,8 +103,7 @@
                 id="createNewItemDivNewTakeoff"
                 (click)="createCustomItem(search || '', newTakeoff.picklistId)"
               >
-                {{ t('searchAndCreateItem')
-                }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
+                {{ t('searchAndCreateItem') }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
               </div>
             </ng-template>
           </ng-select>
@@ -112,7 +120,7 @@
             >
             </dx-select-box>
           </div>
-          <div [hidden]="!newTakeoff.customItem"  style="width: 120px">
+          <div [hidden]="!newTakeoff.customItem" style="width: 120px">
             <ng-select
               class="ticksheetItemSelect"
               ngDefaultControl
@@ -148,7 +156,8 @@
             [disabled]="!newTakeoff.flatId || !newTakeoff.itemId"
           >
           </dx-number-box>
-          <label class="lblQuantity"
+          <label
+            class="lblQuantity"
             *ngIf="!manualEdit && !newRun?.secondaryPayload?.userQuantityEdit && newRun?.secondaryPayload?.quantity > 0"
           >
             {{
