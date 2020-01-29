@@ -10,6 +10,7 @@
     >
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
         <div *transloco="let t; read: 'ticksheet'">
+          <!-- Full Screen Detailed View -->
           <div class="row" *ngIf="!enableOST">
             <div class="col-md-8">
               <div class="drawing-select-holder">
@@ -75,15 +76,7 @@
             </div>
           </div>
 
-          <!-- <div class="drawing-select-holder-ost" *ngIf="enableOST" style="display: none;">
-            <mep-drawing-select
-              [manageDrawings]="isManageDrawingsAllowed$ | async"
-              [showUploadDrawing]="showUploadDrawing$ | async"
-              [isDisabled]="isEditing && (runActive$ | async)"
-              (drawingSelectedEvent)="onDrawingSelected($event)" >
-            </mep-drawing-select>
-          </div> -->
-
+          <!-- Docked On Screen View -->
           <div class="takeoff-button-ost" *ngIf="enableOST">
               <!-- ADD NEW TAKEOFF -->
 
