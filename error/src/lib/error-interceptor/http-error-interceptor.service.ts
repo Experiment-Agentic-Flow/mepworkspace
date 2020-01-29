@@ -20,24 +20,26 @@ import { ErrorResponse } from '@contentselectorworkspacenew/shared/error';
 export class HttpErrorInterceptor implements HttpInterceptor {
   constructor() {}
 
+  // catch HTTP request errors and change their format
+  // some error properties are unserialiazable or hold no value and will not be passed futher.
   intercept(
     request: HttpRequest<any>,
     next: HttpHandler
   ): Observable<HttpEvent<any>> {
     return next.handle(request).pipe(
-      catchError((error: HttpErrorResponse) => {
+      catchError((err: HttpErrorResponse) => {
         const errorResponse: ErrorResponse = {};
-        if (error.error instanceof ErrorEvent) {
+        if (err.error instanceof ErrorEvent) {
           // client-side error
-          errorResponse.message = error.error.message;
+          errorResponse.message = err.error.message;
         } else {
           // server-side error
-          errorResponse.name = error.name;
-          errorResponse.message = error.message;
-          errorResponse.statusText = error.statusText;
-          errorResponse.url = error.url;
+          errorResponse.name = err.name;
+          errorResponse.message = err.message;
+          errorResponse.statusText = err.statusText;
+          errorResponse.url = err.url;
         }
-        errorResponse.status = error.status;
+        errorResponse.status = err.status;
         return throwError(errorResponse);
       })
     );
