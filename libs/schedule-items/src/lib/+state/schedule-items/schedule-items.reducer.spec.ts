@@ -85,6 +85,21 @@ describe('Schedule Items Reducer', () => {
       });
     });
 
+    describe('deleteScheduleItemSuccess', () => {
+      it('should remove the schedule item from state', () => {
+        const initialState: ScheduleItemsState = <any>{ scheduleItems: [{ id: '1', name: 'test 1' },{ id: '2', name: 'test 2' }] };
+        const action = ScheduleItemActions.deleteScheduleItemSuccess('1');
+
+        // Act
+        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
+
+        // Assert
+        expect(newState.scheduleItems).toEqual(<any>[{ id: '2', name: 'test 2' }]);
+      });
+      
+    });
+
+
     describe('addScheduleItemUndo', () => {
       it('should remove the optimistically added schedule item that has failed to create', () => {
         const initialState: ScheduleItemsState = <any>{ scheduleItems: [{ id: '1', description: 'optimistically added schedule item', optimisticStatus: OptimisticUpdateStatus.Creating }] };
