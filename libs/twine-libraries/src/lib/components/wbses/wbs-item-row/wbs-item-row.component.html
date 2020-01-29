@@ -90,7 +90,7 @@
 </div>
 
 <bs-confirm-modal #wbsItemsDeleteConfirmModal [id]="'wbsItemsDeleteConfirmModal' + wbs?.wbs?.id"
-  (okClicked)="wbsItemsDeleteConfirmOk()" (cancelClicked)="wbsItemsDeleteConfirmCancel()">
+  (okClicked)="wbsItemsDeleteConfirmOk()" (cancelClicked)="wbsItemsDeleteConfirmCancel()" [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
 <bs-simple-modal #wbsItemsCantDeleteModal [id]="'wbsItemsCantDeleteModal' + wbs?.wbs?.id"
   (okClicked)="wbsCantDeleteConfirmOk()"></bs-simple-modal>
