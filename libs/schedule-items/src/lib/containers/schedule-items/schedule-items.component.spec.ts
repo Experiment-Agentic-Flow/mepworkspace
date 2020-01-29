@@ -52,7 +52,7 @@ describe('ScheduleItemsComponent', () => {
     const stateService: StateService = TestBed.get(StateService);
 
     stateService.estimateName$ = of('estimate-name');
-    component.scheduleItems = <any>[{}];  // For *ngIf test
+    component.showExportOption$ = of(true);  // For *ngIf test
     fixture.detectChanges();
 
     const exportSpy = spyOn(component.scheduleItemsListComponent, 'exportToExcel');

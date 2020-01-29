@@ -50,7 +50,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
           const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if(itemType) {
+          if (itemType) {
             items[i].itemTypeName = itemType.name;
           }
         }
@@ -158,11 +158,14 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   onExporting(e) {
     this.stateService.estimateName$.pipe(
-      take(1)
-    )
-      .subscribe(estName => {
+      take(1),
+      map(estName => {
         const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
-        e.fileName = fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal character with underscore
+        return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
+      })
+    )
+      .subscribe(fileName => {
+        e.fileName = fileName;
       });
   };
 }
