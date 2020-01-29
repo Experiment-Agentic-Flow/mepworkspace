@@ -3,7 +3,7 @@
     <div class="col m-0 p-0">
         <!-- Move it a bit left -->
         <h1 id="costLibraryName" style="font-size: 20px; margin-left: -6px">
-            <text-input 
+            <text-input
                 [id]="'name-'"
                 [textInput]="name"
                 placeHolder="{{myTl('namePlaceholder')}}"
@@ -12,7 +12,8 @@
                 [title]="toolTipLibraryName"
                 [isCssNoBorder]="true"
                 [escapeKeyReverts]="true"
-                (editingComplete)="changeName()">
+                (editingComplete)="changeName()"
+                [isBubbleErrorToolTip]="true">
             </text-input>
         </h1>
     </div>
@@ -24,8 +25,7 @@
 <div class="row m-0 p-0">
     <div *ngIf="library" class="col">
         <attribute-list-panel id="{{library.id}}-attribute-list" class="attribute-list-panel">
-            <!-- For strange reason, tl() doesn't work here! 
-            TODO: LOC date -->
+            <!-- For strange reason, tl() doesn't work here! -->
             <input type="hidden" attribute attribute-name="{{myTl('lastModified')}}" [attribute-value]="library.lastModified | date: dateTimeFormats.mediumDateAndTime" />
             <input type="hidden" attribute attribute-name="{{myTl('lastModifiedBy')}}" [attribute-value]="library.lastModifiedBy" />
             <input type="hidden" attribute attribute-name="{{myTl('createdOn')}}" [attribute-value]="library.created | date: dateTimeFormats.mediumDateAndTime" />
@@ -114,5 +114,5 @@
     </div>
 </div>
 
-<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()"></bs-confirm-modal>
+<bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true"></bs-confirm-modal>
 <bs-simple-modal #simpleModal [id]="'bs-simple'" (okClicked)="cantDisableWarned()"></bs-simple-modal>
