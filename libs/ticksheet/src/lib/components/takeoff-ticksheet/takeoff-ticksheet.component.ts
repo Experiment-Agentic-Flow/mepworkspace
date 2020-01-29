@@ -290,7 +290,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(result => {
         this.isGettingPricing = result;
-        console.log(this.isGettingPricing);
       });
 
     this.picklistFacade.takeoffPicklistId$
@@ -850,7 +849,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       } else {
         this.updateRecord(event.data); //insert
-        //console.log('record Inserted');
       }
     }
   }
