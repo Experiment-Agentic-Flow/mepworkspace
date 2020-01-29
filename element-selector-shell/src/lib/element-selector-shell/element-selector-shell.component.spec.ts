@@ -34,8 +34,7 @@ import {
   TrimbleIdState,
   EditComponentState
 } from '../+state/es-shell.reducer';
-import { loadToBeEditedComponent } from '../+state/es-shell.actions';
-import { of } from 'rxjs';
+import * as actions from '../+state/es-shell.actions';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -230,11 +229,16 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases(
-      ['46365c0c-9c48-49c4-a3d2-6db6165399a9', 1],
-      [undefined, 0],
-      [null, 0]
+      [
+        '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        actions.loadToBeEditedComponent({
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        })
+      ],
+      [undefined, actions.initializeFilters({ editComponent: null })],
+      [null, actions.initializeFilters({ editComponent: null })]
     )
-    .it('loadEditComponent', (trimbleId, timesHaveBeenCalled) => {
+    .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
       UserConfig.trimbleIdEditMode = trimbleId;
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(
         () => {}
@@ -242,7 +246,7 @@ describe('ElementSelectorShellComponent', () => {
       component.loadEditComponent();
       expect(
         (component as any).storeEditComponent.dispatch
-      ).toHaveBeenCalledTimes(timesHaveBeenCalled);
+      ).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
     });
 
   using
