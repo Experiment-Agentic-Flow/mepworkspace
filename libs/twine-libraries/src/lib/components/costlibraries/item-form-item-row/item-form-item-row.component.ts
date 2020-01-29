@@ -20,10 +20,7 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
-import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { takeUntil } from "rxjs/operators";
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
@@ -76,8 +73,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService, private readonly _snackbarService: SnackbarService,
-        private readonly translation: TranslocoService) {//, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = nameof<Item>("code") as string;
@@ -106,7 +102,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.unsubscribeUpdated();
         this.unsubscribe.next();
         this.unsubscribe.complete();
-        this._snackbarService.clearEntry();
     }
 
     unsubscribeUpdated() {
@@ -359,6 +354,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
                 // Send added item to others (IRC and CL)
                 this.emitFieldChanged(itemKeyFieldName, itemKeyValue);
+                // items-container will handle this for new and duplicate
                 this.emitFieldChanged(idFieldName, this.item.id);
                 // Tell the other (collapsed) row about it
                 //this.itemRowService.rowCreated.emit(this.item);
@@ -375,11 +371,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     }
                 }, 250);
                 */
-
-                // BUG: addItem is also called for duplicate
-                // TODO: Fix it
-               this.showSnackbar(this.translation.translate('itemsContainer.snackbar.itemAdded'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
-
               },
             error => {
                 // TODO: show error state
@@ -468,11 +459,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
         return columnInfosSubSet;
         */
-    }
-
-    // Snackbar stuff
-    showSnackbar(localizationMessage: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType) {
-        this._snackbarService.show("cl-items", messageType, localizationMessage, actionType);
     }
 
     onFocus() {
