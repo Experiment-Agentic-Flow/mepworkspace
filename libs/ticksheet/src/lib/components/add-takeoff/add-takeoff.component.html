@@ -1,0 +1,184 @@
+<div *transloco="let t; read: 'ticksheet'">
+  <div *ngIf="!isRunActive && !showNewTakeoffForm" class="add-btn-container">
+    <button
+      class="btn btn-warning btn-lg btn-block"
+      id="btnAddNewTakeoff"
+      (click)="($event.stopPropagation); startNewTakeoff($event)"
+      [disabled]="!isStartTakeoffAllowed"
+    >
+      {{ t('startTakeoff') }}
+    </button>
+  </div>
+
+  <div [hidden]="!showNewTakeoffForm">
+    <div class="container">
+      <div class="row add-takeoff-header">
+        <div class="col-3 add-takeoff-section">{{ t('grid.picklist') }}</div>
+        <div class="col-4 add-takeoff-section">{{ t('grid.itemDescription') }}</div>
+        <div class="col-2 add-takeoff-section">{{ t('grid.size') }}</div>
+        <div class="col-3 add-takeoff-section">{{ t('grid.quantity') }}</div>
+      </div>
+      <div class="row add-takeoff-row">
+        <div class="col-3 nopad">
+          <!-- <button class="btn btn-default" (click)="lockSystem = !lockSystem"><i class="fas fa-lock"></i></button> -->
+          <dx-select-box
+            #addNewTakeoffSystemSelect
+            id="addNewTakeoffSystemSelect"
+            [dataSource]="groupedSystems"
+            [value]="newTakeoff.flatId"
+            valueExpr="id"
+            [grouped]="true"
+            [opened]="openSystem"
+            placeholder="t('enterSystem')"
+            displayExpr="name"
+            [readOnly]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
+            groupTemplate="group"
+            itemTemplate="item"
+            fieldTemplate="field"
+            (onOpened)="adjustSystemWidth($event)"
+            (onContentReady)="adjustSystemWidth($event)"
+            (onValueChanged)="addNewTakeoffSystemChanged($event)"
+          >
+            <!-- edit mode primary field -->
+            <div style="padding-left: 5px; width:140px;overflow:hidden;" *dxTemplate="let data of 'field'">
+              <div *ngIf="data">
+                <i style="display:inline;" [ngStyle]="{ color: data.color }" class="fas fa-circle"></i> &nbsp;
+                <div style="display:inline;" title="{{ data.picklistName + '-' + data.systemName }}">
+                  {{ data.picklistName }}
+                </div>
+              </div>
+              <div *ngIf="!data" style="display:inline;">
+                {{ t('enterSystem') }}
+              </div>
+              <dx-text-box class="product-name-active" [visible]="false" [readOnly]="true"></dx-text-box>
+              <!--dummy textbox is required here for dx requirement-->
+            </div>
+            <!-- group section header -->
+            <div *dxTemplate="let data of 'group'">
+              <i style="display:inline;" [ngStyle]="{ color: data.items[0].color }" class="fas fa-circle"></i> &nbsp;
+              <span class="systemHeader">{{ data.key }}</span>
+            </div>
+            <!-- individual list item-->
+            <div style="padding-left: 30px;" *dxTemplate="let data of 'item'">
+              <div title="{{ data.picklistName + '-' + data.systemName }}" style="display:inline-block">
+                {{ data.picklistName }}
+              </div>
+            </div>
+          </dx-select-box>
+        </div>
+        <div class="col-4 nopad">
+          <ng-select
+            class="ticksheetItemSelect"
+            name="itemSelectNewTakeoff"
+            [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
+            #addNewTakeoffItemSelect
+            id="addNewTakeoffItemSelect"
+            [items]="configureMaterialParts"
+            bindLabel="itemName"
+            bindValue="fittingEntryId"
+            groupBy="product"
+            ngDefaultControl
+            [(ngModel)]="newTakeoff.itemId"
+            (change)="addNewTakeoffItemChanged($event)"
+            [placeholder]="t('enterItem')"
+            [searchFn]="itemCustomSearch"
+            (keydown.enter)="itemSearchEnterClick()"
+          >
+            <ng-template ng-option-tmp let-item="item">
+              {{ item.itemName }}
+            </ng-template>
+            <ng-template ng-footer-tmp let-search="searchTerm">
+              <!-- show the footer until the user starts typing then hide it and let ngselect take over -->
+              <div
+                class="ng-tag-label"
+                id="createNewItemDivNewTakeoff"
+                (click)="createCustomItem(search || '', newTakeoff.picklistId)"
+              >
+                {{ t('searchAndCreateItem')
+                }}<span *ngIf="search != null && search.length > 0">: "{{ search }}"</span>
+              </div>
+            </ng-template>
+          </ng-select>
+        </div>
+        <div class="col-2 nopad">
+          <div [hidden]="newTakeoff.customItem">
+            <dx-select-box
+              #sizesSelectBoxNewTakeoff
+              [dataSource]="sizes"
+              [disabled]="!newTakeoff.itemId"
+              [value]="newRun?.secondaryPayload?.sizeId"
+              [searchEnabled]="true"
+              (onValueChanged)="addNewTakeoffSizeChanged($event)"
+            >
+            </dx-select-box>
+          </div>
+          <div [hidden]="!newTakeoff.customItem"  style="width: 120px">
+            <ng-select
+              class="ticksheetItemSelect"
+              ngDefaultControl
+              [disabled]="!newTakeoff.itemId"
+              #sizesSelectBoxNgNewTakeoff
+              [items]="sizes"
+              [addTag]="false"
+              addTagText="t('createNewSize')"
+              appendTo="dx-data-grid"
+              [(ngModel)]="newTakeoff.sizeId"
+              (change)="addNewTakeoffSizeChanged($event)"
+              (keydown.enter)="createNewSize()"
+            >
+              <ng-template ng-footer-tmp let-search="searchTerm">
+                <div class="ng-tag-label" id="createNewSizeDiv" (click)="createNewSize()">
+                  {{ t('createNewSize') }}
+                </div>
+              </ng-template>
+            </ng-select>
+          </div>
+        </div>
+        <div class="col-3 nopad">
+          <dx-number-box
+            *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
+            #tbNewTakeoffQuantity
+            id="tbNewTakeoffQuantity"
+            [value]="newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+            (onValueChanged)="addNewTakeoffQuantityChanged($event)"
+            valueChangeEvent="change"
+            [step]="0"
+            dataType="number"
+            (onFocusIn)="onFocusInAction($event)"
+            [disabled]="!newTakeoff.flatId || !newTakeoff.itemId"
+          >
+          </dx-number-box>
+          <label class="lblQuantity"
+            *ngIf="!manualEdit && !newRun?.secondaryPayload?.userQuantityEdit && newRun?.secondaryPayload?.quantity > 0"
+          >
+            {{
+              newRun?.secondaryPayload?.quantity
+                | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+            }}
+            <!-- <button class="btn btn-default" (click)="manualEdit = true">change</button> -->
+          </label>
+        </div>
+        <div class="float-btn">
+          <button
+            class="btn btn-warning btn-that-floats"
+            id="btnSaveNewTakeoff"
+            *ngIf="isRunValid"
+            [disabled]="busy"
+            (click)="($event.stopPropagation); endNewTakeoff($event)"
+          >
+            {{ t('endTakeoff') }}
+          </button>
+          <button
+            class="btn btn-warning btn-that-floats"
+            id="btnCancelNewTakeoff"
+            *ngIf="!isRunValid"
+            [disabled]="busy"
+            (click)="($event.stopPropagation); cancelNewTakeoff()"
+          >
+            {{ t('cancelTakeoff') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
