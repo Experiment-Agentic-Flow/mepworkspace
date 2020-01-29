@@ -10,7 +10,7 @@ import { CustomerFacade, UKSettings } from '@hcworkspace/persist';
 })
 export class LuckinsHttpInterceptService implements HttpInterceptor {
   private currentIp: string;
-  private customerIdentifier: string;
+  private customerIdentifier: string = '';
 
   constructor(private ipAddressFacade: IpAddressFacade, private customerFacade: CustomerFacade) {}
 
@@ -20,9 +20,6 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
       let regionSettings = companySettings.regionSettings as UKSettings;
       if (regionSettings && regionSettings.luckinsIdentifier.length > 0) {
         this.customerIdentifier = regionSettings.luckinsIdentifier;
-      } else {
-        //Luckins identifier used for customers creation
-        this.customerIdentifier = '8C8C00B400A10047B0110000563E01070190160053C64956';
       }
     });
 

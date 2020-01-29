@@ -76,7 +76,7 @@ describe('HttpluckinsinterceptService', () => {
     }
   ));
 
-  it('should add luckins header with default customerIdentifier', inject(
+  it('should add luckins header with empty customerIdentifier', inject(
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       http.get('/data').subscribe(response => {
@@ -85,12 +85,12 @@ describe('HttpluckinsinterceptService', () => {
 
       const req = httpMock.expectOne(r => r.headers.has('Luckins'));
       expect(req.request.headers.get('Luckins')).toEqual(
-        'CustomerIdentifier 8C8C00B400A10047B0110000563E01070190160053C64956 ClientIPAddress 10.0.75.1'
+        'CustomerIdentifier  ClientIPAddress 10.0.75.1'
       );
 
       expect(req.request.method).toEqual('GET');
 
-      req.flush({ hello: 'world' });
+      req.flush({ hello: 'test' });
       httpMock.verify();
     }
   ));
