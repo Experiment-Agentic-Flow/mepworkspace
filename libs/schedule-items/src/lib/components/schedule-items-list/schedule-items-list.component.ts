@@ -34,6 +34,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
+    this.quantityTypes = this.getQuantityTypes();
+
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
       takeWhile(() => this.alive),
       map(types => _.cloneDeep(types))
@@ -47,6 +49,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
           items[i].itemTypeName = this.lookupItemTypeName(items[i].itemTypeId);
+          items[i].quantityTypeName = this.lookupQuantityTypeName(items[i].quantityType);
         }
         return items;
       })
@@ -55,7 +58,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-    this.quantityTypes = this.getQuantityTypes();
+    
 
     this.gridService.rowAdded$
       .subscribe(newScheduleItem => {
@@ -85,7 +88,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       laborHours: 0.000,
       unitPrice: 0.00,
       itemTypeId: null,
-      quantityType: QuantityType.countBased
+      quantityType: QuantityType.countBased,
+      quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
     }
 
     this.gridService.initialize(this.scheduleItemsGrid, config);
@@ -132,7 +136,11 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       placeholder: '',
       acceptCustomValue: true,
       onEnterKey: (e) => {
-        this.scheduleItemsGrid.instance.closeEditCell();
+        if(!e.event.target.value) return;
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.event.target.value.trim().toLocaleLowerCase());
+        if(existingItemType) {
+          this.scheduleItemsGrid.instance.closeEditCell();
+        }
       },
       onCustomItemCreating: (e) => {
         if (e.text) {
@@ -155,10 +163,13 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   private lookupItemTypeName(typeId: string) {
+    
     const itemType = this.itemTypes.find(type => type.id === typeId);
-    if(itemType) {
-      return itemType.name;
-    }
-    return '';
+    return itemType ? itemType.name :  '';
+  }
+
+  private lookupQuantityTypeName(quantityType: QuantityType) {
+    const type = this.quantityTypes.find(type => type.id === quantityType);
+    return type ? type.description : '';
   }
 }

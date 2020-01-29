@@ -92,11 +92,14 @@ describe('ScheduleItemsListComponent', () => {
 
   it('should provide the grid service with the schedule items to populate the grid', async () => {
 
+    const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+    translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
+
     const gridServiceStub = TestBed.get(GridRowManagerService);
     gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
 
     const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-    scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1', itemTypeName: '' }]);
+    scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased }]);
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
     const subject = fixture.componentInstance;
@@ -105,10 +108,12 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '' }]);
+    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '' , quantityType: QuantityType.countBased, quantityTypeName: 'Count Based'}]);
   });
 
-  it('should add new rows with default data', () => {
+  it('should add new rows with default data including display name lookups', () => {
+    const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+    translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
 
     const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
     scheduleitemsFacadeStub.scheduleItems$ = of([]);
@@ -131,7 +136,8 @@ describe('ScheduleItemsListComponent', () => {
         laborHours: 0.000,
         unitPrice: 0.00,
         itemTypeId: null,
-        quantityType: QuantityType.countBased
+        quantityType: QuantityType.countBased,
+        quantityTypeName: 'Count Based'
       }
     }));
   });
@@ -223,7 +229,7 @@ describe('ScheduleItemsListComponent', () => {
       expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
     });
 
-    it('should force close of item type editor on Enter keypress', () => {
+    it('should force close of item type editor on "Enter" keypress when a value has been entered that already exists', () => {
       const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
@@ -236,7 +242,7 @@ describe('ScheduleItemsListComponent', () => {
       }
 
       // Act
-      subject.lookupColumnOptions.onEnterKey({});
+      subject.lookupColumnOptions.onEnterKey({event: { target: { value: 'existing item' }}});
 
       // Assert
       expect(subject.scheduleItemsGrid.instance.closeEditCell).toHaveBeenCalled();
@@ -261,9 +267,12 @@ describe('ScheduleItemsListComponent', () => {
       expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
 
-    it('should lookup the item type name for the assigned item type id when loading', () => {
+    it('should pre-lookup the item type and quantity type display names for the schedule item when loading', () => {
+      const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+      translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
+
       const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
-      scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: 'item-id-1', itemTypeId: 'item-type-id-1'}]);
+      scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: 'item-id-1', itemTypeId: 'item-type-id-1', quantityType: QuantityType.countBased }]);
       scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name'}]);
 
       const gridServiceStub = TestBed.get(GridRowManagerService);
@@ -276,7 +285,7 @@ describe('ScheduleItemsListComponent', () => {
 
       // Assert
       expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([
-        { id: 'item-id-1', itemTypeId: 'item-type-id-1', itemTypeName: 'item type name'}]
+        { id: 'item-id-1', itemTypeId: 'item-type-id-1', itemTypeName: 'item type name', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based'}]
       );
     });
 
@@ -330,5 +339,4 @@ describe('ScheduleItemsListComponent', () => {
       expect(isUnique).toBeFalsy();
     });
   });
-
 });
