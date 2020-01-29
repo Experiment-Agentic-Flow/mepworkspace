@@ -99,7 +99,8 @@ export class LocalizationManager
     private langIndex = 0;
 
     // Supported cultures; must match w/ server's
-    private static readonly supportedCultures = ["en-US", "de-DE"];
+    // https://en.wikipedia.org/wiki/Date_and_time_notation_in_the_Netherlands
+    private static readonly supportedCultures = ["en-US", "de-DE", "nl"];
 }
 
 // Helper class similar to XLIFF 1.2's trans-unit
