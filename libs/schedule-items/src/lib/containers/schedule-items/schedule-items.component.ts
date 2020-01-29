@@ -14,7 +14,6 @@ export class ScheduleItemsComponent {
 
   @ViewChild(ScheduleItemsListComponent, {static: false}) scheduleItemsListComponent;
 
-  scheduleItems: ScheduleItem[] = [];
   showExportOption$: Observable<boolean>;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade) {
