@@ -48,10 +48,14 @@ describe('Closeout Labor Breakdown Factoring Delete Drawing Breakdown', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
+
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
                 
                 let specName = 'closeout-labor-breakdown-factoring-delete-drawing-breakdown.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

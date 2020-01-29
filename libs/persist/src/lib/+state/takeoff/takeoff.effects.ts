@@ -14,29 +14,44 @@ import {
   TakeoffDeleted,
   ChangeTakeoffScale,
   DeleteTakeoffError,
-  TakeoffRecordsLoaded
+  TakeoffRecordsLoaded,
+  NewRunUpdated,
+  AddTakeoffCanvasCommand,
+  NewRunEnded,
+  NewRunCancelled,
+  NewRunStarted,
+  EndNewRun,
+  StartNewRun
 } from './takeoff.actions';
 import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { TakeoffDataModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 
 @Injectable()
 export class TakeoffEffects {
   @Effect()
   saveTakeoff$ = this.dataPersistence.pessimisticUpdate(TakeoffActionTypes.SaveTakeoff, {
     run: (action: SaveTakeoff, state: any) => {
-
-      //devnote: can have a null action.payload.secondaryPayload but it exists in state.  
+      //devnote: can have a null action.payload.secondaryPayload but it exists in state.
       //This infers we're in the estimate and doing a delete on an existing estimate
       //and secondaryPayload cache/Map isn't yet set in the takeofffacade, so retrieve it from state
       if (!action.payload.secondaryPayload) {
         const target = state.takeoff.auditTrail.find(x => x.id === action.payload.itemId);
         if (target) {
           action.payload.secondaryPayload = target;
-          const quantityVar = action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
+          const quantityVar =
+            action.counts.countedLength === 0 ? action.counts.countedCount : action.counts.countedLength;
           action.payload.secondaryPayload.quantity = quantityVar;
+        }
+      }
+      //if no primaryPayload lets check to see if this is an edit from an existing ticksheet row
+      if(!action.payload.primaryPayload) {
+        const target = state.takeoff.list.find(x =>x.itemId === action.payload.itemId);
+        if(target && target.primaryPayload){
+          action.payload.primaryPayload =target.primaryPayload;
         }
       }
 
@@ -49,16 +64,15 @@ export class TakeoffEffects {
         itemId: action.payload.itemId,
         auditType: action.payload.auditType,
         primaryPayload: JSON.stringify(action.payload.primaryPayload),
-        secondaryPayload: JSON.stringify(action.payload.secondaryPayload),
+        secondaryPayload: JSON.stringify(action.payload.secondaryPayload)
       };
 
       return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
-        tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')
-        ),
+        tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')),
         map(data => {
           return new TakeoffSaved(data, action.counts);
         })
-      )
+      );
     },
     onError: (action: SaveTakeoff, error) => {
       this.logsFacade.saveLog('Error saving Takeoff', 'error');
@@ -67,7 +81,6 @@ export class TakeoffEffects {
     }
   });
 
-
   @Effect()
   loadTakeoff$ = this.dataPersistence.fetch(TakeoffActionTypes.LoadTakeoff, {
     run: (action: LoadTakeoff, state: TakeoffState) => {
@@ -75,7 +88,7 @@ export class TakeoffEffects {
         map(data => {
           return new TakeoffRecordsLoaded(data);
         })
-      )
+      );
     },
     onError: (action: LoadTakeoff, error) => {
       console.error('Error', error);
@@ -84,6 +97,146 @@ export class TakeoffEffects {
     }
   });
 
+  @Effect()
+  startRun$ = this.dataPersistence.fetch(TakeoffActionTypes.StartNewRun, {
+    run: (action: StartNewRun, state: TakeoffState) => {
+      const newRun = this.takeoffService.createNewRun(action.drawingId, action.estimateId, action.options);
+      return new NewRunStarted(newRun);
+    },
+    onError: (action: StartNewRun, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'StartNewRun');
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
+  runStarted$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunStarted, {
+    run: (action: NewRunStarted, state: TakeoffState) => {
+      if (action.payload.secondaryPayload.isValid) {
+        //build new canvas command request
+        const commandRequest: CanvasCommandRequest = {
+          command: COMMAND.startRun,
+          commandArgs: action.payload.secondaryPayload,
+          message: null
+        };
+        return this.toolsService.buildCommand(commandRequest).pipe(
+          map(data => {
+            return new AddTakeoffCanvasCommand(data);
+          })
+        );
+      }
+    },
+    onError: (action: NewRunStarted, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'RunStarted');
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
+  runUpdated$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunUpdated, {
+    run: (action: NewRunUpdated, state: any) => {
+      const newRun = state.takeoff.newRun ? state.takeoff.newRun.secondaryPayload : null;
+      if (newRun && action.options) { //if the audittrail changed we may need to issue a new canvas command
+        const updatedRun = { ...newRun, ...action.options };
+        if (this.toolsService.validateTakeoffArgs(updatedRun)) {
+          //build new canvas command request
+          const commandRequest: CanvasCommandRequest = {
+            command: COMMAND.startRun,
+            commandArgs: updatedRun,
+            message: 'Get your run on'
+          };
+          return this.toolsService.buildCommand(commandRequest).pipe(
+            map(data => {
+              return new AddTakeoffCanvasCommand(data);
+            })
+          );
+        }
+      }
+    },
+    onError: (action: NewRunUpdated, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'RunStarted');
+      return new TakeoffLoadError(error);
+    }
+  });
+  @Effect()
+  endRun$ = this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
+    run: (action: EndNewRun, state: any) => {
+      if (state.takeoff.newRun && state.takeoff.runValid) {
+        const objectToSave: TakeoffDataModel = {
+          groupId: state.takeoff.newRun.groupId,
+          itemId: state.takeoff.newRun.itemId,
+          auditType: state.takeoff.newRun.auditType,
+          primaryPayload: JSON.stringify(state.takeoff.newRun.primaryPayload),
+          secondaryPayload: JSON.stringify(state.takeoff.newRun.secondaryPayload)
+        };
+        let nextRun = null;
+        if (action.autoRun) {
+          nextRun = this.takeoffService.createNewRunOptionsFromLastRun(state.takeoff.newRun.secondaryPayload, action.includes);
+        }
+
+        return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
+          tap(_ => this.logsFacade.saveLogSuccess('Takeoff Saved.', 'success')),
+          map(data => {
+            return new NewRunEnded(data, true, nextRun);
+          })
+        );
+      }
+    },
+    onError: (action: EndNewRun, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'EndNewRun');
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
+  runEnded$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunEnded, {
+    run: (action: NewRunEnded, state: TakeoffState) => {
+      if (action.generateCommand) {
+        //build new canvas command request
+        const commandRequest: CanvasCommandRequest = {
+          command: COMMAND.endRun,
+          commandArgs: null,
+          message: null
+        };
+        return this.toolsService.buildCommand(commandRequest).pipe(
+          map(data => {
+            return new AddTakeoffCanvasCommand(data);
+          })
+        );
+      }
+    },
+    onError: (action: NewRunEnded, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'RunEnded');
+      return new TakeoffLoadError(error);
+    }
+  });
+
+  @Effect()
+  runCancelled$ = this.dataPersistence.fetch(TakeoffActionTypes.NewRunCancelled, {
+    run: (action: NewRunCancelled, state: TakeoffState) => {
+      //build new canvas command request
+      const commandRequest: CanvasCommandRequest = {
+        command: COMMAND.cancelRun,
+        commandArgs: null,
+        message: null
+      };
+      return this.toolsService.buildCommand(commandRequest).pipe(
+        map(data => {
+          return new AddTakeoffCanvasCommand(data);
+        })
+      );
+    },
+    onError: (action: NewRunCancelled, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'RunCancelled');
+      return new TakeoffLoadError(error);
+    }
+  });
 
   @Effect()
   changeScale$ = this.dataPersistence.fetch(TakeoffActionTypes.ChangeTakeoffScale, {
@@ -92,7 +245,7 @@ export class TakeoffEffects {
         map(data => {
           return new TakeoffRecordsLoaded(data);
         })
-      )
+      );
     },
     onError: (action: ChangeTakeoffScale, error) => {
       console.error('Error', error);
@@ -109,38 +262,35 @@ export class TakeoffEffects {
           this.logsFacade.saveLogSuccess(data.message, 'success');
           return new TakeoffDeleted(data);
         })
-      )
-
+      );
     },
     onError: (action: DeleteTakeoff, error) => {
       this.logsFacade.saveLog('Error deleting takeoff: ' + error, 'error');
       this.apiErrorRaise(error, 'DeleteTakeoff');
       return new DeleteTakeoffError(error);
     }
-
   });
 
   constructor(
     private dataPersistence: DataPersistence<TakeoffState>,
     private takeoffService: TakeoffService,
+    private toolsService: ToolsService,
     private logsFacade: LogsFacade,
     private takeoffFacade: TakeoffFacade
-
-  ) { }
-  errorMessage = { customText: '', error: '' }
+  ) {}
+  errorMessage = { customText: '', error: '' };
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
-      this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
+      this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
-    }
-    else {
-      //A client-side or network error occurred.	          
+    } else {
+      //A client-side or network error occurred.
       console.error('A client-side or network error occurred: ', error.message);
-      this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
+      this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     }
     this.takeoffFacade.raiseApiError(this.errorMessage);

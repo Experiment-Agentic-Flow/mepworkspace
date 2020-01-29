@@ -92,10 +92,6 @@
   z-index: 1505;
 }
 
-.fixed-left-panel:not(.expanded-left-panel){
-  padding-bottom: 40px;
-}
-
 .expanded-left-panel {
   height: calc(100% - 118px);
   border-radius: 0px;
@@ -105,6 +101,13 @@
   padding: 10px 0;
   font-weight: 600;
   cursor: pointer;
+}
+
+#fullscreen-ticksheet-link i {
+  text-decoration: none;
+  display: inline-block;
+  font-size: 18px;
+  vertical-align: middle;
 }
 
 mep-takeoff-ticksheet {
@@ -148,4 +151,13 @@ mep-takeoff-ticksheet {
 .control-section-navigate {
   display: flex;
   padding-right: 16px;
+}
+
+.expand-list {
+  position: absolute;
+  bottom: 72px;
+  left:0px;
+  background:white;
+  padding: 0px 8px;
+  box-shadow: 1px -1px 2px 0 rgba(174,174,182,0.5);
 }

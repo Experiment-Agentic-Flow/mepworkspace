@@ -7,13 +7,13 @@ import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot } from '@nrwl/nx/testing';
 import { TakeoffEffects } from './takeoff.effects';
-import { LoadTakeoff, TakeoffRecordsLoaded } from './takeoff.actions';
+import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffService } from './services/takeoff.service';
-import { TakeoffDataModel, TakeoffView } from './models/takeoff-model';
+import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
-import { CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
+import { CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE, ToolsService } from '@hcworkspace/canvas';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;
@@ -30,9 +30,15 @@ describe('TakeoffEffects', () => {
     totalLabor: 2,
     message: 'success'};
 
+  const mockAddRunCommand = getMockAddRunCommand();
+  const mockCancelRunCommand = getMockCancelRunCommand();
+  const mockEndRunCommand = getMockEndRunCommand();
 
   const mockTakeoffService2 = jasmine.createSpyObj('TakeoffService', ['getAllTakeoffRecordsByDrawingId']);
   mockTakeoffService2.getAllTakeoffRecordsByDrawingId.and.returnValue(of(takeoffViewMock));
+
+  const mockToolsService = jasmine.createSpyObj('ToolsService', ['buildCommand']);
+
 
   beforeEach(() => {
 
@@ -53,6 +59,7 @@ describe('TakeoffEffects', () => {
         DataPersistence,
         {provide: PersistConfigService, useValue: {}},
         { provide: TakeoffService, useValue: mockTakeoffService2 },
+        { provide: ToolsService, useValue: mockToolsService },
         { provide: LogsFacade, useFactory: () => logsFacade},
         provideMockActions(() => actions)
       ]
@@ -69,6 +76,145 @@ describe('TakeoffEffects', () => {
       );
     });
   });
+
+  describe('runStarted$', () => {
+
+    it('should work', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
+      actions = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
+      expect(effects.runStarted$).toBeObservable(
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
+      );
+    });
+  });
+
+  xdescribe('runUpdated$', () => {
+
+    it('should work', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
+      actions = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics()) });
+      expect(effects.runStarted$).toBeObservable(
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
+      );
+    });
+  });
+
+  describe('runEnded$', () => {
+
+    it('should work', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockEndRunCommand));
+      actions = hot('-a-|', { a: new NewRunEnded(null, true, null) });
+      expect(effects.runEnded$).toBeObservable(
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockEndRunCommand)})
+      );
+    });
+  });
+
+  describe('runCancelled$', () => {
+
+    it('should work', () => {
+      mockToolsService.buildCommand.and.returnValue(of(mockCancelRunCommand));
+      actions = hot('-a-|', { a: new NewRunCancelled() });
+      expect(effects.runCancelled$).toBeObservable(
+        hot('-a-|', { a: new AddTakeoffCanvasCommand(mockCancelRunCommand)})
+      );
+    });
+  });
+
+  function getMockTakeoffVM(): TakeoffViewModel {
+    return {
+        groupId: 'groupId',
+        itemId: 'objectGroupId',
+        auditType: 'composite',
+        primaryPayload: null,
+        secondaryPayload: getMockAuditTrailRecord()
+    }
+  }
+
+  function getMockAddRunCommand(): CanvasCommand {
+    const command: CanvasCommand = {
+      id: 'id', // single use commands need a guid so we can remove them easily after execution
+      type: TOOL_TYPE.simple,
+      command: COMMAND.changeTool,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.singleUseCommand,
+      name: 'name',
+      cssIcon: 'icon',
+      enabled: true
+    };
+    return command;
+  }
+
+  function getMockEndRunCommand(): CanvasCommand {
+    const command: CanvasCommand = {
+      id: 'id', // single use commands need a guid so we can remove them easily after execution
+      type: TOOL_TYPE.simple,
+      command: COMMAND.endRun,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.singleUseCommand,
+      name: 'name',
+      cssIcon: 'icon',
+      enabled: true
+    };
+    return command;
+  }
+
+  function getMockCancelRunCommand(): CanvasCommand {
+    const command: CanvasCommand = {
+      id: 'id', // single use commands need a guid so we can remove them easily after execution
+      type: TOOL_TYPE.simple,
+      command: COMMAND.cancelRun,
+      commandArgs: 'args',
+      category: TOOL_CATEGORY.singleUseCommand,
+      name: 'name',
+      cssIcon: 'icon',
+      enabled: true
+    };
+    return command;
+  }
+
+  function getMockAuditTrailRecord(): AuditTrailRecord {
+    return {
+       takeoffId: 'takeoffId',
+       id: 'id', //matches groupId in canvasObject
+       quantity: 0,
+       isValid: true,
+       systemColor: 'color',
+       systemId: 'sysId',
+       systemName: 'sysName',
+       picklistId: 'picklistId',
+       picklistName: 'picklistName',
+       jobItem: false,
+       itemId: 'itemId',
+       flatId:'flatId',
+       fittingEntryId: 'fitEntId',
+       type: 'type',
+       customItem: false,
+       sizeId: 'sizeId',
+       unitPrice: 0,
+       unitLabor: 0,
+       itemName: 'itemName',
+       materialName: 'matName',
+       itemType: 'itemType',
+       manufacturerName: 'manufacName',
+       userQuantityEdit: false,
+       drawingName: 'drawName',
+       estimateId: 'estId',
+       priceTotal: 0,
+       laborTotal: 0,
+       sortOrder: null,
+       version: 0
+     }
+   }
+
+   function getMockCanvasMetrics(): CanvasObject[] {
+    return [
+      {type: CANVAS_OBJECT_TYPE.circle,
+    id: 'takeoffId'},
+    {type: CANVAS_OBJECT_TYPE.line,
+      id: 'takeoffId'},
+    ]
+   }
 
   function defineMockData() {
     class SecondaryPayload implements AuditTrailRecord {
