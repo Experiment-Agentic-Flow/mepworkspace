@@ -10,7 +10,6 @@ import * as fromESShellAction from './../+state/es-shell.actions';
 import * as fromESState from '../+state/es-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { IdentifyService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
@@ -38,6 +37,7 @@ export class ElementSelectorShellComponent implements OnInit {
   constructor(
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
+    private readonly storeFilters: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
     private readonly storeSelProps: Store<
       fromESState.SelectablePropertiesState
@@ -52,7 +52,6 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
-    UserConfig.trimbleIdEditMode = 'e9974939-be09-4eac-a9d2-7c7c16e07c90';
 
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -71,6 +70,10 @@ export class ElementSelectorShellComponent implements OnInit {
         fromESShellAction.loadToBeEditedComponent({
           id: UserConfig.trimbleIdEditMode
         })
+      );
+    } else {
+      this.storeFilters.dispatch(
+        fromESShellAction.initializeFilters({ editComponent: null })
       );
     }
   }

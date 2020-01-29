@@ -13,6 +13,9 @@ import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
+import { take } from 'rxjs/operators';
+import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
+import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
   selector: 'app-filters',
@@ -46,22 +49,28 @@ export class FiltersComponent implements OnInit {
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
         if (data.fittingsList && data.fittingsList.length > 0) {
-          this.categories = data.fittingsList.map(fitting => {
-            return {
-              id: fitting,
-              name: this.translocoService.translate(fitting)
-            };
-          });
-        }
-        if (this.categories && data.fitting) {
-          this.currentFitting =
-            this.categories.find(f => {
-              return f.id === data.fitting;
-            }) || this.categories[0];
+          this.translocoService
+            .selectTranslate(data.fittingsList)
+            .pipe(take(1))
+            .subscribe(translatedValues => {
+              this.categories = translatedValues.map((fitting, i) => {
+                return { id: data.fittingsList[i], name: fitting };
+              });
+              this.categories = sortObjectsArrayByProperties(
+                this.categories,
+                nameof<FilterItem>('name')
+              );
+              if (this.categories && data.fitting) {
+                this.currentFitting =
+                  this.categories.find(f => {
+                    return f.id === data.fitting;
+                  }) || this.categories[0];
 
-          if (UserConfig.pipesCategory === data.fitting) {
-            this.isFitting = false;
-          }
+                if (UserConfig.pipesCategory === data.fitting) {
+                  this.isFitting = false;
+                }
+              }
+            });
         }
       });
 
