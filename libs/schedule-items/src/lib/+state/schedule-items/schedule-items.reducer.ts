@@ -102,7 +102,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.itemTypeId);
     }
     case deleteScheduleItemSuccess.type: {
-      const targetIndex = state.scheduleItems.splice(state.scheduleItems.findIndex(item => item.id === action.payload.id),1); 
+      state.scheduleItems.splice(state.scheduleItems.findIndex(item => item.id === action.payload),1); 
       return {
         ...state,
         scheduleItems: [...state.scheduleItems]
