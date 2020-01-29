@@ -357,6 +357,54 @@ describe('Schedule Item Effects', () => {
       // Asssert
       expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess('item-type-id'));
     });
+
+    it('should dispatch an action to report the schedule item type was created successfull with a payload to identify the item type', () => {
+      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+      const stateService: StateService = TestBed.get(StateService);
+      stateService.selectedEstimateId$ = of('selected-estimate-id');
+      stateService.isUkLicense$ = of(true);
+
+      scheduleItemsService.saveScheduleItemType = () => of(<any>{ id:'item-type-id'});
+      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+      const emits = [];
+      subject.  addScheduleItemType$.subscribe(action => emits.push(action));
+
+      // Act
+      actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
+
+      // Asssert
+      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess('item-type-id'));
+    });
+  });
+
+  describe('deleteScheduleItem$', () => {
+    it('should call the deleteScheduleItem on the schedule item service', () => {
+      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+      scheduleItemsService.deleteScheduleItem = jasmine.createSpy('deleteScheduleItem').and.returnValue(of({}));
+      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+
+      // Act
+      actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'item-id', name: 'new-item' }));
+      subject.deleteScheduleItem$.subscribe();
+
+      expect(scheduleItemsService.deleteScheduleItem).toHaveBeenCalledWith('item-id');
+    })
+
+    it('should dispatch an action to report the schedule item was deleted successfully with a payload of the deleted item id', () => {
+      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+    
+      scheduleItemsService.deleteScheduleItem = jasmine.createSpy('deleteScheduleItem').and.returnValue(of(true));
+      const subject = <ScheduleItemsEffects>TestBed.get(ScheduleItemsEffects);
+      const emits = [];
+      subject.deleteScheduleItem$.subscribe(action => emits.push(action))
+
+      // Act
+      actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'item-id', name: 'new-item' }));
+
+      // Assert
+      expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItemSuccess('item-id'));
+    });
+   
   });
 
   describe('scheduleItemsError$', () => {

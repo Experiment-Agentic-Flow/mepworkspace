@@ -14,7 +14,8 @@ describe('ScheduleItemsListComponent', () => {
       scheduleItems$: of([]),
       scheduleItemTypes$: of([]),
       loadAll() { },
-      saveScheduleItem() { }
+      saveScheduleItem() { },
+      deleteScheduleItem() { }
     };
     const gridServiceStub = {
       rowAdded$: of(),
@@ -312,6 +313,23 @@ describe('ScheduleItemsListComponent', () => {
 
       const isUnique = subject.validateSymbolUnique({ value: 'symbol-a ', data: <any>{ id: '2' } });
       expect(isUnique).toBeFalsy();
+    });
+
+    it('should call deleteScheduleItem on the scheduleItemsFacade when delete is clicked on the grid', () => {
+      const gridServiceStub = TestBed.get(GridRowManagerService);
+      gridServiceStub.initialize = jasmine.createSpy('initialize');
+      gridServiceStub.rowDeleted$ = new ReplaySubject(1);
+
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'deleteScheduleItem').and.callFake(() => { });
+
+      TestBed.createComponent(ScheduleItemsListComponent);
+
+      // Act
+      gridServiceStub.rowDeleted$.next({ id: '1', description: 'schedule-item' });
+
+      // Assert
+      expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
   });
 
