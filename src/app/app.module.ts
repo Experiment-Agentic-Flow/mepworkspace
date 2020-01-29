@@ -15,11 +15,17 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { PsProductSelectorShellModule } from '@contentselectorworkspacenew/ps/product-selector-shell';
 import {
   SharedErrorModule,
-  ErrorHandlerService
+  ErrorHandlerService,
+  HttpErrorInterceptor
 } from '@contentselectorworkspacenew/shared/error';
 import { environment } from '../environments/environment';
-import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import {
+  TRANSLOCO_CONFIG,
+  TranslocoConfig,
+  TranslocoModule
+} from '@ngneat/transloco';
 import { httpLoader } from './transloco.loader';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
 
 @NgModule({
   declarations: [AppComponent],
@@ -27,20 +33,29 @@ import { httpLoader } from './transloco.loader';
     BrowserModule,
     RouterModule.forRoot([]),
     EffectsModule.forRoot([]),
-    StoreModule.forRoot({}, {
-      runtimeChecks: {
-        strictStateImmutability: true,
-        strictActionImmutability: true,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+    StoreModule.forRoot(
+      {},
+      {
+        runtimeChecks: {
+          strictStateImmutability: true,
+          strictActionImmutability: true,
+          strictStateSerializability: true,
+          strictActionSerializability: true
+        }
       }
-    }),
+    ),
     StoreDevtoolsModule.instrument({ name: 'Product Selector', maxAge: 50 }),
     SharedErrorModule,
     PsProductSelectorShellModule,
     TranslocoModule
   ],
-  providers: [ErrorHandlerService,
+  providers: [
+    ErrorHandlerService,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpErrorInterceptor,
+      multi: true
+    },
     { provide: ErrorHandler, useClass: ErrorHandlerService },
     { provide: 'msdsApiUrl', useValue: environment.apiUrl },
     httpLoader,
@@ -54,7 +69,8 @@ import { httpLoader } from './transloco.loader';
         prodMode: environment.production,
         scopeStrategy: 'shared'
       } as TranslocoConfig
-    }],
+    }
+  ],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
