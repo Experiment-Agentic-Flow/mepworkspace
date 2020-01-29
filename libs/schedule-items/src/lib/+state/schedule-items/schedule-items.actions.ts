@@ -86,7 +86,7 @@ export const deleteScheduleItem = createAction(
 
 export const deleteScheduleItemSuccess = createAction(
   '[ScheduleItems] ScheduleItem Delete Success',
-  (payload: any) => ({ payload })
+  (payload: string) => ({ payload })
 );
 
 export const deleteScheduleItemError = createAction(
