@@ -36,8 +36,8 @@ export class HttpErrorInterceptor implements HttpInterceptor {
           errorResponse.message = error.message;
           errorResponse.statusText = error.statusText;
           errorResponse.url = error.url;
-          errorResponse.status = error.status;
         }
+        errorResponse.status = error.status;
         return throwError(errorResponse);
       })
     );
