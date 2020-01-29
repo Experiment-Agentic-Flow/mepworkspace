@@ -51,7 +51,6 @@ export class UnitRowContainerComponent implements OnInit {
   @Input('unitTypes') set setUnitTypes(values: UnitTypeVM[]) {
     if (values) {
       this.unitTypes = values;
-
       this.localUnitTypes = this.unitTypes.map(ut => {
         let item = new BsBaseItem(ut.localizedTypeName);
         item.key = ut.id;
@@ -68,13 +67,15 @@ export class UnitRowContainerComponent implements OnInit {
 
       this.localUnitSystems = this.unitSystems
         .map(us => {
+          debugger;
           let item = new BsBaseItem(us.localizedSystemName);
           item.key = us.id;
           item.visible = true;
           item.disabled = false;
           return item;
-        })
-        .sort((us1, us2) => us2.text.toLocaleLowerCase().localeCompare(us1.text.toLocaleLowerCase()));
+        });
+
+      this.unitSystems.sort((us1, us2) => us2.systemName.toLocaleLowerCase().localeCompare(us1.systemName.toLocaleLowerCase()));
 
       let us = this.unitSystems.find(us => us.systemName.toLocaleLowerCase() === 'none');
 
