@@ -149,12 +149,20 @@ export class UnitComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
           this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          if(this.unitsLoaded){
+            this.unitTypesFacade.loadAllUnitTypes();
+            this.unitSystemsFacade.loadAllUnitSystems();
+          }
       });
 
     this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
           this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          if(this.unitsLoaded){
+            this.unitTypesFacade.loadAllUnitTypes();
+            this.unitSystemsFacade.loadAllUnitSystems();
+          }
       });
   }
 
