@@ -9,6 +9,7 @@ import { protractor } from "protractor/built/ptor";
 import moment = require("moment");
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonCostTypeTableData = require('../testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostTypeTablePage {
@@ -42,7 +43,7 @@ export class CostTypeTablePage {
   costTypeIcon = element.all(by.css("div[class='col-1'] i"));
   dateModified = element.all(by.css("div[class*='centerVertical col-2 pr-2 date-modified']"));
   snackBar = element(by.id("snackbar-text"));
-  snackBarUndo = element(by.css("td[id='snackbar-text'] span"));
+  snackBarUndo = element(by.css("table[id='snackbar'] tr td:nth-child(2) span"));
 
 
 
@@ -98,6 +99,10 @@ export class CostTypeTablePage {
     await this.newlyAddedCostCategoryInputField.click();
   };
 
+  public async clickUndo(): Promise<void> {
+    await this.snackBarUndo.click();
+  };
+
   public async clickAddButton(): Promise<void> {
     await browser.sleep(5000);
     await this.addButton.click();
@@ -136,10 +141,12 @@ export class CostTypeTablePage {
   };
 
   public async clickExistingMoreButton(indexNumber: number): Promise<void> {
+    await browser.sleep(2000);
     await this.moreButton.get(indexNumber).click();
   };
 
   public async clickExistingDeleteOption(indexNumber: number): Promise<void> {
+    await browser.sleep(2000);
     await this.deleteOption.get(indexNumber).click();
   };
 
@@ -158,7 +165,7 @@ export class CostTypeTablePage {
   };
 
   public async getCostTypeErrorString(): Promise<string> {
-    await this.newlyAddedCostTypeDropDown.click();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
     return await this.costCategoryError.last().getText();
   };
 
@@ -192,8 +199,15 @@ export class CostTypeTablePage {
   };
 
   //Method to verify the modified date recorded in the layout
-  public async verifyRecordedModifiedDate(): Promise<any> {
+  public async verifyRecordedModifiedDateForNewlyAddedRow(): Promise<any> {
     await this.dateModified.last().getText().then(async (recordedDate) => {
+      const result = await moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(CostTypeTableGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(CostTypeTableGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
+      expect(result).toBeTruthy();
+    })
+  }
+
+  public async verifyRecordedModifiedForUpdatingExistingCostCategory(): Promise<any> {
+    await this.dateModified.first().getText().then(async (recordedDate) => {
       const result = await moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(CostTypeTableGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(CostTypeTableGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
       expect(result).toBeTruthy();
     })
@@ -226,11 +240,20 @@ export class CostTypeTablePage {
   }
 
   //Method to verify date modified
-  public async getDateModified(): Promise<void> {
+  public async getDateModifiedForNewlyAddedRow(): Promise<void> {
     await this.retrieveCurrentSystemDate();
     await this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
     await this.retrieveCurrentSysDateAndAddAMinuteToIt();
-    await this.verifyRecordedModifiedDate();
+    await this.verifyRecordedModifiedDateForNewlyAddedRow();
+  }
+
+  public async getDateModifiedForUpdatingCostCategoryField(): Promise<void> {
+  await this.existingCostCategoryInputField.first().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
+  await browser.sleep(3000);
+  await this.retrieveCurrentSystemDate();
+  await this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+  await this.retrieveCurrentSysDateAndAddAMinuteToIt();
+  await this.verifyRecordedModifiedForUpdatingExistingCostCategory();
   }
 
   public async isSnackbarDisplayed(): Promise<boolean> {
@@ -240,6 +263,15 @@ export class CostTypeTablePage {
 
   public async isNewlyAddedCostTypeDropdownListDisplayed(): Promise<boolean> {
     return await this.newlyAddedCostTypeDropdownList.isDisplayed();
+  };
+
+  public async isDateModifiedForNewlyAddedCostCategoryDisplayed(): Promise<boolean> {
+    await browser.sleep(2000);
+    return await this.dateModified.last().isDisplayed();
+  };
+
+  public async isDateModifiedForExistingCostCategoryDisplayed(): Promise<boolean> {
+    return await this.dateModified.first().isDisplayed();
   };
 
   public async isExistingCostTypeDropdownListDisplayed(): Promise<boolean> {
@@ -285,6 +317,7 @@ export class CostTypeTablePage {
   };
 
   public async createCostCategory(): Promise<void> {
+    await this.clickAddButton();
     await this.newlyAddedCostCategoryInputField.clear();
     await this.newlyAddedCostCategoryInputField.sendKeys(generateUniqueName());
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
@@ -301,11 +334,12 @@ export class CostTypeTablePage {
     await this.getCostCategoryName();
   };
 
-  public async clearTheCostCategoryName(indexNumber: number) {
-    await this.existingCostCategoryInputField.get(indexNumber).click();
+  public async clearTheCostCategoryName() {
+    await this.newlyAddedCostCategoryInputField.click();
 
     for (let i = 36; i > 0; i--) {
-      await this.existingCostCategoryInputField.get(indexNumber).sendKeys(protractor.Key.BACK_SPACE);
+      await this.newlyAddedCostCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
+      await this.newlyAddedCostCategoryInputField.sendKeys(protractor.Key.DELETE);
     }
   };
 
@@ -347,11 +381,7 @@ export class CostTypeTablePage {
     await browser.sleep(2000);
     let result = await this.newlyAddedCostCategoryBar.getCssValue("border-bottom-color");
 
-    if (result === jsonCommon.borderBottomRgb.whiteBorderBottom) {
-      return true;
-    }
-
-    else if (result === jsonCommon.borderBottomRgba.whiteBorderBottom) {
+    if (result === jsonCostTypeTableData.colourCodeRgb.whiteBorderBottom) {
       return true;
     }
 

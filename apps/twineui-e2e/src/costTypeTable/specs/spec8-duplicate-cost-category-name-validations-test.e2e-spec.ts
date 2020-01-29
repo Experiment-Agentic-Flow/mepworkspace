@@ -55,8 +55,4 @@ describe("Duplicate cost category name validations", () => {
     expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
-  xit("Test07 - Ensure that the ADD button is enabled once the user rectifies the duplicate name error", async () => {
-    expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
-  });
-
 });

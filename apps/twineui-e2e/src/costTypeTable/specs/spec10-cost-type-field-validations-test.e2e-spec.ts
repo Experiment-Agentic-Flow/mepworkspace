@@ -41,7 +41,7 @@ describe("Cost type field validations", () => {
   });
 
   it("Test04 - Ensure that cost type list is displayed on clicking the cost type dropdown", async () => {
-    // await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
+    await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
     expect(await costTypeTablePage.isNewlyAddedCostTypeDropdownListDisplayed).toBeTruthy();
   });
 

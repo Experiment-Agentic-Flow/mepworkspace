@@ -9,5 +9,6 @@ export class CostTypeTableGlobals {
   static ccCountBeforeAdditionDeletion: number;
   static costCategoryRowCountBeforeAdditionDeletionDuplication: number;
   static costCategoryRowCountAfterAdditionDeletionDuplication: number;
+  
 
 }

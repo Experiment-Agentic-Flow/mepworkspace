@@ -20,12 +20,10 @@ describe("Verify the delete functionality", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.clickOnCostTypes();
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
+    await costTypeTablePage.createCostCategory();
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.enterUniqueCostCategoryName();
-    await costTypeTablePage.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
     await costTypeTablePage.getExistingCostCategoryName();
-    // await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
-    // await costTypeTablePage.clickNewlyAddedDropdownListItem(1);
   });
 
   afterAll(async () => {
@@ -37,38 +35,48 @@ describe("Verify the delete functionality", () => {
     expect(await costTypeTablePage.getMoreButtonListInNewlyAddedRow()).toBe(jsonCostTypeTableData.expectedText.deleteText);
   });
 
-  it("Test02 - On clicking delete option the new row should be deleted", async () => {
+  it("Test02 - Verify the row count is decreased by one after deleting the newly added cost category", async () => {
+    await costTypeTablePage.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
     await costTypeTablePage.clickNewlyAddedDeleteOption();
     await costTypeTablePage.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication - 1);
   });
 
-  it("Test03 - Snack bar should displayed after the user delete the newly added cost category", async () => {
-    expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
-  });
-
-  it("Test04 - Verify the existing cost category is displayed with the delete option in the more button", async () => {
+  it("Test03 - Verify the existing cost category is displayed with the delete option in the more button", async () => {
     await costTypeTablePage.clickExistingMoreButton(0);
     expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).toContain(jsonCostTypeTableData.expectedText.deleteText);
   });
 
-  it("Test05 - On clicking delete option the existing row should be deleted", async () => {
+  it("Test04 - On clicking delete option the existing row should be deleted", async () => {
+    await costTypeTablePage.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
     await costTypeTablePage.clickExistingDeleteOption(0);
     await costTypeTablePage.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
     expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication - 1);
   });
 
-  it("Test06 - Snack bar should displayed after the user delete the existing cost category and cost type", async () => {
+  it("Test05 - Snack bar should displayed after the user delete the existing cost category and cost type", async () => {
     expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
   });
 
-  it('Test07 - Verify that the user is able to create a new cost category with the name that has been deleted previously', async () => {
+  it("Test06 - After clicking Undo in the snackbar the deleted Cost category should be restored", async () => {
+    await costTypeTablePage.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+    await costTypeTablePage.clickUndo();
+    await costTypeTablePage.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+    expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
+  });
 
+  it("Test07 - Delete the existing cost category, which name is retrived for name check", async () => {  
+    await costTypeTablePage.clickExistingMoreButton(0);
+    await costTypeTablePage.clickExistingDeleteOption(0);
+  });
+
+  it('Test08 - Verify that the user is able to create a new cost category with the name that has been deleted previously', async () => {
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.enterCostCategoryName(CostTypeTableGlobals.existingCostCategoryName);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
-  })
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
+  });
+
 
 
 })

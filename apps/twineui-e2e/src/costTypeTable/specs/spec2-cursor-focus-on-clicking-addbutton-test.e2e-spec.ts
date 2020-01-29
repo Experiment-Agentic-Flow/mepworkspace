@@ -29,7 +29,6 @@ describe("cursor focus on clicking addbutton in cost category field", () => {
 
   it("Test02 - On clicking ADD button new row should be added", async () => {
     await costTypeTablePage.clickAddButton();
-    await browser.sleep(3000)
     expect(await costTypeTablePage.getRowCountOfCostTypeTable()).toBeGreaterThan(1);
   });
 

@@ -51,8 +51,4 @@ describe("Max length validations", () => {
     expect(costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
-  xit("Test07 - Ensure that the ADD button is enabled once the user rectifies the max length error in the cost category name field", async () => {
-    expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
-  });
-
 })

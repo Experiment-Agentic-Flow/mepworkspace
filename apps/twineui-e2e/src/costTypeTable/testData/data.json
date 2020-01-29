@@ -10,14 +10,15 @@
   },
   "colourCodeRgb": {
     "breadCrumb": "rgb(0, 123, 255)",
-    "undefinedRow": "rgb(207, 225, 238)"
-  },
-  "errorString": {
-    "duplicateCostCategoryName": "Duplicate Cost Type names are not permitted"
+    "undefinedRow": "rgb(207, 225, 238)",
+    "whiteBorderBottom": "w"
   },
   "colourCodeRgba": {
     "breadCrumb": "rgba(0, 123, 255, 1)",
     "undefinedRow": "rgba(207, 225, 238, 1)"
+  },
+  "errorString": {
+    "duplicateCostCategoryName": "Duplicate Cost Type names are not permitted"
   },
   "expectedText": {
     "costTypeListItems": [
