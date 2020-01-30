@@ -12,8 +12,8 @@ export class DeleteAllLibrariesUtil {
     await costLibraryCardsPage.costLibraryCards.count().then(async (cardsCount) => {
       if (cardsCount > 1) {
         for (let i = cardsCount; i > 1; i--) {
-          await costLibraryCardsPage.clickCLMoreButton();
-          await costLibraryCardsPage.clickCLMoreDeleteOption();
+          await costLibraryCardsPage.clickCLMoreButton(0);
+          await costLibraryCardsPage.clickCLMoreDeleteOption(0);
           await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
           await costLibraryCardsPage.clickModalDeleteButton();
           await browser.sleep(5000);
