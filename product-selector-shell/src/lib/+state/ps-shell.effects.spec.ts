@@ -54,8 +54,7 @@ describe('PSEffects', () => {
       lastLoadedProducts: [],
       selectedProduct: null,
       editProduct: null,
-      error: null,
-      editTrimbleId: stringEmpty
+      error: null
     }
   };
 
