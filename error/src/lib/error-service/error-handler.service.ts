@@ -27,7 +27,6 @@ export class ErrorHandlerService implements ErrorHandler {
    * @param error: any
    */
   public handleError(error: any): void {
-    console.log(error);
     if (error) {
       if (error instanceof HttpErrorResponse || error.status !== undefined) {
         switch (true) {
