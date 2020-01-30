@@ -1,4 +1,4 @@
-import { element, by } from "protractor";
+import { element, by, browser } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
@@ -39,19 +39,20 @@ export class CostLibraryCardsPage {
     return LibrariesLandingPageGlobals.existingCLName = await this.costLibraryCardNames.last().getText();
   };
 
-  public async clickCLMoreButton(): Promise<void> {
-    await this.costLibraryMoreButton.last().click();
-    await browserWaitUntilVisibilityOf(this.costLibraryMoreMenu.last(), CostLibraryCardsPage.timeout);
+  public async clickCLMoreButton(indexNumber: number) {
+    await this.costLibraryMoreButton.get(indexNumber).click();
+    await browserWaitUntilVisibilityOf(this.costLibraryMoreMenu.first(), CostLibraryCardsPage.timeout);
   };
 
-  public async clickCLMoreDeleteOption(): Promise<void> {
-    await this.costLibraryMoreDelete.last().click();
+  public async clickCLMoreDeleteOption(indexNumber: number) {
+    await this.costLibraryMoreDelete.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costLibraryDeleteConfModal, CostLibraryCardsPage.timeout);
   };
 
   public async clickModalDeleteButton(): Promise<void> {
-    await this.modalDeleteButton.click();
+    await this.modalDeleteButton.click();    
     await browserWaitUntilVisibilityOf(this.costLibrarySnackbar, CostLibraryCardsPage.timeout);
+    await browser.sleep(5000);
   };
 
   

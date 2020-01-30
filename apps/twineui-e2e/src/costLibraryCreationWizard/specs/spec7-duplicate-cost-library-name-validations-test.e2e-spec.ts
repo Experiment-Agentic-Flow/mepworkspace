@@ -2,19 +2,19 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
 import { LibrariesLandingPageGlobals } from "../../globals/libraries-landing-page-globals";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCLCreationData = require('../testData/data.json');
 
 describe("Duplicate Cost Library name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.getAnyExistingCLName();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.getAnyExistingCLName();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
   });
 
   afterAll(async () => {

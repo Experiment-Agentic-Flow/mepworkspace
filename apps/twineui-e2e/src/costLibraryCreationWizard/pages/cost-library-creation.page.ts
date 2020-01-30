@@ -139,6 +139,7 @@ export class CostLibraryCreationPage {
   public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
+    await this.getCostLibraryName();
   };
 
   public async getNameErrorString(): Promise<string> {
