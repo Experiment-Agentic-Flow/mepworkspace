@@ -1,6 +1,5 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { WBSGlobals } from "../../globals/wbs-global";
@@ -11,7 +10,6 @@ const jsonCommon = require('../../common/testData/data.json');
 const jsonWBSItemsData = require('../testData/data.json');
 
 const leftNavigationPage = new LeftNavigationPage();
-const systemLevelTablePage = new SystemLevelTablePage();
 const createNewWBSUtil = new CreateNewWBSUtil();
 const wbsItemsPage = new WBSItemsPage();
 
