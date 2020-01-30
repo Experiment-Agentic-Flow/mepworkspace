@@ -20,8 +20,10 @@ export class CostTypeTablePage {
   breadCrumb = element(by.id("bcrumb0"));
   addButton = element(by.id('Button'));
   moreButton = element.all(by.css("button[id*='cost-type-more-menu']"));
-  //newlyAddedMoreButton = element(by.id("cost-type-more-menuundefinedButton"))
+  moreButtonDropdownList = element.all(by.css("ul[id*='cost-type-more-menu']"));
+  //newlyAddedMoreButton = element(by.id("cost-type-more-menuundefinedButton")) 
   deleteOption = element.all(by.id("bsdropdown-noroute-item-Delete"));
+  duplicateOption = element.all(by.id("bsdropdown-noroute-item-Duplicate"));
   newlyAddedDeleteOption = element.all(by.id("cost-type-more-menuundefinedList"));
   addButtonText = element(by.css("button[id='Button'] span:nth-child(2)"));
   costCategoryNameBar = element(by.id("nameBar"));
@@ -56,15 +58,15 @@ export class CostTypeTablePage {
   }
 
   public async getMoreButtonListInNewlyAddedRow(): Promise<string> {
-    return await this.deleteOption.last().getText();
+    return await this.moreButtonDropdownList.last().getText();
   };
 
-  public async getMoreButtonListInExistingRow(indexNumber : number): Promise<string> {
-    return await this.deleteOption.get(indexNumber).getText();
+  public async getMoreButtonListInExistingRow(indexNumber: number): Promise<string> {
+    return await this.moreButtonDropdownList.get(indexNumber).getText();
   };
 
   //Method to retrieve cost category count before adding a new cost category
-  async retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
+  public async retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication(): Promise<number> {
     await this.getRowCountOfCostTypeTable().then((retrievedCount) => {
       CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication = retrievedCount;
     })
@@ -72,7 +74,8 @@ export class CostTypeTablePage {
   }
 
   //Method to retrieve cost category count before adding a new cost category
-  async retrieveCostCategoryRowCountAfterAdditionDeletionDuplication(): Promise<number> {
+  public async retrieveCostCategoryRowCountAfterAdditionDeletionDuplication(): Promise<number> {
+    await browser.sleep(3000);
     await this.getRowCountOfCostTypeTable().then((retrievedCount) => {
       CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication = retrievedCount;
     })
@@ -80,7 +83,13 @@ export class CostTypeTablePage {
   }
 
   public async getExistingCostCategoryName(): Promise<string> {
+    await browser.sleep(5000);
     return CostTypeTableGlobals.existingCostCategoryName = await this.existingCostCategoryInputField.first().getAttribute("title");
+  };
+
+  public async getExistingCostCategoryNameOfLastOne(): Promise<string> {
+    await browser.sleep(5000);
+    return CostTypeTableGlobals.existingCostCategoryName = await this.existingCostCategoryInputField.last().getAttribute("title");
   };
 
   public async isExistingCostTypesEnabled(indexNumber: number): Promise<boolean> {
@@ -92,6 +101,7 @@ export class CostTypeTablePage {
   };
 
   public async clickCostTypesBreadCrumb(): Promise<void> {
+    await browser.sleep(4000);
     await this.breadCrumb.click();
   };
 
@@ -141,8 +151,13 @@ export class CostTypeTablePage {
   };
 
   public async clickExistingMoreButton(indexNumber: number): Promise<void> {
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.moreButton.get(indexNumber).click();
+  };
+
+  public async clickExistingDuplicateOption(indexNumber: number): Promise<void> {
+    await browser.sleep(2000);
+    await this.duplicateOption.get(indexNumber).click();
   };
 
   public async clickExistingDeleteOption(indexNumber: number): Promise<void> {
@@ -151,12 +166,24 @@ export class CostTypeTablePage {
   };
 
   public async deleteExistingCostCategoryRow(indexNumber: number): Promise<void> {
+    await browser.sleep(5000);
     await this.moreButton.get(indexNumber).click();
     await this.deleteOption.get(indexNumber).click();
   };
 
-  public async getCostTypeName(): Promise<string> {
+  public async duplicateExistingCostCategoryRow(indexNumber: number): Promise<void> {
+    await browser.sleep(2000);
+    await this.moreButton.get(indexNumber).click();
+    await this.duplicateOption.get(indexNumber).click();
+  };
+
+  public async getCostTypeNameLast(): Promise<string> {
+    await browser.sleep(2000);
     return await this.costTypeDropdownTextField.last().getAttribute('title');
+  }
+
+  public async getCostTypeNameFirst(): Promise<string> {
+    return await this.costTypeDropdownTextField.first().getAttribute('title');
   }
 
   public async getNameErrorString(indexNumber: number): Promise<string> {
@@ -194,11 +221,9 @@ export class CostTypeTablePage {
 
   public async getCostTypeIcon(): Promise<string> {
     browser.sleep(3000);
-    // await browserWaitUntilVisibilityOf(this.costTypeIcon.last(), CostTypeTablePage.timeout);
     return await this.costTypeIcon.last().getAttribute('class');
   };
 
-  //Method to verify the modified date recorded in the layout
   public async verifyRecordedModifiedDateForNewlyAddedRow(): Promise<any> {
     await this.dateModified.last().getText().then(async (recordedDate) => {
       const result = await moment(recordedDate, "MMM DD YYYY hh:mm A").isBetween(moment(CostTypeTableGlobals.subtractedSysTime, "MMM DD YYYY hh:mm A"), moment(CostTypeTableGlobals.addedSysTime, "MMM DD YYYY hh:mm A"))
@@ -241,6 +266,7 @@ export class CostTypeTablePage {
 
   //Method to verify date modified
   public async getDateModifiedForNewlyAddedRow(): Promise<void> {
+    await browser.sleep(3000);
     await this.retrieveCurrentSystemDate();
     await this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
     await this.retrieveCurrentSysDateAndAddAMinuteToIt();
@@ -248,12 +274,18 @@ export class CostTypeTablePage {
   }
 
   public async getDateModifiedForUpdatingCostCategoryField(): Promise<void> {
-  await this.existingCostCategoryInputField.first().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
-  await browser.sleep(3000);
-  await this.retrieveCurrentSystemDate();
-  await this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
-  await this.retrieveCurrentSysDateAndAddAMinuteToIt();
-  await this.verifyRecordedModifiedForUpdatingExistingCostCategory();
+    await this.existingCostCategoryInputField.first().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
+    await browser.sleep(3000);
+    await this.retrieveCurrentSystemDate();
+    await this.retrieveCurrentSysDateAndSubtractOneMinuteFromIt();
+    await this.retrieveCurrentSysDateAndAddAMinuteToIt();
+    await this.verifyRecordedModifiedForUpdatingExistingCostCategory();
+  }
+
+  public async duplicateOptionShouldNotAvailableWhenErrorMessageThrown(): Promise<void> {
+    await this.clearTheExistingCostCategoryName(0);
+    await this.existingCostCategoryInputField.sendKeys(jsonCostTypeTableData.textInput.twoChar, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER);
+    await browser.sleep(2000);
   }
 
   public async isSnackbarDisplayed(): Promise<boolean> {
@@ -298,12 +330,29 @@ export class CostTypeTablePage {
 
     for (let i = 36; i > 0; i--) {
       await this.newlyAddedCostCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
+      await this.newlyAddedCostCategoryInputField.sendKeys(protractor.Key.DELETE);
     }
+  };
+
+  public async clearTheExistingCostCategoryName(indexNumber: number) {
+    await browser.sleep(2000);
+    await this.existingCostCategoryInputField.get(indexNumber).click();
+    await this.existingCostCategoryInputField.get(indexNumber).clear();
+
+    // for (let i = 36; i > 0; i--) {
+    // //  await this.existingCostCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
+    //    await this.existingCostCategoryInputField.sendKeys(protractor.Key.DELETE);
+    //  }
+    await browser.sleep(2000);
   };
 
   public async enterCostCategoryName(name: string): Promise<void> {
     await this.clearTheNewlyAddedCostCategoryInputField();
     await this.newlyAddedCostCategoryInputField.sendKeys(name);
+  };
+
+  public async enterExistingCostCategoryName(name: string): Promise<void> {
+    await this.existingCostCategoryInputField.sendKeys(name);
   };
 
   public async enterCostCategoryNameForMin(name: string): Promise<void> {
@@ -332,6 +381,13 @@ export class CostTypeTablePage {
     await this.enterCostCategoryName(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await this.getCostCategoryName();
+  };
+
+  public async editExistingCostCategoryName(newName: string = generateUniqueName()) {
+    await browser.sleep(5000);
+    await this.clearTheExistingCostCategoryName(0);
+    await this.enterExistingCostCategoryName(newName);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
   };
 
   public async clearTheCostCategoryName() {
@@ -475,5 +531,56 @@ export class CostTypeTablePage {
     }
 
   };
+
+  //Method to delete all the cost category and ensure 
+  public async MakeSureMoreButtonHasOnlyDuplicateOptionWhenRowCountIsOne(): Promise<any> {
+    await this.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+    if (CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication > 1) {
+      for (let i = CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication; i > 1; i--) {
+        await this.clickExistingMoreButton(0).then(async () => {
+          await this.deleteOption.first().click().then(async () => {
+            await browser.sleep(5000);
+          })
+        })
+      }
+      await this.clickExistingMoreButton(0);
+    }
+    else if (CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication === 1) {
+      await this.clickExistingMoreButton(0);
+    }
+  }
+
+  public async verifyTheCountAfterDuplicating(): Promise<void> {
+    await this.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+    await this.duplicateExistingCostCategoryRow(0);
+    await this.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+  }
+
+  public async verifyTheCountAfterDuplicatingAnAlreadyDuplicatedCostCategory(): Promise<void> {
+    await this.retrieveCostCategoryRowCountBeforeAdditionDeletionDuplication();
+    await this.duplicateExistingCostCategoryRow(0);
+    await this.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
+  }
+
+  //Method for retrieve Cost Category Duplicated line item details as started with copy of 
+  public async verifyTheDetailsOfDuplicatedCostCategory(): Promise<any> {
+    await this.getExistingCostCategoryName().then(async (value) => {
+      expect(await this.getExistingCostCategoryNameOfLastOne()).toBe('Copy of ' + value);
+    })
+    await this.getCostTypeNameFirst().then(async (costType) => {
+      expect(await this.getCostTypeNameLast()).toBe(costType)
+    })
+  }
+
+  //Method for retrieve Cost Category Duplicated line item details as started with copy 1 of 
+  public async verifyTheDetailsOfDuplicatingAnAlreadyDuplicatedCostCategory(): Promise<any> {
+    await this.getExistingCostCategoryName().then(async (value) => {
+      expect(await this.getExistingCostCategoryNameOfLastOne()).toBe('Copy 1 of ' + value);
+    })
+    await this.getCostTypeNameFirst().then(async (costType) => {
+      expect(await this.getCostTypeNameLast()).toBe(costType)
+    })
+  }
+
 
 }

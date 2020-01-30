@@ -41,7 +41,7 @@ describe("On defining both the fields, cost category row should saved with displ
 
   it("Test03 - Item selected from the dropdown list should populate in the cost type field", async () => {
     await costTypeTablePage.clickNewlyAddedDropdownListItem(1);
-    expect(await costTypeTablePage.getCostTypeName()).toBe(jsonCostTypeTableData.expectedText.equipment);
+    expect(await costTypeTablePage.getCostTypeNameLast()).toBe(jsonCostTypeTableData.expectedText.equipment);
   });
 
   it("Test04 - Snack bar should displayed after the user defines both the cost category and cost type", async () => {
