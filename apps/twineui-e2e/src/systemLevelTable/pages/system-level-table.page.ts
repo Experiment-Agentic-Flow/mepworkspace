@@ -22,6 +22,8 @@ export class SystemLevelTablePage {
   wbsMoreMenuList = element.all(by.id("wbs-more-menuList"))
   wbsTableSharingOption = element.all(by.css("a[id*='WBS Table Sharing']"));
   wbsMoreDeleteOption = element.all(by.css("a[id*='-item-Delete']"));
+  wbsDeleteConfModal = element(by.id("dialog-wbsTypeDeleteConfirmModal"));
+  wbsDeleteConfModalOkButton = element(by.id("ok-wbsTypeDeleteConfirmModalButton")); 
   wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
@@ -166,11 +168,19 @@ export class SystemLevelTablePage {
     await this.unitsTableSubmenu.click();
   };
 
-  public async clickWBSMoreButton(indexNumber: number): Promise<void> {
-    await this.wbsMoreButton.get(indexNumber).click();
+  public async clickWBSMoreButton(): Promise<void> {
+    await this.wbsMoreButton.last().click();
+    browserWaitUntilVisibilityOf(this.wbsMoreMenuList.last(), SystemLevelTablePage.timeout);
   };
 
-  }
+  public async clickWBSMoreDeleteOption(): Promise<void> {
+    await this.wbsMoreDeleteOption.last().click();
+    await browserWaitUntilVisibilityOf(this.wbsDeleteConfModal, SystemLevelTablePage.timeout);
+  };
+
+  public async clickWBSDeleteConfModalOkButton(): Promise<void> {
+    await this.wbsDeleteConfModalOkButton.click();
+  };
 
   public async retrieveListOfOnlineWBSTables(): Promise<any> {
     await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
@@ -180,5 +190,5 @@ export class SystemLevelTablePage {
     });
     await SLTGlobals.onlineWBSTables.sort();
     return await SLTGlobals.onlineWBSTables;
-  }
+  };
 }

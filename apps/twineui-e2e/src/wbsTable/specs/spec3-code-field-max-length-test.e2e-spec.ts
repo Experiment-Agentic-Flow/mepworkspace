@@ -1,14 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { WBSItemsPage } from "../pages/wbs-items.page";
 import { browser, protractor } from "protractor";
-import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createNewWBSUtil = new CreateNewWBSUtil();
-const systemLevelTablePage = new SystemLevelTablePage();
 const jsonCommon = require('../../common/testData/data.json');
 
 describe("Code field must be no more than 30 characters long", () => {
