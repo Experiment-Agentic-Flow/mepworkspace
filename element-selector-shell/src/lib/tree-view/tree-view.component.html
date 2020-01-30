@@ -46,7 +46,7 @@
       showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
     "
     (itemsChange)="resetList()"
-    (onInitialized)="setTreeViewFocusState(treeView)"
+    (onContentReady)="setTreeViewFocusState(treeView)"
   ></dx-tree-view>
   <contentselectorworkspacenew-list-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
