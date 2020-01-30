@@ -48,7 +48,7 @@ export class ProductListComponent implements OnInit {
   editProduct: Product;
 
   showLoadingScreen = false;
-  firstTimeEdit = { edit: true };
+  firstTimeEdit = true;
 
   properties: {
     propertyName: string;
@@ -130,6 +130,19 @@ export class ProductListComponent implements OnInit {
     );
   }
 
+  preselectFirstElementInEditMode() {
+    if (this.editProduct && this.firstTimeEdit) {
+      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0];
+      this.selectedRowItem.classList.add(util.selectedItemCss);
+      this.productsStore.dispatch(
+        fromPSShellAction.selectProduct({
+          selectedProduct: this.editProduct
+        })
+      );
+      this.firstTimeEdit = false;
+    }
+  }
+
   /**
    * Gets entities
    */
@@ -163,7 +176,7 @@ export class ProductListComponent implements OnInit {
     searchedWord: string,
     manufacturersList: Manufacturer[],
     editProduct: Product,
-    firstTimeEdit: any,
+    firstTimeEdit: boolean,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
@@ -181,14 +194,8 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
-            if (editProduct && firstTimeEdit.edit) {
+            if (editProduct && firstTimeEdit) {
               entities.push(editProduct);
-              store.dispatch(
-                fromPSShellAction.selectProduct({
-                  selectedProduct: editProduct
-                })
-              );
-              firstTimeEdit.edit = false;
             }
             if (
               productsQueryResults &&
