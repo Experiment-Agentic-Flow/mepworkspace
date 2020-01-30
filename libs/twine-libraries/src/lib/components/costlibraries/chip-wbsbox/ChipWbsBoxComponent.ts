@@ -208,6 +208,8 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
+    this._costCenterErrorCode = undefined;
+    this._costCenterErrorArgs = undefined;
     setTimeout(() => {
       let input = document.getElementById(this.id + '-input') as HTMLInputElement;
       if (input) {
@@ -404,7 +406,7 @@ export class ChipWbsBoxComponent {
     }
 
     //if (!this.textInput.hasError) {
-      this.setInputWidth();
+    this.setInputWidth();
     //}
     this.onFocusOutEvent.emit();
   }
@@ -615,4 +617,17 @@ export class ChipWbsBoxComponent {
 
   private _costCenterErrorCode: string;
   private _costCenterErrorArgs: object | string[];
+
+  get isEditedChipFocused(): boolean {
+    if (this.chipComPonentChildrenList) {
+      let items = this.chipComPonentChildrenList.toArray();
+      let item = items.find(item => item.isEditing);
+
+      if (item) {
+        return item.editInputFocus;
+      }
+    }
+
+    return false;
+  }
 }

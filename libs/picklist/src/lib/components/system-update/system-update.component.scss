@@ -169,3 +169,53 @@
   opacity: 0.8;
   border: none;
 }
+
+.drag-drop-accept{
+  //position: absolute;
+  height: calc(100% - 64px);
+  width: 100%;
+  padding: 0px 8px 8px 8px;
+  //min-height: 88px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  position: absolute;
+  top: 64px;
+}
+
+.drag-drop-accept .vi-divider {
+  width: 574px;
+}
+
+.click-drag-area{
+  height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 8px;
+  border: 1px dashed #197CB6;
+  background-color: #EEF3F6;
+  color: #0D6AA8;
+  font-size: 14px;
+  font-weight: 600;
+  //text-decoration: underline;
+  cursor: pointer;
+  opacity: .95;
+}
+
+.click-drag-area:hover{
+  border: 1px dashed #07599B;
+  background-color: #CFE1EE;
+  color: #07599B;
+  text-decoration: underline;
+}
+
+.relative-position {
+  position: relative;
+}
+
+.min-height-drag-drop {
+  min-height: 136px;
+}

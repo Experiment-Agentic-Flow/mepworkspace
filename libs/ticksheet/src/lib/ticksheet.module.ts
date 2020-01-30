@@ -25,6 +25,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentDataModule } from '@hcworkspace/content-data';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 // export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
@@ -56,7 +57,8 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     TicksheetTotalsComponent,
     JobItemComponent,
     NewSizeComponent,
-    TakeoffinstructComponent
+    TakeoffinstructComponent,
+    AddTakeoffComponent
   ],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
