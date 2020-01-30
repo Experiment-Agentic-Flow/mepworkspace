@@ -8,7 +8,7 @@
     "input31Characters" : "abcdefghijklmnopqrstuvwxyzabcde",
     "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
     "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
-    "delete": "delete"
+    "delete": "delete",
     "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
     "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr"

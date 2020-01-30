@@ -1,9 +1,5 @@
 import { element, by } from "protractor";
-import { waitForElementNotToBeClickable } from "../../common/utils/browser-wait-helper.util";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-
-const systemLevelTablePage = new SystemLevelTablePage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -175,7 +171,6 @@ export class WBSItemsPage {
 
   public async clickBreadcrumb(): Promise<void> {
     await this.breadcrumb.click();
-    await browserWaitUntilVisibilityOf(systemLevelTablePage.sectionHeader, WBSItemsPage.timeout);
   };
 
 };
