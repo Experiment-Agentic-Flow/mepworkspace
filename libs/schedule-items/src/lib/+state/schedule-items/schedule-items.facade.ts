@@ -13,11 +13,6 @@ import { BehaviorSubject } from 'rxjs';
 export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
-
-  setSelectedScheduleItems(items: string[]) {
-    this.SelectedScheduleItems.next(items);
-  }
-
   scheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItems)
   );
@@ -29,6 +24,10 @@ export class ScheduleItemsFacade {
   unassignedScheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
+
+  setSelectedScheduleItems(items: string[]) {
+    this.SelectedScheduleItems.next(items);
+  }
 
   constructor(private store: Store<ScheduleItemsPartialState>) { }
 
