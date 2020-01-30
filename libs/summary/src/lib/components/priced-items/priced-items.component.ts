@@ -263,10 +263,10 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   isPriceChanged$(cell): Observable<boolean> {
-    const res = cell.column.dataField == 'price' && cell.data.isPriceChanged
+    const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
       //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status == PriceUpdateStatus.Success)
       ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
-          : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
+          : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
         )
       //the price was not changed so return false
       : of(false);

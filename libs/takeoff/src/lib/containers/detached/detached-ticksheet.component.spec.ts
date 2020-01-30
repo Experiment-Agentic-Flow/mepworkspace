@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, TakeoffFacade, TakeoffDataModel, PicklistsFacade, Currency, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, TakeoffFacade, TakeoffDataModel, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -17,6 +17,7 @@ import * as helper from '@angular/common';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
