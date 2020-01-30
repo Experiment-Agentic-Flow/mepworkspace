@@ -3,9 +3,10 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
-import { EstimatesFacade, AuthFacade, Currency, LicenseFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { StateService } from '@hcworkspace/summary';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryStateService extends StateService {
@@ -50,11 +51,11 @@ export class SummaryStateService extends StateService {
     this.isLuckinsPriceUpdatePending$ = luckinsFacade.isPriceUpdatePending$;
   }
 
-  checkForPriceUpdate() {
+  luckinsCheckForPriceUpdate() {
     this.luckinsFacade.checkForPriceUpdate();
   }
 
-  cancelCheckForPriceUpdate() {
+  luckinsCancelCheckForPriceUpdate() {
     this.luckinsFacade.cancelCheckForPriceUpdate();
   }
 

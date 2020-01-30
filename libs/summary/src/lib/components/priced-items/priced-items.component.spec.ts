@@ -15,7 +15,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { Currency } from "@hcworkspace/persist";
+import { Currency } from "@hcworkspace/utils-common";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -85,8 +85,8 @@ describe('Priced items component', () => {
       isLuckinsPriceUpdateFailed$: of(),
       isLuckinsPriceUpdatePending$: of(),
       isLuckinsPriceUpdateUndefined$: of(),
-      checkForPriceUpdate() {},
-      cancelCheckForPriceUpdate() {},
+      luckinsCheckForPriceUpdate() {},
+      luckinsCancelCheckForPriceUpdate() {},
       applyPriceUpdateForLuckinsItems() {}
     }
 
@@ -1539,10 +1539,10 @@ describe('Priced items component', () => {
     });
   });
 
-  it('should call contentDataFacade.cancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
+  it('should call luckinsCancelCheckForPriceUpdate on ngOnDestroy when there is a UK license', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUKLicense$ = of(true);
-    const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'cancelCheckForPriceUpdate');
+    const spyOnCancelCheckForPriceUpdate = spyOn(stateService, 'luckinsCancelCheckForPriceUpdate');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1553,9 +1553,9 @@ describe('Priced items component', () => {
     expect(spyOnCancelCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should call checkForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
+  it('should call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is true', () => {
     const stateService: StateService = TestBed.get(StateService);
-    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isUKLicense$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
@@ -1571,9 +1571,9 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).toHaveBeenCalled();
   });
 
-  it('should not call contentDataFacade.checkForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
+  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is loaded and isLuckinsPriceUpdateUndefined is false', () => {
     const stateService: StateService = TestBed.get(StateService);
-    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isUKLicense$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(false);
 
@@ -1589,9 +1589,9 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
   });
 
-  it('should not call contentDataFacade.checkForPriceUpdate when there is a UK license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
+  it('should not call luckinsCheckForPriceUpdate when there is a UK license, summary is not loaded and isLuckinsPriceUpdateUndefined is true', () => {
     const stateService: StateService = TestBed.get(StateService);
-    const spyOnCheckForPriceUpdate = spyOn(stateService, 'checkForPriceUpdate');
+    const spyOnCheckForPriceUpdate = spyOn(stateService, 'luckinsCheckForPriceUpdate');
     stateService.isUKLicense$ = of(true);
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 

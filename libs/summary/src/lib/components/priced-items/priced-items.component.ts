@@ -148,9 +148,6 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   ngOnInit() {
-    this.checkForLuckinsPriceUpdate();
-    this.reloadSummaryOnLuckinsPriceUpdateSuccess();
-
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map( data => {
@@ -162,6 +159,10 @@ export class PricedItemsComponent implements OnDestroy {
       if (isUKLicense) {
         this.isUKLicense = true;
         this.countryCode = "en-GB";
+
+        //price update routine for UK side
+        this.checkForLuckinsPriceUpdate();
+        this.reloadSummaryOnLuckinsPriceUpdateSuccess();
       } else {
         this.countryCode = "en-US";
       }
@@ -263,9 +264,11 @@ export class PricedItemsComponent implements OnDestroy {
 
   isPriceChanged$(cell): Observable<boolean> {
     const res = cell.column.dataField == 'price' && cell.data.isPriceChanged
+      //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status == PriceUpdateStatus.Success)
       ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
           : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
         )
+      //the price was not changed so return false
       : of(false);
 
     return res;
@@ -474,24 +477,21 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   checkForLuckinsPriceUpdate() {
-    combineLatest([this.summaryFacade.summary$, this.stateService.isLuckinsPriceUpdateUndefined$, this.stateService.isUKLicense$])
-    .pipe(
-      filter(([summary, isLuckinsPriceUpdateUndefined, isUKLicense]) => summary != null && isLuckinsPriceUpdateUndefined && isUKLicense)
-    )
-    .pipe(take(1))
-    .subscribe(() => {
-      this.stateService.checkForPriceUpdate();
-    });
+    combineLatest([this.summaryFacade.summary$, this.stateService.isLuckinsPriceUpdateUndefined$])
+      .pipe(filter(([summary, isLuckinsPriceUpdateUndefined]) => summary != null && isLuckinsPriceUpdateUndefined))
+      .pipe(take(1))
+      .subscribe(() => {
+        this.stateService.luckinsCheckForPriceUpdate();
+      });
   }
 
   reloadSummaryOnLuckinsPriceUpdateSuccess() {
-    combineLatest([this.stateService.isUKLicense$, this.stateService.isLuckinsPriceUpdateSuccess$]).pipe(
-      filter(([isUKLicense, isLuckinsPriceUpdateSuccess]) => isUKLicense && isLuckinsPriceUpdateSuccess)
-    )
-    .pipe(take(1))
-    .subscribe(() => {
-      this.summaryFacade.loadSummary();
-    });
+    this.stateService.isLuckinsPriceUpdateSuccess$
+      .pipe(filter(isLuckinsPriceUpdateSuccess => isLuckinsPriceUpdateSuccess))
+      .pipe(take(1))
+      .subscribe(() => {
+        this.summaryFacade.loadSummary();
+      });
   }
 
   ngOnDestroy() {
@@ -499,7 +499,7 @@ export class PricedItemsComponent implements OnDestroy {
     this.alive = false;
 
     if(this.isUKLicense) {
-      this.stateService.cancelCheckForPriceUpdate();
+      this.stateService.luckinsCancelCheckForPriceUpdate();
     }
   }
 }
