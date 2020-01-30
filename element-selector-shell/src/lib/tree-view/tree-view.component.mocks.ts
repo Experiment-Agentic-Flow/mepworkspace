@@ -604,30 +604,6 @@ export class TreeViewComponentMocks {
     ];
   }
 
-  static get manufacturers2(): Manufacturer[] {
-    return [
-      {
-        id: 'manufacturer_1',
-        name: 'ManufacturerMock_1',
-        categories: new Set<string>(['bend', 'coupling']),
-        disabled: false,
-        productLineList: [
-          { id: 'pls_1', manufacturerId: 'manufacturer_1', name: 'plsMock_1' },
-          { id: 'pls_2', manufacturerId: 'manufacturer_1', name: 'plsMock_2' }
-        ]
-      },
-      {
-        id: 'manufacturer_2',
-        name: 'ManufacturerMock_2',
-        categories: new Set<string>(['bend', 'reducer']),
-        disabled: false,
-        productLineList: [
-          { id: 'pls_3', manufacturerId: 'manufacturer_2', name: 'plsMock_3' }
-        ]
-      }
-    ];
-  }
-
   static get element() {
     return document.createElement(TreeViewComponentMocks.divElement) as Element;
   }
