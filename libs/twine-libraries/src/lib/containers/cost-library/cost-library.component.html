@@ -107,10 +107,11 @@
                     [textInput]="costCenterInput" placeHolder="" [divHeight]="'30px'" [isCssMedium]="true" [restoreFocusOnError]="false"
                     (initialized)="panelCostCentersEditor.autoFocus(true)"
                     (editingComplete)="addCostCenter()"
-                    (focusout)="onCostCenterEditorFocusOut()">
+                    (focusout)="onCostCenterEditorFocusOut()"
+                    [isBubbleErrorToolTip]="true">
                   </text-input>
                 </chip-panel>
-                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput"></text-input-error>
+                <text-input-error id="panelCostCentersError" [textInput]="costCenterInput" [isBubbleErrorToolTip]="true"></text-input-error>
               </div>
             </div>
             <div *ngIf="showFilter" class="row" style="width:100%">
