@@ -895,4 +895,18 @@ describe('TreeViewComponent', () => {
         );
       });
   });
+
+  using
+    .cases(
+      [TreeViewComponentMocks.treeViewFocusStateEnabledItems, true],
+      [TreeViewComponentMocks.treeViewFocusStateDisabledItems, false]
+    )
+    .it('test set treeView focus state', (items, expectedResult) => {
+      const treeViewMock = new DxTreeViewTestDoubleComponent();
+      spyOn(document, 'getElementsByClassName').and.returnValue(items);
+
+      component.setTreeViewFocusState(treeViewMock);
+
+      expect(treeViewMock.focusStateEnabled).toEqual(expectedResult);
+    });
 });

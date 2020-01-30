@@ -16,7 +16,6 @@
     (onFocusOut)="tryToSelect(treeView, true)"
     (onKeyDown)="keyDownEvent($event)"
     placeholder="{{ t('search/select') }}"
-    [focusStateEnabled]="productLinesAreDisplayed()"
     [disabled]="noProductLines()"
   ></dx-text-box>
   <dx-text-box
@@ -48,7 +47,7 @@
     [noDataText]="
       showLoadingScreenOnTreeView ? ' ' : t(noProductLinesAvailable)
     "
-    [focusStateEnabled]="productLinesAreDisplayed()"
+    (onContentReady)="setTreeViewFocusState(treeView)"
   ></dx-tree-view>
   <contentselectorworkspacenew-list-loading-screen
     *ngIf="showLoadingScreenOnTreeView"
