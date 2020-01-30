@@ -12,6 +12,7 @@
   </div>
   <dx-data-grid
     [hidden]="showLoadingScreen"
+    #gridContainer
     id="gridContainer"
     [dataSource]="customStore"
     [columnAutoWidth]="true"

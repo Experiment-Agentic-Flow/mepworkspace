@@ -30,8 +30,7 @@ export class ProductListComponent implements OnInit {
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
   ) {}
-  @ViewChild(DxDataGridComponent, { static: false })
-  dataGrid: DxDataGridComponent;
+  @ViewChild('gridContainer', { static: false }) dataGrid: DxDataGridComponent;
   readonly valveLoadingElementNumber = 7;
   readonly pumpLoadingElementNumber = 8;
   categories = new Array<string>();
@@ -49,6 +48,7 @@ export class ProductListComponent implements OnInit {
   editProduct: Product;
 
   showLoadingScreen = false;
+  firstTimeEdit = { edit: true };
 
   properties: {
     propertyName: string;
@@ -143,6 +143,7 @@ export class ProductListComponent implements OnInit {
         store.searchedWord,
         this.manufacturersList,
         this.editProduct,
+        this.firstTimeEdit,
         true
       );
       if (this.dataGrid && this.dataGrid.instance) {
@@ -162,6 +163,7 @@ export class ProductListComponent implements OnInit {
     searchedWord: string,
     manufacturersList: Manufacturer[],
     editProduct: Product,
+    firstTimeEdit: any,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
@@ -179,13 +181,14 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
-            if (editProduct) {
+            if (editProduct && firstTimeEdit.edit) {
               entities.push(editProduct);
               store.dispatch(
                 fromPSShellAction.selectProduct({
                   selectedProduct: editProduct
                 })
               );
+              firstTimeEdit.edit = false;
             }
             if (
               productsQueryResults &&
