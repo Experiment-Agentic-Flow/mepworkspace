@@ -34,6 +34,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
     this.translator = translocoService.translateObject('scheduleitems');
 
+    this.quantityTypes = this.getQuantityTypes();
+
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
       takeWhile(() => this.alive),
       map(types => _.cloneDeep(types))
@@ -46,10 +48,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       takeWhile(() => this.alive),
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
-          const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if (itemType) {
-            items[i].itemTypeName = itemType.name;
-          }
+          items[i].itemTypeName = this.lookupItemTypeName(items[i].itemTypeId);
+          items[i].quantityTypeName = this.lookupQuantityTypeName(items[i].quantityType);
         }
         return items;
       })
@@ -58,7 +58,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-    this.quantityTypes = this.getQuantityTypes();
+    
 
     this.gridService.rowAdded$.pipe(
       takeWhile(() => this.alive)
@@ -97,7 +97,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       laborHours: 0.000,
       unitPrice: 0.00,
       itemTypeId: null,
-      quantityType: QuantityType.countBased
+      quantityType: QuantityType.countBased,
+      quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
     }
 
     this.gridService.initialize(this.scheduleItemsGrid, config);
@@ -114,6 +115,15 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   onKeyPress = (e) => {
     if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+  }
+
+  /**
+   * Used to set both the id and name values for item type. This is required as we are using calculateDisplayValue
+   * and as such for new entries this value has to be set otherwise we would see a blank cell.
+   */
+  setItemTypeValue = (rowData, itemTypeId) => {
+    rowData.itemTypeId = itemTypeId;
+    rowData.itemTypeName = this.lookupItemTypeName(itemTypeId);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
@@ -133,11 +143,13 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
-      noDataText: 'Add item type',
       acceptCustomValue: true,
       onEnterKey: (e) => {
-        this.scheduleItemsGrid.instance.saveEditData();
-        this.scheduleItemsGrid.instance.closeEditCell();
+        if(!e.event.target.value) return;
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.event.target.value.trim().toLocaleLowerCase());
+        if(existingItemType) {
+          this.scheduleItemsGrid.instance.closeEditCell();
+        }
       },
       onCustomItemCreating: (e) => {
         if (e.text) {
@@ -157,5 +169,16 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         }
       }
     }
+  }
+
+  private lookupItemTypeName(typeId: string) {
+    
+    const itemType = this.itemTypes.find(type => type.id === typeId);
+    return itemType ? itemType.name :  '';
+  }
+
+  private lookupQuantityTypeName(quantityType: QuantityType) {
+    const type = this.quantityTypes.find(type => type.id === quantityType);
+    return type ? type.description : '';
   }
 }
