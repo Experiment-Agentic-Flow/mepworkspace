@@ -1,3 +1,5 @@
+@import '../../../../../../apps/hcui/src/styles/colors';
+
 .scheduleitems-container {
   height: 100%;
 }
@@ -26,4 +28,19 @@
 
 .subtitles {
   margin-bottom: 24px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding-left: 29px;
+}
+
+.btn-export {
+  color: $col_blue_dark;
+  background-color: $col_blue_pale_2;
+  border: 1px solid $col_blue_dark;
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+  }
 }
