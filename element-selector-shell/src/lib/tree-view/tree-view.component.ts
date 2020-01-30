@@ -101,8 +101,6 @@ export class TreeViewComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
-
-        this.selectedProductLine = this.emptyProductLine;
       });
 
     this.productsStore
