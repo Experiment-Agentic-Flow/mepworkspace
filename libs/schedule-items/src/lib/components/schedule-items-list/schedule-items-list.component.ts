@@ -47,7 +47,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
           const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if(itemType) {
+          if (itemType) {
             items[i].itemTypeName = itemType.name;
           }
         }
@@ -60,7 +60,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
     this.quantityTypes = this.getQuantityTypes();
 
-    this.gridService.rowAdded$
+    this.gridService.rowAdded$.pipe(
+      takeWhile(() => this.alive)
+    )
       .subscribe(newScheduleItem => {
         const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.isNew)
         if (insertedItemType) {
@@ -70,11 +72,12 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
       });
 
-    this.gridService.rowDeleted$
+    this.gridService.rowDeleted$.pipe(
+      takeWhile(() => this.alive)
+    )
       .subscribe(deletedItem => {
-          scheduleItemsFacade.deleteScheduleItem(deletedItem);
+        scheduleItemsFacade.deleteScheduleItem(deletedItem);
       });
-
 
     this.setupItemTypeLookupEditor();
   }
