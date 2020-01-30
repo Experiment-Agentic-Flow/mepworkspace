@@ -1,4 +1,4 @@
-import { browser, by, Key, protractor, ElementFinder, ExpectedConditions, ElementArrayFinder } from 'protractor';
+import { browser, by, Key, protractor, ElementFinder, ExpectedConditions, ElementArrayFinder, element } from 'protractor';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf, browserWaitUntilElementIsClickable, browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.util';
 import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
@@ -26,29 +26,54 @@ export class TicksheetPage {
   estimateSetUpLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
 
   //uploading takeoff item
-  startTakeoffButton = browser.element(by.id('btnAddItem'));
+  startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
   cancelEditButton = browser.element(by.id('btnCancelEdit'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
+
+  takeoffListSelectCell = element(by.id('addNewTakeoffSystemSelect'));
+  itemSelectCell = element(by.id('addNewTakeoffItemSelect'));
+  itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
+  addTakeoffRow = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));
+  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="dx-selectbox dx-textbox dx-texteditor"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
 
-  picklistDropDown = browser.element(by.id('groupedSystemsSelectBox'));
-  picklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]')).first();
-  allSystemsInPicklistDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]'));
-  picklistDropDownListPopUP = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal "]'));
+  takeoffListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).all(by.css('[class^="dx-list-group"]')).first();
+  takeoffListDropDownListPopUP = browser.element(by.css('[class^="dx-overlay-content dx-popup-normal "]'));
 
   drawingsTitle = browser.element(by.css('.title-drawings'));
   labourHeader = browser.element(by.css('[data-test-header="unitLabor"]'));
   totalLabourHeader = browser.element(by.css('[data-test-header="laborTotal"]'));
   takeoffLabour = browser.element.all(by.css('.total-title')).first();
 
-  getRequiredPicklistItem(picklistItem: string): ElementFinder {
-    return browser.element(by.css('div[title="' + picklistItem + '"]'));
+  itemsTable = browser.element(by.id('ticksheetGridView')).element(by.css('[class^="dx-datagrid-rowsview dx-datagrid-nowrap "]')).element(by.tagName('table')).element(by.tagName('tbody'));
+  allRowsInTicksheetGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
+  firstItemRowInTable = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]')).first();
+  allColumnsInADataRow = this.firstItemRowInTable.all(by.tagName("td"));
+  quantityColumnInDataRow = this.allColumnsInADataRow.get(3).element(by.css('[class^="quantity"]'));
+
+  itemDescriptionDropDownPanel = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]'));
+  itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
+  itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
+  itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
+  itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
+  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
+
+  sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
+  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+
+  quantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'))
+
+  deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
+  checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
+
+  getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
+    return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
   }
 
-  getRequiredPicklistItemInTicksheetGrid(picklistItem: string): ElementFinder {
-    return this.picklistDropDownListPopUP.element(by.css('div[title="' + picklistItem + '"]'));
+  getRequiredTakeoffListItemInNextAddRow(takeoffListItem: string): ElementFinder {
+    return this.takeoffListDropDownList.element(by.css('div[title="' + takeoffListItem + '"]'));
   }
 
   getRowInTicksheetGrid(rowNumber: number): ElementFinder {
@@ -68,28 +93,7 @@ export class TicksheetPage {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(8);
     }
   }
-
-  itemsTable = browser.element(by.id('ticksheetGridView')).element(by.css('[class^="dx-datagrid-rowsview dx-datagrid-nowrap "]')).element(by.tagName('table')).element(by.tagName('tbody'));
-  allRowsInTicksheetGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
-  firstItemRowInTable = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]')).first();
-  allColumnsInADataRow = this.firstItemRowInTable.all(by.tagName("td"));
-  quantityColumnInDataRow = this.allColumnsInADataRow.get(3).element(by.css('[class^="quantity"]'));
-
-  itemDescriptionDropDownPanel = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]'));
-  itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
-  itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
-  itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
-  itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
-  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
-
-  sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
-  sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
-
-  quantityInputBox = browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'))
-
-  deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
-
+ 
   getAllColumnsInADataRow(): ElementArrayFinder {
     return this.firstItemRowInTable.all(by.tagName("td"));
   }
@@ -160,36 +164,47 @@ export class TicksheetPage {
     return allColumnValues;
   }
 
-  async selectPicklistItem(picklistItemName: string): Promise<void> {
-    await this.allColumnsInADataRow.get(0).click();
-    await browserWaitUntilVisibilityOf(this.picklistDropDownList, 120000);
-    await this.getRequiredPicklistItem(picklistItemName).click();
+  async isTakeoffListDropDownListDisplayed(): Promise<boolean> {
+    return await this.takeoffListDropDownList.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 
-  async selectPicklistItemInTicksheetGrid(picklistItemName: string): Promise<void> {
-    await this.allColumnsInADataRow.get(0).click();
-    await browserWaitUntilVisibilityOf(this.picklistDropDownListPopUP, 120000);
-    await this.getRequiredPicklistItemInTicksheetGrid(picklistItemName).click();
+  async selectTakeoffListItem(takeoffListItem: string): Promise<void> {
+    const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
+    if(takeoffListDropDownListDisplayed === false){
+      await this.takeoffListSelectCell.click();
+      await browser.actions().mouseMove(this.takeoffListDropDownList).perform();
+      await browserWaitUntilElementIsClickable(this.getRequiredTakeoffListItem(takeoffListItem), 12000);
+      await this.getRequiredTakeoffListItemInNextAddRow(takeoffListItem).click();
+    }else{
+      await this.getRequiredTakeoffListItem(takeoffListItem).click();
+    }
+
   }
 
-  async isItemDescriptionComboBoxDisplayed(): Promise<boolean> {
-    return await this.itemDescriptionComboBox.isDisplayed().then(() => {
+  async selectTakeoffListInNextAddRow(takeoffListItem: string): Promise<void> {
+    
+  }
+
+  async isItemSelectInputBoxDisplayed(): Promise<boolean> {
+    return await this.itemSelectInputBox.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     })
   }
 
-  async selectItemDescription(itemDescription: string): Promise<void> {
-    await this.allColumnsInADataRow.get(1).click();
-    await this.itemDescriptionDropDownList.click();
-    const itemDescriptionComboBoxDisplayed = await this.isItemDescriptionComboBoxDisplayed();
-    if (itemDescriptionComboBoxDisplayed === false) {
-      await this.allColumnsInADataRow.get(1).click();
+  async selectItem(item: string): Promise<void> {
+    const takeoffItemSelectInputBoxDisplayed = await this.isItemSelectInputBoxDisplayed();
+    if (takeoffItemSelectInputBoxDisplayed === false) {
+      await this.itemSelectCell.click();
     }
-    await this.itemDescriptionComboBox.clear();
-    await this.itemDescriptionComboBox.sendKeys(itemDescription);
-    await this.itemDescriptionComboBox.sendKeys(protractor.Key.ENTER);
+    await this.itemSelectInputBox.clear();
+    await this.itemSelectInputBox.sendKeys(item);
+    await this.itemSelectInputBox.sendKeys(protractor.Key.ENTER);
   }
 
   async isSizeDropDownListDisplayed(): Promise<boolean> {
@@ -201,36 +216,39 @@ export class TicksheetPage {
   }
 
   async selectSize(size: string): Promise<void> {
-    await this.allColumnsInADataRow.get(2).click();
     const sizeDropDownListDisplayed = await this.isSizeDropDownListDisplayed();
     if (sizeDropDownListDisplayed === false) {
-      await this.allColumnsInADataRow.get(2).click();
+      await this.sizeSelectCell.click();
     }
     const requiredSize = await this.sizeDropDownListOptions.filter(async (sizeOption) => {
       const sizeText = await sizeOption.getText();
       return sizeText === size;
     }).first();
     await requiredSize.click();
-
-    await browser.wait(ExpectedConditions.or(
-      ExpectedConditions.elementToBeClickable(this.deleteTakeoffItemImage),
-      ExpectedConditions.elementToBeClickable(this.checkButtonToAcceptTakeoffItem)), 12000);
   }
 
   async enterQuantity(quantity: number): Promise<void> {
-    await this.allColumnsInADataRow.get(3).click();
     await this.quantityInputBox.click();
     await this.quantityInputBox.clear();
     await this.quantityInputBox.sendKeys(quantity);
-    await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem, 120000);
-    await this.checkButtonToAcceptTakeoffItem.click();
-    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
+    await this.quantityInputBox.sendKeys(protractor.Key.ENTER);
+    await browser.sleep(2500)
+  }
+
+  async isStartTakeoffButtonDisplayed(): Promise<boolean> {
+    return await this.startTakeoffButton.isDisplayed().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
   }
 
   async clickStartTakeoffButton(): Promise<void> {
-    await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
-    await this.startTakeoffButton.click();
-    await browserWaitUntilVisibilityOf(this.picklistDropDown, 120000);
+    const startTakeoffButtonDisplayed = await this.isStartTakeoffButtonDisplayed();
+    if(startTakeoffButtonDisplayed === false){}else{
+      await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
+      await this.startTakeoffButton.click();
+    }
   }
 
   async clickCancelEditTakeoffButton(): Promise<void> {
@@ -319,21 +337,13 @@ export class TicksheetPage {
     return defaultDrawing;
   }
 
-  async isNewSystemDisplayed(systemName): Promise<Boolean> {
-    return await this.allSystemsInPicklistDropDownList.then((systemName) => {
-      return true;
-    }, () => {
-      return false;
-    })
-  }
-
   async clickPicklistItemColumn(): Promise<void> {
     await this.allColumnsInADataRow.get(0).click();
-    await browserWaitUntilVisibilityOf(this.picklistDropDownList, 120000);
+    await browserWaitUntilVisibilityOf(this.takeoffListDropDownList, 120000);
   }
 
-  async isPicklistItemDisplayed(picklistItemName: string): Promise<boolean> {
-    return await this.getRequiredPicklistItem(picklistItemName).isDisplayed().then(()=>{
+  async isPicklistItemDisplayed(takeoffListItem: string): Promise<boolean> {
+    return await this.getRequiredTakeoffListItem(takeoffListItem).isDisplayed().then(()=>{
       return true;
     },()=>{
       return false;
