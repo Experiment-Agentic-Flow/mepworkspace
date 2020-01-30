@@ -15,11 +15,12 @@ describe("Create button validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
   });
 
   afterAll(async () => {
-    await wbsItemsPage.clickOnBreadCrumb();
+    await wbsItemsPage.clickBreadcrumb();
   });
 
   it("Test01 - Verify the create button text", async () => {

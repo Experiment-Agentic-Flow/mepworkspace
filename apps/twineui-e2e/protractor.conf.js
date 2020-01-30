@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@poovin.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -64,6 +64,13 @@ exports.config = {
         './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
         './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts',
+        './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
+        './src/**/specs/spec2-new-table-button-validations-test.e2e-spec.ts',
+        './src/**/specs/spec3-system-level-table-expand-collapse-validations-test.e2e-spec.ts',
+        './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-validations-test.e2e-spec.ts',
+        './src/**/specs/spec5-wbs-page-navigation-from-system-tables-validations-test.e2e-spec.ts',
+        './src/**/specs/spec6-units-table-navigation-from-system-tables-validations-test.e2e-spec.ts'
     ],
 
     suites: {
