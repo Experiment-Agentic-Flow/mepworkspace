@@ -28,13 +28,13 @@
   background-color: #ffffff;
 }
 
-.enableAddLevel{
+.enableAddLevel {
   opacity: 1;
   cursor: pointer;
   pointer-events: all;
 }
 
-.disableAddLevel{
+.disableAddLevel {
   opacity: 0.5;
   cursor: default;
   pointer-events: none;
@@ -74,16 +74,23 @@
   padding-top: 3px;
 
   &:hover {
-    background-color: #177DB626;
+    background-color: #177db626;
   }
   &:focus {
-    background-color: #177DB626;
+    background-color: #177db626;
   }
 
-  i{
-    color: #7B7A86; 
-    font-size:24px; 
-    cursor:pointer;
+  i {
+    color: #7b7a86;
+    font-size: 24px;
+    cursor: pointer;
+  }
+}
+
+.div-circle-disable {
+  background-color: transparent !important;
+  i {
+    cursor: default !important;
   }
 }
 
@@ -97,18 +104,18 @@
   font-weight: 600;
   color: #363545;
 }
-.modal-content{
+.modal-content {
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 0px;
 }
 
-.modal-footer{
+.modal-footer {
   padding: 0px !important;
   border-top: none;
   margin-bottom: 5px;
 }
 
-.delete-textinput{
+.delete-textinput {
   height: 48px;
   width: 154px;
   border: 1px solid #dcdcdd;
@@ -118,6 +125,6 @@
   color: black;
 }
 
-.wbs-row-label{
+.wbs-row-label {
   padding-left: 6px;
 }
