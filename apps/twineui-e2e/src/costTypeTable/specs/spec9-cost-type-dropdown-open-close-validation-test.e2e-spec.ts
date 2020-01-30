@@ -42,7 +42,7 @@ describe("Cost type drop down open & close logic", () => {
 
   it("Test04 - Item selected from the dropdown list should populate in the cost type field", async () => {
     await costTypeTablePage.clickNewlyAddedDropdownListItem(1);
-    expect(await costTypeTablePage.getCostTypeName()).toBe(jsonCostTypeTableData.expectedText.equipment);
+    expect(await costTypeTablePage.getCostTypeNameLast()).toBe(jsonCostTypeTableData.expectedText.equipment);
   });
 
   it("Test05 - Verify the error is not thrown in cost type field", async () => {

@@ -14,7 +14,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const jsonCostTypeTableData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Date modified validationsfor", () => {
+describe("Date modified validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -37,6 +37,13 @@ describe("Date modified validationsfor", () => {
 
   it("Test02 - Verify that the respective cost category row is updated with the current time & date in the date modified field upon editing a cost category field", async () => {
     expect(await costTypeTablePage.isDateModifiedForExistingCostCategoryDisplayed()).toBe(true);
+    await costTypeTablePage.getDateModifiedForUpdatingCostCategoryField();
+  });
+
+  it("Test03 - Verify the duplicated cost category is saved with the current time & date in the respective date modified field", async () => {
+    await costTypeTablePage.clickExistingMoreButton(0);
+    await costTypeTablePage.clickExistingDuplicateOption(0);
+    expect(await costTypeTablePage.isDateModifiedForNewlyAddedCostCategoryDisplayed()).toBe(true);
     await costTypeTablePage.getDateModifiedForUpdatingCostCategoryField();
   });
 

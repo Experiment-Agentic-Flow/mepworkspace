@@ -1,4 +1,7 @@
 {
+  "textInput": {
+    "twoChar": "CC"
+  },
   "breadCrumbText": {
     "costTypes": "COST TYPES"
   },
@@ -30,6 +33,7 @@
     ],
     "equipment": "Equipment",
     "equipmentAttributeText": "ticons ticons-equipment_cost",
-    "deleteText": "Delete"
+    "deleteText": "Delete",
+    "duplicateText": "Duplicate"
   }
 }
