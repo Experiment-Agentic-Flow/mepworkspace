@@ -1,4 +1,5 @@
 import { element, by } from "protractor";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 export class UnitsTablePage {
   static timeout = 30000;
@@ -7,6 +8,7 @@ export class UnitsTablePage {
   bcrumbUnitsTableName = element(by.id("bcrumb1"));
 
   public async getUnitsTableNameFromTheBreadcrumb(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.bcrumbUnitsTableName, UnitsTablePage.timeout);
     return await this.bcrumbUnitsTableName.getText();
   };
 

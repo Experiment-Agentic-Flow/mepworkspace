@@ -16,8 +16,6 @@ describe("Verify the UX of WBS Landing Page", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.clickNewTableButton();
-    await systemLevelTablePage.selectWBSFromNewTable();
     await createNewWBSUtil.createNewWBS(7);
   });
 

@@ -18,6 +18,10 @@ export class SystemLevelTablePage {
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"));
   costTypeTableSubmenu = element(by.id("table-name-cost"));
   unitsTableSubmenu = element(by.id("table-name-units"));
+  wbsMoreButton = element.all(by.id("wbs-more-menuButton"));
+  wbsMoreMenuList = element.all(by.id("wbs-more-menuList"))
+  wbsTableSharingOption = element.all(by.css("a[id*='WBS Table Sharing']"));
+  wbsMoreDeleteOption = element.all(by.css("a[id*='-item-Delete']"));
   wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
@@ -160,6 +164,12 @@ export class SystemLevelTablePage {
 
   public async clickUnitsTable(): Promise<void> {
     await this.unitsTableSubmenu.click();
+  };
+
+  public async clickWBSMoreButton(indexNumber: number): Promise<void> {
+    await this.wbsMoreButton.get(indexNumber).click();
+  };
+
   }
 
   public async retrieveListOfOnlineWBSTables(): Promise<any> {

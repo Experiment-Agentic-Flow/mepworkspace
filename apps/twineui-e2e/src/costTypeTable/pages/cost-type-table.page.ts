@@ -12,6 +12,7 @@ export class CostTypeTablePage {
   bcrumbCostTypeTableName = element(by.id("bcrumb1"));
 
   public async getCostTypeTableNameFromBreadcrumb(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.bcrumbCostTypeTableName, CostTypeTablePage.timeout);
     return await this.bcrumbCostTypeTableName.getText();
   };
 
