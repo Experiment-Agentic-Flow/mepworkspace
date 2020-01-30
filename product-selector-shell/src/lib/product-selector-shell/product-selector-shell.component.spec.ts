@@ -17,10 +17,6 @@ import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-<<<<<<< HEAD
-=======
-
->>>>>>> dev
 import { Store } from '@ngrx/store';
 import {
   TrimbleIdState,
