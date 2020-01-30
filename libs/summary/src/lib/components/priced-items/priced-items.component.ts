@@ -96,7 +96,7 @@ export class PricedItemsComponent implements OnDestroy {
       this.summaryFacade.priceUpdateStatus$,
       this.stateService.isLuckinsPriceUpdatePending$
     ]).pipe(map(([loaded, bdsPriceUpdateStatus, isLuckinsPriceUpdatePending]) =>
-      bdsPriceUpdateStatus == PriceUpdateStatus.Pending || isLuckinsPriceUpdatePending || !loaded)
+      bdsPriceUpdateStatus === PriceUpdateStatus.Pending || isLuckinsPriceUpdatePending || !loaded)
     );
 
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
@@ -264,7 +264,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   isPriceChanged$(cell): Observable<boolean> {
     const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
-      //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status == PriceUpdateStatus.Success)
+      //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status === PriceUpdateStatus.Success)
       ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
           : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
         )
