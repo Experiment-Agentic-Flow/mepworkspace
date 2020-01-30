@@ -1,6 +1,7 @@
 export class UnitTypeDto {
   id: string;
   typeName: string;
+  localizedTypeName: string;
   iconName: string;
 
   constructor(id: string, typeName: string) {

@@ -45,7 +45,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 //Translation
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
-import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig, TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 const browserWindow = window || {};
@@ -75,7 +75,7 @@ const env = browserWindow['__environment'] || {}
     TwineLibrariesModule,
     TwineEstimatingModule,
     TwinePersistModule.forRoot(persistConfig),
-    StoreModule.forRoot (reducers, {metaReducers} ),
+    StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),
     StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
     StoreRouterConnectingModule.forRoot(),
@@ -96,10 +96,25 @@ const env = browserWindow['__environment'] || {}
 export class AppModule {
   constructor(
     sanitizer: DomSanitizer,
-    iconRegistry: MatIconRegistry) {
+    iconRegistry: MatIconRegistry,
+    service: TranslocoService) {
 
     CommonSvgIconCollection.register(iconRegistry, sanitizer);
     NavigationSvgIconCollection.register(iconRegistry, sanitizer);
     WizardSvgIconCollection.register(iconRegistry, sanitizer);
+    let cultureLanguage = getBrowserCultureLang();
+    switch (cultureLanguage) {
+      case 'en-US':
+      case 'en':
+        cultureLanguage = 'en-US';
+        break;
+      case 'nl':
+        cultureLanguage = 'nl-SX';
+        break;
+      default:
+        cultureLanguage = 'en-US';
+        break;
+    }
+    service.setActiveLang(cultureLanguage);
   }
 }

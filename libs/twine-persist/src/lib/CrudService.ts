@@ -82,11 +82,11 @@ export class CrudService {
     return `${this.apiUri}/${requestTarget}`;
   }
 
-  protected headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+  protected headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US' });
   protected readonly apiUri: string;
 
   get getHeaders(): HttpHeaders {
-    this.headers = this.headers.append('LanguageId', localStorage.getItem('languageId'));
+    this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));
     return this.headers;
   }
 }

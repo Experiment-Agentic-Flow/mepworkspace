@@ -20,4 +20,14 @@ describe('Schedule Items Selectors', () => {
     expect(results.length).toBe(1);
     expect(results[0]).toEqual(<any>{ id: '1', name: 'item type'});
   });
+
+  it('Should return the current list of unassigned schedule items', () => {
+    const storeState = { scheduleitems: { 
+      unassignedScheduleItems: [{ id: '1', name: 'unassigned item'}] } 
+    };
+    const results = scheduleItemsQuery.getUnassignedScheduleItems(storeState);
+
+    expect(results.length).toBe(1);
+    expect(results[0]).toEqual(<any>{ id: '1', name: 'unassigned item'});
+  });
 });
