@@ -25,7 +25,7 @@ export class ESEffects {
     private readonly dataService: DataAccessMsdsService,
     private readonly utilService: UtilsService,
     private readonly filtersService: FiltersService
-  ) { }
+  ) {}
 
   /**
    * Load categories$ of pseffects
@@ -66,13 +66,13 @@ export class ESEffects {
             map(manufacturerQueryResult =>
               manufacturerQueryResult.length !== 0
                 ? actions.loadManufacturersSuccess({
-                  manufacturers: manufacturerQueryResult,
-                  noContent: false
-                })
+                    manufacturers: manufacturerQueryResult,
+                    noContent: false
+                  })
                 : actions.loadManufacturersSuccess({
-                  manufacturers: [],
-                  noContent: true
-                })
+                    manufacturers: [],
+                    noContent: true
+                  })
             )
           )
       ),
@@ -92,7 +92,11 @@ export class ESEffects {
       ),
       withLatestFrom(this.store$.select(store => store.TreeView)),
       map(([action, store]) => {
-        return actions.showTreeViewLoadingScreen({ showTreeViewLoading: true, manufacturers: [], noContent: false });
+        return actions.showTreeViewLoadingScreen({
+          showTreeViewLoading: true,
+          manufacturers: [],
+          noContent: false
+        });
       })
     )
   );
@@ -158,17 +162,17 @@ export class ESEffects {
             map(selectablePropertiesResult =>
               selectablePropertiesResult.components.length !== 0
                 ? actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent:
-                    selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: false
-                })
+                    selectablePropertiesContent:
+                      selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: false
+                  })
                 : actions.loadSelectablePropertiesContentSuccess({
-                  selectablePropertiesContent:
-                    selectablePropertiesResult.selectableItems,
-                  components: selectablePropertiesResult.components,
-                  noContent: true
-                })
+                    selectablePropertiesContent:
+                      selectablePropertiesResult.selectableItems,
+                    components: selectablePropertiesResult.components,
+                    noContent: true
+                  })
             )
           )
       ),
@@ -187,8 +191,8 @@ export class ESEffects {
           selectablePropertiesHeader: pipeCategories.get(action.newFitting)
             ? pipeCategories.get(action.newFitting)
             : categories.get(action.newFitting)
-              ? categories.get(action.newFitting)
-              : categories[0]
+            ? categories.get(action.newFitting)
+            : categories[0]
         });
       }),
       catchError(err => of(actions.displayError({ newError: err })))
