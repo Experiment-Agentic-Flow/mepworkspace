@@ -454,12 +454,12 @@ describe('LuckinsSearchService', () => {
       subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe();
 
       const testRequest = httpTestingController.expectOne(
-        config.pricingUpdateURI + '/PriceUpdate/' + estimateId,
+        config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId,
         priceItemsToUpdate
       );
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
     });
 
     it('should catchError when the httpClient POST throws an error for applyPriceUpdate', () => {
@@ -478,7 +478,7 @@ describe('LuckinsSearchService', () => {
       subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe({ error: result => errors.push(result) });
 
       const testRequest = httpTestingController.expectOne(
-        'http://priceupdate.service/PriceUpdate/' + estimateId,
+        'http://priceupdate.service/PriceUpdate/luckins/' + estimateId,
         priceItemsToUpdate
       );
 
@@ -487,11 +487,11 @@ describe('LuckinsSearchService', () => {
       testRequest.flush(null, { status: code, statusText: `${message}` });
 
       expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/' + estimateId);
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
       expect(errors.length).toBe(1);
 
       const expectedError = `Http failure response for ${config.pricingUpdateURI +
-        '/PriceUpdate/' +
+        '/PriceUpdate/luckins/' +
         estimateId}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(
         `apply price updates for Luckins items failed: ${expectedError}`,
