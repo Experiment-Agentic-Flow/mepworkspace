@@ -38,14 +38,6 @@
   color: $col_white !important;
 }
 
-::ng-deep
-  .dx-treeview-item-without-checkbox.dx-state-selected
-  > .dx-treeview-item {
-  background-color: $col_trimble_blue_mid;
-  color: white !important;
-  font-weight: 700;
-}
-
 .tree {
   height: calc(100% - 48px);
   ::ng-deep.dx-treeview-search {
