@@ -15,7 +15,6 @@ import { Key } from 'wijmo/wijmo';
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
 import { TextInputLogic } from '../../../common/textinput/TextInputLogic';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { SimpleTextInputWithAutoSuggestOptionsComponent } from '../../../common/simple-controls/simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component';
 
 export const ChipWbsBoxConsts = {
   maxLengths: {
