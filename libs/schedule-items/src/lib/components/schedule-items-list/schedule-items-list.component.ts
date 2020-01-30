@@ -1,13 +1,15 @@
-import { Component, OnInit, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { DxDataGridComponent, DxLookupComponent } from 'devextreme-angular';
+import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
+import { take, takeWhile, map, filter } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import * as _ from 'lodash';
+import { formatDate } from '@angular/common';
+import { StateService } from '../../application-services/state.service';
 
 export class LocalizedQuantityType {
   id: string;
@@ -31,7 +33,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
+    private stateService: StateService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
@@ -47,7 +50,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
           const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if(itemType) {
+          if (itemType) {
             items[i].itemTypeName = itemType.name;
           }
         }
@@ -78,7 +81,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   ngAfterViewInit() {
-
     const config = new NewRowConfig<ScheduleItem>();
     config.newRowPosition = 'bottom';
     config.autoAddNewRow = true;
@@ -149,4 +151,21 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       }
     }
   }
+
+  exportToExcel() {
+    this.scheduleItemsGrid.instance.exportToExcel(false);
+  }
+
+  onExporting(e) {
+    this.stateService.estimateName$.pipe(
+      take(1),
+      map(estName => {
+        const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+        return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
+      })
+    )
+      .subscribe(fileName => {
+        e.fileName = fileName;
+      });
+  };
 }
