@@ -6,7 +6,7 @@
         <mep-system-update [systemForEstimate]=item [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"
           [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" [beforeSavingSystem]="isValid"
           (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)"
-          [anySystemUpdating]="anySystemUpdating">
+          [anySystemUpdating]="anySystemUpdating" (moveScheduleItems)="onMoveScheduleItems($event)">
         </mep-system-update>
       </div>
     </div>

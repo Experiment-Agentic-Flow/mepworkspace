@@ -28,6 +28,17 @@ describe('ScheduleItemsFacade', () => {
     expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(ScheduleItemActions.loadScheduleItemTypes());
   });
 
+  describe('loadUnassignedScheduleItems', ()=> {
+    it('should dispatch an action to load unassigned schedule items', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+  
+      subject.loadUnassignedScheduleItems();
+  
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadUnassignedScheduleItems());
+    });  
+  });
+
   describe('saveScheduleItem', ()=> {
     it('should dispatch an action to add the schedule item optimistically', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');

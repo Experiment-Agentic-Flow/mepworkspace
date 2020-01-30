@@ -20,6 +20,7 @@ export class BsBaseModal {
   @Input() closeClickOutside: boolean = false;
   @Input() modalDialog: boolean = true;
   @Input() closeOnEsc: boolean = false;
+  @Input() isBubbleErrorToolTip : boolean = false;
 
   // Modal classes like modal-sm/lg
   modalClass: string;

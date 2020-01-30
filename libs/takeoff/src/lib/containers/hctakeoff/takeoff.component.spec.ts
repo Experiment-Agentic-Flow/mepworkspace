@@ -241,7 +241,8 @@ describe('TakeoffComponent', () => {
     clearAnnotations: () => null,
     rotateDrawing: () => null,
     loadDrawing: () => null,
-    endRun: () => null
+    endRun: () => null,
+    setRunValid: () => null
   };
 
   mockDrawings = [
@@ -440,7 +441,7 @@ describe('TakeoffComponent', () => {
           { id: 3, name: 'object3', rawShape: '{"im":"json"}' , secondaryPayload: '{ }'}
         ],
         groupCount: { countedLength: 1, countedCount: 1},
-        options: {runEnded:true}
+        options: {runEnded:false}
       },
     });
     expect(takeoffFacadeStub.saveTakeoff).toHaveBeenCalled();
@@ -464,7 +465,7 @@ describe('TakeoffComponent', () => {
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
 
-    component.onTicksheetDataEvent({});
+    component.onTicksheetDataEvent({takeoff:{id:'id'}});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
 

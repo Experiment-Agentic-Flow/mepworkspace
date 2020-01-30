@@ -15,6 +15,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
+  @Output() moveScheduleItems: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   selected: SystemSetupViewModel;
   context: ContextSetting = ContextSetting.Estimate;
   anySystemUpdating = false;
@@ -90,6 +91,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       return false;
     }
     return true;
+  }
+
+  onMoveScheduleItems(systemModel: SystemSetupViewModel) {
+    this.moveScheduleItems.emit(systemModel);
   }
   
   ngOnDestroy() {
