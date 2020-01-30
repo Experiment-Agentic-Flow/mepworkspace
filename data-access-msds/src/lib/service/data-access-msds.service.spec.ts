@@ -335,6 +335,7 @@ describe('DataAccessMsdsService', () => {
       hot('a', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
     );
   });
+
   using
     .cases([undefined], [null], [DataAccessMSDSServiceMocks.stringEmpty])
     .it('getProductById', (trimbleId: string) => {
@@ -342,6 +343,7 @@ describe('DataAccessMsdsService', () => {
 
       expect(service.getProductById(trimbleId)).toBeObservable(hot('|'));
     });
+
   using
     .cases(
       ['attributeSets.item.data.category', 'BEND'],
