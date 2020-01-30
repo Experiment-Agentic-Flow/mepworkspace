@@ -123,24 +123,31 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = event.rowElement;
       this.selectedRowItem.classList.add(util.selectedItemCss);
     }
-    this.productsStore.dispatch(
-      fromPSShellAction.selectProduct({
-        selectedProduct: this.selectedRowItem ? event.data : null
-      })
-    );
+    const selectedItem = this.selectedRowItem ? event.data : null;
+    this.dispatchSelectedElement(selectedItem);
   }
 
+  /**
+   * Preselect first Element in Edit Mode
+   */
   preselectFirstElementInEditMode() {
     if (this.editProduct && this.firstTimeEdit) {
-      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0];
+      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
       this.selectedRowItem.classList.add(util.selectedItemCss);
-      this.productsStore.dispatch(
-        fromPSShellAction.selectProduct({
-          selectedProduct: this.editProduct
-        })
-      );
+      this.dispatchSelectedElement(this.editProduct);
       this.firstTimeEdit = false;
     }
+  }
+
+  /**
+   * Dispatch selected element
+   */
+  private dispatchSelectedElement(selectElement) {
+    this.productsStore.dispatch(
+      fromPSShellAction.selectProduct({
+        selectedProduct: selectElement
+      })
+    );
   }
 
   /**
