@@ -364,7 +364,6 @@ export const getProductsState = createFeatureSelector<ProductsState>(
 export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
-  editTrimbleId: string;
   editProduct: Product;
   showProductListLoadingScreen: boolean;
 }
@@ -376,7 +375,6 @@ export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
   editProduct: null,
-  editTrimbleId: stringEmpty,
   showProductListLoadingScreen: false
 };
 
@@ -404,13 +402,6 @@ const productsReducer = createReducer(
     (state, { selectedProduct }): ProductsState => ({
       ...state,
       selectedProduct
-    })
-  ),
-  on(
-    PSActions.setTrimbleIdEditMode,
-    (state, { trimbleId }): ProductsState => ({
-      ...state,
-      editTrimbleId: trimbleId
     })
   ),
   on(
