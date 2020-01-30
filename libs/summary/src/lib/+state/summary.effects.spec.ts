@@ -65,8 +65,7 @@ describe('SummaryEffects', () => {
 
     const summaryService: SummaryService = <any>{
       getSummary() { return of() },
-      putSummary() { return of() },
-      applyPricingUpdatesForLuckinsItems() { return of() }
+      putSummary() { return of() }
     };
 
     const toastServiceStub = <any>{

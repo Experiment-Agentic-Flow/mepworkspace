@@ -1,4 +1,5 @@
 import { Region } from "../../../license/customer.reducer";
+import { Currency } from "@hcworkspace/utils-common";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
@@ -9,11 +10,6 @@ export enum LaborUnits {
   MCAALabor = "MCAA Labor",
   TrimbleLabor = "Trimble Labor",
   UKLabour = "UK Labour"
-}
-
-export enum Currency {
-   USD = "USD",
-   GBP = "GBP"
 }
 
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';

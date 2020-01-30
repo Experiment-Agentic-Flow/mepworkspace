@@ -36,7 +36,21 @@ describe('Luckins Selectors', () => {
       expect(result).toEqual(true);
     });
 
-    it('getDatePriceUpdateAvailable() should return the earliest price effective date for the price update', () => {
+
+    it('getLuckinsPriceUpdatesAvailable() should return false if there are no price updates and priceUpdatesLoaded is true', () => {
+      const storeState = {
+        luckins: {
+          priceUpdates: [],
+          priceUpdatesLoaded: true
+        }
+      };
+
+      const result = luckinsQuery.getLuckinsPriceUpdatesAvailable(storeState);
+
+      expect(result).toEqual(false);
+    });
+
+    it('getDatePriceUpdateAvailable() should return the earliest price effective date for the price update when dates are available', () => {
       const storeState = {
         luckins: {
           priceUpdates: [createItemPriceUpdates(12, '1/10/2019'), createItemPriceUpdates(12, '2/10/2020')],
@@ -46,6 +60,30 @@ describe('Luckins Selectors', () => {
       const result = luckinsQuery.getDatePriceUpdateAvailable(storeState);
 
       expect(result).toEqual(new Date('1/10/2019'));
+    });
+
+    it('getDatePriceUpdateAvailable() should return null when dates are not available', () => {
+      const storeState = {
+        luckins: {
+          priceUpdates: [createItemPriceUpdates(12, null), createItemPriceUpdates(12, null)],
+          priceUpdatesLoaded: true
+        }
+      };
+      const result = luckinsQuery.getDatePriceUpdateAvailable(storeState);
+
+      expect(result).toEqual(null);
+    });
+
+    it('getDatePriceUpdateAvailable() should return null when priceUpdatesLoaded is true and there is no price update', () => {
+      const storeState = {
+        luckins: {
+          priceUpdates: [],
+          priceUpdatesLoaded: true
+        }
+      };
+      const result = luckinsQuery.getDatePriceUpdateAvailable(storeState);
+
+      expect(result).toEqual(null);
     });
 
     it('getIsPriceUpdateSuccess() should return true if the priceUpdateStatus is Success', () => {

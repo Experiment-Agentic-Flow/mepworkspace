@@ -19,10 +19,12 @@ const getDatePriceUpdateAvailable = createSelector(
   getLuckinsState,
   (state: LuckinsState) => {
     if (state.priceUpdatesLoaded && state.priceUpdates.length > 0) {
-      const dates = state.priceUpdates.map(item => {
-        return new Date(item.priceEffectiveDate);
-      });
-      const earliestDate = new Date(Math.min.apply(null, dates));
+      const dates = state.priceUpdates
+        .filter(item => item.priceEffectiveDate != null)
+        .map(item => {
+          return new Date(item.priceEffectiveDate);
+        });
+      const earliestDate = dates.length === 0 ? null : new Date(Math.min.apply(null, dates));
       return earliestDate;
     }
     return null;

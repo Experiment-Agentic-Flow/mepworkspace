@@ -90,7 +90,7 @@ export class LuckinsSearchService {
   }
 
   applyPriceUpdate(estimateId: string, priceUpdates: LuckinsItemPriceUpdate[]): Observable<boolean> {
-    return this.httpClient.disableLuckinsInterceptor().post<boolean>(`${this.luckinsConfig.pricingUpdateURI}/PriceUpdate/${estimateId}`, priceUpdates)
+    return this.httpClient.disableLuckinsInterceptor().post<boolean>(this.luckinsConfig.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, priceUpdates)
       .pipe(catchError(error => this.handleError('apply price updates for Luckins items', error)));
   }
 

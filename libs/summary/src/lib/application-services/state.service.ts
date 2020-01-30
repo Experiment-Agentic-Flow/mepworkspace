@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Currency } from '@hcworkspace/persist';
+import { Currency } from '@hcworkspace/utils-common';
 
 export abstract class StateService {
   userId$: Observable<string>;
@@ -15,7 +15,7 @@ export abstract class StateService {
   isLuckinsPriceUpdatePending$: Observable<boolean>;
   isLuckinsPriceUpdateUndefined$: Observable<boolean>;
 
-  abstract checkForPriceUpdate();
-  abstract cancelCheckForPriceUpdate();
+  abstract luckinsCheckForPriceUpdate();
+  abstract luckinsCancelCheckForPriceUpdate();
   abstract applyPriceUpdateForLuckinsItems();
 }
