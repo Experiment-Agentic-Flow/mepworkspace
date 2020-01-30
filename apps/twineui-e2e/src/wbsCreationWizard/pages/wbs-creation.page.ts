@@ -9,7 +9,7 @@ import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElem
 const wbsItemsPage = new WBSItemsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
-const jsonWBSItemsData = require('../testData/data.json');
+const jsonWBSCreationData = require('../testData/data.json');
 
 export class WBSCreationPage {
   static timeout = 30000;
@@ -38,7 +38,7 @@ export class WBSCreationPage {
 
   public async clickCreateButton() {
     await this.createButton.click();
-    await browserWaitUntilVisibilityOf(wbsItemsPage.breadcrumb, WBSCreationPage.timeout);
+    await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };
 
   public async enterNewWBSName(newName: string = generateUniqueName()) {

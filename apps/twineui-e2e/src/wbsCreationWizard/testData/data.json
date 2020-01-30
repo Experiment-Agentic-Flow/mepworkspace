@@ -6,6 +6,7 @@
   
   "expectedText": {
     "wizardTitle": "DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "breadcrumbText": "WORK BREAKDOWN STRUCTURES",
     "defaultWBSName": "Work Breakdown Structure",
     "defaultWBSLevelNames": [ 
       "Level 1",

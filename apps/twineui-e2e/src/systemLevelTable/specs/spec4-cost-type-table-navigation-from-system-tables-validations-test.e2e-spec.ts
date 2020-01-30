@@ -28,7 +28,6 @@ describe("Cost Type Table navigation from System Tables", () => {
 
   it("Test01 - Clicking the Cost Type Table submenu should take the user to the Cost Type Table page", async () => {
     await systemLevelTablePage.clickCostTypeTable();
-    await browserWaitUntilVisibilityOf(costTypeTablePage.bcrumbCostTypeTableName, SystemLevelTablePage.timeout);
     expect(await costTypeTablePage.getCostTypeTableNameFromBreadcrumb()).toBe(jsonCostTypeTableData.expectedText.breadcrumbCTTableName);
   });
 
@@ -47,7 +46,6 @@ describe("Cost Type Table navigation from System Tables", () => {
 
   it("Test05 - Cost Type Table submenu should have the tab focus upon navigating back to the System Level Table page from the Cost Type Table page by clicking on the Cost Types breadcrumb", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    await browserWaitUntilVisibilityOf(costTypeTablePage.bcrumbCostTypeTableName, SystemLevelTablePage.timeout);
     expect(await costTypeTablePage.getCostTypeTableNameFromBreadcrumb()).toBe(jsonCostTypeTableData.expectedText.breadcrumbCTTableName);
   });
 

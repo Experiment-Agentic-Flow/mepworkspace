@@ -28,7 +28,6 @@ describe("Navigate to a WBS from System Tables", async () => {
 
   it("Test01 - Clicking a WBS submenu should take the user to the respective WBS page", async () => {
     await systemLevelTablePage.clickAWBSTable(jsonSystemLevelTableData.sampleData.wbses[0]);
-    await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, SystemLevelTablePage.timeout);
     expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toEqual(jsonSystemLevelTableData.sampleData.wbses[0].toString().toUpperCase());
   });
 
@@ -47,7 +46,6 @@ describe("Navigate to a WBS from System Tables", async () => {
 
   it("Test05 - The WBS submenu from which the user navigated from should have the tab focus upon navigating back to the System Level Table page by clicking on the Cost Types breadcrumb", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, SystemLevelTablePage.timeout);
     expect(await wbsItemsPage.getWBSTableNameFromTheBreadcrumb()).toEqual(jsonSystemLevelTableData.sampleData.wbses[0].toString().toUpperCase());
   });
 

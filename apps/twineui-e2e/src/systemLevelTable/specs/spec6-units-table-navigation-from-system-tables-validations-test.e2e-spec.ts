@@ -29,7 +29,6 @@ describe("Units Table navigation from System Tables", () => {
 
   it("Test01 - Clicking the Units submenu should take the user to the Units Table page", async () => {
     await systemLevelTablePage.clickUnitsTable();
-    await browserWaitUntilVisibilityOf(unitsTablePage.bcrumbUnitsTableName, SystemLevelTablePage.timeout);
     expect(await unitsTablePage.getUnitsTableNameFromTheBreadcrumb()).toBe(jsonUnitsTableData.expectedText.breadcrumbUnitsTableText);
   });
 
