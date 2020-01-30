@@ -887,7 +887,9 @@ describe('TreeViewComponent', () => {
         spyOn(component, 'selectItem').and.callFake(() => {});
         store.setState({ ...mockedState, EditComponent: { editComponent } });
         component.manufacturers = TreeViewComponentMocks.manufacturers;
+
         component.preselectProductLine();
+
         expect(component.selectItem).toHaveBeenCalledTimes(
           selectItemCalledTimes
         );
