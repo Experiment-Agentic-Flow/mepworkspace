@@ -29,7 +29,7 @@ export class ErrorHandlerService implements ErrorHandler {
   public handleError(error: any): void {
     console.log(error);
     if (error) {
-      if (error instanceof HttpErrorResponse) {
+      if (error instanceof HttpErrorResponse || error.status !== undefined) {
         switch (true) {
           case error.status === UNAUTHORIZED:
           case error.status === NETWORK_AUTHENTICATION_REQUIRED:
