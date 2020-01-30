@@ -17,7 +17,6 @@ import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductListHelper } from './product-list-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
-import { HttpErrorResponse } from '@angular/common/http';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 @Component({
@@ -30,15 +29,14 @@ export class ProductListComponent implements OnInit {
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
     private readonly dataService: DataAccessMsdsService
-  ) { }
-  @ViewChild(DxDataGridComponent, { static: false })
-  dataGrid: DxDataGridComponent;
+  ) {}
+  @ViewChild('gridContainer', { static: false }) dataGrid: DxDataGridComponent;
   readonly valveLoadingElementNumber = 7;
   readonly pumpLoadingElementNumber = 8;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
-  customStore;
+  customStore: CustomStore;
 
   isPumpSelector = false;
   selectedRowItem: any;
@@ -47,14 +45,15 @@ export class ProductListComponent implements OnInit {
   selectedManufacturers: string[];
   selectedDiameter: number;
   searchedWord: string;
+  editProduct: Product;
 
   showLoadingScreen = false;
+  firstTimeEdit = true;
 
   properties: {
     propertyName: string;
     productProperty: string;
   }[];
-  propertyOfProduct = (name: keyof Product) => name;
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
@@ -78,15 +77,31 @@ export class ProductListComponent implements OnInit {
       }
     ];
 
+    this.setManufacturersList();
+    this.setShowLoadingScreen();
+  }
+
+  setEditProduct() {
+    this.productsStore
+      .pipe(select(fromPSState.getEditProduct))
+      .subscribe(product => {
+        this.editProduct = product;
+        if (this.manufacturersList && this.manufacturersList.length > 0) {
+          this.getEntities();
+        }
+      });
+  }
+
+  setManufacturersList() {
     this.filtersStore
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
-        if (data && data.length > 0) {
-          this.getEntities();
-        }
+        this.setEditProduct();
       });
+  }
 
+  setShowLoadingScreen() {
     this.filtersStore
       .pipe(select(fromPSState.getProductListLoadingScreen))
       .subscribe(showState => {
@@ -108,9 +123,34 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = event.rowElement;
       this.selectedRowItem.classList.add(util.selectedItemCss);
     }
+    const selectedItem = this.selectedRowItem ? event.data : null;
+    this.dispatchSelectedElement(selectedItem);
+  }
+
+  /**
+   * Preselect first Element in Edit Mode
+   */
+  preselectFirstElementInEditMode() {
+    if (
+      this.editProduct &&
+      this.firstTimeEdit &&
+      this.dataGrid &&
+      this.dataGrid.instance
+    ) {
+      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
+      this.selectedRowItem.classList.add(util.selectedItemCss);
+      this.dispatchSelectedElement(this.editProduct);
+      this.firstTimeEdit = false;
+    }
+  }
+
+  /**
+   * Dispatch selected element
+   */
+  private dispatchSelectedElement(selectElement) {
     this.productsStore.dispatch(
       fromPSShellAction.selectProduct({
-        selectedProduct: this.selectedRowItem ? event.data : null
+        selectedProduct: selectElement
       })
     );
   }
@@ -127,6 +167,8 @@ export class ProductListComponent implements OnInit {
         store.selectedDiameter,
         store.searchedWord,
         this.manufacturersList,
+        this.editProduct,
+        this.firstTimeEdit,
         true
       );
       if (this.dataGrid && this.dataGrid.instance) {
@@ -134,6 +176,7 @@ export class ProductListComponent implements OnInit {
       }
     });
   }
+
   /**
    * Set custom store
    */
@@ -144,6 +187,8 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
+    editProduct: Product,
+    firstTimeEdit: boolean,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
@@ -161,15 +206,20 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
+            if (editProduct && firstTimeEdit) {
+              entities.push(editProduct);
+            }
             if (
               productsQueryResults &&
               productsQueryResults.data &&
               productsQueryResults.data.length > 0
             ) {
-              entities = ProductListHelper.parseEntities(
-                productsQueryResults.data,
-                manufacturersList,
-                dataService
+              entities = entities.concat(
+                ProductListHelper.parseEntities(
+                  productsQueryResults.data,
+                  manufacturersList,
+                  dataService
+                )
               );
             }
             store.dispatch(

@@ -6,6 +6,7 @@ import * as PsShellReducer from './ps-shell.reducer';
 import * as PSActions from './ps-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('PSShell reducer', () => {
   describe('TrimbleId', () => {
@@ -26,7 +27,7 @@ describe('PSShell reducer', () => {
           PSActions.selectProduct({
             selectedProduct: null
           }),
-          ''
+          stringEmpty
         ],
         [
           // selectedProduct
@@ -54,7 +55,10 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -66,7 +70,10 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: null,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -78,7 +85,58 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
+          // loadProductSuccess
+          PSActions.loadProductSuccess({
+            product: StateMocks.product
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: StateMocks.product,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
+          // loadProductSuccess with null product
+          PSActions.loadProductSuccess({
+            product: null
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: null,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
+          }
+        ],
+        [
+          // loadProductSuccess with undefined product
+          PSActions.loadProductSuccess({
+            product: undefined
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: undefined,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -90,19 +148,10 @@ describe('PSShell reducer', () => {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
-            showProductListLoadingScreen: false
-          }
-        ],
-        [
-          // loadProductsSuccess
-          PSActions.loadProductsSuccess({
-            lastLoadedProducts: [StateMocks.product]
-          }),
-          {
-            lastLoadedProducts: [StateMocks.product],
-            selectedProduct:
-              PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -115,7 +164,9 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: false
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen: false,
+            editTrimbleId: PsShellReducer.initialProductsState.editTrimbleId
           }
         ],
         [
@@ -128,16 +179,34 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            showProductListLoadingScreen: true
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen: true,
+            editTrimbleId: stringEmpty
+          }
+        ],
+        [
+          // set trimble id in edit mode
+          PSActions.setTrimbleIdEditMode({
+            trimbleId: '123'
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct:
+              PsShellReducer.initialProductsState.selectedProduct,
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen,
+            editTrimbleId: '123'
           }
         ]
       )
-      .it('actions', (productsAction, expectedProducts) => {
+      .it('actions', (productsAction, expectedProductsState) => {
         const result = PsShellReducer.reducerProducts(
           PsShellReducer.initialProductsState,
           productsAction
         );
-        expect(result).toEqual(expectedProducts);
+        expect(result).toEqual(expectedProductsState);
       });
   });
 
@@ -813,6 +882,10 @@ describe('PSShell reducer', () => {
     it('getSelectedProduct()', () => {
       const results = PsShellReducer.getSelectedProduct(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.selectedProduct);
+    });
+    it('getEditProduct()', () => {
+      const results = PsShellReducer.getEditProduct(StateMocks.storeState);
+      expect(results).toEqual(StateMocks.storeState.Products.editProduct);
     });
   });
 });

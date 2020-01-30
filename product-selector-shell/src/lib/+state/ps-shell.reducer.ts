@@ -15,7 +15,7 @@ import {
   Manufacturer,
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { Product } from '@contentselectorworkspacenew/ps/util';
+import { Product, stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 // -------------------------------TRIMBLE ID--------------------------------------------
 
@@ -37,7 +37,7 @@ export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
  * initial trimble id state
  */
 export const initialTrimbleIdState: TrimbleIdState = {
-  trimbleId: ''
+  trimbleId: stringEmpty
 };
 
 /**
@@ -57,7 +57,7 @@ const trimbleIdReducer = createReducer(
     PSActions.selectProduct,
     (state, { selectedProduct }): TrimbleIdState => ({
       ...state,
-      trimbleId: selectedProduct ? selectedProduct.id : ''
+      trimbleId: selectedProduct ? selectedProduct.id : stringEmpty
     })
   )
 );
@@ -364,7 +364,8 @@ export const getProductsState = createFeatureSelector<ProductsState>(
 export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
-
+  editTrimbleId: string;
+  editProduct: Product;
   showProductListLoadingScreen: boolean;
 }
 
@@ -374,7 +375,8 @@ export interface ProductsState {
 export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
-
+  editProduct: null,
+  editTrimbleId: stringEmpty,
   showProductListLoadingScreen: false
 };
 
@@ -391,10 +393,24 @@ const productsReducer = createReducer(
     })
   ),
   on(
+    PSActions.loadProductSuccess,
+    (state, { product }): ProductsState => ({
+      ...state,
+      editProduct: product
+    })
+  ),
+  on(
     PSActions.selectProduct,
     (state, { selectedProduct }): ProductsState => ({
       ...state,
       selectedProduct
+    })
+  ),
+  on(
+    PSActions.setTrimbleIdEditMode,
+    (state, { trimbleId }): ProductsState => ({
+      ...state,
+      editTrimbleId: trimbleId
     })
   ),
   on(
@@ -436,6 +452,14 @@ export const getProducts = createSelector(
 export const getSelectedProduct = createSelector(
   getProductsState,
   (state: ProductsState) => state.selectedProduct
+);
+
+/**
+ * edit product selector
+ */
+export const getEditProduct = createSelector(
+  getProductsState,
+  (state: ProductsState) => state.editProduct
 );
 
 /**
