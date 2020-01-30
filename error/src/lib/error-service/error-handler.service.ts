@@ -20,13 +20,14 @@ export class ErrorHandlerService implements ErrorHandler {
   currentKeyError = this.keyError.asObservable();
   currentKeyWarning = this.keyWarning.asObservable();
 
-  constructor() { }
+  constructor() {}
 
   /**
    * Handles error
    * @param error: any
    */
   public handleError(error: any): void {
+    console.log(error);
     if (error) {
       if (error instanceof HttpErrorResponse) {
         switch (true) {
