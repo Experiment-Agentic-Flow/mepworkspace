@@ -194,6 +194,21 @@
       "convertFrom": "Convert From",
       "convertTo": "Convert To",
       "conversionPlaceHolder": "Specify conversion value..."
+    },
+    "unitType": {
+      "count": "Count",
+      "length": "Length",
+      "weight": "Weight",
+      "money": "Money",
+      "time": "Time",
+      "area": "Area",
+      "volume": "Volume",
+      "custom": "Custom"
+    },
+    "unitSystem": {
+      "none": "None",
+      "USCustomary": "US Customary",
+      "metric": "Metric"
     }
   },
   "errorMessages": {
