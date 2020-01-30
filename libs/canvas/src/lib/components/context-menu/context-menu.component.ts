@@ -21,6 +21,7 @@ export class ContextMenuComponent implements OnInit, OnChanges {
   @Input() display: boolean;
   @Input() selection: any;
   @Input() tools: any;
+  @Input() runValid: boolean;
 
   @Output() contextMenuEvent = new EventEmitter<CanvasCommandRequest>();
 
