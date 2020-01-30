@@ -7,7 +7,8 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ElementRef
+  ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
 import { Guid } from 'guid-typescript';
@@ -17,7 +18,8 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 @Component({
   selector: 'mep-add-takeoff',
   templateUrl: './add-takeoff.component.html',
-  styleUrls: ['./add-takeoff.component.scss']
+  styleUrls: ['./add-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddTakeoffComponent implements OnInit, OnChanges {
   @Input() isRunActive = false;
