@@ -34,14 +34,16 @@ export class FiltersComponent implements OnInit {
   groupedDiameters: DataSource;
   diametersList: Array<Value>;
 
+  // TODO : rename because is unclear
   currentElement: any;
   dropdownContent: any;
   currentCategory: string;
-  currentDiameter: Value;
+  currentDiameter: Value = undefined;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
   searchInput: any;
   searchButton: any;
+  setEditDiameterFirstTime = false;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -55,6 +57,7 @@ export class FiltersComponent implements OnInit {
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
+    private readonly productStore: Store<fromPSState.ProductsState>,
     private readonly filterService: FiltersService
   ) {
     this.searchButton = {
@@ -67,60 +70,10 @@ export class FiltersComponent implements OnInit {
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === util.pumpCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
-
-    this.filtersStore
-      .pipe(select(fromPSState.getCategories))
-      .subscribe(data => {
-        this.categories = this.filterService.translateCategories(data);
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getManufacturers))
-      .subscribe(result => {
-        if (!result || result.length < 1) {
-          return;
-        }
-        const data = _.cloneDeep(result);
-
-        this.manufacturers = sortObjectsArrayByProperties(
-          data,
-          nameof<Manufacturer>('name')
-        );
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getDiameters))
-      .subscribe(result => {
-        if (!result || result.length < 1) {
-          return;
-        }
-        const data = _.cloneDeep(result);
-
-        this.diametersList = sortObjectsArrayByProperties(
-          data,
-          nameof<Value>('sortingValue')
-        );
-
-        this.groupedDiameters = this.groupDiameters(this.diametersList);
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getCategoriesLoadingScreen))
-      .subscribe(showState => {
-        this.showCategoriesLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getManufacturersLoadingScreen))
-      .subscribe(showState => {
-        this.showManufacturersLoadingScreen = showState;
-      });
-
-    this.filtersStore
-      .pipe(select(fromPSState.getDiametersLoadingScreen))
-      .subscribe(showState => {
-        this.showDiametersLoadingScreen = showState;
-      });
+    this.subscribeCategories();
+    this.subscribeManufacturers();
+    this.subscribeDiameters();
+    this.subscribeLoadingScreen();
   }
 
   /**
@@ -174,17 +127,7 @@ export class FiltersComponent implements OnInit {
     ) {
       return;
     }
-    this.currentDiameter = event.value;
-    const newDiameter = event.value
-      ? event.value.sortingValue
-        ? event.value.sortingValue
-        : event.value.value
-      : undefined;
-    this.filtersStore.dispatch(
-      fromPSShellAction.changeDiameter({
-        newDiameter
-      })
-    );
+    this.selectCurrentDiameter(event.value);
   }
 
   /**
@@ -263,6 +206,137 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  // TODO : Refactor this beacuse .value has any type and newDiameter has number type
+  /**
+   * Select current diameter
+   */
+  private selectCurrentDiameter(diameter: Value) {
+    const newDiameter = diameter
+      ? diameter.sortingValue
+        ? diameter.sortingValue
+        : diameter.value
+      : undefined;
+    this.currentDiameter = diameter;
+    this.filtersStore.dispatch(
+      fromPSShellAction.changeDiameter({
+        newDiameter
+      })
+    );
+  }
+
+  /**
+   * Preselect diameter
+   */
+  private preselectDiameter() {
+    if (
+      this.manufacturers &&
+      this.manufacturers.length > 0 &&
+      this.diametersList &&
+      this.diametersList.length > 0 &&
+      !this.setEditDiameterFirstTime
+    ) {
+      this.productStore
+        .pipe(select(fromPSState.getEditProduct))
+        .subscribe(editProduct => {
+          if (editProduct) {
+            const diameter = this.diametersList.find(
+              diameterElement =>
+                diameterElement.value === editProduct.diameter1DisplayingValue
+            );
+            this.selectCurrentDiameter(diameter);
+          }
+          this.setEditDiameterFirstTime = true;
+        });
+    }
+  }
+
+  /**
+   * Subscribe to categories selector
+   */
+  private subscribeCategories() {
+    this.filtersStore
+      .pipe(select(fromPSState.getCategories))
+      .subscribe(data => {
+        this.categories = this.filterService.translateCategories(data);
+      });
+  }
+
+  /**
+   * Subscribe to manufacturers selector
+   */
+  private subscribeManufacturers() {
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturers))
+      .subscribe(result => {
+        if (!result || result.length < 1) {
+          return;
+        }
+
+        if (!this.setEditDiameterFirstTime) {
+          this.productStore.dispatch(
+            fromPSShellAction.setTrimbleIdEditMode({
+              trimbleId: UserConfig.trimbleIdEditMode
+            })
+          );
+        }
+
+        const data = _.cloneDeep(result);
+
+        this.manufacturers = sortObjectsArrayByProperties(
+          data,
+          nameof<Manufacturer>('name')
+        );
+
+        this.preselectDiameter();
+      });
+  }
+
+  /**
+   * Subscribe to diameters selector
+   */
+  private subscribeDiameters() {
+    this.filtersStore
+      .pipe(select(fromPSState.getDiameters))
+      .subscribe(result => {
+        if (!result || result.length < 1) {
+          return;
+        }
+
+        const data = _.cloneDeep(result);
+
+        this.diametersList = sortObjectsArrayByProperties(
+          data,
+          nameof<Value>('sortingValue')
+        );
+        this.groupedDiameters = this.groupDiameters(this.diametersList);
+        this.preselectDiameter();
+      });
+  }
+
+  /**
+   * Set booleans for loading screen based onsState
+   */
+  private subscribeLoadingScreen() {
+    this.filtersStore
+      .pipe(select(fromPSState.getCategoriesLoadingScreen))
+      .subscribe(showState => {
+        this.showCategoriesLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getManufacturersLoadingScreen))
+      .subscribe(showState => {
+        this.showManufacturersLoadingScreen = showState;
+      });
+
+    this.filtersStore
+      .pipe(select(fromPSState.getDiametersLoadingScreen))
+      .subscribe(showState => {
+        this.showDiametersLoadingScreen = showState;
+      });
+  }
+
+  // TODO: see if is tested
   /**
    * Groups diameters
    * @param diameters from state

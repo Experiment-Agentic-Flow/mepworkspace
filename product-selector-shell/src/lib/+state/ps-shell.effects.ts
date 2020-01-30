@@ -11,6 +11,7 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
+import { ProductListHelper } from '../product-list/product-list-helper';
 
 @Injectable()
 export class PSEffects {
@@ -19,7 +20,7 @@ export class PSEffects {
     private readonly store$: Store<any>,
     private readonly dataService: DataAccessMsdsService,
     private readonly filtersService: FiltersService
-  ) { }
+  ) {}
 
   /**
    * Load categories$ of pseffects
@@ -174,6 +175,32 @@ export class PSEffects {
   );
 
   /**
+   * load product by id
+   */
+  loadProduct$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.setTrimbleIdEditMode),
+      withLatestFrom(this.store$.select(store => store.Filters)),
+      switchMap(([action, store]) =>
+        this.dataService.getProductById(action.trimbleId).pipe(
+          map(productQueryResult =>
+            actions.loadProductSuccess({
+              product: ProductListHelper.parseEntity(
+                productQueryResult,
+                store.manufacturers,
+                this.dataService
+              )
+            })
+          )
+        )
+      ),
+      catchError(error => {
+        return of(actions.displayError({ newError: error }));
+      })
+    )
+  );
+
+  /**
    * DeselectProduct$ of pseffects
    */
   deselectProduct$ = createEffect(() =>
@@ -313,8 +340,8 @@ export class PSEffects {
       map(([action, store]) => {
         return store.showProductListLoadingScreen
           ? actions.showHideProductListLoadingScreen({
-            showProductListLoadingScreen: false
-          })
+              showProductListLoadingScreen: false
+            })
           : actions.noOpAction();
       })
     )

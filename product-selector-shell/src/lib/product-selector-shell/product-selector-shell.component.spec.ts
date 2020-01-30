@@ -17,6 +17,10 @@ import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
+<<<<<<< HEAD
+=======
+
+>>>>>>> dev
 import { Store } from '@ngrx/store';
 import {
   TrimbleIdState,
@@ -24,6 +28,7 @@ import {
   ProductsState,
   ErrorState
 } from '../+state/ps-shell.reducer';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 const mockedState = {
   Error: {
@@ -49,10 +54,12 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    error: undefined
+    editProduct: null,
+    error: undefined,
+    editTrimbleId: stringEmpty
   },
   TrimbleId: {
-    trimbleId: ''
+    trimbleId: stringEmpty
   }
 };
 
@@ -87,7 +94,7 @@ describe('ProductSelectorShellComponent', () => {
         { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: stringEmpty
         },
         provideMockStore({ initialState: mockedState })
       ]
@@ -130,7 +137,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('onInit', () => {
-    spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
+    spyOn(UserConfig, 'setBoundObject').and.callFake(() => stringEmpty);
     spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
     spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
     spyOn(component as any, 'setError').and.callFake(() => {});

@@ -36,6 +36,7 @@ export class ProductListHelper {
 
     return this.sortEntities(entities);
   }
+
   static parseEntity(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,

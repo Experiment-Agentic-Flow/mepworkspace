@@ -3,7 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs/internal/observable/of';
 import { using } from 'jasmine-test-cases';
 
@@ -159,7 +159,7 @@ describe('FiltersService', () => {
         FiltersComponentDataMocks.disabledDiameters,
         null,
         null,
-        FiltersComponentDataMocks.activeDiameters
+        FiltersComponentDataMocks.ungroupedDiameters
       ],
       // second case from switch
       [
