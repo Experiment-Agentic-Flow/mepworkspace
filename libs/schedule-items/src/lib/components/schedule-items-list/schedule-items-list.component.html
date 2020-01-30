@@ -30,8 +30,7 @@
       </dxi-column>
       
       <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" [width]="150" [cssClass]="'editable-cell'"
-        calculateDisplayValue="itemTypeName"
-        [editorOptions]="lookupColumnOptions">
+        calculateDisplayValue="itemTypeName" [setCellValue]="setItemTypeValue" [editorOptions]="lookupColumnOptions">
         <dxo-lookup [dataSource]="itemTypes"
           valueExpr="id" 
           displayExpr="name" searchMode="startswith">
@@ -54,8 +53,8 @@
           message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" [cssClass]="'editable-cell'"
-        [showEditorAlways]="false" [editorOptions]="{ placeholder: '' }">
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" [cssClass]="'editable-cell'" 
+        calculateDisplayValue="quantityTypeName" [showEditorAlways]="false" [editorOptions]="{ placeholder: '' }">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description">
         </dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
