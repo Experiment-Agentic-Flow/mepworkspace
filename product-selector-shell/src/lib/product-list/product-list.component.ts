@@ -131,7 +131,12 @@ export class ProductListComponent implements OnInit {
    * Preselect first Element in Edit Mode
    */
   preselectFirstElementInEditMode() {
-    if (this.editProduct && this.firstTimeEdit) {
+    if (
+      this.editProduct &&
+      this.firstTimeEdit &&
+      this.dataGrid &&
+      this.dataGrid.instance
+    ) {
       this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
       this.selectedRowItem.classList.add(util.selectedItemCss);
       this.dispatchSelectedElement(this.editProduct);
