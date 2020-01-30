@@ -7,9 +7,10 @@ describe('Unitsystems Reducer', () => {
   let createUnitsystems;
 
   beforeEach(() => {
-    createUnitsystems = (id: string, name = ''): UnitSystemDto => ({
+    createUnitsystems = (id: string, name = '', localizedSystemName: string): UnitSystemDto => ({
       id,
-      systemName: name || `name-${id}`
+      systemName: name || `name-${id}`,
+      localizedSystemName
     });
   });
 

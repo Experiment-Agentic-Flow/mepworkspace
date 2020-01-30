@@ -295,6 +295,7 @@ export class ChipComponent implements AfterViewChecked {
   @Output() onAllowEditingWhileAdding = new EventEmitter<{ onResult: Function }>();
 
   isEditing = false;
+  editInputFocus = false;
 
   ngAfterViewChecked() {
     if (!this.isEditing) return;
@@ -409,30 +410,33 @@ export class ChipComponent implements AfterViewChecked {
   private editChip() {
     if (this.item.config.chipType !== ChipTypes.Input && this.item.config.isReadOnly) return;
     let allowEditing = true;
-    if(this.items)
-    {
+    if (this.items) {
       this.items.forEach(chipItem => {
-        let inputChipItemNew = chipItem as InputChipItem ;
-        if(inputChipItemNew && inputChipItemNew.id!= this.item.id && (inputChipItemNew.chipItemError != undefined && inputChipItemNew.chipItemError.code !=""))
-        {
+        let inputChipItemNew = chipItem as InputChipItem;
+        if (inputChipItemNew && inputChipItemNew.id != this.item.id && (inputChipItemNew.chipItemError != undefined && inputChipItemNew.chipItemError.code != "")) {
           allowEditing = false;
         }
       });
     }
     if (this.onErrorWhileEditing && allowEditing)
-    this.isEditing = true;
+      this.isEditing = true;
 
     setTimeout(() => {
       const input = document.getElementById(this.item.id + '-editor') as HTMLInputElement;
       if (input) input.focus();
-    });
+    }, 0);
   }
 
   remove() {
     this.onRemove.next(this.item.id);
   }
 
+  onEditorFocus() {
+    this.editInputFocus = true;
+  }
+
   onEditorFocusOut() {
+    this.editInputFocus = false;
     let t1 = this.item as InputChipItem;
     if (t1 && t1.textInput.hasError) return;
     this.isEditing = false;
