@@ -49,34 +49,48 @@ export class FiltersComponent implements OnInit {
       .pipe(select(fromESShellReducer.getFittings))
       .subscribe(data => {
         if (data.fittingsList && data.fittingsList.length > 0) {
-          this.translocoService
-            .selectTranslate(data.fittingsList)
-            .pipe(take(1))
-            .subscribe(translatedValues => {
-              this.categories = translatedValues.map((fitting, i) => {
-                return { id: data.fittingsList[i], name: fitting };
-              });
-              this.categories = sortObjectsArrayByProperties(
-                this.categories,
-                nameof<FilterItem>('name')
-              );
-              if (this.categories && data.fitting) {
-                this.currentFitting =
-                  this.categories.find(f => {
-                    return f.id === data.fitting;
-                  }) || this.categories[0];
-
-                if (UserConfig.pipesCategory === data.fitting) {
-                  this.isFitting = false;
-                }
-              }
-            });
+          this.populateAndTranslateCategories(data.fittingsList, data.fitting);
         }
       });
 
     if (util.disciplines && util.disciplines.length > 0) {
       this.disciplines = util.disciplines;
       this.currentDiscipline = util.disciplines[0];
+    }
+  }
+
+  /**
+   * Populates and translates categories
+   */
+  private populateAndTranslateCategories(
+    fittingsList: string[],
+    fitting: string
+  ) {
+    if (fittingsList && fittingsList.length > 0) {
+      this.translocoService
+        .selectTranslate(fittingsList)
+        .pipe(take(1))
+        .subscribe(translatedValues => {
+          this.categories = translatedValues.map(
+            (translatedValue: string, index: number) => {
+              return { id: fittingsList[index], name: translatedValue };
+            }
+          );
+          this.categories = sortObjectsArrayByProperties(
+            this.categories,
+            nameof<FilterItem>('name')
+          );
+          if (this.categories && fitting) {
+            this.currentFitting =
+              this.categories.find(f => {
+                return f.id === fitting;
+              }) || this.categories[0];
+
+            if (UserConfig.pipesCategory === fitting) {
+              this.isFitting = false;
+            }
+          }
+        });
     }
   }
 

@@ -127,6 +127,12 @@ describe('ESShell Reducer', () => {
             editComponent: newValue
           }),
           newValue
+        ],
+        [
+          ESActions.loadToBeEditedComponentFail({
+            error: newValue
+          }),
+          null
         ]
       )
       .it('actions', (action, expectedEditComponent) => {

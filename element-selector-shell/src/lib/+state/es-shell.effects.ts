@@ -211,7 +211,7 @@ export class ESEffects {
       switchMap(([action, store]) =>
         this.dataService.getProductById(action.id).pipe(
           map(editComponentQueryResult =>
-            editComponentQueryResult.length !== 0
+            editComponentQueryResult && editComponentQueryResult.length !== 0
               ? actions.loadToBeEditedComponentSuccess({
                   editComponent: editComponentQueryResult
                 })

@@ -18,17 +18,119 @@ import {
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { of } from 'rxjs';
-import { keyEvent, UtilsService } from '@contentselectorworkspacenew/es/util';
+import {
+  keyEvent,
+  UtilsService,
+  MeasureUnit,
+  SelectableProperties
+} from '@contentselectorworkspacenew/es/util';
 import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import {
+  ErrorState,
+  TreeViewState,
+  SelectablePropertiesState,
+  FiltersState,
+  TrimbleIdState,
+  EditComponentState
+} from '../+state/es-shell.reducer';
+import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 describe('TreeViewComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    TreeView: TreeViewState;
+    SelectableProperties: SelectablePropertiesState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+    EditComponent: EditComponentState;
+  }>;
   let component: TreeViewComponent;
   let fixture: ComponentFixture<TreeViewComponent>;
   let service: ErrorHandlerService;
   let translate: TranslocoService;
+
+  const newValue = 'test_value';
+  const noDataWarning = false;
+
+  const testManufacturers = [
+    {
+      id: 'test_id',
+      name: 'test_name',
+      productLineList: [],
+      categories: undefined,
+      disabled: false
+    }
+  ];
+
+  const testSelectablePropContent: SelectableProperties = {
+    type: [
+      {
+        displayValue: 'displayValue_Type',
+        value: 'value_Type',
+        measureUnit: MeasureUnit.none,
+        sortingValue: 'sortingValue_Type',
+        disabled: false,
+        softSelected: false
+      }
+    ],
+    d1: [
+      {
+        displayValue: 'displayValue_D1',
+        value: 'value_D1',
+        measureUnit: MeasureUnit.DN,
+        sortingValue: 'sortingValue_D1',
+        disabled: false,
+        softSelected: false
+      }
+    ]
+  };
+
+  const testSelectablePropHeader: Property[] = [
+    {
+      propertyName: 'propertyName_1',
+      sortingPropertyName: 'sortingPropertyName_1',
+      translationKey: 'translationKey_1'
+    },
+    {
+      propertyName: 'propertyName_2',
+      sortingPropertyName: 'sortingPropertyName_2',
+      translationKey: 'translationKey_2'
+    }
+  ];
+
+  const mockedState = {
+    Error: {
+      error: newValue
+    },
+    TreeView: {
+      manufacturers: testManufacturers,
+      noContent: noDataWarning,
+      showTreeViewLoading: false
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: testSelectablePropContent,
+      selectablePropertiesHeader: testSelectablePropHeader,
+      components: [],
+      showSelectablePropertiesLoading: false,
+      noContent: false
+    },
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine',
+      fittingsList: ['test-fitting']
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
+    }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,12 +143,21 @@ describe('TreeViewComponent', () => {
         TranslocoTestingModule
       ],
       providers: [
-        { provide: Store, useValue: TreeViewComponentMocks.store },
+        provideMockStore({ initialState: mockedState }),
         UtilsService,
         ErrorHandlerService
       ]
     }).compileComponents();
-
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        TreeView: TreeViewState;
+        SelectableProperties: SelectablePropertiesState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+        EditComponent: EditComponentState;
+      }>
+    >(Store);
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
 
@@ -512,7 +623,7 @@ describe('TreeViewComponent', () => {
   // Test if deselection is made when component items list changes
   using
     .cases(
-      [TreeViewComponentMocks.manufacturers[0].productLineList[0], 1],
+      // [TreeViewComponentMocks.manufacturers[0].productLineList[0], 1],
       [undefined, 0]
     )
     .it('test items change event', (selectedProductLine, deselectCalls) => {
@@ -711,6 +822,75 @@ describe('TreeViewComponent', () => {
         component.deselectElement(input.event);
 
         checkSelectionIsEmpty();
+      });
+
+    using
+      .cases(
+        [{ id: 'id', manufacturerId: 'manufacturerId' }, 1],
+        [{ id: undefined, manufacturerId: 'manufacturerId' }, 0]
+      )
+      .it('onContentReady', (selectedProductLine, expanditemCalledTimes) => {
+        component.selectedProductLine = selectedProductLine;
+        const event = {
+          component: {
+            expandItem(param: string) {
+              return param;
+            }
+          }
+        };
+
+        spyOn(event.component, 'expandItem').and.callThrough();
+
+        component.onContentReady(event);
+
+        expect(event.component.expandItem).toHaveBeenCalledTimes(
+          expanditemCalledTimes
+        );
+      });
+
+    using
+      .cases(
+        [undefined, 0],
+        [
+          {
+            attributeSets: {
+              item: { data: { manufacturer: 'invalid_manufacturer' } }
+            }
+          },
+          0
+        ],
+        [
+          {
+            attributeSets: {
+              item: {
+                data: {
+                  manufacturer: 'manufacturer_2',
+                  productLine: 'invalid_productline'
+                }
+              }
+            }
+          },
+          0
+        ],
+        [
+          {
+            attributeSets: {
+              item: {
+                data: { manufacturer: 'manufacturer_2', productLine: 'pls_3' }
+              }
+            }
+          },
+          1
+        ]
+      )
+      .it('preselectProductLine', (editComponent, selectItemCalledTimes) => {
+        spyOn(component, 'selectItem').and.callFake(() => {});
+        store.setState({ ...mockedState, EditComponent: { editComponent } });
+        component.manufacturers = TreeViewComponentMocks.manufacturers2;
+        component.preselectProductLine();
+        expect(component.selectItem).toHaveBeenCalledTimes(
+          selectItemCalledTimes
+        );
       });
   });
 });
