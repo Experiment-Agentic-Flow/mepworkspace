@@ -201,8 +201,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     onRightIconClick() {
         this.visible = !this.visible;
         if (this.visible) {
-            let input = document.getElementById(`${this.id}Input`);
+            // Force reload
+            this.searchProvider.reloadSuggestions();
 
+            let input = document.getElementById(`${this.id}Input`);
             if (input) {
                 input.focus();
             }
