@@ -10,6 +10,7 @@ export class ScheduleItem implements OptimisticUpdate {
   symbol: string;
   description: string;
   itemTypeId: string;
+  itemTypeName?: string;
   laborHours: number;
   unitPrice: number;
   quantityType: QuantityType;

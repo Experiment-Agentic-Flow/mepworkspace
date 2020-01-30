@@ -17,6 +17,7 @@ export class PicklistsFacade {
   creating$ = this.store.pipe(select(picklistsQuery.getPicklistCreating));
   allPicklists$ = this.store.pipe(select(picklistsQuery.getAllPicklists));
   selectedPicklists$ = this.store.pipe(select(picklistsQuery.getSelectedPicklists));
+  selectedTakeoffItem$ = this.store.pipe(select(picklistsQuery.getSelectedTakeoffItem));
 
   loadedPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getLoadedPicklistsForTenant));
   allPicklistsForTenant$ = this.store.pipe(select(picklistsQuery.getAllPicklistsForTenant));
@@ -24,12 +25,13 @@ export class PicklistsFacade {
   loadedFlatSystems$ = this.store.pipe(select(picklistsQuery.getloadedFlatSystems));
   allFlatSystems$ = this.store.pipe(select(picklistsQuery.getAllFlatSystems));
   takeoffPicklistId$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklistId));
+  takeoffPicklist$ = this.store.pipe(select(picklistsQuery.getTakeoffPicklist));
 
   loadedPicklistParts$ = this.store.pipe(select(picklistsQuery.getloadedPicklistParts));
   allPicklistParts$ = this.store.pipe(select(picklistsQuery.getAllPicklistParts));
 
   allItemSizes$ = this.store.pipe(select(picklistsQuery.getAllItemSizes));
-  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelecetedItemSize));
+  selectedItemSize$ = this.store.pipe(select(picklistsQuery.getSelectedItemSize));
   autoAssignedSize$ = this.store.pipe(select(picklistsQuery.getAutoAssignedSize));
   takeoffItemPricing$ = this.store.pipe(select(picklistsQuery.getTakeoffItemPricing));
 

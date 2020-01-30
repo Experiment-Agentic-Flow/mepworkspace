@@ -3,10 +3,12 @@ import { UnitSystemDto } from '../dto/unitsystem';
 export class UnitSystemVM {
   id: string;
   systemName: string;
+  localizedSystemName: string;
 
   loadFromDto(dto: UnitSystemDto) {
     this.id = dto.id;
     this.systemName = dto.systemName;
+    this.localizedSystemName = dto.localizedSystemName;
   }
 
   toDto(): UnitSystemDto {
