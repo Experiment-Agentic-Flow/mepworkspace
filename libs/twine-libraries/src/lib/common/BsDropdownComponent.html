@@ -1,8 +1,8 @@
 <!-- Add dropdown needs inline-block -->
-<div class="dropdown" style="display: inline-block; cursor: pointer;">
+<div id="bb" class="dropdown position-relative" style="display: inline-block; cursor: pointer;"> 
     <!-- btn and btn-secondary adds border to the button, and the btn-secondary changes its color to gray -->
     <!-- Button size is independent from its class -->
-    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown"
+    <button id="{{id}}Button" type="button" class="dropdown-toggle d-flex flex-row" data-toggle="dropdown" data-boundary="bb" 
         [disabled]="disabled" [ngClass]="buttonClass" [style.width]="width" [style.height]="height" data-placement="top"
         [title]="toolTipTextForButton" (focus)="onFocus($event)">
         <div class="centerVertical">

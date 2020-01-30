@@ -42,6 +42,8 @@ exports.config = {
         // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
         './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
         './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
         './src/**/specs/spec3-blank-cost-library-name-test.e2e-spec.ts',
@@ -59,9 +61,9 @@ exports.config = {
         './src/**/specs/spec15-cl-wizard-cost-center-allowed-characters-specialcharacters-validations-test.e2e-spec.ts',
         './src/**/specs/spec16-cl-wizard-remove-cost-center-validations-test.e2e-spec.ts',
         './src/**/specs/spec17-cl-wizard-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
-        './src/**/specs/spec18-cl-wizard-editing-cost-center-chips-case-insensitive-validations-test.e2e-spec.ts',
-        './src/**/specs/spec19-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
-        './src/**/specs/spec20-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts'
+        './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
+        './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
     ],
 
     suites: {

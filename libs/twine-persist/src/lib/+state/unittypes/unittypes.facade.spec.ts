@@ -27,9 +27,10 @@ describe('UnittypesFacade', () => {
   let createUnittypes;
 
   beforeEach(() => {
-    createUnittypes = (id: string, name = '', iconName: string = ''): UnitTypeDto => ({
+    createUnittypes = (id: string, name = '', localizedTypeName='', iconName: string = ''): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
+      localizedTypeName,
       iconName
     });
   });

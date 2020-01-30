@@ -1,6 +1,6 @@
 <div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
     <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
-    <text-input id="{{id}}" 
+    <text-input id="{{id}}"
                 [textInput]="logic.textInputLogic"
                 [alwaysShowLabel]="logic.alwaysShowLabel"
                 [disabled]="disabled"
@@ -14,8 +14,10 @@
                 [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
                 [restoreFocusOnError]="false"
                 [shouldCompactSpaces]="logic.shouldCompactSpaces"
+                [title]="logic.textInputLogic.value"
                 (editingComplete)="logic.onEditCompleted(id, $event)"
-                (onFocusEvent)="onFocusEvent.next()">
+                (onFocusEvent)="onFocusEvent.next()"
+                [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip">
     </text-input>
 </div>
 <div *ngIf="isAutoComplete" [style.width]="logic.width" class="data-ctrl">
@@ -49,7 +51,7 @@
                     [isCssNoBorder]="logic.noBorder"
                     fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
                     height="37px" width="100%" menuWidth="100%"
-                    [itemsSource]="logic.comboBoxSource" 
+                    [itemsSource]="logic.comboBoxSource"
                     [selectedValue]="logic.comboBoxSelectedId"
                     (onItem)="logic.onComboChanged({'id': $event})">
                     <!-- Example of using BS4 template
@@ -87,6 +89,6 @@
         <!--SPACER-->
     </span>
 </div>
-<!-- DEBUG only 
+<!-- DEBUG only
 <span>disabled={{disabled}}</span>
 -->

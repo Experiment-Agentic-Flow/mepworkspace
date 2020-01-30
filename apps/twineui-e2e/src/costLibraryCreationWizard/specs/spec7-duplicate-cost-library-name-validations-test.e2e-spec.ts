@@ -3,6 +3,7 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { LibrariesLandingPageGlobals } from "../../globals/libraries-landing-page-globals";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
@@ -12,6 +13,7 @@ describe("Duplicate Cost Library name validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await librariesPage.getAnyExistingCLName();
     await librariesPage.clickAddCostLibraryButton();
   });
 
@@ -19,38 +21,39 @@ describe("Duplicate Cost Library name validations", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field", async () => {
+  it("Test01 - Make sure that the duplicate CL name error message is not displayed until the user tabs out of the name field", async () => {
     await browser.sleep(3000);
-    await costLibraryCreationPage.enterCostLibraryname(jsonCLCreationData.defaultCLName.clName);
+    await costLibraryCreationPage.enterCostLibraryname(LibrariesLandingPageGlobals.existingCLName);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as son as the user tabs out of the name field", async () => {
+  it("Test02 - Duplicate check has to be made as soon as the user tabs out of the name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test03 - Verify the duplicate error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await costLibraryCreationPage.getNameErrorString()).toBe(jsonCLCreationData.errorString.duplicateCLName);
   });
 
   it("Test04 - Create button should be in the disabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
   it("Test05 - WBS name should be case insensitive", async () => {
-    await costLibraryCreationPage.enterCostLibraryname((jsonCLCreationData.defaultCLName.clName).toLocaleUpperCase());
+    await costLibraryCreationPage.enterCostLibraryname(LibrariesLandingPageGlobals.existingCLName.toLocaleUpperCase());
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costLibraryCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test06 - Duplicate error message should disappear once the user rectifies the error", async () => {
-    await costLibraryCreationPage.enterNewCLName();
+    await costLibraryCreationPage.enterCostLibraryname();
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test07 - Ensure that the create button is enabled once the user rectifies the duplicate error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
 });

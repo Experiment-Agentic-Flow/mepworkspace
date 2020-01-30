@@ -18,6 +18,21 @@ export class ScheduleItemsEffects {
     private scheduleItemsService: ScheduleItemsService, private stateService: StateService, private toastService: ToastService,
     private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService) { }
 
+  loadUnassignedScheduleItems$ = createEffect(() =>
+    this.dataPersistence.fetch(ScheduleItemActions.loadUnassignedScheduleItems.type, {
+      run: (action: any) => {
+        return this.stateService.selectedEstimateId$.pipe(
+          take(1),
+          concatMap(estimateId => this.scheduleItemsService.loadUnassignedScheduleItems(estimateId)),
+          map(scheduleItems => ScheduleItemActions.unassignedScheduleItemsLoadSuccess(scheduleItems))
+        );
+      },
+      onError: (_: any, error) => {
+        return ScheduleItemActions.unassignedScheduleItemsLoadError(this.translocoService.translateObject('scheduleitems.loadError'));
+      }
+    })
+  )
+
   loadScheduleItems$ = createEffect(() =>
     this.dataPersistence.fetch(ScheduleItemActions.loadScheduleItems.type, {
       run: (action: any) => {

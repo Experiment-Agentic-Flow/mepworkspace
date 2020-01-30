@@ -7,7 +7,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const jsonCLCreationData = require('../testData/data.json');
 
-describe("Cost Library name field validations", () => {
+describe("Cost Library name field - Default validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -28,7 +28,7 @@ describe("Cost Library name field validations", () => {
   });
 
   it("Test03 - By default, the create button should be in the enabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
 });
