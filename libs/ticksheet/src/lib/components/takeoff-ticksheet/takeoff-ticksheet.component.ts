@@ -968,7 +968,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
 
-        if (event.fittingEntryId.startsWith('cust_') && event.catalog == Catalog.Custom) {
+        if (event.catalog == Catalog.Custom) {
           isCustomItem = true;
           this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         } else {
