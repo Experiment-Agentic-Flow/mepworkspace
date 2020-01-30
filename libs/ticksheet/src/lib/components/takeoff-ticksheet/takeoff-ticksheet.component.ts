@@ -9,7 +9,8 @@ import {
   OnDestroy,
   OnChanges,
   SimpleChange,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
@@ -46,7 +47,8 @@ import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
   styleUrls: ['./takeoff-ticksheet.component.scss'],
-  providers: [TranslocoDecimalPipe]
+  providers: [TranslocoDecimalPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() enableOST = false;
@@ -1203,7 +1205,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.cancelEdit({ cancelBubble: false });
     }
     this.currentTarget = null;
-    let options = null;
+    let options: AuditTrailRecord = {};
     if (this.activeAuditTrail && this.activeAuditTrail.length > 0) {
       //devnote: copy values from last row taken off which will always be
       //the last record in the list
@@ -1232,7 +1234,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       // items and sizes need to be cleared
       this.picklistFacade.resetSelectedPicklist();
     }
-
+    options.drawingName = this.activeDrawing.name;
     this.takeoffFacade.startRun(this.activeDrawing.id, this.activeDrawing.estimateId, options);
   }
 
