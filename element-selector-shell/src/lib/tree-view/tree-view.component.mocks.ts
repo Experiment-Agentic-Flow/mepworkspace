@@ -986,6 +986,14 @@ export class TreeViewComponentMocks {
     ];
   }
 
+  static get treeViewFocusStateEnabledItems() {
+    return [1, 2, 3, 4];
+  }
+
+  static get treeViewFocusStateDisabledItems() {
+    return [];
+  }
+
   static elementMock = document.createElement(
     TreeViewComponentMocks.divElement
   ) as Element;

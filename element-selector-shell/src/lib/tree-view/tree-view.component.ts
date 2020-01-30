@@ -101,6 +101,8 @@ export class TreeViewComponent implements OnInit {
         data.noContent
           ? this.handlerService.noDataError()
           : this.handlerService.noDisplayDataWarning();
+
+        this.selectedProductLine = this.emptyProductLine;
       });
 
     this.productsStore
@@ -308,17 +310,6 @@ export class TreeViewComponent implements OnInit {
   }
 
   /**
-   * Checks if there are no product lines available after search.
-   */
-  productLinesAreDisplayed(): boolean {
-    // Do not return the check condition or errors will be thrown during Angular lifecycle stages
-    const noProductLinesDisplayed =
-      document.getElementsByClassName(treeViewItem).length === 0 &&
-      this.searchValue === this.emptyString;
-    return noProductLinesDisplayed ? noProductLinesDisplayed : true;
-  }
-
-  /**
    * Checks if there are no product lines available.
    */
   noProductLines(): boolean {
@@ -456,5 +447,15 @@ export class TreeViewComponent implements OnInit {
       .getElementsByClassName(treeViewItem);
     lastElement.item(0).classList.add(selectedClassName);
     this.selectedRowElement = { itemElement: lastElement.item(0) };
+  }
+
+  /**
+   * Sets the TreeView focus state
+   * TreeView canot be focused when there are no items displayed.
+   * @param event any
+   */
+  setTreeViewFocusState(event: any) {
+    event.focusStateEnabled =
+      document.getElementsByClassName(treeViewItem).length > 0;
   }
 }
