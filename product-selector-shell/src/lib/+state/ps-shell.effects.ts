@@ -176,6 +176,7 @@ export class PSEffects {
 
   /**
    * load product by id
+   * TODO: what happen when query result is empty
    */
   loadProduct$ = createEffect(() =>
     this.actions$.pipe(

@@ -74,7 +74,6 @@ export class ProductSelectorShellComponent implements OnInit {
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
-        // TODO See if this is a solution
         this.enablePrimaryButton =
           !!this.foundTrimbleId &&
           this.foundTrimbleId !== UserConfig.trimbleIdEditMode;

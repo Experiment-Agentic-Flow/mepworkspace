@@ -38,12 +38,12 @@ export class FiltersComponent implements OnInit {
   currentElement: any;
   dropdownContent: any;
   currentCategory: string;
-  currentDiameter: Value = undefined;
+  currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
   searchInput: any;
   searchButton: any;
-  setEditDiameterFirstTime = false;
+  firstTimeToEdit = true;
 
   searchModeOption = 'contains';
   searchExprOption: any = 'name';
@@ -205,17 +205,13 @@ export class FiltersComponent implements OnInit {
       this.removeMarginDropdown();
     }
   }
-
-  // TODO : Refactor this beacuse .value has any type and newDiameter has number type
   /**
    * Select current diameter
    */
   private selectCurrentDiameter(diameter: Value) {
-    const newDiameter = diameter
-      ? diameter.sortingValue
-        ? diameter.sortingValue
-        : diameter.value
-      : undefined;
+    const newDiameter: number =
+      diameter && diameter.sortingValue ? diameter.sortingValue : undefined;
+
     this.currentDiameter = diameter;
     this.filtersStore.dispatch(
       fromPSShellAction.changeDiameter({
@@ -233,7 +229,7 @@ export class FiltersComponent implements OnInit {
       this.manufacturers.length > 0 &&
       this.diametersList &&
       this.diametersList.length > 0 &&
-      !this.setEditDiameterFirstTime
+      this.firstTimeToEdit
     ) {
       this.productStore
         .pipe(select(fromPSState.getEditProduct))
@@ -245,7 +241,7 @@ export class FiltersComponent implements OnInit {
             );
             this.selectCurrentDiameter(diameter);
           }
-          this.setEditDiameterFirstTime = true;
+          this.firstTimeToEdit = false;
         });
     }
   }
@@ -272,7 +268,7 @@ export class FiltersComponent implements OnInit {
           return;
         }
 
-        if (!this.setEditDiameterFirstTime) {
+        if (this.firstTimeToEdit) {
           this.productStore.dispatch(
             fromPSShellAction.setTrimbleIdEditMode({
               trimbleId: UserConfig.trimbleIdEditMode
