@@ -3,6 +3,7 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
@@ -13,6 +14,8 @@ describe("Duplicate cost center validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
+    await costLibraryCreationPage.addNewCC();
   });
 
   afterAll(async () => {
@@ -20,9 +23,8 @@ describe("Duplicate cost center validations", () => {
   });
 
   it("Test01 - Make sure that the duplicate cost center name error message is not displayed until the user tabs out of the cost center field", async () => {
-    await costLibraryCreationPage.enableMultiPricingToggle();
-    await costLibraryCreationPage.addingANewCCNameByPressingEnterKey();
-    await costLibraryCreationPage.enterDuplicateCostCentername();
+    await browser.sleep(5000);
+    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
@@ -36,22 +38,27 @@ describe("Duplicate cost center validations", () => {
   });
 
   it("Test04 - Create button should be in the disabled state", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(false);
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
   it("Test05 - Cost Center name should be case insensitive", async () => {
-    await costLibraryCreationPage.costCenterCaseInsensitive(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await costLibraryCreationPage.clearCostCenterName();
+    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar.toLocaleLowerCase());
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test06 - Duplicate error message should disappear once the user rectifies the error", async () => {
-    await costLibraryCreationPage.enterNewCostCenter();
+  it("Test06 - Make sure that the create button still remains to be in the disabled state", async () => {
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
+  });
+
+  it("Test07 - Duplicate error message should disappear once the user rectifies the error", async () => {
+    await costLibraryCreationPage.clearCostCenterName();
+    await costLibraryCreationPage.addNewCC();
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test07 - Ensure that the create button is enabled once the user rectifies the duplicate error", async () => {
-    expect(await costLibraryCreationPage.isCreateButtonEnabledDisable()).toBe(true);
+  it("Test08 - Ensure that the create button is enabled once the user rectifies the duplicate error", async () => {
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
 });

@@ -1,10 +1,10 @@
 <div class="container-fluid w-100s m-0 p-0" *transloco="let tl; read:'units'">
   <!--Title-->
   <div id="libraries-title" class="row w-100 m-0">
-    <combo-title title="{{tl('title')}}"
-      isVisibleSearchIcon="true" style="width: 100%">
+    <combo-title title="{{tl('title')}}" isVisibleSearchIcon="true" style="width: 100%">
     </combo-title>
   </div>
+
   <div id="div-units-table" class="box-system" style="background-color:white;">
     <div class="row p-3" style="background-color: white">
       <div class="col">
@@ -12,9 +12,8 @@
           <!-- Title -->
           <breadcrumb class="section-title" [items]="breadcrumbItems"></breadcrumb>
           <!-- Action buttons -->
-          <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="{{tl('addButton')}}" height="2.5em"
-            [disabled]="snackBarIsOpen || hasUnitError"
-            id="add-item" (onButton)="addUnit()">
+          <primary-button class="section-action" charIcon="+" [rightIcon]="false" text="{{tl('addButton')}}"
+            height="2.5em" [disabled]="snackBarIsOpen || hasUnitError" id="add-item" (onButton)="addUnit()">
           </primary-button>
         </section-header>
       </div>
@@ -23,7 +22,8 @@
       <div class="col-auto" style="width:40px;"></div>
       <div class="col-auto" style="width:calc(100% - 100px); cursor: default">
         <div class="row">
-          <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top" title="{{ tl('unitsTableHeader.units') }}">
+          <div id="Units-label" class="col-2 units-header" data-toggle="tooltip" data-placement="top"
+            title="{{ tl('unitsTableHeader.units') }}">
             {{tl('unitsTableHeader.unit')}}
           </div>
           <div id="Aliases-label" class="col-4 pl-2 units-header" data-toggle="tooltip" data-placement="top"
@@ -34,7 +34,8 @@
             title="{{ tl('unitsTableHeader.description') }}">
             {{tl('unitsTableHeader.description')}}
           </div>
-          <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top" title="{{ tl('unitsTableHeader.type') }}">
+          <div id="Type-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
+            title="{{ tl('unitsTableHeader.type') }}">
             {{tl('unitsTableHeader.type')}}
           </div>
           <div id="System-label" class="col-2 pl-2 units-header" data-toggle="tooltip" data-placement="top"
@@ -45,7 +46,7 @@
       </div>
       <div class="col-auto" style="width:40px;"></div>
     </div>
-    <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;">
+    <div class="contanier" style="height: calc(100vh - 270px); overflow-y:auto;" *ngIf="unitsLoaded">
       <div class="row align-items-center w-100 unit-rows m-0" *ngFor="let unit of allUnits | nonDeleted" #divUnitRow>
         <div class="col">
           <hcworkspace-unit-row-container [unit]="unit" [allUnits]="allUnits" [unitTypes]="unitTypes"
@@ -54,6 +55,7 @@
         </div>
       </div>
     </div>
+    <hcworkspace-spinner [loading]="!unitsLoaded"></hcworkspace-spinner>
   </div>
 </div>
 

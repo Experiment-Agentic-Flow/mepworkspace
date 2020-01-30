@@ -64,8 +64,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   showFilter = false;
   filterSource: FilterSource[];
   filterSourceComp = new Array<any>();
+
   get hasCostCenters() {
     return this.library && this.library.costCenters && this.library.costCenters.length > 0;
+  }
+  get existingItems(): Array<ItemVM> {
+    return this.library.items.filter(it => !it.isNewRow);
   }
 
   constructor(
@@ -633,7 +637,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     // Library is loaded already
     this.dataItemCode = new FilterSource("code", this.myTl('filterItemCode'));
     // May just use item codes now that they're unique in a library
-    this.dataItemCode.source = this.library.items;
+    this.dataItemCode.source = this.existingItems;
     // Use ItemVM.code as display
     this.dataItemCode.textName = "code";
     this.dataItemCode.filterFunc = CostLibraryComponent.filterByItemCode;
@@ -657,10 +661,12 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costTypesWithNone = [];
 
     if (this.library.items.length > 0) {
-      const ctNone = new CostTypeVM();
-      ctNone.id = CostLibraryComponent.noneCtId;
-      ctNone.name = this.myTl('filterBlank');
-      this.costTypesWithNone.push(ctNone);
+      if (this.library.items.any(it => Object.keys(it.costs).length == 0)) {
+        const ctNone = new CostTypeVM();
+        ctNone.id = CostLibraryComponent.noneCtId;
+        ctNone.name = this.myTl('filterBlank');
+        this.costTypesWithNone.push(ctNone);
+      }
 
       this.library.systemCostTypes.forEach(ct => {
         if (this.library.itemUsesCostTypeById(ct.id)) {

@@ -10,7 +10,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const librariesPage = new LibrariesPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
-describe("Default WBS chips validations", () => {
+describe("WBS chip - Default validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -25,17 +25,12 @@ describe("Default WBS chips validations", () => {
 
   it("Test01 - WBS bounding box has to be populated with all the available online WBS tables", async () => {
     await browser.sleep(3000);
-    await costLibraryCreationPage.retrieveListOfWBSChipsAndCompareItWithOnlineWBSTables();
-    expect(CLCreationGlobals.wbsChipsList).toEqual(SLTGlobals.onlineWBSTables);
+    await costLibraryCreationPage.retrieveListOfAvailableWBSChipsAndCompareItWithOnlineWBSTables();
+    expect(CLCreationGlobals.availableWBSChipsForSelection).toEqual(SLTGlobals.onlineWBSTables);
   });
 
   it("Test02 - By default, all the WBS chips should be in de-selected state", async () => {
-    expect(await costLibraryCreationPage.isWBSChipUnSelected()).toBe(true);
+    expect(await costLibraryCreationPage.isAllTheAvailableWBSChipsIsInDeselectedState()).toBe(true);
   });
-
-  it("Test03 - Verify that the user should be able to select a chip by clicking on a chip and the respective chip should change to display its selected state", async () => {
-    await costLibraryCreationPage.selectWBSChip(0);
-    expect(await costLibraryCreationPage.isWBSChipSelectedBlue(0)).toBe(true);
-  })
 
 });
