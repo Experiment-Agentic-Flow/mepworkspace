@@ -210,7 +210,7 @@ describe(CosttypesEffects.name, () => {
       const costtype = new CostTypeDto();
       spyOn(serviceStub, 'duplicateCostType').and.returnValue(of(costtype));
 
-      actions = hot('-a-|', { a: new DuplicateCostType(costtype) });
+      actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(hot('-a-|', { a: new CostTypeDuplicated(costtype) }));
     });
 
@@ -220,7 +220,7 @@ describe(CosttypesEffects.name, () => {
       const response = cold('#', null, 'Error' );
       spyOn(serviceStub, 'duplicateCostType').and.returnValue(response);
 
-      actions = hot('-a-|', { a: new DuplicateCostType(costtype) });
+      actions = hot('-a-|', { a: new DuplicateCostType('1') });
       expect(effects.duplicateCostType$).toBeObservable(
         hot('-a-|', { a: new CostTypeDuplicateError('Error') })
       );
