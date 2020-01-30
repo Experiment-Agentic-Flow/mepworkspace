@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
-import 'rxjs/add/operator/map'
+import 'rxjs/add/operator/map';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
@@ -21,13 +21,13 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./cost-type.component.scss']
 })
 export class CostTypeTableComponent implements OnInit, OnDestroy {
-
   readonly breadcrumbItems: [string, string][] = [];
   allCostTypes: EditingCostTypeRow[] = [];
   private unsubscribe = new Subject<void>();
   recentModifiedDate: Date;
   getElementText = this.translation.translate;
   costTypes$ = null;
+  costTypesLoaded: boolean = false;
   dateModified: Date;
   isSidePanel = false;
   showSettingsPanel = false;
@@ -35,14 +35,18 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   duplicatedCostTypeId: string;
 
   disableRowsExceptEditRow(costType: CostTypeVM) {
-    return this.allCostTypes.any(ct => ct.costType.id !== costType.id)
+    return this.allCostTypes.any(ct => ct.costType.id !== costType.id);
   }
 
   @ViewChild('costTypeSettingsPanel', { static: false }) costTypeSettingsPanel: SidePanelComponent;
   @ViewChild('costTypeCantDeleteModal', { static: false }) costTypeCantDeleteModal: BsSimpleModalComponent;
 
-  constructor(private router: Router, public costtypefacade: CosttypesFacade,
-    private readonly _snackbarService: SnackbarService, private translation: TranslocoService) {
+  constructor(
+    private router: Router,
+    public costtypefacade: CosttypesFacade,
+    private readonly _snackbarService: SnackbarService,
+    private translation: TranslocoService
+  ) {
     this.dateModified = new Date();
     this.recentModifiedDate = new Date();
   }
@@ -76,7 +80,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
             if (element) {
               element.focus();
             }
-          }, 0)
+          }, 0);
         }
         this.costtypefacade.clearDuplicatedCostType();
       }
@@ -101,7 +105,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       }
     });
 
-
     this.costtypefacade.restoredCostType$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         let costType = this.allCostTypes.find(costType => costType.costType.id === id);
@@ -114,16 +117,21 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.costtypefacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.costTypesLoaded = true;
+      }
+    });
+
     this.costtypefacade.loadAllCostTypes();
     this.setBreadcrumbs();
 
-    this.translation.langChanges$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
-        this.setBreadcrumbs();
-      });
+    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.setBreadcrumbs();
+    });
 
-    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.setBreadcrumbs();
@@ -139,14 +147,17 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
 
   get hasCostTypeError(): boolean {
     return this.allCostTypes.any(
-      costType => costType.pendingRestore || (!costType.costType.isDeleted && (costType.isNewCostType || costType.costTypeHasError || costType.pendingDelete))
+      costType =>
+        costType.pendingRestore ||
+        (!costType.costType.isDeleted &&
+          (costType.isNewCostType || costType.costTypeHasError || costType.pendingDelete))
     );
   }
 
   addCostType() {
     if (!this.hasCostTypeError) {
       var costType = new CostTypeVM();
-      costType.name = "";
+      costType.name = '';
 
       let costTypeRow = EditingCostTypeRow.fromCostTypeVM(costType);
       this.allCostTypes = [...this.allCostTypes, costTypeRow];
@@ -170,27 +181,30 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     this.breadcrumbItems.push([this.translation.translate('costTypes.breadcrumbTableName'), '']);
   }
 
-
   setUpCostTypes(costTypes: CostTypeDto[]) {
     if (costTypes && costTypes.length > 0) {
       if (this.allCostTypes != null && this.allCostTypes.length > 0) {
         let deletedCostTypes: EditingCostTypeRow[] = [];
-        this.allCostTypes.filter(ec => !ec.isNewCostType).forEach(ec => {
-          let costType = costTypes.find(ct => ct.id === ec.costType.id);
-          if (costType) {
-            ec.costType.loadFromDto(costType);
-            if (!ec.costTypeHasError) {
-              ec.applyVMChanges();
+        this.allCostTypes
+          .filter(ec => !ec.isNewCostType)
+          .forEach(ec => {
+            let costType = costTypes.find(ct => ct.id === ec.costType.id);
+            if (costType) {
+              ec.costType.loadFromDto(costType);
+              if (!ec.costTypeHasError) {
+                ec.applyVMChanges();
+              }
+              costTypes.remove(costType);
+            } else {
+              deletedCostTypes.push(ec);
             }
-            costTypes.remove(costType);
-          } else {
-            deletedCostTypes.push(ec);
-          }
-        });
+          });
 
         if (costTypes.length > 0) {
           costTypes.forEach(u => {
-            let costType = this.allCostTypes.find(ec => ec.name === u.name && ec.isNewCostType && ec.costType.isDeleted !== true);
+            let costType = this.allCostTypes.find(
+              ec => ec.name === u.name && ec.isNewCostType && ec.costType.isDeleted !== true
+            );
             if (costType) {
               costType.isCreateSave = false;
               costType.costType.loadFromDto(u);
@@ -223,7 +237,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     }
   }
 
-
   onUndoDelete(data: EditingCostTypeRow) {
     if (data) {
       let costType = this.allCostTypes.find(costType => costType.costType.id === data.costType.id);
@@ -233,11 +246,17 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  showSnackbar(message: string, messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
+  showSnackbar(
+    message: string,
+    messageType: SnackbarEntryMessageType,
+    actionType: SnackbarEntryActionType,
+    data?: any,
+    action?: any
+  ) {
     if (data && actionType !== SnackbarEntryActionType.None) {
-      this._snackbarService.show("cost-types", messageType, message, actionType, data => action(data), data);
+      this._snackbarService.show('cost-types', messageType, message, actionType, data => action(data), data);
     } else {
-      this._snackbarService.show("cost-types", messageType, message, actionType);
+      this._snackbarService.show('cost-types', messageType, message, actionType);
     }
   }
 
@@ -281,6 +300,9 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
+    return (
+      this._snackbarService.entry != undefined &&
+      this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo
+    );
   }
 }

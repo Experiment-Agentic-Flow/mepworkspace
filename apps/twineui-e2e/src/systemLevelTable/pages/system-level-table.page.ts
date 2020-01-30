@@ -18,6 +18,8 @@ export class SystemLevelTablePage {
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"));
   costTypeTableSubmenu = element(by.id("table-name-cost"));
   unitsTableSubmenu = element(by.id("table-name-units"));
+  wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
+  onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
   public async clickNewTableButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
@@ -63,7 +65,7 @@ export class SystemLevelTablePage {
 
   public async getTheNameOfAnyExistingWBSTable(): Promise<string> {
     await browser.actions().mouseMove(this.wbsTableNames.last());
-    return SLTGlobals.anyExistingWBSTableName = await this.wbsTableNames.first().getText();
+    return SLTGlobals.existingWBSTableName = await this.wbsTableNames.first().getText();
   };
 
   public async getNewTableButtonText(): Promise<string> {
@@ -158,5 +160,15 @@ export class SystemLevelTablePage {
 
   public async clickUnitsTable(): Promise<void> {
     await this.unitsTableSubmenu.click();
+  }
+
+  public async retrieveListOfOnlineWBSTables(): Promise<any> {
+    await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
+      await onlineWBSTable.getText().then(async (text) => {
+        await SLTGlobals.onlineWBSTables.push(text.toLocaleUpperCase());
+      });
+    });
+    await SLTGlobals.onlineWBSTables.sort();
+    return await SLTGlobals.onlineWBSTables;
   }
 }

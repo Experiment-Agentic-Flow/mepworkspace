@@ -405,10 +405,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     private cloneItem: Item;
 
     public onItemFieldChanged(change: { itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object }) {
-        if (this.cloneItem && change.item === this.cloneItem) {
-            const locMsg = this.translation.translate('itemsContainer.snackbar.itemDuplicated');
-            this.showSnackbar(locMsg, SnackbarEntryActionType.None, undefined);
-            this.cloneItem = undefined;
+        if (change.values && change.values["id"]) {
+            if (!this.cloneItem) {
+                this.showSnackbar(this.translation.translate('itemsContainer.snackbar.itemAdded'), SnackbarEntryActionType.None, undefined);
+            }
+            else if (change.item === this.cloneItem) {
+                const locMsg = this.translation.translate('itemsContainer.snackbar.itemDuplicated');
+                this.showSnackbar(locMsg, SnackbarEntryActionType.None, undefined);
+                this.cloneItem = undefined;
+            }
         }
 
         // Relay the message

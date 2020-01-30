@@ -8,9 +8,10 @@ describe('Unitsystems Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createUnitsystems = (id: string, name = ''): UnitSystemDto => ({
+    const createUnitsystems = (id: string, name = '', localizedSystemName = ''): UnitSystemDto => ({
       id,
-      systemName: name || `name-${id}`
+      systemName: name || `name-${id}`,
+      localizedSystemName
     });
     storeState = {
       unitsystems: {

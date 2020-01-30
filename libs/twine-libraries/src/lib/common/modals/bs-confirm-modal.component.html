@@ -1,40 +1,48 @@
 <!-- tabindex is required (-1 or 0) or tab may focus on elements beneath the modal! -->
 <div class="modal" [id]="id" tabindex="-1">
-    <div class="modal-dialog twine-modal-dialog drop-shadow-right" [ngClass]="modalClass" style="margin-top: 300px" [style.width]="width">
-        <div id="dialog-{{id}}" class="modal-content flex-column" style="padding: 24px">
-            <div id="title-{{id}}" class="modal-title flex-column">{{title}}</div>
+  <div class="modal-dialog twine-modal-dialog drop-shadow-right" [ngClass]="modalClass" style="margin-top: 300px"
+    [style.width]="width">
+    <div id="dialog-{{id}}" class="modal-content flex-column" style="padding: 24px">
+      <div id="title-{{id}}" class="modal-title flex-column">{{title}}</div>
 
-            <div id="paragraphs-{{id}}" class="flex-column modal-line">
-                <div style="padding: 15px 0" *ngFor="let para of paragraphs">{{para}}</div>
+      <div id="paragraphs-{{id}}" class="flex-column modal-line">
+        <div style="padding: 15px 0" *ngFor="let para of paragraphs">{{para}}</div>
+      </div>
+
+      <table class="modal-input-outer-div">
+        <tr>
+          <td style="width: 40%;">
+            <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
+          </td>
+          <td style="width: 60%;">
+            <div id="name-text-{{id}}" class="textinput-border" [style.border-bottom]="borderBottom"
+              style="display: flex; width: 82%;">
+              <input type="text" id="logic-{{id}}" class="delete-textinput useEllipses" [(ngModel)]="value"
+                [title]="inputTooltip" [maxlength]="inputLength" (keydown)="onKeyDown($event)" (focus)="focused=true"
+                (focusout)="onFocusOut()" style="width: 100%;"/>
+              <div *ngIf="hasError && isBubbleErrorToolTip" style="padding-top: 15px; padding-right: 16px;">
+                <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+                  (mouseover)="hoverErrorIcon = true;" (mouseout)="hoverErrorIcon = false;"></i>
+              </div>
             </div>
-
-            <table class="modal-input-outer-div">
-                <tr>
-                    <td>
-                        <div id="label-{{id}}" class="modal-input-div">{{inputLabel}}</div>
-                    </td>
-                    <td>
-                        <div id="name-text-{{id}}" style="margin-right: 5px">
-                            <input type="text" id="logic-{{id}}" 
-                                class="delete-textinput useEllipses" [style.border-bottom]="borderBottom" [(ngModel)]="value" [title]="inputTooltip" [maxlength]="inputLength"
-                                (keydown)="onKeyDown($event)" (focus)="focused=true" (focusout)="onFocusOut()">
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>&nbsp;</td>
-                    <td><text-input-error id="{{id}}Error" [code]="errorCode" [args]="errorArgs"></text-input-error></td>
-                </tr>
-            </table>
-
-            <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 10px">
-                <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()"
-                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px"
-                    isColorChanged="true" [id]="'cancel-' + id"></primary-button>
-                    
-                <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
-                    isButtonMedium="true" width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
+            <div class="row">
+              <div class="col">
+                <text-input-error id="{{id}}Error" [code]="errorCode" [args]="errorArgs"
+                  [isBubbleErrorToolTip]="isBubbleErrorToolTip" [focused]="focused" [hoverErrorIcon]="hoverErrorIcon">
+                </text-input-error>
+              </div>
             </div>
-        </div>
+          </td>
+        </tr>
+      </table>
+
+      <div id="buttons-{{id}}" class="modal-footer flex-row d-flex justify-content-between" style="margin-top: 10px">
+        <primary-button [text]="cancelText | uppercase" (onButton)="onCancel()" isButtonMedium="true" width="112px"
+          height="32px" borderRadius="2px" isColorChanged="true" [id]="'cancel-' + id"></primary-button>
+
+        <primary-button [text]="okText | uppercase" [disabled]="okDisabled" (onButton)="onOk()" isButtonMedium="true"
+          width="112px" height="32px" borderRadius="2px" [id]="'ok-' + id"></primary-button>
+      </div>
     </div>
+  </div>
 </div>

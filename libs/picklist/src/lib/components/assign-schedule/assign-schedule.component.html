@@ -4,7 +4,59 @@
   <div class="assign-schedule-copy"> These are the lists defined in your schedule section. <br/> 
     They must be assigned to a system for takeoff. 
   </div>
-  <div class="assign-schedule-list">
+  <div class="assign-schedule-list" cdkDropList>
+    <!-- <dx-data-grid id="assign-schedule-grid" [dataSource]="unassignedScheduleItems$ | async" showRowLines="true">
+      <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
+      <dxi-column caption="Schedule Lists" dataField="name" dataType="string" [width]="343"></dxi-column>
+    </dx-data-grid> -->
+    <div class="items-list-header items-list-row">
+      <div class="check-box-holder">
+        <dx-check-box id="selectAllScheduleItems" [value]="unassignedScheduleItems.length > 0 && (unassignedScheduleItems.length == selectedScheduleItems.length)" 
+          (onValueChanged)="toggleSelectAll($event)">
+        </dx-check-box>
+      </div>
+      <div class="items-list-name">
+        Schedule Lists
+      </div>
+
+    </div>
+
+
+    <div *ngFor="let curItem of unassignedScheduleItems" class="items-list-item" [ngClass]="{ 'selected-row' : selectedScheduleItems.includes(curItem.id) }" 
+      cdkDrag [cdkDragDisabled]="!selectedScheduleItems.includes(curItem.id)">
+
+      <div class="draggable-row items-list-row">
+        <div class="check-box-holder">
+          <dx-check-box [value]="selectedScheduleItems.includes(curItem.id)" (onValueChanged)="selectScheduleItemClick($event, curItem.id)">
+          </dx-check-box>
+        </div>
+        <div class="items-list-name">
+          {{curItem.name}}
+        </div>
+
+        <div *cdkDragPreview class="draggable-row items-list-row dragging-row">
+          <div class="check-box-holder">
+            <dx-check-box [value]="true">
+            </dx-check-box>
+          </div>
+          <div class="items-list-name">
+            {{curItem.name}}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- <div class="undraggable-row">
+        <div class="check-box-holder">
+          <dx-check-box [value]="selectedScheduleItems.includes(curItem.id)" (onValueChanged)="selectScheduleItemClick($event, curItem.id)">
+          </dx-check-box>
+        </div>
+        <div class="items-list-name">
+          {{curItem.name}}
+        </div>
+      </div> -->
+      
+    </div>
 
   </div>
 </div>
