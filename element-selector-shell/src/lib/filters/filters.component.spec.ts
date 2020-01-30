@@ -173,6 +173,74 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
+      [undefined, undefined, 0, undefined, undefined, true],
+      [undefined, [], 0, undefined, undefined, true],
+      [
+        undefined,
+        ['coupling', 'bend'],
+        1,
+        ['en.coupling', 'en.bend'],
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' }
+        ],
+        true
+      ],
+      [
+        'bend',
+        ['coupling', 'bend'],
+        1,
+        ['en.coupling', 'en.bend'],
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' }
+        ],
+        true
+      ],
+      [
+        'flowpath',
+        ['coupling', 'bend'],
+        1,
+        ['en.coupling', 'en.bend'],
+        [
+          { id: 'bend', name: 'en.bend' },
+          { id: 'coupling', name: 'en.coupling' }
+        ],
+        false
+      ]
+    )
+    .it(
+      'populateAndTranslateCategories',
+      (
+        fitting,
+        untranslatedCategories,
+        selectTranslateCalledTimes,
+        translatedCategories,
+        expectedCategories,
+        expectedIsFitting
+      ) => {
+        spyOn(
+          (component as any).translocoService,
+          'selectTranslate'
+        ).and.returnValue(of(translatedCategories));
+        component.categories = undefined;
+        component.isFitting = true;
+
+        (component as any).populateAndTranslateCategories(
+          untranslatedCategories,
+          fitting
+        );
+
+        expect(
+          (component as any).translocoService.selectTranslate
+        ).toHaveBeenCalledTimes(selectTranslateCalledTimes);
+        expect(component.categories).toEqual(expectedCategories);
+        expect(component.isFitting).toEqual(expectedIsFitting);
+      }
+    );
+
+  using
+    .cases(
       // undefined fitting
       [undefined, undefined, 0],
       // undefined initial fitting

@@ -13,7 +13,8 @@ import * as actions from '../+state/es-shell.actions';
 import {
   categories,
   MeasureUnit,
-  UtilsService
+  UtilsService,
+  pipeCategories
 } from '@contentselectorworkspacenew/es/util';
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
@@ -335,28 +336,33 @@ describe('ESEffects', () => {
     );
   });
 
-  it('loadFittings$', () => {
-    actions$ = hot('-a', {
-      a: actions.initializeFilters({ editComponent: null })
-    });
+  using
+    .cases(
+      [null, 'Tee'],
+      [{ attributeSets: { item: { data: { category: 'BEND' } } } }, 'bend']
+    )
+    .it('loadFittings$', (editComponent, expectedNewFitting) => {
+      actions$ = hot('-a', {
+        a: actions.initializeFilters({ editComponent })
+      });
 
-    const service = TestBed.get(FiltersService);
-    spyOn(service, 'loadCategories').and.returnValue(
-      of({
-        categoriesList: ['Bend', 'Double Tee'],
-        defaultFitting: 'Tee'
-      })
-    );
-
-    expect(esEffects.loadFittings$).toBeObservable(
-      hot('-a', {
-        a: actions.loadFittingsSuccess({
-          fittingsList: ['Bend', 'Double Tee'],
-          newFitting: 'Tee'
+      const service = TestBed.get(FiltersService);
+      spyOn(service, 'loadCategories').and.returnValue(
+        of({
+          categoriesList: ['Bend', 'Double Tee'],
+          defaultFitting: 'Tee'
         })
-      })
-    );
-  });
+      );
+
+      expect(esEffects.loadFittings$).toBeObservable(
+        hot('-a', {
+          a: actions.loadFittingsSuccess({
+            fittingsList: ['Bend', 'Double Tee'],
+            newFitting: expectedNewFitting
+          })
+        })
+      );
+    });
 
   it('loadFittings - throw error', () => {
     actions$ = hot('-a', {
@@ -371,19 +377,25 @@ describe('ESEffects', () => {
     );
   });
 
-  it('loadSelectablePropertiesHeader$', () => {
-    actions$ = hot('a', {
-      a: actions.changeFitting({ newFitting: 'coupling' })
-    });
+  using
+    .cases(
+      ['flowpath', pipeCategories.get('flowpath')],
+      ['coupling', categories.get('coupling')],
+      ['notavalidcategory', categories[0]]
+    )
+    .it('loadSelectablePropertiesHeader$', (newFitting, expectedCategory) => {
+      actions$ = hot('a', {
+        a: actions.changeFitting({ newFitting })
+      });
 
-    expect(esEffects.loadSelectablePropertiesHeader$).toBeObservable(
-      hot('a', {
-        a: actions.loadSelectablePropertiesHeaderSuccess({
-          selectablePropertiesHeader: categories.get('coupling')
+      expect(esEffects.loadSelectablePropertiesHeader$).toBeObservable(
+        hot('a', {
+          a: actions.loadSelectablePropertiesHeaderSuccess({
+            selectablePropertiesHeader: expectedCategory
+          })
         })
-      })
-    );
-  });
+      );
+    });
 
   it('loadSelectablePropertiesHeader$ -throw error', () => {
     actions$ = of(actions.changeFitting({ newFitting: 'coupling' }));
@@ -411,30 +423,33 @@ describe('ESEffects', () => {
       })
     );
   });
-
-  it('loadEditComponent$', () => {
-    actions$ = hot('-a', {
-      a: actions.loadToBeEditedComponent({
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
-      })
-    });
-
-    const service = TestBed.get(DataAccessMsdsService);
-    spyOn(service, 'getProductById').and.returnValue(
-      of({ id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} })
-    );
-
-    expect(esEffects.loadEditComponent$).toBeObservable(
-      hot('-a', {
-        a: actions.loadToBeEditedComponentSuccess({
-          editComponent: {
-            id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
-            catalogArticle: {}
-          }
+  using
+    .cases(
+      [
+        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
+        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
+      ],
+      [[], null],
+      [null, null]
+    )
+    .it('loadEditComponent$', (product, editComponent) => {
+      actions$ = hot('-a', {
+        a: actions.loadToBeEditedComponent({
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
-      })
-    );
-  });
+      });
+
+      const service = TestBed.get(DataAccessMsdsService);
+      spyOn(service, 'getProductById').and.returnValue(of(product));
+
+      expect(esEffects.loadEditComponent$).toBeObservable(
+        hot('-a', {
+          a: actions.loadToBeEditedComponentSuccess({
+            editComponent
+          })
+        })
+      );
+    });
 
   it('loadEditComponentFail$', () => {
     actions$ = hot('a', {
@@ -449,4 +464,22 @@ describe('ESEffects', () => {
       })
     );
   });
+  using
+    .cases(
+      [actions.loadToBeEditedComponentSuccess({ editComponent: null })],
+      [actions.loadToBeEditedComponentFail({ error: {} })]
+    )
+    .it('initializeFilters$', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
+
+      expect(esEffects.initializeFilters$).toBeObservable(
+        hot('-a', {
+          a: actions.initializeFilters({
+            editComponent: undefined
+          })
+        })
+      );
+    });
 });
