@@ -10,6 +10,7 @@ import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 const jsonCommon = require('../../common/testData/data.json');
 
 const itemsPage = new ItemsPage();
+const jsonClCreation = require('../../costLibraryCreationWizard/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
@@ -139,6 +140,15 @@ export class CostLibraryCreationPage {
   public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
+  };
+
+  public async enterCostLibraryname(): Promise<void> {
+    await this.costLibraryName.sendKeys(generateUniqueName());
+  };
+
+  public async enterCostCentername(): Promise<void> {
+    await this.costCenterTextInput.clear();
+    await this.costCenterTextInput.sendKeys(jsonClCreation.inputText.costCenterName);
   };
 
   public async getNameErrorString(): Promise<string> {
