@@ -82,7 +82,7 @@ describe('ScheduleItemsService', () => {
     });
   });
 
-  describe('Save Schedule Item', ()=> {
+  describe('Save Schedule Item Type', ()=> {
     it('should make a request to the correct API endpoint with the item type to be saved', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
       config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
@@ -95,6 +95,21 @@ describe('ScheduleItemsService', () => {
       const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitemtype');
       expect(req.request.body).toEqual({ id: 'schedule-item-type-id', name: 'item-type' });
       expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('Delete Schedule Item', ()=> {
+    it('should make a request to the correct correct API endpoint with the item id to be deleted', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.deleteScheduleItem('scheduleitem-id').subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id');
+      expect(req.request.method).toEqual('DELETE');
     });
   });
 });
