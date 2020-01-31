@@ -1,10 +1,8 @@
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule, MatFormFieldModule, MatInputModule, MatCardModule } from '@angular/material';
 
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import {MatCheckboxModule} from '@angular/material/checkbox';
 import { RouterModule } from '@angular/router';
 import { ProdesignSpdFormComponent } from '../../../../../libs/designsuite-libraries/src/lib/prodesign-spd-form/prodesign-spd-form.component';
 import { AppComponent } from './app.component';
@@ -25,13 +23,7 @@ import { AppComponent } from './app.component';
          pathMatch: 'full'
        }
      ]),
-    
-    MatButtonModule,
-    MatCheckboxModule,
-    MatFormFieldModule,
-    MatInputModule,
-    ReactiveFormsModule,
-    MatCardModule, 
+    ReactiveFormsModule, 
     NgbModule
   ],
   providers: [],
