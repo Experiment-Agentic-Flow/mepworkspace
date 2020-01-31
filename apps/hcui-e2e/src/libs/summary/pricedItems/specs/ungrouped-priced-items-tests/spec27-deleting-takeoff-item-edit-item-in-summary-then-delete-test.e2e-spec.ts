@@ -52,7 +52,7 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 189);
         await navigateToSummaryPage();
         done();
     })
@@ -71,7 +71,7 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
 
         await browser.refresh();
 
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 555);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 555);
 
         await navigateToSummaryPage();
 

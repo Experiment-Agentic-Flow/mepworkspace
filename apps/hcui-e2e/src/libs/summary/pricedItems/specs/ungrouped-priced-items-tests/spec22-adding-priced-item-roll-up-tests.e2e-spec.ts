@@ -62,7 +62,7 @@ describe('Spec22 - Ungrouped Priced Items - Adding priced items from takeoff tes
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.Labor, dataArray[0].updatedLabor);
 
         await navigateToTicksheetPage();
-        await addMoreTakeoffItems('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',110.00);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',110.00);
 
         await navigateToSummaryPage();
 
