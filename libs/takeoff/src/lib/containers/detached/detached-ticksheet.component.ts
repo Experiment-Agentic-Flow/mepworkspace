@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
   AuditTrailRecord,
   TakeoffFacade,
@@ -19,7 +19,8 @@ import { combineLatest, Observable } from 'rxjs';
 @Component({
   selector: 'mep-detached-ticksheet',
   templateUrl: './detached-ticksheet.component.html',
-  styleUrls: ['./detached-ticksheet.component.css']
+  styleUrls: ['./detached-ticksheet.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 
 //devnote: this component is in play only when the canvas is not present
