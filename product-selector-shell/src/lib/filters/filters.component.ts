@@ -21,6 +21,7 @@ import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 @Component({
   selector: 'app-filters',
@@ -245,6 +246,7 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdowns
    */
   resetSearchTextOnCloseDropdown(element: any) {
+    element.text = stringEmpty;
     if (element.instance.element() === this.currentElement) {
       this.inputStartsWith = true;
       this.removeMarginDropdown();
@@ -318,11 +320,13 @@ export class FiltersComponent implements OnInit {
   }
 
   public displayRedBorder(event: any): boolean {
-    return (
+    // there are cases where the expression cannot be evaluated and returns undefined, so we make an additional check
+    const shouldDisplay =
+      event &&
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith
-    );
+      !this.inputStartsWith;
+    return shouldDisplay ? shouldDisplay : false;
   }
 }
