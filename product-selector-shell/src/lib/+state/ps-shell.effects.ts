@@ -185,13 +185,17 @@ export class PSEffects {
       switchMap(([action, store]) =>
         this.dataService.getProductById(action.trimbleId).pipe(
           map(productQueryResult =>
-            actions.loadProductSuccess({
-              product: ProductListHelper.parseEntity(
-                productQueryResult,
-                store.manufacturers,
-                this.dataService
-              )
-            })
+            productQueryResult && productQueryResult.length !== 0
+              ? actions.loadProductSuccess({
+                  product: ProductListHelper.parseEditProduct(
+                    productQueryResult,
+                    store.manufacturers,
+                    this.dataService
+                  )
+                })
+              : actions.loadProductSuccess({
+                  product: null
+                })
           )
         )
       ),

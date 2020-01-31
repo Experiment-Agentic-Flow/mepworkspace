@@ -123,23 +123,26 @@ describe('PSEffects', () => {
       })
     );
   });
-
-  it('loadProduct', () => {
-    actions$ = hot('-a', {
-      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
-    });
-    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
-      cold('a', { a: StateMocks.productQueryResult })
-    );
-    spyOn(ProductListHelper, 'parseEntity').and.returnValue(StateMocks.product);
-    expect(psEffects.loadProduct$).toBeObservable(
-      hot('-a', {
-        a: actions.loadProductSuccess({
-          product: StateMocks.product
+  using
+    .cases([StateMocks.productQueryResult, StateMocks.product], [null, null])
+    .it('loadProduct', (queryResult, expectedProduct) => {
+      actions$ = hot('-a', {
+        a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+      });
+      spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
+        cold('a', { a: queryResult })
+      );
+      spyOn(ProductListHelper, 'parseEditProduct').and.returnValue(
+        expectedProduct
+      );
+      expect(psEffects.loadProduct$).toBeObservable(
+        hot('-a', {
+          a: actions.loadProductSuccess({
+            product: expectedProduct
+          })
         })
-      })
-    );
-  });
+      );
+    });
 
   it('loadProduct - throw error', () => {
     actions$ = hot('-a', {

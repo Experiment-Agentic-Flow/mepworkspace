@@ -23,6 +23,7 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from '../+state/state.mocks';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 const mockedState = {
   Error: {
@@ -119,7 +120,7 @@ describe('ProductListComponent', () => {
   using
     .cases([of(ProductListMocks.manufacturersList)], [of([])])
     .it('setManufacturersList', manufacturersList => {
-      spyOn(component as any, 'setEditProduct').and.callFake(() => {});
+      spyOn(component as any, 'setEditProduct');
 
       store.setState({
         ...mockedState,
@@ -144,8 +145,14 @@ describe('ProductListComponent', () => {
   });
 
   using
-    .cases([null], [undefined], [StateMocks.product])
-    .it('setEditProduct', editProduct => {
+    .cases(
+      [null, undefined, 0],
+      [undefined, ProductListMocks.manufacturersList, 1],
+      [StateMocks.product, ProductListMocks.manufacturersList, 1]
+    )
+    .it('setEditProduct', (editProduct, manufacturersList, callGetEntities) => {
+      spyOn(component as any, 'getEntities');
+
       store.setState({
         ...mockedState,
         Products: {
@@ -153,33 +160,75 @@ describe('ProductListComponent', () => {
           editProduct
         }
       });
-
+      component.manufacturersList = manufacturersList;
       // TODO: view if is necessarry call this function
       component.setEditProduct();
 
       expect(component.editProduct).toBe(editProduct);
+      expect((component as any).getEntities).toHaveBeenCalledTimes(
+        callGetEntities
+      );
     });
 
   using
     .cases(
-      [ProductListMocks.filterStoreMockWithSelectedCategory, true],
-      [ProductListMocks.filterStoreMockWithNullSelectedCategory, false]
+      [
+        ProductListMocks.filterStoreMockWithSelectedCategory,
+        true,
+        undefined,
+        undefined,
+        1
+      ],
+      [
+        ProductListMocks.filterStoreMockWithNullSelectedCategory,
+        false,
+        undefined,
+        undefined,
+        1
+      ],
+      [
+        ProductListMocks.filterStoreMockWithNullSelectedCategory,
+        true,
+        'trimbleId',
+        ProductListMocks.parsedProduct,
+        1
+      ],
+      [
+        ProductListMocks.filterStoreMockWithNullSelectedDiameter,
+        true,
+        'trimbleId',
+        ProductListMocks.parsedProduct,
+        0
+      ]
     )
-    .it('getEntities with selectedCategory', (filterStore, isDataGridNull) => {
-      spyOn(component as any, 'setCustomStore').and.returnValues(
-        new CustomStore()
-      );
-      spyOn((component as any).filtersStore, 'pipe').and.returnValues(
-        of(filterStore)
-      );
+    .it(
+      'getEntities with selectedCategory',
+      (
+        filterStore,
+        isDataGridNull,
+        userConfigTrimbleId,
+        editProduct,
+        callsSetCustomStore
+      ) => {
+        spyOn(component as any, 'setCustomStore').and.returnValues(
+          new CustomStore()
+        );
+        spyOn((component as any).filtersStore, 'pipe').and.returnValues(
+          of(filterStore)
+        );
+        UserConfig.trimbleIdEditMode = userConfigTrimbleId;
+        component.editProduct = editProduct;
 
-      component.dataGrid = isDataGridNull ? null : component.dataGrid;
+        component.dataGrid = isDataGridNull ? null : component.dataGrid;
 
-      (component as any).getEntities();
+        (component as any).getEntities();
 
-      expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
-      expect((component as any).setCustomStore).toHaveBeenCalledTimes(1);
-    });
+        expect((component as any).filtersStore.pipe).toHaveBeenCalledTimes(1);
+        expect((component as any).setCustomStore).toHaveBeenCalledTimes(
+          callsSetCustomStore
+        );
+      }
+    );
 
   using
     .cases(ProductListMocks.componentWithDataNode, { data: [] })

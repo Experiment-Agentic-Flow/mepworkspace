@@ -47,6 +47,32 @@ describe('ProductListHelper', () => {
     );
   });
 
+  using
+    .cases(
+      [
+        ProductListMocks.componentResults,
+        ProductListMocks.manufacturersList,
+        null
+      ],
+      [
+        ProductListMocks.componentResultsWithValidManufacturer,
+        ProductListMocks.manufacturersList,
+        ProductListMocks.parsedProduct
+      ]
+    )
+    .it(
+      'parseEditProduct without manufacturer list',
+      (queryResult, manufacturerList, expectedResult) => {
+        const result = ProductListHelper.parseEditProduct(
+          queryResult,
+          manufacturerList,
+          dataService
+        );
+
+        expect(result).toEqual(expectedResult);
+      }
+    );
+
   it('parseEntities with manufacturer list', () => {
     const result = ProductListHelper.parseEntities(
       ProductListMocks.manufacturerQueryResult,

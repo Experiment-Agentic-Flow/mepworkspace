@@ -7,6 +7,7 @@ import * as PSActions from './ps-shell.actions';
 import { using } from 'jasmine-test-cases';
 import { StateMocks } from './state.mocks';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import { TestBed } from '@angular/core/testing';
 
 describe('PSShell reducer', () => {
   describe('TrimbleId', () => {
@@ -862,5 +863,9 @@ describe('PSShell reducer', () => {
       const results = PsShellReducer.getEditProduct(StateMocks.storeState);
       expect(results).toEqual(StateMocks.storeState.Products.editProduct);
     });
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
   });
 });

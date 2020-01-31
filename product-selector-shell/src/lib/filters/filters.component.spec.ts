@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import '@contentselectorworkspacenew/shared/set-extend';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
 import { FiltersComponent } from './filters.component';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 
 import {
   FilterItem,
@@ -126,12 +127,32 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
+      [{ value: 'DN12', sortingValue: 132 }, 132],
+      [undefined, undefined],
+      [null, undefined],
+      [{ value: '120 mm', sortingValue: null }, undefined]
+    )
+    .it(
+      'Select current diameter ',
+      (diameter: Value, expectDiameterValue: number) => {
+        spyOn((component as any).filtersStore, 'dispatch');
+
+        (component as any).selectCurrentDiameter(diameter);
+
+        expect((component as any).filtersStore.dispatch).toHaveBeenCalledWith(
+          fromPSShellAction.changeDiameter({ newDiameter: expectDiameterValue })
+        );
+      }
+    );
+
+  using
+    .cases(
       [
         FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.editProduct,
         undefined,
-        true,
+        false,
         0
       ],
       [
@@ -139,7 +160,7 @@ describe('FiltersComponent', () => {
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.editProduct,
         undefined,
-        false,
+        true,
         1
       ],
       [
@@ -147,7 +168,7 @@ describe('FiltersComponent', () => {
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.editProductWithAExistingDiameter,
         FiltersComponentDataMocks.currentDimaeter,
-        false,
+        true,
         1
       ],
       [
@@ -186,7 +207,7 @@ describe('FiltersComponent', () => {
         setEditDiameterFirstTime,
         callsSelectCurrentDiameter
       ) => {
-        component.setEditDiameterFirstTime = setEditDiameterFirstTime;
+        component.firstTimeToEdit = setEditDiameterFirstTime;
         spyOn(component as any, 'selectCurrentDiameter').and.callThrough();
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
@@ -242,13 +263,13 @@ describe('FiltersComponent', () => {
       [
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.manufacturers,
-        false,
+        true,
         1
       ],
       [
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.manufacturers,
-        true,
+        false,
         0
       ]
     )
@@ -260,9 +281,9 @@ describe('FiltersComponent', () => {
         setEditDiameterFirstTime,
         callProduct
       ) => {
-        component.setEditDiameterFirstTime = setEditDiameterFirstTime;
+        component.firstTimeToEdit = setEditDiameterFirstTime;
         spyOn((component as any).productStore, 'dispatch');
-        spyOn(component as any, 'preselectDiameter');
+        spyOn(component as any, 'preselectDiameter').and.callFake(() => {});
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
           Filters: {
@@ -616,21 +637,7 @@ describe('FiltersComponent', () => {
   using
     .cases(
       [{ value: '120', sortingValue: 132 }, null, 1],
-      [
-        { value: '120', sortingValue: 132 },
-        { value: '120', sortingValue: 132 },
-        0
-      ],
-      [
-        { value: '120', sortingValue: 132 },
-        { value: '70', sortingValue: 82 },
-        1
-      ],
-      [
-        { value: '120', sortingValue: null },
-        { value: '70', sortingValue: 82 },
-        1
-      ],
+
       [{ value: '120', sortingValue: null }, undefined, 1],
       [null, { value: '70', sortingValue: 82 }, 1],
       [null, undefined, 0]
@@ -638,18 +645,14 @@ describe('FiltersComponent', () => {
     .it(
       'test select diameter value changed event',
       (value, previousValue, expectedNumberOfCalls) => {
-        spyOn((component as any).filtersStore, 'dispatch').and.callFake(
-          () => {}
-        );
+        spyOn(component as any, 'selectCurrentDiameter');
 
         const event = {
           value,
           previousValue
         };
         component.selectDiameter(event);
-
-        expect((component as any).filtersStore).toBeTruthy();
-        expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(
+        expect((component as any).selectCurrentDiameter).toHaveBeenCalledTimes(
           expectedNumberOfCalls
         );
       }
