@@ -8,6 +8,7 @@
   "quantity": "Quantity",
   "labor": "Labor",
   "start": "Start",
+  "continue": "Continue",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -41,6 +42,7 @@
     "measurementUnits": "Measurement Units",
     "createEstimateButton": "Create estimate",
     "saveEstimateButton": "Save estimate",
+    "estimateNameLength": "Estimate name cannot exceed 100 characters",
     "estimateNameRequired": "Estimate name is required",
     "estimatorNameRequired": "Estimator name is required",
     "invalidFormatDateAndTime": "The date must have the following format: mm/dd/yyyy",
@@ -144,7 +146,9 @@
   },
   "systems": {
     "title": "Define your systems",
+    "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
+    "addSystem":  "Add system",
     "addThisSystem": "Add this system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
@@ -185,6 +189,7 @@
     "countBased": "Count based",
     "lengthBased": "Length based",
     "symbolRequiredValidation": "Symbol is required",
+    "symbolUniqueValidation": "Symbol must be unique",
     "descriptionRequiredValidation": "Description is required",
     "itemTypeRequiredValidation": "Item type is required",
     "quantityTypeRequiredValidation": "Quantity type is required",
@@ -192,7 +197,10 @@
     "priceRangeValidation": "Price must be a number between 0.00 and 99999.00",
     "symbolPlaceholder": "Enter a symbol",
     "descriptionPlaceholder": "Enter a description",
-    "itemTypePlaceholder": "Enter an item type"
+    "itemTypePlaceholder": "Enter an item type",
+    "loadError": "Schedule items could not be loaded",
+    "saveError": "Schedule item could not be saved",
+    "exportScheduleItems": "Export schedule items"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -295,6 +303,7 @@
       "rentalRateRequiredhMessage": "Rental Rate is a required value",
       "overheadMessage": "Overhead must be a number between 0 and 100",
       "deleteEquipment": "Delete Equipment",
+      "rateType": "Rate Type",
       "rentalLength": "Rental Length",
       "rentalRate": "Rental Rate",
       "equipmentInitialCost": "Equipment Initial Cost",
@@ -312,21 +321,23 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },
+  },  
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
     "startTakeoff": "Start Takeoff",
-    "endTakeoff": "End Takeoff",
-    "searchTakeoff": "Search takeoff...",
+    "endTakeoff": "Done",
+    "cancelTakeoff": "Done",
+    "searchTakeoff": "Search takeoff",
     "createNewSize": "Create New Size",
+    "enterSystem": "Select Item",
     "enterItem": "Enter Item",
     "searchAndCreateItem": "Search and Create Item",
     "select": "Select...",
     "search": "Search",
     "grid": {
       "picklist": "Takeoff List",
-      "itemDescription": "Item Description",
+      "itemDescription": "Item",
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
@@ -345,7 +356,7 @@
     "customItem": {
       "createNewItem": "Create new item",
       "enterName": "Enter name",
-      "choosePicklist": "Choose Picklist",
+      "choosePicklist": "Choose Takeoff List",
       "jobItemRequired": "Job Item is required",
       "itemName": "Item name",
       "itemNameRequired": "Item name is required",
@@ -361,11 +372,11 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },
+  },  
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
-    "addTakeoffText": "Click the canvas to add item quantity or type at the right.",
+    "addTakeoffText": "Click the drawing to take off items\n or type a quantity in the table.",
     "drawingScaleMessage": "You must set your drawing scale before you ",
     "canBeginTakeoff": "can begin takeoff",
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
@@ -377,9 +388,9 @@
       "qty": "Qty"
     },
     "footer": {
-      "collapse": "Collapse",
-      "expand": "Expand",
-      "fullscreen": "Fullscreen",
+      "collapse": "Hide List",
+      "expand": "View List",
+      "fullscreen": "Detailed View",
       "scale": "Scale",
       "edit": "Edit",
       "rotate": "Rotate",
@@ -407,7 +418,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  },
+  }, 
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -418,15 +429,10 @@
     "system": "System",
     "drawing": "Drawing",
     "removeSystemBreakdown": "Remove System Breakdown?",
-    "switchToDrawing": "Switch to Drawing Breakdown?",
     "removeDrawingBreakdown": "Remove Drawing Breakdown?",
-    "switchToSystem": "Switch to System Breakdown?",
     "removeBreakdown": "Remove Breakdown",
     "removingYourSystem": "Removing your system breakdown will clear out any factoring changes you have made with that breakdown.",
     "removingYourDrawing": "Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.",
-    "switchBreakdownBtn": "Switch Breakdown",
-    "switchingToSystem": "Switching to system breakdown will clear out any factoring changes you have made within the current breakdown.",
-    "switchingToDrawing": "Switching to drawing breakdown will clear out any factoring changes you have made within the current breakdown.",
     "factorGrids": {
       "initialHours": "Initial Hours",
       "globalFactor": "Global Factor",
@@ -448,11 +454,21 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  },
+  }, 
   "status": {
     "draft": "Draft",
     "lost": "Lost",
     "pending": "Pending",
     "won": "Won"
+  },
+  "region": {
+    "UK": "United Kingdom",
+    "US": "United States",
+    "CA": "Canada",
+    "selectBoxText": "Please select your region",
+    "selectBoxTextReadOnly": "Region already selected as ",
+    "title": "Please select your region",
+    "description": "This impacts the way that you will be using TruEst.",
+    "validationMessage": "You need to select a region before starting!"
   }
 }

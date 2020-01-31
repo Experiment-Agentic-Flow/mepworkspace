@@ -530,26 +530,26 @@
         }
       }
     },
-    "scheduleitems": {
-      "root": "libs/scheduleitems",
-      "sourceRoot": "libs/scheduleitems/src",
+    "schedule-items": {
+      "root": "libs/schedule-items",
+      "sourceRoot": "libs/schedule-items/src",
       "projectType": "library",
       "prefix": "mep",
       "architect": {
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/scheduleitems/src/test.ts",
-            "tsConfig": "libs/scheduleitems/tsconfig.spec.json",
-            "karmaConfig": "libs/scheduleitems/karma.conf.js"
+            "main": "libs/schedule-items/src/test.ts",
+            "tsConfig": "libs/schedule-items/tsconfig.spec.json",
+            "karmaConfig": "libs/schedule-items/karma.conf.js"
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/scheduleitems/tsconfig.lib.json",
-              "libs/scheduleitems/tsconfig.spec.json"
+              "libs/schedule-items/tsconfig.lib.json",
+              "libs/schedule-items/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**"

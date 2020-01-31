@@ -29,9 +29,9 @@ export interface TwinePersistConfig {
     trialproductSKU: string;
     licenseURIv2: string;
     authenticationURIv2: string;
-    featureFlagURI: string;
-
+    featureFlagURI: string;   
     takeoffV2_URI: string;
     useTakeoffV2: boolean;
     logRocketProjectId: string;
+    companySettingsURI: string;
 }

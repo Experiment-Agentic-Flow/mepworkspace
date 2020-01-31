@@ -106,7 +106,7 @@ describe('WbsSettingsLevelComponent', () => {
     component.hierarchyLevel.nameLogic.validateBlur();
 
     component.setHierarchyLevel = hierarchyLevels[2];
-    hierarchyLevels[1].nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+    hierarchyLevels[1].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
     component.hierarchyLevel.nameLogic.validateBlur();
   });
 });

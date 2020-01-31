@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, statusRecord, draft } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, Region } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -45,6 +45,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
+  region: Region;
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -62,7 +64,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
+    private authFacade: AuthFacade, private licenseFacade: LicenseFacade, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
+    private customerFacade: CustomerFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
@@ -73,6 +76,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    customerFacade.region$.pipe(take(1)).subscribe((region) => this.region = region);
 
     this.isExistingEstimate = this.estimateViewModel && this.estimateViewModel.id !== undefined;
 
@@ -222,6 +227,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     if (this.estimateViewModel.laborUnits === LaborUnits.MCAALabor) {
       this.estimateViewModel.mcaaLaborChosen = true;
     }
+
+    this.estimateViewModel.region = this.region;
 
     // UPDATE
     if (result) {

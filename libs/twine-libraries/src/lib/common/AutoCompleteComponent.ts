@@ -189,7 +189,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
                     if (ret > 0) {
                         this.gotSuggestions();
                     } else {
-                        this.textInput.errorCode = "FieldDataError_NoMatchesFound"
+                        this.textInput.errorCode = "noMatchesFound"
                     }
                 } else {
                     this.gotSuggestions();
@@ -201,8 +201,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     onRightIconClick() {
         this.visible = !this.visible;
         if (this.visible) {
-            let input = document.getElementById(`${this.id}Input`);
+            // Force reload
+            this.searchProvider.reloadSuggestions();
 
+            let input = document.getElementById(`${this.id}Input`);
             if (input) {
                 input.focus();
             }
@@ -217,7 +219,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     private hideDropdown() {
-        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key 
+        // If inputs like yards find no results, then the dropdown won't open when clicking arrow or pressing down key
         // May show "No unit found"; may treat clicking arrow differently than clicking input where the former shows whole list
         // but the latter shows matching ones
         // If it can't open again once closed, try these

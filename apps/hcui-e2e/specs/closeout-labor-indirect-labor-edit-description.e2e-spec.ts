@@ -48,10 +48,14 @@ describe('Closeout Labor Indirect Labor Edit Description HON-1698', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
+
+                let application = 'hcui-e2e';
+
+                let folder = 'specs';
                 
                 let specName = 'closeout-labor-indirect-labor-edit-description.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

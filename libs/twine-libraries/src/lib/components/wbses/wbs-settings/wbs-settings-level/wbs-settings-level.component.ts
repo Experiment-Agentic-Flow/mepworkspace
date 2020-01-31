@@ -5,6 +5,7 @@ import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinpu
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsCreationComponentConsts } from '../../../costlibraries/wbs-create/wbs-create.component';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'hcworkspace-wbssettingslevel',
@@ -28,14 +29,14 @@ export class WbsSettingsLevelComponent {
 
   public consts = WbsCreationComponentConsts;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) { }
 
   validateHierarchyLevelKey(): boolean {
     if (
       this.hierarchyLevel.nameLogic.value != null &&
       this.hierarchyLevel.nameLogic.value.length > this.consts.maxLengths.wbsTypeName
     ) {
-      this.hierarchyLevel.nameLogic.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.hierarchyLevel.nameLogic.errorCode = 'fieldMustBeFewerChars';
       this.hierarchyLevel.nameLogic.errorArgs = { maxLength: this.consts.maxLengths.wbsTypeName };
 
       return false;
@@ -49,7 +50,7 @@ export class WbsSettingsLevelComponent {
     this.hierarchyLevel.nameLogic.setValueDirect(this.hierarchyLevel.name || '');
 
     let groupedHierarchyLevel = this.hierarchyLevels
-      .filter(hl => hl.name && !(hl.nameLogic.errorCode == 'FieldDataError_FieldMustBeFewerChars'))
+      .filter(hl => hl.name && !(hl.nameLogic.errorCode == 'fieldMustBeFewerChars'))
       .reduce((r, a) => {
         r[a.name.toLocaleLowerCase()] = r[a.name.toLocaleLowerCase()] || [];
         r[a.name.toLocaleLowerCase()].push(a);
@@ -64,14 +65,14 @@ export class WbsSettingsLevelComponent {
 
         if (hl && !hl.nameLogic.hasError) {
           if (hls.filter(hl => hl.nameLogic.hasError).length < hls.length - 1) {
-            hl.nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+            hl.nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
           }
         } else {
           if (hls.filter(hl => hl.nameLogic.hasError).length == hls.length) {
             hls[0].nameLogic.errorCode = '';
             let i = 0;
             for (i = 1; i < hls.length; i++) {
-              hls[i].nameLogic.errorCode = 'FieldDataError_WbsHierarchyLevelAlreadyExists';
+              hls[i].nameLogic.errorCode = 'wbsHierarchyLevelAlreadyExists';
             }
           }
         }
@@ -86,14 +87,15 @@ export class WbsSettingsLevelComponent {
   hierarchyLevelFocusOut(event: FocusEvent) {
     if (event != null) {
       if (!this.hierarchyLevel.nameLogic.hasValue) {
-        this.hierarchyLevel.nameLogic.setValueDirect('Level ' + this.hierarchyLevel.levelNo);
+        this.hierarchyLevel.nameLogic.setValueDirect(this.translation.translate<string>('wbs.settingLevel.settingLevelValue', { value: this.hierarchyLevel.levelNo}));
         this.validateHierarchyLevelBlur();
 
         if (this.hierarchyLevel.nameLogic.hasError) {
-          let element = this.textInput.input.nativeElement;
-
-          if (element) {
-            element.focus();
+          if (this.textInput && this.textInput.input) {
+            let element = this.textInput.input.nativeElement;
+            if (element) {
+              element.focus();
+            }
           }
         }
       }

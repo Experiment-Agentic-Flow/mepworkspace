@@ -14,6 +14,8 @@ export class SystemLevelTablePage {
   wbsOption = element(by.css("ul[id='system-new-tableList'] li a"));
   expandCollapseIcon = element.all(by.id("grid-icon-button"));
   wbsTableNames = element.all(by.css("div[id*='table-name-wbsType']"))
+  wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
+  onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
   public async clickNewTableButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
@@ -36,4 +38,14 @@ export class SystemLevelTablePage {
     await browser.actions().mouseMove(this.wbsTableNames.last());
     return SLTGlobals.existingWBSTableName = await this.wbsTableNames.first().getText();
   };
+
+  public async retrieveListOfOnlineWBSTables(): Promise<any> {
+    await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
+      await onlineWBSTable.getText().then(async (text) => {
+        await SLTGlobals.onlineWBSTables.push(text.toLocaleUpperCase());
+      });
+    });
+    await SLTGlobals.onlineWBSTables.sort();
+    return await SLTGlobals.onlineWBSTables;
+  }
 }

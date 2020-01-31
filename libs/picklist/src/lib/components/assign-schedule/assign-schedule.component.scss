@@ -1,0 +1,100 @@
+@import '../../../../../../apps/hcui/src/styles/colors.scss';
+
+#assign-schedule-pane {
+  border: 1px solid $col_gray_1;
+  width: 100%;
+  height: 100%;
+  background: white;
+  //background: $col_gray_half;
+  display: flex;
+  flex-direction: column;
+}
+
+.assign-schedule-title {
+  width: 100%; 
+  background: white;
+  text-align: center;
+  padding: 12px 0px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.assign-schedule-copy {
+  padding: 0 24px;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.assign-schedule-list {
+  background: $col_gray_half;
+  flex-grow: 1;
+  margin-top: 16px;
+  border-top: 1px solid $col_gray_1;
+}
+
+.items-list-row {
+  width: 100%;
+  display: flex;
+  background-color: $col_gray_half;
+}
+
+.draggable-row.dragging-row {
+  border: 1px solid $col_gray_1;
+  width: 384px;
+}
+
+.items-list-header.items-list-row .check-box-holder {
+  background-color: $col_gray_half;
+}
+
+.items-list-header .items-list-name {
+  font-weight: 600;
+}
+
+.items-list-row .check-box-holder {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  border-right: 1px solid $col_gray_1;
+}
+
+.items-list-row .items-list-name {
+  flex-grow: 1;
+  vertical-align: middle;
+  line-height: 40px;
+  padding-left: 8px;
+  font-size: 12px;
+}
+
+.items-list-row:not(.items-list-header) {
+  border-top: 1px solid $col_gray_1;
+}
+
+.assign-schedule-list div.items-list-row:last-of-type {
+  border-bottom: 1px solid $col_gray_1;
+}
+
+.items-list-item.selected-row .items-list-row {
+  cursor: pointer;
+}
+
+.items-list-item.selected-row,
+.items-list-item.selected-row .check-box-holder,
+.items-list-item.selected-row .items-list-name,
+.draggable-row.dragging-row .check-box-holder,
+.draggable-row.dragging-row .items-list-name {
+  background-color: #FFFBE3;
+}
+
+::ng-deep #assign-schedule-pane dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: #07599B;
+  color: white;
+}
+
+::ng-deep .draggable-row.dragging-row dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
+  background-color: #07599B;
+  color: white;
+}

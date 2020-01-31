@@ -1,0 +1,378 @@
+{
+  "lastModified": "nl - Last Modified",
+  "lastModifiedBy": "nl - Last Modified By",
+  "createdOn": "nl - Created On",
+  "delete": "nl - Delete",
+  "owner": "nl - Owner",
+  "cancel": "nl - Cancel",
+  "online": "nl - Online",
+  "offline": "nl - Offline",
+  "ok": "nl - OK",
+  "duplicate": "nl - Duplicate",
+  "undo": "nl - UNDO",
+  "retry": "nl - RETRY",
+  "app": {
+    "signOut": "nl - Sign Out",
+    "collapseNav": "nl - Collapse the Navigation panel",
+    "expandNav": "nl - Expand the Navigation panel"
+  },
+  "addCostCenters": "nl - Add New Cost Center/Location",
+  "wbs": {
+    "title": "nl - Wbs System-Level Table",
+    "addButton": "nl - ADD LEVEL {{value}}",
+    "hierarchyAppliedTitle": "nl - Hierarchy Levels Applied",
+    "breadcrumbTitle": "nl - WORK BREAKDOWN STRUCTURES",
+    "modalPopup": {
+      "deleteConfirmationTitle": "nl - Confrim Delete WBS Hierarchy",
+      "deleteConfirmationDescription": "nl - Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+      "cantDeleteTitle": "nl - WBS Hierarchy Cannot be Deleted",
+      "cantDeleteDescription": "nl - The selected WBS hierarchy (and/or it's child hierarchy levels) are currently being referenced by a Cost Library and cannot be deleted.",
+      "deleteError": "nl - Error occured while deleting wbs item.",
+      "cantTakeOfflineTitle": "nl - Cannot take WBS System-Level Table offline",
+      "cantTakeOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
+    },
+    "itemsContainer": {
+      "deleteSuccess": "nl - WBS Items successfully deleted."
+    },
+    "itemRowHeader": {
+      "code": "nl - Code",
+      "description": "nl - Description",
+      "codePlaceholder": "nl - Specify code...",
+      "descriptionPlaceholder": "nl - Add description...",
+      "addSuccess": "nl - Wbs Item successfully added.",
+      "level": "nl - LEVEL"
+    },
+    "setting": {
+      "namePlaceholder": "nl - Enter a name...",
+      "title": "nl - WBS Table Sharing",
+      "description": "nl - Allow sharing of Wbs Table",
+      "online": "nl - Online",
+      "offline": "nl - Offline",
+      "hierarchiesTitle": "nl - WBS Hierarchy Levels",
+      "hierarchiesNumberTitle": "nl - Total Number of Hierarchies"
+    },
+    "settingLevel": {
+      "settingLevelLabel": "nl - Hierarchy Level {{value}}",
+      "settingLevelValue": "nl - Level {{value}}"
+  }
+  },
+  "createCL": {
+    "titleClWizard": "nl - CREATE NEW COST LIBRARY",
+    "labelName": "nl - Cost Library Name",
+    "escText": "nl - Esc",
+    "clLabel": "nl - Cost Library Name",
+    "clPlaceholder": "nl - Cost Library Name",
+    "costCenterPlaceholder": "nl - Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "clChipWbs": "nl - Choose Work Breakdown Structures (WBS)",
+    "createButton": "nl - CREATE",
+    "enableMultiDimension": "nl - Enable multi-dimensional pricing for items",
+    "costCenterLabelName": "nl - Enter cost center or location names, and press Enter, or click Add new Cost Center/Location",
+    "muliPricingOn": "nl - By turning this on, items will provide the ability to define multiple prices for any given item, in order to support different cost centers, or regional price differences",
+    "defaultCostLibraryName": "nl - Cost Library [{{value}}]"
+  },
+  "wbsCL": {
+    "escTextWbs": "nl - Esc",
+    "wbsPageTitle": "nl - DEFINE WORK BREAKDOWN STRUCTURE HIERARCHY",
+    "wbsNameLabel": "nl - Work Breakdown Structure (WBS) Name",
+    "wbsNamePlaceholder": "nl - Work Breakdown Structure (WBS) Name",
+    "wbsCreateInfo": "nl - To create your own WBS hierarchy, we need to collect some information about the hierarchy you would like to define.",
+    "wbsSpinnerLabel": "nl - WBS Hierarchy Levels",
+    "createButtonWbs": "nl - CREATE",
+    "defaultHierarchyName": "nl - Work Breakdown Structure [{{value}}]",
+    "defaultWbsTypeName": "nl - Level {{value}}",
+    "defaultWbsTypeLabel": "nl - Hierarchy Level {{value}}"
+  },
+  "libraries": {
+    "title": "nl - COST LIBRARIES AND SYSTEM-LEVEL TABLES",
+    "costLibraries": {
+      "title": "nl - Cost Libraries",
+      "addButton": "nl - ADD COST LIBRARY",
+      "view": {
+        "costLibraryName": "",
+        "moreButton": {
+          "enableSharing": "nl - Enable Library Sharing",
+          "disableSharing": "nl - Disable Library Sharing"
+        },
+        "modalPopup": {
+          "deleteConfirmationTitle": "nl - Confirm Delete Cost Library",
+          "deleteConfirmationDescription": "nl - Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+          "deleteText": "nl - Type \"{{value}}\" to confirm "
+        },
+        "snackBar": {
+          "successfullyDeleted": "nl - Cost library successfully deleted",
+          "successfullySetToOnline": "nl - Cost library successfully set to online",
+          "successfullySetToOffline": "nl - Cost library successfully set to offline"
+        }
+      }
+    },
+    "systemLevelTables": {
+      "title": "nl - SYSTEM-LEVEL TABLES",
+      "name": "nl - Name",
+      "status": "nl - Status",
+      "newTable": "nl - NEW TABLE",
+      "tableName": {
+        "costTypeTable": "nl - Cost Type Table",
+        "wbsTable": "nl - Work Breakdown Structures (WBS)",
+        "unitsTable": "nl - Units Table",
+        "costTypes": "nl - Cost Types",
+        "units": "nl - Units"
+      },
+      "modalPopup": {
+        "cantDeleteWbsTitle": "nl - Cannot Delete WBS System-Level Table",
+        "cantDeleteWbsDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted.",
+        "cantChangeWbsOfflineTitle": "nl - Cannot take WBS System-Level Table offline",
+        "cantChangeWbsOfflineDescription": "nl - The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline.",
+        "deleteWbsConfirmationTitle": "nl - Confirm Delete WBS Hierarchy",
+        "deleteWbsConfirmationDescription": "nl - Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+        "deleteText": "nl - Type \"{{value}}\" to confirm"
+      },
+      "moreButton": {
+        "enableSharing": "nl - Enable WBS Table Sharing",
+        "disableSharing": "nl - Disable WBS Table Sharing"
+      },
+      "snackBar": {
+        "successfullyDeleted": "nl - WBS successfully deleted"
+      }
+    }
+  },
+  "costTypes": {
+    "title": "nl - Cost Types System-Level Table",
+    "breadcrumbTitle": "nl - COST TYPES",
+    "breadcrumbTableName": "nl - COST TYPE TABLE",
+    "addButton": "nl - ADD",
+    "addSuccess": "nl - Cost type successfully added.",
+    "deleteSuccess": "nl - Cost type successfully deleted",
+    "costCategoryPlaceHolder": "nl - Enter a cost category name...",
+    "costTypePlaceHolder": "nl - Select a cost type...",
+    "costTypesHeader": {
+      "costCategory": "nl - Cost Category",
+      "costType": "nl - Cost Type",
+      "dateModified": "nl - Date Modified"
+    },
+    "modalPopup": {
+      "CostCategoryCantChangeWarningTitle": "nl - Unable to Change Cost Category",
+      "CostCategoryCantChangeWarningParagraph": "nl - Changing the selected cost category is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "CostTypeCantChangeWarningTitle": "nl - Unable to Change Cost Type",
+      "CostTypeCantChangeWarningParagraph": "nl - Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
+      "deleteText": "nl - Type \"{{value}}\" to confirm "
+    },
+    "costTypeTemplate":{
+      "labor": "nl - Labor",
+      "equipment": "nl - Equipment",
+      "material": "nl - Material",
+      "subcontractor": "nl - Subcontractor",
+      "other": "nl - Other"
+    }
+  },
+  "units": {
+    "title": "nl - Units System-Level Table",
+    "breadcrumbTitle": "nl - UNITS",
+    "breadcrumbTableName": "nl - UNITS TABLE",
+    "addButton": "nl - ADD",
+    "addSuccess": "nl - Unit successfully added",
+    "deleteSuccess": "nl - Unit successfully deleted",
+    "unitPlaceHolder": "nl - Specify Unit...",
+    "aliasesPlaceHolder": "nl - Separate Multiple aliases with commas...",
+    "descriptionPlaceHolder": "nl - Specify Description...",
+    "unitsTableHeader": {
+      "unit": "nl - Unit",
+      "aliases": "nl - Aliases",
+      "description": "nl - Description",
+      "type": "nl - Type",
+      "system": "nl - System"
+    },
+    "modalPopup": {
+      "cantDeleteUnit": "nl - Cannot Delete Unit",
+      "cantDeleteUnitParagraph": "nl - The selected unit is currently being used by other units and cannot be deleted."
+    },
+    "rowExpanded": {
+      "convertingUnitsTitle": "nl - Converting units",
+      "convertingUnitsDescription": "nl - If You are Converting between US Customary and Metric Units, you should pick a default conversion unit - this will ensure units are converted seamlessly between the two systems.",
+      "conversionUnitLable": "nl - Default Conversion Unit",
+      "conversionFactorsTitle": "nl - Unique Conversion Factors",
+      "conversionFactorsDescription": "nl - If You need to define unique conversion factors for the unit, specify the unique conversion factors to be applied.",
+      "convertFrom": "nl - Convert From",
+      "convertTo": "nl - Convert To",
+      "conversionPlaceHolder": "nl - Specify conversion value..."
+    },
+    "unitType": {
+      "count": "nl - Count",
+      "length": "nl - Length",
+      "weight": "nl - Weight",
+      "money": "nl - Money",
+      "time": "nl - Time",
+      "area": "nl - Area",
+      "volume": "nl - Volume",
+      "custom": "nl - Custom"
+    },
+    "unitSystem": {
+      "none": "nl - None",
+      "USCustomary": "nl - US Customary",
+      "metric": "nl - Metric"
+    }
+  },
+  "errorMessages": {
+    "fieldMustBeMoreChars": "nl - This field must be at least {{minLength}} characters long",
+    "fieldMustBeFewerChars": "nl - This field must be no more than {{maxLength}} characters long",
+    "blankFieldNotAllowed": "nl - This field cannot be blank",
+    "fieldMustBeNumeric": "nl - This field must be a number",
+    "fieldMustBeNumericInRange": "nl - This field must be a number from {{minimumValue}} to {{maximumValue}}.",
+    "fieldMustBeNumericGreaterThan": "nl - This field must be a number greater than or equal to {{maximumValue}}.",
+    "fieldMustBeNumericLessThan": "nl - This field must be a number less than or equal to {{minimumValue}}.",
+    "fieldMustBeAlphaNumeric": "nl - This field must contain only letters, numbers, and spaces",
+    "fieldMustBeSpecial1": "nl - This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*;:,?=~()[]",
+    "fieldMustBeSpecial": "nl - This field must only have letters, numbers, space, or any of -&apos;&quot;._+!@#$%&amp;*^",
+    "fieldMustBeSpecialAlias": "nl - Alias contains an unsupported character (+-/^*;<>(){}[])",
+    "fieldMustBeSpecialUnit": "nl - Unit contains an unsupported character (+-/^*,;<>(){}[])",
+    "fieldMustBeSpecial2": "nl - This field must only have letters, numbers, space, or any of -.,_~:#@()",
+    "fieldMustBeCtrlCharFree": "nl - This field cannot contain characters like Tab, CarriageReturn, NewLine, etc.",
+    "charNotAllowedUnit": "nl - This field must only have letters, numbers, space, or any of -./^*&apos;&quot;@#$%&amp;[]",
+    "nameAlreadyExists": "nl - This name is already in use by another {{assetType}}",
+    "fieldValueAlreadyExists": "nl - This {{value}} is already in use by another {{value}}",
+    "fieldIsRequired": "nl - This field is required",
+    "chipNameCannotBeBlank": "nl - Name cannot be blank",
+    "costCenterAlreadyExists": "nl - Duplicate Cost Center names not permitted",
+    "costTypeAlreadyExists": "nl - Duplicate Cost Type names are not permitted",
+    "wbsItemCodeAlreadyExists": "nl - Duplicate codes not permitted",
+    "wbsItemDescriptionAlreadyExists": "nl - Duplicate descriptions not permitted",
+    "eitherWbsItemCodeOrItemDescriptionIsRequried": "nl - Either code or description is required",
+    "chipNameMaxLength": "nl - Name cannot be more than {{maxLength}} characters long",
+    "costLibraryAlreadyExists": "nl - Duplicate Cost Library names not permitted",
+    "itemCodeAlreadyExists": "nl - Duplicate Item Codes are not permitted",
+    "invalidEmailAddress": "nl - Invalid Email Address",
+    "maximumSupportedLevelsReached": "nl - Maximum supported levels 7 reached",
+    "wbsAlreadyExists": "nl - Duplicate WBS hierarchy names not permitted",
+    "wbsHierarchyLevelAlreadyExists": "nl - Duplicate WBS level names not permitted",
+    "mustBeginWithNonNumber": "nl - Cannot begin with a number",
+    "unitMustBeginWithNonNumber": "nl - Unit must begin with a non-number",
+    "mustBeginWithNonNumberAlias": "nl - Alias must begin with a non-number",
+    "unitAlreadyExists": "nl - Duplicate Units not permitted",
+    "unitAliasMaxCharacter": "nl - Alias exceeds the maximum supported character (15) limit",
+    "unitAliasAlreadyExists": "nl - Alias is already defined in another unit",
+    "unitAliasAlreadyExistsinUnit": "nl - Unit is already defined as an alias for Unit {{assetType}}",
+    "aliasAlreadyExistsinUnit": "nl - Unit is already listed as an alias in another Unit of Measure",
+    "noMatchesFound": "nl - No matches found"
+  },
+  "costLibrary": {
+    "title": "nl - Cost Libraries",
+    "addButton": "nl - ADD ITEM",
+    "settings": "nl - Settings",
+    "filter": "nl - Filter",
+    "noMatchesFound": "nl - No Matches Found",
+    "panelTitleWbs": "nl - WORK BREAKDOWN STRUCTURES",
+    "addButtonTitleWbs": "nl - + Add WBS",
+    "panelTitleCc": "nl - COST CENTERS",
+    "addButtonTitleCc": "nl - + Add Cost Center",
+    "filterItemCode": "nl - Item Code",
+    "filterCostCategory": "nl - Cost Category",
+    "filterBlank": "nl - (Blanks)"
+  },
+  "costLibrarySetting": {
+    "namePlaceholder": "nl - Enter a name...",
+    "lastModified": "nl - Last Modified",
+    "lastModifiedBy": "nl - Last Modified By",
+    "createdOn": "nl - Created On",
+    "sharingTitle": "nl - Cost Library Sharing",
+    "sharingLabel": "nl - Allow sharing of cost library",
+    "online": "nl - Online",
+    "offline": "nl - Offline",
+    "manageWbsTitle": "nl - Manage Associated WBS",
+    "manageWbsLabel": "nl - Removing previously associated WBS will result in any defined WBS hierarchies also being removed",
+    "pricingTitle": "nl - Multi-Dimensional Pricing",
+    "pricingLabel": "nl - Allow items to support multiple prices",
+    "enabled": "nl - Enabled",
+    "disabled": "nl - Disabled",
+    "manageCostCenterTitle": "nl - Manage Associated Cost Center/Location",
+    "manageCostCenterLabel": "nl - Removing previously associated Cost Center/Location will result in any defined cost type information also being removed",
+    "cantDisableModal_title": "nl - Unable to Disable Multi-Dimensional Pricing",
+    "cantDisableModal_para1": "nl - Disabling multi-dimensional pricing will result in any related cost type information being removed from {{library.name}}.",
+    "cantDisableModal_para2": "nl - In order to disable multi-dimensional pricing, you must first remove any cost centers/locations assigned.",
+    "priceEnabled_title": "nl - Multi-Dimensional Pricing Enabled",
+    "priceEnabled_para1": "nl - You currently have items in {{library.name}} that are not yet assigned to a cost center or location.",
+    "priceEnabled_para2": "nl - To make use of this feature, items need to be assigned to at least one cost center or location. Enter a cost center/location name, and items will be automatically assigned.",
+    "priceEnabled_label": "nl - Cost center or location:",
+    "removeCenter_title": "nl - Confirm Remove Cost Center / Location",
+    "removeCenter_para1": "nl - Removing the selected cost center/location will result in any related cost type information being removed. This operation cannot be undone.",
+    "removeCenter_label": "nl - Type \"remove\" to confirm",
+    "removeCenter_remove": "nl - Remove",
+    "removeLastCenter_title": "nl - Confirm Reassignment of Cost Type Information",
+    "removeLastCenter_para1": "nl - Removing the last cost center/location will result in all cost type information in {{library.name}} being reassigned to the system default, and multi-dimensional pricing being disabled.",
+    "removeWbs_title": "nl - Confirm Remove WBS",
+    "removeWbs_para1": "nl - Removing the selected work breakdown structure will result in any WBS hierarchies associated items in this cost library, being removed. This operation cannot be undone."
+  },
+  "sidePanel": {
+    "close": "nl - Close"
+  },
+  "itemsContainer": {
+    "code": "nl - Item Code",
+    "description": "nl - Description",
+    "takeOffUnit": "nl - Unit",
+    "formulaId": "nl - Description",
+    "costTypes": "nl - Cost Category",
+    "placeHolders": {
+      "code": "nl - Specify a code...",
+      "description": "nl - Provide a brief description...",
+      "takeOffUnit": "nl - Select a formula...",
+      "formulaId": "nl - Select a unit...",
+      "costTypes": "nl - Select one or more categories..."
+    },
+    "comingSoon": "nl - Coming Soon...",
+    "snackbar": {
+      "itemAdded": "nl - Item successfully added",
+      "itemDeleted": "nl - Item \"[[0]]\" successfully deleted",
+      "itemDuplicated": "nl - Item successfully duplicated"
+    }
+  },
+  "itemRowContainer": {
+    "tabTitleCosts": "nl - Costs",
+    "tabTitleWbs": "nl - Work Breakdown Structures",
+    "noCost1": "nl - No Cost Fields",
+    "noCost2": "nl - Try adding a cost category for this item by selecting from the Cost Types list above.",
+    "noCost1FilteredOut": "nl - No Cost Information Available",
+    "noCost2FilteredOut": "nl - Try enabling a cost center filter to view information.",
+    "noWbs1": "nl - No WBS Information Available",
+    "noWbs2": "nl - Try enabling a WBS filter to view information.",
+    "noWbsTypes1": "nl - No WBS Information Available",
+    "noWbsTypes2": "nl - Try adding one or more WBS for this cost library."
+  },
+  "itemFormGrandRow": {
+    "grand": "nl - Grand"
+  },
+  "wbsRow": {
+    "Unassigned_Wbs": "nl - (Unassigned)",
+    "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
+    "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
+  },
+  "filterComboBox": {
+    "filterByValues": "nl - Filter by Values",
+    "selectAll": "nl - Select All",
+    "clear": "nl - Clear",
+    "ok": "nl - OK",
+    "cancel": "nl - Cancel",
+    "filterByConditions": "nl - Filter by Conditions"
+  },
+  "filter": {
+    "FCT_None": "nl - None",
+    "FCT_Empty": "nl - Is empty",
+    "FCT_NotEmpty": "nl - Is not empty",
+    "FCT_Contain": "nl - Text contains",
+    "FCT_NotContain": "nl - Text does not contain",
+    "FCT_StartWith": "nl - Text starts with",
+    "FCT_EndWith": "nl - Text ends with",
+    "FCT_Exact": "nl - Text is exactly",
+    "FCT_DateIs": "nl - Date is",
+    "FCT_DateBefore": "nl - Date is before",
+    "FCT_DateAfter": "nl - Date is after",
+    "FCT_Greater": "nl - Greater than",
+    "FCT_GreaterEqual": "nl - Greater than or equal to",
+    "FCT_Less": "nl - Less than",
+    "FCT_LessEqual": "nl - Less than or equal to",
+    "FCT_Equal": "nl - Is equal to",
+    "FCT_NotEqual": "nl - Is not equal to",
+    "FCT_Between": "nl - Is between",
+    "FCT_NotBetween": "nl - Is not between"
+  },
+  "filterCondition": {
+    "value": "nl - Value"
+  }
+}

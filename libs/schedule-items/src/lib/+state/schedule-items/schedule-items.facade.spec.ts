@@ -1,0 +1,64 @@
+import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import * as ScheduleItemActions from './schedule-items.actions';
+import { ScheduleItemsFacade } from './schedule-items.facade';
+import { TestBed } from '@angular/core/testing';
+import { ScheduleItemsPartialState } from './schedule-items.reducer';
+import { Store } from '@ngrx/store';
+
+describe('ScheduleItemsFacade', () => {
+  let storeStub: MockStore<ScheduleItemsPartialState>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideMockStore()
+      ]
+    });
+
+    storeStub = TestBed.get(Store);
+  });
+
+  it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch');
+    const subject = new ScheduleItemsFacade(storeStub);
+
+    subject.loadAll();
+
+    expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadScheduleItems());
+    expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(ScheduleItemActions.loadScheduleItemTypes());
+  });
+
+  describe('loadUnassignedScheduleItems', ()=> {
+    it('should dispatch an action to load unassigned schedule items', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+  
+      subject.loadUnassignedScheduleItems();
+  
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadUnassignedScheduleItems());
+    });  
+  });
+
+  describe('saveScheduleItem', ()=> {
+    it('should dispatch an action to add the schedule item optimistically', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+  
+      subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
+  
+      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+    });
+  });
+
+  describe('saveScheduleItemType', ()=> {
+    it('should dispatch an action to add the schedule item type optimistically', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+  
+      subject.saveScheduleItemType(<any>{ id: 'itemtype-id' });
+  
+      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id' }));
+    });
+  });
+  
+});

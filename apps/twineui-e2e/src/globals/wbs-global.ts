@@ -1,6 +1,7 @@
 export class WBSGlobals {
 
   static wbsName = "";
-  static appliedWBSLevels: number;
+  static wbsHierarchyLevels: number;
+  static wbsLevelNames = new Array();
 
 }

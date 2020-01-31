@@ -22,6 +22,7 @@ import { CostDto } from "apps/twineui/src/app/dto/cost";
 import { nameof } from "../../../utils/nameof";
 import { TwineCommon } from "../../../utils/common/common";
 import { ItemFieldNames } from "apps/twineui/src/app/dto/item";
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "items-container",
@@ -66,7 +67,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     public expanded: Expanded = new Expanded();
 
     constructor(private rowHelper: RowHelper, private itemService: CostLibraryItemService,
-        private readonly snackbarService: SnackbarService) {
+        private readonly snackbarService: SnackbarService,
+        private readonly translation: TranslocoService) {
         this.rowHelper.reset();
     }
 
@@ -79,7 +81,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         // TODO: remove this mock data at some point
         if (!this.library.formulas || this.library.formulas.length === 0) {
             this.library.formulas = [];
-            this.library.formulas.push({ id: "1", name: "Coming Soon..." });
+            this.library.formulas.push({ id: "1", name: this.myTl('comingSoon') });
             //this.library.formulas.push({id: "1", name: "Slab Area"});
             //this.library.formulas.push({id: "2", name: "Slab Volume"});
         }
@@ -93,17 +95,21 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.currentCostCentersSelected = [...library.costCenters];
     }
 
+    public myTl(key: string): string {
+        return this.translation.translate('itemsContainer.' + key);
+    }
+
     ngOnInit() {
         //this.initializeForNewLibrary();
         const elems = document.getElementsByClassName('cdk-virtual-scroll-content-wrapper');
         this.contentWrapper = elems[0] as HTMLDivElement;
 
         const holders: { [key: string]: string } = {};
-        holders[ItemFieldNames.code] = LocalizationManager.getElementText('IFIR_Code');
-        holders['description'] = LocalizationManager.getElementText('IFIR_Description');
-        holders['formulaId'] = LocalizationManager.getElementText('IFIR_Formula');
-        holders[ItemFieldNames.takeOffUnit] = LocalizationManager.getElementText('IFIR_Unit');
-        holders[ItemFieldNames.costTypes] = LocalizationManager.getElementText('IFIR_CostTypes');
+        holders[ItemFieldNames.code] = this.myTl('code');
+        holders['description'] = this.myTl('description');
+        holders['formulaId'] = this.myTl('takeOffUnit');
+        holders[ItemFieldNames.takeOffUnit] = this.myTl('formulaId');
+        holders[ItemFieldNames.costTypes] = this.myTl('costTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
@@ -276,8 +282,10 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         }
 
         // Show snackbar for existing items only
-        if (!itemRow.item.isNewRow)
-            this.showSnackbar("ItemsContainerComponent_ItemDeleted", [itemRow.item.code], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        if (!itemRow.item.isNewRow){
+            const locMsg = this.translation.translate('itemsContainer.snackbar.itemDeleted').replace("[[0]]", itemRow.item.code);
+            this.showSnackbar(locMsg, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: itemRow.item });
+        }
         else if (this.cloneItem && this.cloneItem === itemRow.item) {
             this.cloneItem = undefined;
         }
@@ -397,9 +405,15 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     private cloneItem: Item;
 
     public onItemFieldChanged(change: { itemRow: ItemRow, item: Item | CostItem | GrandCostItem, values: object }) {
-        if (this.cloneItem && change.item === this.cloneItem) {
-            this.showSnackbar("ItemsContainerComponent_ItemDuplicated", [], SnackbarEntryActionType.None, undefined);
-            this.cloneItem = undefined;
+        if (change.values && change.values["id"]) {
+            if (!this.cloneItem) {
+                this.showSnackbar(this.translation.translate('itemsContainer.snackbar.itemAdded'), SnackbarEntryActionType.None, undefined);
+            }
+            else if (change.item === this.cloneItem) {
+                const locMsg = this.translation.translate('itemsContainer.snackbar.itemDuplicated');
+                this.showSnackbar(locMsg, SnackbarEntryActionType.None, undefined);
+                this.cloneItem = undefined;
+            }
         }
 
         // Relay the message
@@ -587,8 +601,8 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     }
 
     // Snackbar stuff
-    public showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+    public showSnackbar(message: string, actionType: SnackbarEntryActionType, data: any) {
+        this.snackbarService.show("items-container", SnackbarEntryMessageType.Success, message, actionType, data => this.onSnackbarUndo(data), data);
     }
 
     public showSnackbarError(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
