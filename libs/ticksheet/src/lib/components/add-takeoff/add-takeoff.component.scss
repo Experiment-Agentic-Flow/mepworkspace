@@ -193,3 +193,40 @@ font-weight: bold;
   margin-left: 8px;
   margin-top: 12px;
 }
+
+.grid-takeoff {
+  border-right-width: 0px;
+}
+
+.grid-takeoff-picklist {
+  width: 141px;
+  & .dx-template-wrapper {
+    padding-left: 16px !important;
+  }
+}
+
+.grid-takeoff-item {
+  width: 150px;
+
+  & ::ng-deep .ng-select-container {
+    border-right-width: 0px !important;
+  }
+  
+  & ::ng-deep .ng-value-container {
+    padding-left: 8px !important;
+  }
+}
+
+.grid-takeoff-size {
+  width: 90px;
+}
+
+.grid-takeoff-quantity {
+  width: 67px;
+
+  & ::ng-deep .dx-texteditor-input {
+    text-align: center;
+  }
+}
+
+
