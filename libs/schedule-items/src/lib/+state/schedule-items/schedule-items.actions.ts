@@ -61,7 +61,7 @@ export const addScheduleItem = createAction(
 
 export const addScheduleItemSuccess = createAction(
   '[ScheduleItems] ScheduleItem Add Success',
-  (payload: string) => ({ payload })
+  (payload: ScheduleItem) => ({ payload })
 );
 
 export const addScheduleItemError = createAction(
@@ -86,7 +86,7 @@ export const addScheduleItemType = createAction(
 
 export const addScheduleItemTypeSuccess = createAction(
   '[ScheduleItems] ScheduleItemType Add Success',
-  (payload: string) => ({ payload })
+  (payload: ScheduleItemType) => ({ payload })
 );
 
 export const addScheduleItemTypeUndo = createAction(
@@ -106,7 +106,7 @@ export const deleteScheduleItem = createAction(
 
 export const deleteScheduleItemSuccess = createAction(
   '[ScheduleItems] ScheduleItem Delete Success',
-  (payload: string) => ({ payload })
+  (payload: ScheduleItem) => ({ payload })
 );
 
 export const deleteScheduleItemUndo = createAction(

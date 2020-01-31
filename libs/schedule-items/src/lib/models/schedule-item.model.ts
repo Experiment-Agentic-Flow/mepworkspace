@@ -1,11 +1,10 @@
-import { OptimisticUpdate, OptimisticUpdateStatus } from "../+state/schedule-items/schedule-items.reducer";
 
 export enum QuantityType {
   countBased = "CountBased",
   lengthBased = "LengthBased"
 }
 
-export class ScheduleItem implements OptimisticUpdate {
+export class ScheduleItem {
   id: string;
   symbol: string;
   description: string;
@@ -20,6 +19,5 @@ export class ScheduleItem implements OptimisticUpdate {
   quantityTypeName?: string;
 
   estimateId?: string;
-  optimisticStatus?: OptimisticUpdateStatus;
 }
 
