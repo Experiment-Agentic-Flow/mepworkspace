@@ -3,10 +3,8 @@ import { browser, protractor } from "protractor";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { browserWaitUntilElementIsClickable } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
 
 const costTypeTablePage = new CostTypeTablePage();
-const jsonCostTypeTableData = require('../testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 

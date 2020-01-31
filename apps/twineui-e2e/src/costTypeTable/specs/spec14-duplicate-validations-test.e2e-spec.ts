@@ -3,8 +3,6 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { browser } from "protractor";
-import { protractor } from "protractor/built/ptor";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
@@ -29,17 +27,27 @@ describe("Verify the duplicate functionality", () => {
     expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.deleteText);
   });
 
-  it("Test02 - Duplicated cost category should be displayed by mentioning copy of [cost category name]", async () => {
+  it("Test02 - Verify the row count is increased by one after duplicating the existing cost category", async () => {
     await costTypeTablePage.editExistingCostCategoryName();
     await costTypeTablePage.verifyTheCountAfterDuplicating();
     expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
+  });  
+
+  it("Test03 - Duplicated cost category should be displayed by mentioning copy of [cost category name]", async () => {
     await costTypeTablePage.verifyTheDetailsOfDuplicatedCostCategory();
+    expect(await CostTypeTableGlobals.existingCostCategoryNameOfLast).toBe('Copy of ' + CostTypeTableGlobals.existingCostCategoryName);
+    expect(await CostTypeTableGlobals.existingCostTypeNameLast).toBe(CostTypeTableGlobals.existingCostTypeNameFirst);
   });
 
-  it("Test03 - Duplicating an already duplicated cost category row should be displayed by mentioning copy [number] of [cost category name]", async () => {
+  it("Test04 - Verify the row count is increased by one after duplicating the existing duplicated cost category", async () => {
     await costTypeTablePage.verifyTheCountAfterDuplicatingAnAlreadyDuplicatedCostCategory();
     expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
-    await costTypeTablePage.verifyTheDetailsOfDuplicatingAnAlreadyDuplicatedCostCategory();
+  }); 
+
+  it("Test05 - Duplicating an already duplicated cost category row should be displayed by mentioning copy [number] of [cost category name]", async () => {
+    await costTypeTablePage.verifyTheDetailsOfDuplicatedCostCategory();
+    expect(await CostTypeTableGlobals.existingCostCategoryNameOfLast).toBe('Copy 1 of ' + CostTypeTableGlobals.existingCostCategoryName);
+    expect(await CostTypeTableGlobals.existingCostTypeNameLast).toBe(CostTypeTableGlobals.existingCostTypeNameFirst);
   });
 
 

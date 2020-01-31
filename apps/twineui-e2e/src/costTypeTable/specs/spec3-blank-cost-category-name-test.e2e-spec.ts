@@ -17,7 +17,6 @@ describe("Blank Cost Category name validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.clickOnCostTypes();
     await systemLevelTablePage.clickOnCostTypeTableSubMenu();
-    //await costTypeTablePage.createCostCategory();
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.enterUniqueCostCategoryName();
   });
