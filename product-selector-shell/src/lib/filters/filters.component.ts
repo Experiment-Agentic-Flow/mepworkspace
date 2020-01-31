@@ -394,13 +394,12 @@ export class FiltersComponent implements OnInit {
   }
 
   public displayRedBorder(event: any): boolean {
-    // there are cases where the expression cannot be evaluated and returns undefined, so we make an additional check
-    const shouldDisplay =
+    return !!(
       event &&
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith;
-    return shouldDisplay ? shouldDisplay : false;
+      !this.inputStartsWith
+    );
   }
 }
