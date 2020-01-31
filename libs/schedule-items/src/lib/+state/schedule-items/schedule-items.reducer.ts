@@ -1,10 +1,12 @@
 import {
   ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, addScheduleItemType,
   addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo,
-  addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, saveScheduleItemOptimistic, saveScheduleItem, saveScheduleItemSuccess, saveScheduleItemUndo
+  addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, saveScheduleItemOptimistic,
+  saveScheduleItemSuccess, saveScheduleItemUndo, unassignedScheduleItemsLoadSuccess
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import { PickListViewModel } from '../../models/picklist.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
@@ -24,6 +26,7 @@ export interface ScheduleItemsState {
   scheduleItems: ScheduleItem[];
   scheduleItemsUndo: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
+  unassignedScheduleItems: PickListViewModel[];
 }
 export interface ScheduleItemsPartialState {
   readonly [SCHEDULEITEMS_FEATURE_KEY]: ScheduleItemsState;
@@ -32,6 +35,7 @@ export const initialState: ScheduleItemsState = {
   scheduleItems: [],
   scheduleItemsUndo: [],
   scheduleItemTypes: [] = [],
+  unassignedScheduleItems: []
 };
 
 export function scheduleItemsReducer(state = initialState, action: ScheduleItemsActionsUnion): ScheduleItemsState {
@@ -50,6 +54,13 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       return {
         ...state,
         scheduleItemTypes: [...action.payload]
+      };
+    }
+
+    case unassignedScheduleItemsLoadSuccess.type: {
+      return {
+        ...state,
+        unassignedScheduleItems: [...action.payload]
       };
     }
 

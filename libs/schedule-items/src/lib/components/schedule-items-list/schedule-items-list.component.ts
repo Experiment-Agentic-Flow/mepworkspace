@@ -3,11 +3,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { takeWhile, map } from 'rxjs/operators';
+import { take, takeWhile, map } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import * as _ from 'lodash';
+import { formatDate } from '@angular/common';
+import { StateService } from '../../application-services/state.service';
 
 export class LocalizedQuantityType {
   id: string;
@@ -31,7 +33,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
+    private stateService: StateService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
@@ -158,4 +161,21 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       }
     }
   }
+
+  exportToExcel() {
+    this.scheduleItemsGrid.instance.exportToExcel(false);
+  }
+
+  onExporting(e) {
+    this.stateService.estimateName$.pipe(
+      take(1),
+      map(estName => {
+        const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+        return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
+      })
+    )
+      .subscribe(fileName => {
+        e.fileName = fileName;
+      });
+  };
 }

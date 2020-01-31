@@ -56,6 +56,7 @@ import { HeaderComponent } from "./HeaderComponent";
 import { UserAvatarComponent } from "./UserAvatarComponent";
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SpinnerComponent } from './spinner/spinner.component';
 
 @NgModule({
   imports: [
@@ -117,7 +118,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     MoreComponent,
     WaitingTextComponent,
     HeaderComponent,
-    UserAvatarComponent
+    UserAvatarComponent,
+    SpinnerComponent
   ],
   exports: [
     ChipLiteModule,
@@ -169,7 +171,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     MoreComponent,
     WaitingTextComponent,
     HeaderComponent,
-    UserAvatarComponent
+    UserAvatarComponent,
+    SpinnerComponent
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

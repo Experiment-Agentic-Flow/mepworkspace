@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, flatMap } from 'rxjs/operators';
+import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -19,6 +19,21 @@ export class ScheduleItemsEffects {
     private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService) { }
 
   // *** Load Schedule Items ***
+
+  loadUnassignedScheduleItems$ = createEffect(() =>
+    this.dataPersistence.fetch(ScheduleItemActions.loadUnassignedScheduleItems.type, {
+      run: (action: any) => {
+        return this.stateService.selectedEstimateId$.pipe(
+          take(1),
+          concatMap(estimateId => this.scheduleItemsService.loadUnassignedScheduleItems(estimateId)),
+          map(scheduleItems => ScheduleItemActions.unassignedScheduleItemsLoadSuccess(scheduleItems))
+        );
+      },
+      onError: (_: any, error) => {
+        return ScheduleItemActions.unassignedScheduleItemsLoadError(this.translocoService.translateObject('scheduleitems.loadError'));
+      }
+    })
+  )
 
   loadScheduleItems$ = createEffect(() =>
     this.dataPersistence.fetch(ScheduleItemActions.loadScheduleItems.type, {

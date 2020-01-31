@@ -7,6 +7,7 @@
 .card-body-header {
   padding-top: 14px;
   background: white;
+  border-bottom: 1px solid #e2e2e7;
 }
 
 .page-module-titles {
@@ -138,4 +139,8 @@
     height: 32px;
     min-height: 32px;
   }
+}
+
+::ng-deep #systemsList mep-system-update .click-drag-area div.items-list-item {
+  display: none;
 }
