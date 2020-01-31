@@ -284,6 +284,25 @@ export class DataAccessMsdsService {
     return EMPTY;
   }
 
+  /**
+   * Get product by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  getProductById(id: string): Observable<any> {
+    if (!id) {
+      return EMPTY;
+    }
+    const url = `${this.baseUrl}Components/${id}`;
+    return this.httpClient.get(url);
+  }
+
+  /**
+   * Set Url Atrribute
+   * @param listOfAttributes :string[]
+   * @param attributePath :string
+   * @returns string
+   */
   private setUrlAttribute = (
     listOfAttributes: string[],
     attributePath: string
@@ -440,9 +459,9 @@ export class DataAccessMsdsService {
     if (searchedWord && searchedWord.length > 0) {
       const url = `${
         this.baseUrl
-        }ComponentCollections/suggestions?phrase=${encodeURIComponent(
-          searchedWord
-        )}`;
+      }ComponentCollections/suggestions?phrase=${encodeURIComponent(
+        searchedWord
+      )}`;
       return this.httpClient.get(url);
     }
     return EMPTY;

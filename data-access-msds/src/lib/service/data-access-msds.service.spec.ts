@@ -126,7 +126,12 @@ describe('DataAccessMsdsService', () => {
     );
 
     expect(
-      service.getProductListWithPagination(undefined, undefined, undefined, '')
+      service.getProductListWithPagination(
+        undefined,
+        undefined,
+        undefined,
+        DataAccessMSDSServiceMocks.stringEmpty
+      )
     ).toBeObservable(
       hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
     );
@@ -142,7 +147,13 @@ describe('DataAccessMsdsService', () => {
     );
 
     expect(
-      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+      service.getProductListWithPagination(
+        ['bend'],
+        ['generic'],
+        12,
+        DataAccessMSDSServiceMocks.stringEmpty,
+        true
+      )
     ).toBeObservable(
       hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
     );
@@ -157,7 +168,13 @@ describe('DataAccessMsdsService', () => {
     );
 
     expect(
-      service.getProductListWithPagination(['bend'], ['generic'], 12, '', true)
+      service.getProductListWithPagination(
+        ['bend'],
+        ['generic'],
+        12,
+        DataAccessMSDSServiceMocks.stringEmpty,
+        true
+      )
     ).toBeObservable(hot('(a|)', { a: { data: [] } }));
     expect((service as any).currentPage).toBe(1);
   });
@@ -168,15 +185,15 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.sheetQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesResult,
         'piping',
-        ['']
+        [DataAccessMSDSServiceMocks.stringEmpty]
       ],
       [
         DataAccessMSDSServiceMocks.sheetWithMepInformationCategoryQueryResult,
         DataAccessMSDSServiceMocks.getManufacturersAndProductLinesWithCategoryResult,
         'piping',
-        ['']
+        [DataAccessMSDSServiceMocks.stringEmpty]
       ],
-      [[], [], '', ['Generic']],
+      [[], [], DataAccessMSDSServiceMocks.stringEmpty, ['Generic']],
       [[], [], undefined, undefined],
       [[], [], 'piping', undefined]
     )
@@ -305,11 +322,33 @@ describe('DataAccessMsdsService', () => {
       expect(service.getCollectionList(fitting, pls)).toBeObservable(hot('|'));
     });
 
+  it('getProductById', () => {
+    spyOn((service as any).httpClient, 'get').and.returnValue(
+      cold('a', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+
+    expect(
+      service.getProductById(
+        DataAccessMSDSServiceMocks.componentResultsWithData.data.id
+      )
+    ).toBeObservable(
+      hot('a', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+    );
+  });
+
+  using
+    .cases([undefined], [null], [DataAccessMSDSServiceMocks.stringEmpty])
+    .it('getProductById', (trimbleId: string) => {
+      spyOn((service as any).httpClient, 'get');
+
+      expect(service.getProductById(trimbleId)).toBeObservable(hot('|'));
+    });
+
   using
     .cases(
       ['attributeSets.item.data.category', 'BEND'],
       ['attributeSets.item.data.catalog', '-'],
-      ['', '-'],
+      [DataAccessMSDSServiceMocks.stringEmpty, '-'],
       ['attributeSets.catalogArticle.data.NullProperty', '-'],
       ['attributeSets.catalogArticle.data.UndefinedProperty', '-'],
       ['attributeSets.catalogArticle.data.EmptyStringProperty', '-'],
@@ -398,7 +437,10 @@ describe('DataAccessMsdsService', () => {
     });
 
   using
-    .cases(['', EMPTY, 0], ['Be', of(['Belimo']), 1])
+    .cases(
+      [DataAccessMSDSServiceMocks.stringEmpty, EMPTY, 0],
+      ['Be', of(['Belimo']), 1]
+    )
     .it(
       'getSuggestionsList',
       (searchedWord, suggestionsList, numberOfCalls) => {
