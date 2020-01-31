@@ -27,7 +27,9 @@ export const environment = {
     summaryV2_URI : "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
-    scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem/v1",
+
+    // scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem/v1",
+    scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem/v1",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
