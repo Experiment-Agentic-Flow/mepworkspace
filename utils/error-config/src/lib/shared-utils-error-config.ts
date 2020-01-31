@@ -10,6 +10,7 @@ export const webAddressNotFound = {
 };
 export const generalError = { name: 'generalError', type: 'error' };
 export const noData = { name: 'noData', type: 'warning' };
+export const noDataError = { name: 'noDataError', type: 'error'};
 export const MAX_SERVER_ERROR_STATUS = 599;
 export const MAX_NOT_FOUND_STATUS = 499;
 export const NO_INTERNET_STATUS_CODE = 0;

@@ -57,8 +57,12 @@ export class ErrorHandlerService implements ErrorHandler {
   public noDataError() {
     this.keyWarning.next(util.noData);
   }
+  public noData() {
+    this.keyError.next(util.noDataError);
+  }
 
   public noDisplayDataWarning() {
     this.keyWarning.next(null);
   }
+
 }
