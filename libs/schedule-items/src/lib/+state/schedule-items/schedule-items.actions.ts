@@ -1,6 +1,7 @@
 import {createAction, union} from '@ngrx/store';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import { PickListViewModel } from '../../models/picklist.model';
 
 export const unloadScheduleItems = createAction(
   '[ScheduleItems] UnLoad ScheduleItems',
@@ -18,6 +19,20 @@ export const scheduleItemsLoadSuccess = createAction(
 export const scheduleItemsLoadError = createAction(
   '[ScheduleItems] ScheduleItems Load Error',
   (payload: any) => ({payload})
+);
+
+export const loadUnassignedScheduleItems = createAction(
+  '[ScheduleItems] Load UnassignedScheduleItems',
+);
+
+export const unassignedScheduleItemsLoadSuccess = createAction(
+  '[ScheduleItems] UnassignedScheduleItems Load Success',
+  (payload: PickListViewModel[]) => ({ payload })
+);
+
+export const unassignedScheduleItemsLoadError = createAction(
+  '[ScheduleItems] UnassignedScheduleItems Load Error',
+  (payload: any) => ({ payload })
 );
 
 export const loadScheduleItemTypes = createAction(
@@ -88,6 +103,10 @@ const allScheduleItemActions = union({
   loadScheduleItemTypes,
   scheduleItemTypesLoadSuccess,
   scheduleItemTypesLoadError,
+
+  loadUnassignedScheduleItems,
+  unassignedScheduleItemsLoadSuccess,
+  unassignedScheduleItemsLoadError,
 
   addScheduleItem,
   addScheduleItemOptimistic,

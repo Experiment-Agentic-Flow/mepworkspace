@@ -70,12 +70,12 @@
             <ng-template #nonSelectedRowUnitType>
               <div class="row">
                 <div class="col">
-                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.typeName">
+                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.localizedTypeName">
                     <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
                       <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
                     </div>
                     <div class="col text-left text-truncate">
-                      <span>{{  unitType?.typeName }}</span>
+                      <span>{{  unitType?.localizedTypeName }}</span>
                     </div>
                     <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
                       <i class="ticons ticons-arrow_drop_down"></i>

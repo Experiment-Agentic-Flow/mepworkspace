@@ -1,6 +1,8 @@
 import { ScheduleItemsState, scheduleItemsReducer, initialState, OptimisticUpdateStatus } from "./schedule-items.reducer";
 import * as ScheduleItemActions from './schedule-items.actions';
 import { QuantityType } from "../../models/schedule-item.model";
+import { PickListViewModel } from "../../models/picklist.model";
+import { Discriminator } from "../../models/discriminator.model";
 
 describe('Schedule Items Reducer', () => {
 
@@ -8,6 +10,20 @@ describe('Schedule Items Reducer', () => {
   });
 
   describe('Schedule Items', () => {
+
+    describe('unassignedScheduleItemsLoadSuccess', () => {
+      it('should update the unassigned schedule items to be a new list containing the unassigned schedule items in the payload', () => {
+
+        const initialState: ScheduleItemsState = <any>{};
+        const payload = [ { id: "abc-123", context: 2, name: "Equipment", used: false, tid: null, imageBase64: null, estimateId: "abc-123", parts: [], systemOrder: [], createdDate: "date123", modifiedDate: null, jobItem: true, discriminator: Discriminator.UK } ];
+        const action = ScheduleItemActions.unassignedScheduleItemsLoadSuccess(payload);
+        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
+
+        expect(newState.unassignedScheduleItems).not.toBe(payload);
+        expect(newState.unassignedScheduleItems).toEqual([{ id: "abc-123", context: 2, name: "Equipment", used: false, tid: null, imageBase64: null, estimateId: "abc-123", parts: [], systemOrder: [], createdDate: "date123", modifiedDate: null, jobItem: true, discriminator: Discriminator.UK }]);
+      });
+    })
+
     describe('scheduleItemsLoadSuccess', () => {
       it('should update the schedule items list to be a new list containing the schedule items in the payload', () => {
         const initialState: ScheduleItemsState = <any>{};
