@@ -42,7 +42,7 @@
       "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
       "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
       "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
-      "@hcworkspace/schedule-items": ["libs/schedule-items/src/index.ts"]
+      "@hcworkspace/schedule-items": ["libs/schedule-items/src/index.ts"],
       "@hcworkspace/designsuite-libraries": ["libs/designsuite-libraries/src/index.ts"]
     }
   },
