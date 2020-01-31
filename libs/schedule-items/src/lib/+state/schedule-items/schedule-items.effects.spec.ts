@@ -269,7 +269,7 @@ describe('Schedule Item Effects', () => {
         actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
   
         // Asssert
-        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemSuccess('scheduleitem-id'));
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemSuccess(<any>{ id: 'scheduleitem-id'}));
       });
   
       it('should dispatch an action to report the schedule item failed to create', () => {
@@ -381,7 +381,7 @@ describe('Schedule Item Effects', () => {
         actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
   
         // Asssert
-        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess('item-type-id'));
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess(<any>{ id: 'item-type-id'}));
       });
   
       it('should dispatch an action to rollback the optimistically added schedule item type when the type failed to create', () => {
@@ -487,7 +487,7 @@ describe('Schedule Item Effects', () => {
         actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'item-id', name: 'new-item' }));
   
         // Assert
-        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItemSuccess('item-id'));
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItemSuccess(<any>{ id: 'item-id'}));
       });
   
       it('should dispatch an action to rollback the optimistically deleted schedule item when the schedule item failed to delete', () => {

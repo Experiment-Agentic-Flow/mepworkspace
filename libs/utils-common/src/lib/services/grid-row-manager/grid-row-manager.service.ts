@@ -252,10 +252,9 @@ export class GridRowManagerService<T extends { id: string }> {
     }
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
+    // tslint:disable-next-line: forin
     for (const property in e.newData) {
-      if(e.newDat[property] !== undefined) {
-        this.gridItems[updateIndex][property] = e.newData[property]
-      }
+      this.gridItems[updateIndex][property] = e.newData[property]
     }
     if (this.newRowModel.key && e.key.id === this.newRowModel.key.id) {
       this.addedRow.next(this.gridItems[updateIndex]);
