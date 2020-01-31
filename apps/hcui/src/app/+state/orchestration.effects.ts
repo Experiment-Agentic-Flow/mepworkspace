@@ -19,9 +19,15 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
-    filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
-    tap((action) => {
-     this.router.navigate(['drawings'], { state: { waitForResolver: true } })
+    combineLatest(this.licenseFacade.featureScheduleItems$),
+    filter(([action, _]) => action.type === EstimatesActionTypes.EstimateSelected),
+    tap(([action, scheduleItemsFeatureFlag]) => {
+      if (scheduleItemsFeatureFlag){
+        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } })
+      }
+      else{
+        this.router.navigate(['drawings'], { state: { waitForResolver: false } })
+      }
     })   
   );
 
