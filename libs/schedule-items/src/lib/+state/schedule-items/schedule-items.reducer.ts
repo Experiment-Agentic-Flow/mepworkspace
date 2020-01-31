@@ -112,8 +112,10 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case deleteScheduleItemOptimistic.type: {
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete] },
-        scheduleItems: [...state.scheduleItems]
+        optimisticUpdateMap: {
+          ...state.optimisticUpdateMap,
+          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete]
+        },
       };
 
       return newState;
@@ -131,37 +133,23 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       return newState;
     }
     case deleteScheduleItemUndo.type: {
-      return rollbackOptimisticDelete(state, 'scheduleItems', action.payload.id);
+      const newState = { ...state, optimisticUpdateMap: { ...state.optimisticUpdateMap } };
+      newState.optimisticUpdateMap[action.payload.id] = [OptimisticUpdateStatus.Failed]
+      return newState;
     }
     default: {
       return state;
     }
   }
 
-  function rollbackOptimisticDelete<k extends keyof Pick<ScheduleItemsState, 'scheduleItems' | 'scheduleItemTypes'>>(currentState: ScheduleItemsState, key: k, deletedId: string) {
-    const deletedIndex = state[key].findIndex(x => x.id === deletedId);
-    if (deletedIndex === -1) return currentState;
-
-    const newState = {
-      ...currentState,
-      [key]: [...currentState[key]]
-    };
-    newState.optimisticUpdateMap[deletedId] = [OptimisticUpdateStatus.Failed]
-    newState[key][deletedIndex] = {...state.scheduleItems[deletedIndex] };
-
-    return newState;
-  }
-
   function rollbackOptimisticInsert<k extends keyof Pick<ScheduleItemsState, 'scheduleItems' | 'scheduleItemTypes'>>(currentState: ScheduleItemsState, key: k, insertedId: string) {
-    const insertedIndex = state[key].findIndex(x => x.id === insertedId && x.optimisticStatus === OptimisticUpdateStatus.pendingCreate);
+    const insertedIndex = state[key].findIndex(x => x.id === insertedId);
     if (insertedIndex === -1) return currentState;
 
-    const newState = {
-      ...currentState,
-      [key]: [...currentState[key]]
-    };
+    const newState = { ...currentState, [key]: [...currentState[key]] };
     newState.optimisticUpdateMap[insertedId] = [OptimisticUpdateStatus.Failed]
-    newState[key][insertedIndex] = { ...newState[key][insertedIndex] };
+    newState[key].splice(insertedIndex);
+
     return newState;
   }
 }
