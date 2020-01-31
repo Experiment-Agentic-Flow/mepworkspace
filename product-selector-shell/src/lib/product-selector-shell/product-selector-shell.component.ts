@@ -74,7 +74,10 @@ export class ProductSelectorShellComponent implements OnInit {
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
         this.foundTrimbleId = data;
-        this.enablePrimaryButton = !!this.foundTrimbleId;
+        // TODO See if this is a solution
+        this.enablePrimaryButton =
+          !!this.foundTrimbleId &&
+          this.foundTrimbleId !== UserConfig.trimbleIdEditMode;
         this.parsedValue = JSON.stringify({
           trimble_id: this.foundTrimbleId,
           error_code: null
@@ -106,7 +109,7 @@ export class ProductSelectorShellComponent implements OnInit {
    * set input name for primary button
    */
   private setPrimaryButtonText() {
-    if (UserConfig.trimbleId) {
+    if (UserConfig.trimbleIdEditMode) {
       this.primaryButtonTextName = 'edit';
     } else {
       this.primaryButtonTextName = 'place';
