@@ -62,7 +62,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-    
+
 
     this.gridService.rowAdded$.pipe(
       takeWhile(() => this.alive)
@@ -148,9 +148,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       placeholder: '',
       acceptCustomValue: true,
       onEnterKey: (e) => {
-        if(!e.event.target.value) return;
+        if (!e.event.target.value) return;
         const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.event.target.value.trim().toLocaleLowerCase());
-        if(existingItemType) {
+        if (existingItemType) {
           this.scheduleItemsGrid.instance.closeEditCell();
         }
       },
@@ -175,9 +175,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   private lookupItemTypeName(typeId: string) {
-    
+
     const itemType = this.itemTypes.find(type => type.id === typeId);
-    return itemType ? itemType.name :  '';
+    return itemType ? itemType.name : '';
   }
 
   private lookupQuantityTypeName(quantityType: QuantityType) {
