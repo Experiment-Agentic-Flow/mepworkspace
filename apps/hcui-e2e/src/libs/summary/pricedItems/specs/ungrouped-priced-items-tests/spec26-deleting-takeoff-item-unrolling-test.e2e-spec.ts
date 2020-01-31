@@ -8,7 +8,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { addTakeoffItem } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem, addMultipleTakeoffItems } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { TicksheetPage } from "../../../../ticksheet/pages/ticksheet.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
 
@@ -38,7 +38,20 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
             netPrice: 6.54
         },       
     ]
-
+    const takeoffItems = [
+        {
+          takeoffListItem: 'Copper, Type L, 95/5 Solder-Chilled Water (Return)', 
+          itemDescription: 'Type L Hard Copper Tube PE', 
+          size: '1', 
+          quantity: 189.00,
+        },
+        {
+          takeoffListItem: 'Copper, Type L, 95/5 Solder-Chilled Water (Return)', 
+          itemDescription: 'Type L Hard Copper Tube PE', 
+          size: '1', 
+          quantity: 111.00,
+        }
+      ]
     beforeAll(async (done) => {
         await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
@@ -48,8 +61,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',111);
+        await addMultipleTakeoffItems(takeoffItems);
         await navigateToSummaryPage();
         done();
     })

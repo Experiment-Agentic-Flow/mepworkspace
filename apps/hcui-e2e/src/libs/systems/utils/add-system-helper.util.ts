@@ -59,6 +59,7 @@ export async function removeSystem(systemName: string): Promise<void> {
 
   await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.clickRemoveSystemButton();
+  await systemsPage.clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName);
 }
 
 
