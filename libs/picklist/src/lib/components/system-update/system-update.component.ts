@@ -1,6 +1,8 @@
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-system-update',
@@ -16,16 +18,22 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
+  @Output() moveScheduleItems: EventEmitter<SystemSetupViewModel> = new EventEmitter(); // Emit model we are adding schedule items to
+
   isHovering: boolean;
   scrolledRemoveBtn = false;
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
 
-  constructor() {
+  selectedScheduleItems$: Observable<string[]>;
+
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
+
+    this.selectedScheduleItems$ = scheduleItemsFacade.SelectedScheduleItems$;
   }
 
   ngOnInit() {
@@ -174,5 +182,16 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   materialsCount(): number {
     return this.systemForEstimate.pickLists.length;
+  }
+
+  moveSelectedScheduleItems(event) {
+    console.log("Move items");
+    if(event instanceof MouseEvent) { // comes from click
+      event.stopPropagation();
+    }
+    else { // Comes from drag drop
+    }
+
+    this.moveScheduleItems.emit(this.systemForEstimate);
   }
 }
