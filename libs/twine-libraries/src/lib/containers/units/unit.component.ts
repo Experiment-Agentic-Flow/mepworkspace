@@ -24,7 +24,9 @@ export class UnitComponent implements OnInit, OnDestroy {
   allUnitsDto: UnitDto[] = [];
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
-  unitsLoaded: boolean = false;
+  unitsLoaded = false;
+  unitSystemsLoaded = false;
+  unitTypesLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
 
@@ -124,6 +126,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;
+        
         this.unitTypesFacade.loadAllUnitTypes();
         this.unitSystemsFacade.loadAllUnitSystems();
       }
@@ -139,6 +142,12 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
+    this.unitTypesFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.unitTypesLoaded = true;
+      }
+    });
+
     this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
       if (allSystems) {
         this.unitSystems = allSystems.map(dto => {
@@ -146,6 +155,12 @@ export class UnitComponent implements OnInit, OnDestroy {
           unitSystem.loadFromDto(dto);
           return unitSystem;
         });
+      }
+    });
+
+    this.unitSystemsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.unitSystemsLoaded = true;
       }
     });
 
