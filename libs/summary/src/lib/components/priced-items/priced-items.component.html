@@ -35,7 +35,7 @@
 
         <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
 
-        <dxo-grouping [contextMenuEnabled]="false" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
+        <dxo-grouping [contextMenuEnabled]="false"  expandMode="buttonClick" [autoExpandAll]="(pickedGroups$ | async)[0] === 'sendQuoteModelSubject'"> </dxo-grouping>
 
         <dxo-summary [calculateCustomSummary]="sortForItemTypeGrouping">
 
