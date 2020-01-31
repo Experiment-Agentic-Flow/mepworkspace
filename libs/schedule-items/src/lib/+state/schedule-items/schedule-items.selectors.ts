@@ -18,7 +18,15 @@ const getUnassignedScheduleItems = createSelector(
   (state: ScheduleItemsState) => state.unassignedScheduleItems
 );
 
+const getOptimisticUpdates = createSelector(
+  getScheduleItemsState,
+  (state: ScheduleItemsState) => {
+    return state.optimisticUpdateMap;
+  }
+);
+
 export const scheduleItemsQuery = {
+  getOptimisticUpdates,
   getScheduleItems,
   getScheduleItemTypes,
   getUnassignedScheduleItems
