@@ -69,6 +69,7 @@ import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { CustomerStateService } from './module-services/customer-state.service';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -133,7 +134,8 @@ import { CustomerStateService } from './module-services/customer-state.service';
     // we'll have to revisit prior to release
     AppRoutingModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    DragDropModule
   ],
   bootstrap: [AppComponent]
 })

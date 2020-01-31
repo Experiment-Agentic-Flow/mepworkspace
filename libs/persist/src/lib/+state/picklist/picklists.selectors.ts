@@ -66,25 +66,45 @@ const getTakeoffPicklistId = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.takeoffPicklistId
 );
+const getTakeoffPicklist = createSelector(getAllPicklists, getTakeoffPicklistId, (picklists, id) => {
+  const result = picklists.find(it => it['id'] === id);
+  return result ? Object.assign({}, result) : undefined;
+});
 
 const getAllItemSizes = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.selectedItemSizes
 );
 
+const getSelectedTakeoffItemId = createSelector(
+  getPicklistsState,
+  (state: PicklistsState) => state.selectedTakeoffItemId
+)
+
+const getSelectedTakeoffItem = createSelector(
+  getPicklistsState,
+  getSelectedTakeoffItemId,
+  (state: PicklistsState, itemId: string) =>{
+    if(state.listTakeoffParts && state.listTakeoffParts.length > 0){
+      const result = state.listTakeoffParts.find(it => it['id'] === itemId);
+      return result ? Object.assign({}, result) : null;
+    }
+  }
+)
+
 //devnote: this is the size that was selected and row saved completed/last completed takeoff
-//from ticksheet grid, 
-const getSelecetedItemSize = createSelector(
+//from ticksheet grid,
+const getSelectedItemSize = createSelector(
   getPicklistsState,
   (state: PicklistsState) => state.selectedItemSize
 );
 
 //devnote: this is the size we want to assign
 //when end user adds a new row in the ticksheet
-//uses size from previous row 'if' it exists in the 
+//uses size from previous row 'if' it exists in the
 //list of sizes for the item they select
 const getAutoAssignedSize = createSelector(
-  getSelecetedItemSize,
+  getSelectedItemSize,
   getAllItemSizes,
   (selecetedItemSize: string, allItemSizes: string[]) => {
     if (allItemSizes.length > 0) {
@@ -93,7 +113,7 @@ const getAutoAssignedSize = createSelector(
         return allItemSizes[allItemSizesIndex];
       }
       //if there is only one size in the list, make it the selected value
-      else if(allItemSizes.length === 1){   
+      else if(allItemSizes.length === 1){
         return allItemSizes[0];
       }
     }
@@ -154,7 +174,7 @@ const getCustomItemAvailable = createSelector(
       const target = state.listTakeoffParts.find( x => x.fittingEntryId === state.customItemId);
       return target;
     }
-   } 
+   }
 );
 
 const getIsCreatingJobItem = createSelector(
@@ -181,8 +201,9 @@ export const picklistsQuery = {
   getloadedPicklistParts,
   getAllPicklistParts,
   getTakeoffPicklistId,
+  getTakeoffPicklist,
   getAllItemSizes,
-  getSelecetedItemSize,
+  getSelectedItemSize,
   getAutoAssignedSize,
   getTakeoffItemPricing,
   getJobItemPicklists,
@@ -190,5 +211,6 @@ export const picklistsQuery = {
   getAllJobItemPicklists,
   getCustomItemAvailable,
   getIsCreatingJobItem,
-  getIsGettingPricing
+  getIsGettingPricing,
+  getSelectedTakeoffItem
 };
