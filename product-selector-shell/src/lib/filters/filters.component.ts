@@ -342,21 +342,26 @@ export class FiltersComponent implements OnInit {
    * @param diameters from state
    */
   private groupDiameters(diameters: Array<Value>): DataSource {
-    diameters.forEach(element => {
-      if (element.value && element.value.toUpperCase().includes(util.dnType)) {
-        element.type = util.dnType;
-        element.value = util.displayDnDiameters(element.value);
-      } else if (
-        element.value &&
-        element.value.includes(util.inchesDataBaseExtension)
-      ) {
-        element.type = util.inchType;
-        element.value = util.displayInchesDiameters(element.value);
-      } else if (element.value && element.value !== util.noPropValue) {
-        element.type = util.mmType;
-        element.value += util.mmExtension;
-      }
-    });
+    if (diameters && diameters.length > 0) {
+      diameters.forEach(element => {
+        if (
+          element.value &&
+          element.value.toUpperCase().includes(util.dnType)
+        ) {
+          element.type = util.dnType;
+          element.value = util.displayDnDiameters(element.value);
+        } else if (
+          element.value &&
+          element.value.includes(util.inchesDataBaseExtension)
+        ) {
+          element.type = util.inchType;
+          element.value = util.displayInchesDiameters(element.value);
+        } else if (element.value && element.value !== util.noPropValue) {
+          element.type = util.mmType;
+          element.value += util.mmExtension;
+        }
+      });
+    }
 
     return new DataSource({
       store: new ArrayStore({
