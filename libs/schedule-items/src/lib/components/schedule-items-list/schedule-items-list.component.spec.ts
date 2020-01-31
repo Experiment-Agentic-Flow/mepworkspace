@@ -4,8 +4,9 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of, ReplaySubject } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
-import { QuantityType } from '../../models/schedule-item.model';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
+import { StateService } from '../../application-services/state.service';
+import { QuantityType } from '../../models/schedule-item.model';
 
 describe('ScheduleItemsListComponent', () => {
 
@@ -44,7 +45,12 @@ describe('ScheduleItemsListComponent', () => {
       providers: [
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: GridRowManagerService, useFactory: () => gridServiceStub }
+        { provide: GridRowManagerService, useFactory: () => gridServiceStub },
+        {
+          provide: StateService, useValue: {
+            estimateName$: of()
+          }
+        }
       ]
     })
       .compileComponents();
@@ -311,7 +317,6 @@ describe('ScheduleItemsListComponent', () => {
 
   describe('Validate unique symbol', () => {
     it('should pass if the symbol being validated is for the same row', async () => {
-
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
