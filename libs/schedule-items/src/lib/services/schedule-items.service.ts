@@ -1,5 +1,5 @@
 import { Injectable, Inject } from "@angular/core";
-import { Observable, throwError} from "rxjs";
+import { Observable } from "rxjs";
 import { HttpClient } from "@angular/common/http";
 import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
@@ -19,8 +19,12 @@ export class ScheduleItemsService {
     return this.httpClient.get<ScheduleItemType[]>(url);
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
+  addScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
     return this.httpClient.post<ScheduleItem>(this.config.scheduleItemsURI + '/addscheduleitem', scheduleItem);
+  }
+
+  saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
+    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {

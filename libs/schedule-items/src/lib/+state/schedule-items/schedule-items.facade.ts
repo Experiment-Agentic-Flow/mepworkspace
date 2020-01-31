@@ -5,7 +5,6 @@ import { ScheduleItemsPartialState } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { map } from 'rxjs/operators';
 import * as _ from 'lodash';
 
 @Injectable()
@@ -25,8 +24,12 @@ export class ScheduleItemsFacade {
     this.store.dispatch(ScheduleItemActions.loadScheduleItemTypes());
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem) {
+  addScheduleItem(scheduleItem: ScheduleItem) {
     this.store.dispatch(ScheduleItemActions.addScheduleItemOptimistic(scheduleItem));
+  }
+
+  saveScheduleItem(scheduleItem: ScheduleItem) {
+    this.store.dispatch(ScheduleItemActions.saveScheduleItemOptimistic(scheduleItem));
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType) {

@@ -18,4 +18,3 @@ export class ScheduleItem implements OptimisticUpdate {
   estimateId?: string;
   optimisticStatus?: OptimisticUpdateStatus;
 }
-

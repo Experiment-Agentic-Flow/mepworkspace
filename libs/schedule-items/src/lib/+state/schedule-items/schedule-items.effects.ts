@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
+import { Actions, ofType, createEffect } from '@ngrx/effects';
 import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, flatMap } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
@@ -17,6 +17,8 @@ export class ScheduleItemsEffects {
   constructor(private actions$: Actions<ScheduleItemActions.ScheduleItemsActionsUnion>, private dataPersistence: DataPersistence<ScheduleItemsPartialState>,
     private scheduleItemsService: ScheduleItemsService, private stateService: StateService, private toastService: ToastService,
     private scheduleItemsFacade: ScheduleItemsFacade, private translocoService: TranslocoService) { }
+
+  // *** Load Schedule Items ***
 
   loadScheduleItems$ = createEffect(() =>
     this.dataPersistence.fetch(ScheduleItemActions.loadScheduleItems.type, {
@@ -55,12 +57,14 @@ export class ScheduleItemsEffects {
     })
   ), { dispatch: false });
 
+  // *** Add Schedule Item ***
+
   addScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemOptimistic.type),
     withLatestFrom(this.scheduleItemsFacade.scheduleItems$),
     filter(([action, items]) => !!items.find(item => item.id === action.payload.id && item.optimisticStatus === OptimisticUpdateStatus.Pending)),
     concatMap(([action, _]) => {
-      return this.optimisticInsertComplete(this.scheduleItemsFacade.scheduleItemTypes$, action.payload.itemTypeId).pipe(
+      return this.optimisticUpsertComplete(this.scheduleItemsFacade.scheduleItemTypes$, action.payload.itemTypeId).pipe(
         map(success => success ?
           ScheduleItemActions.addScheduleItem(action.payload) :
           ScheduleItemActions.addScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
@@ -73,7 +77,7 @@ export class ScheduleItemsEffects {
     ofType(ScheduleItemActions.addScheduleItem.type),
     withLatestFrom(this.stateService.selectedEstimateId$),
     concatMap(([action, estimateId]) => {
-      return this.scheduleItemsService.saveScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
+      return this.scheduleItemsService.addScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
         map(savedScheduleItem => ScheduleItemActions.addScheduleItemSuccess(savedScheduleItem.id)),
         catchError(_ => {
           return of(
@@ -84,6 +88,40 @@ export class ScheduleItemsEffects {
       );
     })
   ))
+
+  // *** Save Schedule Item ***
+
+  saveScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
+    ofType(ScheduleItemActions.saveScheduleItemOptimistic.type),
+    withLatestFrom(this.scheduleItemsFacade.scheduleItems$),
+    filter(([action, items]) => !!items.find(item => item.id === action.payload.id && item.optimisticStatus === OptimisticUpdateStatus.Updating)),
+    concatMap(([action, _]) => {
+      return this.optimisticUpsertComplete(this.scheduleItemsFacade.scheduleItemTypes$, action.payload.itemTypeId).pipe(
+        map(success => success ?
+          ScheduleItemActions.saveScheduleItem(action.payload) :
+          ScheduleItemActions.saveScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
+        )
+      )
+    })
+  ))
+
+  saveScheduleItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ScheduleItemActions.saveScheduleItem.type),
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    concatMap(([action, estimateId]) => {
+      return this.scheduleItemsService.saveScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
+        map(savedScheduleItem => ScheduleItemActions.saveScheduleItemSuccess(savedScheduleItem.id)),
+        catchError(_ => {
+          return of(
+            ScheduleItemActions.saveScheduleItemUndo(action.payload.id),
+            ScheduleItemActions.saveScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
+          );
+        })
+      );
+    })
+  ))
+
+  // *** Add Schedule Item Type ***
 
   addScheduleItemTypeOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemTypeOptimistic.type),
@@ -107,13 +145,13 @@ export class ScheduleItemsEffects {
     }),
   ))
 
-  private optimisticInsertComplete<T extends OptimisticUpdate>(collection$: Observable<T[]>, id: string) {
+  private optimisticUpsertComplete<T extends OptimisticUpdate>(collection$: Observable<T[]>, id: string) {
     const complete$ = collection$.pipe(
       filter(items => {
-        const optmisticItem = items.find(item => item.id === id)
-        return (optmisticItem && (optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete 
-          || optmisticItem.optimisticStatus === undefined) // Exisiting item not needed to have an optimistic update applied. Probably should be it's own check outside of this.
-        ); 
+        const optmisticItem = items.find(item => item.id === id);
+        return (optmisticItem && (optmisticItem.optimisticStatus === OptimisticUpdateStatus.Complete
+          || optmisticItem.optimisticStatus === undefined) // Existing item not needed to have an optimistic update applied. Probably should be its own check outside of this.
+        );
       }),
       mapTo(true)
     );
