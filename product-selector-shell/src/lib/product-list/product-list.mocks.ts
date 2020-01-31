@@ -17,6 +17,65 @@ export class ProductListMocks {
       data: [this.ballancingValve]
     };
   }
+  static get componentResultsWithValidManufacturer() {
+    return {
+      ...this.ballancingValve,
+      attributeSets: {
+        item: {
+          data: {
+            manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+          }
+        }
+      }
+    };
+  }
+
+  static get parsedProduct() {
+    return {
+      category: 'unknown',
+      type: 'unknown',
+      manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+      productLineId: '',
+      id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+      name: '',
+      diameter2Description: 'unknown',
+      diameter2DisplayingValue: 'unknown',
+      diameter2: 'unknown',
+      minimumMediumTemperature: 'unknown',
+      maximumMediumTemperature: 'unknown',
+      temperatureRange: 'unknown',
+      articleNumber: 'unknown',
+      gtin: 'unknown',
+      trimbimUrl: 'unknown',
+      specification: 'unknown',
+      etim: 'unknown',
+      controlType: 'unknown',
+      portToPortLength: NaN,
+      portToPortLengthDisplayingValue: 'unknown',
+      nominalVolumeFlowRate: 'unknown',
+      connectionType: 'unknown',
+      motorPower: 'unknown',
+      dischargeHead: 'unknown',
+      manufacturerName: 'Danfoss',
+      diameter1Description: 'unknown',
+      diameter1DisplayingValue: 'unknown',
+      diameter1: 'unknown',
+      valveAngle: 'unknown',
+      pressureStage: 'unknown',
+      image: 'assets/no-image.png',
+      maximumPressureDifference: 'unknown'
+    };
+  }
+
+  static get filterStoreMockWithNullSelectedDiameter() {
+    return {
+      selectedCategory: undefined,
+      categories: ['VALVE, BALANCINGVALVE'],
+      selectedManufacturers: [],
+      selectedDiameter: undefined,
+      searchedWord: ''
+    };
+  }
 
   static get filterStoreMockWithNullSelectedCategory() {
     return {

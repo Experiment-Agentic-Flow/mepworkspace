@@ -147,7 +147,7 @@ export class ProductListComponent implements OnInit {
   /**
    * Dispatch selected element
    */
-  private dispatchSelectedElement(selectElement) {
+  private dispatchSelectedElement(selectElement: util.Product) {
     this.productsStore.dispatch(
       fromPSShellAction.selectProduct({
         selectedProduct: selectElement
@@ -160,17 +160,26 @@ export class ProductListComponent implements OnInit {
    */
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
-      this.setCustomStore(
-        this.dataService,
-        store.selectedCategory ? [store.selectedCategory] : store.categories,
-        store.selectedManufacturers,
-        store.selectedDiameter,
-        store.searchedWord,
-        this.manufacturersList,
-        this.editProduct,
-        this.firstTimeEdit,
-        true
-      );
+      const enableToLoadProducts =
+        !this.editProduct ||
+        !this.firstTimeEdit ||
+        (this.firstTimeEdit &&
+          this.editProduct &&
+          store.selectedDiameter !== undefined);
+
+      if (enableToLoadProducts) {
+        this.setCustomStore(
+          this.dataService,
+          store.selectedCategory ? [store.selectedCategory] : store.categories,
+          store.selectedManufacturers,
+          store.selectedDiameter,
+          store.searchedWord,
+          this.manufacturersList,
+          this.editProduct,
+          this.firstTimeEdit,
+          true
+        );
+      }
       if (this.dataGrid && this.dataGrid.instance) {
         this.dataGrid.instance.getScrollable().scrollTo(0);
       }

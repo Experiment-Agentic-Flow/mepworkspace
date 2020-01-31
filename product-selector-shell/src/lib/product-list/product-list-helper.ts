@@ -37,6 +37,27 @@ export class ProductListHelper {
     return this.sortEntities(entities);
   }
 
+  static parseEditProduct(
+    elementQueryResult: any,
+    manufacturersList: Array<Manufacturer>,
+    dataService: DataAccessMsdsService
+  ) {
+    const parsedEditProduct = this.parseEntity(
+      elementQueryResult,
+      manufacturersList,
+      dataService
+    );
+
+    if (
+      parsedEditProduct &&
+      parsedEditProduct.manufacturerName === util.noPropValue
+    ) {
+      return null;
+    }
+
+    return parsedEditProduct;
+  }
+
   static parseEntity(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
