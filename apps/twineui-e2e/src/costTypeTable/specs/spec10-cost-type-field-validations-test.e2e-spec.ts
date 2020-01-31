@@ -1,7 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
-import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";

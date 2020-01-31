@@ -1,15 +1,17 @@
 import { element, by, promise, browser } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { waitForElementNotToBeClickable } from "../../common/utils/browser-wait-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
+import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { protractor } from "protractor/built/ptor";
 import moment = require("moment");
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonCostTypeTableData = require('../testData/data.json');
+const librariesPage = new LibrariesPage();
+const costLibraryCreationPage = new CostLibraryCreationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostTypeTablePage {
@@ -47,6 +49,10 @@ export class CostTypeTablePage {
   snackBar = element(by.id("snackbar-text"));
   snackBarUndo = element(by.css("table[id='snackbar'] tr td:nth-child(2) span"));
 
+
+  createButton = element(by.id('createButton'));
+  addItemButton = element(by.id("add-itemButton"));
+  itemCodeInputField = element(by.id("item::code"));
 
 
   public async isAddButtonEnabled(): Promise<boolean> {
@@ -89,7 +95,7 @@ export class CostTypeTablePage {
 
   public async getExistingCostCategoryNameOfLastOne(): Promise<string> {
     await browser.sleep(5000);
-    return CostTypeTableGlobals.existingCostCategoryName = await this.existingCostCategoryInputField.last().getAttribute("title");
+    return CostTypeTableGlobals.existingCostCategoryNameOfLast = await this.existingCostCategoryInputField.last().getAttribute("title");
   };
 
   public async isExistingCostTypesEnabled(indexNumber: number): Promise<boolean> {
@@ -179,11 +185,11 @@ export class CostTypeTablePage {
 
   public async getCostTypeNameLast(): Promise<string> {
     await browser.sleep(2000);
-    return await this.costTypeDropdownTextField.last().getAttribute('title');
+    return CostTypeTableGlobals.existingCostTypeNameLast = await this.costTypeDropdownTextField.last().getAttribute('title');
   }
 
   public async getCostTypeNameFirst(): Promise<string> {
-    return await this.costTypeDropdownTextField.first().getAttribute('title');
+    return CostTypeTableGlobals.existingCostTypeNameFirst = await this.costTypeDropdownTextField.first().getAttribute('title');
   }
 
   public async getNameErrorString(indexNumber: number): Promise<string> {
@@ -223,6 +229,11 @@ export class CostTypeTablePage {
     browser.sleep(3000);
     return await this.costTypeIcon.last().getAttribute('class');
   };
+
+  // public async getWBSHierarchyLevels(): Promise<number> {
+  //   let result = await this.wbsHierarchyLevelsInput.getAttribute("title");
+  //   return WBSGlobals.wbsHierarchyLevels = await Number.parseInt(result);
+  // };
 
   public async verifyRecordedModifiedDateForNewlyAddedRow(): Promise<any> {
     await this.dateModified.last().getText().then(async (recordedDate) => {
@@ -562,24 +573,25 @@ export class CostTypeTablePage {
     await this.retrieveCostCategoryRowCountAfterAdditionDeletionDuplication();
   }
 
-  //Method for retrieve Cost Category Duplicated line item details as started with copy of 
   public async verifyTheDetailsOfDuplicatedCostCategory(): Promise<any> {
-    await this.getExistingCostCategoryName().then(async (value) => {
-      expect(await this.getExistingCostCategoryNameOfLastOne()).toBe('Copy of ' + value);
-    })
-    await this.getCostTypeNameFirst().then(async (costType) => {
-      expect(await this.getCostTypeNameLast()).toBe(costType)
-    })
+    await this.getExistingCostCategoryName();
+    await this.getExistingCostCategoryNameOfLastOne();
+    await this.getCostTypeNameFirst();
+    await this.getCostTypeNameLast();
   }
 
-  //Method for retrieve Cost Category Duplicated line item details as started with copy 1 of 
-  public async verifyTheDetailsOfDuplicatingAnAlreadyDuplicatedCostCategory(): Promise<any> {
-    await this.getExistingCostCategoryName().then(async (value) => {
-      expect(await this.getExistingCostCategoryNameOfLastOne()).toBe('Copy 1 of ' + value);
-    })
-    await this.getCostTypeNameFirst().then(async (costType) => {
-      expect(await this.getCostTypeNameLast()).toBe(costType)
-    })
+  public async methodToCreateCostLibrary(): Promise<any> {
+    await librariesPage.clickAddCostLibraryButton();
+    await this.createButton.click();
+    await this.addItemButton.click();
+    await this.itemCodeInputField.click();
+    await this.itemCodeInputField.sendKeys(generateUniqueName());
+  }
+
+  public async methodToCreateItem(): Promise<any> {
+    await this.addItemButton.click();
+    await this.itemCodeInputField.click();
+    await this.itemCodeInputField.sendKeys(generateUniqueName());
   }
 
 
