@@ -298,6 +298,30 @@ describe('FiltersComponent', () => {
         );
       }
     );
+  using
+    .cases(
+      [[], []],
+      [undefined, []],
+      [null, []],
+      [
+        FiltersComponentDataMocks.ungroupedDiameters,
+        FiltersComponentDataMocks.groupedDiameters.store.data
+      ]
+    )
+    .it('groupDiameters', (ungroupedDiametersList, groupedDiametersList) => {
+      store.setState({
+        ...FiltersComponentDataMocks.mockedState,
+        Filters: {
+          ...FiltersComponentDataMocks.mockedState.Filters,
+          diameters: ungroupedDiametersList
+        }
+      });
+      const groupedDiameters = (component as any).groupDiameters(
+        ungroupedDiametersList
+      );
+      // This has to be done in order to access diameter list from DataSource
+      expect(groupedDiameters.store()._array).toEqual(groupedDiametersList);
+    });
 
   using
     .cases(
