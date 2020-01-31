@@ -32,10 +32,5 @@
     "message": "No solutions found.",
     "linkMessage": " "
   },
-  "noDataError":{
-    "title": "No Data Error",
-    "message": "No solutions found.",
-    "linkMessage": " "
-  },
   "noResults": "No results"
 }
