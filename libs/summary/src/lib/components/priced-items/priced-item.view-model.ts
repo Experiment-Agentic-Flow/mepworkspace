@@ -23,7 +23,7 @@ export class PricedItemViewModel {
   originId: string;
   vendorQuotes: VendorQuoteView[];
   isMultipleVendorQuote: boolean;
-  
+
 
   private pricedItems: PricedItem[] = [];
 
@@ -53,7 +53,7 @@ export class PricedItemViewModel {
       this.sendQuoteModelSubject = item.sendQuoteModelSubject;
       this.originId = item.originId;
       this.vendorQuotes = item.vendorQuotes;
-      this.isMultipleVendorQuote = item.isMultipleVendorQuote;  
+      this.isMultipleVendorQuote = item.isMultipleVendorQuote;
     }
 
     this.pricedItems.push(item);
@@ -76,7 +76,14 @@ export class PricedItemViewModel {
   }
 
   get quantity() {
-    return this.pricedItems.reduce((a, b) => a + b.quantity, 0)
+    //Can't sum quanity of priced items when there are vendorQuotes
+    const vendorQuoteExists= this.pricedItems[0].vendorQuotes.length > 0;
+    if (vendorQuoteExists) {
+      return this.pricedItems[0].quantity;
+    }
+    else{
+      return this.pricedItems.reduce((a, b) => a + b.quantity, 0);
+    }
   }
 
   get totalPrice() {
@@ -94,21 +101,21 @@ export class PricedItemViewModel {
   parseMultiDimensionalFractionString(fractions: string): string {
     const parts = fractions.split('x');
     const numbers = [0, 0, 0];
-    for(let i = 0; i < parts.length; i++) { numbers[i] = this.parseFractionString(parts[i]) }
+    for (let i = 0; i < parts.length; i++) { numbers[i] = this.parseFractionString(parts[i]) }
     // i.e. 000000.000000x000000.000000x000000.000000
     return numbers.map(n => n.toFixed(6).padStart(13, '0')).join('x');
   }
 
   parseFractionString(fraction: string): number {
-    if(fraction.includes('-')) {
+    if (fraction.includes('-')) {
       const parts = fraction.split('-');
       // i.e. 23-1/2 = 23 + 0.5 = 23.5
       return this.parseFractionString(parts[0]) + this.parseFractionString(parts[1])
     }
-    else if(fraction.includes('/')) {
+    else if (fraction.includes('/')) {
       const parts = fraction.split('/');
       // i.e. 2/3 = 0.6666666666666
-      const parsed = Number.parseInt(parts[0])/Number.parseInt(parts[1]);
+      const parsed = Number.parseInt(parts[0]) / Number.parseInt(parts[1]);
       return Number.isNaN(parsed) ? 0 : parsed;
     }
     else {

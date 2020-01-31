@@ -1,3 +1,4 @@
+import { VendorQuoteViewModel } from './../../../../../share/src/lib/models/priced-item.model';
 import { PricedItemViewModel, round } from "./priced-item.view-model";
 
 describe('Priced Item View Model', () => {
@@ -72,8 +73,9 @@ describe('Priced Item View Model', () => {
   });
   
   it('should calculate the price total by using the quantity of items rolled up', () => {
-    const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
-    const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50 };
+    const vqViewModel = new Array<VendorQuoteViewModel>();
+    const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
+    const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
     subject.addItem(<any>pricedItemB);
@@ -82,7 +84,8 @@ describe('Priced Item View Model', () => {
   });
 
   it(`should calculate the price total using a net price value that has been rounded to 2dp`, () => {
-    const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34 };
+    const vqViewModel = new Array<VendorQuoteViewModel>();
+    const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
 
@@ -90,8 +93,10 @@ describe('Priced Item View Model', () => {
   });
 
   it('should calculate the labor total using the quantity of items rolled up', () => {
-    const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10 };
-    const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20 };
+
+    const vqViewModel = new Array<VendorQuoteViewModel>();
+    const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
+    const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
 
     const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
