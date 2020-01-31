@@ -30,7 +30,7 @@ export class ProdesignSpdFormComponent implements OnInit {
     this.profileForm.get('BuiltinProtection').valueChanges
     .subscribe(BuiltinProtection => {
         if (BuiltinProtection == true) {
-            this.profileForm.get('MaxBackupRating').reset();
+            //this.profileForm.get('MaxBackupRating').reset();
             this.profileForm.get('MaxBackupRating').disable();
         }
         else {
