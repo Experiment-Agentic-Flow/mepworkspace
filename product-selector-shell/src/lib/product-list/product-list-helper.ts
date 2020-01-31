@@ -31,197 +31,217 @@ export class ProductListHelper {
     const entities: Array<util.Product> = new Array<util.Product>();
 
     data.forEach((element: any) => {
-      let manufacturer = null;
-
-      if (manufacturersList && manufacturersList.length > 0) {
-        manufacturer = manufacturersList.find(
-          e =>
-            e.id ===
-            dataService.getJsonProperty(element, util.readManufacturerId)
-        );
-      }
-
-      const entity: util.Product = {
-        category: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readCategory
-        ),
-        type: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readCatalogType
-        ),
-        manufacturerId: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readManufacturerId
-        ),
-        manufacturerName: manufacturer ? manufacturer.name : util.noPropValue,
-        productLineId: util.stringEmpty,
-        id: this.getParsedProductProperty(dataService, element, util.readId),
-        name: util.stringEmpty,
-        diameter1Description: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD1Description,
-          { dataType: EType.Number }
-        ),
-        diameter1DisplayingValue: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD1Description,
-          { diameterType: true }
-        ),
-        diameter1: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD1,
-          { dataType: EType.Number }
-        ),
-        diameter2Description: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD2Description,
-          { dataType: EType.Number }
-        ),
-        diameter2DisplayingValue: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD2Description,
-          { diameterType: true }
-        ),
-        diameter2: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readD2,
-          { dataType: EType.Number }
-        ),
-        valveAngle: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readValveAngle,
-          { dataType: EType.Number }
-        ),
-        pressureStage: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readPressureStage,
-          { dataType: EType.Number },
-          { value: 'PN ', frontPosition: true }
-        ),
-        image: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readImage,
-          { defaultValue: util.noImage }
-        ),
-        maximumPressureDifference: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readMaxPressureDiff,
-          { dataType: EType.Number },
-          { value: ' bar', frontPosition: false }
-        ),
-        minimumMediumTemperature: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readMinTem,
-          { dataType: EType.Number },
-          { value: ' °C', frontPosition: false }
-        ),
-        maximumMediumTemperature: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readMaxTem,
-          { dataType: EType.Number },
-          { value: ' °C', frontPosition: false }
-        ),
-        temperatureRange: undefined,
-        articleNumber: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readArticleNumber
-        ),
-        gtin: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readGTIN
-        ),
-        trimbimUrl: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readTrimbimUrl
-        ),
-        specification: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readSpecification
-        ),
-        etim: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readETIM
-        ),
-        controlType: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readControlType,
-          { enumTypeOf: this.controlTypeEnum, dataType: EType.Number }
-        ),
-        portToPortLength:
-          dataService.getJsonProperty(element, util.readLength1, EType.Number) +
-          dataService.getJsonProperty(element, util.readLength2, EType.Number) +
-          dataService.getJsonProperty(
-            element,
-            util.readExternalLength1,
-            EType.Number
-          ) +
-          dataService.getJsonProperty(
-            element,
-            util.readExternalLength2,
-            EType.Number
-          ),
-        portToPortLengthDisplayingValue: undefined,
-        nominalVolumeFlowRate: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readNominalVolumeFlowRate,
-          { dataType: EType.Number },
-          { value: ' m³/h', frontPosition: false }
-        ),
-        connectionType: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readConnectionType,
-          { enumTypeOf: this.connectionTypeEnum, dataType: EType.Number }
-        ),
-        motorPower: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readMotorPower,
-          { dataType: EType.Number },
-          { value: ' watt', frontPosition: false }
-        ),
-        dischargeHead: this.getParsedProductProperty(
-          dataService,
-          element,
-          util.readDischargeHead,
-          { dataType: EType.Number },
-          { value: ' m', frontPosition: false }
-        )
-      };
-
-      // For the properties that were unparsed, we can't apply the generic method
-      entity.temperatureRange = this.parseTemperatureRange(entity);
-      entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(
-        entity
-      );
-
-      entities.push(entity);
+      entities.push(this.parseEntity(element, manufacturersList, dataService));
     });
 
     return this.sortEntities(entities);
+  }
+
+  static parseEntity(
+    elementQueryResult: any,
+    manufacturersList: Array<Manufacturer>,
+    dataService: DataAccessMsdsService
+  ) {
+    let manufacturer = null;
+
+    if (manufacturersList && manufacturersList.length > 0) {
+      manufacturer = manufacturersList.find(
+        e =>
+          e.id ===
+          dataService.getJsonProperty(
+            elementQueryResult,
+            util.readManufacturerId
+          )
+      );
+    }
+
+    const entity: util.Product = {
+      category: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readCategory
+      ),
+      type: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readCatalogType
+      ),
+      manufacturerId: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readManufacturerId
+      ),
+      manufacturerName: manufacturer ? manufacturer.name : util.noPropValue,
+      productLineId: util.stringEmpty,
+      id: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readId
+      ),
+      name: util.stringEmpty,
+      diameter1Description: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD1Description,
+        { dataType: EType.Number }
+      ),
+      diameter1DisplayingValue: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD1Description,
+        { diameterType: true }
+      ),
+      diameter1: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD1,
+        { dataType: EType.Number }
+      ),
+      diameter2Description: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD2Description,
+        { dataType: EType.Number }
+      ),
+      diameter2DisplayingValue: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD2Description,
+        { diameterType: true }
+      ),
+      diameter2: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readD2,
+        { dataType: EType.Number }
+      ),
+      valveAngle: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readValveAngle,
+        { dataType: EType.Number }
+      ),
+      pressureStage: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readPressureStage,
+        { dataType: EType.Number },
+        { value: 'PN ', frontPosition: true }
+      ),
+      image: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readImage,
+        { defaultValue: util.noImage }
+      ),
+      maximumPressureDifference: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readMaxPressureDiff,
+        { dataType: EType.Number },
+        { value: ' bar', frontPosition: false }
+      ),
+      minimumMediumTemperature: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readMinTem,
+        { dataType: EType.Number },
+        { value: ' °C', frontPosition: false }
+      ),
+      maximumMediumTemperature: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readMaxTem,
+        { dataType: EType.Number },
+        { value: ' °C', frontPosition: false }
+      ),
+      temperatureRange: undefined,
+      articleNumber: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readArticleNumber
+      ),
+      gtin: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readGTIN
+      ),
+      trimbimUrl: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readTrimbimUrl
+      ),
+      specification: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readSpecification
+      ),
+      etim: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readETIM
+      ),
+      controlType: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readControlType,
+        { enumTypeOf: this.controlTypeEnum, dataType: EType.Number }
+      ),
+      portToPortLength:
+        dataService.getJsonProperty(
+          elementQueryResult,
+          util.readLength1,
+          EType.Number
+        ) +
+        dataService.getJsonProperty(
+          elementQueryResult,
+          util.readLength2,
+          EType.Number
+        ) +
+        dataService.getJsonProperty(
+          elementQueryResult,
+          util.readExternalLength1,
+          EType.Number
+        ) +
+        dataService.getJsonProperty(
+          elementQueryResult,
+          util.readExternalLength2,
+          EType.Number
+        ),
+      portToPortLengthDisplayingValue: undefined,
+      nominalVolumeFlowRate: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readNominalVolumeFlowRate,
+        { dataType: EType.Number },
+        { value: ' m³/h', frontPosition: false }
+      ),
+      connectionType: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readConnectionType,
+        { enumTypeOf: this.connectionTypeEnum, dataType: EType.Number }
+      ),
+      motorPower: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readMotorPower,
+        { dataType: EType.Number },
+        { value: ' watt', frontPosition: false }
+      ),
+      dischargeHead: this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readDischargeHead,
+        { dataType: EType.Number },
+        { value: ' m', frontPosition: false }
+      )
+    };
+
+    // For the properties that were unparsed, we can't apply the generic method
+    entity.temperatureRange = this.parseTemperatureRange(entity);
+    entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
+    return entity;
   }
 
   private static parseTemperatureRange(entity: util.Product): string {

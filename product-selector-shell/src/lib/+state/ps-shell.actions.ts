@@ -78,6 +78,14 @@ export const loadProductsSuccess = createAction(
 );
 
 /**
+ * Load Product Success action
+ */
+export const loadProductSuccess = createAction(
+  '[Products] Load product Success',
+  props<{ product: Product }>()
+);
+
+/**
  * Change Category action
  */
 export const changeCategory = createAction(
@@ -107,6 +115,15 @@ export const changeDiameter = createAction(
 export const selectProduct = createAction(
   '[Products] Select product',
   props<{ selectedProduct: Product }>()
+);
+
+/**
+ * Set trimble id in edit mode
+ */
+
+export const setTrimbleIdEditMode = createAction(
+  '[Products] Set trimble id in edit mode',
+  props<{ trimbleId: string }>()
 );
 
 /**

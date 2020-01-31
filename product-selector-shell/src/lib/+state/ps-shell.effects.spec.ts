@@ -19,6 +19,8 @@ import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
+import { ProductListHelper } from '../product-list/product-list-helper';
+import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('PSEffects', () => {
   let psEffects: PSEffects;
@@ -51,7 +53,9 @@ describe('PSEffects', () => {
       showProductListLoadingScreen: false,
       lastLoadedProducts: [],
       selectedProduct: null,
-      error: null
+      editProduct: null,
+      error: null,
+      editTrimbleId: stringEmpty
     }
   };
 
@@ -70,7 +74,7 @@ describe('PSEffects', () => {
         provideMockActions(() => actions$),
         {
           provide: 'msdsApiUrl',
-          useValue: ''
+          useValue: stringEmpty
         }
       ]
     });
@@ -115,6 +119,37 @@ describe('PSEffects', () => {
     );
 
     expect(psEffects.loadCategories$).toBeObservable(
+      hot('-(a|)', {
+        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+      })
+    );
+  });
+
+  it('loadProduct', () => {
+    actions$ = hot('-a', {
+      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+    });
+    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
+      cold('a', { a: StateMocks.productQueryResult })
+    );
+    spyOn(ProductListHelper, 'parseEntity').and.returnValue(StateMocks.product);
+    expect(psEffects.loadProduct$).toBeObservable(
+      hot('-a', {
+        a: actions.loadProductSuccess({
+          product: StateMocks.product
+        })
+      })
+    );
+  });
+
+  it('loadProduct - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+    });
+    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
+      cold('#', {}, { message: 'Error', stack: {} })
+    );
+    expect(psEffects.loadProduct$).toBeObservable(
       hot('-(a|)', {
         a: actions.displayError({ newError: { message: 'Error', stack: {} } })
       })
