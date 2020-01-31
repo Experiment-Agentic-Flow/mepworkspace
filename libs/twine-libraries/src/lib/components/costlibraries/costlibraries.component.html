@@ -2,10 +2,10 @@
   <div class="col" style="margin-right: 40px">
     <section-header>
       <!-- Title -->
-      <div id="section-title" class="section-title">{{tl('title')}}</div>
+      <div id="section-title" class="section-title">{{tl('title') | uppercase}}</div>
       <!-- Action buttons -->
       <div id="new-library-button" class="section-action btn-group">
-        <button class="btn btn-primary primary-button-mods" type="button" (click)="newCostLibraryFromScratch()">{{tl('addButton')}}</button>
+        <button class="btn btn-primary primary-button-mods" type="button" (click)="newCostLibraryFromScratch()">+ {{tl('addButton')}}</button>
       </div>
     </section-header>
   </div>

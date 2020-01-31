@@ -9,7 +9,7 @@
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
     [showScaleInstructions]="showScaleInstructions$ | async"
     [mepBusy]="(loadTickSheetBusy$  | async) === false || (takeoffSaving$  | async) || (takeoffDeleting$ | async)
-    || (isCreatingJobItem$ | async) || (isGettingPricing$ | async)"
+    || (isCreatingJobItem$ | async)"
     mepBusySize="large" mepBusyPosition="centre">
   </mep-takeoff-ticksheet>
 </div>

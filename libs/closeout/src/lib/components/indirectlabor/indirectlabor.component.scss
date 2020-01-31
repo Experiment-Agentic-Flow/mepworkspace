@@ -74,6 +74,12 @@
   margin-left: 24px;
 }
 
+.deleteIndirectLaborIcon {
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+}
+
 ::ng-deep  #gridIndirectLabor .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }

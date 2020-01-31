@@ -1,12 +1,12 @@
 <dx-list [items]="systemsForEstimate" itemTemplate="item" labelLocation="top" selectionMode="single"
   (onItemClick)="onItemSelected($event);$event.stopPropagation;" noDataText="" [focusStateEnabled]="false"
   [activeStateEnabled]="false" (onItemRendered)="onItemRendered($event)">
-  <div *dxTemplate="let item of 'item'; let i = index" >
-    <div [ngClass]="{'default-cursor' : item.jobItem, 'disabled-color' : anySystemUpdating || inAddMode, 'enabled-color' : !anySystemUpdating && !inAddMode} ">     
+  <div *dxTemplate="let item of 'item'; let i = index">
+    <div [ngClass]="{'default-cursor' : item.jobItem, 'disabled-color' : (anySystemUpdating && !item.update) || inAddMode, 'enabled-color' : (!anySystemUpdating && !inAddMode) || item.update} ">     
         <mep-system-update [systemForEstimate]=item [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"
           [isUpdate]=item.update (saveChanges)="onSaveChanges($event, i)" [beforeSavingSystem]="isValid"
           (cancelUpdate)="onCancelChanged($event, i)" (deleteSystem)="onDeleteSystem($event, i)"
-          [anySystemUpdating]="anySystemUpdating">
+          [anySystemUpdating]="anySystemUpdating" (moveScheduleItems)="onMoveScheduleItems($event)">
         </mep-system-update>
       </div>
     </div>

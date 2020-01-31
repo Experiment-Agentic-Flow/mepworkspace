@@ -39,7 +39,7 @@
     <div class="row col-8">
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
-          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"
+          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}" [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>
@@ -57,7 +57,7 @@
       </div>
       <div class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
         <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
-          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"
+          [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"  [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
         </text-input>

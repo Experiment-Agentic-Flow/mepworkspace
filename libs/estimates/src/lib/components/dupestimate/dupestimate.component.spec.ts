@@ -99,6 +99,7 @@ describe('DupestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
+      region: 'US',
       status: draft
     };
 
@@ -136,6 +137,7 @@ describe('DupestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
+      region: 'US',
       status: draft
     };
 

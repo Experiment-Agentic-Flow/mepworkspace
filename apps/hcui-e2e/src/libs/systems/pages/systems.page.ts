@@ -10,6 +10,7 @@ export enum ItemLists {
     PVCSCH80SolventCement = 'PVC, SCH 80, Solvent Cement',
 };
 export class SystemsPage {
+ 
     defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
 
     addSystemButton = browser.element(by.id('btnAddSystem'));
@@ -21,7 +22,7 @@ export class SystemsPage {
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
         
     selectSystemInputBox = browser.element(by.id('systemSelect')).element(by.css('div[class="ng-select-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
-    addItemLink = browser.element(by.cssContainingText('span.ng-tag-label', 'Add item'));
+    addSystemLink = browser.element(by.cssContainingText('span.ng-tag-label', 'Add system'));
     addItemListButton = browser.element(by.id('btnAddMaterialNew'));
 
     removeThisSystemButton = browser.element(by.id('btnRemoveSystemTop'));
@@ -39,6 +40,7 @@ export class SystemsPage {
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
     itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
+    
 
     getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
@@ -80,9 +82,22 @@ export class SystemsPage {
 
     async clickRemoveSystemButton(): Promise<void> {
         await this.removeThisSystemButton.click();
-        await browserWaitUntilElementIsClickable
+        await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue,12000)
     }
 
+    async clickRemoveButtonOnRemoveSystemPopUpDialogue():Promise<void>{
+        await this.removeButtonOnRemoveSystemPopUpDialogue.click();
+    }
+
+    async isRemoveThisSystemButtonDisplayed():Promise<void>{
+        await this.removeThisSystemButton.isDisplayed().then(()=>{
+            return true;
+        },()=>{
+            return false;
+        })
+    }
+
+    
     async isRemoveThisSystemButtonClickable(): Promise<boolean> {
         return await this.removeThisSystemButton.isEnabled().then(()=>{
             return true;
@@ -194,11 +209,11 @@ export class SystemsPage {
 
     async enterNewCustomSystemName(systemName: string): Promise<void> {
         await this.selectSystemInputBox.sendKeys(systemName);
-        await browserWaitUntilVisibilityOf(this.addItemLink, 120000);
+        await browserWaitUntilVisibilityOf(this.addSystemLink, 120000);
     }
 
-    async clickAddItemLink(): Promise<void> {
-        await this.addItemLink.click();
+    async clickAddSystemLink(): Promise<void> {
+        await this.addSystemLink.click();
         await browserWaitUntilElementIsClickable(this.createNewSystemButton, 12000);
     }
 

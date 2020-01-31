@@ -79,7 +79,7 @@ export class CostTypeSettingsComponent implements OnInit {
 
   validateNameKey(): boolean {
     if (this.name.value.length > this.consts.maxLengths.costtypeheadername) {
-      this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+      this.name.errorCode = 'fieldMustBeFewerChars';
       this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypeheadername };
       return false;
     }
@@ -90,7 +90,7 @@ export class CostTypeSettingsComponent implements OnInit {
 
   validateNameBlur(): boolean {
     if (!this.name.hasValue || this.name.value.trim() == '') {
-      this.name.errorCode = 'FieldDataError_FieldIsRequired';
+      this.name.errorCode = 'fieldIsRequired';
       return false;
     }
 
@@ -99,13 +99,13 @@ export class CostTypeSettingsComponent implements OnInit {
       if (this.name.value != trim) this.name.value = trim;
 
       if (this.name.value.length > this.consts.maxLengths.costtypeheadername) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeFewerChars';
+        this.name.errorCode = 'fieldMustBeFewerChars';
         this.name.errorArgs = { maxLength: this.consts.maxLengths.costtypeheadername };
         return false;
       }
 
       if (this.name.value.length > 0 && this.name.value.length < this.consts.minLengths.costtypeheadername) {
-        this.name.errorCode = 'FieldDataError_FieldMustBeMoreChars';
+        this.name.errorCode = 'fieldMustBeMoreChars';
         this.name.errorArgs = { minLength: this.consts.minLengths.costtypeheadername };
         return false;
       }

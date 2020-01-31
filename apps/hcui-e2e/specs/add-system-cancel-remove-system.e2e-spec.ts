@@ -48,10 +48,14 @@ describe('Add System Cancel Remove System', () => {
         specDone: function(result) {
                 
             if (result.status === 'failed') {
+
+                let application = 'hcui-e2e';
+                
+                let folder = 'specs';
                 
                 let specName = 'add-system-cancel-remove-system.e2e-spec.ts';
 
-                retryHelper.retryHelperAddFailedSpecFile(specName);
+                retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
             };
         },
     };

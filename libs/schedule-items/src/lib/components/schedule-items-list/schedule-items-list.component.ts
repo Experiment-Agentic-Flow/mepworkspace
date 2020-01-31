@@ -1,0 +1,171 @@
+import { Component, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
+import { take, takeWhile, map, filter } from 'rxjs/operators';
+import { Guid } from 'guid-typescript';
+import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
+import { ScheduleItemType } from '../../models/schedule-item-type.model';
+import * as _ from 'lodash';
+import { formatDate } from '@angular/common';
+import { StateService } from '../../application-services/state.service';
+
+export class LocalizedQuantityType {
+  id: string;
+  description: string;
+}
+
+@Component({
+  selector: 'mep-scheduleitems-list',
+  templateUrl: './schedule-items-list.component.html',
+  styleUrls: ['./schedule-items-list.component.scss'],
+  providers: [GridRowManagerService]
+})
+export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
+
+  translator: any;
+  alive = true;
+  itemTypes: (ScheduleItemType & { isNew?: boolean })[] = [];
+  scheduleItems: ScheduleItem[];
+  quantityTypes: LocalizedQuantityType[] = [];
+  lookupColumnOptions;
+
+  @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
+
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
+    private stateService: StateService) {
+    this.translator = translocoService.translateObject('scheduleitems');
+
+    this.scheduleItemsFacade.scheduleItemTypes$.pipe(
+      takeWhile(() => this.alive),
+      map(types => _.cloneDeep(types))
+    )
+      .subscribe(types => {
+        this.itemTypes = types;
+      });
+
+    this.scheduleItemsFacade.scheduleItems$.pipe(
+      takeWhile(() => this.alive),
+      map(items => {
+        for (let i = 0; i <= items.length - 1; i++) {
+          const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
+          if (itemType) {
+            items[i].itemTypeName = itemType.name;
+          }
+        }
+        return items;
+      })
+    )
+      .subscribe(items => {
+        this.gridService.setDataSource(items);
+      });
+
+    this.quantityTypes = this.getQuantityTypes();
+
+    this.gridService.rowAdded$
+      .subscribe(newScheduleItem => {
+        const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.isNew)
+        if (insertedItemType) {
+          const { isNew, ...newItemType } = insertedItemType;
+          scheduleItemsFacade.saveScheduleItemType(newItemType);
+        }
+        this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
+      });
+
+    this.setupItemTypeLookupEditor();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
+  ngAfterViewInit() {
+    const config = new NewRowConfig<ScheduleItem>();
+    config.newRowPosition = 'bottom';
+    config.autoAddNewRow = true;
+    config.newRowData = {
+      symbol: null,
+      description: null,
+      laborHours: 0.000,
+      unitPrice: 0.00,
+      itemTypeId: null,
+      quantityType: QuantityType.countBased
+    }
+
+    this.gridService.initialize(this.scheduleItemsGrid, config);
+  }
+
+  deleteRow = (e) => {
+    this.gridService.deleteRow(e.row.key.id);
+  }
+
+  validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
+    const result = !e.value || !(<ScheduleItem[]>this.scheduleItemsGrid.dataSource).find(existing => existing.symbol === e.value.trim() && existing.id !== e.data.id);
+    return result;
+  }
+
+  onKeyPress = (e) => {
+    if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+  }
+
+  private getQuantityTypes(): LocalizedQuantityType[] {
+    return [
+      {
+        id: QuantityType.countBased,
+        description: this.translator[QuantityType.countBased.charAt(0).toLowerCase() + QuantityType.countBased.slice(1)]
+      },
+      {
+        id: QuantityType.lengthBased,
+        description: this.translator[QuantityType.lengthBased.charAt(0).toLowerCase() + QuantityType.lengthBased.slice(1)]
+      }
+    ]
+  }
+
+  private setupItemTypeLookupEditor() {
+    this.lookupColumnOptions = {
+      maxLength: 20,
+      placeholder: '',
+      noDataText: 'Add item type',
+      acceptCustomValue: true,
+      onEnterKey: (e) => {
+        this.scheduleItemsGrid.instance.saveEditData();
+        this.scheduleItemsGrid.instance.closeEditCell();
+      },
+      onCustomItemCreating: (e) => {
+        if (e.text) {
+          const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+          if (!existingItemType) {
+            const newItemType = {
+              id: Guid.create().toString(),
+              name: e.text.trim(),
+              isNew: true
+            };
+            this.itemTypes.push(newItemType);
+            e.customItem = newItemType;
+          }
+          else {
+            e.customItem = existingItemType;
+          }
+        }
+      }
+    }
+  }
+
+  exportToExcel() {
+    this.scheduleItemsGrid.instance.exportToExcel(false);
+  }
+
+  onExporting(e) {
+    this.stateService.estimateName$.pipe(
+      take(1),
+      map(estName => {
+        const fileName = `${estName} - schedule items - ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
+        return fileName.replace(/[/\\?%*:|"<>]/g, '_');  // Replace illegal characters with underscores
+      })
+    )
+      .subscribe(fileName => {
+        e.fileName = fileName;
+      });
+  };
+}

@@ -14,7 +14,7 @@
  "HCUI_invalidLogon": {
      "HCUI_emailAddress": "test@test.com",
      "HCUI_password": "test",
-     "HCUI_expectedResult": "A user with the given email doesn't exist. Please signup below."
+     "HCUI_expectedResult": "You have been temporarily locked out of the system due to repeated login failure. Please try after 30 minutes.\n\nYou may also click on the forgot password link to reactivate."
  }
 
 }

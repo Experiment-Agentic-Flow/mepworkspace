@@ -5,11 +5,10 @@ import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/tw
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
-import { TwineCommon } from '../../utils/common/common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
-import { Subject, forkJoin, Observable, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -19,13 +18,15 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./unit.component.scss']
 })
 export class UnitComponent implements OnInit, OnDestroy {
-  @ViewChild('unitCantDeleteModal', { static: true }) unitCantDeleteModal: BsSimpleModalComponent;
+  @ViewChild('unitCantDeleteModal', { static: false }) unitCantDeleteModal: BsSimpleModalComponent;
   readonly breadcrumbItems: [string, string][] = [];
   allUnits: EditingUnitRow[] = [];
   allUnitsDto: UnitDto[] = [];
   unitTypes: UnitTypeVM[] = [];
   unitSystems: UnitSystemVM[] = [];
-  unitsLoaded: boolean = false;
+  unitsLoaded = false;
+  unitSystemsLoaded = false;
+  unitTypesLoaded = false;
   unsubscribe = new Subject<void>();
   getElementText = this.translation.translate;
 
@@ -35,7 +36,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     private unitSystemsFacade: UnitsystemsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
@@ -50,7 +51,11 @@ export class UnitComponent implements OnInit, OnDestroy {
       if (createdId) {
         let unit = this.allUnits.find(unit => unit.unit.id === createdId);
         if (unit) {
-          this.showSnackbar(this.translation.translate('units.addSuccess'), SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
+          this.showSnackbar(
+            this.translation.translate('units.addSuccess'),
+            SnackbarEntryMessageType.Success,
+            SnackbarEntryActionType.None
+          );
         }
       }
       this.unitsFacade.clearCreatedUnit();
@@ -78,31 +83,33 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.unitsFacade.unitsError$.pipe(takeUntil(this.unsubscribe)).subscribe((error: { id: string; message: string; type: string }) => {
-      if (error) {
-        if (error.id && error.message) {
-          let unit = this.allUnits.find(unit => unit.unit.id === error.id);
-          if (unit) {
-            let messages = error.message.split('-');
-            if (messages && messages.length > 0 && messages[0] === '424') {
-              if (error.type === 'delete') {
-                unit.pendingDelete = false;
-                this.showCantDeleteModal();
-              }
-            } else {
-              if (error.type === 'delete') {
-                unit.pendingDelete = false;
-              } else if (error.type === 'restore') {
-                unit.unit.isDeleted = true;
-                unit.pendingRestore = false;
+    this.unitsFacade.unitsError$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((error: { id: string; message: string; type: string }) => {
+        if (error) {
+          if (error.id && error.message) {
+            let unit = this.allUnits.find(unit => unit.unit.id === error.id);
+            if (unit) {
+              let messages = error.message.split('-');
+              if (messages && messages.length > 0 && messages[0] === '424') {
+                if (error.type === 'delete') {
+                  unit.pendingDelete = false;
+                  this.showCantDeleteModal();
+                }
+              } else {
+                if (error.type === 'delete') {
+                  unit.pendingDelete = false;
+                } else if (error.type === 'restore') {
+                  unit.unit.isDeleted = true;
+                  unit.pendingRestore = false;
+                }
               }
             }
           }
-        }
 
-        this.unitsFacade.clearUnitsError();
-      }
-    });
+          this.unitsFacade.clearUnitsError();
+        }
+      });
 
     this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
@@ -119,10 +126,11 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;
+        
         this.unitTypesFacade.loadAllUnitTypes();
         this.unitSystemsFacade.loadAllUnitSystems();
       }
-    })
+    });
 
     this.unitTypesFacade.allUnittypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allTypes => {
       if (allTypes) {
@@ -132,7 +140,13 @@ export class UnitComponent implements OnInit, OnDestroy {
           return unitType;
         });
       }
-    })
+    });
+
+    this.unitTypesFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.unitTypesLoaded = true;
+      }
+    });
 
     this.unitSystemsFacade.allUnitsystems$.pipe(takeUntil(this.unsubscribe)).subscribe(allSystems => {
       if (allSystems) {
@@ -142,13 +156,35 @@ export class UnitComponent implements OnInit, OnDestroy {
           return unitSystem;
         });
       }
-    })
+    });
+
+    this.unitSystemsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
+      if (loaded) {
+        this.unitSystemsLoaded = true;
+      }
+    });
 
     this.unitsFacade.loadAllUnits();
 
-    combineLatest(this.translation.langChanges$, this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess')))
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          if(this.unitsLoaded){
+            this.unitTypesFacade.loadAllUnitTypes();
+            this.unitSystemsFacade.loadAllUnitSystems();
+          }
+      });
+
+    this.translation.events$
+      .pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+          if(this.unitsLoaded){
+            this.unitTypesFacade.loadAllUnitTypes();
+            this.unitSystemsFacade.loadAllUnitSystems();
+          }
       });
   }
 
@@ -176,7 +212,7 @@ export class UnitComponent implements OnInit, OnDestroy {
       unit.unitTypeId = this.unitTypes.find(ut => ut.typeName == 'Count').id;
       unit.unitSystemId = this.unitSystems.find(us => us.systemName == 'None').id;
       let unitRow = EditingUnitRow.fromUnitVM(unit, this.allUnits.map(e => e.unit));
-      let targetUnits = this.allUnits.filter(unit => unit.unitTypeId === unit.unitTypeId)
+      let targetUnits = this.allUnits.filter(unit => unit.unitTypeId === unit.unitTypeId);
 
       if (targetUnits && targetUnits.length > 0) {
         unitRow.targetUnitID = targetUnits[0].unit.id;
@@ -239,7 +275,7 @@ export class UnitComponent implements OnInit, OnDestroy {
                 } else {
                   unit.isRowSelected = true;
                   setTimeout(() => {
-                    if (unit.unitInput) {
+                    if (unit.unitInput && unit.unitInput && unit.unitInput.input.nativeElement) {
                       unit.unitInput.input.nativeElement.focus();
                     }
                   }, 0);
@@ -347,6 +383,9 @@ export class UnitComponent implements OnInit, OnDestroy {
   }
 
   get snackBarIsOpen(): boolean {
-    return this._snackbarService.entry != undefined && this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo;
+    return (
+      this._snackbarService.entry != undefined &&
+      this._snackbarService.entry.actionType === SnackbarEntryActionType.Undo
+    );
   }
 }

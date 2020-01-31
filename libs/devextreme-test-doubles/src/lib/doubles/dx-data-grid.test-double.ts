@@ -17,6 +17,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showRowLines;
   @Input() focusedRowEnabled;
   @Input() columnMinWidth;
+  @Input() showColumnHeaders;
 
   instance = {
     on() {},
@@ -29,7 +30,8 @@ export class DxDataGridTestDoubleComponent {
     clearGrouping() { },
     getDataSource() { return { load() { } } },
     saveEditData() { },
-    totalCount() { }
+    totalCount() { },
+    getVisibleRows() { return [ { row: {rowIndex: null}, rowIndex: null } ] }
   }
   constructor() { }
 }
@@ -117,6 +119,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowReordering;
   @Input() allowResizing;
   @Input() sortOrder;
+  @Input() showEditorAlways;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })

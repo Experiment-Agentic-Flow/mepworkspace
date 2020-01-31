@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
@@ -78,7 +78,7 @@ describe('Spec02 - Ungrouped Priced Items - Net Price Column Tests', () => {
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await seeder.setEstimateUpAndUploadTakeoff(estimateName, [fileName], [dataArray]);
         await browser.refresh();
         await takeoffPage.navigateToSummaryPage();
@@ -94,6 +94,11 @@ describe('Spec02 - Ungrouped Priced Items - Net Price Column Tests', () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '100000');
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Net price must be between 0.00 and 99999.00');
+
+        pricedItemsPage.applyDiscountMultiplierButton.click();
+        let multiText = pricedItemsPage.applyDiscountMultiplierButton.getText();
+        multiText = pricedItemsPage.getText(pricedItemsPage.cancelButton);
+        multiText = pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()
     })
 
     it('Test02 ensure that "Net Price ($)" grid cell edit can be cancelled using ESC key on error', async () => {

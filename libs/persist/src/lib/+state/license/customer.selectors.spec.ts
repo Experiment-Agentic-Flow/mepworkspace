@@ -6,6 +6,7 @@ describe('Customer Selectors', () => {
   const getCustomerId = it => it['accountId'];
 
   let storeState;
+  let storeStateNotLoaded;
 
   beforeEach(() => {
 
@@ -18,7 +19,7 @@ describe('Customer Selectors', () => {
       uuid: ''
     });
 
-   
+
     storeState = {
       customer: {
         list: [
@@ -28,7 +29,24 @@ describe('Customer Selectors', () => {
         ],
         selectedId: '456',
         error: ERROR_MSG,
-        loaded: true
+        loaded: true,
+        region: 'UK',
+        isCompanySettingsPending: false
+      }
+    };
+
+    storeStateNotLoaded = {
+      customer: {
+        list: [
+          createCustomer('123', 'foo'),
+          createCustomer('456', 'bar'),
+          createCustomer('879', 'foobar')
+        ],
+        selectedId: false,
+        error: ERROR_MSG,
+        loaded: false,
+        region: null,
+        isCompanySettingsPending: false
       }
     };
   });
@@ -59,6 +77,24 @@ describe('Customer Selectors', () => {
       const result = customerQuery.getError(storeState);
 
       expect(result).toBe(ERROR_MSG);
+    });
+
+    it('getCustomerRegion() should return the region of customer selected', () => {
+      const result = customerQuery.getCustomerRegion(storeState);
+
+      expect(result).toBe('UK');
+    });
+
+    it('getCustomerRegion() should return null region when customer is not loaded', () => {
+      const result = customerQuery.getCustomerRegion(storeStateNotLoaded);
+
+      expect(result).toBe(null);
+    });
+
+    it('getCompanySettingsPending() should return the "isCompanySettingsPending" status', () => {
+      const result = customerQuery.getCompanySettingsPending(storeState);
+
+      expect(result).toBeFalsy();
     });
   });
 });

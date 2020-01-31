@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { async } from "q";
 import { WBSCreationPage } from "../pages/wbs-creation.page";
+import { WBSGlobals } from "../../globals/wbs-global";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -24,7 +25,8 @@ describe("WBS name field validations", () => {
   });
 
   it("Test02 - By default, WBS should have a name @smoke", async () => {
-    expect(await wbsCreationPage.getWBSName()).toBe(jsonWBSCreationData.expectedText.defaultWBSName);
+    await wbsCreationPage.getWBSName();
+    expect(await WBSGlobals.wbsName).toContain(jsonWBSCreationData.expectedText.defaultWBSName);
   });
 
   it("Test03 - By default, the create button should be in the enabled state @smoke", async () => {

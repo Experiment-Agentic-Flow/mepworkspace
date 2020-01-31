@@ -64,7 +64,11 @@ import { ScheduleItemsModule } from 'libs/scheduleitems/src/lib/scheduleitems.mo
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { scheduleItemConfig } from './module-configs/schedule-items.config';
+import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
+import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
+import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -72,6 +76,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
@@ -96,7 +101,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     EstimatesModule,
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
-    ScheduleItemsModule,
+    ScheduleItemsModule.forRoot(scheduleItemConfig),
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
@@ -127,7 +132,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    BrowserAnimationsModule
+    DragDropModule
   ],
   bootstrap: [AppComponent]
 })
