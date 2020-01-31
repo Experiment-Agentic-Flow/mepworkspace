@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import * as ScheduleItemActions from './schedule-items.actions';
-import { ScheduleItemsPartialState } from './schedule-items.reducer';
+import { ScheduleItemsPartialState, OptimisticUpdateStatus } from './schedule-items.reducer';
 import { scheduleItemsQuery } from './schedule-items.selectors';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 
@@ -13,8 +13,15 @@ import { BehaviorSubject } from 'rxjs';
 export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
+  
+  optimisticUpdates$ = this.store.pipe(
+    select(scheduleItemsQuery.getOptimisticUpdates),
+  );
+
   scheduleItems$ = this.store.pipe(
-    select(scheduleItemsQuery.getScheduleItems)
+    select(scheduleItemsQuery.getScheduleItems),
+    withLatestFrom(this.optimisticUpdates$),
+    map(([items, updates]) => items.filter(item => !updates[item.id] || updates[item.id].indexOf(OptimisticUpdateStatus.pendingDelete) === -1))
   );
 
   scheduleItemTypes$ = this.store.pipe(
@@ -49,6 +56,6 @@ export class ScheduleItemsFacade {
   }
 
   deleteScheduleItem(scheduleItem: ScheduleItem) {
-    this.store.dispatch(ScheduleItemActions.deleteScheduleItem(scheduleItem));
+    this.store.dispatch(ScheduleItemActions.deleteScheduleItemOptimistic(scheduleItem));
   }
 }

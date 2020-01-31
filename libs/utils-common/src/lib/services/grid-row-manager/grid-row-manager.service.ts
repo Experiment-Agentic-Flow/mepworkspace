@@ -57,7 +57,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
     if (!dataGrid || !dataGrid.instance) {
-      throw ('Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit');
+      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit'});
     }
 
     this._dataGrid = dataGrid;
@@ -84,6 +84,8 @@ export class GridRowManagerService<T extends { id: string }> {
     this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData), this.dataGrid);
 
     for (const property in config.newRowData) {
+      if(!config.newRowData[property]) continue;
+
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort. 
       // Disabling when configured in this mode.
       if (config.autoAddNewRow) {
@@ -206,19 +208,19 @@ export class GridRowManagerService<T extends { id: string }> {
    * Using this event to keep track of which row is currently being edited if any.
    */
   private onRowPrepared = (e) => {
-    
+
     if (e.isEditing) {
       this.editingRowIndex = e.rowIndex;
       this.editingRowId = e.data.id;
-      if(this.newRowModel.key && e.data.id === this.newRowModel.key.id) {
+      if (this.newRowModel.key && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: true });
       }
     }
-    else if(!e.isEditing && e.rowIndex === this.editingRowIndex) {
+    else if (!e.isEditing && e.rowIndex === this.editingRowIndex) {
       this.editingRowIndex = -1;
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
-        this.newRowEditing.next({ id: e.data.id, isEditing: false }); 
+        this.newRowEditing.next({ id: e.data.id, isEditing: false });
       }
     }
   }
@@ -250,7 +252,9 @@ export class GridRowManagerService<T extends { id: string }> {
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
     for (const property in e.newData) {
-      this.gridItems[updateIndex][property] = e.newData[property]
+      if(e.newDat[property]) {
+        this.gridItems[updateIndex][property] = e.newData[property]
+      }
     }
     if (this.newRowModel.key && e.key.id === this.newRowModel.key.id) {
       this.addedRow.next(this.gridItems[updateIndex]);
@@ -279,10 +283,10 @@ export class GridRowManagerService<T extends { id: string }> {
     }
     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
       setTimeout(() => { // Delay to allow cell edit to have finished before evaluating the editing row index.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
-        if(this.editingRowIndex === adjacentRowIndex) {
+        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
+        if (this.editingRowIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10);
+          setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10);
         }
       }, 50);
     }
@@ -334,7 +338,7 @@ export class GridRowManagerService<T extends { id: string }> {
       filter(addInEditMode => !addInEditMode), // Row not added in edit mode and so has to be manually scrolled to in order to keep it in view.
       delay(100), // Delay so that the new row has had a chance to be rendered after which we can scroll. Probably should be handled outside of this stream.
       tap(() => {
-        var scrollable = this.dataGrid.instance.getScrollable();
+        const scrollable = this.dataGrid.instance.getScrollable();
         scrollable.scrollTo(scrollable.scrollHeight());
       })
     )
@@ -374,7 +378,7 @@ export class GridRowManagerService<T extends { id: string }> {
         else {
           for (let i = 0; i <= items.length - 1; i++) {
             if (this.editingRowId === items[i].id) { continue; } // Don't overwrite existing, need to deal with concurrency.
-            
+
             const index = this.gridItems.findIndex(x => x.id === items[i].id);
             if (index === -1) { continue; } // Don't add items we don't know about, need to deal with concurrency.
 
@@ -430,11 +434,12 @@ class NewRowModel<T> {
   }
 
   reset() {
-    //if (this.key) { delete this.key['inserted']; }
     this.key = undefined;
     this.isAutoEditRequired = true;
     for (const columnIndex in this.columnInfo) {
-      this.columnInfo[columnIndex].hasPassedRequiredValidation = false;
+      if (this.columnInfo[columnIndex]){
+        this.columnInfo[columnIndex].hasPassedRequiredValidation = false;
+      }
     }
   }
 

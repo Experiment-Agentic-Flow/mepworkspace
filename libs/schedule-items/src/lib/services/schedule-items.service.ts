@@ -34,6 +34,9 @@ export class ScheduleItemsService {
   }
 
   deleteScheduleItem(scheduleItemId: string): Observable<boolean> {
+    if(scheduleItemId.indexOf('cust_') === -1) {
+      scheduleItemId = 'cust_' + scheduleItemId;
+    }
     return this.httpClient.delete<boolean>(this.config.scheduleItemsURI + '/deletescheduleitem/' + scheduleItemId);
   }
 }
