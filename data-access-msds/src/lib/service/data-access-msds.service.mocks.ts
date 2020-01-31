@@ -5,6 +5,7 @@
 import { Value } from '../set-extend/value.entity';
 
 export class DataAccessMSDSServiceMocks {
+  static readonly stringEmpty = '';
   static mepSchemaBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/';
   static mepSchemaComponentCollectionsBaseUrl =
