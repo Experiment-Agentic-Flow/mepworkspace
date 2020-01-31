@@ -45,7 +45,7 @@ export const environment = {
   ipServiceURI: "https://api.ipify.org?format=json",
 
   costLibraryURI: "http://localhost:49992/costlibraries",
-  unitURI: "http://localhost:49791/units",
+  unitURI: "http://localhost:49991/units",
   wbsURI: "http://localhost:60888/workbreakdowns",
   logRocketProjectId: "4ozw0m/twine-localhost",
   companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"

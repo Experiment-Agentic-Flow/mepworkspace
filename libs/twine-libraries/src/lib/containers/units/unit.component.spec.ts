@@ -147,6 +147,9 @@ describe('UnitComponent', () => {
       get allUnittypes$() {
         return of(undefined);
       },
+      get loaded$() {
+        return of(true);
+      },
       loadAllUnitTypes: () => { },
       clearUnitTypes: () => { }
     };
@@ -154,6 +157,9 @@ describe('UnitComponent', () => {
     const unitSystemsFacadeStub = <any>{
       get allUnitsystems$() {
         return of(undefined);
+      },
+      get loaded$() {
+        return of(true);
       },
       loadAllUnitSystems: () => { },
       clearUnitSystems: () => { }

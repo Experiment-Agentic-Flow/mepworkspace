@@ -61,7 +61,27 @@ describe('Orchestration effects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
     });
 
-    it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
+    it('should redirect to estimate-setup/drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is true', () => {
+      const router = TestBed.get(Router);
+      spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(true);
+
+      const estimateSelected: EstimateSelected = new EstimateSelected('id');
+      actions$ = hot('--a', { a: estimateSelected });
+
+      const subject = TestBed.get(OrchestrationEffects);
+
+      subject.navigateToDrawings$.subscribe();
+      getTestScheduler().flush();
+
+      expect(router.navigate).toHaveBeenCalledWith(['estimate-setup/drawings'], { state: { waitForResolver: false } });
+    });
+  });
+
+  describe('navigateToDrawings$', () => {
+    it('should redirect to drawings when the EstimateCreated action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
 
@@ -77,12 +97,13 @@ describe('Orchestration effects', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
-  });
 
-  describe('navigateToDrawings$', () => {
     it('should redirect to drawings when the EstimateSelected action is dispatched and the scheduleitems feature flag is false', () => {
       const router = TestBed.get(Router);
       spyOn(router, 'navigate');
+
+      const licenseFacade = TestBed.get(LicenseFacade);
+      licenseFacade.featureScheduleItems$ = of(false);
 
       const estimateSelected: EstimateSelected = new EstimateSelected('id');
       actions$ = hot('--a', { a: estimateSelected });
@@ -92,7 +113,7 @@ describe('Orchestration effects', () => {
       subject.navigateToDrawings$.subscribe();
       getTestScheduler().flush();
 
-      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: true } });
+      expect(router.navigate).toHaveBeenCalledWith(['drawings'], { state: { waitForResolver: false } });
     });
   });
 

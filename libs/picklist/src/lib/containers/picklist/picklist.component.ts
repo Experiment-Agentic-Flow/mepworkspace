@@ -142,6 +142,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.isModifyingSystem$.next(isUpdate);
   }
 
+  onMoveScheduleItems(model: SystemSetupViewModel) {
+    console.log("emitted up to container");
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
