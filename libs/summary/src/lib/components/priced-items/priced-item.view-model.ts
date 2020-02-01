@@ -77,11 +77,13 @@ export class PricedItemViewModel {
 
   get quantity() {
     //Can't sum quanity of priced items when there are vendorQuotes
-    const vendorQuoteExists= this.pricedItems[0].vendorQuotes.length > 0;
-    if (vendorQuoteExists) {
-      return this.pricedItems[0].quantity;
+    if (this.pricedItems[0].vendorQuotes) {
+      const vendorQuoteExists = this.pricedItems[0].vendorQuotes.length > 0;
+      if (vendorQuoteExists) {
+        return this.pricedItems[0].quantity;
+      }
     }
-    else{
+    else {
       return this.pricedItems.reduce((a, b) => a + b.quantity, 0);
     }
   }
