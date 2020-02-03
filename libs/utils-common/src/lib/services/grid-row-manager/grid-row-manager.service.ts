@@ -277,14 +277,16 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.reset();
       this.gridItems.pop()
     }
+    // Editing a new row using tab to move between cells will, at some point, create another new row. The below is to force edit of that subsequent new row when the user presses enter.
     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
-      setTimeout(() => { // Delay to allow cell edit to have finished before evaluating the editing row index.
+      const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands, it would be -1 at the point of evaluation.
+      setTimeout(() => { // Delay to allow cell edit to finish.
         const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
-        if(this.editingRowIndex === adjacentRowIndex) {
+        if(lastEditedIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10);
+          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
         }
-      }, 50);
+      }, 200);
     }
   }
 
@@ -324,14 +326,14 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
    * Stream that automatically adds another new row after the current new row has been emitted.
-   * The new row will be scrolled into view.
+   * The new row will automatically be scrolled into view.
   */
   private setupAutoAddStream() {
     this.addedRow.asObservable().pipe(
       takeWhile(() => this.isAlive && this.config.autoAddNewRow),
       map(() => this.lastKeyPress === 'Enter'),
       tap(addInEditMode => this.addRow(addInEditMode)),
-      filter(addInEditMode => !addInEditMode), // Row not added in edit mode and so has to be manually scrolled to in order to keep it in view.
+      filter(addInEditMode => !addInEditMode), // When a row is not added in edit mode it has to be manually scrolled to in order to keep it in view.
       delay(100), // Delay so that the new row has had a chance to be rendered after which we can scroll. Probably should be handled outside of this stream.
       tap(() => {
         var scrollable = this.dataGrid.instance.getScrollable();
