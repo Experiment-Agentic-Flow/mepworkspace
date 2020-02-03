@@ -8,13 +8,13 @@ export class CreateNewCLUtil {
 
   public async createNewCL() {
     await librariesPage.clickAddCostLibraryButton();
-    await costLibraryCreationPage.clearTheCLName();
+    await costLibraryCreationPage.clearCostLibraryName();
     await costLibraryCreationPage.enterCostLibraryname();
-    await costLibraryCreationPage.clickOnWBSChip();
-    await costLibraryCreationPage.clickMultiPricingToggle();
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
     await costLibraryCreationPage.enterCostCentername();
-    await costLibraryCreationPage.clickOnAddNewCostCenter();
-    await costLibraryCreationPage.clickOnCreateButton();
+    await costLibraryCreationPage.clickAddCostCenterOption();
+    await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
 
 };
