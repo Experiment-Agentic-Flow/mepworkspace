@@ -1,7 +1,6 @@
 import { Component, OnInit, ViewChild, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { DropdownItem } from '../../../common/BaseDropdown';
 import { CostTypeDto } from '../../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType } from '../../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { CosttypesFacade } from '@hcworkspace/twine-persist';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
@@ -235,24 +234,15 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     const available: DropdownItem[] = [];
 
     if (this.moreMenuItems != null && this.moreMenuItems.length > 0) {
-      const canDelete = !(this.costType.costType.pendingDelete || this.costType.costType.pendingDuplicate);
-      const canDuplicate = !(
-        this.costType.costType.pendingDelete ||
-        this.costType.costType.pendingDuplicate || this.costType.isNewCostType || this.costType.costTypeHasError
-      );
+      const canDuplicate = !(this.costType.pendingDelete || this.costType.isNewCostType || this.costType.costTypeHasError);
 
       if (canDuplicate) {
         const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
         available.push(duplicateEntry);
       }
 
-      const newResults = this.allCostTypes.filter(x => !x.costType.isDeleted);
-      if (newResults.length > 1) {
-        if (canDelete) {
-          const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
-          available.push(deleteEntry);
-        }
-      }
+      const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
+      available.push(deleteEntry);
     }
 
     return available;
@@ -287,7 +277,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         return false;
       }
 
-      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => !r.costType.isDeleted && r.costType.id !== this.costType.costType.id && r.costType.name.toLowerCase() === this.costType.name.toLowerCase())
+      const nameInUse = this.allCostTypes && this.allCostTypes.any(r => !r.costType.isDeleted && r.costType.id !== this.costType.costType.id && r.name.toLowerCase() === this.costType.name.toLowerCase())
       if (nameInUse) {
         this.costType.nameLogic.errorCode = nameInUse ? 'costTypeAlreadyExists' : '';
         this.costType.nameLogic.errorArgs = { assetType: 'CostCategory' }
@@ -310,28 +300,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
       return null;
     }
   }
-
-  // @HostListener('document:keyup', ['$event.key'])
-  // onTabEsc(key: string) {
-  //   switch (key) {
-  //     case 'Escape':
-  //       if (this.costType.isNewCostType) {
-  //         if ((this.costType.nameLogic.value == undefined && this.costTypeTemplate == undefined)
-  //           || (this.costType.nameLogic.value !== undefined && this.costTypeTemplate == undefined)
-  //           || (this.costType.nameLogic.value == undefined && this.costTypeTemplate !== undefined)
-  //           || (this.costType.nameLogic.hasError && this.costTypeTemplate !== undefined)
-  //           || this.costType.nameLogic.errorCode == 'fieldIsRequired' || this.costType.nameLogic.value.trim() == '') {
-  //           this.onEscNewRow.emit(this.costType.costType);
-  //         }
-  //         else if ((this.costTypeTemplate !== undefined && this.costType.nameLogic.errorCode == 'fieldIsRequired')) {
-  //           return;
-  //         }
-  //         else if (this.costType.nameLogic.hasValue || this.costType.name == '') {
-  //           this.costType.nameLogic.revertToOriginal();
-  //         }
-  //       }
-  //   }
-  // }
 
   showCostTypeCantChangeModal() {
     if (this.costTypeCantChangeModal) {
@@ -379,7 +347,7 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     }
 
     if (key === MoreKeys.Duplicate) {
-      this.duplicateCostType(this.costType.costType);
+      this.duplicateCostType(this.costType);
     }
   }
 
@@ -387,15 +355,8 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.costTypesFacade.deleteCostType(this.costType.costType.id);
   }
 
-  duplicateCostType(costType: CostType) {
-    // prevent duplicating while a duplicate already in progress
-    if (costType.pendingDuplicate || costType.pendingDelete) {
-      return;
-    }
-    let data = this.allCostTypes.any(i => i.costType.id === costType.id);
-    if (data) {
-      this.costTypesFacade.duplicateCostType(costType);
-    }
+  duplicateCostType(costType: EditingCostTypeRow) {
+    this.costTypesFacade.duplicateCostType(costType.costType.id);
   }
 
   get isDisabled(): boolean {

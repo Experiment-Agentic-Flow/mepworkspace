@@ -64,7 +64,7 @@
   </div>
 
   <ng-template #isStatic>
-    <div (mouseover)="isHovering=true" (mouseout)="isHovering=false">
+    <div class="relative-position" [ngClass]="{ 'min-height-drag-drop' : (selectedScheduleItems$ | async).length > 0 }" (mouseover)="isHovering=true" (mouseout)="isHovering=false">
       <div class="update-color-name">
         <div [ngStyle]="{'background-color': systemForEstimate.color}" class="color-swatch"></div>
         <div class="static-estimate-name" [ngClass]="{'graytext' : anySystemUpdating}">
@@ -87,6 +87,16 @@
               {{mj.name}}
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="drag-drop-accept" *ngIf="(selectedScheduleItems$ | async).length > 0">
+        <!-- <div class="vi-divider"></div> -->
+
+        <div class="click-drag-area " cdkDropList (cdkDropListDropped)="moveSelectedScheduleItems($event)"
+          (click)="moveSelectedScheduleItems($event)">
+          Click or drag here to assign<br/>
+          to this system
         </div>
       </div>
     </div>
