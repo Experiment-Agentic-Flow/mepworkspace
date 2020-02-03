@@ -167,6 +167,14 @@ export function systemwbsesReducer(
       }
       break;
     }
+
+    case SystemwbsesActionTypes.ClearUpdatedWbsType: {
+      state = {
+        ...state,
+        updated: undefined
+      }
+      break;
+    }
   }
   return state;
 }
