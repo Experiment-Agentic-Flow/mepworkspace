@@ -197,7 +197,7 @@ export class ScheduleItemsEffects {
           updateMap[id].find(update => update === OptimisticUpdateStatus.PendingCreate || update === OptimisticUpdateStatus.PendingUpdate) !== undefined;
 
         const hasSaveCompleted = hasPendingSave && updateMap[id].find(update => update === OptimisticUpdateStatus.Complete) !== undefined;
-        return !hasPendingSave || hasPendingSave && hasSaveCompleted;
+        return !hasPendingSave || hasSaveCompleted;
       }),
       mapTo(true)
     )
