@@ -78,7 +78,7 @@ export class ScheduleItemsEffects {
     ofType(ScheduleItemActions.addScheduleItemOptimistic.type),
     distinctUntilChanged(action => action.payload.id !== action.payload.id),
     concatMap((action) => {
-      return this.checkForPendingUpdates(action.payload.itemTypeId).pipe(
+      return this.checkForPendingCreate(action.payload.itemTypeId).pipe(
         map(completed => completed ?
           ScheduleItemActions.addScheduleItem(action.payload) :
           ScheduleItemActions.addScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
@@ -110,8 +110,8 @@ export class ScheduleItemsEffects {
   saveScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.saveScheduleItemOptimistic.type),
     concatMap(action => {
-      return combineLatest([this.checkForPendingUpdates(action.payload.id), this.checkForPendingUpdates(action.payload.itemTypeId)]).pipe(
-        map(([itemResult, itemTypeResult]) => itemResult && itemTypeResult ?
+      return combineLatest([this.checkForPendingCreate(action.payload.id), this.checkForPendingCreate(action.payload.itemTypeId)]).pipe(
+        map(([itemCreated, itemTypeCreated]) => itemCreated && itemTypeCreated ?
           ScheduleItemActions.saveScheduleItem(action.payload) :
           ScheduleItemActions.saveScheduleItemError(this.translocoService.translateObject('scheduleitems.saveError'))
         )
@@ -166,7 +166,7 @@ export class ScheduleItemsEffects {
     ofType(ScheduleItemActions.deleteScheduleItemOptimistic.type),
     distinctUntilChanged(action => action.payload.id !== action.payload.id),
     concatMap(action => {
-      return this.checkForPendingUpdates(action.payload.id).pipe(
+      return this.checkForPendingCreate(action.payload.id).pipe(
         map(complete => complete ?
           ScheduleItemActions.deleteScheduleItem(action.payload) :
           ScheduleItemActions.deleteScheduleItemError(this.translocoService.translateObject(''))
@@ -189,7 +189,7 @@ export class ScheduleItemsEffects {
     })
   ))
 
-  private checkForPendingUpdates(id: string) {
+  private checkForPendingCreate(id: string) {
     const complete$ = this.scheduleItemsFacade.optimisticUpdates$.pipe(
       filter(updateMap => {
         const hasPendingSave = updateMap[id] && updateMap[id].find(update => update === OptimisticUpdateStatus.PendingCreate) !== undefined;

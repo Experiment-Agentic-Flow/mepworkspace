@@ -73,9 +73,10 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       if (state.scheduleItems.find(item => item.id === action.payload.id)) return state;
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
-        scheduleItems: [...state.scheduleItems, { ...action.payload }]
+        scheduleItems: [...state.scheduleItems, { ...action.payload }],
+        optimisticUpdateMap: { ...state.optimisticUpdateMap }
       }
+      newState.optimisticUpdateMap[action.payload.id] = [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingCreate];
 
       return newState;
     }
@@ -83,7 +84,8 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case addScheduleItemSuccess.type: {
       const newState = {
         ...state,
-        scheduleItems: [...state.scheduleItems]
+        scheduleItems: [...state.scheduleItems],
+        optimisticUpdateMap: { ...state.optimisticUpdateMap }
       };
       newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
       return newState;
@@ -99,35 +101,30 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       const targetIndex = state.scheduleItems.findIndex(item => item.id === action.payload.id);
       if (targetIndex < 0) return state;
 
-      const undo = { ...state.optimisticUndo };
-      undo[action.payload.id] = { ...state.scheduleItems[targetIndex] };
+      const undoMap = { ...state.optimisticUndo };
+      undoMap[action.payload.id] = { ...state.scheduleItems[targetIndex] };
 
       const editedScheduleItems = [...state.scheduleItems];
-      editedScheduleItems[targetIndex] = {
-        ...action.payload,
-      }
+      editedScheduleItems[targetIndex] = { ...action.payload }
 
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingUpdate] },
         scheduleItems: editedScheduleItems,
-        optimisticUndo: undo
+        optimisticUpdateMap: { ...state.optimisticUpdateMap },
+        optimisticUndo: undoMap,
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingUpdate];
 
       return newState;
     }
 
     case saveScheduleItemSuccess.type: {
-      const undo = { ...state.optimisticUndo };
-      delete undo[action.payload];
-
       const newState = {
         ...state,
-        scheduleItems: [...state.scheduleItems],
-        optimisticUndo: undo
+        optimisticUpdateMap: { ...state.optimisticUpdateMap }
       };
-      newState.optimisticUpdateMap[action.payload] = [...state.optimisticUpdateMap[action.payload], OptimisticUpdateStatus.Complete]
-
+      newState.optimisticUpdateMap[action.payload] = [...(state.optimisticUpdateMap[action.payload] || []), OptimisticUpdateStatus.Complete];
+      
       return newState;
     }
 
@@ -142,22 +139,20 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
-        scheduleItemTypes: [...state.scheduleItemTypes, { ...action.payload }]
+        scheduleItemTypes: [...state.scheduleItemTypes, { ...action.payload }],
+        optimisticUpdateMap: { ...state.optimisticUpdateMap }
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingCreate];
 
       return newState;
     }
 
     case addScheduleItemTypeSuccess.type: {
-      const insertedIndex = state.scheduleItemTypes.findIndex(x => x.id === action.payload.id);
       const newState = {
         ...state,
         optimisticUpdateMap: { ...state.optimisticUpdateMap },
-        scheduleItemTypes: [...state.scheduleItemTypes]
       };
-      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
-      newState.scheduleItemTypes[insertedIndex] = { ...action.payload }
+      newState.optimisticUpdateMap[action.payload.id] = [...(newState.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.Complete];
 
       return newState;
     }
@@ -183,19 +178,21 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case deleteScheduleItemSuccess.type: {
       const newState = {
         ...state,
-        scheduleItems: state.scheduleItems.filter(item => item.id !== action.payload.id)
+        scheduleItems: state.scheduleItems.filter(item => item.id !== action.payload.id),
+        optimisticUpdateMap: { ...state.optimisticUpdateMap },
       };
 
-      const updatesMap = { ...newState.optimisticUpdateMap };
-      delete updatesMap[action.payload.id];
-      newState.optimisticUpdateMap = updatesMap;
+      delete newState.optimisticUpdateMap[action.payload.id];
 
       return newState;
     }
 
     case deleteScheduleItemUndo.type: {
-      const newState = { ...state, optimisticUpdateMap: { ...state.optimisticUpdateMap } };
-      newState.optimisticUpdateMap[action.payload.id] = [ ...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Failed]
+      const newState = {
+        ...state,
+        optimisticUpdateMap: { ...state.optimisticUpdateMap }
+      };
+      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Failed]
       return newState;
     }
 
@@ -208,8 +205,11 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     const insertedIndex = state[key].findIndex(x => x.id === insertedId);
     if (insertedIndex === -1) return currentState;
 
-    const newState = { ...currentState, [key]: [...currentState[key]] };
-    newState.optimisticUpdateMap[insertedId] = [...newState.optimisticUpdateMap[insertedId],OptimisticUpdateStatus.Failed]
+    const newState = { ...currentState, 
+      [key]: [...currentState[key]],
+      optimisticUpdateMap: { ...currentState.optimisticUpdateMap }
+    };
+    newState.optimisticUpdateMap[insertedId] = [...(newState.optimisticUpdateMap[insertedId] || []), OptimisticUpdateStatus.Failed]
     newState[key].splice(insertedIndex);
 
     return newState;
@@ -221,8 +221,12 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
     const undo = { ...currentState.optimisticUndo };
 
-    const newState = { ...currentState, [key]: [...currentState[key]] };
-    newState.optimisticUpdateMap[editedId] = [OptimisticUpdateStatus.Failed];
+    const newState = {
+      ...currentState,
+      [key]: [...currentState[key]],
+      optimisticUpdateMap: { ...currentState.optimisticUpdateMap },
+    };
+    newState.optimisticUpdateMap[editedId] = [...(newState.optimisticUpdateMap[editedId] || []), OptimisticUpdateStatus.Failed];
     newState[key][targetIndex] = undo[editedId];
 
     return newState;
