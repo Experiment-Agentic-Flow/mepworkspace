@@ -81,14 +81,11 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     }
 
     case addScheduleItemSuccess.type: {
-      const insertedIndex = state.scheduleItems.findIndex(x => x.id === action.payload.id);
-
       const newState = {
         ...state,
         optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.Complete] },
         scheduleItems: [...state.scheduleItems]
       };
-      newState.scheduleItems[insertedIndex] = { ...action.payload };
       return newState;
     }
 
@@ -110,12 +107,14 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         ...action.payload,
       }
 
-      return {
+      const newState = {
         ...state,
         optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingUpdate] },
         scheduleItems: editedScheduleItems,
         optimisticUndo: undo
       };
+
+      return newState;
     }
 
     case saveScheduleItemSuccess.type: {
@@ -155,7 +154,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.Complete] },
         scheduleItemTypes: [...state.scheduleItemTypes]
       };
-      newState.scheduleItemTypes[insertedIndex] = { ...action.payload }
+      newState.scheduleItemTypes[insertedIndex] = { ...action.payload };
 
       return newState;
     }

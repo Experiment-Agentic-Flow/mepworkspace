@@ -30,7 +30,11 @@ export class ScheduleItemsService {
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
+    const updatedScheduleItem = { ...scheduleItem };
+    if (updatedScheduleItem.id.indexOf('cust_') === -1) {
+      updatedScheduleItem.id = 'cust_' + scheduleItem.id;
+    }
+    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', updatedScheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {

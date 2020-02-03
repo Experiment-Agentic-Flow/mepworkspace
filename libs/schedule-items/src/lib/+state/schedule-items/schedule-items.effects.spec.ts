@@ -532,23 +532,6 @@ describe('Schedule Item Effects', () => {
         scheduleItemsFacade.optimisticUpdates$.next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
       });
-
-      it('should ONLY dispatch an action to delete the schedule item once any pending update operations have finished successfullly', () => {
-        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingUpdate] });
-        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-        const emits = [];
-        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-        // Act / Assert (item is pending to be created)
-        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
-        expect(emits.length).toEqual(0);
-
-        // Act / Assert (item has been created)
-        scheduleItemsFacade.optimisticUpdates$.next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingUpdate, OptimisticUpdateStatus.Complete] });
-        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
-      });
     });
 
     describe('deleteScheduleItem$', () => {

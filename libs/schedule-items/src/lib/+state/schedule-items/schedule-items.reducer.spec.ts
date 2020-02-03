@@ -73,21 +73,6 @@ describe('Schedule Items Reducer', () => {
     });
 
     describe('addScheduleItemSuccess', () => {
-      it('should update the schedule items to be a new list that includes the added item', () => {
-        const initialState: ScheduleItemsState = <any>{
-          scheduleItems: <any>[{ id: '1', description: 'schedule item' }]
-        };
-        const action = ScheduleItemActions.addScheduleItemSuccess(<any>{ id: '1' });
-
-        // Act
-        const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
-
-        // Assert
-        expect(newState.scheduleItems).not.toBe(initialState.scheduleItems);
-        expect(newState.scheduleItems[0]).not.toBe(initialState.scheduleItems[0]);
-        expect(newState.scheduleItems.length).toEqual(1);
-      });
-
       it('should update the schedule items optimistic update status as complete', () => {
         const initialState: ScheduleItemsState = <any>{
           scheduleItems: [{ id: '1', description: 'optimistically added schedule item' }],

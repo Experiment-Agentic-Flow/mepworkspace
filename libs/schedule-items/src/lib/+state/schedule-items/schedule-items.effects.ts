@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, flatMap, switchMap, pairwise, bufferCount, distinctUntilChanged } from 'rxjs/operators';
+import { mapTo, take, map, concatMap, filter, tap, catchError, withLatestFrom, distinctUntilChanged } from 'rxjs/operators';
 import * as ScheduleItemActions from './schedule-items.actions';
 import { DataPersistence } from '@nrwl/nx';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -109,8 +109,7 @@ export class ScheduleItemsEffects {
 
   saveScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.saveScheduleItemOptimistic.type),
-    withLatestFrom(this.scheduleItemsFacade.scheduleItems$),
-    concatMap(([action, _]) => {
+    concatMap(action => {
       return combineLatest([this.checkForPendingUpdates(action.payload.id), this.checkForPendingUpdates(action.payload.itemTypeId)]).pipe(
         map(([itemResult, itemTypeResult]) => itemResult && itemTypeResult ?
           ScheduleItemActions.saveScheduleItem(action.payload) :
@@ -193,9 +192,7 @@ export class ScheduleItemsEffects {
   private checkForPendingUpdates(id: string) {
     const complete$ = this.scheduleItemsFacade.optimisticUpdates$.pipe(
       filter(updateMap => {
-        const hasPendingSave = updateMap[id] && 
-          updateMap[id].find(update => update === OptimisticUpdateStatus.PendingCreate || update === OptimisticUpdateStatus.PendingUpdate) !== undefined;
-
+        const hasPendingSave = updateMap[id] && updateMap[id].find(update => update === OptimisticUpdateStatus.PendingCreate) !== undefined;
         const hasSaveCompleted = hasPendingSave && updateMap[id].find(update => update === OptimisticUpdateStatus.Complete) !== undefined;
         return !hasPendingSave || hasSaveCompleted;
       }),
