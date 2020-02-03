@@ -66,6 +66,22 @@ describe('ScheduleItemsService', () => {
     });
   });
   
+  describe('Add Schedule Item', ()=> {
+    it('should make a request to the correct correct API endpoint with the new item to be saved', () => {
+      const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
+      config.scheduleItemsURI = 'http://scheduleitem.service/scheduleitem';
+  
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const subject: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+  
+      subject.addScheduleItem(<any>{ id: 'scheduleitem-id' }).subscribe();
+  
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitem');
+      expect(req.request.body).toEqual({ id: 'scheduleitem-id' });
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
   describe('Save Schedule Item', ()=> {
     it('should make a request to the correct correct API endpoint with the item to be saved', () => {
       const config: ScheduleItemsConfig = TestBed.get(ScheduleItemsConfig);
@@ -76,9 +92,9 @@ describe('ScheduleItemsService', () => {
   
       subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' }).subscribe();
   
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/addscheduleitem');
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/editscheduleitem');
       expect(req.request.body).toEqual({ id: 'scheduleitem-id' });
-      expect(req.request.method).toEqual('POST');
+      expect(req.request.method).toEqual('PUT');
     });
   });
 
@@ -108,7 +124,7 @@ describe('ScheduleItemsService', () => {
   
       subject.deleteScheduleItem('scheduleitem-id').subscribe();
   
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id');
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/cust_scheduleitem-id');
       expect(req.request.method).toEqual('DELETE');
     });
   });
