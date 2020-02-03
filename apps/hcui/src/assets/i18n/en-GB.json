@@ -94,7 +94,8 @@
     },
     "grouping": {
       "addGrouping": "Add grouping...",
-      "clear": "Clear "
+      "clear": "Clear ",
+      "cleargroupingQuote": "Clear Quote Grouping"
     },
     "grid": {
       "search": "Search...",

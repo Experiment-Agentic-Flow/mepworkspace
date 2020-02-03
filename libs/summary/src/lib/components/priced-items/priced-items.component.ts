@@ -115,7 +115,6 @@ export class PricedItemsComponent implements OnDestroy {
   get allowEditing$(): Observable<boolean> {
     return this.pickedGroups$.pipe(takeWhile(() => this.alive),
       map(groups => groups.length === 0 || (groups.length === 1 && groups[0] === "sendQuoteModelSubject")));
-    // map(groups => groups.length === 0));
   }
 
   get isEditableClass$(): Observable<string> {
