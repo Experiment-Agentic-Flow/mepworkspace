@@ -12,24 +12,24 @@ import { addTakeoffItem, addMultipleTakeoffItems } from "../../../../../../../..
 import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
 const takeoffItems = [
     {
-      takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)', 
-      itemDescription: 'CS 90 LR Elbow STD', 
-      size: '1', 
-      quantity: 17.00,
+        takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
+        itemDescription: 'CS 90 LR Elbow STD',
+        size: '1',
+        quantity: 17.00,
     },
     {
-      takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)', 
-      itemDescription: 'CS 90 LR Elbow STD', 
-      size: '1', 
-      quantity: 17.00,
-    },
-    {
-        takeoffListItem: 'Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)', 
-        itemDescription: 'VIC 10 90 Elbow', 
-        size: '2', 
+        takeoffListItem: 'Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)',
+        itemDescription: 'VIC 10 90 Elbow',
+        size: '2',
         quantity: 2.00,
-      }
-  ]
+    },
+    {
+        takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
+        itemDescription: 'CS 90 LR Elbow STD',
+        size: '1',
+        quantity: 17.00,
+    },
+]
 
 describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -43,7 +43,7 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
-        await addSystems(['Chilled Water (Return)', 'Heating Hot Water (Return)']);
+        await addSystems(['Heating Hot Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
