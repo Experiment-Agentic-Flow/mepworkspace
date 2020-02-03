@@ -36,6 +36,7 @@ export class ItemsPage {
   costCategoryComboboxList = element.all(by.css("ul[id*='costTypesList']"));
   costCategoryDropdownListItem = element.all(by.css("span[id*='item::costTypesSuggestions-checkbox-label-']"));
   costTypeTabLabel = element.all(by.css("span[id*=':COSTLABEL']"));
+  costCategoryComboBoxText = element.all(by.css("span[class='selected-text']"));
 
 
   public async isItemRowExpanded(): Promise<boolean> {
@@ -204,6 +205,7 @@ export class ItemsPage {
   };
 
   public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
+    await browser.sleep(3000);
     await this.costCategoryCombobox.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
   };
@@ -212,7 +214,7 @@ export class ItemsPage {
     await this.costCategoryDropdownListItem.get(indexNumber).click();
   };
 
-  
+
   public async isMoreMenuHavingOnHoverState(indexNumber: number): Promise<boolean> {
     let result = await this.moreMenuItems.get(indexNumber).getCssValue("background-color");
 
@@ -289,6 +291,12 @@ export class ItemsPage {
     await this.itemCodeInputText.sendKeys(itemCode);
   };
 
+  public async enterItemCode(indexNumber: number) {
+    await this.clearTheItemCodeField(indexNumber);
+    await this.itemCodeInputText.sendKeys(generateUniqueName(), protractor.Key.TAB);
+    await browser.sleep(4000);
+  };
+
   public async clearTheDescriptionField(indexNumber: number) {
     await this.itemDescriptionInputText.get(indexNumber).click();
 
@@ -349,12 +357,43 @@ export class ItemsPage {
     })
   };
 
+  // public async getCostTypeListItems(): Promise<any> {
+  //   CostTypeTableGlobals.costTypeListItemNames = await new Array();
+  //   await this.newlyAddedCostTypeDropdownListItems.each(async (costTypeListItems) => {
+  //     await costTypeListItems.getAttribute('title').then(async (costTypeListItems) => {
+  //       await CostTypeTableGlobals.costTypeListItemNames.push(costTypeListItems);
+  //     })
+  //   })
+  //   return await CostTypeTableGlobals.costTypeListItemNames;
+  // };
+
+  public async getCostCategoryDropdownListItemTexts(): Promise<void> {
+    ItemsGlobals.costCategoryDropdownListItem = await new Array();
+    await this.costCategoryDropdownListItem.each(async (value) => {
+      await browser.actions().mouseMove(value).perform();
+      await value.getText().then(async (text) => {
+        await ItemsGlobals.costCategoryDropdownListItem.push(text);
+      })
+      return await ItemsGlobals.costCategoryDropdownListItem;
+    })
+  };
+
+  public async getCostCategoryComboBoxText(indexNumber: number): Promise<string> {
+    await browser.sleep(3000);
+    return ItemsGlobals.costTypeTabLabel = await this.costCategoryComboBoxText.get(indexNumber).getText();
+  };
+
+  public async clickCostCategoryDropdownListItemLast(): Promise<void> {
+    await browser.actions().mouseMove(this.costCategoryDropdownListItem.last());
+    await this.costCategoryDropdownListItem.last().click();
+  };
+
   // public async 
 
   // public async getCostTypeSuggestions(): Promise<any> {
 
   // }
-  
+
 
   // public async clickOnComboBoxToOpenOrCloseDropDownList(comboBox, dropDownList): void {
   //   this.clickCostCategoryField();
