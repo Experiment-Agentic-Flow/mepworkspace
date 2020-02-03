@@ -7,6 +7,7 @@ export interface AuditView {
 }
 
 export class Takeoff {
+  catalog: string;
   changedLabor?: number;
   unit?: string;
   takeoffId?: string;

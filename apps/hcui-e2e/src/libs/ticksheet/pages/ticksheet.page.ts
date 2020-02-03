@@ -182,17 +182,20 @@ export class TicksheetPage {
     const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
     if (takeoffListDropDownListDisplayed === false) {
       await this.takeoffListSelectCell.click();
+      await browserWaitUntilVisibilityOf(this.takeoffListDropDownList, 12000);
     } else { }
   }
 
   async selectTakeoffListItem(takeoffListItem: string): Promise<void> {
     const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
     if (takeoffListDropDownListDisplayed === false) {
-      await this.takeoffListSelectCell.click();
+      await this.clickTakeoffListSelectCell();
       await browser.actions().mouseMove(this.takeoffListDropDownList).perform();
       await browserWaitUntilElementIsClickable(this.getRequiredTakeoffListItem(takeoffListItem), 12000);
+      await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
       await this.getRequiredTakeoffListItemInNextAddRow(takeoffListItem).click();
     } else {
+      await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
       await this.getRequiredTakeoffListItem(takeoffListItem).click();
     }
   }
