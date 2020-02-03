@@ -112,6 +112,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       return {
         ...state,
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingUpdate] },
         scheduleItems: editedScheduleItems,
         optimisticUndo: undo
       };
@@ -130,10 +131,10 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     }
 
     case saveScheduleItemUndo.type: {
-      return rollbackOptimisticUpdate(state, 'scheduleItems', action.payload);
+      return rollbackOptimisticUpdate(state, 'scheduleItems', action.payload.id);
     }
 
-    // *** Add Schedule Item ***
+    // *** Add Schedule Item Type ***
 
     case addScheduleItemTypeOptimistic.type: {
       if (state.scheduleItemTypes.find(type => type.id === action.payload.id)) return state;
@@ -146,6 +147,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       return newState;
     }
+
     case addScheduleItemTypeSuccess.type: {
       const insertedIndex = state.scheduleItemTypes.findIndex(x => x.id === action.payload.id);
       const newState = {
@@ -157,6 +159,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       return newState;
     }
+
     case addScheduleItemTypeUndo.type: {
       return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.id);
     }
@@ -166,12 +169,15 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     case deleteScheduleItemOptimistic.type: {
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete] },
-        scheduleItems: [...state.scheduleItems]
+        optimisticUpdateMap: {
+          ...state.optimisticUpdateMap,
+          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete]
+        },
       };
 
       return newState;
     }
+
     case deleteScheduleItemSuccess.type: {
       const newState = {
         ...state,
@@ -184,8 +190,11 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       return newState;
     }
+
     case deleteScheduleItemUndo.type: {
-      return rollbackOptimisticDelete(state, 'scheduleItems', action.payload.id);
+      const newState = { ...state, optimisticUpdateMap: { ...state.optimisticUpdateMap } };
+      newState.optimisticUpdateMap[action.payload.id] = [OptimisticUpdateStatus.Failed]
+      return newState;
     }
 
     default: {
@@ -193,30 +202,14 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     }
   }
 
-  function rollbackOptimisticDelete<k extends keyof Pick<ScheduleItemsState, 'scheduleItems' | 'scheduleItemTypes'>>(currentState: ScheduleItemsState, key: k, deletedId: string) {
-    const deletedIndex = state[key].findIndex(x => x.id === deletedId);
-    if (deletedIndex === -1) return currentState;
-
-    const newState = {
-      ...currentState,
-      [key]: [...currentState[key]]
-    };
-    newState.optimisticUpdateMap[deletedId] = [OptimisticUpdateStatus.Failed]
-    newState[key][deletedIndex] = { ...state.scheduleItems[deletedIndex] };
-
-    return newState;
-  }
-
   function rollbackOptimisticInsert<k extends keyof Pick<ScheduleItemsState, 'scheduleItems' | 'scheduleItemTypes'>>(currentState: ScheduleItemsState, key: k, insertedId: string) {
     const insertedIndex = state[key].findIndex(x => x.id === insertedId);
     if (insertedIndex === -1) return currentState;
 
-    const newState = {
-      ...currentState,
-      key: [...currentState[key]]
-    };
-    newState.optimisticUpdateMap[insertedId] = [OptimisticUpdateStatus.Failed]
-    newState[key][insertedIndex] = { ...newState[key][insertedIndex] };
+    const newState = { ...currentState, [key]: [...currentState[key]] };
+    newState.optimisticUpdateMap[insertedId] = [OptimisticUpdateStatus.Failed];
+    newState[key].splice(insertedIndex);
+
     return newState;
   }
 
@@ -226,11 +219,10 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
     const undo = { ...currentState.optimisticUndo };
 
-    const newState = {
-      ...currentState,
-      key: [...currentState[key]]
-    };
+    const newState = { ...currentState, [key]: [...currentState[key]] };
+    newState.optimisticUpdateMap[editedId] = [OptimisticUpdateStatus.Failed];
     newState[key][targetIndex] = undo[editedId];
+
     return newState;
   }
 }
