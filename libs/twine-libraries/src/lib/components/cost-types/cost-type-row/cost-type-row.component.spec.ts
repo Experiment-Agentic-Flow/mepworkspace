@@ -32,97 +32,8 @@ describe('CostTypeRowComponent', () => {
   let costTypeService: CosttypeService;
   let allCostTypes: EditingCostTypeRow[] = [];
   let allCostTypeDtos: CostTypeDto[] = [];
-  let costTypesTemplates: CostTypeTemplate[] = [];
+  let newCostType: EditingCostTypeRow;
 
-  //All CostType
-  let costType = new CostTypeDto();
-  costType.id = '1',
-    costType.code = "",
-    costType.name = "Labor",
-    costType.order = 1,
-    costType.iconName = "user",
-    costType.lastModified = undefined,
-    costType.quantityAdjustmentMethod = 1,
-    costType.costAdjustmentMethod = 1,
-    costType.conversionFlags = 0,
-    costType.displayNameCode = "Crew",
-    costType.displayNameConversion = "Productivity",
-    costType.displayNameConversionAdjusted = "Productivity - Adjusted",
-    costType.displayNameQuantity = "Hours",
-    costType.displayNameQuantityAdjustment = "Factor",
-    costType.displayNameQuantityAdjustmentMethod = "",
-    costType.displayNameQuantityAdjusted = "Hours - Adjusted",
-    costType.displayNameUnit = "Productivity Unit",
-    costType.displayNameRate = "Rate",
-    costType.displayNameCostAdjustment = "Adjustment",
-    costType.displayNameCostAdjustmentMethod = "",
-    costType.displayNameRateAdjusted = "Rate - Adjusted",
-    costType.displayNameUnitCost = "Unit Cost",
-    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted",
-    costType.displayNameTotal = "Total",
-    costType.displayNameTotalAdjusted = "Total - Adjusted",
-    costType.displayNameGrossUnitCost = "Gross Unit Cost",
-    costType.displayNameGrossTotal = "Gross Total",
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  costType.id = '2',
-    costType.code = "",
-    costType.name = "Equipment",
-    costType.order = 2,
-    costType.iconName = "equipment_cost",
-    costType.lastModified = undefined,
-    costType.quantityAdjustmentMethod = 1,
-    costType.costAdjustmentMethod = 1,
-    costType.conversionFlags = 0,
-    costType.displayNameCode = "Fleet",
-    costType.displayNameConversion = "Productivity",
-    costType.displayNameConversionAdjusted = "Productivity - Adjusted",
-    costType.displayNameQuantity = "Hours",
-    costType.displayNameQuantityAdjustment = "Factor",
-    costType.displayNameQuantityAdjustmentMethod = "",
-    costType.displayNameQuantityAdjusted = "Hours - Adjusted",
-    costType.displayNameUnit = "Productivity Unit",
-    costType.displayNameRate = "Rate",
-    costType.displayNameCostAdjustment = "Adjustment",
-    costType.displayNameCostAdjustmentMethod = "",
-    costType.displayNameRateAdjusted = "Rate - Adjusted",
-    costType.displayNameUnitCost = "Unit Cost",
-    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted",
-    costType.displayNameTotal = "Total",
-    costType.displayNameTotalAdjusted = "Total - Adjusted",
-    costType.displayNameGrossUnitCost = "Gross Unit Cost",
-    costType.displayNameGrossTotal = "Gross Total",
-    allCostTypeDtos.push(costType);
-
-  costType = new CostTypeDto();
-  costType.id = '3';
-  costType.name = 'Material';
-  costType.order = 3;
-  allCostTypeDtos.push(costType);
-
-  let newCostType1 = new EditingCostTypeRow();
-  newCostType1.costType = new CostTypeVM();
-  newCostType1.costType.id = undefined;
-  newCostType1.costType.name = 'Other';
-  newCostType1.isCreateSave = false;
-  newCostType1.pendingRestore = false;
-  allCostTypes.push(newCostType1);
-
-  allCostTypes = allCostTypeDtos.map(costTypeDto => {
-    let costTypeVM = new CostTypeVM();
-    costTypeVM.loadFromDto(costTypeDto);
-    costTypeVM.pendingDelete = false;
-    costTypeVM.pendingDuplicate = false;
-    costTypeVM.isDeleted = false;
-    return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
-  });
-
-  let newCostType = new EditingCostTypeRow();
-  newCostType.costType = new CostTypeVM();
-  newCostType.isCreateSave = false;
-  allCostTypes.push(newCostType);
-  const patch = new JsonPatch();
 
   beforeEach(async(() => {
     const costtypeFacadeStub = <any>{
@@ -173,11 +84,99 @@ describe('CostTypeRowComponent', () => {
     fixture = TestBed.createComponent(CostTypeRowComponent);
     component = fixture.componentInstance;
     costTypeService = TestBed.get(CosttypeService);
+
+    //All CostType
+    let costType = new CostTypeDto();
+    costType.id = '1';
+    costType.code = "";
+    costType.name = "Labor";
+    costType.order = 1;
+    costType.iconName = "user";
+    costType.lastModified = undefined;
+    costType.quantityAdjustmentMethod = 1;
+    costType.costAdjustmentMethod = 1;
+    costType.conversionFlags = 0;
+    costType.displayNameCode = "Crew";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameConversionAdjusted = "Productivity - Adjusted";
+    costType.displayNameQuantity = "Hours";
+    costType.displayNameQuantityAdjustment = "Factor";
+    costType.displayNameQuantityAdjustmentMethod = "";
+    costType.displayNameQuantityAdjusted = "Hours - Adjusted";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameRate = "Rate";
+    costType.displayNameCostAdjustment = "Adjustment";
+    costType.displayNameCostAdjustmentMethod = "";
+    costType.displayNameRateAdjusted = "Rate - Adjusted";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted";
+    costType.displayNameTotal = "Total";
+    costType.displayNameTotalAdjusted = "Total - Adjusted";
+    costType.displayNameGrossUnitCost = "Gross Unit Cost";
+    costType.displayNameGrossTotal = "Gross Total";
+    allCostTypeDtos.push(costType);
+
+    costType = new CostTypeDto();
+    costType.id = '2';
+    costType.code = "";
+    costType.name = "Equipment";
+    costType.order = 2;
+    costType.iconName = "equipment_cost";
+    costType.lastModified = undefined;
+    costType.quantityAdjustmentMethod = 1;
+    costType.costAdjustmentMethod = 1;
+    costType.conversionFlags = 0;
+    costType.displayNameCode = "Fleet";
+    costType.displayNameConversion = "Productivity";
+    costType.displayNameConversionAdjusted = "Productivity - Adjusted";
+    costType.displayNameQuantity = "Hours";
+    costType.displayNameQuantityAdjustment = "Factor";
+    costType.displayNameQuantityAdjustmentMethod = "";
+    costType.displayNameQuantityAdjusted = "Hours - Adjusted";
+    costType.displayNameUnit = "Productivity Unit";
+    costType.displayNameRate = "Rate";
+    costType.displayNameCostAdjustment = "Adjustment";
+    costType.displayNameCostAdjustmentMethod = "";
+    costType.displayNameRateAdjusted = "Rate - Adjusted";
+    costType.displayNameUnitCost = "Unit Cost";
+    costType.displayNameUnitCostAdjusted = "Unit Cost - Adjusted";
+    costType.displayNameTotal = "Total";
+    costType.displayNameTotalAdjusted = "Total - Adjusted";
+    costType.displayNameGrossUnitCost = "Gross Unit Cost";
+    costType.displayNameGrossTotal = "Gross Total";
+    allCostTypeDtos.push(costType);
+
+    costType = new CostTypeDto();
+    costType.id = '3';
+    costType.name = 'Material';
+    costType.order = 3;
+    allCostTypeDtos.push(costType);
+
+    let newCostType1 = new EditingCostTypeRow();
+    newCostType1.costType = new CostTypeVM();
+    newCostType1.costType.id = undefined;
+    newCostType1.costType.name = 'Other';
+    newCostType1.isCreateSave = false;
+    newCostType1.pendingRestore = false;
+    allCostTypes.push(newCostType1);
+
+    allCostTypes = allCostTypeDtos.map(costTypeDto => {
+      let costTypeVM = new CostTypeVM();
+      costTypeVM.loadFromDto(costTypeDto);
+      costTypeVM.isDeleted = false;
+      return EditingCostTypeRow.fromCostTypeVM(costTypeVM);
+    });
+
+    newCostType = new EditingCostTypeRow();
+    newCostType.costType = new CostTypeVM();
+    newCostType.isCreateSave = false;
+    allCostTypes.push(newCostType);
+
     component.costType = new EditingCostTypeRow();
     component.allCostTypes = allCostTypes;
-    var costType = new CostTypeVM();
-    costType.pendingDelete = true;
-    component.costType.costType = costType;
+    let costTypeVM = new CostTypeVM();
+    component.costType.costType = costTypeVM;
+    component.costType.pendingDelete = true;
     component.setCostType = allCostTypes[1];
     component.setAllCostTypes = allCostTypes;
     component.setDivCostTypeRow = document.createElement('div');
@@ -186,6 +185,7 @@ describe('CostTypeRowComponent', () => {
     // TODO: transloco
     var moreMenuItems = new DropdownItem('duplicate');
     moreMenuItems.key = MoreKeys.Duplicate;
+
     fixture.detectChanges();
   });
 
