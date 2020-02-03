@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent, DxLookupComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile, concatMap, filter, map, tap, mapTo } from 'rxjs/operators';
+import { take, takeWhile, filter, map} from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -58,7 +58,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-    
+
 
     this.gridService.rowAdded$
       .subscribe(newScheduleItem => {
@@ -136,36 +136,39 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       placeholder: '',
       acceptCustomValue: true,
       onEnterKey: (e) => {
-        if(!e.event.target.value) return;
+        if (!e.event.target.value) return;
+
         const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.event.target.value.trim().toLocaleLowerCase());
-        if(existingItemType) {
+        if (existingItemType) {
           this.scheduleItemsGrid.instance.closeEditCell();
         }
       },
       onCustomItemCreating: (e) => {
-        if (e.text) {
-          const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
-          if (!existingItemType) {
-            const newItemType = {
-              id: Guid.create().toString(),
-              name: e.text.trim(),
-              isNew: true
-            };
-            this.itemTypes.push(newItemType);
-            e.customItem = newItemType;
-          }
-          else {
-            e.customItem = existingItemType;
-          }
+        if (!e.text) {
+          e.customItem = null;
+          return;
+        }
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+        if (!existingItemType) {
+          const newItemType = {
+            id: Guid.create().toString(),
+            name: e.text.trim(),
+            isNew: true
+          };
+          this.itemTypes.push(newItemType);
+          e.customItem = newItemType;
+        }
+        else {
+          e.customItem = existingItemType;
         }
       }
     }
   }
 
   private lookupItemTypeName(typeId: string) {
-    
+
     const itemType = this.itemTypes.find(type => type.id === typeId);
-    return itemType ? itemType.name :  '';
+    return itemType ? itemType.name : '';
   }
 
   private lookupQuantityTypeName(quantityType: QuantityType) {
