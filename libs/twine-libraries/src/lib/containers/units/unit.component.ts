@@ -272,13 +272,13 @@ export class UnitComponent implements OnInit, OnDestroy {
               setTimeout(() => {
                 if (unit.lastFocusElement && unit.divUnitRow.contains(unit.lastFocusElement)) {
                   unit.lastFocusElement.focus();
-                } else {
-                  unit.isRowSelected = true;
-                  setTimeout(() => {
-                    if (unit.unitInput && unit.unitInput && unit.unitInput.input.nativeElement) {
-                      unit.unitInput.input.nativeElement.focus();
-                    }
-                  }, 0);
+                  // } else {
+                  //   unit.isRowSelected = true;
+                  //   setTimeout(() => {
+                  //     if (unit.unitInput) {
+                  //       unit.unitInput.input.nativeElement.focus();
+                  //     }
+                  //   }, 0);
                 }
               }, 0);
               unit.unit.loadFromDto(u);
