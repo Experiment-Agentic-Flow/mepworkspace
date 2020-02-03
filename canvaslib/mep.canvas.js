@@ -30077,7 +30077,7 @@ var MEPCanvas = (function(self) {
   function changeMode(mode) {
     self.canvas.fire(self.EVENTS.toggleCrosshair);
     if (self.mode.name === mode.name) {
-      self.mode.name = "Select";
+      self.mode.name = self.MODES.select;
     } else {
       self.mode.name = mode.name;
     }
@@ -30090,7 +30090,9 @@ var MEPCanvas = (function(self) {
 
     if (self.mode.name === self.MODES.pan || self.mode.name === "Align" || self.mode.name === "Auto Count") {
       disableAll();
-      self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
+      self.utils.setCursors(self.CURSORS.default, self.CURSORS.default);
+    } else if (self.mode.name === self.MODES.select && self.runInProgress) {
+      self.utils.setCursors(self.CURSORS.activeTool, self.CURSORS.activeTool);
     } else {
       enableAll();
     }
@@ -32569,8 +32571,10 @@ var MEPCanvas = (function(self) {
       object.perPixelTargetFind = true;
       object.hasControls = object.hasBorders = true;
 
-      if (object.locked) object.selectable = false;
-      else object.selectable = true;
+      // if (object.locked) object.selectable = false;
+      // else object.selectable = true;
+
+      object.selectable = true;
 
       if (object.specialType === "crossPoint" || object.specialType) object.selectable = false;
 
@@ -33846,11 +33850,12 @@ var MEPCanvas = (function(self) {
 
     self.canvas.on("mouse:up", function(event) {
       if (mouseDown) {
-        if(self.runInProgress){
+        if(self.mode.name === self.MODES.pan){
+          self.utils.setCursors(self.CURSORS.default, self.CURSORS.default);
+        }    
+        else if(self.runInProgress){
           self.utils.setCursors(self.CURSORS.activeTool,self.CURSORS.activeTool);
-        } else if(self.mode.name === self.MODES.pan){
-          self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
-        }        
+        }   
         else {
           self.utils.setCursors(self.CURSORS.default, self.CURSORS.hover);
         }
@@ -35210,10 +35215,10 @@ var MEPCanvas = (function(self) {
             line.counted = true;
           }
 
-          if (!self.isIsoMode) {
-            circle.locked = true;
-            line.locked = true;
-          }
+          // if (!self.isIsoMode) {
+          //   circle.locked = true;
+          //   line.locked = true;
+          // }
           lines.push(line);
           self.canvas.add(circle);
 
