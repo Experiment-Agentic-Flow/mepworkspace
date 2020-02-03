@@ -50,6 +50,17 @@ describe('ScheduleItemsFacade', () => {
     });
   });
 
+  describe('deleteScheduleItem', ()=> {
+    it('should dispatch an action to delete the schedule item', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+  
+      subject.deleteScheduleItem(<any>{ id: 'scheduleitem-id' });
+  
+      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+    });
+  });
+
   describe('saveScheduleItemType', ()=> {
     it('should dispatch an action to add the schedule item type optimistically', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');

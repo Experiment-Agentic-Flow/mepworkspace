@@ -61,7 +61,7 @@ export const addScheduleItem = createAction(
 
 export const addScheduleItemSuccess = createAction(
   '[ScheduleItems] ScheduleItem Add Success',
-  (payload: string) => ({ payload })
+  (payload: ScheduleItem) => ({ payload })
 );
 
 export const addScheduleItemError = createAction(
@@ -71,7 +71,7 @@ export const addScheduleItemError = createAction(
 
 export const addScheduleItemUndo = createAction(
   '[ScheduleItems] ScheduleItem Add Undo',
-  (payload: any) => ({ payload })
+  (payload: ScheduleItem) => ({ payload })
 );
 
 export const addScheduleItemTypeOptimistic = createAction(
@@ -86,12 +86,37 @@ export const addScheduleItemType = createAction(
 
 export const addScheduleItemTypeSuccess = createAction(
   '[ScheduleItems] ScheduleItemType Add Success',
-  (payload: string) => ({ payload })
+  (payload: ScheduleItemType) => ({ payload })
 );
 
 export const addScheduleItemTypeUndo = createAction(
   '[ScheduleItems] ScheduleItemType Add Undo',
-  (payload: any) => ({ payload })
+  (payload: ScheduleItemType) => ({ payload })
+);
+
+export const deleteScheduleItemOptimistic = createAction(
+  '[ScheduleItems] ScheduleItem Delete Optimistic',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const deleteScheduleItem = createAction(
+  '[ScheduleItems] ScheduleItem Delete',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const deleteScheduleItemSuccess = createAction(
+  '[ScheduleItems] ScheduleItem Delete Success',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const deleteScheduleItemUndo = createAction(
+  '[ScheduleItems] ScheduleItem Delete Undo',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const deleteScheduleItemError = createAction(
+  '[ScheduleItems] ScheduleItems Delete Error',
+  (payload: any) => ({payload})
 );
 
 const allScheduleItemActions = union({
@@ -117,7 +142,13 @@ const allScheduleItemActions = union({
   addScheduleItemType,
   addScheduleItemTypeOptimistic,
   addScheduleItemTypeSuccess,
-  addScheduleItemTypeUndo
+  addScheduleItemTypeUndo,
+
+  deleteScheduleItemOptimistic,
+  deleteScheduleItem,
+  deleteScheduleItemSuccess,
+  deleteScheduleItemError,
+  deleteScheduleItemUndo,
 });
 
 export type ScheduleItemsActionsUnion = typeof allScheduleItemActions;

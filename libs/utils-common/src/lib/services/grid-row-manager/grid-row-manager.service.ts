@@ -1,9 +1,10 @@
 import { DxDataGridComponent } from 'devextreme-angular';
 import { timer, of, ReplaySubject } from 'rxjs';
 import * as _ from 'lodash';
-import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounceTime, debounce } from 'rxjs/operators';
+import { filter, map, switchMap, mapTo, takeWhile, take, delay, tap, audit, debounceTime } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Guid } from 'guid-typescript';
+import { NewRowModel } from './new-row.model';
+import { NewRowConfig } from './new-row.config';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
@@ -57,7 +58,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
     if (!dataGrid || !dataGrid.instance) {
-      throw ('Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit');
+      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit'});
     }
 
     this._dataGrid = dataGrid;
@@ -83,7 +84,9 @@ export class GridRowManagerService<T extends { id: string }> {
 
     this.newRowModel = new NewRowModel(_.cloneDeep(config.newRowData), this.dataGrid);
 
+    // tslint:disable-next-line: forin
     for (const property in config.newRowData) {
+
       // Sorting with auto add behavior is not reliable as the row gets sorted as soon as we save resulting in the wrong field being in edit mode after the sort. 
       // Disabling when configured in this mode.
       if (config.autoAddNewRow) {
@@ -206,19 +209,19 @@ export class GridRowManagerService<T extends { id: string }> {
    * Using this event to keep track of which row is currently being edited if any.
    */
   private onRowPrepared = (e) => {
-    
+
     if (e.isEditing) {
       this.editingRowIndex = e.rowIndex;
       this.editingRowId = e.data.id;
-      if(this.newRowModel.key && e.data.id === this.newRowModel.key.id) {
+      if (this.newRowModel.key && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: true });
       }
     }
-    else if(!e.isEditing && e.rowIndex === this.editingRowIndex) {
+    else if (!e.isEditing && e.rowIndex === this.editingRowIndex) {
       this.editingRowIndex = -1;
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
-        this.newRowEditing.next({ id: e.data.id, isEditing: false }); 
+        this.newRowEditing.next({ id: e.data.id, isEditing: false });
       }
     }
   }
@@ -249,6 +252,7 @@ export class GridRowManagerService<T extends { id: string }> {
     }
 
     const updateIndex = this.gridItems.findIndex(x => x.id === e.key.id);
+    // tslint:disable-next-line: forin
     for (const property in e.newData) {
       this.gridItems[updateIndex][property] = e.newData[property]
     }
@@ -279,10 +283,10 @@ export class GridRowManagerService<T extends { id: string }> {
     }
     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
       setTimeout(() => { // Delay to allow cell edit to have finished before evaluating the editing row index.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
-        if(this.editingRowIndex === adjacentRowIndex) {
+        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
+        if (this.editingRowIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10);
+          setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10);
         }
       }, 50);
     }
@@ -334,7 +338,7 @@ export class GridRowManagerService<T extends { id: string }> {
       filter(addInEditMode => !addInEditMode), // Row not added in edit mode and so has to be manually scrolled to in order to keep it in view.
       delay(100), // Delay so that the new row has had a chance to be rendered after which we can scroll. Probably should be handled outside of this stream.
       tap(() => {
-        var scrollable = this.dataGrid.instance.getScrollable();
+        const scrollable = this.dataGrid.instance.getScrollable();
         scrollable.scrollTo(scrollable.scrollHeight());
       })
     )
@@ -373,8 +377,8 @@ export class GridRowManagerService<T extends { id: string }> {
         }
         else {
           for (let i = 0; i <= items.length - 1; i++) {
-            if (this.editingRowId === items[i].id) { continue; } // Don't overwrite existing, need to deal with concurrency.
-            
+            if (this.editingRowId === items[i].id) { continue; } // Don't overwrite the currently editing row, need to deal with concurrency.
+
             const index = this.gridItems.findIndex(x => x.id === items[i].id);
             if (index === -1) { continue; } // Don't add items we don't know about, need to deal with concurrency.
 
@@ -391,89 +395,5 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 }
 
-/**
- * Class used to handle internal state for the new row.
- */
-class NewRowModel<T> {
-  key: T;
-  defaultData: T;
-  isAutoEditRequired = true;
-  columnInfo: {
-    [columnIndex: number]: {
-      /**
-       * A required field is one that is specified as part of the defaultData with a null value whilst also having a required validator defined.
-       **/
-      isRequired: boolean;
-      hasPassedRequiredValidation: boolean;
-    }
-  } = {};
 
-  constructor(defaultData: T, private grid: DxDataGridComponent) {
-    this.reset();
-    this.defaultData = defaultData;
-  }
 
-  get rowIndex() {
-    return this.grid.instance.getRowIndexByKey(this.key);
-  }
-
-  initalizeNewRow(addInEditMode: boolean): T {
-    this.reset();
-
-    this.isAutoEditRequired = addInEditMode;
-    const item = _.cloneDeep(this.defaultData);
-    item.id = Guid.create().toString(); // could we set a local id instead??
-    item['inserted'] = true;
-    this.key = item;
-
-    return item;
-  }
-
-  reset() {
-    //if (this.key) { delete this.key['inserted']; }
-    this.key = undefined;
-    this.isAutoEditRequired = true;
-    for (const columnIndex in this.columnInfo) {
-      this.columnInfo[columnIndex].hasPassedRequiredValidation = false;
-    }
-  }
-
-  get areAllRequiredFieldsValid() {
-    for (const columnIndex in this.columnInfo) {
-      if (this.columnInfo[columnIndex].isRequired && !this.columnInfo[columnIndex].hasPassedRequiredValidation) {
-        return false;
-      }
-    }
-    return true;
-  }
-}
-
-/**
- * Class used to provide configuration options of the new row.
- */
-export class NewRowConfig<T> {
-  /**
-   * The position the new row will appear in the grid.
-   * 
-   * The default is at the bottom of the grid.
-   */
-  newRowPosition: 'top' | 'bottom' = 'bottom';
-
-  /**
-   * Default data that is to be used for the new row.
-   * 
-   * Values of null will be inserted as empty.
-   */
-  newRowData: Omit<T, 'id'>;
-
-  /**
-   * When set to 'true' a new row will be inserted on first load and every time the current new row passes validation.
-   * 
-   * When set to 'false' (default) a new row will only be added with a call to addNewRow and only if existing rows are valid.
-   * 
-   * The new row will be added at the configured position.
-   * 
-   * Column sorting will be disabled when this option is enabled.
-   */
-  autoAddNewRow = false;
-}
