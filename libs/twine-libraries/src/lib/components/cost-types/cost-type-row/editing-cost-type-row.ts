@@ -36,8 +36,7 @@ export class EditingCostTypeRow {
   }
 
   static fromCostTypeVM(costType: CostTypeVM): EditingCostTypeRow {
-    let editingCostTypeRow: EditingCostTypeRow;
-    editingCostTypeRow = new EditingCostTypeRow();
+    let editingCostTypeRow: EditingCostTypeRow = new EditingCostTypeRow();
     editingCostTypeRow.costType = costType;
     editingCostTypeRow.applyVMChanges(true);
 
