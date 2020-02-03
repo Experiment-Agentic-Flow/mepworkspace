@@ -31,14 +31,15 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([0]);
+        return of(undefined);
       },
       get updateError$() {
         return of([]);
       },
       loadAllSystemWbses() {},
       updateWbsType(id: string, patch: JsonPatch) {},
-      clearWbsTypeUpdateError() {}
+      clearWbsTypeUpdateError() {},
+      clearUpdatedWbsType() {}
     };
 
     const costLibraryServiceStub = <any>{
@@ -52,7 +53,7 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([]);
+        return of(undefined);
       },
 
       loadAll() {},
@@ -112,9 +113,8 @@ describe('WbsSettingsComponent', () => {
 
   it('should not create Wbs with more than 35 char length', () => {
     const maxLength = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
-
-    component.name.value = maxLength;
-    component.validateNameKey();
+    component.name.setInitialValue(maxLength);
+    component.name.validateKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 
