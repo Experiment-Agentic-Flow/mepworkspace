@@ -1,6 +1,7 @@
 import {
-  ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess, addScheduleItemType,
-  addScheduleItemTypeSuccess, addScheduleItemSuccess, addScheduleItem, addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, unassignedScheduleItemsLoadSuccess
+  ScheduleItemsActionsUnion, scheduleItemsLoadSuccess, scheduleItemTypesLoadSuccess,
+  deleteScheduleItemSuccess, addScheduleItemSuccess, addScheduleItemTypeSuccess,
+  addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic, addScheduleItemUndo, unassignedScheduleItemsLoadSuccess, deleteScheduleItemOptimistic, deleteScheduleItemUndo
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -8,19 +9,19 @@ import { PickListViewModel } from '../../models/picklist.model';
 
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
-export interface OptimisticUpdate { 
-  id: string
-  optimisticStatus?: OptimisticUpdateStatus 
-};
-
 export enum OptimisticUpdateStatus {
-  Pending, // Item has been added to state optmistically but no operation has yet been actioned, it is pending.
-  Creating,
-  Updating,
-  Complete
+  PendingCreate,
+  PendingDelete,
+  PendingUpdate,
+  Complete,
+  Failed
 }
+export interface OptimisticUpdates {
+  optimisticUpdateMap: { [key: string]: OptimisticUpdateStatus[] };
+}
+export interface ScheduleItemsState extends OptimisticUpdates {
+  optimisticUpdateMap: { [key: string]: OptimisticUpdateStatus[] };
 
-export interface ScheduleItemsState {
   scheduleItems: ScheduleItem[];
   scheduleItemTypes: ScheduleItemType[];
   unassignedScheduleItems: PickListViewModel[];
@@ -29,6 +30,8 @@ export interface ScheduleItemsPartialState {
   readonly [SCHEDULEITEMS_FEATURE_KEY]: ScheduleItemsState;
 }
 export const initialState: ScheduleItemsState = {
+  optimisticUpdateMap: {},
+
   scheduleItems: [],
   scheduleItemTypes: [] = [],
   unassignedScheduleItems: []
@@ -54,74 +57,100 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         unassignedScheduleItems: [...action.payload]
       };
     }
+
     case addScheduleItemOptimistic.type: {
-      if(state.scheduleItems.find(item => item.id === action.payload.id)) return state;
-      
-      return {
+      if (state.scheduleItems.find(item => item.id === action.payload.id)) return state;
+      const newState = {
         ...state,
-        scheduleItems: [...state.scheduleItems, {...action.payload, optimisticStatus: OptimisticUpdateStatus.Pending }]
-      };
-    }
-    case addScheduleItem.type: {
-      const targetIndex = state.scheduleItems.findIndex(item => item.id === action.payload.id && item.optimisticStatus === OptimisticUpdateStatus.Pending);
-      state.scheduleItems[targetIndex].optimisticStatus = OptimisticUpdateStatus.Creating;
-      return {
-        ...state,
-        scheduleItems: [...state.scheduleItems]
-      };
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
+        scheduleItems: [...state.scheduleItems, { ...action.payload }]
+      }
+
+      return newState;
     }
     case addScheduleItemSuccess.type: {
-      const targetIndex = state.scheduleItems.findIndex(item => item.optimisticStatus === OptimisticUpdateStatus.Creating && item.id === action.payload);
-      state.scheduleItems[targetIndex].optimisticStatus = OptimisticUpdateStatus.Complete;
-      
-      return {
+      const insertedIndex = state.scheduleItems.findIndex(x => x.id === action.payload.id);
+
+      const newState = {
         ...state,
         scheduleItems: [...state.scheduleItems]
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
+      newState.scheduleItems[insertedIndex] = { ...action.payload };
+      return newState;
     }
     case addScheduleItemUndo.type: {
-      return rollbackOptimisticInsert(state, 'scheduleItems', action.payload);
+      return rollbackOptimisticInsert(state, 'scheduleItems', action.payload.id);
     }
+
     case addScheduleItemTypeOptimistic.type: {
-      if(state.scheduleItemTypes.find(type => type.id === action.payload.id)) return state;
-      
-      return {
+      if (state.scheduleItemTypes.find(type => type.id === action.payload.id)) return state;
+
+      const newState = {
         ...state,
-        scheduleItemTypes: [...state.scheduleItemTypes, {...action.payload, optimisticStatus: OptimisticUpdateStatus.Pending }]
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
+        scheduleItemTypes: [...state.scheduleItemTypes, { ...action.payload }]
       };
-    }
-    case addScheduleItemType.type: {
-      const targetIndex = state.scheduleItemTypes.findIndex(type => type.id === action.payload.id && type.optimisticStatus === OptimisticUpdateStatus.Pending);
-      state.scheduleItemTypes[targetIndex].optimisticStatus = OptimisticUpdateStatus.Creating;
-      return {
-        ...state,
-        scheduleItemTypes: [...state.scheduleItemTypes]
-      };
+
+      return newState;
     }
     case addScheduleItemTypeSuccess.type: {
-      const insertedIndex = state.scheduleItemTypes.findIndex(itemType => itemType.optimisticStatus === OptimisticUpdateStatus.Creating && itemType.id === action.payload);
-      state.scheduleItemTypes[insertedIndex].optimisticStatus = OptimisticUpdateStatus.Complete;
-      
-      return {
+      const insertedIndex = state.scheduleItemTypes.findIndex(x => x.id === action.payload.id);
+      const newState = {
         ...state,
+        optimisticUpdateMap: { ...state.optimisticUpdateMap },
         scheduleItemTypes: [...state.scheduleItemTypes]
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
+      newState.scheduleItemTypes[insertedIndex] = { ...action.payload }
+
+      return newState;
     }
     case addScheduleItemTypeUndo.type: {
-      return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.itemTypeId);
+      return rollbackOptimisticInsert(state, 'scheduleItemTypes', action.payload.id);
+    }
+
+    case deleteScheduleItemOptimistic.type: {
+      const newState = {
+        ...state,
+        optimisticUpdateMap: {
+          ...state.optimisticUpdateMap,
+          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingDelete]
+        },
+      };
+
+      return newState;
+    }
+    case deleteScheduleItemSuccess.type: {
+      const newState = {
+        ...state,
+        scheduleItems: state.scheduleItems.filter(item => item.id !== action.payload.id)
+      };
+
+      const updatesMap = { ...newState.optimisticUpdateMap };
+      delete updatesMap[action.payload.id];
+      newState.optimisticUpdateMap = updatesMap;
+
+      return newState;
+    }
+    case deleteScheduleItemUndo.type: {
+      const newState = { ...state, optimisticUpdateMap: { ...state.optimisticUpdateMap } };
+      newState.optimisticUpdateMap[action.payload.id] = [ ...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Failed]
+      return newState;
     }
     default: {
       return state;
     }
   }
 
-  function rollbackOptimisticInsert<k extends keyof ScheduleItemsState>(state: ScheduleItemsState, key: k, insertedId: string) {
-    const targetIndex = state[key].findIndex(x => x.id === insertedId && x.optimisticStatus === OptimisticUpdateStatus.Creating);
-    state[key].splice(targetIndex);
-    const newState = {
-      ...state,
-      [key]: [...state[key]]
-    };
+  function rollbackOptimisticInsert<k extends keyof Pick<ScheduleItemsState, 'scheduleItems' | 'scheduleItemTypes'>>(currentState: ScheduleItemsState, key: k, insertedId: string) {
+    const insertedIndex = state[key].findIndex(x => x.id === insertedId);
+    if (insertedIndex === -1) return currentState;
+
+    const newState = { ...currentState, [key]: [...currentState[key]] };
+    newState.optimisticUpdateMap[insertedId] = [...newState.optimisticUpdateMap[insertedId] ,OptimisticUpdateStatus.Failed]
+    newState[key].splice(insertedIndex);
+
     return newState;
   }
 }

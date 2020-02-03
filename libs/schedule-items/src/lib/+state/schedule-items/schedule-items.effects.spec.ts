@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ScheduleItemsEffects } from './schedule-items.effects';
 import { ReplaySubject, of, throwError, BehaviorSubject } from 'rxjs';
@@ -127,273 +127,340 @@ describe('Schedule Item Effects', () => {
     });
   });
 
-  describe('addScheduleItemOptimistic$', () => {
-    it('should disptach an action to create an optimistically added schedule item when there is a item with a pending status', () => {
+  describe('Add Schedule Item', ()=> {
+    describe('addScheduleItemOptimistic$', () => {
+      it('should dispatch an action to create the optimistically added schedule item when the assigned item type is pre-existing', () => {
+  
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.PendingCreate }]);
+        scheduleItemsFacade.optimisticUpdates$= of({});
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        
+        // Assert
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+      });
+  
+      it('should ONLY dispatch an action to create the optimistically added schedule item once the assigned item type has been created', () => {
+  
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [ OptimisticUpdateStatus.PendingCreate ] });
 
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([]);
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+  
+        // Act / Assert (assigned item type has pending operation to be created)
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        expect(emits.length).toEqual(0);
+  
+        // Act / Assert (assigned item type no longer has pending operation)
+        scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete]});
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+      });
+  
+      it('should ONLY dispatch a single action to create the optimistically added schedule item', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
 
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-      
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      expect(emits.length).toEqual(1);
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+  
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+
+        // Multiple emits on the inner observable for item types should not trigger multiple actions to be dispatched.
+        scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+  
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}));
+      });
+  
+      it('should dispatch an action to report the schedule item could not be created when the assigned item type failed to be created', () => {
+  
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate]});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+        
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Failed] });
+        
+        // Assert
+        expect(emits[0].type).toEqual(ScheduleItemActions.addScheduleItemError({}).type);
+      });
 
     });
-
-    it('should dispatch an action to create an optimistically added schedule item when the assigned item type is pre-existing', () => {
-
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type' }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      
-      // Assert
-      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-    });
-
-    it('should ONLY dispatch an action to create an optimistically added schedule item once the assigned item type has been created', () => {
-
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-      // Act / Assert (assigned item type has pending operation to be created)
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      expect(emits.length).toEqual(0);
-
-      // Act / Assert (assigned item type no longer has pending operation)
-      scheduleItemsFacade.scheduleItemTypes$.next([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Complete }]);
-      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-    });
-
-    it('should NOT disptach an action to create an optimistically added schedule item when there is already an item with an operation in progress', () => {
-
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Creating }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-      
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      expect(emits.length).toEqual(0);
-
-    });
-
-    it('should NOT dispatch any further actions to create an optimistically added schedule item once an action for the item has been emitted', () => {
-
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-      scheduleItemsFacade.scheduleItemTypes$.next([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Complete }]);
-      scheduleItemsFacade.scheduleItemTypes$.next([{ id: 'item-type-id', name: 'item type edited', optimisticStatus: OptimisticUpdateStatus.Complete }]);
-
-      expect(emits.length).toEqual(1);
-    });
-
-    it('should NOT dispatch an action to create an optimistically added schedule item when the assigned item type was not created', () => {
-
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem');
-
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-
-      // Assert
-      scheduleItemsFacade.scheduleItemTypes$.next([]);
-      expect(emits[0].type).toEqual(ScheduleItemActions.addScheduleItemError.type);
-    });
-
-    it('should dispatch an action to report the schedule item could not be created when the assigned item type was unable to be created', () => {
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'item-type-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
-      actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-
-
-      // Act
-      scheduleItemsFacade.scheduleItemTypes$.next([]); // (assigned item type no longer exists due to failure and rollback)
-
-      // Assert
-      expect(emits.find(x => x.type === ScheduleItemActions.addScheduleItemError.type)).toBeDefined()
-    });
-  });
-
-  describe('addScheduleItem$', () => {
-    it('should request to create the optimistically added schedule item for the current estimate', () => {
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem').and.returnValue(of('1'));
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItem(<any>{ estimateId: 'estimate-id', id: 'scheduleitem-id' }));
-      subject.addScheduleItem$.subscribe();
-
-      // Assert
-      expect(scheduleItemsService.saveScheduleItem).toHaveBeenCalledWith({ estimateId: 'selected-estimate-id', id: 'scheduleitem-id' });
-    });
-
-    it('should dispatch an action to report the item was created succesfully with a payload to idenify the item', () => {
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      scheduleItemsService.saveScheduleItem = () => of(<any>{ id:'scheduleitem-id' });
-      
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItem$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
-
-      // Asssert
-      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemSuccess('scheduleitem-id'));
-    });
-
-    it('should dispatch an action to report the schedule item failed to create', () => {
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItems$ = of([]);
-      
-
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
-
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItem$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
-
-      // Assert
-      expect(emits.find(x => x.type == ScheduleItemActions.addScheduleItemError.type)).toBeTruthy();
-    });
-
-    it('should dispatch an action to rollback the optimistically added schedule item when the schedule item failed to create', () => {
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
-
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.addScheduleItem$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
-
-      // Assert
-      expect(emits.find(x => x.type == ScheduleItemActions.addScheduleItemUndo.type)).toBeDefined();
+  
+    describe('addScheduleItem$', () => {
+      it('should make an API request to create the optimistically added schedule item for the current estimate', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem').and.returnValue(of('1'));
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItem(<any>{ estimateId: 'estimate-id', id: 'scheduleitem-id' }));
+        subject.addScheduleItem$.subscribe();
+  
+        // Assert
+        expect(scheduleItemsService.saveScheduleItem).toHaveBeenCalledWith({ estimateId: 'selected-estimate-id', id: 'scheduleitem-id' });
+      });
+  
+      it('should dispatch an action to report the item was created succesfully with a payload of the created item', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        scheduleItemsService.saveScheduleItem = () => of(<any>{ id:'scheduleitem-id' });
+        
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItem$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
+  
+        // Asssert
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemSuccess(<any>{ id: 'scheduleitem-id'}));
+      });
+  
+      it('should dispatch an action to report that the optimsitically added schedule item failed to be saved', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = of([]);
+        
+  
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
+  
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItem$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
+  
+        // Assert
+        expect(emits.find(x => x.type === ScheduleItemActions.addScheduleItemError.type)).toBeTruthy();
+      });
+  
+      it('should dispatch an action to rollback the optimistically added schedule item when the schedule item failed to be saved', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
+  
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItem$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id' }));
+  
+        // Assert
+        expect(emits.find(x => x.type === ScheduleItemActions.addScheduleItemUndo.type)).toBeDefined();
+      });
     });
   });
-
-  describe('addScheduleItemTypeOptimistic$', () => {
-    it('should dispatch an action to create the optimistically added schedule item type', () => {
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItemTypes$ = of([{ id: 'itemtype-id', name: 'item type', optimisticStatus: OptimisticUpdateStatus.Pending }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.  addScheduleItemTypeOptimistic$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id', name: 'item type' }));
-
-      // Assert
-      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemType(<any>{ id: 'itemtype-id', name: 'item type' }));
+  
+  describe('Add Schedule Item Type', ()=> {
+    describe('addScheduleItemTypeOptimistic$', () => {
+      it('should dispatch an action to create the optimistically added schedule item type', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItemTypes$ = of([{ id: 'itemtype-id', name: 'item type'}]);
+        
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemTypeOptimistic$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id', name: 'item type' }));
+  
+        // Assert
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemType(<any>{ id: 'itemtype-id', name: 'item type' }));
+      });
     });
-
-    it('should NOT dispatch an action to create the optimistically added schedule item type when there is already a pending update for the item type', () => {
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      scheduleItemsFacade.scheduleItemTypes$ = new BehaviorSubject([{ id: 'itemtype-id', pending: true }]);
-
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.  addScheduleItemTypeOptimistic$.subscribe(action => emits.push(action));
-
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id', name: 'item type' }));
-     
-
-      // Assert
-      expect(emits.length).toEqual(0);
+  
+    describe('addScheduleItemType$', () => {
+      it('should request to create the optimistically added schedule item type for the current estimate and correct discriminator based on license', () => {
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        stateService.isUkLicense$ = of(true);
+  
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        scheduleItemsService.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType').and.returnValue(of({}));
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
+        subject.  addScheduleItemType$.subscribe();
+  
+        expect(scheduleItemsService.saveScheduleItemType).toHaveBeenCalledWith(<any>{ id: 'item-type-id', name: 'new-item-type', 
+          estimateId: 'selected-estimate-id', discriminator: 'UK' });
+      })
+  
+      it('should dispatch an action to report the schedule item type was created successfull with a payload of the the item type', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        stateService.isUkLicense$ = of(true);
+  
+        scheduleItemsService.saveScheduleItemType = () => of(<any>{ id:'item-type-id'});
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.  addScheduleItemType$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
+  
+        // Asssert
+        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess(<any>{ id: 'item-type-id'}));
+      });
+  
+      it('should dispatch an action to rollback the optimistically added schedule item type when the type failed to create', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+        stateService.isUkLicense$ = of(true);
+  
+        scheduleItemsService.saveScheduleItemType = () => throwError('error saving schedule item type');
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemType$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
+  
+        // Asssert
+        expect(emits.find(x => x.type === ScheduleItemActions.addScheduleItemTypeUndo.type)).toBeDefined();
+      });
     });
   });
+  
+  describe('Delete Schedule Item', () => {
+    
+    describe('deleteScheduleItemOptimistic$', () => {
 
-  describe('addScheduleItemType$', () => {
-    it('should request to create the optimistically added schedule item type for the current estimate and correct discriminator based on license', () => {
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      stateService.isUkLicense$ = of(true);
+      it('should dispatch an action to delete an optimistically deleted schedule item when the item is pre-existing', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$= of({});
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
 
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      scheduleItemsService.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType').and.returnValue(of({}));
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        
+        // Assert
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+      });
 
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
-      subject.  addScheduleItemType$.subscribe();
+      it('should ONLY dispatch an action to delete the schedule item once any pending create operations have finished successfullly', () => {
 
-      expect(scheduleItemsService.saveScheduleItemType).toHaveBeenCalledWith(<any>{ id: 'item-type-id', name: 'new-item-type', 
-        estimateId: 'selected-estimate-id', discriminator: 'UK' });
-    })
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$= new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
+  
+        // Act / Assert (item is pending to be created)
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        expect(emits.length).toEqual(0);
+  
+        // Act / Assert (item has been created)
+        scheduleItemsFacade.optimisticUpdates$.next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+      });
 
-    it('should dispatch an action to report the schedule item type was created successfull with a payload to identify the item type', () => {
-      const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-      const stateService: StateService = TestBed.get(StateService);
-      stateService.selectedEstimateId$ = of('selected-estimate-id');
-      stateService.isUkLicense$ = of(true);
+      it('should ONLY dispatch an action to delete the schedule item once any pending update operations have finished successfullly', () => {
 
-      scheduleItemsService.saveScheduleItemType = () => of(<any>{ id:'item-type-id'});
-      const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
-      const emits = [];
-      subject.  addScheduleItemType$.subscribe(action => emits.push(action));
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$= new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingUpdate] });
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
+  
+        // Act / Assert (item is pending to be created)
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        expect(emits.length).toEqual(0);
+  
+        // Act / Assert (item has been created)
+        scheduleItemsFacade.optimisticUpdates$.next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingUpdate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+      });
+    });
 
-      // Act
-      actions$.next(ScheduleItemActions.addScheduleItemType(<any>{ id: 'item-type-id', name: 'new-item-type' }));
+    describe('deleteScheduleItem$', ()=> {
+      it('should make an API request to delete the optimistically deleted schedule item', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', status: OptimisticUpdateStatus.PendingDelete }]);
+        
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        scheduleItemsService.deleteScheduleItem = jasmine.createSpy('deleteScheduleItem').and.returnValue(of(true));
 
-      // Asssert
-      expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemTypeSuccess('item-type-id'));
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItem$.subscribe(action => emits.push(action));
+
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+        
+        // Assert
+        expect(scheduleItemsService.deleteScheduleItem).toHaveBeenCalledWith('scheduleitem-id');
+      })
+  
+      it('should dispatch an action to report the schedule item was deleted successfully with a payload of the deleted item', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+      
+        scheduleItemsService.deleteScheduleItem = jasmine.createSpy('deleteScheduleItem').and.returnValue(of(true));
+        const subject = <ScheduleItemsEffects>TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItem$.subscribe(action => emits.push(action))
+  
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'item-id', name: 'new-item' }));
+  
+        // Assert
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItemSuccess(<any>{ id: 'item-id', name: 'new-item'}));
+      });
+  
+      it('should dispatch an action to rollback the optimistically deleted schedule item when the schedule item failed to delete', () => {
+        const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
+        scheduleItemsService.deleteScheduleItem = () => throwError('error deleting schedule item');
+  
+        const stateService: StateService = TestBed.get(StateService);
+        stateService.selectedEstimateId$ = of('selected-estimate-id');
+  
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItem$.subscribe(action => emits.push(action));
+  
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+  
+        // Assert
+        expect(emits.find(x => x.type === ScheduleItemActions.deleteScheduleItemUndo.type)).toBeDefined();
+      });
     });
   });
 

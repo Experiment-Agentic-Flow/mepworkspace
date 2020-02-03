@@ -1,4 +1,5 @@
 import { scheduleItemsQuery } from "./schedule-items.selectors";
+import { OptimisticUpdateStatus } from "./schedule-items.reducer";
 
 describe('Schedule Items Selectors', () => {
   it('Should return the current list of Schedule Items', () => {
@@ -29,5 +30,14 @@ describe('Schedule Items Selectors', () => {
 
     expect(results.length).toBe(1);
     expect(results[0]).toEqual(<any>{ id: '1', name: 'unassigned item'});
+  });
+
+  it('Should return a map of the optimistic updates', () => {
+    const storeState = { scheduleitems: { 
+      optimisticUpdateMap: { '1': [OptimisticUpdateStatus.Complete] }
+    }};
+    const result = scheduleItemsQuery.getOptimisticUpdates(storeState);
+
+    expect(result).toEqual({ '1': [OptimisticUpdateStatus.Complete] });
   });
 });

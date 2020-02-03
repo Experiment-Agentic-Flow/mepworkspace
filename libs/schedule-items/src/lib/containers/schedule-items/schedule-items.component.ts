@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { map } from 'rxjs/operators';
@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-scheduleitems',
   templateUrl: './schedule-items.component.html',
-  styleUrls: ['./schedule-items.component.scss']
+  styleUrls: ['./schedule-items.component.scss'],
 })
 export class ScheduleItemsComponent {
 
