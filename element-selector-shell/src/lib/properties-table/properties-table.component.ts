@@ -17,6 +17,8 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import { take } from 'rxjs/operators';
+import { UtilsService } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-properties-table',
@@ -25,6 +27,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 })
 export class PropertiesTableComponent implements OnInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
+  editcomponentId: any;
 
   get DxListComponents() {
     return this.dxListComponents;
@@ -46,6 +49,7 @@ export class PropertiesTableComponent implements OnInit {
   selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
   trySelectTimeout: any;
+  private initialPreselection = false;
 
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
@@ -57,15 +61,19 @@ export class PropertiesTableComponent implements OnInit {
     >,
     private readonly filterStore: Store<fromESState.FiltersState>,
     private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly editComponentStore: Store<fromESState.EditComponentState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
+    private readonly utilService: UtilsService,
     private readonly translate: TranslocoService
   ) {}
 
   ngOnInit() {
+    this.initialPreselection = true;
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(result => {
+        // if (result) {
         const data = _.cloneDeep(result);
 
         this.properties = data.selectablePropertiesHeader;
@@ -78,6 +86,26 @@ export class PropertiesTableComponent implements OnInit {
             : this.handlerService.noDisplayDataWarning();
         }
         this.dataExist = !data.noContent;
+        if (Object.keys(this.selectableProperties).length > 0) {
+          this.storeTrimbleId.dispatch(
+            fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
+          );
+          if (this.initialPreselection) {
+            this.editComponentStore
+              .pipe(
+                select(fromESState.getEditComponent),
+                take(1)
+              )
+              .subscribe(editComponent => {
+                if (editComponent) {
+                  this.editcomponentId = editComponent.id;
+                  this.preselectProperties(editComponent);
+                }
+              });
+            this.initialPreselection = false;
+          }
+        }
+        //  }
       });
 
     this.storeSelectableProperties
@@ -93,14 +121,46 @@ export class PropertiesTableComponent implements OnInit {
       });
   }
 
+  preselectProperties(editComponent: any) {
+    for (const [index, property] of this.properties.entries()) {
+      const selectableProps: util.SelectableProperties = {};
+      this.utilService.populatePropertySet(
+        property,
+        editComponent,
+        selectableProps
+      );
+
+      const itemsFromAProp = this.getListComponent(index);
+      const selectionItems = this.getAvailableItems(itemsFromAProp);
+      const selectedItems = itemsFromAProp.instance.option('selectedItems');
+      selectedItems.push(selectableProps[property.propertyName][0]);
+      itemsFromAProp.instance.option('selectedItems', selectedItems);
+      // let selectedItems = itemsFromAProp.instance.option('selectedItems');
+      // selectedItems.push(selectionItems[0]);
+      //itemsFromAProp.onItemClick.emit();
+
+      // this.selectDeselectElement(
+      //   selectableProps[property.propertyName][0],
+      //   property.propertyName,
+      //   index
+      // );
+    }
+  }
+
+  selecteazaCeva(prop, i) {
+    const itemsFromAProp = this.getListComponent(i);
+    const selectionItems = this.getAvailableItems(itemsFromAProp);
+    // itemsFromAProp.selectedItems.push(selectionItems[0]);
+
+    const selectedItems = itemsFromAProp.instance.option('selectedItems');
+    selectedItems.push(selectionItems[0]);
+    itemsFromAProp.instance.option('selectedItems', selectedItems);
+  }
+
   /**
    * Resets data and trimble id
    */
   resetDataAndTrimbleId() {
-    this.storeTrimbleId.dispatch(
-      fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
-    );
-
     this.selectedItems = [];
     this.selectedProperties = [];
     this.unselectedProperties = [];
@@ -561,7 +621,9 @@ export class PropertiesTableComponent implements OnInit {
             : util.emptyString;
       }
     }
-    return validTrimbleId;
+    return this.editcomponentId && this.editcomponentId === validTrimbleId
+      ? util.emptyString
+      : validTrimbleId;
   }
 
   /**

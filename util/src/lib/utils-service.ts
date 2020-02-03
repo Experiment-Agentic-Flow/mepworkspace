@@ -91,7 +91,7 @@ export class UtilsService {
    * @param selectableProperty :Property
    * @param collection :any
    */
-  private populatePropertySet(
+  populatePropertySet(
     selectableProperty: Property,
     collection: any,
     selectableProperties: SelectableProperties
