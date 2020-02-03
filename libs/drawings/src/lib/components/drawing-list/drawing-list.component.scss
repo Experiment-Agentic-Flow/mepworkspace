@@ -24,6 +24,10 @@
     cursor: context-menu;
 }
 
+::ng-deep .dx-scrollable-content {
+    max-height: 380px;
+}
+
 // Drawing Thumbnail Popup on click styles
 #preview-popup{
     position: fixed;

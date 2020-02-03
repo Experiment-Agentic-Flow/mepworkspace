@@ -10,9 +10,11 @@
             [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
             <div class="row align-items-end">
               <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" class="col-auto text-center"
-                id="ExpandCollapseIcon" [ngClass]="{ 'div-circle': (wbs?.children?.length > 0) }"
+                id="ExpandCollapseIcon"
+                [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
                 (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
-                (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" tabindex="0">
+                (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)"
+                [tabindex]="!isDisabled ? 0 : -1">
                 <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
               </div>
               <ng-template #noExpandIcon>
@@ -21,7 +23,8 @@
             </div>
           </div>
           <div class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
-            [tabindex]="!wbs?.isRowSelected ? 0 : -1" (focus)="wbsHierarchyNameFocus($event)"
+            [tabindex]="!this.wbs.isRowSelected && !isDisabled ? 0 : -1" (mousedown)="wbsHierarchyNameClick($event)"
+            (focus)="wbsHierarchyNameFocus($event)"
             [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
             {{ wbs?.wbs?.wbsType?.name }}
           </div>
@@ -84,13 +87,13 @@
     </div>
   </div>
   <div class="col-auto pl-2">
-    <more-menu id="Wbs-more-menu" [items]="moreMenuItemsToDisplay" (onItem)="moreClicked($event)"
+    <more-menu id="Wbs-more-menu" [items]="moreMenuItems" (onItem)="moreClicked($event)"
       [disabled]="showSettingsPanel || isDisabled" (focus)="wbsItemRowFocus($event)"></more-menu>
   </div>
 </div>
 
 <bs-confirm-modal #wbsItemsDeleteConfirmModal [id]="'wbsItemsDeleteConfirmModal' + wbs?.wbs?.id"
-  (okClicked)="wbsItemsDeleteConfirmOk()" (cancelClicked)="wbsItemsDeleteConfirmCancel()">
+  (okClicked)="wbsItemsDeleteConfirmOk()" (cancelClicked)="wbsItemsDeleteConfirmCancel()" [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
 <bs-simple-modal #wbsItemsCantDeleteModal [id]="'wbsItemsCantDeleteModal' + wbs?.wbs?.id"
   (okClicked)="wbsCantDeleteConfirmOk()"></bs-simple-modal>

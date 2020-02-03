@@ -1,14 +1,27 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { AssignScheduleComponent } from './assign-schedule.component';
+import { DxDataGridModule } from 'devextreme-angular';
+import { of } from 'rxjs';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
   let fixture: ComponentFixture<AssignScheduleComponent>;
 
   beforeEach(async(() => {
+    const scheduleItemsFacadeStub = <any>{
+      unassignedScheduleItems$: of([]),
+      loadUnassignedScheduleItems() { },
+      setSelectedScheduleItems() { },
+      SelectedScheduleItems$: of([])
+    };
+
     TestBed.configureTestingModule({
-      declarations: [ AssignScheduleComponent ]
+      providers: [ { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub } ],
+      declarations: [ AssignScheduleComponent ],
+      imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule ]
     })
     .compileComponents();
   }));

@@ -82,11 +82,13 @@ export class TextInputLogic extends BaseInputLogic {
     // To hold value from inputs like project name or code
     get value() { return this._value; }
     set value(val: string) {
-        this._value = val;
-        this.dirty = true;
-        this.validateKey();
-        //if (!this.hasError)
-            this.parseNumberValues(val);
+        if (val != this._value) {
+            this._value = val;
+            this.dirty = true;
+            this.validateKey();
+            //if (!this.hasError)
+                this.parseNumberValues(val);
+        }
      }
 
     // if you are supporting escape-key revert, you will want to

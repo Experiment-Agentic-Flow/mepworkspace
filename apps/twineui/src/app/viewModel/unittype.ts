@@ -3,12 +3,14 @@ import { UnitTypeDto } from '../dto/unittype';
 export class UnitTypeVM {
   id: string;
   typeName: string;
+  localizedTypeName: string;
   iconName: string;
 
   loadFromDto(dto: UnitTypeDto) {
     this.id = dto.id;
     this.typeName = dto.typeName;
     this.iconName = dto.iconName;
+    this.localizedTypeName = dto.localizedTypeName;
   }
 
   toDto(): UnitTypeDto {
