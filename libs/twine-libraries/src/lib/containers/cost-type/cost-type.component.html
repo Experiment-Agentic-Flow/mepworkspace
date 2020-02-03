@@ -43,8 +43,7 @@
       <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0"
         *ngFor="let costType of allCostTypes | nonCostTypesDeleted">
         <hcworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
-          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)"
-          (onEscNewRow)="escapeNewRow($event, costType)">
+          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)">
         </hcworkspace-cost-type-row>
       </div>
     </div>
