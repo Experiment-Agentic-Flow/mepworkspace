@@ -1,15 +1,19 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
-import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
 import { SystemLevelTablePage } from "../pages/system-level-table.page";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../utils/delete-all-user-defined-wbses-helper.util";
+import { NavigateToSLTFromWBSUtil } from "../../wbsTable/util/navigation-helper.util";
+import { browser } from "protractor";
+import { async } from "q";
 
 const createNewWBSUtil = new CreateNewWBSUtil();
-const wbsItemsPage = new WBSItemsPage();
+const navigateToSLTFromWBSUtil = new NavigateToSLTFromWBSUtil();
 const systemLevelTablePage = new SystemLevelTablePage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
+
+const jsonSystemLevelTableData = require('../testData/data.json');
 
 describe("WBS Table more menu fundamental validations", () => {
 
@@ -17,9 +21,14 @@ describe("WBS Table more menu fundamental validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
+    await createNewWBSUtil.createNewWBS(3);
+    await navigateToSLTFromWBSUtil.clickBreadcrumb();
+    await browser.sleep(2000);
+  });
 
-    // await createNewWBSUtil.createNewWBS(3);
-    // await wbsItemsPage.clickBreadcrumb();
+  afterEach(async () => {
+    await systemLevelTablePage.clickSectionHeader();
+    await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
   });
 
   afterAll(async () => {
@@ -27,8 +36,13 @@ describe("WBS Table more menu fundamental validations", () => {
   });
 
   it("Test01 - Verify the content of the more menu when a particular WBS is in the offline state", async () => {
-    await systemLevelTablePage.clickWBSMoreButton();
+    await systemLevelTablePage.clickWBSMoreButton(2);
+    expect(await systemLevelTablePage.getWBSMoreMenuListItems(2)).toEqual(jsonSystemLevelTableData.wbsMoreMenu.offline);
   });
 
+  it("Test02 - Verify the content of the more menu when a particular WBS is in the online state", async () => {
+    await systemLevelTablePage.clickWBSMoreButton(2);
+    expect(await systemLevelTablePage.getWBSMoreMenuListItems(2)).toEqual(jsonSystemLevelTableData.wbsMoreMenu.online);
+  });
 
 })

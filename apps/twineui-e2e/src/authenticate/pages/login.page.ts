@@ -25,7 +25,7 @@ export class LogInPage {
 
   public async clickSignInButton(): Promise<void> {
     await this.signInButton.click();
-    await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryMoreButton.last(), LogInPage.timeout);
+    await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryCardNames.first(), LogInPage.timeout);
   };
 
   public async logIn(): Promise<void> {

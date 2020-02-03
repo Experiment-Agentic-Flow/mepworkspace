@@ -3,17 +3,17 @@
     "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
     "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
     "singleChar": "C",
-    "leadingTrailingSpace" : "  Twine  Est  ",
-    "input30Characters" : "abcdefghijklmnopqrstuvwxyzabcd",
-    "input31Characters" : "abcdefghijklmnopqrstuvwxyzabcde",
-    "input35Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghi",
-    "input36Characters" : "abcdefghijklmnopqrstuvwxyzabcdefghij",
+    "leadingTrailingSpace": "  Twine  Est  ",
+    "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
+    "input31Characters": "abcdefghijklmnopqrstuvwxyzabcde",
+    "input35Characters": "abcdefghijklmnopqrstuvwxyzabcdefghi",
+    "input36Characters": "abcdefghijklmnopqrstuvwxyzabcdefghij",
     "delete": "delete",
+    "remove": "remove",
     "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
     "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr"
   },
-
   "errorString": {
     "maxLength30char": "This field must be no more than 30 characters long",
     "maxLength35char": "This field must be no more than 35 characters long",
@@ -21,37 +21,35 @@
     "minLength3Char": "This field must be at least 3 characters long",
     "requiredField": "This field is required"
   },
-
   "borderBottomRgb": {
     "blueBorderBottom": "rgb(0, 154, 217)",
     "redBorderBottom": "rgb(231, 43, 45)",
     "whiteBorderBottom": "rgba(234, 234, 239, 1)",
     "greyBorderBottom": "rgb(157, 157, 166)"
   },
-
   "borderBottomRgba": {
     "blueBorderBottom": "rgba(0, 154, 217, 1)",
     "redBorderBottom": "rgba(231, 43, 45, 1)",
     "whiteBorderBottom": "rgba(255, 255, 255, 1)",
     "greyBorderBottom": "rgba(157, 157, 166, 1)"
   },
-
   "expectedText": {
     "escButtonText": "Esc",
     "leadingTrailingSpace": "Twine Est"
   },
-
   "buttonText": {
     "create": "CREATE"
   },
-
   "colorCodeRgb": {
     "selectedChipBgColor": "rgb(64, 178, 226)",
     "deselectedChipBgColor": "rgb(234, 234, 239)"
-},
-
-"colorCodeRgba": {
+  },
+  "colorCodeRgba": {
     "selectedChipBgColor": "rgba(64, 178, 226, 1)",
     "deselectedChipBgColor": "rgba(234, 234, 239, 1)"
-}
+  },
+  "wbsStatus": {
+    "online": "Online",
+    "offline": "Offline"
+  }
 }

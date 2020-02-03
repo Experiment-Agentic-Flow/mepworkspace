@@ -64,12 +64,16 @@ exports.config = {
         // './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
         // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
         // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec2-new-table-button-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec3-system-level-table-expand-collapse-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec5-wbs-page-navigation-from-system-tables-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec6-units-table-navigation-from-system-tables-validations-test.e2e-spec.ts',
-        './src/**/specs/spec7-more-menu-fundamental-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
+        // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
+        // './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
+        // './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
+        // './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
+        // './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec10-used-wbs-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec11-cannot-take-wbs-offline-test.e2e-spec.ts'
     ],
 
     suites: {
