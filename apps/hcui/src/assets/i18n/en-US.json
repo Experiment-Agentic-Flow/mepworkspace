@@ -199,7 +199,8 @@
     "descriptionPlaceholder": "Enter a description",
     "itemTypePlaceholder": "Enter an item type",
     "loadError": "Schedule items could not be loaded",
-    "saveError": "Schedule item could not be saved"
+    "saveError": "Schedule item could not be saved",
+    "exportScheduleItems": "Export schedule items"
   },
   "closeout": {
     "totalHours": "Total Hours",
