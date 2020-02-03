@@ -28,48 +28,58 @@ describe('ScheduleItemsFacade', () => {
     expect(dispatchSpy.calls.argsFor(1)[0]).toEqual(ScheduleItemActions.loadScheduleItemTypes());
   });
 
-  describe('loadUnassignedScheduleItems', ()=> {
+  describe('loadUnassignedScheduleItems', () => {
     it('should dispatch an action to load unassigned schedule items', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ScheduleItemsFacade(storeStub);
-  
+
       subject.loadUnassignedScheduleItems();
-  
+
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ScheduleItemActions.loadUnassignedScheduleItems());
-    });  
+    });
   });
 
-  describe('saveScheduleItem', ()=> {
+  describe('addScheduleItem', () => {
     it('should dispatch an action to add the schedule item optimistically', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ScheduleItemsFacade(storeStub);
-  
-      subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
-  
+
+      subject.addScheduleItem(<any>{ id: 'scheduleitem-id' });
+
       expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
     });
   });
 
-  describe('deleteScheduleItem', ()=> {
+  describe('saveScheduleItem', () => {
+    it('should dispatch an action to save the schedule item optimistically', () => {
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = new ScheduleItemsFacade(storeStub);
+
+      subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.saveScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+    });
+  });
+
+  describe('deleteScheduleItem', () => {
     it('should dispatch an action to delete the schedule item', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ScheduleItemsFacade(storeStub);
-  
+
       subject.deleteScheduleItem(<any>{ id: 'scheduleitem-id' });
   
       expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
     });
   });
 
-  describe('saveScheduleItemType', ()=> {
+  describe('saveScheduleItemType', () => {
     it('should dispatch an action to add the schedule item type optimistically', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = new ScheduleItemsFacade(storeStub);
-  
+
       subject.saveScheduleItemType(<any>{ id: 'itemtype-id' });
-  
+
       expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id' }));
     });
   });
-  
 });

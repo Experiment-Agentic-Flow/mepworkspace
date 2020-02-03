@@ -74,6 +74,31 @@ export const addScheduleItemUndo = createAction(
   (payload: ScheduleItem) => ({ payload })
 );
 
+export const saveScheduleItemOptimistic = createAction(
+  '[ScheduleItems] ScheduleItem Save Optimistic',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const saveScheduleItem = createAction(
+  '[ScheduleItems] ScheduleItem Save',
+  (payload: ScheduleItem) => ({ payload })
+);
+
+export const saveScheduleItemSuccess = createAction(
+  '[ScheduleItems] ScheduleItem Save Success',
+  (payload: string) => ({ payload })
+);
+
+export const saveScheduleItemError = createAction(
+  '[ScheduleItems] ScheduleItem Save Error',
+  (payload: any) => ({ payload })
+);
+
+export const saveScheduleItemUndo = createAction(
+  '[ScheduleItems] ScheduleItem Save Undo',
+  (payload: any) => ({ payload })
+);
+
 export const addScheduleItemTypeOptimistic = createAction(
   '[ScheduleItems] ScheduleItemType Add Optimistic',
   (payload: ScheduleItemType) => ({ payload })
@@ -138,6 +163,12 @@ const allScheduleItemActions = union({
   addScheduleItemSuccess,
   addScheduleItemError,
   addScheduleItemUndo,
+
+  saveScheduleItem,
+  saveScheduleItemOptimistic,
+  saveScheduleItemSuccess,
+  saveScheduleItemError,
+  saveScheduleItemUndo,
 
   addScheduleItemType,
   addScheduleItemTypeOptimistic,

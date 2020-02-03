@@ -47,8 +47,12 @@ export class ScheduleItemsFacade {
     this.store.dispatch(ScheduleItemActions.loadUnassignedScheduleItems());
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem) {
+  addScheduleItem(scheduleItem: ScheduleItem) {
     this.store.dispatch(ScheduleItemActions.addScheduleItemOptimistic(scheduleItem));
+  }
+
+  saveScheduleItem(scheduleItem: ScheduleItem) {
+    this.store.dispatch(ScheduleItemActions.saveScheduleItemOptimistic(scheduleItem));
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType) {

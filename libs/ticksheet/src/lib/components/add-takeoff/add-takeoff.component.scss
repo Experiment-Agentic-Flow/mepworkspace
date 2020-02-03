@@ -112,7 +112,7 @@
 
 ::ng-deep .ng-option-label{
   color: #363545;
-font-family: "Open Sans";
+font-family: "Open Sans",Arial,sans-serif;
 font-size: 10px;
 font-weight: bold;
 
@@ -120,7 +120,7 @@ font-weight: bold;
 
 ::ng-deep .ng-option {
   font-size: 12px;
-  font-family: "Open Sans";
+  font-family: "Open Sans",Arial,sans-serif;
 }
 
 ::ng-deep .dx-state-disabled.dx-widget, .dx-state-disabled .dx-widget {
@@ -181,6 +181,7 @@ font-weight: bold;
 }
 
 .ng-tag-label {
+  font-size: 12px;
   cursor: pointer;
   min-height: 48px;
   line-height: 32px;

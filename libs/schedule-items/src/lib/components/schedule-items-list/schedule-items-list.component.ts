@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile, map, filter } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -51,9 +51,12 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       takeWhile(() => this.alive),
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
+          items[i].itemTypeName = this.lookupItemTypeName(items[i].itemTypeId);
           items[i].quantityTypeName = this.lookupQuantityTypeName(items[i].quantityType);
           const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
-          if (itemType) items[i].itemTypeName = itemType.name;
+          if (itemType) {
+            items[i].itemTypeName = itemType.name;
+          }
         }
         return items;
       })
@@ -73,7 +76,17 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
           const { isNew, ...newItemType } = insertedItemType;
           scheduleItemsFacade.saveScheduleItemType(newItemType);
         }
-        this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
+        this.scheduleItemsFacade.addScheduleItem(newScheduleItem);
+      });
+
+    this.gridService.rowUpdated$
+      .subscribe(editedScheduleItem => {
+        const insertedItemType = this.itemTypes.find(type => type.id === editedScheduleItem.itemTypeId && type.isNew)
+        if (insertedItemType) {
+          const { isNew, ...newItemType } = insertedItemType;
+          scheduleItemsFacade.saveScheduleItemType(newItemType);
+        }
+        this.scheduleItemsFacade.saveScheduleItem(editedScheduleItem);
       });
 
     this.gridService.rowDeleted$.pipe(
@@ -155,36 +168,36 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         }
       },
       onCustomItemCreating: (e) => {
-        if (e.text) {
-          const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
-          if (!existingItemType) {
-            const newItemType = {
-              id: Guid.create().toString(),
-              name: e.text.trim(),
-              isNew: true
-            };
-            this.itemTypes.push(newItemType);
-            e.customItem = newItemType;
-          }
-          else {
-            e.customItem = existingItemType;
-          }
+        if (!e.text) {
+          e.customItem = null;
+          return;
+        }
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+        if (!existingItemType) {
+          const newItemType = {
+            id: Guid.create().toString(),
+            name: e.text.trim(),
+            isNew: true
+          };
+          this.itemTypes.push(newItemType);
+          e.customItem = newItemType;
+        }
+        else {
+          e.customItem = existingItemType;
         }
       }
     }
   }
 
   private lookupItemTypeName(typeId: string) {
-
     const itemType = this.itemTypes.find(type => type.id === typeId);
     return itemType ? itemType.name : '';
   }
 
   private lookupQuantityTypeName(quantityType: QuantityType) {
-    const localizedQuantityType = this.quantityTypes.find(type => type.id === quantityType);
-    return localizedQuantityType ? localizedQuantityType.description : '';
+    const localizedType = this.quantityTypes.find(type => type.id === quantityType);
+    return localizedType ? localizedType.description : '';
   }
-
   exportToExcel() {
     this.scheduleItemsGrid.instance.exportToExcel(false);
   }
