@@ -41,6 +41,11 @@ describe('TakeoffService', () => {
     expect(service).toBeTruthy();
   }));
 
+  it('should create a new run takeoff object', inject([TakeoffService], (service: TakeoffService) => {
+   let newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
+   expect(newRun).toBeTruthy();
+  }))
+
   // it('should return error if get takeoff request failed', (done) => {
   //   takeoffService.getAllTakeoffByDrawingId("DRAWINGID")
   //     .subscribe((res: any) => {
