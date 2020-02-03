@@ -41,8 +41,6 @@ export class CostTypeVM {
     isDeleted?: boolean;
 
     isLocked?: boolean;
-    pendingDelete?: boolean = false;
-    pendingDuplicate?: boolean = false;
   
     loadFromDto(dto: CostTypeDto) {
         this.id = dto.id;
