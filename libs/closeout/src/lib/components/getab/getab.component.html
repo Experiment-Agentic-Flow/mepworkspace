@@ -68,8 +68,7 @@
         </dxi-column>
 
         <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+          width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#,##0.##' }">
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
