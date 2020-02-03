@@ -9,7 +9,6 @@ import { Observable } from 'rxjs';
   selector: 'mep-scheduleitems',
   templateUrl: './schedule-items.component.html',
   styleUrls: ['./schedule-items.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScheduleItemsComponent {
 
