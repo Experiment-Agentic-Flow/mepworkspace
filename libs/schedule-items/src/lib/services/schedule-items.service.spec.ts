@@ -108,7 +108,7 @@ describe('ScheduleItemsService', () => {
   
       subject.deleteScheduleItem('scheduleitem-id').subscribe();
   
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id');
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/cust_scheduleitem-id');
       expect(req.request.method).toEqual('DELETE');
     });
   });

@@ -57,7 +57,7 @@ describe('ScheduleItemsFacade', () => {
   
       subject.deleteScheduleItem(<any>{ id: 'scheduleitem-id' });
   
-      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
     });
   });
 

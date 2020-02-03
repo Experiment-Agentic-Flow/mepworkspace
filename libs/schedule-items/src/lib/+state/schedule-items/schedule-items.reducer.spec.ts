@@ -71,14 +71,17 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['2']).toEqual([OptimisticUpdateStatus.pendingCreate]);
+        console.dir(newState.optimisticUpdateMap['2']);
+        expect(newState.optimisticUpdateMap['2']).toEqual([OptimisticUpdateStatus.PendingCreate]);
+        
       });
     });
 
     describe('addScheduleItemSuccess', () => {
       it('should update the schedule items to be a new list that includes the added item', () => {
         const initialState: ScheduleItemsState = <any>{ 
-          scheduleItems: <any>[{ id: '1', description: 'schedule item' }] 
+          scheduleItems: <any>[{ id: '1', description: 'schedule item' }],
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemSuccess(<any>{ id: '1' });
 
@@ -94,7 +97,7 @@ describe('Schedule Items Reducer', () => {
       it('should update the schedule items optimistic update status as complete', () => {
         const initialState: ScheduleItemsState = <any>{
           scheduleItems: [{ id: '1', description: 'optimistically added schedule item' }],
-          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.pendingCreate] }
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemSuccess(<any>{ id: '1' });
 
@@ -102,7 +105,7 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.Complete]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete]);
       });
     });
 
@@ -112,7 +115,7 @@ describe('Schedule Items Reducer', () => {
           scheduleItems: [
             { id: '1', description: 'optimistically added schedule item' } 
           ],
-          optimisticUpdateMap: {}
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemUndo(<any>{ id: '1' });
 
@@ -124,12 +127,12 @@ describe('Schedule Items Reducer', () => {
         expect(newState.scheduleItems).toEqual(<any>[]);
       });
 
-      it('should update the schedule items optimistic update status as failed', () => {
+      it('should update the schedule items optimistic update status to failed', () => {
         const initialState: ScheduleItemsState = <any>{
           scheduleItems: [
             { id: '1', description: 'optimistically added schedule item' } 
           ],
-          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.pendingCreate] }
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemUndo(<any>{ id: '1' });
 
@@ -137,7 +140,7 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.Failed]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Failed]);
       });
     });
 
@@ -154,7 +157,7 @@ describe('Schedule Items Reducer', () => {
 
         // Assert
         expect(newState.optimisticUpdateMap).not.toBe(initialState.optimisticUpdateMap);
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.pendingDelete]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingDelete]);
       });
     });
 
@@ -177,7 +180,7 @@ describe('Schedule Items Reducer', () => {
       it('should remove all optimistic update statuses for the schedule item', () => {
         const initialState: ScheduleItemsState = <any>{ 
           scheduleItems: [{ id: '1', name: 'schedule item 1' }],
-          optimisticUpdateMap: { ['1']: [OptimisticUpdateStatus.pendingDelete] }
+          optimisticUpdateMap: { ['1']: [OptimisticUpdateStatus.PendingDelete] }
         };
         const action = ScheduleItemActions.deleteScheduleItemSuccess(<any>{ id: '1' });
 
@@ -196,7 +199,7 @@ describe('Schedule Items Reducer', () => {
       it('should set the optimistic update status for the schedule item as failed', () => {
         const initialState: ScheduleItemsState = <any>{ 
           scheduleItems: [{ id: '1', name: 'schedule item 1' }],
-          optimisticUpdateMap: { ['1']: [OptimisticUpdateStatus.pendingDelete] }
+          optimisticUpdateMap: { ['1']: [OptimisticUpdateStatus.PendingDelete] }
         };
         const action = ScheduleItemActions.deleteScheduleItemUndo(<any>{ id: '1' });
 
@@ -205,7 +208,7 @@ describe('Schedule Items Reducer', () => {
 
         // Assert
         expect(newState.optimisticUpdateMap).not.toBe(initialState.optimisticUpdateMap);
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.Failed]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingDelete, OptimisticUpdateStatus.Failed]);
       });
 
     });
@@ -291,14 +294,15 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['2']).toEqual([OptimisticUpdateStatus.pendingCreate]);
+        expect(newState.optimisticUpdateMap['2']).toEqual([OptimisticUpdateStatus.PendingCreate]);
       });
     });
 
     describe('addScheduleItemTypeSuccess', () => {
       it('should update the schedule item types to be a new list that includes the added item type', () => {
         const initialState: ScheduleItemsState = <any>{ 
-          scheduleItemTypes: <any>[{ id: '1', description: 'schedule item type' }] 
+          scheduleItemTypes: <any>[{ id: '1', description: 'schedule item type' }],
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemTypeSuccess(<any>{ id: '1' });
 
@@ -314,7 +318,7 @@ describe('Schedule Items Reducer', () => {
       it('should update the schedule item type optimistic update status as complete', () => {
         const initialState: ScheduleItemsState = <any>{
           scheduleItemTypes: [{ id: '1', description: 'optimistically added schedule item type' }],
-          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.pendingCreate] }
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemTypeSuccess(<any>{ id: '1' });
 
@@ -322,7 +326,7 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.Complete]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete]);
       });
     });
 
@@ -332,7 +336,7 @@ describe('Schedule Items Reducer', () => {
           scheduleItemTypes: [
             { id: '1', description: 'optimistically added schedule item type' } 
           ],
-          optimisticUpdateMap: {}
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate]}
         };
         const action = ScheduleItemActions.addScheduleItemTypeUndo(<any>{ id: '1' });
 
@@ -344,12 +348,12 @@ describe('Schedule Items Reducer', () => {
         expect(newState.scheduleItemTypes).toEqual(<any>[]);
       });
 
-      it('should update the schedule item type optimistic update status as failed', () => {
+      it('should update the schedule item type optimistic update status to include the failure', () => {
         const initialState: ScheduleItemsState = <any>{
           scheduleItemTypes: [
             { id: '1', description: 'optimistically added schedule item type' } 
           ],
-          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.pendingCreate] }
+          optimisticUpdateMap: { '1': [OptimisticUpdateStatus.PendingCreate] }
         };
         const action = ScheduleItemActions.addScheduleItemTypeUndo(<any>{ id: '1' });
 
@@ -357,7 +361,7 @@ describe('Schedule Items Reducer', () => {
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         // Assert
-        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.Failed]);
+        expect(newState.optimisticUpdateMap['1']).toEqual([OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Failed]);
       });
     });
   });
