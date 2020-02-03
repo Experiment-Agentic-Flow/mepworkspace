@@ -10,9 +10,9 @@ import { PickListViewModel } from '../../models/picklist.model';
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
 export enum OptimisticUpdateStatus {
-  pendingCreate,
-  pendingDelete,
-  pendingUpdate,
+  PendingCreate,
+  PendingDelete,
+  PendingUpdate,
   Complete,
   Failed
 }
@@ -62,7 +62,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       if (state.scheduleItems.find(item => item.id === action.payload.id)) return state;
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingCreate] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
         scheduleItems: [...state.scheduleItems, { ...action.payload }]
       }
 
@@ -73,9 +73,9 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.Complete] },
         scheduleItems: [...state.scheduleItems]
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
       newState.scheduleItems[insertedIndex] = { ...action.payload };
       return newState;
     }
@@ -88,7 +88,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingCreate] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
         scheduleItemTypes: [...state.scheduleItemTypes, { ...action.payload }]
       };
 
@@ -98,9 +98,10 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       const insertedIndex = state.scheduleItemTypes.findIndex(x => x.id === action.payload.id);
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.Complete] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap },
         scheduleItemTypes: [...state.scheduleItemTypes]
       };
+      newState.optimisticUpdateMap[action.payload.id] = [...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Complete];
       newState.scheduleItemTypes[insertedIndex] = { ...action.payload }
 
       return newState;
@@ -114,7 +115,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         ...state,
         optimisticUpdateMap: {
           ...state.optimisticUpdateMap,
-          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete]
+          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingDelete]
         },
       };
 
@@ -134,7 +135,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     }
     case deleteScheduleItemUndo.type: {
       const newState = { ...state, optimisticUpdateMap: { ...state.optimisticUpdateMap } };
-      newState.optimisticUpdateMap[action.payload.id] = [OptimisticUpdateStatus.Failed]
+      newState.optimisticUpdateMap[action.payload.id] = [ ...newState.optimisticUpdateMap[action.payload.id], OptimisticUpdateStatus.Failed]
       return newState;
     }
     default: {
@@ -147,7 +148,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
     if (insertedIndex === -1) return currentState;
 
     const newState = { ...currentState, [key]: [...currentState[key]] };
-    newState.optimisticUpdateMap[insertedId] = [OptimisticUpdateStatus.Failed]
+    newState.optimisticUpdateMap[insertedId] = [...newState.optimisticUpdateMap[insertedId] ,OptimisticUpdateStatus.Failed]
     newState[key].splice(insertedIndex);
 
     return newState;

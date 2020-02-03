@@ -73,9 +73,7 @@ export class ScheduleItemsEffects {
   addScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemOptimistic.type),
     distinctUntilChanged(action => action.payload.id !== action.payload.id),
-    withLatestFrom(this.scheduleItemsFacade.scheduleItems$),
-    filter(([action, items]) => !!items.find(item => item.id === action.payload.id)),
-    concatMap(([action, _]) => {
+    concatMap((action) => {
       return this.checkForPendingUpdates(action.payload.itemTypeId).pipe(
         map(completed => completed ?
           ScheduleItemActions.addScheduleItem(action.payload) :
@@ -106,9 +104,7 @@ export class ScheduleItemsEffects {
   addScheduleItemTypeOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemTypeOptimistic.type),
     distinctUntilChanged(action => action.payload.id !== action.payload.id),
-    withLatestFrom(this.scheduleItemsFacade.scheduleItemTypes$),
-    filter(([action, types]) => !!types.find(type => type.id === action.payload.id)),
-    map(([action, _]) => {
+    map(action => {
       return ScheduleItemActions.addScheduleItemType(action.payload)
     })
   ))
@@ -158,18 +154,20 @@ export class ScheduleItemsEffects {
   private checkForPendingUpdates(id: string) {
     const complete$ = this.scheduleItemsFacade.optimisticUpdates$.pipe(
       filter(updateMap => {
-        const hasPendingSave = updateMap[id] && !!updateMap[id].find(update => 
-          update === OptimisticUpdateStatus.pendingCreate || update === OptimisticUpdateStatus.pendingUpdate);
+        const hasPendingSave = updateMap[id] && 
+          updateMap[id].find(update => update === OptimisticUpdateStatus.PendingCreate || update === OptimisticUpdateStatus.PendingUpdate) !== undefined;
 
-        return !hasPendingSave || hasPendingSave && !!updateMap[id].find(update => update === OptimisticUpdateStatus.Complete)
+        const hasSaveCompleted = hasPendingSave && updateMap[id].find(update => update === OptimisticUpdateStatus.Complete) !== undefined;
+        return !hasPendingSave || hasPendingSave && hasSaveCompleted;
       }),
       mapTo(true)
     )
     const failed$ = this.scheduleItemsFacade.optimisticUpdates$.pipe(
-      filter(updateMap => !!updateMap[id].find(update => update === OptimisticUpdateStatus.Failed)),
+      filter(updateMap => updateMap[id].find(update => update === OptimisticUpdateStatus.Failed) !== undefined),
       mapTo(false)
     );
 
     return race(complete$, failed$).pipe(take(1));
   }
+
 }

@@ -21,7 +21,7 @@ export class ScheduleItemsFacade {
   scheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItems),
     withLatestFrom(this.optimisticUpdates$),
-    map(([items, updates]) => items.filter(item => !updates[item.id] || updates[item.id].indexOf(OptimisticUpdateStatus.pendingDelete) === -1))
+    map(([items, updates]) => items.filter(item => !updates[item.id] || updates[item.id].indexOf(OptimisticUpdateStatus.PendingDelete) === -1))
   );
 
   scheduleItemTypes$ = this.store.pipe(
