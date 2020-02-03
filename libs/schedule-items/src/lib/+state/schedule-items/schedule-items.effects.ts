@@ -91,7 +91,7 @@ export class ScheduleItemsEffects {
     ofType(ScheduleItemActions.addScheduleItem.type),
     withLatestFrom(this.stateService.selectedEstimateId$),
     concatMap(([action, estimateId]) => {
-      return this.scheduleItemsService.saveScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
+      return this.scheduleItemsService.addScheduleItem({ ...action.payload, estimateId: estimateId }).pipe(
         map(savedScheduleItem => {
           return ScheduleItemActions.addScheduleItemSuccess(savedScheduleItem)
         }),
