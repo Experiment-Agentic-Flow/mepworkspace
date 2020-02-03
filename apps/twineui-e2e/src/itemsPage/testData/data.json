@@ -15,12 +15,23 @@
     "deleteSnackBarText": "Item successfully deleted"
   },
 
+  "dropDownMenu": {
+    "moreMenuItems": [
+        "Duplicate",
+        "Delete"
+    ],
+    "newRowMoreMenuItems": [
+        "Delete"
+    ]
+},
+
   "errorString": {
     "duplicateItemCode": "Duplicate Item Codes are not permitted"
   },
 
   "inputText": {
     "itemDescription": "Sample data",
-    "itemCode": "1111"
+    "itemCode1": "1111",
+    "itemCode2": "2222"
   }
 }
