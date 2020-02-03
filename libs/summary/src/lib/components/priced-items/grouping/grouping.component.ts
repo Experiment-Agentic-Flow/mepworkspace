@@ -33,33 +33,33 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
 
     this.models$ = combineLatest([this.availableColumns$, this.selectedColumns$]).pipe(
       map(([available, selected]) => {
+        let quoteSelected = false;
         selected = selected.length === available.length ? selected : [...selected, undefined];
-        const dummyArray = new Array<Column>()
-        dummyArray.push({
-          name: 'Disallowed',
-          dataField: 'Disallowed'
-        });
-
-        let useDummy: boolean = false;
-        selected.forEach(x => {
-          if (x) {
-            if (x.name === 'Quote') {
-              useDummy = true;
-            }
-          }
-        })
 
         return selected.map((col, i) => {
-            const taken = selected.slice(0, i);
-            //if I group by anything other than quote, it has to come out of the list
-            //if I group by quote, no further grouping allowed
-          return { selectedColumn: col, availableColumns: useDummy ? 
-            dummyArray : 
-            available.filter(c => !taken.includes(c)) };
+          const taken = selected.slice(0, i);
+          if (col) {
+            if (col.name === 'Quote') {
+              // available.filter(x => x.name === 'Quote')
+              quoteSelected = true;
+            }
+            else { quoteSelected = false; }
+          }
+          //if I group by anything other than quote, it has to come out of the list
+          //if I group by quote, no further grouping allowed
+          let availCols = available;
+          if (!selected[0]) {
+            availCols = available.filter(c => !taken.includes(c));
+          }
+          else if (!quoteSelected) {
+            availCols = available.filter(c => !taken.includes(c));
+            const quoteIndex = availCols.findIndex(x => x.name === 'Quote');
+            availCols.splice(quoteIndex, 1);
+          }
+          return { selectedColumn: col, availableColumns: availCols }
         })
       })
     );
-
     this.selectedColumnsSubscription = this.selectedColumns$.pipe(
       map(columns => columns.map(c => c.dataField)),
       distinctUntilChanged(this.isArrayContentEqual),
