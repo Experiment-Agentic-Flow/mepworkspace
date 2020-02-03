@@ -49,8 +49,9 @@ export class ProductListHelper {
     );
 
     if (
-      parsedEditProduct &&
-      parsedEditProduct.manufacturerName === util.noPropValue
+      !parsedEditProduct ||
+      (parsedEditProduct &&
+        parsedEditProduct.manufacturerName === util.noPropValue)
     ) {
       return null;
     }

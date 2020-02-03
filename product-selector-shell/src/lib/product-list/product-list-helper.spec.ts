@@ -58,10 +58,12 @@ describe('ProductListHelper', () => {
         ProductListMocks.componentResultsWithValidManufacturer,
         ProductListMocks.manufacturersList,
         ProductListMocks.parsedProduct
-      ]
+      ],
+      [undefined, ProductListMocks.manufacturersList, null],
+      [null, ProductListMocks.manufacturersList, null]
     )
     .it(
-      'parseEditProduct without manufacturer list',
+      'parseEditProduct ',
       (queryResult, manufacturerList, expectedResult) => {
         const result = ProductListHelper.parseEditProduct(
           queryResult,

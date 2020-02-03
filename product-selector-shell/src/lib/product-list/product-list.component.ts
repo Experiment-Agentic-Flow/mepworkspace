@@ -8,7 +8,7 @@ import {
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as util from '@contentselectorworkspacenew/ps/util';
-import { Store, select, props } from '@ngrx/store';
+import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
@@ -140,8 +140,8 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
       this.selectedRowItem.classList.add(util.selectedItemCss);
       this.dispatchSelectedElement(this.editProduct);
-      this.firstTimeEdit = false;
     }
+    this.firstTimeEdit = false;
   }
 
   /**
@@ -161,7 +161,7 @@ export class ProductListComponent implements OnInit {
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
       const enableToLoadProducts =
-        !this.editProduct ||
+        !UserConfig.trimbleIdEditMode ||
         !this.firstTimeEdit ||
         (this.firstTimeEdit &&
           this.editProduct &&
