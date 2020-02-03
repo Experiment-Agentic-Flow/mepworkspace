@@ -12,9 +12,9 @@ import { PickListViewModel } from '../../models/picklist.model';
 export const SCHEDULEITEMS_FEATURE_KEY = 'scheduleitems';
 
 export enum OptimisticUpdateStatus {
-  pendingCreate,
-  pendingDelete,
-  pendingUpdate,
+  PendingCreate,
+  PendingDelete,
+  PendingUpdate,
   Complete,
   Failed
 }
@@ -73,7 +73,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       if (state.scheduleItems.find(item => item.id === action.payload.id)) return state;
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingCreate] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
         scheduleItems: [...state.scheduleItems, { ...action.payload }]
       }
 
@@ -112,7 +112,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       return {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingUpdate] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingUpdate] },
         scheduleItems: editedScheduleItems,
         optimisticUndo: undo
       };
@@ -141,7 +141,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
 
       const newState = {
         ...state,
-        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.pendingCreate] },
+        optimisticUpdateMap: { ...state.optimisticUpdateMap, [action.payload.id]: [OptimisticUpdateStatus.PendingCreate] },
         scheduleItemTypes: [...state.scheduleItemTypes, { ...action.payload }]
       };
 
@@ -171,7 +171,7 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         ...state,
         optimisticUpdateMap: {
           ...state.optimisticUpdateMap,
-          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.pendingDelete]
+          [action.payload.id]: [...(state.optimisticUpdateMap[action.payload.id] || []), OptimisticUpdateStatus.PendingDelete]
         },
       };
 

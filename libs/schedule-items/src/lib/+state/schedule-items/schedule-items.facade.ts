@@ -13,7 +13,7 @@ import { BehaviorSubject } from 'rxjs';
 export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
-
+  
   optimisticUpdates$ = this.store.pipe(
     select(scheduleItemsQuery.getOptimisticUpdates),
   );
@@ -21,7 +21,7 @@ export class ScheduleItemsFacade {
   scheduleItems$ = this.store.pipe(
     select(scheduleItemsQuery.getScheduleItems),
     withLatestFrom(this.optimisticUpdates$),
-    map(([items, updates]) => items.filter(item => !updates[item.id] || updates[item.id].indexOf(OptimisticUpdateStatus.pendingDelete) === -1))
+    map(([items, updates]) => items.filter(item => !updates[item.id] || updates[item.id].indexOf(OptimisticUpdateStatus.PendingDelete) === -1))
   );
 
   scheduleItemTypes$ = this.store.pipe(
@@ -32,11 +32,11 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
 
-  constructor(private store: Store<ScheduleItemsPartialState>) { }
-
   setSelectedScheduleItems(items: string[]) {
     this.SelectedScheduleItems.next(items);
   }
+
+  constructor(private store: Store<ScheduleItemsPartialState>) { }
 
   loadAll() {
     this.store.dispatch(ScheduleItemActions.loadScheduleItems());
