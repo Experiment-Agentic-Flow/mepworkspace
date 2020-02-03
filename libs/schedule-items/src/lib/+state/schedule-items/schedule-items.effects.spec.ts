@@ -204,7 +204,7 @@ describe('Schedule Item Effects', () => {
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
-        scheduleItemsService.saveScheduleItem = jasmine.createSpy('saveScheduleItem').and.returnValue(of('1'));
+        scheduleItemsService.addScheduleItem = jasmine.createSpy('addScheduleItem').and.returnValue(of('1'));
 
         const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
 
@@ -213,14 +213,14 @@ describe('Schedule Item Effects', () => {
         subject.addScheduleItem$.subscribe();
 
         // Assert
-        expect(scheduleItemsService.saveScheduleItem).toHaveBeenCalledWith({ estimateId: 'selected-estimate-id', id: 'scheduleitem-id' });
+        expect(scheduleItemsService.addScheduleItem).toHaveBeenCalledWith({ estimateId: 'selected-estimate-id', id: 'scheduleitem-id' });
       });
 
       it('should dispatch an action to report the item was created successfully with a payload of the created item', () => {
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
-        scheduleItemsService.saveScheduleItem = () => of(<any>{ id: 'scheduleitem-id' });
+        scheduleItemsService.addScheduleItem = () => of(<any>{ id: 'scheduleitem-id' });
 
         const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
         const emits = [];
@@ -238,7 +238,7 @@ describe('Schedule Item Effects', () => {
         scheduleItemsFacade.scheduleItems$ = of([]);
 
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-        scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
+        scheduleItemsService.addScheduleItem = () => throwError('error saving schedule item');
 
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
@@ -256,7 +256,7 @@ describe('Schedule Item Effects', () => {
 
       it('should dispatch an action to rollback the optimistically added schedule item when the schedule item failed to be saved', () => {
         const scheduleItemsService: ScheduleItemsService = TestBed.get(ScheduleItemsService);
-        scheduleItemsService.saveScheduleItem = () => throwError('error saving schedule item');
+        scheduleItemsService.addScheduleItem = () => throwError('error saving schedule item');
 
         const stateService: StateService = TestBed.get(StateService);
         stateService.selectedEstimateId$ = of('selected-estimate-id');
