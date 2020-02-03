@@ -762,7 +762,7 @@ describe('Grid Row Manager Service', () => {
       expect(isValid).toBeFalsy();
     });
 
-    it('should NOT move focus and start editing the new row after comitting a cell edit using the "Enter" key when on an existing row that is not directly next to the new row', fakeAsync(() => {
+    it('should NOT start editing the new row after comitting a cell edit using the "Enter" key when on a row that is not directly next to the new row', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -778,14 +778,14 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(200);
 
       // Assert
       expect(dataGridStub.instance.focus).not.toHaveBeenCalled();
       expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
     }));
 
-    it('should move focus and start editing the new row when after comitting a cell edit using the "Enter" key when on the row that is directly above the new row and auto add position is set to "bottom"', fakeAsync(() => {
+    it('should start editing the new row when after comitting a cell edit using the "Enter" key when on a row that is directly above the new row and and auto add position is set to "bottom"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -801,14 +801,14 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(300);
 
       // Assert
       expect(dataGridStub.instance.focus).toHaveBeenCalled();
       expect(dataGridStub.instance.editCell).toHaveBeenCalled();
     }));
 
-    it('should move focus and start editing the new row when after comitting a cell edit using the "Enter" key when on the row that is directly below the new row and auto add position is set to "top"', fakeAsync(() => {
+    it('should move start editing the new row after comitting a cell edit using the "Enter" key when on a row that is directly below the new row and auto add position is set to "top"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -824,7 +824,7 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(300);
 
       // Assert
       expect(dataGridStub.instance.focus).toHaveBeenCalled();
