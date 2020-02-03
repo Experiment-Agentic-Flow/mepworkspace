@@ -56,6 +56,7 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+    UserConfig.trimbleIdEditMode = '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344';
 
     this.setPrimaryButtonText();
     this.setTrimbleId();

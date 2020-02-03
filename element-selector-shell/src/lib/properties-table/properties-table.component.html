@@ -10,6 +10,7 @@
     }"
     *ngFor="let prop of properties; let i = index"
   >
+    <button (click)="selecteazaCeva(prop, i)">Selecteaza</button>
     <label id="property{{ i }}" class="property-label"
       >{{ t(prop.translationKey)
       }}<span
