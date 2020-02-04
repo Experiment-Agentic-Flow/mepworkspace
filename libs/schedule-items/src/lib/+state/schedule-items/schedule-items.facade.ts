@@ -8,13 +8,14 @@ import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import { map } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { PickListViewModel } from '../../models/picklist.model';
 
 @Injectable()
 export class ScheduleItemsFacade {
-  private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
+  private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
 
-  setSelectedScheduleItems(items: string[]) {
+  setSelectedScheduleItems(items: PickListViewModel[]) {
     this.SelectedScheduleItems.next(items);
   }
 

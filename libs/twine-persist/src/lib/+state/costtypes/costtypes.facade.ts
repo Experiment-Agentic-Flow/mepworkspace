@@ -38,8 +38,8 @@ export class CosttypesFacade {
     this.store.dispatch(new CostTypeDelete(id))
   }
 
-  duplicateCostType(costType: CostTypeDto) {
-    this.store.dispatch(new DuplicateCostType(costType));
+  duplicateCostType(id: string) {
+    this.store.dispatch(new DuplicateCostType(id));
   }
 
   restoreCostType(id: string) {
