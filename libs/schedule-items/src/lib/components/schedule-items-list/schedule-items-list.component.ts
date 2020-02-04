@@ -65,8 +65,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-
-
     this.gridService.rowAdded$
       .subscribe(newScheduleItem => {
         const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.isNew)
@@ -111,7 +109,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onKeyPress = (e) => {
-    if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+    if (e.event.key === 46) { // Delete key
+      e.event.preventDefault();
+    }
   }
 
   /**
@@ -140,11 +140,11 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
-      noDataText: 'Enter or tab to create',
+      noDataText: this.translator['enterOrTabToCreate'],
       acceptCustomValue: true,
       onSelectionChanged: (e) => {
         // Handle closing of editor after a item has been selected.
-        if(e.component._options.opened) {
+        if (e.component._options.opened) {
           this.scheduleItemsGrid.instance.closeEditCell();
         }
       },
@@ -171,7 +171,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   private lookupItemTypeName(typeId: string) {
-
     const itemType = this.itemTypes.find(type => type.id === typeId);
     return itemType ? itemType.name : '';
   }
@@ -180,6 +179,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     const localizedType = this.quantityTypes.find(type => type.id === quantityType);
     return localizedType ? localizedType.description : '';
   }
+
   exportToExcel() {
     this.scheduleItemsGrid.instance.exportToExcel(false);
   }
