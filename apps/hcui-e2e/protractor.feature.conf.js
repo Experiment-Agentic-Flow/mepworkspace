@@ -17,16 +17,18 @@ exports.config = {
     // './src/**/spec01-add-schedule-items-tests.e2e-spec.ts',
     // './src/**/spec02-add-item-types-tests.e2e-spec.ts',
     // './src/**/closeout/specs/*.e2e-spec.ts',
-    './src/**/spec0-reset-region-settings-test.e2e-spec.ts'
+    //'./src/**/spec0-reset-region-settings-test.e2e-spec.ts'
+    './src/**/spec03-delete-schedule-item-tests.e2e-spec.ts'
+
   ],
 
-   suites: {
-    Common: './src/**/common/specs/*.e2e-spec.ts',
-    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
-    UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-  },
+  //  suites: {
+  //   Common: './src/**/common/specs/*.e2e-spec.ts',
+  //   Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
+  //   UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
+  //   GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
+  //   Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+  // },
 
     // testSuiteHCUI: [
     //   './specs/logon.e2e-spec.ts',
