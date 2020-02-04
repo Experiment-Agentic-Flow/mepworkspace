@@ -1,4 +1,4 @@
-import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { PicklistsFacade, PickListSetupViewModel, PickListViewModel } from '@hcworkspace/persist';
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { DxButtonComponent } from 'devextreme-angular';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
@@ -24,6 +24,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   tenantPicklistsForEstimateCopy: PickListSetupViewModel[];
   nextLocation$: Observable<string[]>;
   canAddNewSystem$: Observable<boolean>;
+  hasUnassignedScheduleItems: boolean;
 
   selectedScheduleItems: PickListSetupViewModel[];
 
@@ -67,6 +68,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.allPicklistsForTenant$.pipe(takeWhile(() => this.alive)).subscribe(y => {
       this.tenantPicklistsForEstimateCopy = [...y];
     });
+
+    this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile( () => this.alive)).subscribe(list => {
+      this.hasUnassignedScheduleItems = list.length > 0 ? true : false;
+    })
   }
 
   addSystem() {
