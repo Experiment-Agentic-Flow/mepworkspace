@@ -110,10 +110,10 @@
     "schedule-items": {
       "tags": []
     },
-    "designsuite-prodesign": {
+    "prodesign": {
       "tags": []
     },
-    "designsuite-prodesign-e2e": {
+    "prodesign-e2e": {
       "tags": []
     },
     "designsuite-libraries": {
