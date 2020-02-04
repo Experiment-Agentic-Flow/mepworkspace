@@ -1,0 +1,42 @@
+import { browser, by, ExpectedConditions, ElementArrayFinder } from 'protractor';
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../../src/libs/common/utils/browser-wait-helper.util';
+
+export enum Region {
+  UK = "United Kingdom",
+  US = "United States",
+  CAN = "Canada"
+};
+
+export class RegionPage {
+
+  regionDropDown = browser.element(by.css('[role="combobox"]'));
+  continueButton = browser.element(by.id("btnSelectRegion"));
+  regionPlaceholder = browser.element(by.css(".dx-placeholder"));
+  getAllRegionOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
+
+  async selectRegion(region: Region): Promise<void> {
+    await this.clickRegionComboBox();
+    await this.getAllRegionOptions().filter(async (regionOptions) => {
+      const regionOption = await regionOptions.getText();
+      return regionOption === region;
+    }).first().click();
+    await browserWaitUntilInvisibilityOf(this.getAllRegionOptions().last(), 120000);
+  }
+
+  async clickRegionComboBox(): Promise<void> {
+    await this.regionDropDown.click();
+    await browserWaitUntilVisibilityOf(this.getAllRegionOptions().last(), 120000);
+  }
+
+  async getRegions(): Promise<any> {
+    return await this.getAllRegionOptions().getText();
+  }
+
+  async clickContinueButton(): Promise<void> {
+    await this.continueButton.click();
+  }
+
+  async getRegionPlaceHolderText(): Promise<string> {
+    return await this.regionPlaceholder.getAttribute('data-dx_placeholder');
+}
+}
