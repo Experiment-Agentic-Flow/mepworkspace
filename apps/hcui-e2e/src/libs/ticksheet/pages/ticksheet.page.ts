@@ -19,7 +19,7 @@ export class TicksheetPage {
 
   drawingSelectBox = browser.element(by.id('drawingSelect'));
   drawingSelectInputBox = this.drawingSelectBox.element(by.css('div[class^="ng-select-container"]')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-value"]'));
-  drawingDropDown = browser.element(by.className('ng-arrow-wrapper'));
+  drawingDropDown = browser.element.all(by.className('ng-arrow-wrapper')).first();
   manageDrawingsListOptionWhenNoDrawings = browser.element(by.css('[data-test="manage-drawings-option"]'));
   manageDrawingsListOptionWhenDrawingsListNotEmpty = browser.element(by.css('[data-test="manage-physical-drawings-option"]'));
   allDrawingsInDropDownList = browser.element(by.tagName('ng-dropdown-panel')).all(by.css('div[class^="ng-option"]'));
@@ -64,7 +64,8 @@ export class TicksheetPage {
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
 
-  quantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'))
+  newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
+  quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
   deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
   checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
@@ -127,9 +128,9 @@ export class TicksheetPage {
 
   async updateQuantity(rowNumber: number, newQuantity: number): Promise<void> {
     await this.getGridCell(rowNumber, TicksheetGridColumns.Quantity).click();
-    await this.quantityInputBox.click();
-    await this.quantityInputBox.clear();
-    await this.quantityInputBox.sendKeys(newQuantity);
+    await this.quantityInputBoxInTicksheetGrid.click();
+    await this.quantityInputBoxInTicksheetGrid.clear();
+    await this.quantityInputBoxInTicksheetGrid.sendKeys(newQuantity);
     await browserWaitUntilElementIsClickable(this.checkButtonToAcceptTakeoffItem, 120000);
     await this.checkButtonToAcceptTakeoffItem.click();
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
@@ -243,10 +244,10 @@ export class TicksheetPage {
   }
 
   async enterQuantity(quantity: number): Promise<void> {
-    await this.quantityInputBox.click();
-    await this.quantityInputBox.clear();
-    await this.quantityInputBox.sendKeys(quantity);
-    await this.quantityInputBox.sendKeys(protractor.Key.ENTER);
+    await this.newTakeoffItemQuantityInputBox.click();
+    await this.newTakeoffItemQuantityInputBox.clear();
+    await this.newTakeoffItemQuantityInputBox.sendKeys(quantity);
+    await this.newTakeoffItemQuantityInputBox.sendKeys(protractor.Key.ENTER);
     await browser.sleep(2500)
   }
 

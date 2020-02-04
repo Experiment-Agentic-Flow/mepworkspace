@@ -38,11 +38,26 @@ export class ScheduleItemsPage {
   }
 
   async getValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
-    if(column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs){
+    if (column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs) {
       return this.getGridInputBox(rowNumber, column).getAttribute('value');
-    }else{
+    } else {
       return this.getGridCell(rowNumber, column).getText();
     }
+  }
+
+  async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
+    const allCellValues = [];
+    const keys = Object.keys(ScheduleItemsGridColumns);
+    for (let i = 0; i <= keys.length - 1; i++) {
+      if (ScheduleItemsGridColumns[keys[i]] === ScheduleItemsGridColumns.ItemType || ScheduleItemsGridColumns[keys[i]] === ScheduleItemsGridColumns.QuantityIs) {
+        const cellValue = await this.getGridInputBox(rowNumber, ScheduleItemsGridColumns[keys[i]]).getAttribute('value');
+        allCellValues.push(cellValue);
+      } else {
+        const cellValue = await this.getGridCell(rowNumber, ScheduleItemsGridColumns[keys[i]]).getText();
+        allCellValues.push(cellValue);
+      }
+    }
+    return allCellValues;
   }
 
   async selectItemTypeFromDropDownList(rowNumber: number, itemTypeToSelect: string): Promise<void> {
