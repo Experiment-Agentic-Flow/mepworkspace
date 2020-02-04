@@ -13,7 +13,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 import {
   EstimatesFacade,
@@ -455,7 +455,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             type: customItem.type,
             fittingEntryId: customItem.fittingEntryId,
             itemId: customItem.fittingEntryId,
-            customItem: customItem.catalog === Catalog.Custom ? true : false
+            customItem: customItem.catalog === Catalog.Custom ? true : false,
+            catalog: customItem.catalog
           });
           // this.tickSheetDataGrid.instance.cellValue(0, 'type', customItem.type);
           // this.tickSheetDataGrid.instance.cellValue(0, 'fittingEntryId', customItem.fittingEntryId);
@@ -491,11 +492,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   onloadPriceAndLabor() {
     this.picklistFacade.takeoffItemPricing$.pipe(takeWhile(() => this.alive)).subscribe(pricing => {
       if (pricing) {
-        // this.cancelRun();
-      //  this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
-      //  this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
+        this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
 
-        // this.updateNewRunPriceAndLabor(pricing.price, pricing.labor);
+        // this.cancelRun();
+        //this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitPrice', pricing.price);
+        //this.tickSheetDataGrid.instance.cellValue(pricing.key, 'unitLabor', pricing.labor);
         // if (this.initNewRun) {
         //   this.initNewRun = false;
         //   this.runPending = true;
@@ -874,6 +875,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       newRecord.userQuantityEdit = this.userQuantityEdit;
 
+      newRecord.catalog = selectedFitting.catalog;
+
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
 
@@ -970,7 +973,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
 
-        if (event.fittingEntryId.startsWith('cust_') && event.catalog == Catalog.Custom) {
+        if (event.fittingEntryId.startsWith('cust_') && event.catalog === Catalog.Custom) {
           isCustomItem = true;
           this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         } else {
@@ -988,7 +991,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         ekp.data.type = event.type;
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'sizeId', this.autoAssignedSize);
 
-        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex, event.fittingEntryId, isCustomItem);
+        this.loadPriceBasedOnSize(ekp.data.sizeId, ekp.rowIndex);
 
         if (ekp.data.quantity === 0) {
           //start a new run if quantity is 0 and size has been changed
@@ -1021,7 +1024,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           ekp.data.isValid = true;
         }
         setValueMethod(value);
-        this.loadPriceBasedOnSize(value, ekp.row.rowIndex, ekp.data.fittingEntryId, ekp.data.customItem);
+        this.loadPriceBasedOnSize(value, ekp.row.rowIndex);
       }
       //   if (ekp.data.quantity === 0) {
       //     //start a new run if quantity is 0 and size has been changed
@@ -1164,12 +1167,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.contentDataFacade.fetchPriceForLuckinsItems(id);
   }
 
-  loadPriceBasedOnSize(sizeId: string, rowIndex: number, fittingEntryId: string, isCustomItem: boolean) {
-    if (this.isUKLicense && !isCustomItem) {
-      this.fetchPriceForLuckinsItems(fittingEntryId);
-    } else {
-      this.picklistFacade.selectItemSize(sizeId, rowIndex);
-    }
+  loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
+    this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
+      if(result != null) {
+        if (this.isUKLicense && result.catalog === Catalog.Luckins) {
+          this.fetchPriceForLuckinsItems(result.fittingEntryId);
+        } else {
+          this.picklistFacade.selectItemSize(sizeId, rowIndex);
+        }
+      }
+    });
   }
 
   isManuallyChanged(cell) {
@@ -1277,14 +1284,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       materialName: null,
       itemType: null,
       manufacturerName: null,
-      sizeId: null
+      sizeId: null,
+      catalog: null
     };
 
     if (event.fittingEntryId) {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
       options.quantity = 0;
-      if (event.fittingEntryId.startsWith('cust_')) {
+      options.catalog = event.catalog;
+      if (event.fittingEntryId.startsWith('cust_') && options.catalog === Catalog.Custom) {
         options.customItem = true;
       } else {
         options.customItem = false;
@@ -1302,7 +1311,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       if (this.autoAssignedSize !== 'sizeNotFound') {
         options.sizeId = this.autoAssignedSize;
-        this.picklistFacade.selectItemSize(this.autoAssignedSize, 0);
+        this.loadPriceBasedOnSize(options.sizeId, 0);
       }
 
       this.takeoffFacade.updateRun(options, null);
@@ -1332,7 +1341,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         return;
       }
       options.sizeId = value;
-      this.picklistFacade.selectItemSize(value, 0);
+      this.loadPriceBasedOnSize(options.sizeId, 0);
       this.takeoffFacade.updateRun(options, null);
     }
   }
