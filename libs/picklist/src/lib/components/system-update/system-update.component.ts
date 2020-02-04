@@ -1,8 +1,6 @@
 import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-system-update',
@@ -15,6 +13,8 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() anySystemUpdating: boolean;
+  @Input() selectedScheduleItems;
+
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
@@ -25,15 +25,11 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   systemUsed = false;
   trackPicklistSelects: PickListSetupViewModel[];
 
-  selectedScheduleItems$: Observable<string[]>;
-
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade) {
+  constructor() {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
     this.isHovering = false;
-
-    this.selectedScheduleItems$ = scheduleItemsFacade.SelectedScheduleItems$;
   }
 
   ngOnInit() {

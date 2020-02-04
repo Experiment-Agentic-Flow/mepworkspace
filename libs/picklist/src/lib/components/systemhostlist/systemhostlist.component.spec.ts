@@ -206,27 +206,11 @@ describe('SystemhostlistComponent', () => {
     });
 
     it('should emit model when onMoveScheduleItems called', () => {
-      var testModel: SystemSetupViewModel = {
-        id: "id",
-        context: ContextSetting.Estimate,
-        estimateId: "est id",
-        name: "string",
-        color: "string",
-        createdDate: null,
-        modifiedDate: null,
-        delete: false,
-        pickLists: [],
-        update: false, // used in app to indicate if this object is in update mode
-        jobItem: false,
-        measurementSystem: null,
-        originalSeedSystemId: "string",
-        discriminator: Discriminator.US,
-      };
 
       spyOn(component.moveScheduleItems, 'emit');
-      component.onMoveScheduleItems(testModel);
+      component.onMoveScheduleItems(0);
 
-      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(testModel);
+      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(0);
     });
 
   });
