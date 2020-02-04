@@ -149,6 +149,11 @@
 
 .noOstAddTakeoff {
   width: 430px;
+  padding: 24px 0px;
+
+  & ::ng-deep .add-btn-container {
+    padding:0px;
+  }
 }
 
 .noOstTicksheet #btnSaveData,
