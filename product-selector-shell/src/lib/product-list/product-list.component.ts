@@ -15,7 +15,7 @@ import CustomStore from 'devextreme/data/custom_store';
 
 import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { ProductListHelper } from './product-list-helper';
+import { ProductHelper } from './product-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
@@ -85,11 +85,17 @@ export class ProductListComponent implements OnInit {
     this.productsStore
       .pipe(select(fromPSState.getEditProduct))
       .subscribe(product => {
-        this.editProduct = ProductListHelper.parseEditProduct(
-          product,
-          this.manufacturersList,
-          this.dataService
-        );
+        // This will be romved when the selected product will be at correct position
+        if (product) {
+          this.editProduct = {
+            ...product,
+            manufacturerName: ProductHelper.getManufacturerNameById(
+              this.manufacturersList,
+              product.manufacturerId
+            )
+          };
+        }
+
         if (this.manufacturersList && this.manufacturersList.length > 0) {
           this.getEntities();
         }
@@ -228,8 +234,9 @@ export class ProductListComponent implements OnInit {
               productsQueryResults.data &&
               productsQueryResults.data.length > 0
             ) {
+              // This will be romved when the selected product will be at correct position
               entities = entities.concat(
-                ProductListHelper.parseEntities(
+                ProductHelper.parseEntities(
                   productsQueryResults.data,
                   manufacturersList,
                   dataService

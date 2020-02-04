@@ -364,7 +364,7 @@ export const getProductsState = createFeatureSelector<ProductsState>(
 export interface ProductsState {
   lastLoadedProducts: Product[];
   selectedProduct: Product;
-  editProductQueryResult: any;
+  editProduct: Product;
   showProductListLoadingScreen: boolean;
 }
 
@@ -374,7 +374,7 @@ export interface ProductsState {
 export const initialProductsState: ProductsState = {
   lastLoadedProducts: [],
   selectedProduct: null,
-  editProductQueryResult: null,
+  editProduct: null,
   showProductListLoadingScreen: false
 };
 
@@ -394,7 +394,7 @@ const productsReducer = createReducer(
     PSActions.loadProductSuccess,
     (state, { product }): ProductsState => ({
       ...state,
-      editProductQueryResult: product
+      editProduct: product
     })
   ),
   on(
@@ -450,7 +450,7 @@ export const getSelectedProduct = createSelector(
  */
 export const getEditProduct = createSelector(
   getProductsState,
-  (state: ProductsState) => state.editProductQueryResult
+  (state: ProductsState) => state.editProduct
 );
 
 /**

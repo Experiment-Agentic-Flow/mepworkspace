@@ -23,7 +23,6 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
-import { ProductListHelper } from '../product-list/product-list-helper';
 
 @Component({
   selector: 'app-filters',
@@ -230,31 +229,22 @@ export class FiltersComponent implements OnInit {
    */
   private preselectDiameter() {
     if (
-      this.manufacturers &&
-      this.manufacturers.length > 0 &&
       this.diametersList &&
       this.diametersList.length > 0 &&
       this.firstTimeToEdit
     ) {
       this.productStore
         .pipe(select(fromPSState.getEditProduct))
-        .subscribe(editProductQueryResult => {
-          if (editProductQueryResult) {
-            const product = ProductListHelper.parseEditProduct(
-              editProductQueryResult,
-              this.manufacturers,
-              this.dataService
+        .subscribe(product => {
+          if (product) {
+            const diameter = this.diametersList.find(
+              diameterElement =>
+                diameterElement.value === product.diameter1DisplayingValue
             );
-            if (product) {
-              const diameter = this.diametersList.find(
-                diameterElement =>
-                  diameterElement.value === product.diameter1DisplayingValue
-              );
-              this.selectCurrentDiameter(diameter);
-            }
-
-            this.firstTimeToEdit = false;
+            this.selectCurrentDiameter(diameter);
           }
+
+          this.firstTimeToEdit = false;
         });
     }
   }
@@ -287,8 +277,6 @@ export class FiltersComponent implements OnInit {
           data,
           nameof<Manufacturer>('name')
         );
-
-        this.preselectDiameter();
       });
   }
 

@@ -22,7 +22,6 @@ import {
   FiltersState
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
-import { StateMocks } from '../+state/state.mocks';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 const mockedState = {
@@ -49,7 +48,7 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    editProductQueryResult: null,
+    editProduct: null,
     error: undefined,
     editTrimbleId: stringEmpty
   },
@@ -146,36 +145,28 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [
-        StateMocks.productQueryResult,
-        ProductListMocks.parsedValve,
-        ProductListMocks.manufacturersList,
-        1
-      ],
-      [null, null, undefined, 0],
-      [undefined, null, ProductListMocks.manufacturersList, 1]
+      [ProductListMocks.parsedValve, ProductListMocks.manufacturersList, 1],
+      [undefined, undefined, 0],
+      [undefined, ProductListMocks.manufacturersList, 1]
     )
-    .it(
-      'setEditProduct',
-      (productQueryResult, editProduct, manufacturersList, callGetEntities) => {
-        spyOn(component as any, 'getEntities');
+    .it('setEditProduct', (editProduct, manufacturersList, callGetEntities) => {
+      spyOn(component as any, 'getEntities');
 
-        store.setState({
-          ...mockedState,
-          Products: {
-            ...mockedState.Products,
-            editProductQueryResult: productQueryResult
-          }
-        });
-        component.manufacturersList = manufacturersList;
-        // TODO: view if is necessarry call this function
-        component.setEditProduct();
-        expect(component.editProduct).toEqual(editProduct);
-        expect((component as any).getEntities).toHaveBeenCalledTimes(
-          callGetEntities
-        );
-      }
-    );
+      store.setState({
+        ...mockedState,
+        Products: {
+          ...mockedState.Products,
+          editProduct
+        }
+      });
+      component.manufacturersList = manufacturersList;
+      // TODO: view if is necessarry call this function
+      component.setEditProduct();
+      expect(component.editProduct).toEqual(editProduct);
+      expect((component as any).getEntities).toHaveBeenCalledTimes(
+        callGetEntities
+      );
+    });
 
   using
     .cases(

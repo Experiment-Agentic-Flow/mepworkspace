@@ -19,7 +19,7 @@ import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
-import { ProductListHelper } from '../product-list/product-list-helper';
+import { ProductHelper } from '../product-list/product-helper';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 describe('PSEffects', () => {
@@ -53,7 +53,7 @@ describe('PSEffects', () => {
       showProductListLoadingScreen: false,
       lastLoadedProducts: [],
       selectedProduct: null,
-      editProductQueryResult: null,
+      editProduct: null,
       error: null
     }
   };
@@ -124,10 +124,7 @@ describe('PSEffects', () => {
     );
   });
   using
-    .cases(
-      [StateMocks.productQueryResult, StateMocks.productQueryResult],
-      [null, null]
-    )
+    .cases([StateMocks.productQueryResult, StateMocks.product], [null, null])
     .it('loadProduct', (queryResult, expectedProduct) => {
       actions$ = hot('-a', {
         a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
@@ -135,9 +132,7 @@ describe('PSEffects', () => {
       spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
         cold('a', { a: queryResult })
       );
-      spyOn(ProductListHelper, 'parseEditProduct').and.returnValue(
-        expectedProduct
-      );
+      spyOn(ProductHelper, 'parseEditProduct').and.returnValue(expectedProduct);
       expect(psEffects.loadProduct$).toBeObservable(
         hot('-a', {
           a: actions.loadProductSuccess({

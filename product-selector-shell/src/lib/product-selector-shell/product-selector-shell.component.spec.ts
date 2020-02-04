@@ -50,7 +50,7 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    editProductQueryResult: null,
+    editProduct: null,
     error: undefined,
     editTrimbleId: stringEmpty
   },
