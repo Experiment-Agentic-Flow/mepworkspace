@@ -76,7 +76,7 @@ export class ScheduleItemsEffects {
 
   addScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemOptimistic.type),
-    distinctUntilChanged(action => action.payload.id !== action.payload.id),
+    distinctUntilChanged((previous, current) => previous.payload.id === current.payload.id),
     concatMap((action) => {
       return this.checkForPendingCreate(action.payload.itemTypeId).pipe(
         map(completed => completed ?
@@ -139,7 +139,7 @@ export class ScheduleItemsEffects {
 
   addScheduleItemTypeOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.addScheduleItemTypeOptimistic.type),
-    distinctUntilChanged(action => action.payload.id !== action.payload.id),
+    distinctUntilChanged((previous, current) => previous.payload.id === current.payload.id),
     map(action => {
       return ScheduleItemActions.addScheduleItemType(action.payload)
     })
@@ -164,7 +164,7 @@ export class ScheduleItemsEffects {
 
   deleteScheduleItemOptimistic$ = createEffect(() => this.actions$.pipe(
     ofType(ScheduleItemActions.deleteScheduleItemOptimistic.type),
-    distinctUntilChanged(action => action.payload.id !== action.payload.id),
+    distinctUntilChanged((previous, current) => previous.payload.id === current.payload.id),
     concatMap(action => {
       return this.checkForPendingCreate(action.payload.id).pipe(
         map(complete => complete ?

@@ -173,14 +173,45 @@ describe('Schedule Item Effects', () => {
         const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
         const emits = [];
         subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
-
+        
+        // Act
         actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
 
         // Multiple emits on the inner observable for item types should not trigger multiple actions to be dispatched.
         scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         scheduleItemsFacade.optimisticUpdates$.next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
   
+        expect(emits.length).toEqual(1);
         expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}));
+      });
+
+      it('should ignore optimistically added schedule items that are already being created. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-1', itemTypeId: 'item-type-id' }));
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-1', itemTypeId: 'item-type-id' }));
+ 
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should allow optimistically added schedule items that are not already being created. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemOptimistic$.subscribe(action => emits.push(action));
+
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-1', itemTypeId: 'item-type-id' }));
+        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-2', itemTypeId: 'item-type-id' }));
+ 
+        expect(emits.length).toEqual(2);
       });
   
       it('should dispatch an action to report the schedule item could not be created when the assigned item type failed to be created', () => {
@@ -441,6 +472,35 @@ describe('Schedule Item Effects', () => {
         // Assert
         expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItemType(<any>{ id: 'itemtype-id', name: 'item type' }));
       });
+
+      it('should ignore optimistically added schedule item types that are already being created. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemTypeOptimistic$.subscribe(action => emits.push(action));
+
+        actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id', name: 'item type' }));
+        actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id', name: 'item type' }));
+ 
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should allow optimistically added schedule item types that are not already being created. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.addScheduleItemTypeOptimistic$.subscribe(action => emits.push(action));
+
+        actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id-1', name: 'item type' }));
+        actions$.next(ScheduleItemActions.addScheduleItemTypeOptimistic(<any>{ id: 'itemtype-id-2', name: 'item type' }));
+ 
+        expect(emits.length).toEqual(2);
+      });
     });
 
     describe('addScheduleItemType$', () => {
@@ -537,6 +597,37 @@ describe('Schedule Item Effects', () => {
         scheduleItemsFacade.optimisticUpdates$.next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
       });
+
+      it('should ignore optimistically deleted schedule items that are already being deleted. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
+
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        expect(emits.length).toEqual(1);
+      });
+
+      it('should allow optimistically deleted schedule items that are not already being deleted. ', () => {
+        const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+
+        const subject: ScheduleItemsEffects = TestBed.get(ScheduleItemsEffects);
+        const emits = [];
+        subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
+
+        // Act
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-1' }));
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id-2' }));
+ 
+        expect(emits.length).toEqual(2);
+      });
+
     });
 
     describe('deleteScheduleItem$', ()=> {
