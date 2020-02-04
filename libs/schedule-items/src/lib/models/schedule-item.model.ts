@@ -1,4 +1,3 @@
-
 export enum QuantityType {
   countBased = "CountBased",
   lengthBased = "LengthBased"
@@ -9,7 +8,7 @@ export class ScheduleItem {
   symbol: string;
   description: string;
   itemTypeId: string;
-  
+
   laborHours: number;
   unitPrice: number;
   quantityType: QuantityType;

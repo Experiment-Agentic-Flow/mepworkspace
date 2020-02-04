@@ -8,10 +8,11 @@ import { ScheduleItemType } from '../../models/schedule-item-type.model';
 import { map, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { BehaviorSubject } from 'rxjs';
+import { PickListViewModel } from '../../models/picklist.model';
 
 @Injectable()
 export class ScheduleItemsFacade {
-  private SelectedScheduleItems: BehaviorSubject<string[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
+  private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
   
   optimisticUpdates$ = this.store.pipe(
@@ -32,7 +33,7 @@ export class ScheduleItemsFacade {
     select(scheduleItemsQuery.getUnassignedScheduleItems),
   );
 
-  setSelectedScheduleItems(items: string[]) {
+  setSelectedScheduleItems(items: PickListViewModel[]) {
     this.SelectedScheduleItems.next(items);
   }
 
@@ -47,8 +48,12 @@ export class ScheduleItemsFacade {
     this.store.dispatch(ScheduleItemActions.loadUnassignedScheduleItems());
   }
 
-  saveScheduleItem(scheduleItem: ScheduleItem) {
+  addScheduleItem(scheduleItem: ScheduleItem) {
     this.store.dispatch(ScheduleItemActions.addScheduleItemOptimistic(scheduleItem));
+  }
+
+  saveScheduleItem(scheduleItem: ScheduleItem) {
+    this.store.dispatch(ScheduleItemActions.saveScheduleItemOptimistic(scheduleItem));
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType) {
