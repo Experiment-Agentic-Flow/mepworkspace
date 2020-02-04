@@ -73,7 +73,7 @@ describe('Priced Item View Model', () => {
   });
   
   it('should calculate the price total by using the quantity of items rolled up', () => {
-    const vqViewModel   = new Array<VendorQuoteViewModel>();  
+    const vqViewModel = null;  
     const pricedItemA = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
     const pricedItemB = <any>{ netPrice: 1, discountMultiplier: 1.000, quantity: 50, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
@@ -84,7 +84,7 @@ describe('Priced Item View Model', () => {
   });
 
   it(`should calculate the price total using a net price value that has been rounded to 2dp`, () => {
-    const vqViewModel   = new Array<VendorQuoteViewModel>();  
+    const vqViewModel  = null; 
     const pricedItemA = <any>{ netPrice: 29798.00673, quantity: 34, vendorQuotes: vqViewModel };
     const subject = new PricedItemViewModel();
     subject.addItem(<any>pricedItemA);
@@ -94,7 +94,7 @@ describe('Priced Item View Model', () => {
 
   it('should calculate the labor total using the quantity of items rolled up', () => {
 
-    const vqViewModel   = new Array<VendorQuoteViewModel>(); 
+    const vqViewModel  = null;
     const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel };
     const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel };
 
