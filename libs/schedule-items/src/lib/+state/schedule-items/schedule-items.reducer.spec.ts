@@ -29,13 +29,13 @@ describe('Schedule Items Reducer', () => {
       it('should update the schedule items list to be a new list containing the schedule items in the payload', () => {
         const initialState: ScheduleItemsState = <any>{};
         const payload = [
-          { id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased }
+          { id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased, isUsed: false }
         ];
         const action = ScheduleItemActions.scheduleItemsLoadSuccess(payload);
         const newState: ScheduleItemsState = scheduleItemsReducer(initialState, action);
 
         expect(newState.scheduleItems).not.toBe(payload);
-        expect(newState.scheduleItems).toEqual([{ id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased }]);
+        expect(newState.scheduleItems).toEqual([{ id: '1', symbol: 'symbol', description: 'description', itemTypeId: '1', laborHours: 0, unitPrice: 0, quantityType: QuantityType.countBased , isUsed: false}]);
       });
     });
 

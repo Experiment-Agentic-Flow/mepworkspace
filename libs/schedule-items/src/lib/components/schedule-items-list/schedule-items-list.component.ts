@@ -98,7 +98,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       symbol: null,
       description: null,
       laborHours: 0.000,
-      unitPrice: 0.00,
+      unitPrice: 0.00, 
+      isUsed: false,    
       itemTypeId: null,
       quantityType: QuantityType.countBased,
       quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
@@ -108,7 +109,10 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   deleteRow = (e) => {
-    this.gridService.deleteRow(e.row.key.id);
+    if (!e.row.key.isUsed)
+    {
+      this.gridService.deleteRow(e.row.key.id);
+    }
   }
 
   validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
@@ -118,6 +122,18 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
   onKeyPress = (e) => {
     if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+  }
+
+  onRowPrepared(e) {
+    if (e.rowType === 'data' && e.data && e.data.isUsed) {
+      e.rowElement.classList.add('disabledRow');
+    }
+  }
+
+  onEditingStart(e) {
+    if (e.data && e.data.isUsed) {
+      e.cancel = true;
+    }
   }
 
   /**

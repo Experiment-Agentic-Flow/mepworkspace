@@ -19,5 +19,6 @@ export class ScheduleItem {
   quantityTypeName?: string;
 
   estimateId?: string;
+  isUsed: boolean;
 }
 
