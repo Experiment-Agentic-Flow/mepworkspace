@@ -52,10 +52,10 @@ export class ProductListHelper {
     const elementHasCorrectCategory =
       UserConfig.category === util.pumpCategory
         ? util.pumpsCategories.includes(
-            parsedEditProduct.category.toLocaleUpperCase()
+            parsedEditProduct.category.toUpperCase()
           )
         : util.valvesCategories.includes(
-            parsedEditProduct.category.toLocaleUpperCase()
+            parsedEditProduct.category.toUpperCase()
           );
     if (
       !parsedEditProduct ||
