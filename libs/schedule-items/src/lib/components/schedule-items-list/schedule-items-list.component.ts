@@ -140,12 +140,11 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
+      noDataText: 'Enter or tab to create',
       acceptCustomValue: true,
-      onEnterKey: (e) => {
-        if (!e.event.target.value) return;
-
-        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.event.target.value.trim().toLocaleLowerCase());
-        if (existingItemType) {
+      onSelectionChanged: (e) => {
+        // Handle closing of editor after a item has been selected.
+        if(e.component._options.opened) {
           this.scheduleItemsGrid.instance.closeEditCell();
         }
       },
