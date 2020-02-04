@@ -31,7 +31,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 189.00,
+            quantity: 111.00,
             unitPrice: 6.54,
             unitLabor: 0.053,
             discountMultiplier: 1.000,
@@ -80,7 +80,7 @@ describe('Spec26 - Ungrouped Priced Items - Deleting items from takeoff and summ
 
         await navigateToSummaryPage();
 
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Quantity, 0)).toEqual(['189.00 ']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Quantity, 0)).toEqual(['111.00 ']);
 
         const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 

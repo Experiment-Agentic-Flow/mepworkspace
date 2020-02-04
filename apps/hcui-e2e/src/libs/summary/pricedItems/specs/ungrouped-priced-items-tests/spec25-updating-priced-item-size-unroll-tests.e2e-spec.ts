@@ -30,13 +30,12 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '1',
-            quantity: 110,
+            quantity: 189,
             unitPrice: 6.54,
             unitLabor: 0.053,
             updatedLabor: 24.000,
             discountMultiplier: 1.000,
             updatedDiscountMultiplier: 9.000,
-            netPrice: 6.54
         },  
         {
             id: '1',
@@ -47,12 +46,12 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
             itemType: 'Pipe',
             itemName: 'Type L Hard Copper Tube PE',
             sizeId: '2',
-            quantity: 189,
+            quantity: 110,
             unitPrice: 21.92,
             unitLabor: 0.075,
             discountMultiplier: 1.000,
             netPrice: 21.92
-        },      
+        },  
     ]
 
     beforeAll(async (done) => {
@@ -93,7 +92,7 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Size, 1)).toEqual(['2']);       
     })
 
-    it('Test03 ensure that other grid cells are updated correctly after quantity is changed from takeoff - row 0', async () => {
+    it('Test03 ensure that other grid cells are updated correctly after size is changed from takeoff - row 0', async () => {
         const expectedNetPrice = formatNumber(dataArray[0].updatedDiscountMultiplier * dataArray[0].unitPrice, localisation, '1.2-2');
         const totalPrice = formatNumber(parseFloat(expectedNetPrice.replace(/,/g,'')) * dataArray[0].quantity, localisation, '1.2-2');
   
@@ -113,7 +112,7 @@ describe('Spec25 - Ungrouped Priced Items - Updating priced item size from takeo
         ]);
     })
 
-    it('Test04 ensure that other grid cells are updated correctly after quantity is changed from takeoff - row 1', async () => {
+    it('Test04 ensure that other grid cells are updated correctly after size is changed from takeoff - row 1', async () => {
         expect(await pricedItemsPage.getAllCellValuesForRow(1)).toEqual([
             dataArray[0].itemType,
             dataArray[0].itemName,

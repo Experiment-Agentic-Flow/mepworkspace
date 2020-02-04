@@ -79,7 +79,7 @@ describe('Spec28 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.DiscountMultiplier, dataArray[0].updatedDiscountMultiplier);
 
         await navigateToTicksheetPage();
-        await ticksheetPage.deleteTakeoffItem(1);
+        await ticksheetPage.deleteTakeoffItem(0);
 
         await navigateToSummaryPage();
 
