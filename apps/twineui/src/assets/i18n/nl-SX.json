@@ -307,7 +307,7 @@
     "code": "nl - Item Code",
     "description": "nl - Description",
     "takeOffUnit": "nl - Unit",
-    "formulaId": "nl - Description",
+    "formulaId": "nl - Formula",
     "costTypes": "nl - Cost Category",
     "placeHolders": {
       "code": "nl - Specify a code...",
