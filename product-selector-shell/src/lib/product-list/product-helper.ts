@@ -18,7 +18,7 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
-export class ProductListHelper {
+export class ProductHelper {
   private static controlTypeEnum: typeof ControlType = ControlType;
   private static connectionTypeEnum: typeof ConnectionType = ConnectionType;
   private static unknown = 'unknown';
@@ -272,6 +272,17 @@ export class ProductListHelper {
     entity.temperatureRange = this.parseTemperatureRange(entity);
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
     return entity;
+  }
+
+  static getManufacturerNameById(
+    manufacturerList: Manufacturer[],
+    manufactrerId: string
+  ): string {
+    if (manufacturerList && manufacturerList.length > 0) {
+      const manufacturer = manufacturerList.find(e => e.id === manufactrerId);
+      return manufacturer ? manufacturer.name : this.noPropValue;
+    }
+    return this.noPropValue;
   }
 
   private static parseTemperatureRange(entity: util.Product): string {

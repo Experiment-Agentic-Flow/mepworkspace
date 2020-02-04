@@ -11,7 +11,7 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
-import { ProductListHelper } from '../product-list/product-list-helper';
+import { ProductHelper } from '../product-list/product-helper';
 
 @Injectable()
 export class PSEffects {
@@ -187,7 +187,11 @@ export class PSEffects {
           map(productQueryResult =>
             productQueryResult && productQueryResult.length !== 0
               ? actions.loadProductSuccess({
-                  product: productQueryResult
+                  product: ProductHelper.parseEditProduct(
+                    productQueryResult,
+                    store.manufacturerList,
+                    this.dataService
+                  )
                 })
               : actions.loadProductSuccess({
                   product: null

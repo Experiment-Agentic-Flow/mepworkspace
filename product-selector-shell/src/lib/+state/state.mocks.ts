@@ -58,15 +58,6 @@ export class StateMocks {
             creationTime: '2019-06-04T13:39:33Z',
             lastModifiedTime: '2019-06-04T13:39:33Z',
             state: 'Valid'
-          },
-          data: {
-            name: 'Thermostatic regulating valveTA',
-            manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-            productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
-            sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
-            usage: 'Piping',
-            category: 'VALVE',
-            subcategory: 'SKEW'
           }
         },
         catalogArticle: {
@@ -195,7 +186,7 @@ export class StateMocks {
       Products: {
         lastLoadedProducts: [StateMocks.product],
         selectedProduct: StateMocks.product,
-        editProductQueryResult: StateMocks.productQueryResult
+        editProduct: StateMocks.product
       },
       Filters: {
         categories: StateMocks.categories,

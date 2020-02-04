@@ -3,7 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { ProductListHelper } from './product-list-helper';
+import { ProductHelper } from './product-helper';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductListMocks } from './product-list.mocks';
@@ -38,7 +38,7 @@ describe('ProductListHelper', () => {
   });
 
   it('parseEntities without manufacturer list', () => {
-    const result = ProductListHelper.parseEntities(
+    const result = ProductHelper.parseEntities(
       [ProductListMocks.componentResults],
       undefined,
       dataService
@@ -69,7 +69,7 @@ describe('ProductListHelper', () => {
       'parseEditProduct ',
       (queryResult, manufacturerList, category, expectedResult) => {
         UserConfig.category = category;
-        const result = ProductListHelper.parseEditProduct(
+        const result = ProductHelper.parseEditProduct(
           queryResult,
           manufacturerList,
           dataService
@@ -80,7 +80,7 @@ describe('ProductListHelper', () => {
     );
 
   it('parseEntities with manufacturer list', () => {
-    const result = ProductListHelper.parseEntities(
+    const result = ProductHelper.parseEntities(
       ProductListMocks.manufacturerQueryResult,
       [
         {
@@ -115,7 +115,7 @@ describe('ProductListHelper', () => {
       [noPropValue, noPropValue]
     )
     .it('set diameter display value', (inputData, expectedResult) => {
-      expect((ProductListHelper as any).setDisplayDiameter(inputData)).toEqual(
+      expect((ProductHelper as any).setDisplayDiameter(inputData)).toEqual(
         expectedResult
       );
     });
@@ -179,7 +179,7 @@ describe('ProductListHelper', () => {
       (jsonReturnValue, expectedValue, propertyOptions, additionalString) => {
         spyOn(dataService, 'getJsonProperty').and.returnValue(jsonReturnValue);
 
-        const parsedProperty = (ProductListHelper as any).getParsedProductProperty(
+        const parsedProperty = (ProductHelper as any).getParsedProductProperty(
           dataService,
           undefined,
           '',
