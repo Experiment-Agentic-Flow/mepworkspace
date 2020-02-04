@@ -84,9 +84,10 @@ export class PricedItemViewModel {
         if (vendorQuoteExists) {
           return this.pricedItems[i].quantity;
         }
-        else {
-          return this.pricedItems.reduce((a, b) => a + b.quantity, 0);
-        }
+        
+      }
+      else {
+        return this.pricedItems.reduce((a, b) => a + b.quantity, 0);
       }
     }  
   }
