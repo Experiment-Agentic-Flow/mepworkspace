@@ -20,7 +20,7 @@ describe('FiltersService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule]
     });
 
     service = TestBed.get(FiltersService);
@@ -55,21 +55,30 @@ describe('FiltersService', () => {
         [
           { id: 'BALLVALVE', name: 'Ball Valve' },
           { id: 'VALVE', name: 'Valve' }
-        ], 1
+        ],
+        1
       ],
       [undefined, undefined, undefined, 0],
       [[], [], undefined, 0]
     )
     .it(
       'translate categories',
-      (translateResult, categoriesKey, translateCategoriesResult, noOfCalls) => {
-        spyOn((service as any).translateService, 'selectTranslateObject').and.returnValue(
-          of(translateResult)
-        );
+      (
+        translateResult,
+        categoriesKey,
+        translateCategoriesResult,
+        noOfCalls
+      ) => {
+        spyOn(
+          (service as any).translateService,
+          'selectTranslateObject'
+        ).and.returnValue(of(translateResult));
 
         const categories = service.translateCategories(categoriesKey);
 
-        expect((service as any).translateService.selectTranslateObject).toHaveBeenCalledTimes(noOfCalls);
+        expect(
+          (service as any).translateService.selectTranslateObject
+        ).toHaveBeenCalledTimes(noOfCalls);
         expect(categories).toEqual(translateCategoriesResult);
       }
     );

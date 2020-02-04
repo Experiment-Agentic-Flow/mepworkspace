@@ -187,11 +187,7 @@ export class PSEffects {
           map(productQueryResult =>
             productQueryResult && productQueryResult.length !== 0
               ? actions.loadProductSuccess({
-                  product: ProductListHelper.parseEditProduct(
-                    productQueryResult,
-                    store.manufacturers,
-                    this.dataService
-                  )
+                  product: productQueryResult
                 })
               : actions.loadProductSuccess({
                   product: null

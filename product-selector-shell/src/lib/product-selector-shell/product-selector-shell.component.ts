@@ -7,6 +7,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 import {
   IdentifyService,
   GainsightAccount,
@@ -34,6 +35,7 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>,
+    private readonly productStore: Store<fromPSState.ErrorState>,
     private readonly identifyService: IdentifyService
   ) {}
 
@@ -44,6 +46,12 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
+
+    this.productStore.dispatch(
+      fromPSShellAction.setTrimbleIdEditMode({
+        trimbleId: UserConfig.trimbleIdEditMode
+      })
+    );
 
     // Default user
     const userFields: GainsightUser = {

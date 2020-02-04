@@ -29,6 +29,7 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
+import { ProductListHelper } from '../product-list/product-list-helper';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -82,6 +83,10 @@ describe('FiltersComponent', () => {
       ],
       declarations: [FiltersComponent],
       providers: [
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        },
         provideMockStore({
           initialState: FiltersComponentDataMocks.mockedState
         })
@@ -150,6 +155,7 @@ describe('FiltersComponent', () => {
       [
         FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.productQueryResult,
         FiltersComponentDataMocks.editProduct,
         undefined,
         false,
@@ -158,6 +164,7 @@ describe('FiltersComponent', () => {
       [
         FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.productQueryResult,
         FiltersComponentDataMocks.editProduct,
         undefined,
         true,
@@ -166,6 +173,7 @@ describe('FiltersComponent', () => {
       [
         FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.productQueryResultWithCorrectDiameter,
         FiltersComponentDataMocks.editProductWithAExistingDiameter,
         FiltersComponentDataMocks.currentDimaeter,
         true,
@@ -175,6 +183,7 @@ describe('FiltersComponent', () => {
         FiltersComponentDataMocks.diametersList,
         FiltersComponentDataMocks.manufacturers,
         null,
+        null,
         undefined,
         false,
         0
@@ -182,6 +191,7 @@ describe('FiltersComponent', () => {
       [
         null,
         FiltersComponentDataMocks.manufacturers,
+        FiltersComponentDataMocks.productQueryResult,
         FiltersComponentDataMocks.editProduct,
         undefined,
         false,
@@ -190,25 +200,38 @@ describe('FiltersComponent', () => {
       [
         FiltersComponentDataMocks.diametersList,
         [],
+        FiltersComponentDataMocks.productQueryResult,
         FiltersComponentDataMocks.editProduct,
         undefined,
         false,
         0
       ],
-      [[], [], FiltersComponentDataMocks.editProduct, undefined, false, 0]
+      [
+        [],
+        [],
+        FiltersComponentDataMocks.productQueryResult,
+        FiltersComponentDataMocks.editProduct,
+        undefined,
+        false,
+        0
+      ]
     )
     .it(
       'preselectDiameter',
       (
         diametersList: Value[],
         manufacturersList: Manufacturer[],
-        editProductInput: Product,
+        editProductInput: any,
+        editProductParsed,
         currentDiameter,
         setEditDiameterFirstTime,
         callsSelectCurrentDiameter
       ) => {
         component.firstTimeToEdit = setEditDiameterFirstTime;
         spyOn(component as any, 'selectCurrentDiameter').and.callThrough();
+        spyOn(ProductListHelper, 'parseEditProduct').and.returnValue(
+          editProductParsed
+        );
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
           Filters: {
@@ -218,7 +241,7 @@ describe('FiltersComponent', () => {
           },
           Products: {
             ...FiltersComponentDataMocks.mockedState.Products,
-            editProduct: editProductInput
+            editProductQueryResult: editProductInput
           }
         });
         expect((component as any).selectCurrentDiameter).toHaveBeenCalledTimes(
@@ -258,19 +281,17 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [undefined, [], false, 0],
-      [[], [], false, 0],
+      [undefined, [], false],
+      [[], [], false],
       [
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.manufacturers,
-        true,
-        1
+        true
       ],
       [
         FiltersComponentDataMocks.manufacturers,
         FiltersComponentDataMocks.manufacturers,
-        false,
-        0
+        false
       ]
     )
     .it(
@@ -278,11 +299,10 @@ describe('FiltersComponent', () => {
       (
         manufacturersMock,
         expectedManufacturerList,
-        setEditDiameterFirstTime,
-        callProduct
+        setEditDiameterFirstTime
       ) => {
         component.firstTimeToEdit = setEditDiameterFirstTime;
-        spyOn((component as any).productStore, 'dispatch');
+
         spyOn(component as any, 'preselectDiameter').and.callFake(() => {});
         store.setState({
           ...FiltersComponentDataMocks.mockedState,
@@ -293,9 +313,6 @@ describe('FiltersComponent', () => {
         });
         // after we set manufacturer on state the subscribeManufacturers will be called
         expect(component.manufacturers).toEqual(expectedManufacturerList);
-        expect((component as any).productStore.dispatch).toHaveBeenCalledTimes(
-          callProduct
-        );
       }
     );
   using

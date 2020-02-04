@@ -15,6 +15,7 @@ import {
   ControlType
 } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
@@ -52,19 +53,22 @@ describe('ProductListHelper', () => {
       [
         ProductListMocks.componentResults,
         ProductListMocks.manufacturersList,
+        'pump',
         null
       ],
       [
-        ProductListMocks.componentResultsWithValidManufacturer,
+        ProductListMocks.componentResultsWithValidCategory,
         ProductListMocks.manufacturersList,
+        'pump',
         ProductListMocks.parsedProduct
       ],
-      [undefined, ProductListMocks.manufacturersList, null],
-      [null, ProductListMocks.manufacturersList, null]
+      [undefined, ProductListMocks.manufacturersList, 'pump', null],
+      [null, ProductListMocks.manufacturersList, 'pump', null]
     )
     .it(
       'parseEditProduct ',
-      (queryResult, manufacturerList, expectedResult) => {
+      (queryResult, manufacturerList, category, expectedResult) => {
+        UserConfig.category = category;
         const result = ProductListHelper.parseEditProduct(
           queryResult,
           manufacturerList,

@@ -53,7 +53,7 @@ describe('PSEffects', () => {
       showProductListLoadingScreen: false,
       lastLoadedProducts: [],
       selectedProduct: null,
-      editProduct: null,
+      editProductQueryResult: null,
       error: null
     }
   };
@@ -124,7 +124,10 @@ describe('PSEffects', () => {
     );
   });
   using
-    .cases([StateMocks.productQueryResult, StateMocks.product], [null, null])
+    .cases(
+      [StateMocks.productQueryResult, StateMocks.productQueryResult],
+      [null, null]
+    )
     .it('loadProduct', (queryResult, expectedProduct) => {
       actions$ = hot('-a', {
         a: actions.setTrimbleIdEditMode({ trimbleId: '123' })

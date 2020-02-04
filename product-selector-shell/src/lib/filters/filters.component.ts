@@ -11,7 +11,8 @@ import * as _ from 'lodash';
 import {
   Manufacturer,
   FilterItem,
-  Value
+  Value,
+  DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
@@ -22,6 +23,7 @@ import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-confi
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import { ProductListHelper } from '../product-list/product-list-helper';
 
 @Component({
   selector: 'app-filters',
@@ -59,7 +61,8 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productStore: Store<fromPSState.ProductsState>,
-    private readonly filterService: FiltersService
+    private readonly filterService: FiltersService,
+    private readonly dataService: DataAccessMsdsService
   ) {
     this.searchButton = {
       icon: 'assets/search-icon.svg',
@@ -235,15 +238,23 @@ export class FiltersComponent implements OnInit {
     ) {
       this.productStore
         .pipe(select(fromPSState.getEditProduct))
-        .subscribe(editProduct => {
-          if (editProduct) {
-            const diameter = this.diametersList.find(
-              diameterElement =>
-                diameterElement.value === editProduct.diameter1DisplayingValue
+        .subscribe(editProductQueryResult => {
+          if (editProductQueryResult) {
+            const product = ProductListHelper.parseEditProduct(
+              editProductQueryResult,
+              this.manufacturers,
+              this.dataService
             );
-            this.selectCurrentDiameter(diameter);
+            if (product) {
+              const diameter = this.diametersList.find(
+                diameterElement =>
+                  diameterElement.value === product.diameter1DisplayingValue
+              );
+              this.selectCurrentDiameter(diameter);
+            }
+
+            this.firstTimeToEdit = false;
           }
-          this.firstTimeToEdit = false;
         });
     }
   }
@@ -268,14 +279,6 @@ export class FiltersComponent implements OnInit {
       .subscribe(result => {
         if (!result || result.length < 1) {
           return;
-        }
-
-        if (this.firstTimeToEdit) {
-          this.productStore.dispatch(
-            fromPSShellAction.setTrimbleIdEditMode({
-              trimbleId: UserConfig.trimbleIdEditMode
-            })
-          );
         }
 
         const data = _.cloneDeep(result);

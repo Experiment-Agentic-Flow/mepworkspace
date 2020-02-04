@@ -34,7 +34,7 @@ export class FiltersComponentDataMocks {
       lastLoadedProducts: [],
       showProductListLoadingScreen: false,
       selectedProduct: null,
-      editProduct: null,
+      editProductQueryResult: null,
       error: undefined,
       editTrimbleId: stringEmpty
     },
@@ -42,6 +42,190 @@ export class FiltersComponentDataMocks {
       trimbleId: stringEmpty
     }
   };
+
+  static get productQueryResultWithCorrectDiameter() {
+    return {
+      id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+      attributeSets: {
+        item: {
+          metadata: {
+            typeName: 'StabiComponent',
+            typeVersion: '1.0',
+            version: 1,
+            creationTime: '2019-06-04T13:39:33Z',
+            lastModifiedTime: '2019-06-04T13:39:33Z',
+            state: 'Valid'
+          },
+          data: {
+            name: 'Thermostatic regulating valveTA',
+            manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+            productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+            sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
+            usage: 'Piping',
+            category: 'VALVE',
+            subcategory: 'SKEW'
+          }
+        },
+        catalogArticle: {
+          data: {
+            ValveAngle: 45,
+            BranchAngle: 0,
+            WheelDiameter: 35,
+            KVS: 0,
+            SuitableForGases: false,
+            SuitableForLiquids: false,
+            SuitableForSteam: false,
+            HeightAboveAxis: 90,
+            MaximumPressureDifference: 0,
+            MaximumMediumTemperature: 0,
+            MinimumMediumTemperature: 0,
+            PressureStage: 10,
+            Specification: 'TA-Therm, with measuring nipple',
+            ConnectionType2: 9,
+            Diameter2: 26.9,
+            Diameter2Description: '3/4',
+            Length2: 31,
+            ExternalLength2: 15,
+            ConnectionType1: 9,
+            Diameter1: 26.9,
+            Diameter1Description: 'DN125',
+            Length1: 31,
+            ExternalLength1: 15,
+            InsulationThickness: 0,
+            ArticleProviderName: 'IMI Hydronic Engineering',
+            ETIMArticleClass: 'EC011516',
+            GTIN: '7318793784001',
+            ManufacturerArtNo: '52 720-820',
+            ManufacturerUrl: 'http://www.imi-hydronic.com',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'SKEW',
+            Type: 'Thermostatic regulating valve',
+            Language: 'EN-EN',
+            ProductSeries: 'TA-Therm, with measuring nipple',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'd70c1e78-9153-4419-bff1-4ce6f7829e88_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+          etag: '1569585273'
+        },
+        Icon: {
+          type: 'Icon image',
+          description: 'Icon usually used in front-ends',
+          fileName: 'd70c1e78-9153-4419-bff1-4ce6f7829e88_Icon.png',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+          etag: '1569585273'
+        }
+      }
+    };
+  }
+
+  static get productQueryResult() {
+    return {
+      id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+      attributeSets: {
+        item: {
+          metadata: {
+            typeName: 'StabiComponent',
+            typeVersion: '1.0',
+            version: 1,
+            creationTime: '2019-06-04T13:39:33Z',
+            lastModifiedTime: '2019-06-04T13:39:33Z',
+            state: 'Valid'
+          },
+          data: {
+            name: 'Thermostatic regulating valveTA',
+            manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+            productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+            sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
+            usage: 'Piping',
+            category: 'VALVE',
+            subcategory: 'SKEW'
+          }
+        },
+        catalogArticle: {
+          data: {
+            ValveAngle: 45,
+            BranchAngle: 0,
+            WheelDiameter: 35,
+            KVS: 0,
+            SuitableForGases: false,
+            SuitableForLiquids: false,
+            SuitableForSteam: false,
+            HeightAboveAxis: 90,
+            MaximumPressureDifference: 0,
+            MaximumMediumTemperature: 0,
+            MinimumMediumTemperature: 0,
+            PressureStage: 10,
+            Specification: 'TA-Therm, with measuring nipple',
+            ConnectionType2: 9,
+            Diameter2: 26.9,
+            Diameter2Description: '3/4',
+            Length2: 31,
+            ExternalLength2: 15,
+            ConnectionType1: 9,
+            Diameter1: 26.9,
+            Diameter1Description: '3/4',
+            Length1: 31,
+            ExternalLength1: 15,
+            InsulationThickness: 0,
+            ArticleProviderName: 'IMI Hydronic Engineering',
+            ETIMArticleClass: 'EC011516',
+            GTIN: '7318793784001',
+            ManufacturerArtNo: '52 720-820',
+            ManufacturerUrl: 'http://www.imi-hydronic.com',
+            Runner: 0,
+            Source: 0,
+            Subcategory: 'SKEW',
+            Type: 'Thermostatic regulating valve',
+            Language: 'EN-EN',
+            ProductSeries: 'TA-Therm, with measuring nipple',
+            NormId: 0
+          }
+        }
+      },
+      binaries: {
+        ModelGeometryTrimBim: {
+          type: 'TrimBim geometry',
+          description: 'TrimBim geometry generated with Stabiplan Content',
+          fileName:
+            'd70c1e78-9153-4419-bff1-4ce6f7829e88_ModelGeometryTrimBim.trb8',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+          etag: '1569585273'
+        },
+        Icon: {
+          type: 'Icon image',
+          description: 'Icon usually used in front-ends',
+          fileName: 'd70c1e78-9153-4419-bff1-4ce6f7829e88_Icon.png',
+          mimeType: 'application/octet-stream',
+          url:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+          permanentUrl:
+            'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+          etag: '1569585273'
+        }
+      }
+    };
+  }
 
   static readonly editProduct = {
     category: 'BALANCINGVALVE',
@@ -130,14 +314,14 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -201,28 +385,30 @@ export class FiltersComponentDataMocks {
     group: [{ getter: 'type', desc: true }]
   };
 
-  static readonly ungroupedDiameters = [
-    {
-      sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
-      disabled: false,
-      dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
-    },
-    {
-      sortingValue: 139.7,
-      type: 'DN',
-      value: 'DN125',
-      disabled: false,
-      dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
-    }
-  ];
+  static get ungroupedDiameters() {
+    return [
+      {
+        sortingValue: 26.9,
+        type: 'Inches',
+        value: "3/4''",
+        disabled: false,
+        dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
+      },
+      {
+        sortingValue: 139.7,
+        type: 'DN',
+        value: 'DN125',
+        disabled: false,
+        dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
+      }
+    ];
+  }
 
   static readonly disabledDiameters = [
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -239,7 +425,7 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: "3/4''",
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
