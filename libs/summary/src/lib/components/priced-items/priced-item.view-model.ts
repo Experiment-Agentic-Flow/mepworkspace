@@ -75,34 +75,26 @@ export class PricedItemViewModel {
     return this.pricedItems.some(x => x.system !== this.pricedItems[0].system) ? '' : this.pricedItems[0].system;
   }
 
-  // get quantity() {
-  //   //Can't sum quantity of priced items when there are vendorQuotes
-  //   let i = 0;
-  //   for (i=0; i < this.pricedItems.length; i++){
-     
-  //     if (this.pricedItems[i].vendorQuotes) {
-  //       const vendorQuoteExists = this.pricedItems[i].vendorQuotes.length > 0;
-  //       if (vendorQuoteExists) {
-  //         return this.pricedItems[0].quantity;
-  //       }    
-  //     }
-  //     else {
-  //       return this.pricedItems.reduce((a, b) => a + b.quantity, 0);
-  //     }
-  //   }  
-  // }
-
   get quantity() {
-    //Can't sum quanity of priced items when there are vendorQuotes
     let quantityRetVal = 0;
     if (this.pricedItems[0].vendorQuotes) {
-      const vendorQuoteExists = this.pricedItems[0].vendorQuotes.length > 1;
+      const vendorQuoteExists = this.pricedItems[0].vendorQuotes.length > 0;
       if (vendorQuoteExists) {
-        quantityRetVal = this.pricedItems[0].quantity;
+        //collapse pricedItems by unique originId since quantity is not summed across
+        //multipe vendor quote records
+        const uniquePricedItems = this.pricedItems.filter((thing, index, self) =>
+          index === self.findIndex((t) => (
+            t.originId === thing.originId
+          ))
+        )
+        quantityRetVal = uniquePricedItems.reduce((a, b) => a + b.quantity, 0);
       }
-      else {
+      else if (this.pricedItems[0].vendorQuotes.length === 0) {
         quantityRetVal = this.pricedItems.reduce((a, b) => a + b.quantity, 0);
-     }
+      }
+    }
+    else {
+      quantityRetVal = this.pricedItems.reduce((a, b) => a + b.quantity, 0);
     }
     return quantityRetVal;
   }
