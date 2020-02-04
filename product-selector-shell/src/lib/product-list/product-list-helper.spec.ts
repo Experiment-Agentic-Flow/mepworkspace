@@ -15,7 +15,7 @@ import {
   ControlType
 } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
