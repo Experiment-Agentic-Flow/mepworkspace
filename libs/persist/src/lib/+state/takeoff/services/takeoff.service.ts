@@ -95,7 +95,8 @@ export class TakeoffService {
       netPrice: 0,
       discountMultiplierManuallyChanged: false,
       unitLaborManuallyChanged: false,
-      netPriceManuallyChanged: false
+      netPriceManuallyChanged: false,
+      catalog: null
     };
 
     if (options) {
@@ -137,7 +138,8 @@ export class TakeoffService {
       unitLabor: includes && includes.size ? lastRun.unitLabor : 0,
 
       drawingName: lastRun.drawingName,
-      estimateId: lastRun.estimateId
+      estimateId: lastRun.estimateId,
+      catalog: lastRun.catalog
     };
 
     return this.createNewRun(includes.drawingId, lastRun.estimateId, options);

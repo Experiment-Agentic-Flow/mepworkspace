@@ -86,7 +86,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     priceTotal: 0,
     laborTotal: 0,
     sortOrder: null,
-    version: 0
+    version: 0,
+    catalog: null
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);

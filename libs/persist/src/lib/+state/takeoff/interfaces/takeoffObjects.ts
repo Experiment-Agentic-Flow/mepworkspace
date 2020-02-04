@@ -1,3 +1,5 @@
+import { Catalog } from "../../../ticksheet/models/catalog";
+
 export interface AuditTrailRecord {
   takeoffId?: string;
   id?: string; //matches groupId in canvasObject
@@ -33,6 +35,7 @@ export interface AuditTrailRecord {
   discountMultiplierManuallyChanged?: boolean;
   unitLaborManuallyChanged?: boolean;
   netPriceManuallyChanged?: boolean;
+  catalog?: Catalog;
 }
 
 export interface RunIncludes {
