@@ -56,7 +56,8 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -70,7 +71,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: null,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -84,7 +86,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts: [StateMocks.product],
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -99,7 +102,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: StateMocks.product,
+            editProductQueryResult: StateMocks.product,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -114,7 +117,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: null,
+            editProductQueryResult: null,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -129,7 +132,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: undefined,
+            editProductQueryResult: undefined,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -143,7 +146,8 @@ describe('PSShell reducer', () => {
             lastLoadedProducts:
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct: null,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen:
               PsShellReducer.initialProductsState.showProductListLoadingScreen
           }
@@ -158,7 +162,8 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen: false
           }
         ],
@@ -172,7 +177,8 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialProductsState.lastLoadedProducts,
             selectedProduct:
               PsShellReducer.initialProductsState.selectedProduct,
-            editProduct: PsShellReducer.initialProductsState.editProduct,
+            editProductQueryResult:
+              PsShellReducer.initialProductsState.editProductQueryResult,
             showProductListLoadingScreen: true
           }
         ]
@@ -861,7 +867,9 @@ describe('PSShell reducer', () => {
     });
     it('getEditProduct()', () => {
       const results = PsShellReducer.getEditProduct(StateMocks.storeState);
-      expect(results).toEqual(StateMocks.storeState.Products.editProduct);
+      expect(results).toEqual(
+        StateMocks.storeState.Products.editProductQueryResult
+      );
     });
   });
 

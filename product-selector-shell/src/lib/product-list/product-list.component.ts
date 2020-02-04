@@ -85,7 +85,11 @@ export class ProductListComponent implements OnInit {
     this.productsStore
       .pipe(select(fromPSState.getEditProduct))
       .subscribe(product => {
-        this.editProduct = product;
+        this.editProduct = ProductListHelper.parseEditProduct(
+          product,
+          this.manufacturersList,
+          this.dataService
+        );
         if (this.manufacturersList && this.manufacturersList.length > 0) {
           this.getEntities();
         }
@@ -140,8 +144,8 @@ export class ProductListComponent implements OnInit {
       this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
       this.selectedRowItem.classList.add(util.selectedItemCss);
       this.dispatchSelectedElement(this.editProduct);
+      this.firstTimeEdit = false;
     }
-    this.firstTimeEdit = false;
   }
 
   /**
@@ -163,6 +167,7 @@ export class ProductListComponent implements OnInit {
       const enableToLoadProducts =
         !UserConfig.trimbleIdEditMode ||
         !this.firstTimeEdit ||
+        !this.editProduct ||
         (this.firstTimeEdit &&
           this.editProduct &&
           store.selectedDiameter !== undefined);

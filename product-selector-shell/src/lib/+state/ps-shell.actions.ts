@@ -82,7 +82,7 @@ export const loadProductsSuccess = createAction(
  */
 export const loadProductSuccess = createAction(
   '[Products] Load product Success',
-  props<{ product: Product }>()
+  props<{ product: any }>()
 );
 
 /**

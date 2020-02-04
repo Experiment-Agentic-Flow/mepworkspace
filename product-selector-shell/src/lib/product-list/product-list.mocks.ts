@@ -17,24 +17,63 @@ export class ProductListMocks {
       data: [this.ballancingValve]
     };
   }
-  static get componentResultsWithValidManufacturer() {
+  static get componentResultsWithValidCategory() {
     return {
       ...this.ballancingValve,
       attributeSets: {
         item: {
           data: {
-            manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+            category: 'PUMP'
           }
         }
       }
     };
   }
 
+  static get parsedValve() {
+    return {
+      category: 'VALVE',
+      type: 'Thermostatic regulating valve',
+      manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
+      manufacturerName: 'IMI Hydronic Engineering',
+      productLineId: '',
+      id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+      name: '',
+      diameter1Description: '3/4',
+      diameter1DisplayingValue: '3/4 mm',
+      diameter1: '26.9',
+      diameter2Description: '3/4',
+      diameter2DisplayingValue: '3/4 mm',
+      diameter2: '26.9',
+      valveAngle: '45',
+      pressureStage: 'PN 10',
+      image:
+        'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+      maximumPressureDifference: '0 bar',
+      minimumMediumTemperature: '0 °C',
+      maximumMediumTemperature: '0 °C',
+      temperatureRange: '0 °C - 0 °C',
+      articleNumber: '52 720-820',
+      gtin: '7318793784001',
+      trimbimUrl:
+        'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+      specification: 'TA-Therm, with measuring nipple',
+      etim: 'EC011516',
+      controlType: 'unknown',
+      portToPortLength: 92,
+      portToPortLengthDisplayingValue: '92 mm',
+      nominalVolumeFlowRate: 'unknown',
+      connectionType: 'InsideThread',
+      motorPower: 'unknown',
+      dischargeHead: 'unknown'
+    };
+  }
+
   static get parsedProduct() {
     return {
-      category: 'unknown',
+      category: 'PUMP',
       type: 'unknown',
-      manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+      manufacturerId: 'unknown',
       productLineId: '',
       id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
       name: '',
@@ -56,7 +95,7 @@ export class ProductListMocks {
       connectionType: 'unknown',
       motorPower: 'unknown',
       dischargeHead: 'unknown',
-      manufacturerName: 'Danfoss',
+      manufacturerName: '-',
       diameter1Description: 'unknown',
       diameter1DisplayingValue: 'unknown',
       diameter1: 'unknown',

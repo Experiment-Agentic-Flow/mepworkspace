@@ -49,7 +49,7 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    editProduct: null,
+    editProductQueryResult: null,
     error: undefined,
     editTrimbleId: stringEmpty
   },
@@ -146,29 +146,36 @@ describe('ProductListComponent', () => {
 
   using
     .cases(
-      [null, undefined, 0],
-      [undefined, ProductListMocks.manufacturersList, 1],
-      [StateMocks.product, ProductListMocks.manufacturersList, 1]
+      [
+        StateMocks.productQueryResult,
+        ProductListMocks.parsedValve,
+        ProductListMocks.manufacturersList,
+        1
+      ],
+      [null, null, undefined, 0],
+      [undefined, null, ProductListMocks.manufacturersList, 1]
     )
-    .it('setEditProduct', (editProduct, manufacturersList, callGetEntities) => {
-      spyOn(component as any, 'getEntities');
+    .it(
+      'setEditProduct',
+      (productQueryResult, editProduct, manufacturersList, callGetEntities) => {
+        spyOn(component as any, 'getEntities');
 
-      store.setState({
-        ...mockedState,
-        Products: {
-          ...mockedState.Products,
-          editProduct
-        }
-      });
-      component.manufacturersList = manufacturersList;
-      // TODO: view if is necessarry call this function
-      component.setEditProduct();
-
-      expect(component.editProduct).toBe(editProduct);
-      expect((component as any).getEntities).toHaveBeenCalledTimes(
-        callGetEntities
-      );
-    });
+        store.setState({
+          ...mockedState,
+          Products: {
+            ...mockedState.Products,
+            editProductQueryResult: productQueryResult
+          }
+        });
+        component.manufacturersList = manufacturersList;
+        // TODO: view if is necessarry call this function
+        component.setEditProduct();
+        expect(component.editProduct).toEqual(editProduct);
+        expect((component as any).getEntities).toHaveBeenCalledTimes(
+          callGetEntities
+        );
+      }
+    );
 
   using
     .cases(

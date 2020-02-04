@@ -70,14 +70,6 @@ export class StateMocks {
           }
         },
         catalogArticle: {
-          metadata: {
-            typeName: 'CatalogValveGlobeSkew',
-            typeVersion: '1.0',
-            version: 1,
-            creationTime: '2019-06-04T13:39:33Z',
-            lastModifiedTime: '2019-06-04T13:39:33Z',
-            state: 'Valid'
-          },
           data: {
             ValveAngle: 45,
             BranchAngle: 0,
@@ -203,7 +195,7 @@ export class StateMocks {
       Products: {
         lastLoadedProducts: [StateMocks.product],
         selectedProduct: StateMocks.product,
-        editProduct: StateMocks.product
+        editProductQueryResult: StateMocks.productQueryResult
       },
       Filters: {
         categories: StateMocks.categories,

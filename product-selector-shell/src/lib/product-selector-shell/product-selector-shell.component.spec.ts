@@ -50,7 +50,7 @@ const mockedState = {
     lastLoadedProducts: [],
     showProductListLoadingScreen: false,
     selectedProduct: null,
-    editProduct: null,
+    editProductQueryResult: null,
     error: undefined,
     editTrimbleId: stringEmpty
   },
@@ -134,15 +134,17 @@ describe('ProductSelectorShellComponent', () => {
 
   it('onInit', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => stringEmpty);
-    spyOn(component as any, 'setPrimaryButtonText').and.callFake(() => {});
-    spyOn(component as any, 'setTrimbleId').and.callFake(() => {});
-    spyOn(component as any, 'setError').and.callFake(() => {});
+    spyOn(component as any, 'setPrimaryButtonText');
+    spyOn(component as any, 'setTrimbleId');
+    spyOn(component as any, 'setError');
+    spyOn((component as any).productStore, 'dispatch');
 
     component.ngOnInit();
 
     expect(UserConfig.setBoundObject).toHaveBeenCalledTimes(1);
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
+    expect((component as any).setError).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
   });
 

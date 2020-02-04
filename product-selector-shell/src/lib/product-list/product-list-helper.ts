@@ -16,6 +16,7 @@ import {
   PropertyDataOptions,
   AdditionalString
 } from '@contentselectorworkspacenew/ps/util';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 export class ProductListHelper {
   private static controlTypeEnum: typeof ControlType = ControlType;
@@ -48,10 +49,17 @@ export class ProductListHelper {
       dataService
     );
 
+    const elementHasCorrectCategory =
+      UserConfig.category === util.pumpCategory
+        ? util.pumpsCategories.includes(
+            parsedEditProduct.category.toLocaleUpperCase()
+          )
+        : util.valvesCategories.includes(
+            parsedEditProduct.category.toLocaleUpperCase()
+          );
     if (
       !parsedEditProduct ||
-      (parsedEditProduct &&
-        parsedEditProduct.manufacturerName === util.noPropValue)
+      (parsedEditProduct && !elementHasCorrectCategory)
     ) {
       return null;
     }
