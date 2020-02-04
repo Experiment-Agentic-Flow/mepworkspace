@@ -11,8 +11,7 @@ import * as _ from 'lodash';
 import {
   Manufacturer,
   FilterItem,
-  Value,
-  DataAccessMsdsService
+  Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
@@ -60,8 +59,7 @@ export class FiltersComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productStore: Store<fromPSState.ProductsState>,
-    private readonly filterService: FiltersService,
-    private readonly dataService: DataAccessMsdsService
+    private readonly filterService: FiltersService
   ) {
     this.searchButton = {
       icon: 'assets/search-icon.svg',

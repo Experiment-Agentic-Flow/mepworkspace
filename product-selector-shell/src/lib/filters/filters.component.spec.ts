@@ -83,10 +83,6 @@ describe('FiltersComponent', () => {
       ],
       declarations: [FiltersComponent],
       providers: [
-        {
-          provide: 'msdsApiUrl',
-          useValue: ''
-        },
         provideMockStore({
           initialState: FiltersComponentDataMocks.mockedState
         })
