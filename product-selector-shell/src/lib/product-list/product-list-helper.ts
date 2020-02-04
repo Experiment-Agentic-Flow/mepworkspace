@@ -16,7 +16,7 @@ import {
   PropertyDataOptions,
   AdditionalString
 } from '@contentselectorworkspacenew/ps/util';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 export class ProductListHelper {
   private static controlTypeEnum: typeof ControlType = ControlType;
