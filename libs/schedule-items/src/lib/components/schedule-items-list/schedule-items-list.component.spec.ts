@@ -237,7 +237,7 @@ describe('ScheduleItemsListComponent', () => {
       expect(scheduleItemsFacade.saveScheduleItemType).not.toHaveBeenCalled();
     });
 
-    it('should force close of item type editor on "Enter" keypress when a value has been entered that already exists', () => {
+    it('should force close the item type editor on "Enter" keypress once a value has been selected', () => {
       const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
@@ -250,7 +250,7 @@ describe('ScheduleItemsListComponent', () => {
       }
 
       // Act
-      subject.lookupColumnOptions.onEnterKey({event: { target: { value: 'existing item' }}});
+      subject.lookupColumnOptions.onSelectionChanged({ component: { _options: { opened: true }}});
 
       // Assert
       expect(subject.scheduleItemsGrid.instance.closeEditCell).toHaveBeenCalled();
