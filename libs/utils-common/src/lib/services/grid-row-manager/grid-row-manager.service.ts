@@ -191,7 +191,6 @@ export class GridRowManagerService<T extends { id: string }> {
     if (this.editingRowIndex !== -1) {
       this.dataGrid.instance.cancelEditData();
     }
-
     this.dataGrid.instance.deleteRow(targetIndex);
 
     return id;
@@ -240,7 +239,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   /**
   * Fires on every cell change if validation was successful.
-  * Note: This event will always fire for a new row that is being edited regardless of if "required" validations have failed as we purposely bypass them.
+  * Note: This event will always fire for a new row that has been edited regardless of if "required" validations fail as we purposely bypass them.
   */
   private onRowUpdating = (e) => {
     // Don't save if this is a new row and all the required fields have not been filled.
@@ -264,12 +263,21 @@ export class GridRowManagerService<T extends { id: string }> {
     }
   }
 
+  /**
+   * Fired when a row is removed from the grid. 
+   * The grid uses the datasource "key" value to perform deletes. When bound directly to an array this "key" value is the underlying data object in the array.
+   * Refreshing the datasource replaces the underlying items and the grid fails to delete as the object equality has changed.
+   * For now we can double check the underlying collection and manually remove if it wasn't already. Alternatively we could use a dx array store specifying 
+   * the id field as the key and and manage the data updates using the store interface.
+   */
   private onRowRemoved = (e) => {
     if (e.key['inserted'] && !this.newRowModel.areAllRequiredFieldsValid) {
       this.newRowModel.reset();
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
+      const deleteIndex = this.gridItems.findIndex(x=> x.id === e.data.id);
+      if(deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
       this.deletedRow.next(e.key);
     }
   }
@@ -307,7 +315,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Stream that identifies when a newly added row has finished editing so that the "inserted" flag can be removed resulting in the row 
+   * Identifies when a newly added row has finished editing so that the "inserted" flag can be removed resulting in the row 
    * being sorted as per the other items in the grid. 
    * As we don't have a specific action for this we are assuming that if the user stops editing and does not edit again within a 1/4 second 
    * that they have finished.
@@ -327,7 +335,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Stream that automatically adds another new row after the current new row has been emitted.
+   * Automatically adds another new row after the current new row has been emitted.
    * The new row will be scrolled into view.
   */
   private setupAutoAddStream() {
@@ -346,7 +354,7 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Stream that automatically puts a newly added row into edit mode unless configured otherwsie.
+   * Automatically puts a newly added row into edit mode unless configured otherwsie.
   */
   private setupAutoEditStream() {
     this.dataGrid.onContentReady.pipe(
@@ -362,30 +370,29 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Stream that waits for initialization to have completed before setting the datasource.
+   * Wait for initialization to complete before setting the datasource.
    * Items within the datasource are replaced instead of the datasource being replaced outright to 
    * preserve the adding / editing row.
   */
   private setupDatasourceUpdateStream() {
     this.dataSourceUpdate$.pipe(
       audit(_ => this.initalized$.pipe(take(1))),
-      map(data => _.cloneDeep(data))
+      map(items => _.cloneDeep(items)),
     )
       .subscribe(items => {
         if (!this.dataGrid.dataSource) {
-          this.dataGrid.dataSource = items;
+          this.dataGrid.dataSource = this.gridItems = items;
         }
         else {
           for (let i = 0; i <= items.length - 1; i++) {
-            if (this.editingRowId === items[i].id) { continue; } // Don't overwrite the currently editing row, need to deal with concurrency.
+            if (this.editingRowId === items[i].id) { continue; } // Never overwrite the currently editing row.
 
             const index = this.gridItems.findIndex(x => x.id === items[i].id);
-            if (index === -1) { continue; } // Don't add items we don't know about, need to deal with concurrency.
+            if (index === -1) continue;  // Don't add items we don't know about, need to deal with concurrency and also rollback of deleted.
 
-            this.dataGrid.dataSource[index] = items[i];
+            this.gridItems[index] = items[i];
           }
         }
-        this.gridItems = <any>this.dataGrid.dataSource.valueOf();
 
         if (this.config.autoAddNewRow && !this.newRowModel.key) {
           this.newRowModel.reset();
