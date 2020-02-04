@@ -1471,32 +1471,32 @@
         }
       }
     },
-    "designsuite-prodesign": {
+    "prodesign": {
       "projectType": "application",
       "schematics": {
         "@nrwl/angular:component": {
           "style": "scss"
         }
       },
-      "root": "apps/designsuite/prodesign",
-      "sourceRoot": "apps/designsuite/prodesign/src",
+      "root": "apps/prodesign",
+      "sourceRoot": "apps/prodesign/src",
       "prefix": "hcworkspace",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
           "options": {
-            "outputPath": "dist/apps/designsuite/prodesign",
-            "index": "apps/designsuite/prodesign/src/index.html",
-            "main": "apps/designsuite/prodesign/src/main.ts",
-            "polyfills": "apps/designsuite/prodesign/src/polyfills.ts",
-            "tsConfig": "apps/designsuite/prodesign/tsconfig.app.json",
+            "outputPath": "dist/apps/prodesign",
+            "index": "apps/prodesign/src/index.html",
+            "main": "apps/prodesign/src/main.ts",
+            "polyfills": "apps/prodesign/src/polyfills.ts",
+            "tsConfig": "apps/prodesign/tsconfig.app.json",
             "aot": false,
             "assets": [
-              "apps/designsuite/prodesign/src/favicon.ico",
-              "apps/designsuite/prodesign/src/assets"
+              "apps/prodesign/src/favicon.ico",
+              "apps/prodesign/src/assets"
             ],
             "styles": [
-              "apps/designsuite/prodesign/src/styles.scss",
+              "apps/prodesign/src/styles.scss",
               "./node_modules/@trimbleinc/modus-framework/dist/modus.min.css"
             ],
             "scripts": []
@@ -1505,8 +1505,8 @@
             "production": {
               "fileReplacements": [
                 {
-                  "replace": "apps/designsuite/prodesign/src/environments/environment.ts",
-                  "with": "apps/designsuite/prodesign/src/environments/environment.prod.ts"
+                  "replace": "apps/prodesign/src/environments/environment.ts",
+                  "with": "apps/prodesign/src/environments/environment.prod.ts"
                 }
               ],
               "optimization": true,
@@ -1536,40 +1536,40 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "designsuite-prodesign:build"
+            "browserTarget": "prodesign:build"
           },
           "configurations": {
             "production": {
-              "browserTarget": "designsuite-prodesign:build:production"
+              "browserTarget": "prodesign:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "designsuite-prodesign:build"
+            "browserTarget": "prodesign:build"
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "apps/designsuite/prodesign/tsconfig.app.json",
-              "apps/designsuite/prodesign/tsconfig.spec.json"
+              "apps/prodesign/tsconfig.app.json",
+              "apps/prodesign/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**",
-              "!apps/designsuite/prodesign/**"
+              "!apps/prodesign/**"
             ]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "apps/designsuite/prodesign/src/test.ts",
-            "tsConfig": "apps/designsuite/prodesign/tsconfig.spec.json",
-            "karmaConfig": "apps/designsuite/prodesign/karma.conf.js",
-            "polyfills": "apps/designsuite/prodesign/src/polyfills.ts",
+            "main": "apps/prodesign/src/test.ts",
+            "tsConfig": "apps/prodesign/tsconfig.spec.json",
+            "karmaConfig": "apps/prodesign/karma.conf.js",
+            "polyfills": "apps/prodesign/src/polyfills.ts",
             "styles": [],
             "scripts": [],
             "assets": []
@@ -1577,29 +1577,29 @@
         }
       }
     },
-    "designsuite-prodesign-e2e": {
-      "root": "apps/designsuite/prodesign-e2e",
+    "prodesign-e2e": {
+      "root": "apps/prodesign-e2e",
       "projectType": "application",
       "architect": {
         "e2e": {
           "builder": "@angular-devkit/build-angular:protractor",
           "options": {
-            "protractorConfig": "apps/designsuite/prodesign-e2e/protractor.conf.js",
-            "devServerTarget": "designsuite-prodesign:serve"
+            "protractorConfig": "apps/prodesign-e2e/protractor.conf.js",
+            "devServerTarget": "prodesign:serve"
           },
           "configurations": {
             "production": {
-              "devServerTarget": "designsuite-prodesign:serve:production"
+              "devServerTarget": "prodesign:serve:production"
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": "apps/designsuite/prodesign-e2e/tsconfig.e2e.json",
+            "tsConfig": "apps/prodesign-e2e/tsconfig.e2e.json",
             "exclude": [
               "**/node_modules/**",
-              "!apps/designsuite/prodesign-e2e/**"
+              "!apps/prodesign-e2e/**"
             ]
           }
         }
