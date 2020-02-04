@@ -15,6 +15,7 @@ describe('ScheduleItemsListComponent', () => {
       scheduleItems$: of([]),
       scheduleItemTypes$: of([]),
       loadAll() { },
+      addScheduleItem() { },
       saveScheduleItem() { },
       deleteScheduleItem() { }
     };
@@ -264,7 +265,7 @@ describe('ScheduleItemsListComponent', () => {
       gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
       const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-      const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'saveScheduleItem').and.callFake(() => { });
+      const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'addScheduleItem').and.callFake(() => { });
 
       TestBed.createComponent(ScheduleItemsListComponent);
 
@@ -327,7 +328,6 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should pass if the symbol being entered has not been used', async () => {
-
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
@@ -337,7 +337,6 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should fail if the symbol being entered has previously been used including whitespace', async () => {
-
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
       subject.scheduleItemsGrid = <any>{ dataSource: [{ id: '1', symbol: 'symbol-a' }] };
