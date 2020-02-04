@@ -276,7 +276,7 @@ export class GridRowManagerService<T extends { id: string }> {
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
-      const deleteIndex = this.gridItems.findIndex(x=> x.id === e.data.id);
+      const deleteIndex = this.gridItems.findIndex(x=> x.id === e.key.id);
       if(deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
       this.deletedRow.next(e.key);
     }
@@ -289,14 +289,17 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.reset();
       this.gridItems.pop()
     }
-    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
-      setTimeout(() => { // Delay to allow cell edit to have finished before evaluating the editing row index.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
-        if (this.editingRowIndex === adjacentRowIndex) {
+     // Editing a new row using the tab key to move between cells will when valid, create another new row. 
+     // The below is to start edit of that subsequent new row when the user presses enter.
+     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
+      const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands, it would be -1 at the point of evaluation.
+      setTimeout(() => { // Delay to allow cell edit to finish.
+        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
+        if(lastEditedIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10);
+          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
         }
-      }, 50);
+      }, 200);
     }
   }
 
