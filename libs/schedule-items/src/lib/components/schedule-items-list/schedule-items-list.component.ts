@@ -65,8 +65,6 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-
-
     this.gridService.rowAdded$.pipe(
       takeWhile(() => this.alive)
     )
@@ -111,8 +109,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       symbol: null,
       description: null,
       laborHours: 0.000,
-      unitPrice: 0.00, 
-      isUsed: false,    
+      unitPrice: 0.00,
+      isUsed: false,
       itemTypeId: null,
       quantityType: QuantityType.countBased,
       quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
@@ -122,8 +120,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   deleteRow = (e) => {
-    if (!e.row.key.isUsed)
-    {
+    if (!e.row.key.isUsed) {
       this.gridService.deleteRow(e.row.key.id);
     }
   }
@@ -134,7 +131,9 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onKeyPress = (e) => {
-    if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+    if (e.event.key === 46) { // Delete key
+      e.event.preventDefault();
+    }
   }
 
   onRowPrepared(e) {
@@ -214,6 +213,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     const localizedType = this.quantityTypes.find(type => type.id === quantityType);
     return localizedType ? localizedType.description : '';
   }
+
   exportToExcel() {
     this.scheduleItemsGrid.instance.exportToExcel(false);
   }
