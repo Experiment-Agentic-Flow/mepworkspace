@@ -307,7 +307,7 @@
     "code": "Item Code",
     "description": "Description",
     "takeOffUnit": "Unit",
-    "formulaId": "Description",
+    "formulaId": "Formula",
     "costTypes": "Cost Category",
     "placeHolders": {
       "code": "Specify a code...",
