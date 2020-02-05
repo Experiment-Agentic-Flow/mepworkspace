@@ -37,6 +37,10 @@ export class ScheduleItemsFacade {
     this.SelectedScheduleItems.next(items);
   }
 
+  unassignedScheduleItemsLoaded$ = this.store.pipe(
+    select(scheduleItemsQuery.getUnassignedScheduleItemsLoaded),
+  );
+
   constructor(private store: Store<ScheduleItemsPartialState>) { }
 
   loadAll() {
@@ -46,6 +50,10 @@ export class ScheduleItemsFacade {
 
   loadUnassignedScheduleItems() {
     this.store.dispatch(ScheduleItemActions.loadUnassignedScheduleItems());
+  }
+
+  resetUnassignedScheduleItems() {
+    this.store.dispatch(ScheduleItemActions.resetUnassignedScheduleItems());
   }
 
   addScheduleItem(scheduleItem: ScheduleItem) {
