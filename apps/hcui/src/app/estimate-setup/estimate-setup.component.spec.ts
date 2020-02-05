@@ -43,6 +43,13 @@ describe('EstimateSetupComponent', () => {
     { path: 'drawings', component: FakeComponent }
   ];
 
+  const scheduleItemsFacadeStub = <any>{
+    unassignedScheduleItems$: of([]),
+    loadUnassignedScheduleItems() { },
+    setSelectedScheduleItems() { },
+    SelectedScheduleItems$: of([])
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule.withRoutes(routes),
@@ -57,7 +64,8 @@ describe('EstimateSetupComponent', () => {
         { provide: LoggerConfigService, useValue: {}},
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         DataPersistence,
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
       declarations: [EstimateSetupComponent, FakeComponent]
     });

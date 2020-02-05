@@ -22,7 +22,6 @@
   color: white;
   text-align: center;
   z-index: 1000;
-  left: calc(50% - 95px);
 }
 
 .speech-bubble-overlay {
