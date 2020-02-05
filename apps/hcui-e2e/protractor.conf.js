@@ -23,8 +23,8 @@ exports.config = {
     UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts',
     GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
     Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-    Systems: './src/**/systems/*.e2e-spec.ts',
-    Closeout: './src/**/closeout/*.e2e-spec.ts'
+    Systems: './src/**/systems/specs/*.e2e-spec.ts',
+    Closeout: './src/**/closeout/specs/*.e2e-spec.ts'
   },
 
   capabilities: {
