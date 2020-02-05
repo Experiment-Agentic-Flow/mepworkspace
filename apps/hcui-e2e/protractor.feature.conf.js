@@ -17,7 +17,8 @@ exports.config = {
     // './src/**/spec01-add-schedule-items-tests.e2e-spec.ts',
     // './src/**/spec02-add-item-types-tests.e2e-spec.ts',
     // './src/**/closeout/specs/*.e2e-spec.ts',
-    './src/**/spec0-reset-region-settings-test.e2e-spec.ts'
+    //'./src/**/spec0-reset-region-settings-test.e2e-spec.ts',
+    './performanceTests/sample-advanced-API-performance-test.e2e-spec.ts'
   ],
 
    suites: {
@@ -89,8 +90,8 @@ exports.config = {
       //w3c: true,
       args: [
         "--disable-gpu",
-        '--start-maximized'
-        //'--headless'
+        '--start-maximized',
+        '--headless'
       ]
     },
   },
