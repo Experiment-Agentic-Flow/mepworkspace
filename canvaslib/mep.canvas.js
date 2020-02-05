@@ -33787,7 +33787,7 @@ var MEPCanvas = (function(self) {
       if(event && event.button)
         button = event.button;
 
-      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1 || self.mode.name === self.MODES.pan);
+      let allowed = !isPatternSearch() && !self.hasTarget && button !== 2 && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1 || self.mode.name === self.MODES.pan);
 
       return allowed;
     };
