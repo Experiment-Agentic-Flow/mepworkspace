@@ -14,7 +14,15 @@ export class LuckinsStateService extends StateService {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.summaryPricedItems$ = summaryFacade.pricedItems$.pipe(
-      map(pricedItems => pricedItems.map(item => <any>{ tsiItemCode: item.fittingId, price: item.price }))
+      map(pricedItems => {
+        //map that into a list with distinct values (if the same item was added two times in take-off,
+        //summaryFacade.pricedItems keeps them in two objects)
+        const result = pricedItems.map(item => <any>{ tsiItemCode: item.fittingId, price: item.price });
+        return result.filter(function(item, index) {
+          const duplicateItem = result.find(t => t.tsiItemCode === item.tsiItemCode);
+          return result.indexOf(duplicateItem) === index;
+        });
+      })
     );
   }
 }
