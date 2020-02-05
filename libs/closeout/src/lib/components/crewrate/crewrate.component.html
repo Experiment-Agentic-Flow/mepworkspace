@@ -17,8 +17,8 @@
           <dxi-validation-rule type="required" message="{{t('laborTab.descriptionRequired')}}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+        <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="numericCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, format: '###0'}">
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
             message="{{t('quantityMessage')}}"></dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{t('quantityRequired')}}"></dxi-validation-rule>
@@ -69,6 +69,11 @@
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
+      </div>
+
+      <div *dxTemplate="let cell of 'numericCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{cell.text | translocoDecimal:{ minimumFractionDigits: 0, maximumFractionDigits: 0 } }}
       </div>
 
       <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"

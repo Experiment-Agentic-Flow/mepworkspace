@@ -104,7 +104,7 @@ export class CostTypeDeleteError implements Action {
 //Duplicate costtype
 export class DuplicateCostType implements Action {
   readonly type = CosttypesActionTypes.DuplicateCostType;
-  constructor(public payload: CostTypeDto) { }
+  constructor(public payload: string) { }
 }
 
 export class CostTypeDuplicated implements Action {

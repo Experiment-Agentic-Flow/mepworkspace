@@ -13,6 +13,7 @@
   <div class="row">
     <div class="col-3" *ngFor="let estimate of allEstimatesCopy | contains: estimatesFilter">
       <div  *ngIf="editedEstimateId === estimate.id && (estimateLaborChangeSaving$ | async) === true" [mepBusy]="(estimateLaborChangeSaving$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
+      <div  *ngIf="editedEstimateId === estimate.id && (isDuplicateEstimateSpinnerVisible$ | async) === true" [mepBusy]="(isDuplicateEstimateSpinnerVisible$ | async)" mepBusySize="large" mepBusyPosition="centre"></div>
       <div class="card" id="estimate{{estimate.id}}" [attr.data-test]="'estimate-name:' + estimate.name" >
         <div class="imageScaleContainer" [ngClass]="{ 'rotated-image' : (estimate.firstDrawingRotation && estimate.firstDrawingRotation % 180 != 0 ) }">
           <div>
