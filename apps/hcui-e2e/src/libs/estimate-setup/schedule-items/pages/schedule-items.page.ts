@@ -4,8 +4,8 @@ export enum ScheduleItemsGridColumns {
   Symbol = "symbol",
   Description = "description",
   ItemType = "itemTypeId",
-  Labor = "labor",
-  Price = "price",
+  Labor = "laborHours",
+  Price = "unitPrice",
   QuantityIs = "quantityType",
 };
 export class ScheduleItemsPage {
@@ -14,6 +14,7 @@ export class ScheduleItemsPage {
   allDataRows = this.scheduleItemsTable.all(by.css('tr[class^="dx-row dx-data-row "]'));
   itemTypeDropDownList = browser.element(by.css('div[class^="dx-overlay-content dx-popup-normal"]')).element(by.css('div[class="dx-popup-content"]')).element(by.css('div[role="listbox"]')).element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]'));
   allItemsInItemTypeDropDownList = this.itemTypeDropDownList.all(by.css('div[class^="dx-item dx-list-item"]'));
+  getDeleteButtonForRow(rowNumber: number): ElementFinder { return browser.element(by.id("delete-item-" + rowNumber)); }
 
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRows.get(rowNumber); }
   getAllColumnsInARow(rowNumber: number): ElementArrayFinder { return this.getRequiredRow(rowNumber).all(by.tagName('td')); }
@@ -26,10 +27,20 @@ export class ScheduleItemsPage {
     return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('div[class^="dx-invalid-message "]'));
   }
   getGridCell(rowNumber: number, column: ScheduleItemsGridColumns): ElementFinder {
-    return this.scheduleItemsTable.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
+    if (column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs) {
+      const columnNumber = this.getColumnIndex(column);
+      return this.getAllColumnsInARow(rowNumber).get(columnNumber);
+    } else {
+      return this.scheduleItemsTable.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
+    }
   }
   getItemTypeDropDownButton(rowNumber: number): ElementFinder {
     const columnNumber = this.getColumnIndex(ScheduleItemsGridColumns.ItemType);
+    return this.getAllColumnsInARow(rowNumber).get(columnNumber).element(by.css('div[class="dx-dropdowneditor-icon"]'));
+  }
+
+  getQuantityIsDropDownButton(rowNumber: number): ElementFinder {
+    const columnNumber = this.getColumnIndex(ScheduleItemsGridColumns.QuantityIs);
     return this.getAllColumnsInARow(rowNumber).get(columnNumber).element(by.css('div[class="dx-dropdowneditor-icon"]'));
   }
 
@@ -38,26 +49,25 @@ export class ScheduleItemsPage {
   }
 
   async getValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
-    if (column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs) {
-      return this.getGridInputBox(rowNumber, column).getAttribute('value');
-    } else {
-      return this.getGridCell(rowNumber, column).getText();
-    }
+    return this.getGridCell(rowNumber, column).getText();
   }
 
   async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
     const allCellValues = [];
     const keys = Object.keys(ScheduleItemsGridColumns);
     for (let i = 0; i <= keys.length - 1; i++) {
-      if (ScheduleItemsGridColumns[keys[i]] === ScheduleItemsGridColumns.ItemType || ScheduleItemsGridColumns[keys[i]] === ScheduleItemsGridColumns.QuantityIs) {
-        const cellValue = await this.getGridInputBox(rowNumber, ScheduleItemsGridColumns[keys[i]]).getAttribute('value');
-        allCellValues.push(cellValue);
-      } else {
-        const cellValue = await this.getGridCell(rowNumber, ScheduleItemsGridColumns[keys[i]]).getText();
-        allCellValues.push(cellValue);
-      }
+      const cellValue = await this.getGridCell(rowNumber, ScheduleItemsGridColumns[keys[i]]).getText();
+      allCellValues.push(cellValue);
     }
     return allCellValues;
+  }
+
+  async isItemTypeDropDownButtonDisplayed(rowNumber: number): Promise<boolean> {
+    return await this.getItemTypeDropDownButton(rowNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    })
   }
 
   async selectItemTypeFromDropDownList(rowNumber: number, itemTypeToSelect: string): Promise<void> {
@@ -98,6 +108,10 @@ export class ScheduleItemsPage {
   }
 
   async clickItemTypeDropDownButton(rowNumber: number): Promise<void> {
+    const itemTypeDropDownButtonDisplayed = await this.isItemTypeDropDownButtonDisplayed(rowNumber);
+    if (itemTypeDropDownButtonDisplayed === false) {
+      await this.clickGridCell(rowNumber, ScheduleItemsGridColumns.ItemType);
+    } else { }
     await this.getItemTypeDropDownButton(rowNumber).click();
   }
 
@@ -153,10 +167,18 @@ export class ScheduleItemsPage {
   }
 
   async tabToNextCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
+    if (gridInputBoxDisplayed === false) {
+      await this.clickGridCell(rowNumber, column);
+    } else { }
     await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
   }
 
   async acceptNewGridValueUsingEnterKey(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
     await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
+  }
+
+  async clickDeleteButton(rowNumber: number): Promise<void> {
+    await this.getDeleteButtonForRow(rowNumber).click();
   }
 }

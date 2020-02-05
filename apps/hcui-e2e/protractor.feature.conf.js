@@ -14,25 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    // './src/**/spec01-add-schedule-items-tests.e2e-spec.ts',
-    // './src/**/spec02-add-item-types-tests.e2e-spec.ts',
-    // './src/**/closeout/specs/*.e2e-spec.ts',
-    //'./src/**/spec03-changing-grouping-by-columns-tests.e2e-spec.ts',
-    // './src/**/spec07-total-price-summary-and-multi-level-grouping-tests.e2e-spec.ts',
-    // './src/**/spec08-total-labor-summary-and-multi-level-grouping-tests.e2e-spec.ts',
-    // './src/**/spec09-ungrouping-tests.e2e-spec.ts',
-    // './src/**/spec1*.e2e-spec.ts'
-    './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    //'./src/**/spec03-remove-system-tests.e2e-spec.ts',
-  ],
-
-   suites: {
-    Common: './src/**/common/specs/*.e2e-spec.ts',
-    Drawings:  './src/**/drawings/specs/*.e2e-spec.ts',
-    UngroupedPricedItems: './src/**/grouped-priced-items-tests/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/ungrouped-priced-items-tests/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-  },
+     ],
 
   capabilities: {
     'browserName': 'chrome',

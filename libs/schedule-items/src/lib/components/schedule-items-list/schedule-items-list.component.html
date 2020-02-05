@@ -30,13 +30,11 @@
       </dxi-column>
       
       <dxi-column dataField="itemTypeId" headerCellTemplate="itemTypeHeader" [width]="150" [cssClass]="'editable-cell'"
-        calculateDisplayValue="itemTypeName"
-        [editorOptions]="lookupColumnOptions">
+        calculateDisplayValue="itemTypeName" [setCellValue]="setItemTypeValue" [editorOptions]="lookupColumnOptions">
         <dxo-lookup [dataSource]="itemTypes"
-          valueExpr="id" 
-          displayExpr="name" searchMode="startswith">
+          valueExpr="id" displayExpr="name" searchMode="startswith">
         </dxo-lookup>
-        <dxi-validation-rule type="required" message="t('itemTypeRequiredValidation')"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('itemTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="laborHours" headerCellTemplate="laborHeader" cellTemplate="defaultCell"
@@ -54,15 +52,15 @@
           message="{{ t('priceRangeValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
-      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" [cssClass]="'editable-cell'"
-        [showEditorAlways]="false" [editorOptions]="{ placeholder: '' }">
+      <dxi-column dataField="quantityType" headerCellTemplate="quantityIsHeader" [cssClass]="'editable-cell'" 
+        calculateDisplayValue="quantityTypeName" [showEditorAlways]="false" [editorOptions]="{ placeholder: '' }">
         <dxo-lookup [dataSource]="quantityTypes" valueExpr="id" displayExpr="description">
         </dxo-lookup>
         <dxi-validation-rule type="required" message="{{ t('quantityTypeRequiredValidation') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
-        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
+        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="40" [minWidth]="40">
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="grid-icons">
             <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}" title="{{ t('deleteItem') }}"
@@ -91,14 +89,6 @@
         [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
-
-      <!-- <div *dxTemplate="let cell of 'itemTypeCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField">
-        <dxo-lookup [dataSource]="itemTypes" (onClosed)="onClosed($event)" (selectionChanged)="valueChanged($event)"
-          valueExpr="id" 
-          displayExpr="name">
-      </dxo-lookup>
-      </div> -->
 
     </dx-data-grid>
   </div>

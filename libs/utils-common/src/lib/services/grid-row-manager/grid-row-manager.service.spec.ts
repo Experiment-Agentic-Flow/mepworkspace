@@ -1,6 +1,7 @@
 import { TestBed, fakeAsync, tick } from "@angular/core/testing";
-import { GridRowManagerService, NewRowConfig } from "./grid-row-manager.service";
+import { GridRowManagerService } from "./grid-row-manager.service";
 import { ReplaySubject, of } from "rxjs";
+import { NewRowConfig } from "./new-row.config";
 
 describe('Grid Row Manager Service', () => {
 
@@ -43,14 +44,14 @@ describe('Grid Row Manager Service', () => {
         cancelEditData: () => { },
         deleteRow: () => { },
         getCellElement: () => { },
-        getRowElement: () => { return [{ getElementsByClassName() { return ({}) } }] },
+        getRowElement: () => [{ getElementsByClassName() { return ({}) } }],
         getRowIndexByKey: () => { },
         editCell: () => { },
         addColumn: () => { },
         columnOption: () => ({ visibleIndex: 0, validationRules: [] }),
         focus: () => { },
         refresh: () => { },
-        getScrollable: () => { ({ scrollTo() { }, scrollHeight() { } }) }
+        getScrollable: () => ({ scrollTo() { }, scrollHeight() { } }) 
       },
     };
 
@@ -269,7 +270,7 @@ describe('Grid Row Manager Service', () => {
         addedRowData.description = 'description';
         descriptionOptions.validationRules[0].validationCallback({ data: addedRowData }); // 1 of 2 fields are valid.
 
-        let descriptionUpdate = {
+        const descriptionUpdate = {
           key: { id: addedRowData.id },
           oldData: { description: null, category: null },
           newData: { description: 'description' },
@@ -313,7 +314,7 @@ describe('Grid Row Manager Service', () => {
         // Act
         // Simulate grid behavior that executes validation rule callback on edit. 
         // The current value of null is not valid but the function should return true as this is a new row.
-        let isValid = descriptionOptions.validationRules[0].validationCallback({ data: addedRowData });
+        const isValid = descriptionOptions.validationRules[0].validationCallback({ data: addedRowData });
         expect(isValid).toBeTruthy();
       });
 
@@ -425,8 +426,8 @@ describe('Grid Row Manager Service', () => {
         const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] } // callback will be overwritten.
         const typeOptions = { visibleIndex: 1, validationRules: [{ type: 'required', validationCallback: null }] }
         dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.callFake((dataField: string) => {
-          if (dataField == 'description') return descriptionOptions;
-          if (dataField == 'type') return typeOptions;
+          if (dataField === 'description') return descriptionOptions;
+          if (dataField === 'type') return typeOptions;
         });
         dataGridStub.instance.refresh = jasmine.createSpy('refresh');
 
@@ -762,7 +763,7 @@ describe('Grid Row Manager Service', () => {
       expect(isValid).toBeFalsy();
     });
 
-    it('should NOT move focus and start editing the new row after comitting a cell edit using the "Enter" key when on an existing row that is not directly next to the new row', fakeAsync(() => {
+    it('should NOT start editing the new row after comitting a cell edit using the "Enter" key when on a row that is not directly next to the new row', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -778,14 +779,14 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(200);
 
       // Assert
       expect(dataGridStub.instance.focus).not.toHaveBeenCalled();
       expect(dataGridStub.instance.editCell).not.toHaveBeenCalled();
     }));
 
-    it('should move focus and start editing the new row when after comitting a cell edit using the "Enter" key when on the row that is directly above the new row and auto add position is set to "bottom"', fakeAsync(() => {
+    it('should start editing the new row when after comitting a cell edit using the "Enter" key when on a row that is directly above the new row and and auto add position is set to "bottom"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -801,14 +802,14 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(300);
 
       // Assert
       expect(dataGridStub.instance.focus).toHaveBeenCalled();
       expect(dataGridStub.instance.editCell).toHaveBeenCalled();
     }));
 
-    it('should move focus and start editing the new row when after comitting a cell edit using the "Enter" key when on the row that is directly below the new row and auto add position is set to "top"', fakeAsync(() => {
+    it('should move start editing the new row after comitting a cell edit using the "Enter" key when on a row that is directly below the new row and auto add position is set to "top"', fakeAsync(() => {
       // Arrange
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.focus = jasmine.createSpy('focus');
@@ -824,7 +825,7 @@ describe('Grid Row Manager Service', () => {
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
-      tick(100);
+      tick(300);
 
       // Assert
       expect(dataGridStub.instance.focus).toHaveBeenCalled();
@@ -849,7 +850,7 @@ describe('Grid Row Manager Service', () => {
     it('should cancel any current edits when deleting the row', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       dataGridStub.instance.cancelEditData = jasmine.createSpy('cancelEditData');
-      dataGridStub.instance.getRowIndexByKey = () => { return 1; }
+      dataGridStub.instance.getRowIndexByKey = () => 1
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a' },
         { id: '2', description: 'item b' },
@@ -867,7 +868,7 @@ describe('Grid Row Manager Service', () => {
 
     it('should request to remove the correct row from the grid for the specified id', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-      dataGridStub.instance.getRowIndexByKey = () => { return 1; }
+      dataGridStub.instance.getRowIndexByKey = () => 1
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a' },
         { id: '2', description: 'item b' },
@@ -881,9 +882,9 @@ describe('Grid Row Manager Service', () => {
       expect(dataGridStub.instance.deleteRow).toHaveBeenCalledWith(1); // deleteRow takes the row index
     });
 
-    it('should report the delete was succesfull by returning the deleted id', () => {
+    it('should report the delete was successful by returning the deleted id', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-      dataGridStub.instance.getRowIndexByKey = () => { return 0; }
+      dataGridStub.instance.getRowIndexByKey = () => 0
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a' },
       ]);
@@ -1002,7 +1003,7 @@ describe('Grid Row Manager Service', () => {
   });
 
   describe('Hot Updates', () => {
-    it('should apply the update to the local item so that the latest changes are reflected and report the update was successfull', () => {
+    it('should apply the update to the local item so that the latest changes are reflected and report the update was successful', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
 
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
@@ -1022,7 +1023,7 @@ describe('Grid Row Manager Service', () => {
       expect(subject.dataGrid.dataSource[1].total).toEqual(10);
     });
 
-    it('should NOT apply any updates if the item for the specified id does not exist and report the update was not succesfull', () => {
+    it('should NOT apply any updates if the item for the specified id does not exist and report the update was not successful', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [
         { id: '1', description: 'item a', price: 5, quantity: 1, total: 0 }
