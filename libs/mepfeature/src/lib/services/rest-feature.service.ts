@@ -23,11 +23,22 @@ export class MepFeatureService {
     private logsFacade: LogsFacade
   ) {}
 
+  fetchFeatureFlags() {
+    this.requestFeatureFlags().subscribe(data =>  {
+      this.featureFlagsAcquired.next(true);
+      this.featureFlags.next(data);
+    });
+  }
+
   fetchFeatureFlagsByGroup(group: string) {
     this.getFeatureFlagsByGroup(group).subscribe(data => {
       this.featureFlagsAcquired.next(true);
       this.featureFlags.next(data);
     });
+  }
+
+  requestFeatureFlags(): Observable<string[]> {
+    return this.httpClient.get<string[]>(this.env.featureFlagURI + '/flags/listavailable').pipe();
   }
 
   getFeatureFlagsByGroup(group: string): Observable<string[]> {
