@@ -24,7 +24,7 @@ export class MepFeatureService {
   ) {}
 
   fetchFeatureFlags() {
-    this.requestFeatureFlags().subscribe(data =>  {
+    this.requestFeatureFlags().subscribe(data => {
       this.featureFlagsAcquired.next(true);
       this.featureFlags.next(data);
     });
