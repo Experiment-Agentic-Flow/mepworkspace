@@ -101,4 +101,11 @@ export class EstimatesFacade {
     this.EstimateDuplicatePopupVisible.next(status);
   }
 
+  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
+
+  setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
+    this.EstimateDuplicateSpinnerVisible.next(status);
+  }
+
 }

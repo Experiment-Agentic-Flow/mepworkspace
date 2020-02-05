@@ -169,9 +169,7 @@ export class EstimatesEffects {
       return this.restestimateService.duplicateEstimate(action.payload).pipe(
         mergeMap(data =>
           [
-            new EstimateDuplicated(action.payload, data),
-            new LoadEstimates(),
-            new EstimateSelected(data.id)
+            new EstimateDuplicated(action.payload, data)
           ]
         )
       )
