@@ -15,6 +15,7 @@ import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -64,6 +65,10 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
+    const scheduleItemsFacadeStub = <any>{
+      resetUnassignedScheduleItems: () => {}
+    }
+
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
       translate(){},
@@ -92,7 +97,8 @@ describe('ViewComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub}
+        { provide: TranslocoService, useFactory: () => translocoServiceStub},
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ]
     }).compileComponents();
   }));
