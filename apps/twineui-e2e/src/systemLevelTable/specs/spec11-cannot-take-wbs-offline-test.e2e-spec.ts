@@ -36,7 +36,7 @@ describe("Cannot take WBS System-Level Table offline", async () => {
     expect(await systemLevelTablePage.getCantTakeWBSOfflineModalTitle()).toBe(jsonSystemLevelTableData.cantTakeWBSOffline.title);
   });
 
-  it("Test02 - Verify the title of Cannot take WBS System-Level Table offline prompt", async () => {
+  it("Test02 - Verify the description of Cannot take WBS System-Level Table offline prompt", async () => {
     expect(await systemLevelTablePage.getCantTakeWBSOfflineModalDescription()).toBe(jsonSystemLevelTableData.cantTakeWBSOffline.description);
   });
   

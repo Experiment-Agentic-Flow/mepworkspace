@@ -42,5 +42,11 @@
   "cantTakeWBSOffline": {
     "title": "Cannot take WBS System-Level Table offline",
     "description": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be changed to offline."
+  },
+
+  "confirmDeleteWBSHierarchy": {
+    "title": "Confirm Delete WBS Hierarchy",
+    "description": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
+    "typeDeleteLabel": "Type \"delete\" to confirm"
   }
 }
