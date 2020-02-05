@@ -8,6 +8,7 @@ import { Observable, BehaviorSubject,merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
 import { Router } from '@angular/router';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({
   selector: 'mep-picklist',
@@ -24,10 +25,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
   nextLocation$: Observable<string[]>;
   canAddNewSystem$: Observable<boolean>;
 
+  selectedScheduleItems: PickListSetupViewModel[];
+
   private isModifyingSystem$ = new BehaviorSubject(false);
 
   
-  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService) {
+  constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
+    private scheduleItemsFacade: ScheduleItemsFacade) {
     this.nextLocation$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.text === 'Takeoff').map(i => i.link))
     );
@@ -44,6 +48,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     const hasUserCancelled$ = this.isModifyingSystem$.pipe(   
       map(modifying => !modifying)
     );
+
+    scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
 
     this.canAddNewSystem$ = merge(hasFinishedDeleting$, hasFinishedCreating$, hasUserCancelled$);
   }
@@ -140,6 +146,18 @@ export class PicklistComponent implements OnInit, OnDestroy {
       this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
     }
     this.isModifyingSystem$.next(isUpdate);
+  }
+
+  onMoveScheduleItems(indexOfSystem: number) {
+    this.systemSetupViewModelsForEstimateCopy[indexOfSystem].pickLists.push(...this.selectedScheduleItems);
+
+    this.picklistFacade.createSystem(this.systemSetupViewModelsForEstimateCopy);
+  }
+
+  removeDroppedScheduleItems() {
+    let droppedItems = this.selectedScheduleItems;
+
+    
   }
 
   ngOnDestroy() {

@@ -149,7 +149,7 @@
     "title": "Define your systems",
     "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
-    "addSystem":  "Add system",
+    "addSystem": "Add system",
     "addThisSystem": "Add this system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
@@ -200,7 +200,9 @@
     "descriptionPlaceholder": "Enter a description",
     "itemTypePlaceholder": "Enter an item type",
     "loadError": "Schedule items could not be loaded",
-    "saveError": "Schedule item could not be saved"
+    "saveError": "Schedule item could not be saved",
+    "exportScheduleItems": "Export schedule items",
+    "enterOrTabToCreate": "Enter or tab to create"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -292,7 +294,7 @@
       "geRequiredMessage": "General Expense is a required value",
       "overheadMessage": "Overhead must be a number between 0.001 and 99.999"
     },
-    "rentalEquipmentTab":{
+    "rentalEquipmentTab": {
       "addRentalEquipment": "Add Rental Equipment",
       "descriptionPlaceholder": "Enter a description",
       "descriptionRequired": "Description is a required value",
@@ -321,7 +323,7 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },  
+  },
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
@@ -372,7 +374,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },  
+  },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -418,7 +420,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  }, 
+  },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -454,7 +456,7 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  }, 
+  },
   "status": {
     "draft": "Draft",
     "lost": "Lost",

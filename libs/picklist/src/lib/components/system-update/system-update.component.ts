@@ -13,9 +13,13 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
   @Input() beforeSavingSystem: (systemName: string, id: string) => boolean;
   @Input() anySystemUpdating: boolean;
+  @Input() selectedScheduleItems;
+
   @Output() saveChanges: EventEmitter<SystemSetupViewModel> = new EventEmitter();
   @Output() cancelUpdate: EventEmitter<any> = new EventEmitter();
   @Output() deleteSystem: EventEmitter<string> = new EventEmitter();
+  @Output() moveScheduleItems: EventEmitter<SystemSetupViewModel> = new EventEmitter(); // Emit model we are adding schedule items to
+
   isHovering: boolean;
   scrolledRemoveBtn = false;
   systemUsed = false;
@@ -174,5 +178,16 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
 
   materialsCount(): number {
     return this.systemForEstimate.pickLists.length;
+  }
+
+  moveSelectedScheduleItems(event) {
+    console.log("Move items");
+    if(event instanceof MouseEvent) { // comes from click
+      event.stopPropagation();
+    }
+    else { // Comes from drag drop
+    }
+
+    this.moveScheduleItems.emit(this.systemForEstimate);
   }
 }

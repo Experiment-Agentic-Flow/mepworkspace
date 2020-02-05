@@ -2,6 +2,11 @@ $highlighted_bg_read_only: #FAF5DF;
 $highlighted_border_read_only: #E3DDCD;
 $text_color: #363545;
 
+#searchDataGrid {
+  position:relative;
+  height:241px;
+}
+
 #searchDataGrid ::ng-deep #bdGridView .dx-datagrid .dx-datagrid-content tr.customColor {
   background-color: $highlighted_bg_read_only;
 }
