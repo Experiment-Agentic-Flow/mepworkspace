@@ -11,7 +11,7 @@ import { ItemLists, SystemsPage } from "../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { navigateToSystemsPage } from "../../../common/utils/navigation-helper.util";
 
-describe('Spec01 - Schedule items and systems and takeoff tests', () => {
+describe('Spec05 - Schedule items and systems and takeoff tests', () => {
   const estimateName = generateUniqueName('ScheduleItemsSystemsAndTakeoffTests');
   const scheduleItemsPage = new ScheduleItemsPage();
   const estimateSetupPage = new EstimateSetupPage();

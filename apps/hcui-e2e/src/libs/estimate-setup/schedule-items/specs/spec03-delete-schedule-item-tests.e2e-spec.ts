@@ -1,12 +1,12 @@
 import { login } from "../../../authenticate/utils/login-helper.util";
-import { createNewEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
 import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
 import { addNewScheduleItem, addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
-describe('Spec01 - Delete schedule items tests ', () => {
+describe('Spec03 - Delete schedule items tests ', () => {
   const estimateName = generateUniqueName('DeleteScheduleItemsTests');
   const estimateSetUp = new EstimateSetupPage();
   const scheduleItemsPage = new ScheduleItemsPage();
@@ -21,6 +21,11 @@ describe('Spec01 - Delete schedule items tests ', () => {
       ['HWP-1', 'Description2', 'End Suction', '16.97', '4,050.00', 'Count based'],
       ['HWP-2', 'Description2', 'Vertical Inline', '4.03', '935.00', 'Count based'],
     ]);
+    done();
+  })
+
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
     done();
   })
 

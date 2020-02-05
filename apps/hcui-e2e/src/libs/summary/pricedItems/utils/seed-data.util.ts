@@ -115,7 +115,7 @@ export class SeedDataUtils {
 
   createEstimateWithMCAAUnit(name: string, estimateId: string): Promise<Estimate> {
     console.log(`Creating estimate ${name}/${estimateId}...`);
-    let today = new Date();
+    const today = new Date();
     const dd = String(today.getDate());
     const mm = String(today.getMonth() + 2); //January is 0!
     const yyyy = today.getFullYear();
