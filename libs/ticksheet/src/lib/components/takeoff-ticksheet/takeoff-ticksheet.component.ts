@@ -1270,6 +1270,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   addNewTakeoffItemChanged(event) {
     let options: AuditTrailRecord = {
+      catalog: null,
       type: null,
       fittingEntryId: null,
       quantity: 0,
@@ -1296,6 +1297,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         options.materialName = selectedFitting.materialName;
         options.itemType = selectedFitting.product;
         options.manufacturerName = selectedFitting.manufacturerName;
+        options.catalog = selectedFitting.catalog;
         const item = this.getItemById(event.fittingEntryId);
         options.itemName = item.itemName;
       }
