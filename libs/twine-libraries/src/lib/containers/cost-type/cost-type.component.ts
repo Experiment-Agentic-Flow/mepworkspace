@@ -5,12 +5,10 @@ import 'rxjs/add/operator/map';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
 import { SidePanelComponent } from '../../common/side-panel/side-panel.component';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { BsSimpleModalComponent } from '../../common/modals/bs-simple-modal.component';
 import { EditingCostTypeRow } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoService } from '@ngneat/transloco';
@@ -228,8 +226,7 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
         this.allCostTypes = costTypes.map(result => {
           let costTypeVM = new CostTypeVM();
           costTypeVM.loadFromDto(result);
-          let ec = EditingCostTypeRow.fromCostTypeVM(costTypeVM);
-          return ec;
+          return EditingCostTypeRow.fromCostTypeVM(costTypeVM);;
         });
       }
     } else {
@@ -260,39 +257,6 @@ export class CostTypeTableComponent implements OnInit, OnDestroy {
     }
   }
 
-  //uncomment it when escape new row in scope
-  // escapeNewRow(costType: CostTypeVM) {
-  //   let data = this.allCostTypes && this.allCostTypes.any(r => r.costType.id == undefined);
-  //   if (data) {
-  //     costType.pendingDelete = false;
-  //     // this.allCostTypes.remove(costType);
-  //     costType.isDeleted = true;
-  //   }
-  // }
-
-  navigateToLibrariesPage() {
-    this.router.navigate(['/libraries/cost']);
-  }
-
-  onTabKey(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.navigateToLibrariesPage();
-    }
-  }
-
-  private _keyCantUpdateModal: string = '#cantUpdateModal';
-
-  // uncomment it when settings panel in scope
-  // openSettings() {
-  //   if (this.costTypeSettingsPanel) {
-  //     this.showSettingsPanel = true;
-  //     this.costTypeSettingsPanel.show();
-  //   }
-  // }
-
-  // onCloseSettings() {
-  //   this.showSettingsPanel = false;
-  // }
 
   onNewRowDelete(costType: EditingCostTypeRow) {
     this.allCostTypes.remove(costType);
