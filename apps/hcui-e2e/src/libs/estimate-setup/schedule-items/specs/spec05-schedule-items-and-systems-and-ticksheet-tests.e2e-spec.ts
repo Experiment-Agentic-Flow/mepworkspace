@@ -1,15 +1,15 @@
-import { login } from "../../../../authenticate/utils/login-helper.util";
-import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { createNewEstimate, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../../schedule-items/pages/schedule-items.page";
-import { EstimateSetupPage } from "../../../pages/estimate-setup.page";
-import { addNewScheduleItem, addMultipleItems } from "../../../schedule-items/utils/add-edit-delete-schedule-item.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
+import { EstimateSetupPage } from "../../pages/estimate-setup.page";
+import { addNewScheduleItem, addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 import { browser } from "protractor";
-import { addSystem } from "../../../../systems/utils/add-system-helper.util";
-import { ItemLists, SystemsPage } from "../../../../systems/pages/systems.page";
-import { browserWaitUntilElementIsClickable } from "../../../../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { navigateToSystemsPage } from "../../../../common/utils/navigation-helper.util";
+import { addSystem } from "../../../systems/utils/add-system-helper.util";
+import { ItemLists, SystemsPage } from "../../../systems/pages/systems.page";
+import { browserWaitUntilElementIsClickable } from "../../../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { navigateToSystemsPage } from "../../../common/utils/navigation-helper.util";
 
 describe('Spec01 - Schedule items and systems and takeoff tests', () => {
   const estimateName = generateUniqueName('ScheduleItemsSystemsAndTakeoffTests');
