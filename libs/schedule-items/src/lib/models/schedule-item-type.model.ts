@@ -1,9 +1,7 @@
-import { OptimisticUpdate, OptimisticUpdateStatus } from "../+state/schedule-items/schedule-items.reducer";
 
-export class ScheduleItemType implements OptimisticUpdate {
+export class ScheduleItemType {
   id: string;
   name: string;
   discriminator?: string;
   estimateId?: string;
-  optimisticStatus?: OptimisticUpdateStatus;
 }
