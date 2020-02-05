@@ -173,7 +173,8 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
-    "itemLists": "Item Lists"
+    "itemLists": "Item Lists",
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
