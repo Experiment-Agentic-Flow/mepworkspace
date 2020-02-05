@@ -12,17 +12,118 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
-import { FilterItem } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { keyCodes, UtilsService } from '@contentselectorworkspacenew/es/util';
+import {
+  FilterItem,
+  Property
+} from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  keyCodes,
+  UtilsService,
+  SelectableProperties,
+  MeasureUnit
+} from '@contentselectorworkspacenew/es/util';
 import {
   SharedDevextremeTestDoublesModule,
   DxSelectBoxTestDoubleComponent
 } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import {
+  ErrorState,
+  TreeViewState,
+  SelectablePropertiesState,
+  FiltersState,
+  TrimbleIdState,
+  EditComponentState
+} from '../+state/es-shell.reducer';
 
 describe('FiltersComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    TreeView: TreeViewState;
+    SelectableProperties: SelectablePropertiesState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+    EditComponent: EditComponentState;
+  }>;
   let component: FiltersComponent;
   let fixture: ComponentFixture<FiltersComponent>;
   let inputElement: any;
+
+  const newValue = 'test_value';
+  const noDataWarning = false;
+  const testManufacturers = [
+    {
+      id: 'test_id',
+      name: 'test_name',
+      productLineList: [],
+      categories: undefined,
+      disabled: false
+    }
+  ];
+  const testSelectablePropContent: SelectableProperties = {
+    type: [
+      {
+        displayValue: 'displayValue_Type',
+        value: 'value_Type',
+        measureUnit: MeasureUnit.none,
+        sortingValue: 'sortingValue_Type',
+        disabled: false,
+        softSelected: false
+      }
+    ],
+    d1: [
+      {
+        displayValue: 'displayValue_D1',
+        value: 'value_D1',
+        measureUnit: MeasureUnit.DN,
+        sortingValue: 'sortingValue_D1',
+        disabled: false,
+        softSelected: false
+      }
+    ]
+  };
+  const testSelectablePropHeader: Property[] = [
+    {
+      propertyName: 'propertyName_1',
+      sortingPropertyName: 'sortingPropertyName_1',
+      translationKey: 'translationKey_1'
+    },
+    {
+      propertyName: 'propertyName_2',
+      sortingPropertyName: 'sortingPropertyName_2',
+      translationKey: 'translationKey_2'
+    }
+  ];
+
+  const mockedState = {
+    Error: {
+      error: newValue
+    },
+    TreeView: {
+      manufacturers: testManufacturers,
+      noContent: noDataWarning,
+      showTreeViewLoading: false
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: testSelectablePropContent,
+      selectablePropertiesHeader: testSelectablePropHeader,
+      components: [],
+      showSelectablePropertiesLoading: false,
+      noContent: false
+    },
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine',
+      fittingsList: ['test-fitting']
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
+    }
+  };
 
   const testCategories: FilterItem[] = [
     { id: 'id_coupling', name: 'test_coupling' },
@@ -34,21 +135,7 @@ describe('FiltersComponent', () => {
     { id: 'id_discipline_2', name: 'discipline_2' }
   ];
 
-  const storeMock = {
-    pipe() {
-      return of({
-        Filters: {
-          fittingsList: [],
-          discipline: 'Piping',
-          fitting: ''
-        }
-      });
-    },
-    dispatch() {}
-  };
-
   const fieldMock = { click: () => {} };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -57,15 +144,18 @@ describe('FiltersComponent', () => {
         TranslocoTestingModule
       ],
       declarations: [FiltersComponent],
-      providers: [
-        {
-          provide: Store,
-          useValue: storeMock
-        },
-        UtilsService
-      ]
+      providers: [provideMockStore({ initialState: mockedState }), UtilsService]
     }).compileComponents();
-
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        TreeView: TreeViewState;
+        SelectableProperties: SelectablePropertiesState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+        EditComponent: EditComponentState;
+      }>
+    >(Store);
     fixture = TestBed.createComponent(FiltersComponent);
 
     component = fixture.componentInstance;

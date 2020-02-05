@@ -43,6 +43,7 @@ describe('ElementSelectorShellComponent', () => {
     SelectableProperties: SelectablePropertiesState;
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
+    EditComponent: EditComponentState;
   }>;
 
   let component: ElementSelectorShellComponent;

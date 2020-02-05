@@ -22,19 +22,116 @@ import {
   noProductLinesMessage,
   noResults,
   noDataToDisplay,
-  UtilsService
+  UtilsService,
+  SelectableProperties
 } from '@contentselectorworkspacenew/es/util';
 import { Property } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 import { PropertiesTableComponentMocks } from './properties-tabel.component.mocks';
 import { QueryList } from '@angular/core';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import {
+  ErrorState,
+  TreeViewState,
+  SelectablePropertiesState,
+  FiltersState,
+  TrimbleIdState,
+  EditComponentState
+} from '../+state/es-shell.reducer';
 
 describe('PropertiesTableComponent', () => {
+  let store: MockStore<{
+    Error: ErrorState;
+    TreeView: TreeViewState;
+    SelectableProperties: SelectablePropertiesState;
+    Filters: FiltersState;
+    TrimbleId: TrimbleIdState;
+    EditComponent: EditComponentState;
+  }>;
   let component: PropertiesTableComponent;
   let fixture: ComponentFixture<PropertiesTableComponent>;
   let translate: TranslocoService;
   let errorService: ErrorHandlerService;
+
+  const newValue = 'test_value';
+  const noDataWarning = false;
+
+  const testManufacturers = [
+    {
+      id: 'test_id',
+      name: 'test_name',
+      productLineList: [],
+      categories: undefined,
+      disabled: false
+    }
+  ];
+
+  const testSelectablePropContent: SelectableProperties = {
+    type: [
+      {
+        displayValue: 'displayValue_Type',
+        value: 'value_Type',
+        measureUnit: MeasureUnit.none,
+        sortingValue: 'sortingValue_Type',
+        disabled: false,
+        softSelected: false
+      }
+    ],
+    d1: [
+      {
+        displayValue: 'displayValue_D1',
+        value: 'value_D1',
+        measureUnit: MeasureUnit.DN,
+        sortingValue: 'sortingValue_D1',
+        disabled: false,
+        softSelected: false
+      }
+    ]
+  };
+
+  const testSelectablePropHeader: Property[] = [
+    {
+      propertyName: 'propertyName_1',
+      sortingPropertyName: 'sortingPropertyName_1',
+      translationKey: 'translationKey_1'
+    },
+    {
+      propertyName: 'propertyName_2',
+      sortingPropertyName: 'sortingPropertyName_2',
+      translationKey: 'translationKey_2'
+    }
+  ];
+
+  const mockedState = {
+    Error: {
+      error: newValue
+    },
+    TreeView: {
+      manufacturers: testManufacturers,
+      noContent: noDataWarning,
+      showTreeViewLoading: false
+    },
+    SelectableProperties: {
+      selectablePropertiesContent: testSelectablePropContent,
+      selectablePropertiesHeader: testSelectablePropHeader,
+      components: [],
+      showSelectablePropertiesLoading: false,
+      noContent: false
+    },
+    Filters: {
+      discipline: 'test_discipline',
+      fitting: 'test_fitting',
+      selectedProductLine: 'test_selectedProductLine',
+      fittingsList: ['test-fitting']
+    },
+    TrimbleId: {
+      trimbleId: 'test_trimbleId'
+    },
+    EditComponent: {
+      editComponent: undefined
+    }
+  };
 
   const mockGetManufacturersAndProductLines = jasmine.createSpyObj(
     'DataAccessMsdsService',
@@ -55,7 +152,7 @@ describe('PropertiesTableComponent', () => {
       ],
       declarations: [PropertiesTableComponent],
       providers: [
-        { provide: Store, useValue: PropertiesTableComponentMocks.storeMock },
+        provideMockStore({ initialState: mockedState }),
         {
           provide: 'msdsApiUrl',
           useValue: ''
@@ -64,6 +161,16 @@ describe('PropertiesTableComponent', () => {
         ErrorHandlerService
       ]
     }).compileComponents();
+    store = TestBed.get<
+      Store<{
+        Error: ErrorState;
+        TreeView: TreeViewState;
+        SelectableProperties: SelectablePropertiesState;
+        Filters: FiltersState;
+        TrimbleId: TrimbleIdState;
+        EditComponent: EditComponentState;
+      }>
+    >(Store);
 
     jasmine.clock().uninstall();
     jasmine.clock().install();
@@ -100,18 +207,17 @@ describe('PropertiesTableComponent', () => {
         nrOfCallsForNoDisplayDataWarning,
         noDataContent
       ) => {
-        const state = {
-          selectablePropertiesContent: null,
-          selectablePropertiesHeader: null,
-          components: [],
-          showSelectablePropertiesLoading: false,
-          noContent: noDataContent
-        };
+        store.setState({
+          ...mockedState,
+          SelectableProperties: {
+            selectablePropertiesContent: null,
+            selectablePropertiesHeader: null,
+            components: [],
+            showSelectablePropertiesLoading: false,
+            noContent: noDataContent
+          }
+        });
 
-        spyOn(
-          (component as any).storeSelectableProperties,
-          'pipe'
-        ).and.returnValue(of(state));
         spyOn(component as any, 'resetDataAndTrimbleId').and.callFake(() => {});
         component.selectedProductLineId = selectedProductLineId;
         const spyWarning = spyOn(errorService, 'noDataError');
