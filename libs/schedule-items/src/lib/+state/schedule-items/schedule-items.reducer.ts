@@ -3,7 +3,7 @@ import {
   deleteScheduleItemSuccess, addScheduleItemSuccess, addScheduleItemTypeSuccess,
   addScheduleItemTypeUndo, addScheduleItemOptimistic, addScheduleItemTypeOptimistic,
   addScheduleItemUndo, unassignedScheduleItemsLoadSuccess, deleteScheduleItemOptimistic,
-  deleteScheduleItemUndo, saveScheduleItemOptimistic, saveScheduleItemSuccess, saveScheduleItemUndo
+  deleteScheduleItemUndo, saveScheduleItemOptimistic, saveScheduleItemSuccess, saveScheduleItemUndo, resetUnassignedScheduleItems
 } from './schedule-items.actions';
 import { ScheduleItem } from '../../models/schedule-item.model';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -70,8 +70,6 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
       };
     }
 
-    // *** Add Schedule Item ***
-
     case resetUnassignedScheduleItems.type: {
       return { 
         ...state,
@@ -79,6 +77,9 @@ export function scheduleItemsReducer(state = initialState, action: ScheduleItems
         unassignedScheduleItemsLoaded: false
       };
     }
+
+    // *** Add Schedule Item ***
+
     case addScheduleItemOptimistic.type: {
       if (state.scheduleItems.find(item => item.id === action.payload.id)) return state;
       const newState = {
