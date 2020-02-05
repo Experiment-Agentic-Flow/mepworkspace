@@ -28,11 +28,17 @@ export class SystemLevelTablePage {
   wbsTableSharingOption = element.all(by.css("a[id*='WBS Table Sharing']"));
   wbsMoreDeleteOption = element.all(by.css("a[id*='-item-Delete']"));
   wbsDeleteConfModal = element(by.id("dialog-wbsTypeDeleteConfirmModal"));
+  wbsDeleteConfModalTitle = element(by.id("title-wbsTypeDeleteConfirmModal"));
+  wbsDeleteConfModalDescription = element(by.id("paragraphs-wbsTypeDeleteConfirmModal"));
+  wbsTypeDeleteLabel = element(by.id("label-wbsTypeDeleteConfirmModal"));
+  wbsTypeDeleteTextInputLabel = element(by.id("logic-wbsTypeDeleteConfirmModal"));
+  wbsTypeDeleteTextInputBar = element(by.id("name-text-wbsTypeDeleteConfirmModal"));
+  wbsDeleteConfModalCancelButton = element(by.id("cancel-wbsTypeDeleteConfirmModalButton"));
+  wbsDeleteConfModalOkButton = element(by.id("ok-wbsTypeDeleteConfirmModalButton"));
   cantTakeWBSOfflineModal = element(by.id("dialog-wbsTypeCantChangeOnlineModal"));
   cantTakeWBSOfflineModalTitle = element(by.id("title-wbsTypeCantChangeOnlineModal"));
   cantTakeWBSOfflineModalDescription = element(by.id("paragraphs-wbsTypeCantChangeOnlineModal"));
   cantTakeWBSOfflineModalOkButton = element(by.id("ok-wbsTypeCantChangeOnlineModalButton"));
-  wbsDeleteConfModalOkButton = element(by.id("ok-wbsTypeDeleteConfirmModalButton"));
   snackbar = element(by.css("tr td[class='snacktext']"));
   wbsStatusText = element.all(by.className("ticons ticons status-text"));
   wbsStatusIndicator = element.all(by.css("div[id='status-indicator'][class*='line-indicator']"));
@@ -193,7 +199,6 @@ export class SystemLevelTablePage {
 
   public async clickWBSMoreDeleteOption(indexNumber: number): Promise<void> {
     await this.wbsMoreDeleteOption.get(indexNumber).click();
-    await browserWaitUntilVisibilityOf(this.wbsDeleteConfModal, SystemLevelTablePage.timeout);
   };
 
   public async getWBSStatusText(indexNumber: number): Promise<string> {
@@ -281,9 +286,53 @@ export class SystemLevelTablePage {
 
   public async getCantTakeWBSOfflineModalTitle(): Promise<string> {
     return await this.cantTakeWBSOfflineModalTitle.getText();
-  }
+  };
+
+  public async getConfirmDeleteWBSHierarchyDialogTitle(): Promise<string> {
+    return await this.wbsDeleteConfModalTitle.getText();
+  };
 
   public async getCantTakeWBSOfflineModalDescription(): Promise<string> {
     return await this.cantTakeWBSOfflineModalDescription.getText();
-  }
+  };
+
+  public async getConfirmDeleteWBSHierarchyDialogDescription(): Promise<string> {
+    return await this.wbsDeleteConfModalDescription.getText();
+  };
+
+  public async getTypeDeleteTextInputLabel(): Promise<string> {
+    return await this.wbsTypeDeleteTextInputLabel.getText();
+  };
+
+  public async isWBSDeleteConfModalDisplayed(): Promise<boolean> {
+    return await this.wbsDeleteConfModal.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isTypeDeleteTextInputBorderBottomBlue(): Promise<boolean> {
+    let result = await this.wbsTypeDeleteTextInputBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isOkButtonOnConfirmDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
+    return await this.wbsDeleteConfModalOkButton.isEnabled().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
 }
