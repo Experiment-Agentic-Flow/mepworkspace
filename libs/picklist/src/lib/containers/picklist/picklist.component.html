@@ -6,8 +6,8 @@
           <div id="txtSelectSystem" class="page-module-titles">{{ t('title') }}</div>
           <div id="txtSystemPicklists">{{ t('description') }}</div>
         </div>
-        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()" [disabled]="(canAddNewSystem$ | async) === false"
-          id="btnAddSystem"></dx-button>
+        <dx-button #btnAddSystem text="{{ 'systems.addNewSystem' | transloco }}" (onClick)="addSystem()"
+         [disabled]="((canAddNewSystem$ | async) === false) || selectedScheduleItems.length > 0" id="btnAddSystem"></dx-button>
       </div>
       
       <div class="card-body-main-no-systems" *ngIf="systemSetupViewModelsForEstimateCopy.length === 0 && !newSystemAddVisible; else showSystems">
@@ -28,7 +28,8 @@
             <mep-systemhostlist [systemsForEstimate]="systemSetupViewModelsForEstimateCopy"
               [inAddMode]="newSystemAddVisible" [mepBusy]="creating$ | async" mepBusySize="large" mepBusyPosition="centre"
               [tenantPicklistsForEstimate]="tenantPicklistsForEstimateCopy" (isUpdating)="onUpdating($event)"
-              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)">
+              (deleteSystemForEstimate)="onDeleteSystemForEstimate($event)" (saveSystem)="onSaveSystem($event)"
+              (moveScheduleItems)="onMoveScheduleItems($event)" [selectedScheduleItems]="selectedScheduleItems">
             </mep-systemhostlist>
           </div>
         </div>
@@ -46,3 +47,5 @@
       class="btn float-right" id="btnBeginTakeoff"></dx-button>
   </div>
 </div>
+
+<mep-assign-schedule></mep-assign-schedule>

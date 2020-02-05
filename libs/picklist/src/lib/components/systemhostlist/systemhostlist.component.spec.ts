@@ -10,6 +10,8 @@ import { Store } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { Discriminator } from '@hcworkspace/adminpicklist';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 
 describe('SystemhostlistComponent', () => {
@@ -201,8 +203,15 @@ describe('SystemhostlistComponent', () => {
     it('should detect name used', () => {
       const res = component.isSystemNameValid('test', 'pkp');
       expect(res).toBe(false);
-    })
+    });
 
+    it('should emit model when onMoveScheduleItems called', () => {
+
+      spyOn(component.moveScheduleItems, 'emit');
+      component.onMoveScheduleItems(0);
+
+      expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(0);
+    });
 
   });
 });

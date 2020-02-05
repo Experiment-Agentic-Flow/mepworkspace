@@ -7,7 +7,8 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ElementRef
+  ElementRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
 import { Guid } from 'guid-typescript';
@@ -17,7 +18,8 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 @Component({
   selector: 'mep-add-takeoff',
   templateUrl: './add-takeoff.component.html',
-  styleUrls: ['./add-takeoff.component.scss']
+  styleUrls: ['./add-takeoff.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddTakeoffComponent implements OnInit, OnChanges {
   @Input() isRunActive = false;
@@ -84,7 +86,8 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     priceTotal: 0,
     laborTotal: 0,
     sortOrder: null,
-    version: 0
+    version: 0,
+    catalog: ''
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -242,6 +245,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.laborTotal = 0;
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
+    this.newTakeoff.catalog = '';
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }
