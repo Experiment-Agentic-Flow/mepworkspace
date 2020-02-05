@@ -33,7 +33,7 @@ export class UnassignedScheduleItemsGuard implements CanActivate {
     return this.scheduleItemsFacade.unassignedScheduleItemsLoaded$.pipe(
       watch('wait for unassigned schedule items', 60),
       filter(loaded => loaded),
-      take(1)
+      switchMap( () => of(true) )
     )
   }
 
