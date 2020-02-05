@@ -137,7 +137,7 @@ export class PropertiesTableComponent implements OnInit {
       itemsFromAProp.instance.option('selectedItems', selectedItems);
       // let selectedItems = itemsFromAProp.instance.option('selectedItems');
       // selectedItems.push(selectionItems[0]);
-      //itemsFromAProp.onItemClick.emit();
+      // itemsFromAProp.onItemClick.emit();
 
       // this.selectDeselectElement(
       //   selectableProps[property.propertyName][0],

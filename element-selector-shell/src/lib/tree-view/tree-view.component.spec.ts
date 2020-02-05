@@ -407,17 +407,14 @@ describe('TreeViewComponent', () => {
       (component as any).handlerService = service;
       spyOn(service, 'noDataError');
       spyOn(service, 'noDisplayDataWarning');
-      (component as any).productsStore = {
-        pipe() {
-          return of({
-            manufacturers: storeManufacturers,
-            noContent: storeNoContent
-          });
-        },
-        dispatch() {}
-      };
-
-      component.ngOnInit();
+      store.setState({
+        ...mockedState,
+        TreeView: {
+          ...mockedState.TreeView,
+          manufacturers: storeManufacturers,
+          noContent: storeNoContent
+        }
+      });
 
       expect(service.noDataError).toHaveBeenCalledTimes(storeNoContent ? 1 : 0);
       expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
