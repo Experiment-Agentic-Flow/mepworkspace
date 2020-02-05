@@ -3,14 +3,11 @@ import { createNewEstimate } from "../../../estimates/utils/create-view-delete-e
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { async } from "rxjs/internal/scheduler/async";
 import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
 import { addNewScheduleItem, addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
-
-describe('Spec01-Deleting Schedule Item ', () => {
-
-  const estimateName = generateUniqueName('delete schedule');
+describe('Spec01 - Delete schedule items tests ', () => {
+  const estimateName = generateUniqueName('DeleteScheduleItemsTests');
   const estimateSetUp = new EstimateSetupPage();
   const scheduleItemsPage = new ScheduleItemsPage();
 
@@ -27,23 +24,23 @@ describe('Spec01-Deleting Schedule Item ', () => {
     done();
   })
 
-  it('Test01- Ensure that schedule item gets deleted', async () => {
+  it('Test01 ensure that schedule item gets deleted', async () => {
     await scheduleItemsPage.clickDeleteButton(0);
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(4);
   })
 
-  it('Test02 - Navigate from schedule page and ensure that the list is saved after deletion', async () => {
+  it('Test02 navigate away from schedule page and ensure that the list is saved after deletion', async () => {
     await estimateSetUp.clickDrawingsLink();
     await estimateSetUp.clickScheduleItemsLink();
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(4);
   })
 
-  it('Test03 - Ensure that blank row cannot be deleted', async () => {
+  it('Test03 ensure that blank row cannot be deleted', async () => {
     await scheduleItemsPage.clickDeleteButton(3);
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(4);
   })
 
-  it('Test04 - Delete a value from a columnn and ensure that the row is ot deleted', async () => {
+  it('Test04 delete a row and ensure that correct rows are displayed', async () => {
     await scheduleItemsPage.clickDeleteButton(0);
     expect(await scheduleItemsPage.getAllCellValuesForRow(1)).toEqual([ ' HWP-2 ', ' Description2 ', 'Vertical Inline', ' 4.030 ', ' 935.00 ', 'Count based' ]),
     expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ ' HWP-1 ', ' Description2 ', 'End Suction', ' 16.970 ', ' 4,050.00 ', 'Count based' ]);

@@ -49,11 +49,7 @@ export class ScheduleItemsPage {
   }
 
   async getValueInGridCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<string> {
-    if (column === ScheduleItemsGridColumns.ItemType || column === ScheduleItemsGridColumns.QuantityIs) {
-      return this.getGridInputBox(rowNumber, column).getAttribute('value');
-    } else {
-      return this.getGridCell(rowNumber, column).getText();
-    }
+    return this.getGridCell(rowNumber, column).getText();
   }
 
   async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
@@ -64,6 +60,14 @@ export class ScheduleItemsPage {
       allCellValues.push(cellValue);
     }
     return allCellValues;
+  }
+
+  async isItemTypeDropDownButtonDisplayed(rowNumber: number): Promise<boolean> {
+    return await this.getItemTypeDropDownButton(rowNumber).isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    })
   }
 
   async selectItemTypeFromDropDownList(rowNumber: number, itemTypeToSelect: string): Promise<void> {
@@ -104,6 +108,10 @@ export class ScheduleItemsPage {
   }
 
   async clickItemTypeDropDownButton(rowNumber: number): Promise<void> {
+    const itemTypeDropDownButtonDisplayed = await this.isItemTypeDropDownButtonDisplayed(rowNumber);
+    if (itemTypeDropDownButtonDisplayed === false) {
+      await this.clickGridCell(rowNumber, ScheduleItemsGridColumns.ItemType);
+    } else { }
     await this.getItemTypeDropDownButton(rowNumber).click();
   }
 
@@ -159,6 +167,10 @@ export class ScheduleItemsPage {
   }
 
   async tabToNextCell(rowNumber: number, column: ScheduleItemsGridColumns): Promise<void> {
+    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
+    if (gridInputBoxDisplayed === false) {
+      await this.clickGridCell(rowNumber, column);
+    } else { }
     await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.TAB);
   }
 
@@ -166,7 +178,7 @@ export class ScheduleItemsPage {
     await this.getGridInputBox(rowNumber, column).sendKeys(protractor.Key.ENTER);
   }
 
-  async clickDeleteButton(rowNumber: number) {
+  async clickDeleteButton(rowNumber: number): Promise<void> {
     await this.getDeleteButtonForRow(rowNumber).click();
   }
 }
