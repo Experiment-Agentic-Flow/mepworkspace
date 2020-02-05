@@ -22,6 +22,7 @@ export class ViewComponent implements OnInit {
   isCreateEstimatePopupVisible$: Observable<boolean>;
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
+  isDuplicateEstimateSpinnerVisible$: Observable<boolean>;
 
   editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
@@ -118,6 +119,10 @@ export class ViewComponent implements OnInit {
 
   onEstimateDuplicate(estimate: DuplicateEstimateViewModel) {
     if (estimate.duplicate) {
+      this.editedEstimateId = estimate.originalId;
+      this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
+      this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;  
+      
       this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);

@@ -165,11 +165,17 @@ export class TakeoffEffects {
   endRun$ = this.dataPersistence.fetch(TakeoffActionTypes.EndNewRun, {
     run: (action: EndNewRun, state: any) => {
       if (state.takeoff.newRun && state.takeoff.runValid) {
+
+        if(!state.takeoff.newRun.secondaryPayload.estimateId){
+          state.takeoff.newRun.secondaryPayload.estimateId = state.estimates.selectedId;
+          state.takeoff.newRun.secondaryPayload.isValid = true;
+        }
+
         const objectToSave: TakeoffDataModel = {
           groupId: state.takeoff.newRun.groupId,
           itemId: state.takeoff.newRun.itemId,
           auditType: state.takeoff.newRun.auditType,
-          primaryPayload: JSON.stringify(state.takeoff.newRun.primaryPayload),
+          primaryPayload: state.takeoff.newRun.primaryPayload ? JSON.stringify(state.takeoff.newRun.primaryPayload): "[]",
           secondaryPayload: JSON.stringify(state.takeoff.newRun.secondaryPayload)
         };
         let nextRun = null;
