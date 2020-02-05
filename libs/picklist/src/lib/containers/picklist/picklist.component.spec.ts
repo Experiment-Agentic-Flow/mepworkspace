@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -25,6 +26,12 @@ class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
+  @Input() selectedScheduleItems;
+}
+
+@Component({ selector: 'mep-assign-schedule', template: '' })
+class AssignScheduleDoubleComponent {
+ 
 }
 
 @Directive({
@@ -50,6 +57,10 @@ class BusyStubDirective {
 @Component({ template: '' })
 class FakeComponent { }
 
+const scheduleItemsFacadeStub = <any>{
+  SelectedScheduleItems$: of([])
+}
+
 describe('PicklistComponent', () => {
 
   let router: Router;
@@ -64,7 +75,9 @@ describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+        DevextremeTestDoublesModule, 
+        TranslocoTestingModule, 
+        RouterTestingModule.withRoutes(routes)
       ],     
       providers: [
         { provide: ColorSelectorService, useValue: { } },
@@ -82,9 +95,10 @@ describe('PicklistComponent', () => {
           useValue: {
             menuItems$: of([])
           } 
-        }
+        },
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
 
     router = TestBed.get(Router);
