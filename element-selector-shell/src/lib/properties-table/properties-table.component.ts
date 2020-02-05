@@ -2,7 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, ViewChildren, QueryList } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChildren,
+  QueryList,
+  AfterContentInit
+} from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
 import { DxListComponent } from 'devextreme-angular';
@@ -17,17 +23,14 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { take } from 'rxjs/operators';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-properties-table',
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
-export class PropertiesTableComponent implements OnInit {
+export class PropertiesTableComponent implements OnInit, AfterContentInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
-  editcomponentId: any;
 
   get DxListComponents() {
     return this.dxListComponents;
@@ -49,7 +52,11 @@ export class PropertiesTableComponent implements OnInit {
   selectedProductLineId: string;
   searchValuesMap: { [property: string]: string } = {};
   trySelectTimeout: any;
+
+  // edit mode
   private initialPreselection = false;
+  private editcomponentId: any;
+  private editElement: any;
 
   readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
@@ -64,7 +71,7 @@ export class PropertiesTableComponent implements OnInit {
     private readonly editComponentStore: Store<fromESState.EditComponentState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly service: DataAccessMsdsService,
-    private readonly utilService: UtilsService,
+    private readonly utilService: util.UtilsService,
     private readonly translate: TranslocoService
   ) {}
 
@@ -73,39 +80,25 @@ export class PropertiesTableComponent implements OnInit {
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(result => {
-        // if (result) {
-        const data = _.cloneDeep(result);
+        if (result) {
+          const data = _.cloneDeep(result);
 
-        this.properties = data.selectablePropertiesHeader;
-        this.selectableProperties = data.selectablePropertiesContent;
-        this.dataLists = data.components;
-        this.resetDataAndTrimbleId();
-        if (this.selectedProductLineId) {
-          data.noContent
-            ? this.handlerService.noDataError()
-            : this.handlerService.noDisplayDataWarning();
-        }
-        this.dataExist = !data.noContent;
-        if (Object.keys(this.selectableProperties).length > 0) {
-          this.storeTrimbleId.dispatch(
-            fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
-          );
-          if (this.initialPreselection) {
-            this.editComponentStore
-              .pipe(
-                select(fromESState.getEditComponent),
-                take(1)
-              )
-              .subscribe(editComponent => {
-                if (editComponent) {
-                  this.editcomponentId = editComponent.id;
-                  this.preselectProperties(editComponent);
-                }
-              });
-            this.initialPreselection = false;
+          this.properties = data.selectablePropertiesHeader;
+          this.selectableProperties = data.selectablePropertiesContent;
+          this.dataLists = data.components;
+          this.resetDataAndTrimbleId();
+          if (this.selectedProductLineId) {
+            data.noContent
+              ? this.handlerService.noDataError()
+              : this.handlerService.noDisplayDataWarning();
+          }
+          this.dataExist = !data.noContent;
+          if (Object.keys(this.selectableProperties).length > 0) {
+            this.storeTrimbleId.dispatch(
+              fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
+            );
           }
         }
-        //  }
       });
 
     this.storeSelectableProperties
@@ -121,40 +114,62 @@ export class PropertiesTableComponent implements OnInit {
       });
   }
 
-  preselectProperties(editComponent: any) {
-    for (const [index, property] of this.properties.entries()) {
-      const selectableProps: util.SelectableProperties = {};
-      this.utilService.populatePropertySet(
-        property,
-        editComponent,
-        selectableProps
-      );
-
-      const itemsFromAProp = this.getListComponent(index);
-      const selectionItems = this.getAvailableItems(itemsFromAProp);
-      const selectedItems = itemsFromAProp.instance.option('selectedItems');
-      selectedItems.push(selectableProps[property.propertyName][0]);
-      itemsFromAProp.instance.option('selectedItems', selectedItems);
-      // let selectedItems = itemsFromAProp.instance.option('selectedItems');
-      // selectedItems.push(selectionItems[0]);
-      // itemsFromAProp.onItemClick.emit();
-
-      // this.selectDeselectElement(
-      //   selectableProps[property.propertyName][0],
-      //   property.propertyName,
-      //   index
-      // );
+  /**
+   * after content init read edit element from store
+   */
+  ngAfterContentInit(): void {
+    if (!this.initialPreselection) {
+      return;
     }
+
+    this.editComponentStore
+      .pipe(select(fromESState.getEditComponent))
+      .subscribe(editComponent => {
+        if (!editComponent) {
+          return;
+        }
+        this.editElement = editComponent;
+        this.editcomponentId = editComponent.id;
+      });
   }
 
-  selecteazaCeva(prop, i) {
-    const itemsFromAProp = this.getListComponent(i);
-    const selectionItems = this.getAvailableItems(itemsFromAProp);
-    // itemsFromAProp.selectedItems.push(selectionItems[0]);
+  /**
+   * Preselects element in Edit mode
+   * @param event event
+   * @param property selectableProperty
+   * @param propertyIndex index of selectableProperty
+   */
+  preselectElement(event: any, property: Property, propertyIndex: number) {
+    const data: Array<util.SelectableItem> = Array.from(
+      event.component._userOptions.dataSource
+    );
 
-    const selectedItems = itemsFromAProp.instance.option('selectedItems');
-    selectedItems.push(selectionItems[0]);
-    itemsFromAProp.instance.option('selectedItems', selectedItems);
+    if (data.length < 1 || !this.initialPreselection) {
+      return;
+    }
+
+    const selectableProps: util.SelectableProperties = {};
+    this.utilService.populatePropertySet(
+      property,
+      this.editElement,
+      selectableProps
+    );
+
+    this.selectDeselectElement(
+      selectableProps[property.propertyName][0],
+      property.propertyName,
+      propertyIndex
+    );
+
+    const propertyListIndex = data.findIndex(
+      selProp =>
+        selProp.value === selectableProps[property.propertyName][0].value
+    );
+    event.component.selectItem(propertyListIndex);
+
+    if (propertyIndex === Object.keys(this.selectableProperties).length - 1) {
+      this.initialPreselection = false;
+    }
   }
 
   /**
