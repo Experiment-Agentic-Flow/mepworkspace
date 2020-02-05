@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '../../models/canvasCommand';
 
@@ -12,7 +12,7 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
   @Input() filter: TOOL_CATEGORY = null;
   @Input() keybindings: any;
   @Input() orientation: string;
-  // @Input() activeToolId: string;
+  @Input() activeCommand: CanvasCommand;
   @Input() readOnly: boolean;
 
   @Output() toolSelectedEvent = new EventEmitter<CanvasCommand>();
@@ -37,13 +37,32 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes: { [propKey: string]: SimpleChange }) {
     if (this.filter) {
       this.tools = this.filterTools(this.filter);
     }
-    // if (this.activeToolId !== this.localActiveToolId) {
-    //   this.localActiveToolId = this.activeToolId;
-    // }
+    for (const propName in changes) {
+      if (changes.hasOwnProperty(propName)) {
+        const changedProp = changes[propName];
+        if (propName === 'activeCommand') {
+          if (!changedProp.currentValue) {
+          } else if (changedProp.currentValue.command === 'changeTool') {
+            if (this.localActiveToolId) {
+              this.resetToolState(this.tools.filter(tool => tool.id === this.localActiveToolId)[0]);
+            }
+            console.log('toolchanged');
+          } else if (
+            changedProp.currentValue.command === 'cancelRun' ||
+            changedProp.currentValue.command === 'endRun'
+          ) {
+            console.log('runEndedOrCanceled');
+            if (this.localActiveToolId) {
+              this.resetToolState(this.tools.filter(tool => tool.id === this.localActiveToolId)[0]);
+            }
+          }
+        }
+      }
+    }
   }
 
   filterTools(filter: TOOL_CATEGORY) {
@@ -57,11 +76,25 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
       tool.state = !tool.state;
       tool.name = tool.state ? tool.onName : tool.offName;
       tool.cssIcon = tool.state ? tool.onCssIcon : tool.offCssIcon;
+      this.localActiveToolId = tool.state ? tool.id : null;
+    } else {
+      this.localActiveToolId = tool.id;
     }
     // create a copy so angular change detection picks it up instead of getting confused by the array reference never changing
-    this.localActiveToolId = tool.id;
+
     this.activeTool = Object.assign({}, tool);
     this.toolSelectedEvent.emit(this.activeTool);
+  }
+
+  resetToolState(tool: CanvasCommand) {
+    if (tool.type === TOOL_TYPE.toggle) {
+      // toggle tools track state to change name and icon
+      tool.state = !tool.state;
+      tool.name = tool.state ? tool.onName : tool.offName;
+      tool.cssIcon = tool.state ? tool.onCssIcon : tool.offCssIcon;
+    }
+    this.localActiveToolId = null;
+    this.activeTool = null;
   }
 
   bindKeys(tools: Array<CanvasCommand>, keybindings) {
@@ -108,11 +141,9 @@ export class ToolbarComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  ngOnDestroy(){
+  ngOnDestroy() {
     if (this.keybindings) {
       this.unbindKeys(this.tools, this.keybindings);
     }
   }
-
-  // handleKeybinding(keybinding) {}
 }
