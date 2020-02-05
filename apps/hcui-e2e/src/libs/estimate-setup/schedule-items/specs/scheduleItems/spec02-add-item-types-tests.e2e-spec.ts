@@ -1,10 +1,10 @@
-import { login } from "../../../authenticate/utils/login-helper.util";
-import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
-import { addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
+import { generateUniqueName } from "../../../../common/utils/name-helper.util";
+import { EstimateSetupPage } from "../../../pages/estimate-setup.page";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../../schedule-items/pages/schedule-items.page";
+import { addMultipleItems } from "../../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
 describe('spec02-add new item type', () => {
   const estimateName = generateUniqueName('ItemTypeTests')

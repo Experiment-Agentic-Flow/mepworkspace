@@ -245,6 +245,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.laborTotal = 0;
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
+    this.newTakeoff.catalog = null;
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }
