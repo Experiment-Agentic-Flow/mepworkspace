@@ -6,7 +6,7 @@ import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-item
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
 import { addMultipleItems, addNewScheduleItem } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
-describe('Spec01 - Edit schedule items tests', () => {
+describe('Spec04 - Edit schedule items tests', () => {
   const estimateName = generateUniqueName('EditScheduleItemsTests');
   const scheduleItemsPage = new ScheduleItemsPage();
   const estimateSetupPage = new EstimateSetupPage();

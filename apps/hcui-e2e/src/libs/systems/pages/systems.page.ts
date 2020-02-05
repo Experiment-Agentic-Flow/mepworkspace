@@ -1,5 +1,5 @@
 import { browser, by, ElementFinder } from "protractor";
-import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
 
 export enum ItemLists {
     CopperTypeL955Solder = "Copper, Type L, 95/5 Solder",
@@ -40,7 +40,7 @@ export class SystemsPage {
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
     itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]'));
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
-    
+    selectSystemsText = browser.element(by.id('txtSystemPicklists'));
 
     getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
@@ -85,8 +85,9 @@ export class SystemsPage {
         await browserWaitUntilVisibilityOf(this.removeButtonOnRemoveSystemPopUpDialogue,12000)
     }
 
-    async clickRemoveButtonOnRemoveSystemPopUpDialogue():Promise<void>{
+    async clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName: string):Promise<void>{
         await this.removeButtonOnRemoveSystemPopUpDialogue.click();
+        await browserWaitUntilInvisibilityOf(this.getRequiredSavedSystem(systemName), 120000);
     }
 
     async isRemoveThisSystemButtonDisplayed():Promise<void>{
@@ -137,7 +138,6 @@ export class SystemsPage {
         await this.inputBoxOfSelectedSystem.clear();
         await this.inputBoxOfSelectedSystem.sendKeys(newSystemName);
     }
-    selectSystemsText = browser.element(by.id('txtSystemPicklists'));
 
     async selectSystemForEditing(systemName: string): Promise<void> {
         await this.allAddedSystems.filter(async (systems) => {
@@ -216,24 +216,6 @@ export class SystemsPage {
         await this.addSystemLink.click();
         await browserWaitUntilElementIsClickable(this.createNewSystemButton, 12000);
     }
-
-    // async clickAddItemListButton(): Promise<void> {
-    //     await this.addItemListButton.click();
-    // }
-
-    // async clickItemListDropDownBox() {
-    //     await this.itemListDropDownBox.click();
-    //     await browserWaitUntilVisibilityOf(this.itemListDropDownList, 120000);
-    // }
-
-    // async selectItemList(itemList: ItemLists): Promise<void> {
-    //     await this.allItemListOptions.filter(async (itemListOption) => {
-    //         const itemListDescription = await itemListOption.getText();
-    //         return itemListDescription === itemList;
-    //     }).first().click();
-    // }
-
-
 
     async getSelectSystemsText():Promise<string>{
         return await this.selectSystemsText.getText();
