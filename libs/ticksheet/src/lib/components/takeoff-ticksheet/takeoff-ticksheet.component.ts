@@ -1285,8 +1285,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       materialName: null,
       itemType: null,
       manufacturerName: null,
-      sizeId: null,
-      catalog: null
+      sizeId: null
     };
 
     if (event.fittingEntryId) {
