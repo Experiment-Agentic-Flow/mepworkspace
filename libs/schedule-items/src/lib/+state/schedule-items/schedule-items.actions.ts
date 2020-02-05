@@ -21,6 +21,10 @@ export const scheduleItemsLoadError = createAction(
   (payload: any) => ({payload})
 );
 
+export const resetUnassignedScheduleItems = createAction(
+  '[ScheduleItems] Reset UnassignedScheduleItems',
+);
+
 export const loadUnassignedScheduleItems = createAction(
   '[ScheduleItems] Load UnassignedScheduleItems',
 );
@@ -157,6 +161,7 @@ const allScheduleItemActions = union({
   loadUnassignedScheduleItems,
   unassignedScheduleItemsLoadSuccess,
   unassignedScheduleItemsLoadError,
+  resetUnassignedScheduleItems,
 
   addScheduleItem,
   addScheduleItemOptimistic,
