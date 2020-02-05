@@ -22,15 +22,13 @@ export class AssignScheduleComponent implements OnInit {
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, private picklistFacade: PicklistsFacade) { 
     //this.unassignedScheduleItems$ = this.scheduleItemsFacade.unassignedScheduleItems$;
-    this.scheduleItemsFacade.unassignedScheduleItems$.subscribe(x => {
+    this.scheduleItemsFacade.unassignedScheduleItems$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(x => {
       this.unassignedScheduleItems = x;
       this.selectedScheduleItems = [];
       this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
     });
-
-    this.scheduleItemsFacade.unassignedScheduleItems$.pipe(takeWhile(() => this.alive)).subscribe(list => {
-      this.unassignedScheduleItems = [...list];
-    });    
 
     this.scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
   }
