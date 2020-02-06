@@ -71,7 +71,7 @@ export class EstimateViewModel implements Estimate {
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
-  mcaaLaborChosen: boolean = false;
+  mcaaLaborChosen = false;
   region: Region;
   status: estimateStatus;
 }
@@ -83,6 +83,7 @@ export class DuplicateEstimateViewModel {
   closeout: boolean;
   laborColumn: boolean;
   duplicate: boolean;
+  scheduleItemsFlagSet: boolean;
 
   constructor(id: string) {
     this.originalId = id;
