@@ -1,9 +1,9 @@
  <div class="row apply-discount" *ngIf="selectedItemsCount$ | async as count">
-  <div class="col text-left" style="padding-top: 2px" *transloco="let t; read:'summary.footer'">
+  <div class="col text-left" *transloco="let t; read:'summary.footer'">
       <span class="font-weight-bold">{{count}} {{ t('itemSelected') }}</span> (<a [routerLink]="" (click)="deselectAllSelectedItems($event)">{{ t('deselectAll') }}</a>):
       <button
         *ngIf="count>0"
-        class="ml-2 btn btn-secondary"
+        class="ml-2 t-button secondary-color --small"
         id="apply-discount-multiplier"
         data-test="apply-discount-multiplier"
         (click)="showApplyDiscountDialog($event)">
