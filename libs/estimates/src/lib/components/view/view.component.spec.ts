@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency, draft } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency, draft, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -69,6 +69,10 @@ describe('ViewComponent', () => {
       resetUnassignedScheduleItems: () => {}
     }
 
+    const licenseStub: LicenseFacade = <any> {
+      get featureScheduleItems$() { return of(true)}
+    }
+
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
       translate(){},
@@ -98,7 +102,8 @@ describe('ViewComponent', () => {
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub},
-        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseStub}
       ]
     }).compileComponents();
   }));
