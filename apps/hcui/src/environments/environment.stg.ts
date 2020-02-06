@@ -12,8 +12,8 @@ export const environment = {
     licenseURI : "https://stg-services.trimbleplatform.ninja/licenses",
     estimateURI : "https://stg-services.trimbleplatform.ninja/estimates/estimate",
     consumerURI : "https://stg-services.trimbleplatform.ninja/estimates/consumer",
-    picklistURI : "https://stg-services.trimbleplatform.ninja/estimates/picklist/v2",
-    systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system/v2",
+    picklistURI : "https://stg-services.trimbleplatform.ninja/estimates/picklist",
+    systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system",
     honeycombProductSKU : "HON-LCC-PROD-D",
     takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
     takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",
@@ -28,7 +28,7 @@ export const environment = {
     pricingUpdateURI : "https://stg-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://stg-services.trimbleplatform.ninja/mcaaweblems",
 
-    scheduleItemsURI : "https://stg-services.trimbleplatform.ninja/estimates/scheduleitem/v1",
+    scheduleItemsURI : "https://stg-services.trimbleplatform.ninja/estimates/scheduleitem",
 
     socketsURI : "wss://stg-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",

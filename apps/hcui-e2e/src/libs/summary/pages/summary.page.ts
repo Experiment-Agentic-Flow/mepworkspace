@@ -4,7 +4,7 @@ import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.ut
 export class SummaryPage {
     pricedItemsLink = browser.element(by.id('main-content')).element(by.css('[data-test="priced-items-link"]'));
     quotedItemsLink = browser.element(by.id('main-content')).element(by.css('[data-test="quoted-items-link"]'))
-    drawingsLink = browser.element(by.id('Drawings'));
+    drawingsLink = browser.element(by.id('drawings-link'));
     summaryMaterialValue = browser.element(by.css('[data-test="total-material"]'));
     priceHeader = browser.element(by.css('[data-test-header="price"]'));
     netPriceHeader = browser.element(by.css('[data-test-header="netPrice"]'));
