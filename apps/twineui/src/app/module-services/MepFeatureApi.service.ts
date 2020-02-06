@@ -6,7 +6,6 @@ import { MepFeatureApi } from "@hcworkspace/mepfeature";
 @Injectable({ providedIn: 'root' })
 export class MepFeatureApiService extends MepFeatureApi {
   sessionAcquired$: Observable<boolean>;
-  region$: Observable<string>;
 
   constructor(authFacade: AuthFacade) {
     super();
