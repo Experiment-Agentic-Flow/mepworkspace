@@ -120,6 +120,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowResizing;
   @Input() sortOrder;
   @Input() groupIndex;
+  @Input() showEditorAlways;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })
