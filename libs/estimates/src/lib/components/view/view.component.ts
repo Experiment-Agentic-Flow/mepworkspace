@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 
 @Component({
   selector: 'mep-view',
@@ -22,6 +23,7 @@ export class ViewComponent implements OnInit {
   isCreateEstimatePopupVisible$: Observable<boolean>;
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
+  isDuplicateEstimateSpinnerVisible$: Observable<boolean>;
 
   editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
@@ -39,7 +41,7 @@ export class ViewComponent implements OnInit {
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
     this.translationEstimates = translocoService.translateObject('estimates');
   }
 
@@ -51,6 +53,8 @@ export class ViewComponent implements OnInit {
   }
 
   selectEstimate(id: string) {
+    // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
+    this.scheduleItemsFacade.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
   }
 
@@ -118,6 +122,10 @@ export class ViewComponent implements OnInit {
 
   onEstimateDuplicate(estimate: DuplicateEstimateViewModel) {
     if (estimate.duplicate) {
+      this.editedEstimateId = estimate.originalId;
+      this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
+      this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;  
+      
       this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);

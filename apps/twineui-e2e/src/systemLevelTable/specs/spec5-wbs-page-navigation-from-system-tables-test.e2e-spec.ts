@@ -1,13 +1,12 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../pages/system-level-table.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { CostTypeTablePage } from "../../costTypeTable/pages/cost-type-table.page";
 import { browser, protractor } from "protractor";
 import { WBSItemsPage } from "../../wbsTable/pages/wbs-items.page";
+import { NavigateToSLTFromWBSUtil } from "../../wbsTable/util/navigation-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
-const costTypeTablePage = new CostTypeTablePage();
 const wbsItemsPage = new WBSItemsPage();
+const navigateToSLTFromWBSUtil = new NavigateToSLTFromWBSUtil();
 
 const jsonSystemLevelTableData = require('../testData/data.json');
 
@@ -32,7 +31,7 @@ describe("Navigate to a WBS from System Tables", async () => {
   });
 
   it("Test02 - WBS header row should remain to be in the expanded state upon navigating back to the System Level Table page from the WBS page by clicking on the WBS breadcrumb", async () => {
-    await wbsItemsPage.clickBreadcrumb();
+    await navigateToSLTFromWBSUtil.clickBreadcrumb();
     expect(await systemLevelTablePage.isWBSRowExpanded()).toBe(true);
   });
 
@@ -50,7 +49,7 @@ describe("Navigate to a WBS from System Tables", async () => {
   });
 
   it("Test06 - Expanding the Cost Types header row should not collapse the WBS header row which is in the expanded state", async () => {
-    await wbsItemsPage.clickBreadcrumb();
+    await navigateToSLTFromWBSUtil.clickBreadcrumb();
     await systemLevelTablePage.expandCostTypes();
     expect(await systemLevelTablePage.isWBSRowExpanded()).toBe(true);
   });

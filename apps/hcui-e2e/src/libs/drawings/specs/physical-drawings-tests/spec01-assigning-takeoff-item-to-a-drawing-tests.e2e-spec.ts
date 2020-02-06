@@ -27,9 +27,10 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
     await addPhysicalDrawings('TestDrawing1','TestDrawing2');
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)','VIC 10 90 Elbow','3/4', 78);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1500);
     await ticksheetPage.selectDrawing('TestDrawing2');
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',45);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',45);
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await estimatesPage.clickOnEstimate(estimateName);
     done();

@@ -1,4 +1,4 @@
-import { element, by } from "protractor";
+import { element, by, browser } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 export class UnitsTablePage {
@@ -13,6 +13,7 @@ export class UnitsTablePage {
   };
 
   public async clickBreadcrumb(): Promise<void> {
+    await browser.sleep(3000);
     await this.breadcrumb.click();
   };
 

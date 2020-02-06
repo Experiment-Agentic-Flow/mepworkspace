@@ -8,8 +8,8 @@ import { ProfileIconPage } from "../../profile-icon/pages/profile-icon.page";
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const profilePage = new ProfileIconPage();
 
-const jsonCostLibraryCreationData = require('../../costLibraryCreationWizard/testData/data.json')
-const jsonCostLibraryCardsData = require('../testData/data.json')
+const jsonCLCreationData = require('../../costLibraryCreationWizard/testData/data.json');
+const jsonCostLibraryCardsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 export class CostLibraryCardsPage {
@@ -39,6 +39,7 @@ export class CostLibraryCardsPage {
   defaultCLOwnerName = element.all(by.id("new-cost-libraries-card-owner-info"));
 
   costLibraryDeleteConfModal = element(by.id("dialog-costLibraryDeleteConfirmModal"));
+  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div"));
   modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
 
 

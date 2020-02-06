@@ -1,10 +1,11 @@
 import { CostLibraryCardsPage } from "../pages/cost-library-cards.page";
 import { browser } from "protractor";
-import { browserWaitUntilVisibilityOf } from "common_e2e_files/utils/browser-wait-helper.util";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
+const jsonCostLibraryCardsData = require('../testData/data.json');
 
 export class DeleteAllLibrariesUtil {
 
@@ -16,9 +17,10 @@ export class DeleteAllLibrariesUtil {
           await costLibraryCardsPage.clickCLMoreDeleteOption(0);
           await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
           await costLibraryCardsPage.clickModalDeleteButton();
+          await waitForTextToBePresentInElement(costLibraryCardsPage.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
           await browser.sleep(5000);
         };
-      };
+      }
     });
   };
 };

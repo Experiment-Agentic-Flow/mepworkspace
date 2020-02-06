@@ -1,13 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
+import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
+import { map } from 'rxjs/operators';
+import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-scheduleitems',
   templateUrl: './schedule-items.component.html',
   styleUrls: ['./schedule-items.component.scss']
 })
-export class ScheduleItemsComponent implements OnInit {
-  constructor() { }
+export class ScheduleItemsComponent {
 
-  ngOnInit() {
+  @ViewChild(ScheduleItemsListComponent, {static: false}) scheduleItemsListComponent;
+
+  showExportOption$: Observable<boolean>;
+
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade) {
+    this.showExportOption$ = this.scheduleItemsFacade.scheduleItems$.pipe(
+      map(si => si.length > 0)
+    );
+  }
+
+  exportToExcel() {
+    this.scheduleItemsListComponent.exportToExcel();
   }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild } from "@angular/core"
+import { Component, Input, ViewChild, ElementRef } from "@angular/core"
 import { TextInputLogic } from "./TextInputLogic"
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent"
 import { TranslocoService } from "@ngneat/transloco";
@@ -11,15 +11,16 @@ import { TranslocoService } from "@ngneat/transloco";
   ]
 })
 export class TextInputErrorComponent {
-    @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
-    @Input() id: string;
-    @Input() textInput: TextInputLogic;
-    // Use these if input isn't given
-    @Input() code: string;
-    @Input() args: object | string[];
-    @Input() isBubbleErrorToolTip: boolean = false;
-    @Input() focused: boolean = false;
-    @Input() hoverErrorIcon:boolean = false;
+  @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;
+  @ViewChild('bubbleErrorTooltipElement', { static: false }) bubbleErrorTooltipElement: ElementRef;
+  @Input() id: string;
+  @Input() textInput: TextInputLogic;
+  // Use these if input isn't given
+  @Input() code: string;
+  @Input() args: object | string[];
+  @Input() isBubbleErrorToolTip: boolean = false;
+  @Input() focused: boolean = false;
+  @Input() hoverErrorIcon: boolean = false;
 
   constructor(private translation: TranslocoService) { }
 
@@ -87,6 +88,17 @@ export class TextInputErrorComponent {
       return argValue;
     }
     return args;
+  }
+
+  getErrorTooltipWidth(): number {
+    if (this.bubbleErrorTooltipElement && this.bubbleErrorTooltipElement.nativeElement) {
+      const bubbleErrorTooltip = (this.bubbleErrorTooltipElement.nativeElement as HTMLElement);
+
+      if (bubbleErrorTooltip) {
+        return bubbleErrorTooltip.clientWidth / 2;
+      }
+    }
+    return 95;
   }
 
 }
