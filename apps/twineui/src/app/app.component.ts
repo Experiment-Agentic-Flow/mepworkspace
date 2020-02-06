@@ -204,6 +204,7 @@ export class AppComponent implements OnInit {
   isModal = false;
 
   // This module's modal paths
+  // TODO: Find way to load modals from feature/other modules
   private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
 
   signOut() {

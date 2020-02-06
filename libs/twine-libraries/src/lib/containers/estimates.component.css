@@ -10,6 +10,10 @@
   font-size: 14px;
 }
 
+.sort-arrow {
+  padding-left: 10px;
+}
+
 .est-row {
   height: 60px;
   cursor: pointer;
