@@ -1,10 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCardsPage } from "../pages/cost-library-cards.page";
-import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.util";
-import { browser } from "protractor";
+import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
-const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const costLibraryCreationPage = new CostLibraryCreationPage();
 
 describe("Cost library tile - Add Cost Library Button Validation", () => {
 
@@ -13,13 +12,13 @@ describe("Cost library tile - Add Cost Library Button Validation", () => {
   });
 
   afterAll(async () => {
-
+    await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - Verify that the Add Cost Library Button is enable state", async () => {
-    expect(await costLibraryCardsPage.isAddCostLibraryButtonDisplayed()).toBe(true);
-  });
+  it("Test01 - Clicking the Add Cost Library Button should take the user to the Cost Library Creation Wizard", async () => {
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
+  })
 
-  
 
 });

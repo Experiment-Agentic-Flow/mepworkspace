@@ -1,0 +1,65 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { CostLibraryCardsPage } from "../pages/cost-library-cards.page";
+import { CreateNewCostLibraryUtil } from "../../costLibraryCreationWizard/utils/create-cost-library-helper.util";
+import { ItemsPage } from "../../itemsPage/pages/items-page.page";
+import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
+import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.util";
+import { browser, protractor } from "protractor";
+
+const costLibraryCardsPage = new CostLibraryCardsPage();
+const createNewCostLibraryUtil = new CreateNewCostLibraryUtil();
+const itemsPage = new ItemsPage();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const jsonCommon = require('../../common/testData/data.json');
+describe("Cost library tile - Newly created CL State Validation", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    await createNewCostLibraryUtil.createNewCostLibrary();
+    await itemsPage.clickBreadCrumb();
+    await costLibraryCardsPage.clickCLMoreButton(0);
+    await costLibraryCardsPage.clickCLMoreDeleteOption(0);
+  });
+
+  afterEach(async () => {
+    await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
+    await costLibraryCardsPage.clickCLMoreButton(0);
+    await costLibraryCardsPage.clickCLMoreDeleteOption(0);
+    await browser.sleep(2000);
+  });
+
+  it("Test01 - Ok button on the Confirm Delete CL should not be enabled upon typing something other than 'delete'", async () => {
+    await browser.sleep(2000);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
+    expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
+  });
+
+  it("Test02 - Ok button on the Confirm Delete CL should not be enabled upon entering a empty string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys("     ");
+    expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
+  });
+
+  it("Test03 - Ok button on the Confirm Delete WBS Hierarchy should only be enabled upon entering 'delete'", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    expect(costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(true);
+  });
+
+  it("Test04 - Type delete text input field should be case insensitive", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete.toString().toUpperCase());
+    expect(costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(true);
+  });
+
+  it("Test05 - Leading and trailing spaces should be trimmed from type delete text input field", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.deleteWithLeadingTrailingSpace, protractor.Key.TAB);
+    expect(costLibraryCardsPage.getTypeDeleteTextInputFieldValue()).toBe(jsonCommon.textInput.delete);
+  });
+
+  it("Test06 - Clicking the Ok button after typing 'delete' into the type delete text input field should delete the CL Table", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await costLibraryCardsPage.clickCLDeleteConfModalOkButton();
+    await browser.sleep(2000);
+    expect(await costLibraryCardsPage.getListOfCLTile()).not.toContain(CLCreationGlobals.costLibraryName);
+  });
+});
