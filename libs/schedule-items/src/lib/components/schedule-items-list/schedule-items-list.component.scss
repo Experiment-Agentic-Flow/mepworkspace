@@ -54,3 +54,10 @@
 ::ng-deep #scheduleItemsGrid .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {
   border-color: transparent;
 }
+
+::ng-deep .disabledRow{
+  opacity: 0.5;
+}
+::ng-deep .disabledRow.dx-state-hover td {  
+    opacity: 0.5 !important;  
+}
