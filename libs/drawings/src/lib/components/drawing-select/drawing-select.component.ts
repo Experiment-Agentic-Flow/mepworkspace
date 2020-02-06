@@ -133,9 +133,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
     this.featureFlags$ = this.stateService.featureFlags$;
 
-    this.showUploadDrawing$ = combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
-      map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
-
+    this.showUploadDrawing$ = this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
   }
 
   onUploadNewDrawing() {

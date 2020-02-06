@@ -39,11 +39,11 @@ describe('Spec01 - Add new system Tests', () => {
   it('Test03 ensure that added item lists are avilable in ticksheet or takeoff - custom system', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.clickPicklistItemColumn();
-    expect(await ticksheetPage.isPicklistItemDisplayed('Copper, Type L, 95/5 Solder-Test')).toBeTruthy();
+    await ticksheetPage.clickTakeoffListSelectCell();
+    expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Test')).toBeTruthy();
   })
 
   it('Test04 ensure that item lists associated with added system are avilable in ticksheet or takeoff - pre-defined system', async () => {
-    expect(await ticksheetPage.isPicklistItemDisplayed('Cast Iron, DWV, Class 100, No-Hub-Sanitary Vent')).toBeTruthy();
+    expect(await ticksheetPage.isTakeoffListItemDisplayed('Cast Iron, DWV, Class 100, No-Hub-Sanitary Vent')).toBeTruthy();
   })
 })

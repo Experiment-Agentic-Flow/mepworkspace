@@ -58,7 +58,9 @@ class BusyStubDirective {
 class FakeComponent { }
 
 const scheduleItemsFacadeStub = <any>{
-  SelectedScheduleItems$: of([])
+  SelectedScheduleItems$: of([]),
+  unassignedScheduleItems$: of([]),
+  resetUnassignedScheduleItems: () => {}
 }
 
 describe('PicklistComponent', () => {
@@ -161,6 +163,34 @@ describe('PicklistComponent', () => {
     component.onDeleteSystemForEstimate('pkp');
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
 
+  })
+
+  describe('Begin Takeoff Button', ()=> {
+    it('should be enabled if there are no unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]);
+      
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled if there are unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+
+      // Act
+      schedItemsFacade.unassignedScheduleItems$ = of([{}]);
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeTruthy();
+    });
   })
 
   describe('Add New System Button', ()=> {

@@ -17,7 +17,7 @@ export class Libraries {
     costLibrarySectionHeader = element(by.css("div[class='section-title']"));
     defaultCostLibraryName = element(by.id("default-cost-library-card-name"));
     newlyCreatedCostLibraryName = element.all(by.id("cost-library-card-name")).last();
-    defaultCLOwnerName = element(by.id("cost-libraries-card-owner-info"));
+    defaultCLOwnerName = element.all(by.id("new-cost-libraries-card-owner-info"));
     defaultCostLibraryCard = element(by.id("default-cost-library-tile-view-card"));
     newlyCreatedCostLibraryCard = element.all(by.id("cost-library-tile-view-card")).get(0);
     newlyCreatedCostLibraryImage = element.all(by.id("cost-library-card-default-image")).get(0);
