@@ -307,7 +307,7 @@
     "code": "nl - Item Code",
     "description": "nl - Description",
     "takeOffUnit": "nl - Unit",
-    "formulaId": "nl - Description",
+    "formulaId": "nl - Formula",
     "costTypes": "nl - Cost Category",
     "placeHolders": {
       "code": "nl - Specify a code...",
@@ -340,8 +340,8 @@
   },
   "wbsRow": {
     "Unassigned_Wbs": "nl - (Unassigned)",
-    "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
-    "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
+    "incompleteHierarchyWarning": "nl - The WBS hierarchy is incomplete.",
+    "wbsAssignmentUpdateError": "nl - There was an error saving the WBS assignment."
   },
   "filterComboBox": {
     "filterByValues": "nl - Filter by Values",

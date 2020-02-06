@@ -62,7 +62,7 @@
       </dxi-column>
 
       <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" [allowResizing]="false"
-        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="30">
+        [cssClass]="'editable-cell'" cellTemplate="trashTemplate" alignment="center" [width]="40" [minWidth]="40">
         <div *dxTemplate="let data of 'trashTemplate'">
           <div class="grid-icons">
             <i class="ticons ticons-trash_outline" id="delete-item-{{data.rowIndex}}" title="{{ t('deleteItem') }}"

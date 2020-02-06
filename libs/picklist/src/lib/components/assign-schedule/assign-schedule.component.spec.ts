@@ -16,7 +16,8 @@ describe('AssignScheduleComponent', () => {
       unassignedScheduleItems$: of([]),
       loadUnassignedScheduleItems() { },
       setSelectedScheduleItems() { },
-      SelectedScheduleItems$: of([])
+      SelectedScheduleItems$: of([]),
+      resetUnassignedScheduleItems: () => {}
     };
 
     const picklistsFacadeStub = <any>{
