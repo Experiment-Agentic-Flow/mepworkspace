@@ -7,7 +7,7 @@ import {
   OnInit,
   ViewChildren,
   QueryList,
-  AfterContentInit
+  AfterViewInit
 } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import { Subscription } from 'rxjs';
@@ -29,7 +29,7 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
   templateUrl: './properties-table.component.html',
   styleUrls: ['./properties-table.component.scss']
 })
-export class PropertiesTableComponent implements OnInit, AfterContentInit {
+export class PropertiesTableComponent implements OnInit, AfterViewInit {
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
   get DxListComponents() {
@@ -76,7 +76,6 @@ export class PropertiesTableComponent implements OnInit, AfterContentInit {
   ) {}
 
   ngOnInit() {
-    this.initialPreselection = true;
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(result => {
@@ -117,17 +116,15 @@ export class PropertiesTableComponent implements OnInit, AfterContentInit {
   /**
    * after content init read edit element from store
    */
-  ngAfterContentInit(): void {
-    if (!this.initialPreselection) {
-      return;
-    }
-
+  ngAfterViewInit(): void {
     this.editComponentStore
       .pipe(select(fromESState.getEditComponent))
       .subscribe(editComponent => {
         if (!editComponent) {
+          this.initialPreselection = false;
           return;
         }
+        this.initialPreselection = true;
         this.editElement = editComponent;
         this.editcomponentId = editComponent.id;
       });
@@ -140,11 +137,19 @@ export class PropertiesTableComponent implements OnInit, AfterContentInit {
    * @param propertyIndex index of selectableProperty
    */
   preselectElement(event: any, property: Property, propertyIndex: number) {
-    const data: Array<util.SelectableItem> = Array.from(
-      event.component._userOptions.dataSource
+    if (!this.initialPreselection) {
+      return;
+    }
+    const renderedItems: Array<util.SelectableItem> = event.component.option(
+      'items'
+    );
+    const dataSource: Array<util.SelectableItem> = event.component.option(
+      'dataSource'
     );
 
-    if (data.length < 1 || !this.initialPreselection) {
+    // if the rendered items lenght doesn't match tthe datasource length
+    // it means that not all the elements in the list are rendred yet
+    if (renderedItems.length !== dataSource.length) {
       return;
     }
 
@@ -155,18 +160,25 @@ export class PropertiesTableComponent implements OnInit, AfterContentInit {
       selectableProps
     );
 
+    const elementToPreselect = selectableProps[property.propertyName][0];
     this.selectDeselectElement(
-      selectableProps[property.propertyName][0],
+      elementToPreselect,
       property.propertyName,
       propertyIndex
     );
 
-    const propertyListIndex = data.findIndex(
-      selProp =>
-        selProp.value === selectableProps[property.propertyName][0].value
+    const propertyListIndex = renderedItems.findIndex(
+      item => item.value === elementToPreselect.value
     );
+
+    if (propertyListIndex === -1) {
+      return;
+    }
+
     event.component.selectItem(propertyListIndex);
 
+    // set preselection boolean to false
+    // if all the selectable properties lists have preselection
     if (propertyIndex === Object.keys(this.selectableProperties).length - 1) {
       this.initialPreselection = false;
     }
