@@ -9,7 +9,7 @@ import { addNewRentalEquipment } from "../utils/add-edit-delete-rental-equipment
 import { calculateSubTotal, calculateTotal, calculateTotalEquipmentCost } from "../utils/calculations-helper.util";
 
 describe('Spec01 - add rental equipment tests', () => {
-  const estimateName = generateUniqueName('AddScheduleItemsTests');
+  const estimateName = generateUniqueName('AddRentalEquipmentTests');
   const closeoutPage = new CloseoutPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
 
@@ -31,7 +31,6 @@ describe('Spec01 - add rental equipment tests', () => {
   })
 
   it('FAILING !!! - Test02 ensure that new row added is saved correctly', async () => {
-    await closeoutRentalEquipmentPage.clickAddPrelimsButton();
     await addNewRentalEquipment(0, ['Test Description','7','30','Daily','15.99','8.99','5.50','7.77']);
     expect(await closeoutRentalEquipmentPage.getAllCellValuesForRow(2)).toEqual([
       'Test Description',
