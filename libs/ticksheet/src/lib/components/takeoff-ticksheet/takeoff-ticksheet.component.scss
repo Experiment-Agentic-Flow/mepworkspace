@@ -148,7 +148,7 @@
 }
 
 .noOstAddTakeoff {
-  width: 430px;
+  width: 448px;
 }
 
 .noOstTicksheet #btnSaveData,
@@ -475,4 +475,8 @@ label.quantity-label {
 
 #delete-selected-row {
   width: calc(100% - 30px);
+}
+
+#deleteTakeoffImage {
+  color: #8C8B96;
 }
