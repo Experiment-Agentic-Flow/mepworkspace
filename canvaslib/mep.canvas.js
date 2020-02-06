@@ -29789,6 +29789,7 @@ var MEPCanvas = (function(self) {
   self.removeReviewAnnotations = removeReviewAnnotations;
   self.getObjectsByGroupId = getObjectsByGroupId;
   self.svgExport = svgExport;
+  self.extractBackground = extractBackground;
 
   // simple canvas commands
   self.updateObjectStyle = updateObjectStyle;
@@ -29811,7 +29812,8 @@ var MEPCanvas = (function(self) {
       skipOffscreen: true,
       objectCaching: true,
       defaultCursor: "default",
-      centeredRotation: true
+      centeredRotation: true,
+      fireRightClick: true
     });
 
     if (options.viewport) {
@@ -29938,6 +29940,29 @@ var MEPCanvas = (function(self) {
         data: { notifyConnectedClient: true }
       });
     }
+  }
+
+  function extractBackground() {
+    // let canvasData = self.canvas.toDataURL({
+    //   format: "svg",
+    //   quality: 1
+    // });
+
+    let canvasData = self.canvas.toSVG({
+      viewBox: {
+          x: 0,
+          y: 0,
+          width: self.canvas.width,
+          height: self.canvas.height
+      }});
+
+    self.callback({
+      name: self.CALLBACK.annotationsExtracted,
+      type: "notify",
+      data: { canvasData: canvasData }
+    });
+
+    self.canvas.clear();
   }
 
   function setViewport(viewport) {
@@ -30076,6 +30101,9 @@ var MEPCanvas = (function(self) {
 
   function changeMode(mode) {
     self.canvas.fire(self.EVENTS.toggleCrosshair);
+
+    self.canvas.fire('pan:cancelled');
+
     if (self.mode.name === mode.name) {
       self.mode.name = self.MODES.select;
     } else {
@@ -31090,6 +31118,7 @@ var MEPCanvas = (function (self) {
         reviewAnnotationsDrawnCallback: 'reviewAnnotationsDrawnCallback',
         updateAnnotationReviewCallback: 'updateAnnotationReviewCallback',
         svgExportedCallback: 'svgExportedCallback',
+        annotationsExtracted: 'annotationsExtracted'
     };
 
     self.EVENTS = {
@@ -33787,7 +33816,7 @@ var MEPCanvas = (function(self) {
       if(event && event.button)
         button = event.button;
 
-      let allowed = !isPatternSearch() && !self.hasTarget && button !== 2 && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1 || self.mode.name === self.MODES.pan);
+      let allowed = !isPatternSearch() && !self.hasTarget && (!self.runInProgress || self.keys.activeCode === self.HOTKEYS.spacebar || button === 1 || self.mode.name === self.MODES.pan);
 
       return allowed;
     };
@@ -33861,8 +33890,18 @@ var MEPCanvas = (function(self) {
         }
 
         self.canvas.selection = true;
-        mouseDown = false;
+        if(event.e.button ===2){
+          self.utils.setCursors(self.CURSORS.panning, self.CURSORS.panning);
+        }
+        else{
+          mouseDown = false;
+        }
       }
+    });
+
+    self.canvas.on("pan:cancelled", function(event) {
+      mouseDown = false;
+      self.utils.setCursors(self.CURSORS.default, self.CURSORS.default);
     });
 
     self.canvas.on("mouse:wheel", event => {
