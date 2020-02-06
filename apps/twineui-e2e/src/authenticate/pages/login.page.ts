@@ -1,9 +1,9 @@
 import { by, element, browser } from 'protractor';
-import { LibrariesPage } from '../../libraries/pages/libraries.page';
 import { browserWaitUntilVisibilityOf } from '../../../../../common_e2e_files/utils/browser-wait-helper.util';
+import { CostLibraryCardsPage } from '../../costLibraryCards/pages/cost-library-cards.page';
 
 const params = browser.params;
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 
 export class LogInPage {
 
@@ -25,7 +25,7 @@ export class LogInPage {
 
   public async clickSignInButton(): Promise<void> {
     await this.signInButton.click();
-    await browserWaitUntilVisibilityOf(librariesPage.costLibrariesMoreMenuButton.last(), LogInPage.timeout);
+    await browserWaitUntilVisibilityOf(costLibraryCardsPage.costLibraryCardNames.first(), LogInPage.timeout);
   };
 
   public async logIn(): Promise<void> {
