@@ -39,10 +39,10 @@
             </div>
           </div>
         </div>
-        <button id="btnAddMaterialNew" (click)="addMaterial($event)">
-          + {{systemForEstimate.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
-        </button>
       </div>
+      <button id="btnAddMaterialNew" (click)="addMaterial($event)">
+        + {{systemForEstimate.jobItem===true ? t('systems.addCategory') : t('systems.addItemList') }}
+      </button>
 
       <div *ngIf="scheduleItemLists.length > 0" class="schedule-items-edit-list"> 
         <div class="materials-edit schedule-items-materials-edit" [ngClass]="{ 'schedule-items-divider' : itemLists.length > 0 }">{{ t('systems.scheduleItemLists') }}:</div>
