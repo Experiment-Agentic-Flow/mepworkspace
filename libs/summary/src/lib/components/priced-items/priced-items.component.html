@@ -16,8 +16,9 @@
         (onExporting)="onExporting($event)" (onExported)="onExported($event)" (onRowExpanding)="onRowExpanding($event)"
         (onRowCollapsing)="onRowCollapsing($event)" (onContentReady)="onContentReady($event)"
         (onOptionChanged)="onOptionChanged($event)" (onRowPrepared)="onRowPrepared($event)"
-        (onEditorPreparing)="onEditorPreparing($event)" (onSelectionChanged)="onSelectionChanged($event)"
-        [selectedRowKeys]="selectedPricedItems$ | async" (onToolbarPreparing)="onToolbarPreparing($event)">
+        (onCellPrepared)="onCellPrepared($event)" (onEditorPreparing)="onEditorPreparing($event)"
+        (onSelectionChanged)="onSelectionChanged($event)" [selectedRowKeys]="selectedPricedItems$ | async"
+        (onToolbarPreparing)="onToolbarPreparing($event)">
 
         <dxo-state-storing [enabled]="true" type="custom" [customLoad]="loadState" [customSave]="saveState">
         </dxo-state-storing>
@@ -32,13 +33,10 @@
         <dxo-filter-row [visible]="false" [applyFilter]="applyFilterWhen">
         </dxo-filter-row>
 
-        <dxo-export [enabled]="true" fileName="Priced items" [allowExportSelectedData]="true"
-          [customizeExcelCell]="customizeExcelCell">
-        </dxo-export>
-
         <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
 
-        <dxo-grouping [contextMenuEnabled]="false" [autoExpandAll]="false" expandMode="buttonClick"></dxo-grouping>
+        <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick"
+          [autoExpandAll]="(pickedGroups$ | async)[0] === 'sendQuoteModelSubject'"> </dxo-grouping>
 
         <dxo-summary [calculateCustomSummary]="sortForItemTypeGrouping">
 
@@ -47,10 +45,12 @@
           </dxi-group-item>
 
           <dxi-group-item column="totalLabor" summaryType="sum" displayFormat="{0}"
-          [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
+            [customizeText]="formatLaborSummaryTotal" [showInGroupFooter]="false" [alignByColumn]="true">
           </dxi-group-item>
 
-          <dxi-group-item summaryType="custom" name="itemTypeSummary"></dxi-group-item>
+          <dxi-group-item column="vendor" summaryType="custom" displayFormat="" [showInGroupFooter]="false"
+            [alignByColumn]="true">
+          </dxi-group-item>
 
         </dxo-summary>
 
@@ -59,11 +59,10 @@
 
         <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
-        <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false"></dxi-column>
+        <dxi-column type="selection" [allowReordering]="false" [allowResizing]="false" [width]="40"></dxi-column>
 
-        <dxi-column dataField="drawingName" caption="Drawing" 
-          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false"
-          [visible]="false">
+        <dxi-column dataField="drawingName" caption="Drawing" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
 
         <dxi-column dataField="system" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
@@ -74,36 +73,41 @@
           groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
         </dxi-column>
 
-        <dxi-column dataField="itemType" caption ="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
-          [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue" [sortIndex]="0"
-          sortOrder="asc" [allowSorting]="true">
+        <dxi-column dataField="itemType" caption="{{ t('itemType') }}" headerCellTemplate="defaultHeaderCell"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100"
+          [allowEditing]="false" [sortingMethod]="sortPricedItemsByItemType" [calculateSortValue]="getItemTypeSortValue"
+          [sortIndex]="0" sortOrder="asc" [allowSorting]="true">
         </dxi-column>
 
-        <dxi-column dataField="itemDescription" caption ="{{ t('itemDescription') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false">
+        <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"
+          headerCellTemplate="defaultHeaderCell" cellTemplate="itemDescriptionCell"
+          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [allowEditing]="false" [allowGrouping]="false"
+          [cssClass]="'item-description-column'">
         </dxi-column>
 
-        <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120" [allowEditing]="false"
-          [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
+        <dxi-column dataField="size" caption="{{ t('size') }}" headerCellTemplate="defaultHeaderCell"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="120" [width]="120"
+          [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" [sortIndex]="1" sortOrder="asc"
           calculateSortValue="sortableSize">
         </dxi-column>
 
-        <dxi-column dataField="manufacturer" caption ="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140" [allowEditing]="false">
+        <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140"
+          [allowEditing]="false">
         </dxi-column>
 
-        <dxi-column dataField="vendor" caption ="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell" groupCellTemplate="groupedHeaderCell"
-          [minWidth]="150" [width]="150" [allowEditing]="allowEditing$ | async" [cssClass]="isEditableClass$ | async"
-          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions" cellTemplate="defaultCellNoBold">
+        <dxi-column dataField="vendor" caption="{{ t('vendor') }}" headerCellTemplate="defaultHeaderCell"
+          groupCellTemplate="vendorQuoteGroupHeaderCell" [minWidth]="150" [width]="150"
+          [allowEditing]="allowEditing$ | async" [cssClass]="'vendor-column'" [groupIndex]="undefined"
+          [allowGrouping]="false" alignment="right" [editorOptions]="lookupColumnOptions"
+          cellTemplate="defaultCellNoBold">
           <dxo-lookup [dataSource]="vendorList" displayExpr="vendor" valueExpr="vendor">
           </dxo-lookup>
         </dxi-column>
 
-        <dxi-column dataField="quantity" caption ="{{ t('quantity') }}" headerCellTemplate="defaultHeaderCell" cellTemplate="quantityCell"
-          groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100" [allowEditing]="false"
-          [allowGrouping]="false" alignment="right">
+        <dxi-column dataField="quantity" caption="{{ t('quantity') }}" headerCellTemplate="defaultHeaderCell"
+          cellTemplate="quantityCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" [width]="100"
+          [allowEditing]="false" [allowGrouping]="false" alignment="right">
         </dxi-column>
 
         <dxi-column dataField="price" headerCellTemplate="priceHeader" cellTemplate="precisionTwoCell"
@@ -122,15 +126,15 @@
           alignment="right" [editorOptions]="{format: '#0.000', step: 0 }">
           <dxi-validation-rule type="range" min="0.000" ignoreEmptyValue="false"
             message="{{ ts('discountMultiplierGreater') }}"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="{{ ts('discountMultiplierARequiredValue') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ ts('discountMultiplierARequiredValue') }}">
+          </dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="netPrice" headerCellTemplate="netPriceHeader" cellTemplate="precisionTwoCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="80" [width]="80" [allowEditing]="allowEditing$ | async"
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.00' , step: 0 }">
-          <dxi-validation-rule type="range" min="0.00" max="99999.00"
-            message="{{ ts('netPrice') }}">
+          <dxi-validation-rule type="range" min="0.00" max="99999.00" message="{{ ts('netPrice') }}">
           </dxi-validation-rule>
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
@@ -139,8 +143,7 @@
           groupCellTemplate="groupedHeaderCell" [minWidth]="70" [width]="70" [allowEditing]="allowEditing$ | async"
           [cssClass]="isEditableClass$ | async" [allowGrouping]="false" alignment="right"
           [editorOptions]="{format: '#0.000', step: 0 }">
-          <dxi-validation-rule type="range" reevaluate="true" min="0.0"
-            message="{{ ts('laborGreater') }}">
+          <dxi-validation-rule type="range" reevaluate="true" min="0.0" message="{{ ts('laborGreater') }}">
           </dxi-validation-rule>
           <dxi-validation-rule type="numeric" reevaluate="true" message="{{ ts('laborNumber') }}"></dxi-validation-rule>
           <dxi-validation-rule type="required" reevaluate="true" message="{{ ts('laborARequiredValue') }}">
@@ -157,26 +160,52 @@
           [allowEditing]="false" [allowGrouping]="false" [allowSearch]="false" alignment="right">
         </dxi-column>
 
+        <dxi-column dataField="sendQuoteModelSubject" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="sendQuoteGroupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
+        <dxi-column dataField="originId" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
+        <dxi-column dataField="isMultipleVendorQuote" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+          groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="false">
+        </dxi-column>
+
+        <!-- <dxi-column dataField="Id" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+      groupCellTemplate="groupedHeaderCell" [allowEditing]="false" [allowSearch]="false" [visible]="true">
+    </dxi-column> -->
+
+        <dxi-column dataField="vendorQuotes" [visible]="false">
+          <!-- <dxo-lookup
+              [dataSource]="vendorquotes$ | async"
+              valueExpr="subject"
+              displayExpr="subject">
+          </dxo-lookup> -->
+        </dxi-column>
+
         <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
           {{cell.column.caption}}
         </div>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ t('price') }} ({{currencySymbol$ | async}})</div>
+          {{ t('price') }} ({{currencySymbol$ | async}})</div>
 
         <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ t('discount') }}<br> {{ ts('multiplier') }}</div>
+          {{ t('discount') }}<br> {{ ts('multiplier') }}</div>
 
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+          {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'labor' | transloco }}<br>({{ ts('hrs') }})
+        <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'labor' | transloco }}<br>({{ ts('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-            {{ 'total' | transloco }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+          {{ 'total' | transloco }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
 
-        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}<br>{{ 'labor' | transloco }}
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'total' | transloco }}<br>{{ 'labor' | transloco }}
           ({{ ts('hrs') }})
         </div>
 
@@ -188,6 +217,23 @@
         <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
           {{cell.text}}
+        </div>
+
+        <div *dxTemplate="let cell of 'itemDescriptionCell'" [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+          [ngClass]="{'multiquote-cell': cell.data['isMultipleVendorQuote']}">
+          <div class="item-description-text" title="{{cell.text}}">{{cell.text}}</div>
+          <div
+            *ngIf="cell.data['isMultipleVendorQuote'] && getGroupedColumns(cell.component).indexOf('sendQuoteModelSubject') > -1"
+            class="multiquote-tooltip">
+            Multiple Quotes
+            <div class="multiquote-tooltip-popup">
+              <strong>This item appears in multiple quotes:</strong>
+              <div *ngFor="let quotedin of cell.data['vendorQuotes']" class="multiquote-popup-list">
+                &nbsp;&nbsp;{{quotedin.subject}}
+              </div>
+            </div>
+          </div>
         </div>
 
         <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
@@ -204,7 +250,8 @@
 
         <div *dxTemplate="let cell of 'discountMultiplierCell'" [attr.data-test-row]="cell.rowIndex"
           [attr.data-test-field]="cell.column.dataField" [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}">
-          <span *ngIf="cell.data.price > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
+          <span
+            *ngIf="cell.data.price > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
         </div>
 
         <div *dxTemplate="let cell of 'quantityCell'" [attr.data-test-field]="cell.column.dataField">
@@ -219,38 +266,62 @@
           &nbsp; {{cell.text}}
         </div>
 
+        <div *dxTemplate="let cell of 'vendorQuoteGroupHeaderCell'"
+          [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
+          <dx-check-box id="selectGroupCheckbox" [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+            [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
+          </dx-check-box>
+          &nbsp;
+          {{cell.text.length > 0 ? cell.text : "No vendor"}}
+        </div>
+
+        <div *dxTemplate="let cell of 'sendQuoteGroupedHeaderCell'"
+          [attr.data-test-group-header]="cell.column.dataField" [attr.data-test-group-value]="cell.key">
+          <dx-check-box id="selectGroupCheckbox" [elementAttr]="{ class: 'dx-datagrid-checkbox-size' }"
+            [value]="isGroupSelected(cell) | async" (onValueChanged)="toggleGroupRowSelection($event.value, cell)">
+          </dx-check-box>
+          &nbsp;
+          {{ cell.text.length > 0 ? cell.text :"No quote request"}}
+        </div>
+
         <div *dxTemplate="let data of 'groupPicker'">
           <mep-grouping [selectedColumns]="pickedGroups$ | async" (selectedColumnsChange)="pickedGroups$.next($event)"
             [availableColumns]="groupPickerOptions">
           </mep-grouping>
         </div>
 
-        <div *dxTemplate="let data of 'exportButton'">
-          <button type="button" class="btn btn-special" (click)="exportToExcel()" id="priced-items-grid-export-button">
-              {{ (selectedPricedItems$ | async).length > 0 ? t('exportSelectedItems') : t('exportAllItems') }}
-          </button>
-        </div>
       </dx-data-grid>
     </div>
 
     <div class="footer" *transloco="let t; read:'summary.footer'">
+      <button id="priced-items-grid-export-button" type="button" (click)="exportToExcel()"
+        class="t-button outlined --small">
+        {{ (selectedPricedItems$ | async)?.length > 0 ? "Download Selected Items" : "Download BOM" }}
+      </button>
+
       <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
+
+      <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
+        *ngIf="(selectedPricedItems$ | async)?.length > 0">
+        Send for quote
+      </button>
 
       <div class="pricing-button">
         <div class="footer-totals">
 
           <div class="total-holder">
             <div class="total-title">
-                {{ t('summaryLabor') }}
+              {{ t('summaryLabor') }}
             </div>
             <div class="total-value" data-test="total-labor">
-              {{ totalLaborHours$ | async | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }} <span class="value-units"> {{ ts('hrs') }}</span>
+              {{ totalLaborHours$ | async | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
+              <span class="value-units"> {{ ts('hrs') }}</span>
             </div>
           </div>
 
           <div class="total-holder">
             <div class="total-title">
-                {{ t('summaryMaterial') }}
+              {{ t('summaryMaterial') }}
             </div>
             <div class="total-value" data-test="total-material">
               {{ currencySymbol$ | async }}{{ (totalMaterialCost$ | async) | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
@@ -263,4 +334,8 @@
       </div>
     </div>
   </div>
+
+  <mep-send-quote #sendQuote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel"
+    [numSelected]="(selectedPricedItems$ | async)?.length" (closeSendQuotePanel)="closeSendQuotePanel()"
+    (sendQuotePanel)="onSendQuotePanel($event)"></mep-send-quote>
 </div>

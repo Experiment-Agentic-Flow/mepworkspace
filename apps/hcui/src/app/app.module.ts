@@ -43,6 +43,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule } from '@hcworkspace/mepauthenticate';
@@ -63,6 +64,7 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { ShareStateService } from './module-services/share-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
@@ -77,6 +79,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
