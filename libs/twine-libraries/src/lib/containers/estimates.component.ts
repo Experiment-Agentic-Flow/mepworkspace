@@ -1,3 +1,4 @@
+// TODO: LOC
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { DropdownItem } from '../common/BaseDropdown';
