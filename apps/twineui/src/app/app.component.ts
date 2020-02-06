@@ -126,7 +126,9 @@ export class AppComponent implements OnInit {
     ];
 
     this.featureMenuItems = [
-      { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false, featureName: 'Twine_Estimate' }
+      // TODO: LOC Estimates
+      // TODO: Use a unique estimate icon
+      { text: 'Estimates', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' }
     ];
 
     this.menuData = [
