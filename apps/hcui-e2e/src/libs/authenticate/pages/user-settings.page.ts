@@ -4,6 +4,8 @@ import { browserWaitUntilUrlIs } from '../../common/utils/browser-wait-helper.ut
 export class UserSettingsPage {
   mcaaTokenButton = browser.element(by.id('mcaaTokenButton'));
   mcaaLinkDate = browser.element(by.id('mcaaLinkDate'));
+  signOutButton = browser.element(by.id("settingsLogout"));
+  signOutPromptButton = browser.element.all(by.css(".dx-button-content")).last();
 
   async clickMcaaTokenButton(): Promise<void> {
     await this.mcaaTokenButton.click();
@@ -21,5 +23,13 @@ export class UserSettingsPage {
 
     const formattedToday = today.toLocaleDateString("en", options);
     return formattedToday;
+  }
+
+  async clickSignOutButton(): Promise<void> {
+    await this.signOutButton.click();
+  }
+
+  async clickSignOutPromptButton(): Promise<void> {
+    await this.signOutPromptButton.click();
   }
 }
