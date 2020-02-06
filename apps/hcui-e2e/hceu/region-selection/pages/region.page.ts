@@ -4,7 +4,7 @@ import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '..
 export enum Region {
   UK = "United Kingdom",
   US = "United States",
-  CAN = "Canada"
+  CA = "Canada"
 };
 
 export class RegionPage {
