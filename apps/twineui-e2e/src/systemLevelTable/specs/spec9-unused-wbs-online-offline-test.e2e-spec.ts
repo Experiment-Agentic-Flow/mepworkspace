@@ -18,7 +18,7 @@ const wbsItemsPage = new WBSItemsPage();
 
 const jsonSystemLevelTableData = require('../testData/data.json');
 
-describe("Used WBS online/offline validations", () => {
+describe("Not in use WBS online/offline validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,6 +30,7 @@ describe("Used WBS online/offline validations", () => {
 
   afterAll(async () => {
     await navigateToSLTFromWBSUtil.clickBreadcrumb();
+    await systemLevelTablePage.collapseWBS();
   });
 
   it("Test01 - By default, the status of the newly created WBS should be Offline", async () => {
