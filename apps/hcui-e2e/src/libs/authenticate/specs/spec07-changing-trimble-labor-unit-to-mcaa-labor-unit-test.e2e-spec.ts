@@ -44,11 +44,11 @@ describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit
     await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
     await drawingsPage.clickSelectSystemButton();
-    await addSystems(['Chilled Water (Return)','Heating Hot Water (Return)']);
+    await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     await navigateToTicksheetPage();
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',189);
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await editEstimate(estimateName);
     await createEstimatePopUpPage.selectLaborUnit(EstimateLaborUnits.MCAALabor);

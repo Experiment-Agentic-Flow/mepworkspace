@@ -1,8 +1,10 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
+import { SessionToken } from '@hcworkspace/mepauthenticate';
 
 export abstract class StateService {
   userId$: Observable<string>;
+  sessionToken$: Observable<SessionToken>;
   selectedEstimateId$: Observable<string>;
   isPriceUpdateAvailable$: Observable<Boolean>;
   datePriceUpdateAvailable$: Observable<Date>;

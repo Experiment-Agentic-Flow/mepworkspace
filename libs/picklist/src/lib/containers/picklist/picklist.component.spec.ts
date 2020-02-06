@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -25,6 +26,12 @@ class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
+  @Input() selectedScheduleItems;
+}
+
+@Component({ selector: 'mep-assign-schedule', template: '' })
+class AssignScheduleDoubleComponent {
+ 
 }
 
 @Directive({
@@ -50,6 +57,12 @@ class BusyStubDirective {
 @Component({ template: '' })
 class FakeComponent { }
 
+const scheduleItemsFacadeStub = <any>{
+  SelectedScheduleItems$: of([]),
+  unassignedScheduleItems$: of([]),
+  resetUnassignedScheduleItems: () => {}
+}
+
 describe('PicklistComponent', () => {
 
   let router: Router;
@@ -64,7 +77,9 @@ describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+        DevextremeTestDoublesModule, 
+        TranslocoTestingModule, 
+        RouterTestingModule.withRoutes(routes)
       ],     
       providers: [
         { provide: ColorSelectorService, useValue: { } },
@@ -82,9 +97,10 @@ describe('PicklistComponent', () => {
           useValue: {
             menuItems$: of([])
           } 
-        }
+        },
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
 
     router = TestBed.get(Router);
@@ -147,6 +163,34 @@ describe('PicklistComponent', () => {
     component.onDeleteSystemForEstimate('pkp');
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
 
+  })
+
+  describe('Begin Takeoff Button', ()=> {
+    it('should be enabled if there are no unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]);
+      
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled if there are unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+
+      // Act
+      schedItemsFacade.unassignedScheduleItems$ = of([{}]);
+      fixture.detectChanges();
+
+      // Assert
+      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(addSystemButton.disabled).toBeTruthy();
+    });
   })
 
   describe('Add New System Button', ()=> {

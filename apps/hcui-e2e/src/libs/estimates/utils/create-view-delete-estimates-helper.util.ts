@@ -28,7 +28,8 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     const estimatesPage = new EstimatesPage();
 
     const currentUrl = await browser.getCurrentUrl();
-    if(currentUrl != browser.baseUrl+'/estimates'){
+
+    if(currentUrl !== browser.baseUrl+'/estimates'){
         await navigateToEstimatesPage();
     }
 

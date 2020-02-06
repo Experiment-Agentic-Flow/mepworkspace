@@ -1,6 +1,5 @@
-import { empty } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of, throwError } from 'rxjs';
 
@@ -18,7 +17,6 @@ import {
   SummaryLoadError,
   LoadSummary,
   SaveSummary,
-  SummarySaved,
   SummarySaveError,
   ApplyPricingUpdate,
   ApplyPricingUpdateError,
@@ -27,11 +25,9 @@ import {
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
-import { SummaryConfig } from '../config/summary.config';
 import { StateService } from '../application-services/state.service';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
+import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { PricedItem } from '../models/priced-item.model';
-import { QuotedItem } from '../models/quoted-item.model';
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
@@ -58,6 +54,12 @@ describe('SummaryEffects', () => {
         accountId: '123',
         accountName: 'accname',
         sku: 'sku'
+    },
+    summary: {
+      summary: {
+        id: "summary-id",
+        pricedItems: []
+      }
     }
 }
 
@@ -115,6 +117,8 @@ describe('SummaryEffects', () => {
 
       const summary: TakeoffSummary = {
         id: '1',
+        materialTotal: 0,
+        totalLaborHours: 0,
         pricedItems: [pricedItem]
       };
       spyOn(summaryService, 'getSummary').and.returnValue(of(summary));
@@ -142,27 +146,17 @@ describe('SummaryEffects', () => {
   });
 
   describe('saveSummary$', () => {
-    it('should call putSummary with summary', () => {
+    it('should call putSummary with summary from state', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
       const subject: SummaryEffects = TestBed.get(SummaryEffects);
 
       summaryService.putSummary = jasmine.createSpy('putSummary');
 
-      actions$ = hot('-a-|', { a: new SaveSummary(<any>{ id: 'summary-id' }) });
+      actions$ = hot('-a-|', { a: new SaveSummary() });
       subject.saveSummary$.subscribe();
       getTestScheduler().flush();
 
-      expect(summaryService.putSummary).toHaveBeenCalledWith({ id: 'summary-id' });
-    });
-
-    it('should return an observable of SummarySaved', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-
-      summaryService.putSummary = () => of(undefined);
-      actions$ = hot('-a-|', { a: new SaveSummary(<any>{}) });
-
-      expect(subject.saveSummary$).toBeObservable(hot('-a-|', { a: new SummarySaved() }));
+      expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
     });
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
@@ -173,7 +167,7 @@ describe('SummaryEffects', () => {
 
       summaryService.putSummary = () => throwError('error loading priced items');
 
-      actions$ = hot('a', { a: new SaveSummary(<any>{}) });
+      actions$ = hot('a', { a: new SaveSummary() });
 
       expect(subject.saveSummary$).toBeObservable(
         hot('a', { a: new SummarySaveError('error loading priced items') })

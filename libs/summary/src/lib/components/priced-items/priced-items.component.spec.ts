@@ -2,9 +2,10 @@ import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
 import { PricedItemsComponent } from "./priced-items.component";
+import { SendQuoteComponent } from "../../../../../share/src/lib/components/send-quote/send-quote.component"
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { ApplyDiscountComponent } from "../apply-discount/apply-discount.component";
-import { Directive, Input, Pipe, PipeTransform, Component } from "@angular/core";
+import { Directive, Input, Pipe, PipeTransform, Component, forwardRef } from "@angular/core";
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { PricedItem } from "../../models/priced-item.model";
 import { By } from "@angular/platform-browser";
@@ -16,6 +17,7 @@ import * as helper from '@angular/common';
 import { TranslocoModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -29,6 +31,23 @@ class BusyStubDirective {
 })
 class RouterLinkTestDoubleDirective {
   @Input() routerLink;
+}
+
+@Directive({
+  // tslint:disable-next-line:directive-selector
+  selector: '[uniqueQuoteName]',
+  providers: [
+    {
+      provide: NG_ASYNC_VALIDATORS,
+      useExisting: forwardRef(() => UniqueQuoteNameValidatorStubDirective),
+      multi: true
+    }
+  ]
+})
+class UniqueQuoteNameValidatorStubDirective {
+  // tslint:disable-next-line: no-input-rename
+  @Input('uniqueQuoteName') originalName;
+  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
 }
 
 @Component({ selector: 'mep-grouping', template: '' })
@@ -60,15 +79,14 @@ describe('Priced items component', () => {
       pricedItems$: of(),
       summaryLoaded$: of(),
       priceUpdateStatus$: of(),
-      updatePricedItemDiscountMultiplier(id, value) { },
-      updatePricedItemNetPrice(id, value) { },
-      updatePricedItemLaborHours(id, value) { },
-      updatePricedItemVendor(id, value) { },
-      updateSelectedPricedItems(ids) { },
-      saveSummary(){},
-      applyPricingUpdatewithPayload() {},
       applyPricingUpdate() {},
-      loadSummary() {}
+      loadSummary() {},
+      updatePricedItemDiscountMultiplier() { },
+      updatePricedItemNetPrice() { },
+      updatePricedItemLaborHours() { },
+      updatePricedItemVendor() { },
+      updateSelectedPricedItems() { },
+      saveSummary() { }
     };
 
 
@@ -79,6 +97,7 @@ describe('Priced items component', () => {
 
     const stateServiceStub = <any>{
       userId$: of(),
+      sessionToken$: of({ name: "test", email: "test@test.test" }),
       currency$: of(),
       isUKLicense$: of(false),
       isLuckinsPriceUpdateSuccess$: of(true),
@@ -87,7 +106,7 @@ describe('Priced items component', () => {
       isLuckinsPriceUpdateUndefined$: of(),
       luckinsCheckForPriceUpdate() {},
       luckinsCancelCheckForPriceUpdate() {},
-      applyPriceUpdateForLuckinsItems() {}
+      applyPriceUpdateForLuckinsItems() {},
     }
 
     TestBed.configureTestingModule({
@@ -99,9 +118,11 @@ describe('Priced items component', () => {
         LocaleFormatterPipeStub,
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
-        BusyStubDirective
+        BusyStubDirective,
+        SendQuoteComponent,
+        UniqueQuoteNameValidatorStubDirective
       ],
-      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
+      imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
@@ -119,10 +140,10 @@ describe('Priced items component', () => {
 
   it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
     const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.saveSummary = ()=> {};
+    summaryFacade.saveSummary = () => { };
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
-    summaryFacade.priceUpdateStatus$ =  new BehaviorSubject(PriceUpdateStatus.Pending);
+    summaryFacade.priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Pending);
 
     const stateService = TestBed.get(StateService);
     stateService.isLuckinsPriceUpdatePending$ = of(false);
@@ -415,14 +436,6 @@ describe('Priced items component', () => {
       subject.onToolbarPreparing(args)
       expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'groupPicker' });
     });
-
-    it('should change the export button template', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
-      const args = { toolbarOptions: { items: [{ name: 'exportButton' }] } };
-      subject.onToolbarPreparing(args)
-      expect(args.toolbarOptions.items).toEqual([
-        <any>{ location: 'before', template: 'groupPicker' }, { name: 'exportButton', template: 'exportButton' }])
-    });
   });
 
   it('formatPriceSummaryTotal, should format the price summary totals to two decimal places when the value is a whole number', () => {
@@ -708,6 +721,25 @@ describe('Priced items component', () => {
         [['grouped-row-1']],
         [['grouped-row-1', 'grouped-row-2']]
       ]);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should be called', async () => {
+
+      // Arrange
+      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
+      const component = { onCellPrepared() { } };
+      const onCellPreparedlSpy = spyOn(component, 'onCellPrepared');
+
+      // Act
+      //let onCellPreparedArgs = { dataField: 'otherField', component: component, row: {}, editorOptions: {} };
+      let onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: { id: "123" } } } };
+      subject.onCellPrepared(onCellPreparedArgs);
+
+      //assert
+      expect(onCellPreparedlSpy).not.toHaveBeenCalled();
+
     });
   });
 
@@ -1081,7 +1113,7 @@ describe('Priced items component', () => {
 
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     const summaryFacade = TestBed.get(SummaryFacade);
-    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake((items) => { });
+    const summaryFacadeSpy = spyOn(summaryFacade, 'updateSelectedPricedItems').and.callFake(() => { });
 
     const eventData = {
       selectedRowKeys: ['item-1', 'item-2']
@@ -1095,13 +1127,7 @@ describe('Priced items component', () => {
   describe('totalLaborHours$', () => {
     it('should be an observable of the total labour hours for all priced items.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { laborHours: 1, laborFactor: 1, quantity: 1 },
-        { laborHours: 4, laborFactor: 2, quantity: 3 },
-        { laborHours: 6, laborFactor: 0.5, quantity: 1 },
-        { laborHours: 13, laborFactor: 1, quantity: 5 },
-      ]
-      );
+      summaryFacade.totalLaborHours$ = of(10);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
@@ -1109,18 +1135,14 @@ describe('Priced items component', () => {
       const emits = [];
       subject.totalLaborHours$.subscribe(v => emits.push(v));
 
-      expect(emits).toEqual([93]);
+      expect(emits).toEqual([10]);
     });
   });
 
   describe('totalMaterialCost$', () => {
     it('should be an observable of the total cost for all priced items using a rounded net price.', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
-      summaryFacade.pricedItems$ = of([
-        { netPrice: 0.00454, quantity: 15 },
-        { netPrice: 23, quantity: 12 },
-        { netPrice: 789, quantity: 1 }
-      ]);
+      summaryFacade.totalMaterialCosts$ = of(1065);
 
       const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
@@ -1197,7 +1219,6 @@ describe('Priced items component', () => {
 
   describe('Summary saving', () => {
     it('should not save when the component first loads', () => {
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({})
@@ -1207,19 +1228,18 @@ describe('Priced items component', () => {
       expect(summaryFacade.saveSummary).not.toHaveBeenCalled();
     });
 
-    it('should save when summary$ emits after the component first loads', () => {
+    it('should NOT save when summary$ emits after the component first loads (changed behavior)', () => {
       const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.saveSummary = jasmine.createSpy('saveSummary');
       summaryFacade.summary$ = <any>of({ id: 'summary-1' }, { id: 'summary-1' })
 
-      const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
 
 
-      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(1);
-      expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
+      expect(summaryFacade.saveSummary).toHaveBeenCalledTimes(0);
+      //expect(summaryFacade.saveSummary).toHaveBeenCalledWith({ id: 'summary-1' });
     });
 
-    it('should unsubscribe when the component is destroyed',async () => {
+    it('should unsubscribe when the component is destroyed', async () => {
 
       // instantiate the component but don't render the component UI yet as we have a second subscription to summary$ which means that the subscription returned above gets replaced
       const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -1234,7 +1254,7 @@ describe('Priced items component', () => {
   });
 
   describe('missing information warning', () => {
-    it('should filter the grid to show only rows missing information when the show these items link is clicked',async () => {
+    it('should filter the grid to show only rows missing information when the show these items link is clicked', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
       fixture.detectChanges();
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
@@ -1276,7 +1296,6 @@ describe('Priced items component', () => {
       const summaryFacade = TestBed.get(SummaryFacade);
       summaryFacade.applyPricingUpdate = jasmine.createSpy('applyPricingUpdate');
       const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
-
       const priceUpdateBox = fixture.debugElement.query(By.css('mep-price-update-information-box'));
       priceUpdateBox.nativeElement.dispatchEvent(new Event('updatePricesClicked'));
 
@@ -1304,7 +1323,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other'});
+      fixture.componentInstance.saveState(<any>{ otherState: 'other' });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1317,7 +1336,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: [ 'a', 'b' ] });
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', selectedRowKeys: ['a', 'b'] });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1330,7 +1349,7 @@ describe('Priced items component', () => {
 
 
       window.localStorage.setItem = jasmine.createSpy('setItem');
-      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText:'xyz' });
+      fixture.componentInstance.saveState(<any>{ otherState: 'other', searchText: 'xyz' });
 
       expect(window.localStorage.setItem).toHaveBeenCalledWith('priced-items-grid-user-state-user-id', JSON.stringify({ otherState: 'other' }));
     });
@@ -1474,7 +1493,7 @@ describe('Priced items component', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-     //verify currency value from facade
+    //verify currency value from facade
     expect(component.currency$).toBeDefined();
     const emits = [];
     component.currency$.subscribe(data => {
@@ -1484,7 +1503,7 @@ describe('Priced items component', () => {
     expect(emits.length).toBe(1);
     expect(expectedCurrency).toEqual(emits[0]);
 
-     //verify currency symbol value
+    //verify currency symbol value
     expect(component.currencySymbol$).toBeDefined();
     const emitsSymbol = [];
     component.currencySymbol$.subscribe(data => {
