@@ -23,7 +23,8 @@
       <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence may not need virtualization -->
       <ng-container *ngFor="let est of estimates">
         <div class="est-row centerVertical" *ngIf="!est.isDeleted">
-          <div style="width: 40px; text-align: center">X</div>
+          <!-- TODO: Use a unique estimate icon-->
+          <div style="width: 40px; text-align: center; font-size:24px" class="centerVertical"><i ngClass="ticons ticons-folder_project"></i></div>
           <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
           <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
           <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
