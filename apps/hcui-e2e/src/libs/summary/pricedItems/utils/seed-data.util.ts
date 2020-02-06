@@ -14,6 +14,7 @@ export class SeedDataUtils {
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
   private documentUrl = 'https://dev-services.trimbleplatform.ninja/drawings/document';
   private takeoffUrl = 'https://dev-services.trimbleplatform.ninja/takeoffs/takeoff';
+  private takeoffUrlV2 = 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/takeoff';
   private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
   private queryConvertJobUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert/query';
  
@@ -169,11 +170,11 @@ export class SeedDataUtils {
       takeoffItems[i].drawingId = drawingId;
       takeoffItems[i].drawingName = drawingName;
 
-      const takeOffId = (await this.httpService.put<{ itemId: string }>(this.takeoffUrl, {
+      const takeOffId = (await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify(takeoffItems[i])
+        secondaryPayload: JSON.stringify({ ...takeoffItems[i], catalog: 'e2e'})
       })).itemId;
       takeoffItems[i].takeoffId = takeOffId;
     }
