@@ -9,7 +9,7 @@ import { addNewRentalEquipment } from "../utils/add-edit-delete-rental-equipment
 import { calculateSubTotal, calculateTotal, calculateTotalEquipmentCost } from "../utils/calculations-helper.util";
 
 describe('Spec01 - add rental equipment tests', () => {
-  const estimateName = generateUniqueName('AddScheduleItemsTests');
+  const estimateName = generateUniqueName('AddRentalEquipmentTests');
   const closeoutPage = new CloseoutPage();
   const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
 

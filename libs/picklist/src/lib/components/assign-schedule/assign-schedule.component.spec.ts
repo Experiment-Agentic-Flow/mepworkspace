@@ -5,6 +5,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { PicklistsFacade } from '@hcworkspace/persist';
 
 describe('AssignScheduleComponent', () => {
   let component: AssignScheduleComponent;
@@ -18,8 +19,14 @@ describe('AssignScheduleComponent', () => {
       SelectedScheduleItems$: of([])
     };
 
+    const picklistsFacadeStub = <any>{
+      creating$: of(false)
+    };
+
     TestBed.configureTestingModule({
-      providers: [ { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub } ],
+      providers: [ 
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub } ],
       declarations: [ AssignScheduleComponent ],
       imports: [ DxDataGridModule, DevextremeTestDoublesModule, DragDropModule ]
     })
