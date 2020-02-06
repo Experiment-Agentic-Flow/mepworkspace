@@ -1,14 +1,13 @@
-import { login } from "../../../../authenticate/utils/login-helper.util";
-import { generateUniqueName } from "../../../../common/utils/name-helper.util";
-import { createNewEstimate, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../../schedule-items/pages/schedule-items.page";
-import { EstimateSetupPage } from "../../../pages/estimate-setup.page";
-import { addNewScheduleItem, addMultipleItems } from "../../../schedule-items/utils/add-edit-delete-schedule-item.util";
-import { browser } from "protractor";
+import { login } from "../../../authenticate/utils/login-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
+import { EstimateSetupPage } from "../../pages/estimate-setup.page";
+import { addMultipleItems, addNewScheduleItem } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 
-describe('Spec01 - Edit schedule items tests', () => {
-  const estimateName = generateUniqueName('AddScheduleItemsTests');
+describe('Spec04 - Edit schedule items tests', () => {
+  const estimateName = generateUniqueName('EditScheduleItemsTests');
   const scheduleItemsPage = new ScheduleItemsPage();
   const estimateSetupPage = new EstimateSetupPage();
 
@@ -16,9 +15,7 @@ describe('Spec01 - Edit schedule items tests', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
     await estimateSetupPage.clickScheduleItemsLink();
-    await addMultipleItems(0, 1, [
-      ['CHWP-1', 'Description01', 'Vertical Inline', '16.97', '2,315.00', 'Count based'],
-    ]);
+    await addNewScheduleItem(0,['CHWP-1', 'Description01', 'Vertical Inline', '16.97', '2,315.00', 'Count based']);
     done();
   })
 

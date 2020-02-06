@@ -33,9 +33,11 @@ describe('Spec02 - Summary and physical drawings tests', () => {
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('No drawing');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)', 'VIC 10 90 Elbow', '3/4', 78);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1200);
     await ticksheetPage.selectDrawing('TestDrawing2');
     await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 45);   

@@ -170,7 +170,12 @@ font-weight: bold;
   line-height: 22px;
 }
 
-.float-btn {
+::ng-deep .noOstTicksheet .add-takeoff-row .float-btn {
+  position: absolute;
+  left: 462px;
+}
+
+::ng-deep .ostTicksheet .add-takeoff-row .float-btn {
   position: absolute;
   left: 448px;
 }
@@ -194,3 +199,71 @@ font-weight: bold;
   margin-left: 8px;
   margin-top: 12px;
 }
+
+.grid-takeoff.grid-takeoff-picklist.nopad , .noOstTicksheet.grid-takeoff-picklist {
+  border: none;
+}
+
+::ng-deep .ostTicksheet {
+  & .grid-takeoff {
+    border-right-width: 0px;
+    border-bottom-width: 0px;
+    height:42px !important;
+  }
+
+  & #addNewTakeoffItemSelect .ng-select-container {
+    border-bottom-width:0px;
+    height: 42px;
+  }
+
+  & .grid-takeoff-picklist {
+    border-style: solid;
+    border-top-width: 1px;
+  }
+
+  & .grid-takeoff-item {
+    & ::ng-deep .ng-select-container {
+      border-right-width: 0px !important;
+    }
+  }
+
+  & .grid-takeoff-quantity {
+    border-top: 1px solid rgb(221, 221, 221);
+    border-left: 1px solid rgb(221, 221, 221);
+    margin-bottom: -2px;
+
+    & ::ng-deep .dx-texteditor {
+      border: none;
+    }
+  }
+}
+
+::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
+  & .grid-takeoff-picklist {
+    width: 141px;
+    & .dx-template-wrapper {
+      padding-left: 16px !important;
+    }
+  }
+
+  & .grid-takeoff-item {
+    width: 150px;
+    
+    & ::ng-deep .ng-value-container {
+      padding-left: 8px !important;
+    }
+  }
+
+  & .grid-takeoff-size {
+    width: 90px;
+  }
+
+  & .grid-takeoff-quantity {
+    width: 67px;
+
+    & ::ng-deep .dx-texteditor-input {
+      text-align: center;
+    }
+  }
+}
+
