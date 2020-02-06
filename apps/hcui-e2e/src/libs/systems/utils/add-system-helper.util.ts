@@ -1,14 +1,27 @@
 import { SystemsPage, ItemLists } from "../pages/systems.page";
 
-export async function addSystems(systemNames: string[]): Promise<void> {
+export async function addSystems(systemNames: string[], itemListsToAdd: string[] = ['']): Promise<void> {
   const systemsPage = new SystemsPage();
 
   for (let i = 0; i <= systemNames.length - 1; i++) {
-    await systemsPage.clickAddSystemButton();
-    await systemsPage.selectSystem(systemNames[i]);
-    await systemsPage.clickCreateNewSystemButton();
-    await systemsPage.saveSelectedSystem();
+    await addSystem(systemNames[i]);
   }
+}
+
+export async function addSystem(systemName: string, itemListsToAdd: ItemLists[] = []): Promise<void> {
+  const systemsPage = new SystemsPage();
+
+  await systemsPage.clickAddSystemButton();
+  await systemsPage.selectSystem(systemName);
+  await systemsPage.clickCreateNewSystemButton();
+  if (itemListsToAdd.length > 0) {
+    for(let itemListsIndex = 0; itemListsIndex <= itemListsToAdd.length-1; itemListsIndex++){
+      await systemsPage.clickAddItemListButton();
+      await systemsPage.clickItemListDropDownBoxForCustomSystem();
+      await systemsPage.selectItemList(itemListsToAdd[itemListsIndex]);
+    }
+  }
+  await systemsPage.saveSelectedSystem();
 }
 
 export async function renameSystem(systemName: string, newSystemName: string): Promise<void> {
@@ -59,6 +72,7 @@ export async function removeSystem(systemName: string): Promise<void> {
 
   await systemsPage.selectSystemForEditing(systemName);
   await systemsPage.clickRemoveSystemButton();
+  await systemsPage.clickRemoveButtonOnRemoveSystemPopUpDialogue(systemName);
 }
 
 

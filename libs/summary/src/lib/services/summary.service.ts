@@ -1,3 +1,4 @@
+import { MantaEmailRequestModel } from './../../../../share/src/lib/models/send-quote.model';
 import { Observable } from "rxjs";
 import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
@@ -25,13 +26,22 @@ export class SummaryService {
     
   }
 
-  putSummary(summary: TakeoffSummary): Observable<void> {
+  putSummary(summary: TakeoffSummary): Observable<TakeoffSummary> {
     if (this.useV2) {
-      return this.httpClient.put<void>(`${this.summaryConfig.summaryV2_URI}/${summary.id}`, summary);
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/${summary.id}`, summary);
     }
     else {
-      return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
     }
   }
 
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> { 
+    if (this.useV2) {
+ 
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}`, mantaEmailRequestModel);  
+    }
+    else {
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);  
+    }
+  }
 }
