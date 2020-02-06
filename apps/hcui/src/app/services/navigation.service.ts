@@ -23,8 +23,8 @@ export class NavigationService {
         return featureScheduleItems ? [{ text: menuText.estimateSetup, link: estimateSetupLink, dataTest: 'estimate-setup-link' }] : []
       })
     );
-    const drawingsLink$ = combineLatest(menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featurePhysicalDrawings$, this.licenseFacade.featureScheduleItems$).pipe(
-      map(([menuText, estimate, featurePhysicalDrawings, featureScheduleItems]) => {
+    const drawingsLink$ = combineLatest(menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$).pipe(
+      map(([menuText, estimate, featureScheduleItems]) => {
         const entry = [];
         if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
           entry.push({ text: menuText.drawings, link: '/drawings', dataTest: 'drawings-link' });
