@@ -1,10 +1,12 @@
+
+import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
 import { Component, ViewChild, OnDestroy } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip, takeWhile } from "rxjs/operators";
+import { map, distinctUntilChanged, take, skip, takeWhile, tap } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
 import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
@@ -14,6 +16,11 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
+import { MantaEmailRequestModel, SendQuoteComponent } from "@hcworkspace/share";
+import SelectBox from "devextreme/ui/select_box";
+// Jquery import to call $ selector for DevExtreme hack
+import * as $ from 'jquery';
+import * as _ from 'lodash';
 
 interface GroupRowInfo {
   key: string[],
@@ -27,6 +34,28 @@ interface GroupPickerInfo {
   dataField: PricedItemField
 }
 
+const emptySendQuoteModel: MantaEmailRequestModel = {
+  subject: null,
+  fromName: null,
+  fromAddress: null,
+  vendors: [
+    {
+      vendorName: "",
+      vendorEmail: ""
+    }
+  ],
+  //documentType: "excel",
+  textContent: null,
+  htmlContent: null,
+  estimateName: null,
+  tenantName: null,
+  summaryView: null,
+  attachments: [],
+  id: null,
+  estimateId: null,//this is the loosely defined value that end user can provided
+  dueDate: null //estimate due date
+};
+
 @Component({
   selector: 'mep-priced-items',
   templateUrl: './priced-items.component.html',
@@ -36,6 +65,8 @@ export class PricedItemsComponent implements OnDestroy {
 
   public showBusy$: Observable<boolean>;
 
+  public showSendQuote: boolean = false;
+  sendQuoteModel: MantaEmailRequestModel;
   public groupRowState: { [groupRowKey: string]: GroupRowInfo } = {};
   public groupPickerOptions: GroupPickerInfo[] = [
     { name: 'Drawing', dataField: 'drawingName' },
@@ -43,7 +74,8 @@ export class PricedItemsComponent implements OnDestroy {
     { name: 'Material', dataField: 'material' },
     { name: 'Item Type', dataField: 'itemType' },
     { name: 'Manufacturer', dataField: 'manufacturer' },
-    { name: 'Vendor', dataField: 'vendor' }
+    { name: 'Vendor', dataField: 'vendor' },
+    { name: 'Quote', dataField: 'sendQuoteModelSubject' }
   ];
 
   vendors$ = this.summaryFacade.vendors$;
@@ -56,6 +88,8 @@ export class PricedItemsComponent implements OnDestroy {
   public dataSource$: Observable<DataSource>;
   public pickedGroups$ = new BehaviorSubject([]);
 
+  vendorQuoteCount$: Observable<number>;
+
   public expandedGroups: string[][] = [];
   public applyFilterWhen: any = { key: 'auto', name: 'Immediately' };
   public currentFilter = null;
@@ -67,7 +101,12 @@ export class PricedItemsComponent implements OnDestroy {
   currencySymbol$: Observable<string>;
   countryCode: string;
 
+
+
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
+
+  @ViewChild('sendQuote', { static: false }) sendQuoteComponent: SendQuoteComponent;
+  private vendorQuoteList: Set<string> = new Set();
 
   get selectedPricedItems$() {
     return this.summaryFacade.selectedPricedItemIds$.pipe(distinctUntilChanged());
@@ -75,7 +114,7 @@ export class PricedItemsComponent implements OnDestroy {
 
   get allowEditing$(): Observable<boolean> {
     return this.pickedGroups$.pipe(takeWhile(() => this.alive),
-    map(groups => groups.length === 0));
+      map(groups => groups.length === 0 || (groups.length === 1 && groups[0] === "sendQuoteModelSubject")));
   }
 
   get isEditableClass$(): Observable<string> {
@@ -89,36 +128,46 @@ export class PricedItemsComponent implements OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade) {
 
-     this.summaryFacade.summary$.pipe( takeWhile(() => this.alive),
-      skip(1)).subscribe(summary => this.summaryFacade.saveSummary(summary));
-
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
       this.summaryFacade.priceUpdateStatus$
     ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
     );
 
+    this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
+
+    this.stateService.sessionToken$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      emptySendQuoteModel.fromName = x.name;
+      emptySendQuoteModel.fromAddress = x.email;
+    });
+
     this.stateService.userId$.pipe(takeWhile(() => this.alive),
       map(userId => `priced-items-grid-user-state-${userId}`)).subscribe(this.gridStateKey$);
 
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
-      if(!this.dataGrid || !this.dataGrid.instance) { return; }
+      if (!this.dataGrid || !this.dataGrid.instance) { return; }
 
       this.dataGrid.instance.clearGrouping();
 
-      for(let i = 0; i < columns.length; i++) {
+      for (let i = 0; i < columns.length; i++) {
         this.dataGrid.instance.columnOption(columns[i], 'groupIndex', i);
       }
     });
 
-    this.totalLaborHours$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalLaborHours(item.laborHours, item.laborFactor, item.quantity), 0))
-    );
+    this.totalLaborHours$ = this.summaryFacade.totalLaborHours$;
 
-    this.totalMaterialCost$ = this.summaryFacade.pricedItems$.pipe(
-      map(items => items.reduce((current, item) => current + calculateTotalPrice(item.quantity, item.netPrice), 0))
-    );
+    this.totalMaterialCost$ = this.summaryFacade.totalMaterialCosts$;
 
+    this.summaryFacade.pricedItems$.subscribe(itemList => {
+      itemList.forEach(item => {
+        if (item.vendorQuotes) {
+          item.vendorQuotes.forEach(vendorQuote => {
+            this.vendorQuoteList.add(vendorQuote.subject);
+          })
+        }
+      });
+      emptySendQuoteModel.subject = "Vendor Quote " + (this.vendorQuoteList.size + 1);
+    });
 
     this.dataSource$ = combineLatest([this.summaryFacade.pricedItems$, this.pickedGroups$]).pipe(
       watch('pricedItems Grid Datasource', 500),
@@ -134,12 +183,13 @@ export class PricedItemsComponent implements OnDestroy {
         });
       }));
 
-      this.summaryFacade.vendors$.pipe(
-        watch('vendors', 500),
-        takeWhile(() => this.alive)).subscribe(v => {
-          if(v){
-        this.vendorList = v;}
-        else{
+    this.summaryFacade.vendors$.pipe(
+      watch('vendors', 500),
+      takeWhile(() => this.alive)).subscribe(v => {
+        if (v) {
+          this.vendorList = v;
+        }
+        else {
           this.vendorList = new Array<VendorModel>();
         }
       });
@@ -149,10 +199,10 @@ export class PricedItemsComponent implements OnDestroy {
   ngOnInit() {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map( data => {
-        return getCurrencySymbol(data.toString(),"narrow");
+      map(data => {
+        return getCurrencySymbol(data.toString(), "narrow");
       }
-    ));
+      ));
 
     this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
       if (isUKLicense) {
@@ -161,12 +211,14 @@ export class PricedItemsComponent implements OnDestroy {
         this.countryCode = "en-US";
       }
     });
+
   }
 
   dataSourceUpdating(update, pricedItem: PricedItemViewModel) {
     const updatePropertyName = Object.keys(update)[0];
     const updateValue = Object.values<number>(update)[0];
     const updateValuetring = Object.values<string>(update)[0];
+
     switch (updatePropertyName) {
       case 'discountMultiplier':
         {
@@ -189,18 +241,19 @@ export class PricedItemsComponent implements OnDestroy {
           break;
         }
     }
+    this.summaryFacade.saveSummary();
   }
 
   lookupColumnOptions = {
     placeholder: "Enter or Select",
     acceptCustomValue: true,
-      onCustomItemCreating: function (args) {
-       const newItem: VendorView = {vendor: args.text} ;
-       this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
-                                        //no wait time/latency to make instantly available
-        return newItem;
-        }.bind(this)
-}
+    onCustomItemCreating: function (args) {
+      const newItem: VendorView = { vendor: args.text };
+      this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+      //no wait time/latency to make instantly available
+      return newItem;
+    }.bind(this)
+  }
 
   onExporting(e) {
     e.component.beginUpdate();
@@ -236,8 +289,59 @@ export class PricedItemsComponent implements OnDestroy {
     this.summaryFacade.updateSelectedPricedItems(e.selectedRowKeys);
   }
 
+  onCellPrepared(e) {
+    if (e.rowType === "group") { // Set group vendor dropdown
+      if (e.column && !e.column.command && e.column.dataField == "vendor"
+        && this.pickedGroups$.value.length === 1 && this.pickedGroups$.value[0] === "sendQuoteModelSubject") {// This line only allows this to show when grouped by vendorquote
+
+        let dropdownHolder = $("<div>", { "class": "raa" });
+        let rowKeysSetVendor = [];
+    
+        new SelectBox(dropdownHolder, {
+          placeholder: "Enter or Select",
+          acceptCustomValue: true,
+          dataSource: this.vendorList,
+          displayExpr: "vendor",
+          valueExpr: "vendor",
+          onCustomItemCreating: function (args) {          
+            const newItem: VendorView = { vendor: args.text };
+            this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
+            //no wait time/latency to make instantly available
+            return newItem;
+          }.bind(this),
+          onValueChanged: function (args) {
+            if (e.row.data.items) { //means vendor change happened when grid rows were uncollapsed/expanded
+              e.row.data.items.forEach(el => {
+                rowKeysSetVendor.push(el.id);
+              });
+              }
+              else if (e.row.data.collapsedItems) { //means vendor change happened when grid rows were collapsed
+                e.row.data.collapsedItems.forEach(el => {
+                  rowKeysSetVendor.push(el.id);
+                });
+              }
+            this.summaryFacade.updatePricedItemVendor(rowKeysSetVendor, args.value);
+            this.summaryFacade.saveSummary();
+          }.bind(this)
+        });
+        $(e.cellElement).append(dropdownHolder);
+      }
+    }
+  }
+
+  getGroupedColumns(gridComponent) {
+    var colCount = 0, colNames = [];
+    for (let i = 0; i < gridComponent.columnCount(); i++) {
+      if (gridComponent.columnOption(i, "groupIndex") > -1) {
+        colCount++;
+        colNames.push(gridComponent.columnOption(i, "dataField"));
+      }
+    }
+    return colNames;
+  }
+
   formatPriceSummaryTotal = (e) => {
-    return formatNumber(parseFloat(e.value),this.countryCode, '1.2-2');
+    return formatNumber(parseFloat(e.value), this.countryCode, '1.2-2');
   }
 
   formatLaborSummaryTotal = (e) => {
@@ -325,15 +429,15 @@ export class PricedItemsComponent implements OnDestroy {
       e.component.cancelEditData();
     }
     else if (e.editorOptions) {
-      e.editorOptions.onKeyDown = ({event}) => {
-        if(event.key === "ArrowDown" || event.key === "ArrowUp") {
+      e.editorOptions.onKeyDown = ({ event }) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.stopPropagation();
         }
       },
-      e.editorOptions.onFocusIn = ({element}) => {
-        const input = element.querySelector('.dx-texteditor-input')
-        if (input) input.select();
-      }
+        e.editorOptions.onFocusIn = ({ element }) => {
+          const input = element.querySelector('.dx-texteditor-input')
+          if (input) input.select();
+        }
     }
   }
 
@@ -364,14 +468,11 @@ export class PricedItemsComponent implements OnDestroy {
     items.unshift({
       location: 'before',
       template: 'groupPicker'
-    })
-
-    const exportButton = items.find(i => i.name === 'exportButton');
-    exportButton.template = 'exportButton';
+    });
   }
 
   exportToExcel() {
-    this.selectedPricedItems$.pipe( takeWhile(() => this.alive),take(1)).subscribe(
+    this.selectedPricedItems$.pipe(takeWhile(() => this.alive), take(1)).subscribe(
       selected => this.dataGrid.instance.exportToExcel(selected.length > 0));
   }
 
@@ -391,6 +492,33 @@ export class PricedItemsComponent implements OnDestroy {
   clearFilter() {
     this.currentFilter = null;
     this.dataGrid.instance.clearFilter();
+  }
+
+  showSendGroupPanel() {
+    if (!this.showSendQuote) {
+      this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
+      this.showSendQuote = true;
+      this.sendQuoteComponent.startEditSubject();
+    }
+  }
+
+  closeSendQuotePanel() {
+    this.showSendQuote = false;
+  }
+
+  onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
+    let summarySelected = new TakeoffSummaryModel();
+    this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x => {
+      summarySelected = x;
+    });
+    sendQuoteModel.summaryView = summarySelected;
+    this.summaryFacade.sendQuoteRequest(sendQuoteModel);
+
+    // Maybe we should listen to success and add a spinner?
+
+    this.closeSendQuotePanel();
+
+    this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
   }
 
   private setRowKeysForGroup(groupInfo: GroupRowInfo, groupRowData) {
