@@ -34,7 +34,8 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
         await setDrawingScale([drawing1, drawing2]);
         await navigateToTicksheetPage();
         await ticksheetPage.selectDrawing(drawing1);
-        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',' CS 90 LR Elbow STD','1',4.00);
+        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)','CS 90 LR Elbow STD','1',4.00);
+        await ticksheetPage.clickCancelTakeoffButton();
         await ticksheetPage.selectDrawing(drawing2);
         await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Return)','VIC 20 Te','2',4.00);
         await navigateToSummaryPage();
