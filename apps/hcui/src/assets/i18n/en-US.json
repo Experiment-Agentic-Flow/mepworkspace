@@ -23,6 +23,7 @@
     "idNumberJob": "ID number for job (optional)",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
+    "scheduleItems": "Schedule Items",
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
