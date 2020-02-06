@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
@@ -11,6 +11,7 @@ import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import '@contentselectorworkspacenew/shared/set-extend';
 
 @Injectable({
@@ -294,7 +295,9 @@ export class DataAccessMsdsService {
       return EMPTY;
     }
     const url = `${this.baseUrl}Components/${id}`;
-    return this.httpClient.get(url);
+    return this.httpClient.get(url, {
+      headers: this.getHttpHeadersWithBearer()
+    });
   }
 
   /**
@@ -402,7 +405,8 @@ export class DataAccessMsdsService {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       http: this.httpClient,
       pageToken: false,
-      pageNumber: this.currentPage
+      pageNumber: this.currentPage,
+      headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch && batch.data ? batch.data : []
@@ -462,7 +466,9 @@ export class DataAccessMsdsService {
       }ComponentCollections/suggestions?phrase=${encodeURIComponent(
         searchedWord
       )}`;
-      return this.httpClient.get(url);
+      return this.httpClient.get(url, {
+        headers: this.getHttpHeadersWithBearer()
+      });
     }
     return EMPTY;
   }
@@ -523,7 +529,8 @@ export class DataAccessMsdsService {
       url,
       http: this.httpClient,
       pageToken: false,
-      pageNumber: this.firstPage
+      pageNumber: this.firstPage,
+      headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch.data
@@ -573,16 +580,26 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Gets http headers including an authorization bearer
+   * @returns http headers
+   */
+  private getHttpHeadersWithBearer(): HttpHeaders {
+    let headers = new HttpHeaders();
+    headers = headers.set('Authorization', `Bearer ${UserConfig.accessToken}`);
+    return headers;
+  }
+
+  /**
    * Gets one page
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
+  getOnePage({ url, http, pageToken, pageNumber, headers }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
 
-    return http.get(url).pipe(
+    return http.get(url, { headers }).pipe(
       map((data: any) => {
         const result = {
           data: data.data,
