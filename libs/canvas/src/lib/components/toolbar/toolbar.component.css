@@ -9,11 +9,18 @@ button.btn.btn-light{
     align-items: center;
 }
 
+.btnactive{
+  background-color: #e2e6ea !important;
+}
+
 .btn-light:not(:disabled):not(.disabled).active, .btn-light:not(:disabled):not(.disabled):active, .show>.btn-light.dropdown-toggle{
   background-color: #ffffff;
   border-color: #ffffff;
   color: #363545;
+  box-shadow: none;
 }
+
+
 
 .btn-light.focus, .btn-light:focus{
   box-shadow: none;
