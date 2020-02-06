@@ -39,11 +39,10 @@ export class SeedDataUtils {
     //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
 
-  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]) {
+  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]) : Promise<{ estimateId: string, drawingIds: string[] }> {
     const estimateDrawingIds: string[] = [];
 
     const estimate = await this.createEstimate(estimateName, estimateId);
-    estimateDrawingIds.push(estimate.id);
 
     for (let drawingIndex = 0; drawingIndex <= drawingNames.length - 1; drawingIndex++) {
       const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingNames[drawingIndex]));
@@ -51,8 +50,7 @@ export class SeedDataUtils {
       estimateDrawingIds.push(uploadedDrawingId);
     }
 
-    return estimateDrawingIds;
-    //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
+    return { estimateId: estimate.estimateid, drawingIds: estimateDrawingIds };
   }
 
   async seedDataForEstimate(estimate: Estimate, estimateName:string, drawingNames: string[], systemNames: string[], data: Takeoff[]) {
@@ -90,15 +88,6 @@ export class SeedDataUtils {
     }
   }
 
-  async deleteAllEstimates(): Promise<void> {
-    const estimates = await this.httpService.get<{ id: string }[]>(`${this.estimatesUrl}/list`);
-
-    console.log(`Deleting ${estimates.length} estimates...`);
-    for (let i = 0; i < estimates.length; i++) {
-      //await this.delete(`${this.estimatesUrl}/${estimates[i].id}`);
-    }
-  }
-
   createEstimate(name: string, estimateId: string): Promise<Estimate> {
     console.log(`Creating estimate ${name}/${estimateId}...`);
     return this.httpService.post(
@@ -111,27 +100,6 @@ export class SeedDataUtils {
         priceUpdateAvailable: true,
         physicalDrawings: [],
         name
-      });
-  }
-
-  createEstimateWithMCAAUnit(name: string, estimateId: string): Promise<Estimate> {
-    console.log(`Creating estimate ${name}/${estimateId}...`);
-    const today = new Date();
-    const dd = String(today.getDate());
-    const mm = String(today.getMonth() + 2); //January is 0!
-    const yyyy = today.getFullYear();
-    const dueDate = mm + '/' + dd + '/' + yyyy;
-
-    return this.httpService.post(
-      this.estimatesUrl,
-      {
-        dueDate: '',
-        estimateid: estimateId,
-        estimatorName: 'qa.solihull qa.solihull',
-        laborUnits: 'MCAA Labor',
-        measurementSystem: 'US customary units (feet, inches)',
-        physicalDrawings: [],
-        name: name
       });
   }
 
@@ -169,12 +137,14 @@ export class SeedDataUtils {
       takeoffItems[i].estimateId = estimateId;
       takeoffItems[i].drawingId = drawingId;
       takeoffItems[i].drawingName = drawingName;
+      takeoffItems[i].catalog = 'e2e';
 
+      console.log('uploading takeoff', takeoffItems[i].itemName)
       const takeOffId = (await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
         auditType: 'composite',
         groupId: drawingId,
         primaryPayload: 'null',
-        secondaryPayload: JSON.stringify({ ...takeoffItems[i], catalog: 'e2e'})
+        secondaryPayload: JSON.stringify(takeoffItems[i])
       })).itemId;
       takeoffItems[i].takeoffId = takeOffId;
     }
@@ -221,11 +191,11 @@ export class SeedDataUtils {
     return filename.indexOf('.pdf') > 0 ? filename : filename.concat('.pdf');
   }
 
-  async setEstimateUpAndUploadTakeoff(estimateName: string, drawingNames: string[], dataArrays): Promise<void> {
+  async setEstimateUpAndUploadTakeoff(estimateName: string, drawingNames: string[], takeoffs): Promise<void> {
     const estimatesPage = new EstimatesPage();
 
     await this.login();
-    const estimateDrawingIds = await this.createEstimateUploadDrawings(estimateName, '0001', drawingNames);
+    const estimateInfo = await this.createEstimateUploadDrawings(estimateName, '0001', drawingNames);
 
     await browser.refresh();
     await browser.executeScript(deleteLocalStorageGridUserStateKey);
@@ -234,8 +204,11 @@ export class SeedDataUtils {
     await navigateToTakeoffPage();
     await setDrawingScale(drawingNames);
 
-    for (let drawingIndex = 0, estimateDrawingIdsIndex = 1, dataArrayIndex=0; drawingIndex <= drawingNames.length - 1; drawingIndex++ , estimateDrawingIdsIndex++,dataArrayIndex++) {
-      await this.uploadTakeoff(estimateDrawingIds[0], estimateDrawingIds[estimateDrawingIdsIndex], drawingNames[drawingIndex], dataArrays[dataArrayIndex]);
+    for(let drawingIndex = 0; drawingIndex <= estimateInfo.drawingIds.length -1; drawingIndex++) {
+      await this.uploadTakeoff(estimateInfo.estimateId, estimateInfo.drawingIds[drawingIndex], drawingNames[drawingIndex], takeoffs[drawingIndex]);
     }
+    // for (let drawingIndex = 0, estimateDrawingIdsIndex = 1, dataArrayIndex=0; drawingIndex <= drawingNames.length - 1; drawingIndex++ , estimateDrawingIdsIndex++,dataArrayIndex++) {
+    //   await this.uploadTakeoff(estimateDrawingIds[0], estimateDrawingIds[estimateDrawingIdsIndex], drawingNames[drawingIndex], takeoffs[dataArrayIndex]);
+    // }
   }
 }
