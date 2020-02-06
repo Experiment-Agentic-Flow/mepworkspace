@@ -83,8 +83,19 @@ export class WBSCreationPage {
   };
 
   public async clickEscButton() {
-    await browserWaitUntilVisibilityOf(this.escButton, WBSCreationPage.timeout);
-    await this.escButton.click();
+    await browser.sleep(3000);
+    
+    try {
+
+      let result = await this.escButton.isDisplayed();
+
+      if (result === true) {
+        await this.escButton.click();
+      }
+
+    } catch (error) {
+
+    }
   };
 
   public async isCreateButtonEnabled(): Promise<boolean> {

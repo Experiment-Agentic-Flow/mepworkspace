@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 90000,
     directConnect: true,
     params: {
-        username: 'twine@poovin.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -63,12 +63,12 @@ exports.config = {
         // './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
         // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
-        // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
-        // './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
-        // './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
-        // './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
+        './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
+        './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
+        './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
         './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
         './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
         './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
@@ -82,7 +82,7 @@ exports.config = {
     ],
 
     suites: {
-        WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
+        // WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
         // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
         // WBSTable: './src/**/specs/*.e2e-spec.ts',
     },
