@@ -62,7 +62,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
     await setDrawingScale([drawingName]);
     await navigateToTicksheetPage();
     await browser.sleep(1500);
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 189);
     await takeoffPage.navigateToSummaryPage();   
     expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Labor, 0)).toEqual(['0.070']);
     await secondaryNavigationPage.clickEstimateLink(estimateName);

@@ -29,7 +29,7 @@ describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)',' CS 90 LR Elbow STD','1',34.00);
+        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)','CS 90 LR Elbow STD','1',34.00);
         await navigateToSummaryPage();
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.System, 0);
         await pricedItemsPage.expandGroup('Chilled Water (Return)');

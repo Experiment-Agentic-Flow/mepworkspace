@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 
 @Component({
   selector: 'mep-view',
@@ -40,7 +41,7 @@ export class ViewComponent implements OnInit {
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
     this.translationEstimates = translocoService.translateObject('estimates');
   }
 
@@ -52,6 +53,8 @@ export class ViewComponent implements OnInit {
   }
 
   selectEstimate(id: string) {
+    // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
+    this.scheduleItemsFacade.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
   }
 
