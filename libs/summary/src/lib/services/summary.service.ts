@@ -4,6 +4,7 @@ import { TakeoffSummary } from "../models/takeoff-summary.model";
 import { HttpClient } from "@angular/common/http";
 import { SummaryConfig } from "../config/summary.config";
 import { LogsFacade } from "@hcworkspace/logger"
+import { MantaEmailRequestModel } from "@hcworkspace/share";
 
 @Injectable()
 export class SummaryService {
@@ -26,12 +27,22 @@ export class SummaryService {
     }
   }
 
-  putSummary(summary: TakeoffSummary): Observable<void> {
+  putSummary(summary: TakeoffSummary): Observable<TakeoffSummary> {
     if (this.useV2) {
-      return this.httpClient.put<void>(`${this.summaryConfig.summaryV2_URI}/${summary.id}`, summary);
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/${summary.id}`, summary);
     }
     else {
-      return this.httpClient.put<void>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+      return this.httpClient.put<TakeoffSummary>(`${this.summaryConfig.summaryURI}/${summary.id}`, summary);
+    }
+  }
+
+  postVendorQuote(mantaEmailRequestModel: MantaEmailRequestModel): Observable<TakeoffSummary> {
+    if (this.useV2) {
+
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}`, mantaEmailRequestModel);
+    }
+    else {
+      return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryURI}`, mantaEmailRequestModel);
     }
   }
 }

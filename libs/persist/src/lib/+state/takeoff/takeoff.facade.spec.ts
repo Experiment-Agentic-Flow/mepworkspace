@@ -25,6 +25,7 @@ import { TakeoffService } from './services/takeoff.service';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CanvasObject, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 
@@ -48,6 +49,7 @@ describe('TakeoffFacade', () => {
       footerPriceTotal: null,
       canvasMetrics: [],
       auditTrail: [],
+      newRun: null,
       takeoffSaving: false,
       takeoffDeleting: false,
       runActive: false,
@@ -68,6 +70,7 @@ describe('TakeoffFacade', () => {
 
       @NgModule({
         imports: [
+          TranslocoTestingModule,
           StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
           EffectsModule.forFeature([TakeoffEffects])
         ],

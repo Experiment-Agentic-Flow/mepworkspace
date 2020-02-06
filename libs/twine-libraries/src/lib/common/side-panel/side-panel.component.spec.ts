@@ -45,12 +45,8 @@ describe(SidePanelComponent.name, () => {
 
         let panel = fixture.debugElement.query(By.css('#panel'));
         expect(panel.classes['side-panel-show']).toBeTruthy();
+        expect(panel.styles['display']).toBe('block');
         expect(panel.styles['width']).toBe('360px');
-
-        // Close should have focus
-        const close = document.activeElement;
-        expect(close).toBeDefined();
-        expect(close.id).toBe("closeButton");
     });
 
     it('should hide', () => {

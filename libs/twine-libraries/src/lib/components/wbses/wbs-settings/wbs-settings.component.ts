@@ -11,6 +11,8 @@ import { WbsCreationComponentConsts } from '../../costlibraries/wbs-create/wbs-c
 import { BsSimpleModalComponent } from '../../../common/modals/bs-simple-modal.component';
 import { BaseModalData } from '../../../common/modals/bs-base-modal';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -44,7 +46,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
       this.numberOfLevelsLogic.setInitialValue(this.wbsHierarchies.length);
       this.levels = (this.wbsHierarchies as WbsTypeVM[]).map((wt, index) => {
-        let hierarchyLevel = new HierarchyLevel();
+        const hierarchyLevel = new HierarchyLevel();
         hierarchyLevel.id = wt.id;
         hierarchyLevel.nameLogic.setInitialValue(wt.name);
         hierarchyLevel.levelNo = index + 1;
@@ -67,6 +69,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   lastModifiedBy: string;
 
   public consts = WbsCreationComponentConsts;
+  private ngUnsubscrbe = new Subject();
 
   constructor(
     public readonly dateTimeFormats: DateTimeFormats,
@@ -77,7 +80,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.systemWbsesFacade.allSystemWbses$.subscribe(
+    this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(
       (data: any[]) => {
         for (let i = 0; i < data.length; i++) {
           this.idNameWbs[data[i].id] = data[i].name;
@@ -86,7 +89,7 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
       error => console.log('Error grtting Wbs Types', error)
     );
 
-    this.systemWbsesFacade.getUpdated$.subscribe(updatedWbsType => {
+    this.systemWbsesFacade.getUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(updatedWbsType => {
       if (this.wbsType && updatedWbsType) {
         this.lastModified = updatedWbsType.lastModified;
         this.lastModifiedBy = updatedWbsType.lastModifiedBy;
@@ -104,9 +107,11 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           }
         }
       }
+
+      this.systemWbsesFacade.clearUpdatedWbsType();
     });
 
-    this.wbsItemsFacade.getUpdated$.subscribe(updatedWbs => {
+    this.wbsItemsFacade.getUpdated$.pipe(takeUntil(this.ngUnsubscrbe)).subscribe(updatedWbs => {
       if (updatedWbs) {
         this.lastModified = updatedWbs.lastModified;
         this.lastModifiedBy = updatedWbs.lastModifiedBy;
@@ -126,7 +131,12 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
     this.name.validateBlur = () => this.validateNameBlur();
   }
 
-  ngOnDestroy(): void {
+  ngOnDestroy() {
+    this.ngUnsubscrbe.next();
+    this.ngUnsubscrbe.complete();
+    this.systemWbsesFacade.clearUpdatedWbsType();
+    this.wbsItemsFacade.clearUpdatedWbsItem();
+ 
     this.systemWbsesFacade.clearWbsTypeUpdateError();
   }
 
@@ -220,7 +230,8 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
           this.saveSettings();
         }
       });
-    } else {
+    }
+    else {
       this.saveSettings();
     }
   }

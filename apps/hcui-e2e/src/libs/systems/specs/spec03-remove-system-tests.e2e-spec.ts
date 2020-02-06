@@ -3,7 +3,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pa
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
-import { addSystems } from "../utils/add-system-helper.util";
+import { addSystems, removeSystem } from "../utils/add-system-helper.util";
 import { SystemsPage } from "../pages/systems.page";
 import { browser } from "protractor";
 import { navigateToTicksheetPage, navigateToSystemsPage } from "../../common/utils/navigation-helper.util";
@@ -27,10 +27,7 @@ describe('spec01- Remove system Tests', () => {
   })
 
   it('Test01 ensure system can be removed when there is no takeoff item associated with it', async() => {
-    await systemsPage.selectSystemForEditing('Chilled Water (Return)');
-    await systemsPage.clickRemoveSystemButton();
-    await systemsPage.clickRemoveButtonOnRemoveSystemPopUpDialogue();
-    await browser.sleep(50000);
+    await removeSystem('Chilled Water (Return)');
     expect(await systemsPage.isSystemSavedAndDisplayed('Chilled Water (Return)')).toBe(false);
   })
 

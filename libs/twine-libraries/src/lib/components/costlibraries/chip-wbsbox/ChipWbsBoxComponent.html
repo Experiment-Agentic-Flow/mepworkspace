@@ -27,7 +27,7 @@
                 (focusout)="onFocusOut()" (keyup)="onKeyUp($event)" (keydown)="onKeyDown($event)" />
         </div>
         <div class="col-auto">
-            <div *ngIf="textInput.hasError && isBubbleErrorToolTip"
+            <div *ngIf="costCenterErrorCode && isBubbleErrorToolTip"
                 style="cursor: pointer; padding-right: 16px; padding-top: 4px">
                 <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
                     (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
@@ -52,7 +52,7 @@
     <div class="row">
         <div class="col">
             <text-input-error id="{{id}}Error" [isBubbleErrorToolTip]="isBubbleErrorToolTip"
-                [code]="costCenterErrorCode" [args]="costCenterErrorArgs" [focused]="textInput.focused" [hoverErrorIcon]="textInput.hoverErrorIcon">
+                [code]="costCenterErrorCode" [args]="costCenterErrorArgs" [focused]="textInput.focused || isEditedChipFocused" [hoverErrorIcon]="textInput.hoverErrorIcon">
             </text-input-error>
         </div>
     </div>

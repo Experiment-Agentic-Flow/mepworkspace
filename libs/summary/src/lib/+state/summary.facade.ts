@@ -2,27 +2,21 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import {
-  LoadSummary,
-  UpdatePricedItemNetPrice,
-  UpdatePricedItemDiscountMultiplier,
-  UpdatePricedItemLaborHours,
-  UpdateSelectedPricedItems,
-  BulkUpdatePricedItemDiscountMultiplier,
-  SaveSummary,
-  ApplyPricingUpdate,
-  UpdatePricedItemVendor
-} from './summary.actions';
-import { TakeoffSummary } from '../models/takeoff-summary.model';
-
+import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote } from './summary.actions';
+import { MantaEmailRequestModel } from '@hcworkspace/share';
 @Injectable()
 export class SummaryFacade {
+
+
   summary$ = this.store.select(summaryQuery.getSummary);
   summaryLoaded$ = this.store.select(summaryQuery.getSummaryLoaded);
   pricedItems$ = this.store.select(summaryQuery.getPricedItems);
   priceUpdateStatus$ = this.store.select(summaryQuery.getPriceUpdateStatus);
   selectedPricedItemIds$ = this.store.select(summaryQuery.getSelectedPricedItemIds);
   vendors$ = this.store.select(summaryQuery.getVendors);
+  selectedPricedItems$ = this.store.select(summaryQuery.getSelectedPricedItems);
+  totalMaterialCosts$ = this.store.select(summaryQuery.getTotalMaterialCost);
+  totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
 
   constructor(private store: Store<SummaryPartialState>) {}
 
@@ -30,8 +24,8 @@ export class SummaryFacade {
     this.store.dispatch(new LoadSummary());
   }
 
-  saveSummary(summary: TakeoffSummary) {
-    this.store.dispatch(new SaveSummary(summary));
+  saveSummary() {
+    this.store.dispatch(new SaveSummary());
   }
 
   updatePricedItemDiscountMultiplier(ids: string[], discountMultiplier: number) {
@@ -61,4 +55,10 @@ export class SummaryFacade {
   applyPricingUpdate() {
     this.store.dispatch(new ApplyPricingUpdate());
   }
+
+  sendQuoteRequest(sendQuoteModel: MantaEmailRequestModel) {
+    this.store.dispatch(new RequestVendorQuote(sendQuoteModel));
+  }
+
+
 }

@@ -186,7 +186,7 @@ describe('DetachedTicksheetComponent', () => {
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
 
-    component.onTicksheetDataEvent({});
+    component.onTicksheetDataEvent({takeoff: {id:'takeoffid'}});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
 

@@ -17,8 +17,8 @@
                 </span>
                 -->
         <span id="costtype-add-button" class="mr-5 new-library-text">
-          <primary-button charIcon="+" text="{{tl('addButton')}}" [rightIcon]="false" height="2.5em" (onButton)="addCostType()"
-            [disabled]="snackBarIsOpen || hasCostTypeError">
+          <primary-button charIcon="+" text="{{tl('addButton')}}" [rightIcon]="false" height="2.5em"
+            (onButton)="addCostType()" [disabled]="snackBarIsOpen || hasCostTypeError">
           </primary-button>
         </span>
       </div>
@@ -39,15 +39,15 @@
       </div>
       <div class="col-1"></div>
     </div>
-    <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+    <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="costTypesLoaded">
       <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0"
         *ngFor="let costType of allCostTypes | nonCostTypesDeleted">
         <hcworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
-          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)"
-          (onEscNewRow)="escapeNewRow($event, costType)">
+          [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)">
         </hcworkspace-cost-type-row>
       </div>
     </div>
+    <hcworkspace-spinner [loading]="!costTypesLoaded"></hcworkspace-spinner>
     <!-- uncomment it when settings panel in scope
           <side-panel #costTypeSettingsPanel id="costTypeSettingsPanel" class="drop-shadow-left" (close)="onCloseSettings()" style="top: 0; right: 0;z-index: 1;margin-top: 65px;">
                 <hcworkspace-costtypesettings *ngIf="showSettingsPanel" ></hcworkspace-costtypesettings>

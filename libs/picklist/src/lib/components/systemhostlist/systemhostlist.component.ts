@@ -12,9 +12,11 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
   @ViewChild(DxListComponent, { static: true }) list: DxListComponent;
   @Input() systemsForEstimate: SystemSetupViewModel[];
   @Input() tenantPicklistsForEstimate: PickListSetupViewModel[];
+  @Input() selectedScheduleItems: PickListSetupViewModel[];   
   @Output() isUpdating: EventEmitter<boolean> = new EventEmitter();
   @Output() deleteSystemForEstimate: EventEmitter<string> = new EventEmitter();
   @Output() saveSystem: EventEmitter<SystemSetupViewModel> = new EventEmitter();
+  @Output() moveScheduleItems: EventEmitter<number> = new EventEmitter();
   selected: SystemSetupViewModel;
   context: ContextSetting = ContextSetting.Estimate;
   anySystemUpdating = false;
@@ -28,8 +30,8 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onItemSelected(e) {
 
-    //cannot edit a JobItem System
-    if (e.itemData.jobItem) {
+    //cannot edit a JobItem System or switch to edit while moving schedule item
+    if (e.itemData.jobItem || (this.selectedScheduleItems && this.selectedScheduleItems.length > 0)) {
       return;
     }
     //only update one at a time, finish updating current before
@@ -90,6 +92,10 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
       return false;
     }
     return true;
+  }
+
+  onMoveScheduleItems(index: number) {
+    this.moveScheduleItems.emit(index);
   }
   
   ngOnDestroy() {
