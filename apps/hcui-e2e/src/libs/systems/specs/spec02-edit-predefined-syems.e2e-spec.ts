@@ -54,9 +54,9 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
         await ticksheetPage.clickStartTakeoffButton();
-        await ticksheetPage.clickPicklistItemColumn();
-        expect(await ticksheetPage.isPicklistItemDisplayed('Copper, Type L, Press-Chilled Water (Return)')).toBeFalsy();
-        expect(await ticksheetPage.isPicklistItemDisplayed('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)')).toBeFalsy();
+        await ticksheetPage.clickTakeoffListSelectCell();
+        expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, Press-Chilled Water (Return)')).toBeFalsy();
+        expect(await ticksheetPage.isTakeoffListItemDisplayed('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)')).toBeFalsy();
     })
 
     it('Test03 - ensure that new item list can be added successfully', async () => {
@@ -74,8 +74,8 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
     it('Test04 - ensure that new item list is available for selection in takeoff', async () => {
         await navigateToTicksheetPage();
         await ticksheetPage.clickStartTakeoffButton();
-        await ticksheetPage.clickPicklistItemColumn();
-        expect(await ticksheetPage.isPicklistItemDisplayed('PVC, SCH 80, Solvent Cement-Chilled Water (Return)')).toBeTruthy();
+        await ticksheetPage.clickTakeoffListSelectCell();
+        expect(await ticksheetPage.isTakeoffListItemDisplayed('PVC, SCH 80, Solvent Cement-Chilled Water (Return)')).toBeTruthy();
     })
 
     it('Test05 - ensure that pre-defined system can be renamed successfully', async () => {

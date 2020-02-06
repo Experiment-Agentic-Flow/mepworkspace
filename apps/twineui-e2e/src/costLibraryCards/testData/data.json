@@ -1,0 +1,24 @@
+{
+  "libraryMoreMenu": {
+    "offline": [
+      "Enable Library Sharing",
+      "Delete"
+    ],
+    "online": [
+      "Disable Library Sharing",
+      "Delete"
+    ]
+  },
+
+  "snackbarText": {
+    "online": "Cost library successfully set to online",
+    "offline": "Cost library successfully set to offline",
+    "delete": "Cost library successfully deleted"
+  },
+
+  "libraryStatus": {
+    "online": "triangle-topright-green",
+    "offline": "triangle-topright-grey"
+  }
+  
+}

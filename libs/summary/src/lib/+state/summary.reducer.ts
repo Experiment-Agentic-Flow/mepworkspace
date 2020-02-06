@@ -50,7 +50,14 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       };
       break;
     }
-
+    case SummaryActionTypes.RequestVendorQuoteSent: {
+      state = {
+        ...state,
+        summary: action.payload,
+        summaryLoaded: true
+      };
+      break;
+    }
     case SummaryActionTypes.SummaryLoaded: {
       state = {
         ...state,
@@ -60,7 +67,14 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
       };
       break;
     }
-
+    case SummaryActionTypes.SummarySaved: {
+      state = {
+        ...state,
+        summary: action.payload,
+        summaryLoaded: true
+      };
+      break;
+    }
     case SummaryActionTypes.BulkUpdatePricedItemDiscountMultiplier: {
 
       const items = state.summary.pricedItems.filter(item => {
@@ -162,10 +176,10 @@ export function summaryReducer(state: SummaryState = initialState, action: Summa
     case SummaryActionTypes.UpdatePricedItemVendor: {
       const updates = [];
       action.payload.ids.forEach(updateId => {
-        const item = state.summary.pricedItems.find(existing => existing.id === updateId);
-        if (item) {
+        const index = state.summary.pricedItems.findIndex(existing => existing.id === updateId);
+        if (index !== -1) {
           updates.push({
-            id: item.id,
+            id: state.summary.pricedItems[index].id,
             updateItems: [
               {
                 property: 'vendor',
