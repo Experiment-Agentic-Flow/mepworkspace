@@ -48,5 +48,10 @@
     "title": "Confirm Delete WBS Hierarchy",
     "description": "Deleting the selected WBS hierarchy will also result in the deletion of any child hierarchy levels.This operation cannot be undone.",
     "typeDeleteLabel": "Type \"delete\" to confirm"
+  },
+
+  "cantDeleteWBS": {
+    "title": "Cannot Delete WBS System-Level Table",
+    "description": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted."
   }
 }

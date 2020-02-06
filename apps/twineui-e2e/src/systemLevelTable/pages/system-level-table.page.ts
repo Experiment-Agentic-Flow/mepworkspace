@@ -1,4 +1,4 @@
-import { element, by, browser } from "protractor";
+import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { WBSCreationPage } from "../../wbsCreationWizard/pages/wbs-creation.page";
 import { SLTGlobals } from "../../globals/system-level-table-global";
@@ -31,10 +31,14 @@ export class SystemLevelTablePage {
   wbsDeleteConfModalTitle = element(by.id("title-wbsTypeDeleteConfirmModal"));
   wbsDeleteConfModalDescription = element(by.id("paragraphs-wbsTypeDeleteConfirmModal"));
   wbsTypeDeleteLabel = element(by.id("label-wbsTypeDeleteConfirmModal"));
-  wbsTypeDeleteTextInputLabel = element(by.id("logic-wbsTypeDeleteConfirmModal"));
+  wbsTypeDeleteTextInput = element(by.id("logic-wbsTypeDeleteConfirmModal"));
   wbsTypeDeleteTextInputBar = element(by.id("name-text-wbsTypeDeleteConfirmModal"));
   wbsDeleteConfModalCancelButton = element(by.id("cancel-wbsTypeDeleteConfirmModalButton"));
   wbsDeleteConfModalOkButton = element(by.id("ok-wbsTypeDeleteConfirmModalButton"));
+  cantDeleteWBSModal = element(by.id("dialog-wbsTypeCantDeleteModal"));
+  cantDeleteWBSModalTitle = element(by.id("title-wbsTypeCantDeleteModal"));
+  cantDeleteWBSModalDescription = element(by.id("paragraphs-wbsTypeCantDeleteModal"));
+  cantDeleteWBSModalOkButton = element(by.id("ok-wbsTypeCantDeleteModalButton"));
   cantTakeWBSOfflineModal = element(by.id("dialog-wbsTypeCantChangeOnlineModal"));
   cantTakeWBSOfflineModalTitle = element(by.id("title-wbsTypeCantChangeOnlineModal"));
   cantTakeWBSOfflineModalDescription = element(by.id("paragraphs-wbsTypeCantChangeOnlineModal"));
@@ -198,7 +202,20 @@ export class SystemLevelTablePage {
   };
 
   public async clickWBSMoreDeleteOption(indexNumber: number): Promise<void> {
+    await this.clickWBSMoreButton(indexNumber);
     await this.wbsMoreDeleteOption.get(indexNumber).click();
+  };
+
+  public async deleteAWBSTable(indexNumber: number): Promise<void> {
+    await this.pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber);
+    await browser.sleep(2000);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await this.clickWBSDeleteConfModalOkButton();
+  };
+
+  public async pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber: number): Promise<void> {
+    await this.clickWBSMoreButton(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
   };
 
   public async getWBSStatusText(indexNumber: number): Promise<string> {
@@ -216,6 +233,13 @@ export class SystemLevelTablePage {
     await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
     await browser.sleep(5000);
   };
+
+  public async deleteWBSByPressingEnterKeyAfterTypingInDeleteText(): Promise<void> {
+    await this.wbsTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
+    await browser.sleep(5000);
+  }
 
   public async retrieveListOfOnlineWBSTables(): Promise<any> {
     await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
@@ -272,7 +296,7 @@ export class SystemLevelTablePage {
   public async clickOkButtonOnCantTakeWBSOfflineModal(): Promise<void> {
 
     try {
-      
+
       let result = await this.cantTakeWBSOfflineModal.isDisplayed();
 
       if (result === true) {
@@ -292,6 +316,14 @@ export class SystemLevelTablePage {
     return await this.wbsDeleteConfModalTitle.getText();
   };
 
+  public async getCantDeleteWBSModalTitle(): Promise<string> {
+    return await this.cantDeleteWBSModalTitle.getText();
+  };
+
+  public async getCantDeleteWBSModalDescription(): Promise<string> {
+    return await this.cantDeleteWBSModalDescription.getText();
+  };
+
   public async getCantTakeWBSOfflineModalDescription(): Promise<string> {
     return await this.cantTakeWBSOfflineModalDescription.getText();
   };
@@ -301,7 +333,7 @@ export class SystemLevelTablePage {
   };
 
   public async getTypeDeleteTextInputLabel(): Promise<string> {
-    return await this.wbsTypeDeleteTextInputLabel.getText();
+    return await this.wbsTypeDeleteLabel.getText();
   };
 
   public async isWBSDeleteConfModalDisplayed(): Promise<boolean> {
@@ -328,11 +360,74 @@ export class SystemLevelTablePage {
     };
   };
 
-  public async isOkButtonOnConfirmDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
-    return await this.wbsDeleteConfModalOkButton.isEnabled().then(() => {
+  public async isOkButtonOnTheConfirmDeleteWBSHierarchyModalEnabled(): Promise<boolean> {
+    let result = await this.wbsDeleteConfModalOkButton.getCssValue("background-color");
+
+    if (result === jsonCommon.colorCodeRgb.deleteConfirmModalOkButtonEnabled) {
+      return true;
+    }
+
+    else if (result === jsonCommon.colorCodeRgba.deleteConfirmModalOkButtonEnabled) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async getTypeDeleteTextInputFieldValue(): Promise<string> {
+    return await this.wbsTypeDeleteTextInput.getAttribute("title");
+  };
+
+  public async clickCancelButtonConfirmDeleteWBSHierarchyModal(): Promise<void> {
+
+    try {
+
+      let result = await this.wbsDeleteConfModal.isDisplayed();
+
+      if (result === true) {
+        await this.wbsDeleteConfModalCancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async getListOfWBSesUnderSystemTables(): Promise<any> {
+    SLTGlobals.listOfWBSesUnderSLT = await new Array();
+    await this.wbsTableNames.each(async (wbs) => {
+      await wbs.getText().then(async (text) => {
+        await SLTGlobals.listOfWBSesUnderSLT.push(text.toLocaleUpperCase());
+      });
+    });
+    await SLTGlobals.listOfWBSesUnderSLT.sort();
+    return await SLTGlobals.listOfWBSesUnderSLT;
+  };
+
+  public async isCantDeleteWBSModalDisplayed(): Promise<boolean> {
+    return await this.cantDeleteWBSModal.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
+  };
+
+  public async clickOkButtonOnCantDeleteWBSModal(): Promise<void> {
+
+    await browser.sleep(3000);
+
+    try {
+
+      let result = await this.cantDeleteWBSModal.isDisplayed();
+
+      if (result === true) {
+        await this.cantDeleteWBSModalOkButton.click();
+      }
+
+    } catch (error) {
+
+    }
   };
 }
