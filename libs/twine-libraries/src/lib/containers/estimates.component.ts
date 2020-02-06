@@ -1,6 +1,8 @@
 // TODO: LOC
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import * as $ from "jquery";
+
 import { DropdownItem } from '../common/BaseDropdown';
 import { LocalizationManager } from '../common/localization/LocalizationManager';
 import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '../common/textinput/TextInputLogic';
@@ -57,7 +59,9 @@ export class EstimatesComponent {
 
     // TODO
     this.estimates = //this.estimateService.get();
-      this.estimateService.estimates;
+      // Sort by lastModified desc
+      // TODO: Server does it
+      this.estimateService.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
 
     this.units = []
     let unit = new UnitDto()
