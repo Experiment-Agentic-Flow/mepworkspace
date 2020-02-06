@@ -32,7 +32,7 @@ describe("WBS Table more menu fundamental validations", () => {
   });
 
   afterAll(async () => {
-
+    await systemLevelTablePage.collapseWBS();
   });
 
   it("Test01 - Verify the content of the more menu when a particular WBS is in the offline state", async () => {

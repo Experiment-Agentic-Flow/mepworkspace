@@ -26,11 +26,11 @@ describe("WBS Confirm Delete WBS Hierarchy modal validations", async () => {
   });
 
   afterAll(async () => {
-
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER);
+    await systemLevelTablePage.collapseWBS();
   });
 
   it("Test01 - Clicking the more-delete option should display the confirmation modal only if the respective WBS is not currently being used by a cost library", async () => {
-    await systemLevelTablePage.clickWBSMoreButton(2);
     await systemLevelTablePage.clickWBSMoreDeleteOption(2);
     expect(await systemLevelTablePage.isWBSDeleteConfModalDisplayed()).toBe(true);
   });
@@ -40,7 +40,7 @@ describe("WBS Confirm Delete WBS Hierarchy modal validations", async () => {
   });
 
   it("Test03 - Verify the description of Confirm Delete WBS Hierarchy dialog box", async () => {
-    expect(await systemLevelTablePage.getCantTakeWBSOfflineModalDescription()).toBe(jsonSystemLevelTableData.confirmDeleteWBSHierarchy.description);
+    expect(await systemLevelTablePage.getConfirmDeleteWBSHierarchyDialogDescription()).toBe(jsonSystemLevelTableData.confirmDeleteWBSHierarchy.description);
   });
 
   it("Test04 - Verify the type delete text input label on the Confirm Delete WBS Hierarchy dialog box", async () => {
@@ -52,17 +52,7 @@ describe("WBS Confirm Delete WBS Hierarchy modal validations", async () => {
   });
 
   it("Test06 - Ok button on the Confirm Delete WBS Hierarchy dialog box should be in the disabled state by default", async () => {
-    expect(await systemLevelTablePage.isOkButtonOnConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
-  });
-
-  it("Test07 - Delete button should only be enabled upon entering 'delete'", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    expect(systemLevelTablePage.isOkButtonOnConfirmDeleteWBSHierarchyModalEnabled()).toBe(true);
-  });
-
-  it("Test08 - Type delete text input field should be case insensitive", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB), protractor.Key.BACK_SPACE, jsonCommon.textInput.delete.toString().toUpperCase());
-    expect(systemLevelTablePage.isOkButtonOnConfirmDeleteWBSHierarchyModalEnabled()).toBe(true);
+    expect(await systemLevelTablePage.isOkButtonOnTheConfirmDeleteWBSHierarchyModalEnabled()).toBe(false);
   });
 
 });

@@ -1,12 +1,9 @@
-import { async } from "q";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { DeleteAllUserDefinedWBSesUtil } from "../utils/delete-all-user-defined-wbses-helper.util";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { SystemLevelTablePage } from "../pages/system-level-table.page";
-import { browser } from "protractor";
-import { protractor } from "protractor/built/ptor";
 
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const deleteAllUserDefinedWBSesUtil = new DeleteAllUserDefinedWBSesUtil();
@@ -16,7 +13,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 
 const jsonSystemLevelTableData = require('../testData/data.json');
 
-describe("Cannot take WBS System-Level Table offline", async () => {
+describe("Cannot Delete WBS prompt validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -24,20 +21,21 @@ describe("Cannot take WBS System-Level Table offline", async () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
-    await systemLevelTablePage.expandWBS();
-    await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
   });
 
   afterAll(async () => {
-
+    await systemLevelTablePage.clickOkButtonOnCantDeleteWBSModal();
+    await systemLevelTablePage.collapseWBS();
   });
 
-  it("Test01 - Verify the title of Cannot take WBS System-Level Table offline prompt", async () => {
-    expect(await systemLevelTablePage.getCantTakeWBSOfflineModalTitle()).toBe(jsonSystemLevelTableData.cantTakeWBSOffline.title);
+  it("Test01 - Verify the title of Cannot Delete WBS System-Level Table prompt", async () => {
+    await systemLevelTablePage.expandWBS();
+    await systemLevelTablePage.pressEnterKeyWhenWBSMoreDeleteHasTabFocus(2);
+    expect(await systemLevelTablePage.getCantDeleteWBSModalTitle()).toBe(jsonSystemLevelTableData.cantDeleteWBS.title);
   });
 
-  it("Test02 - Verify the description of Cannot take WBS System-Level Table offline prompt", async () => {
-    expect(await systemLevelTablePage.getCantTakeWBSOfflineModalDescription()).toBe(jsonSystemLevelTableData.cantTakeWBSOffline.description);
+  it("Test02 - Verify the description of Cannot Delete WBS System-Level Table prompt", async () => {
+    expect(await systemLevelTablePage.getCantDeleteWBSModalDescription()).toBe(jsonSystemLevelTableData.cantDeleteWBS.description);
   });
-  
-})
+
+});

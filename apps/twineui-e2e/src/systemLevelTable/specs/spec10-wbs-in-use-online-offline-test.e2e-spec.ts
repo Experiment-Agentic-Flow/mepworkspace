@@ -16,7 +16,7 @@ const costLibraryCardsPage = new CostLibraryCardsPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 const removeCostCenterOrWBS = new RemoveCostCenterOrWBS();
 
-describe("Used WBS online/offline validations", () => {
+describe("WBS in use online/offline validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
