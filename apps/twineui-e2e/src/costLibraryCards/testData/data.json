@@ -1,0 +1,26 @@
+{
+  "libraryMoreMenu": {
+    "offline": [
+      "Enable Library Sharing",
+      "Delete"
+    ],
+    "online": [
+      "Disable Library Sharing",
+      "Delete"
+    ]
+  },
+  "snackbarText": {
+    "online": "Cost library successfully set to online",
+    "offline": "Cost library successfully set to offline",
+    "delete": "Cost library successfully deleted"
+  },
+  "libraryStatus": {
+    "online": "triangle-topright-green",
+    "offline": "triangle-topright-grey"
+  },
+  "confirmDeleteCL": {
+    "title": "Confirm Delete Cost Library",
+    "description": "Deleting the selected cost library will permanently delete all of the items and assemblies (and associated data). This operation cannot be undone.",
+    "typeDeleteLabel": "Type \"delete\" to confirm"
+  }
+}
