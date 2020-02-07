@@ -169,15 +169,17 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     }
 
     onKeyUp(event: KeyboardEvent) {
-        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}`);
-        if (this.textInput.hasError) {
+        //console.log(`ac.onKeyUp: ${event.keyCode}, ${this.id}, ${this.textInput.hasError}`);
+        /*if (this.textInput.hasError) {
             this.visible = false;
             return;
-        }
+        }*/
 
         if (event.keyCode === Key.Enter) {
-            this.enterSuggestion();
-            this.hideDropdown();
+            if (!this.textInput.hasError) {
+                this.enterSuggestion();
+                this.hideDropdown();
+            }
         } else if (event.keyCode !== Key.Tab && event.keyCode !== Key.Down && event.keyCode !== Key.Up) {
             this.textInput.errorCode = "";
 
