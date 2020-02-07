@@ -4,12 +4,13 @@
 import { TestBed } from '@angular/core/testing';
 import { DataAccessMsdsService } from './data-access-msds.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
 import { EType } from '../enums/eType';
+import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -428,6 +429,17 @@ describe('DataAccessMsdsService', () => {
         }
       })
     );
+  });
+
+  it('getHttpHeadersWithBearer', () => {
+    UserConfig.accessToken = 'accessTokenTest';
+    const userConfigAccesToken = new HttpHeaders();
+    userConfigAccesToken.set('Authorization', `Bearer ${UserConfig.accessToken}`);
+
+    const resultHeaders = (service as any).getHttpHeadersWithBearer();
+
+    expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
+    expect(resultHeaders.lazyUpdate[0].value).toEqual(`Bearer ${UserConfig.accessToken}`);
   });
 
   using
