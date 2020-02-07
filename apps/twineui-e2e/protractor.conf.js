@@ -64,6 +64,13 @@ exports.config = {
         // './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
         // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec1-cost-library-cards-all-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cost-library-cards-add-button-validations-test.e2e-spec.ts',
+        // "./src/**/specs/spec3-new-cost-library-cards-display-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec4-newly-cost-library-card-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec5-cost-library-tile-enable-disable-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
+        "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
         './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
         './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
         './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',

@@ -137,13 +137,10 @@ export class CostLibraryCreationPage {
     };
   };
 
-  // public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
-  //   await this.clearCostLibraryName();
-  //   await this.name.sendKeys(name);
-  // };
-
-  public async enterCostLibraryname(): Promise<void> {
-    await this.name.sendKeys(generateUniqueName());
+  public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
+    await this.clearCostLibraryName();
+    await this.name.sendKeys(name);
+    await this.getCostLibraryName();
   };
 
   public async enterCostCentername(): Promise<void> {
