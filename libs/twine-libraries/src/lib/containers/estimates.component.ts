@@ -1,5 +1,5 @@
 // TODO: LOC
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { DropdownItem } from '../common/BaseDropdown';
@@ -12,6 +12,7 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/sna
 import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { nameof } from "../utils/nameof";
+import { BsConfirmModalComponent, ConfirmModalData } from "../common/modals/bs-confirm-modal.component"
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -19,6 +20,8 @@ import { nameof } from "../utils/nameof";
   styleUrls: ['./estimates.component.css', '../common/modals/bs-modal.css']
 })
 export class EstimatesComponent {
+  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
+
   menuItems: DropdownItem[] = [];
   // TODO
   get estimates(): EstimateDto[] {
@@ -51,6 +54,7 @@ export class EstimatesComponent {
 
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
     this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
+    // TODO: Rename
   }
 
   showSortIcon(columnName: string): boolean {
@@ -99,17 +103,65 @@ export class EstimatesComponent {
   }
 
   moreClicked(id: string) {
-    const estimate = this.estimates.mustFind(est => est.id === id);
-    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-    estimate.isDeleted = true;
-    // TODO: Use service's
-    //this.estimates.remove(estimate);
-    console.log("TODO: Server soft-deletes: " + id)
+    // TODO: Rename op
+    this.idRemoving = id;
+    this.showRemovePopup();
+  }
+
+  confirmOk() {
+    switch (this.confirmWhat) {
+      case ModalOps.removeEstimate:
+        this.removeEstimate();
+        break;
+    }
+  }
+
+  confirmCancel() {
+    this.confirmWhat = undefined;
+    this.idRemoving = undefined;
   }
 
   // Snackbar stuff
   showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
     this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+  }
+
+  private showRemovePopup() {
+    this.confirmWhat = ModalOps.removeEstimate;
+
+    const data = new ConfirmModalData();
+    data.modalClass = "modal-lg";
+    data.width = "520px";
+
+    // TODO: Use transloco
+    data.title = LocalizationManager.getElementText('removeEstimate_title');
+    data.paragraphs = [LocalizationManager.getElementText('removeEstimate_para1')];
+
+    data.inputLabel = LocalizationManager.getElementText('removeEstimate_label');
+    data.confirmText = LocalizationManager.getElementText("removeEstimate_remove").toLocaleLowerCase();
+
+    data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+    data.okText = LocalizationManager.getElementText('removeEstimate_remove');
+
+    data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+    }
+
+    this.confirmModal.init(data);
+    this.confirmModal.show();
+  }
+
+  private removeEstimate() {
+    const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
+    // TODO: Use service's
+    //this.estimates.remove(estimate);
+    console.log("TODO: Server soft-deletes: " + this.idRemoving);
+
+    // And do this upon success
+    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+    estimate.isDeleted = true;
+    this.idRemoving = undefined;
   }
 
   private onSnackbarUndo(data: any) {
@@ -120,4 +172,11 @@ export class EstimatesComponent {
   private onEstimateRestored(estimate: EstimateDto) {
     estimate.isDeleted = undefined;
   }
+
+  private confirmWhat: ModalOps;
+  private idRemoving: string;
+}
+
+enum ModalOps {
+  removeEstimate = "removeEstimate"
 }
