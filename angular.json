@@ -1502,6 +1502,23 @@
             "scripts": []
           },
           "configurations": {
+              "dev": {
+                "fileReplacements": [
+                  {
+                    "replace": "apps/prodesign/src/environments/environment.ts",
+                    "with": "apps/prodesign/src/environments/environment.dev.ts"
+                  }
+                ],
+                "optimization": true,
+                "outputHashing": "all",
+                "sourceMap": false,
+                "extractCss": true,
+                "namedChunks": false,
+                "aot": true,
+                "extractLicenses": true,
+                "vendorChunk": false,
+                "buildOptimizer": true
+              },
             "production": {
               "fileReplacements": [
                 {
