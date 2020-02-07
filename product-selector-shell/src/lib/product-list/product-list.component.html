@@ -14,15 +14,17 @@
     [hidden]="showLoadingScreen"
     #gridContainer
     id="gridContainer"
+    [focusedRowEnabled]="true"
+    [(focusedRowKey)]="focusedRowKey"
     [dataSource]="customStore"
     [columnAutoWidth]="true"
     [showBorders]="false"
     rowTemplate="rowTemplateName"
     [showRowLines]="true"
     [showColumnHeaders]="false"
-    (onRowClick)="selectItem($event)"
     [remoteOperations]="true"
     [noDataText]="t(isPumpSelector ? 'noPumpsFound' : 'noValvesFound')"
+    (onRowClick)="selectItem($event)"
     (onContentReady)="preselectFirstElementInEditMode()"
   >
     <dxi-column
