@@ -28,19 +28,26 @@ export class CloseoutRentalEquipmentPage {
   overheadsButton = element(by.id('btnNext'));
   rentalEquipmentGrid = element(by.id('gridRentalEquipment')).element(by.css('div[class^="dx-datagrid-rowsview"]')).element(by.css('table[class^="dx-datagrid-table"]')).element(by.tagName('tbody'));
   allDataRowsInGrid = this.rentalEquipmentGrid.all(by.css('tr[class^="dx-row dx-data-row"]'));
-  
+  deleteEquipmentImage = browser.element(by.id('deleteEquipmentImage'));
+
+  getDeleteEquipmentImage(rowNumber: number): ElementFinder {
+    return this.getRequiredRow(rowNumber).element(by.id('deleteEquipmentImage'));
+  }
   getGridCell(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
     return this.rentalEquipmentGrid.all(by.css('[data-test-field="' + column + '"]')).get(rowNumber);
   }
   getRequiredRow(rowNumber: number): ElementFinder { return this.allDataRowsInGrid.get(rowNumber); }
   getColumnIndex(column: RentalEquipmentGridColumns): number {
-    return Object.keys(RentalEquipmentGridColumns).map(key=>RentalEquipmentGridColumns[key]).indexOf(column);
+    return Object.keys(RentalEquipmentGridColumns).map(key => RentalEquipmentGridColumns[key]).indexOf(column);
   }
   getGridInputBox(rowNumber: number, column: RentalEquipmentGridColumns): ElementFinder {
     const columnNumber = this.getColumnIndex(column);
     return this.getRequiredRow(rowNumber).all(by.tagName('td')).get(columnNumber).element(by.css('input[class="dx-texteditor-input"]'));
   }
 
+  async clickDeleteEquipmentImage(rowNumber: number): Promise<void> {
+    await this.getDeleteEquipmentImage(rowNumber).click();
+  }
   async getAllCellValuesForRow(rowNumber: number): Promise<string[]> {
     const allCellValues = [];
     const keys = Object.keys(RentalEquipmentGridColumns);
@@ -52,9 +59,9 @@ export class CloseoutRentalEquipmentPage {
   }
 
   async isGridInputBoxDisplayed(rowNumber: number, column: RentalEquipmentGridColumns): Promise<boolean> {
-    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(()=>{
+    return await this.getGridInputBox(rowNumber, column).isDisplayed().then(() => {
       return true;
-    },()=>{
+    }, () => {
       return false;
     })
   }
@@ -64,6 +71,10 @@ export class CloseoutRentalEquipmentPage {
   }
 
   async enterNewValueInGridCell(rowNumber: number, column: RentalEquipmentGridColumns, value: string): Promise<void> {
+    const gridInputBoxDisplayed = await this.isGridInputBoxDisplayed(rowNumber, column);
+    if (gridInputBoxDisplayed === true) { } else {
+      await this.clickGridCell(rowNumber, column);
+    }
     await this.getGridInputBox(rowNumber, column).sendKeys(value);
   }
 

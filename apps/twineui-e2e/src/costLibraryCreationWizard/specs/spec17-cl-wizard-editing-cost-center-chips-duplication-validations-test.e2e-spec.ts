@@ -2,20 +2,20 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 import { async } from "q";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCLCreationData = require('../testData/data.json');
 
 describe("Cost center edit bar duplicate validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
     await costLibraryCreationPage.addACoupleOfCCChips();
     await costLibraryCreationPage.getCostCenterChipText(0);

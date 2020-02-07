@@ -1,3 +1,4 @@
+<feature-toggle-provider [features]="featureFlagData$ | async">
 <form (submit)="onFormSubmit($event)" id="formDuplicate">
   <dx-form #duplicateForm [formData]="model" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true">
     <dxi-item dataField="originalId" [visible]="false" validationGroup="estimateData">
@@ -20,21 +21,49 @@
       </dxi-validation-rule>
     </dxi-item>
 
-    <dxi-item #checkboxGroup itemType="group" caption = "{{ t('whatToCopy')}}">
-      <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: t('systems') }">
-        <dxo-label [visible]="false"></dxo-label>
-      </dxi-item>
+      <div *featureToggle="'TruEst_Schedule_Items'" >
+        <dxi-item #checkboxGroup itemType="group" caption = "{{ t('whatToCopy')}}">
+          <dxi-item itemType="simple" dataField="scheduleItems" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text: t('scheduleItems') }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+    
+    
+          <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text: t('systems') }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+    
+          <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text: t('closeoutInfo') }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+          <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text:  t('laborUnits'), disabled: disableLabor$ | async }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+        </dxi-item>
+      </div> 
 
-      <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text: t('closeoutInfo') }">
-        <dxo-label [visible]="false"></dxo-label>
-      </dxi-item>
-      <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
-        [editorOptions]="{ text:  t('laborUnits'), disabled: disableLabor$ | async }">
-        <dxo-label [visible]="false"></dxo-label>
-      </dxi-item>
-    </dxi-item>
+
+      <div *featureToggleWhenDisabled="'TruEst_Schedule_Items'" >
+        <dxi-item #checkboxGroup itemType="group" caption = "{{ t('whatToCopy')}}">
+          <dxi-item itemType="simple" dataField="systems" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text: t('systems') }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+    
+          <dxi-item itemType="simple" dataField="closeout" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text: t('closeoutInfo') }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+          <dxi-item itemType="simple" dataField="laborColumn" editorType="dxCheckBox" cssClass="form-row"
+            [editorOptions]="{ text:  t('laborUnits'), disabled: disableLabor$ | async }">
+            <dxo-label [visible]="false"></dxo-label>
+          </dxi-item>
+        </dxi-item>
+      </div> 
+
     </div>
       <dxi-item name="laborDisabledLabel" #mcaaExpiredWarning data-test="mcaa-expired-warning" id="mcaaExpiredWarning" [visible]="disableLabor$ | async">
         <dxo-label [visible]="false"></dxo-label>
@@ -63,3 +92,4 @@
     </div>
   </div>
 </form>
+</feature-toggle-provider>

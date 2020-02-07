@@ -26,7 +26,9 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   disableLabor$: Observable<boolean>;
   isUkLicense: boolean;
 
-  constructor(private estimateFacade: EstimatesFacade, licenseFacade: LicenseFacade, authFacade: AuthFacade) {
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
+
+  constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, authFacade: AuthFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
