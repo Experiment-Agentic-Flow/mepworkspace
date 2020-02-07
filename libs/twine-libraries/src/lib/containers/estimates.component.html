@@ -48,56 +48,8 @@
   </div>
 </div>
 
-<!-- TODO: Move to wizard -->
-<div class="modal" id="popup">
-  <div class="modal-dialog twine-modal-dialog" style="margin-top: 300px; box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2);">
-      <div id="dialog-popup" class="modal-content flex-column" style="padding: 24px">
-          <div id="title-popup" class="modal-title flex-column">{{createEstimateText}}</div>
-
-          <div style="margin-top: 2em; margin-bottom: 2em">
-            <!-- autoFocus() doesn't work here-->
-            <text-input [id]="'popup-name'" [textInput]="name" [includeMagicLabel]="true"
-              label="Estimate Name" i18n-bind-label="Estimate Name Label@@EstimatesComponent_Popup_EstimateNameLabel"
-              placeHolder="Estimate Name" i18n-bind-placeHolder="Estimate Name Placeholder@@EstimatesComponent_Popup_EstimateNamePlaceholder"
-              [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName">
-            </text-input>
-            <div style="margin-top: 2em" class="centerVertical">
-              <div style="width: 50%; margin-right: 10px">
-                  <text-input [id]="'popup-size'" [textInput]="size" [includeMagicLabel]="true" [maxLength]="31"
-                    label="Project Size" i18n-bind-label="Project Size Label@@EstimatesComponent_Popup_ProjectSizeLabel"
-                    placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@EstimatesComponent_Popup_ProjectSizePlaceholder">
-                  </text-input>
-              </div>
-              <div style="width: 50%;">
-                <input-label label="Units" i18n-bind-label="Units@@EstimatesComponent_Popup_UnitsLabel" inputId="popup-units-combo" [hasValue]="unitId !== undefined">
-                </input-label>
-                <div style="border: 1px solid #EAEAEF; box-shadow: 0 2px 4px 0 rgba(0,0,0,0.2)">
-                    <bs-combo-box 
-                      [id]="'popup-units-combo'"
-                      fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
-                      height="45px" width="100%" menuWidth="100%"
-                      [itemsSource]="units" [selectedValue]="unitId"
-                      (onItem)="unitId=$event">
-                    </bs-combo-box>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="buttons-popup" class="modal-footer flex-row d-flex align-self-end" style="padding-top: 15px">
-              <secondary-button [id]="'cancel-popup'" [text]="cancelText | uppercase" (onButton)="onCancel()"
-                isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></secondary-button>
-
-              <primary-button [id]="'ok-popup'" [text]="createText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
-                isButtonMedium="true" width="112px" height="32px" borderRadius="2px"></primary-button>
-          </div>
-      </div>
-  </div>
-</div>
-
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create New Estimate</span>
   <span hidden id="Estimate_Deleted" i18n="Snackbar message for estimate deletion@@EstimatesComponent_EstimateDeleted">Estimate "[[0]]" successfully deleted</span>
-  <span hidden id="Untitled" i18n="Untitled estimate name@@EstimatesComponent_Untitled">Untitled</span>
 </ng-container>
