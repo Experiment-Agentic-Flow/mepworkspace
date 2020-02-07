@@ -54,7 +54,7 @@ export class FiltersComponent implements OnInit {
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
   showDiametersLoadingScreen: boolean;
-  inputStartsWith = true;
+  inputContains = true;
 
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
@@ -158,10 +158,10 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    this.inputStartsWith = items.some(a =>
+    this.inputContains = items.some(a =>
       a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
-    if (this.inputStartsWith) {
+    if (this.inputContains) {
       this.removeMarginDropdown();
     } else {
       this.addMarginDropdown();
@@ -175,10 +175,10 @@ export class FiltersComponent implements OnInit {
     event.component.open();
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
-    this.inputStartsWith = this.diametersList.some(a =>
-      a.value.includes(event.event.target.value.toUpperCase())
+    this.inputContains = this.diametersList.some(a =>
+      a.value.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
-    if (this.inputStartsWith) {
+    if (this.inputContains) {
       this.removeMarginDropdown();
     } else {
       this.addMarginDropdown();
@@ -191,7 +191,7 @@ export class FiltersComponent implements OnInit {
   resetSearchTextOnCloseDropdown(element: any) {
     element.text = stringEmpty;
     if (element.instance.element() === this.currentElement) {
-      this.inputStartsWith = true;
+      this.inputContains = true;
       this.removeMarginDropdown();
     }
   }
@@ -389,7 +389,7 @@ export class FiltersComponent implements OnInit {
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith
+      !this.inputContains
     );
   }
 }
