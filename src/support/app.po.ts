@@ -13,6 +13,12 @@ export class AppPage {
     return element(by.className('filter-list'));
   }
 
+  getResetButtonFittingFilter() {
+    return element(by.id('fiitingClearButton')).element(
+      by.className('dx-icon-clear')
+    );
+  }
+
   // LABELS
   getDisciplineLabel() {
     return element(by.className('dx-field-label text-disabled')).getText();
@@ -70,10 +76,6 @@ export class AppPage {
   }
   getDropDownArrow() {
     return element.all(by.className('dx-dropdowneditor-icon'));
-  }
-
-  getClearButton() {
-    return element.all(by.className('dx-clear-button-area'));
   }
 
   getDropDown() {
