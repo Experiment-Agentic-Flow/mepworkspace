@@ -10,6 +10,7 @@ import { Key } from 'wijmo/wijmo';
     '(document:keyup)': 'onKeyUp($event)'
   }
 })
+// Simple wrapper for various creation wizards
 export class CreationWizardComponent {
   @Input() callerUrl: string;
   @Input() returnUrl: string;

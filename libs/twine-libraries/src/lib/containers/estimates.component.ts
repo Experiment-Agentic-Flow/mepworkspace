@@ -16,7 +16,6 @@ import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { nameof } from "../utils/nameof";
 
-// Note: Unit tests can't work w/ $() yet
 @Component({
   selector: 'hcworkspace-estimates',
   templateUrl: './estimates.component.html',
@@ -124,7 +123,9 @@ export class EstimatesComponent {
     }
   }
 
-  navToCreate() {this.router.navigate(["/estimates/create"]);}
+  navToCreate() {
+    this.router.navigate(["/estimates/create"]);
+  }
 
   // TODO: Move to wizard
   private untitled: string;
