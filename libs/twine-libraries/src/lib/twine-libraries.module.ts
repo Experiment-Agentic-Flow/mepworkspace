@@ -44,6 +44,7 @@ import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
 import { NonCostTypesDeletedPipe } from './components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ModalUrlService } from './utils/modal-url-service';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -105,5 +106,7 @@ export const librariesRoutes: Route[] = [
   providers: [CreateComponent]
 })
 export class TwineLibrariesModule {
-  constructor() {}
+  constructor(modalUrlService: ModalUrlService) {
+    modalUrlService.register(["libraries/costs/create", "libraries/wbs/create"]);
+  }
 }
