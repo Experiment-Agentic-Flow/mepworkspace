@@ -108,7 +108,7 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         holders[ItemFieldNames.code] = this.myTl('code');
         holders['description'] = this.myTl('description');
         holders['formulaId'] = this.myTl('takeOffUnit');
-        holders[ItemFieldNames.takeOffUnit] = this.myTl('formulaId');
+        holders[ItemFieldNames.takeOffUnit] = this.myTl('takeOffUnit');
         holders[ItemFieldNames.costTypes] = this.myTl('costTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
