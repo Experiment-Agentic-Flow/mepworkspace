@@ -1,5 +1,5 @@
-import { element, by } from "protractor";
-import { waitForElementNotToBeClickable } from "../../common/utils/browser-wait-helper.util";
+import { element, by, browser } from "protractor";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -9,6 +9,9 @@ export class WBSItemsPage {
   breadcrumb = element(by.id("bcrumb0"));
   bcrumbWBSTableName = element(by.id("bcrumb1"));
   gearIcon = element(by.id("wbs-settingsButton"));
+  settingsPanel = element(by.id("panel"));
+  statusText = element(by.id("online-text"));
+  tableSharingToggle = element(by.className("toggleOnlineSwitch"));
   addLevelButton = element(by.id("add-level"));
   addLevelButtonText = element(by.css("button[id='wbs-level-addButton'] span:nth-child(2)"));
   addChildLevelButton = element(by.id("wbs-child-level-add"));
@@ -85,6 +88,7 @@ export class WBSItemsPage {
   };
 
   public async getWBSTableNameFromTheBreadcrumb(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.bcrumbWBSTableName, WBSItemsPage.timeout);
     return await this.bcrumbWBSTableName.getText();
   };
 
@@ -105,14 +109,14 @@ export class WBSItemsPage {
   public async isBlueBorderBottomDisplayedForCodeField(): Promise<boolean> {
     let result = await this.codeField.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
       return true;
     }
-    
+
     else {
       return false;
     }
@@ -121,14 +125,14 @@ export class WBSItemsPage {
   public async isRedBorderBottomDisplayedForDescriptionField(): Promise<boolean> {
     let result = await this.descField.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.redBorderBottom) {
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
-    } 
-    
-    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {   
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else {
       return false;
     }
@@ -137,14 +141,14 @@ export class WBSItemsPage {
   public async isRedBorderBottomDisplayedForCodeField(): Promise<boolean> {
     let result = await this.codeField.getCssValue("border-bottom-color");
 
-    if(result === jsonCommon.borderBottomRgb.redBorderBottom) {
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
-    } 
-    
-    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {    
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
       return true;
-    } 
-    
+    }
+
     else {
       return false;
     }
@@ -168,8 +172,31 @@ export class WBSItemsPage {
     return await result.length;
   };
 
-  public async clickOnBreadCrumb(): Promise<void> {
-    await this.breadcrumb.click();
+  public async clickGearIcon(): Promise<void> {
+    await this.gearIcon.click();
+  };
+
+  public async isWBSTableShared(): Promise<boolean> {
+    let result = await this.statusText.getText();
+
+    if (result === jsonCommon.wbsStatus.online) {
+      return true;
+    }
+
+    else {
+      try {
+        if (result === jsonCommon.wbsStatus.offline) {
+          return false;
+        }
+      } catch (error) {
+
+      }
+    }
+  };
+
+  public async clickTableSharingToggle(): Promise<void> {
+    await this.tableSharingToggle.click();
+    await browser.sleep(2000);
   };
 
 };

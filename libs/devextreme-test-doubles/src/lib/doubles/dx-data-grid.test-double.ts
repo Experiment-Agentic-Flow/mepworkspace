@@ -119,6 +119,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() allowReordering;
   @Input() allowResizing;
   @Input() sortOrder;
+  @Input() groupIndex;
   @Input() showEditorAlways;
 }
 

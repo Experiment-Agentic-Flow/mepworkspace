@@ -36,6 +36,15 @@ export class EstimatesFacade {
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
+  private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
+
+  private EstimateEditPopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateEditPopupVisibleStatus$ = this.EstimateEditPopupVisible.asObservable();
+
+  private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
@@ -80,25 +89,26 @@ export class EstimatesFacade {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
-  private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
   setEstimateCreatePopupVisibleStatus(status: boolean) {
     this.EstimateCreatePopupVisible.next(status)
   }
 
-  private EstimateEditPopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateEditPopupVisibleStatus$ = this.EstimateEditPopupVisible.asObservable();
 
   setEstimateEditPopupVisibleStatus(status: boolean) {
     this.EstimateEditPopupVisible.next(status);
   }
 
-  private EstimateDuplicatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateDuplicatePopupVisibleStatus$ = this.EstimateDuplicatePopupVisible.asObservable();
 
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
+  }
+
+  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
+
+  setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
+    this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
 }

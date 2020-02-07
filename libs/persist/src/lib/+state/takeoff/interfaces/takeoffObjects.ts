@@ -33,6 +33,7 @@ export interface AuditTrailRecord {
   discountMultiplierManuallyChanged?: boolean;
   unitLaborManuallyChanged?: boolean;
   netPriceManuallyChanged?: boolean;
+  catalog?: string;
 }
 
 export interface RunIncludes {
