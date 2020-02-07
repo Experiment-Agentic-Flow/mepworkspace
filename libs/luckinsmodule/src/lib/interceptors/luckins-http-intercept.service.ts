@@ -1,4 +1,4 @@
-import { switchMap, filter } from 'rxjs/operators';
+import { switchMap, filter, take } from 'rxjs/operators';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { catchError } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
@@ -14,6 +14,7 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return combineLatest([this.ipAddressFacade.userIpAddress$, this.customerFacade.companySettings$]).pipe(
+      take(1),
       filter(([currentIp, companySettings]) => currentIp != null && companySettings != null),
       switchMap(([currentIp, companySettings]) => {
         const regionSettings = companySettings.regionSettings as UKSettings;
