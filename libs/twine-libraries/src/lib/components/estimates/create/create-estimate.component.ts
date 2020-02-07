@@ -16,10 +16,6 @@ import { LocalizationManager } from '../../../common/localization/LocalizationMa
 export class CreateEstimateComponent {
   getElementText = LocalizationManager.getElementText;
 
-  units: UnitDto[];
-  createText: string;
-  createEstimateText: string;
-
   consts = {
     name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
   };
@@ -40,8 +36,9 @@ export class CreateEstimateComponent {
     this.name.validatorBlur = () => this.validateNameBlur();
     this.size.validatorKey = () => this.validateProjectSizeKey();
 
-    this.textInputLogic = new TextInputLogic();
     this.textInputEscapeKeyReverts = true;
+    this.textInputLogic = new TextInputLogic();
+    this.textInputLogic.showError = false;
   }
 
   private untitled: string;
@@ -51,17 +48,19 @@ export class CreateEstimateComponent {
   }
 
   ngOnInit() {
-    this.createText = LocalizationManager.getElementText('Generic_Create');
-    this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
     this.untitled = LocalizationManager.getElementText('Untitled');
 
     // TODO: Use forkJoin w/ estimateService
     //this.estimates = this.estimateService.get();
     this.unitService.get<UnitDto[]>().subscribe(
       (data: UnitDto[]) => {
-        this.units = data;
         this.autoCompleteProvider.setItems(data);
         this.autoCompleteProvider.reloadSuggestions();
+
+        const sqft = data.firstOrDefault(u => u.unit == "sqft");
+        if (sqft) {
+          this.textInputLogic.value = sqft.unit;
+        }
 
         // Find untitled name
         let temp: string;
@@ -82,7 +81,7 @@ export class CreateEstimateComponent {
   }
 
   get okDisabled() {
-    return !this.name.hasValue || this.name.hasError;
+    return !this.name.hasValue || this.name.hasError || this.size.hasError || this.textInputLogic.hasError;
   }
 
   onOk() {
