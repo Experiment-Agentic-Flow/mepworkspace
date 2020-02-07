@@ -14,6 +14,7 @@ import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/sna
 import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
+import { nameof } from "../utils/nameof";
 
 // Note: Unit tests can't work w/ $() yet
 @Component({
@@ -23,9 +24,16 @@ import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/co
 })
 export class EstimatesComponent {
   menuItems: DropdownItem[] = [];
-  estimates: EstimateDto[];
-  units: UnitDto[];
+  // TODO
+  get estimates(): EstimateDto[] {
+    return this.estimateService.estimates
+  }
+  sortColumn: string = nameof<EstimateDto>('lastModified');
+  sortAscending: boolean = false;
+  arrowIcon: string;
 
+  // TODO: Move to wizard
+  units: UnitDto[];
   cancelText: string;
   createText: string;
   createEstimateText: string;
@@ -58,10 +66,10 @@ export class EstimatesComponent {
     //this.loadingEstimates.start();
 
     // TODO
-    this.estimates = //this.estimateService.get();
-      // Sort by lastModified desc
-      // TODO: Server does it
-      this.estimateService.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+    //this.estimates = this.estimateService.get();
+
+    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.sortByColumn();
 
     this.units = []
     let unit = new UnitDto()
@@ -79,8 +87,46 @@ export class EstimatesComponent {
     this.untitled = LocalizationManager.getElementText('Untitled');
   }
 
+  showSortIcon(columnName: string): boolean {
+    return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
+  }
+
+  sort(columnName: string) {
+    this.sortColumn = columnName;
+    this.sortAscending = !this.sortAscending;
+    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.sortByColumn();
+  }
+
+  private sortByColumn() {
+    switch (this.sortColumn) {
+      case nameof<EstimateDto>('name'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
+        }
+        break;
+      case nameof<EstimateDto>('lastModifiedBy'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
+        }
+        break;
+      case nameof<EstimateDto>('lastModified'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+        }
+        break;
+    }
+  }
+
   private untitled: string;
 
+  // TODO: Move to wizard
   showPopup() {
     // Find untitled name
     let temp: string;
