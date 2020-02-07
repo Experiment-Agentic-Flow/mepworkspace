@@ -1,9 +1,9 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor, SummarySaved, RefreshPageOnSave } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
- 
+
 
 describe('Summary Reducer', () => {
 
@@ -16,10 +16,10 @@ describe('Summary Reducer', () => {
     describe('LoadSummary', ()=> {
       it('should set the summary state loaded to false', () => {
         const action = new LoadSummary();
-        
+
         const state = <any>{ summaryLoaded: true }
         const result: SummaryState = summaryReducer(state, action);
-  
+
         expect(result.summaryLoaded).toBe(false);
       });
     });
@@ -29,12 +29,12 @@ describe('Summary Reducer', () => {
         const summary: TakeoffSummary = <any>{  };
         const action = new SummaryLoaded(summary);
         const result: SummaryState = summaryReducer(initialState, action);
-  
+
         expect(result.summaryLoaded).toBe(true);
         expect(result.summary).toEqual(summary);
       });
     });
-    
+
   });
 
   describe('valid priced item actions', () => {
@@ -336,7 +336,7 @@ describe('Summary Reducer', () => {
       ]);
     });
 
-    it('should set laborHoursManuallyChanged to true when processing UpdatePricedItemLaborHours action', () => {  
+    it('should set laborHoursManuallyChanged to true when processing UpdatePricedItemLaborHours action', () => {
       const state: SummaryState = <any>{
         summary: { pricedItems: [<any>{ id: 'id', labourHours: 5}] },
         summaryLoaded: true
@@ -389,7 +389,7 @@ describe('Summary Reducer', () => {
       const state = <any>{
         summary: {}
       };
-  
+
       const action = new ApplyPricingUpdate();
       const currentState = summaryReducer(state, action);
       expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Pending);
@@ -399,7 +399,7 @@ describe('Summary Reducer', () => {
       const state = <any>{
         summary: {}
       };
-  
+
       const action = new ApplyPricingUpdateSuccess('estimate-id');
       const currentState = summaryReducer(state, action);
       expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Success);
@@ -409,7 +409,7 @@ describe('Summary Reducer', () => {
       const state = <any>{
         summary: {}
       };
-  
+
       const action = new ApplyPricingUpdateError('error');
       const currentState = summaryReducer(state, action);
       expect(currentState.priceUpdateStatus).toEqual(PriceUpdateStatus.Failed);
@@ -429,9 +429,31 @@ describe('Summary Reducer', () => {
     const state = <any>{
       priceUpdateStatus: PriceUpdateStatus.Undefined
     };
-  
+
     const currentState = summaryReducer(state, { type: ROUTER_NAVIGATED, payload: undefined });
     expect(currentState).toBe(state);
 
   });
+
+  it('should set summary and summaryLoaded on true on SummarySaved', () => {
+    const previousState = <any> {
+      summary: undefined,
+      summaryLoaded: false
+    };
+    const action = new SummarySaved(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5}] });
+    const result = summaryReducer(previousState, action);
+
+    expect(result.summary).toEqual(<any>{ pricedItems: [<any>{ id: 'id', labourHours: 5}] });
+    expect(result.summaryLoaded).toEqual(true);
+  })
+
+   it('should set summaryLoaded on false on RefreshPageOnSave', () => {
+    const previousState = <any> {
+      summaryLoaded: true
+    };
+    const action = new RefreshPageOnSave();
+    const result = summaryReducer(previousState, action);
+
+    expect(result.summaryLoaded).toEqual(false);
+  })
 });

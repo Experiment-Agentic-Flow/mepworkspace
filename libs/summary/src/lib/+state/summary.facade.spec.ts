@@ -11,7 +11,8 @@ import {
   BulkUpdatePricedItemDiscountMultiplier,
   SaveSummary,
   ApplyPricingUpdate,
-  UpdatePricedItemVendor} from './summary.actions';
+  UpdatePricedItemVendor,
+  RefreshPageOnSave} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
 
@@ -115,9 +116,9 @@ describe('SummaryFacade', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
-          summary: { 
+          summary: {
             id: 'summary-id',
-            pricedItems: [] 
+            pricedItems: []
           },
           summaryLoaded: true
         }
@@ -213,5 +214,16 @@ describe('SummaryFacade', () => {
     subject.updatePricedItemVendor(['id'], "Sears");
 
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
+  });
+
+  it('refreshPageOnSave should dispatch a RefreshPageOnSave action', () => {
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const subject = new SummaryFacade(<any>storeStub);
+
+    subject.refreshPageOnSave();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(new RefreshPageOnSave());
   });
 });

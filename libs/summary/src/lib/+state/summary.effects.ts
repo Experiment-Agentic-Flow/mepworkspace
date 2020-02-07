@@ -49,9 +49,10 @@ export class SummaryEffects {
      takeoffSummary.pricedItems = state.summary.summary.pricedItems;
       if (state.auth.authenticated) {
         return this.summaryService.putSummary(takeoffSummary).pipe(
+          take(1),
           map(data => {
             if (data) {
-              return new SummarySaved(data)
+              return new SummarySaved(data);
             }
             else {
               console.log("update summary failed for estimate id: " + takeoffSummary.id);
