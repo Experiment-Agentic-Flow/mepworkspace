@@ -25,6 +25,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     @Input() includeMagicLabel: boolean;
     @Input() label: string;
     @Input() alwaysShowLabel: boolean = false;
+    @Input() isBubbleErrorToolTip: boolean = false;
     // Turn it off for callers like DEL to get suggestions themselves
     @Input() shouldGetSuggestions: boolean = true;
 
@@ -40,6 +41,10 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
     // Size
     @Input() width: string;
     @Input() height = '2.5em';
+
+    // Copied from combo-box
+    focused = false;
+    hoverErrorIcon = false;
 
     get inputDivHeight(): string {
         if (this._inputDivHeight !== undefined) {
