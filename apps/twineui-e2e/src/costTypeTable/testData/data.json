@@ -1,4 +1,11 @@
 {
+
+  "expectedText": {
+    "breadcrumbCTTableName": "COST TYPE TABLE"
+  }
+
+}
+{
   "textInput": {
     "twoChar": "CC"
   },
@@ -36,11 +43,4 @@
     "deleteText": "Delete",
     "duplicateText": "Duplicate"
   }
-}
-{
-
-  "expectedText": {
-    "breadcrumbCTTableName": "COST TYPE TABLE"
-  }
-
 }
