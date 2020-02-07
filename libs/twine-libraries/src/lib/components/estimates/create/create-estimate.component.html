@@ -1,3 +1,46 @@
 <creation-wizard callerUrl="/estimates/create" returnUrl="/estimates">
-  <div class="content">TODO: Create esimate</div>
+  <div class="wizard-content">
+    <div id="wizard-title">
+      {{createEstimateText | uppercase}}
+    </div>
+
+    <!-- autoFocus() doesn't work here-->
+    <div style="margin-top: 2em; margin-bottom: 2em">
+      <text-input [id]="'popup-name'" [textInput]="name" [includeMagicLabel]="true"
+        label="Estimate Name" i18n-bind-label="Estimate Name Label@@CreateEstimateComponent_EstimateNameLabel"
+        placeHolder="Estimate Name" i18n-bind-placeHolder="Estimate Name Placeholder@@CreateEstimateComponent_EstimateNamePlaceholder"
+        [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName">
+      </text-input>
+      <div style="margin-top: 2em" class="centerVertical">
+        <div style="width: 50%; margin-right: 10px">
+            <text-input [id]="'popup-size'" [textInput]="size" [includeMagicLabel]="true" [maxLength]="31"
+              label="Project Size" i18n-bind-label="Project Size Label@@CreateEstimateComponent_ProjectSizeLabel"
+              placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@CreateEstimateComponent_ProjectSizePlaceholder">
+            </text-input>
+        </div>
+        <div style="width: 50%;">
+          <input-label label="Units" i18n-bind-label="Units@@CreateEstimateComponent_UnitsLabel" inputId="popup-units-combo" [hasValue]="unitId !== undefined">
+          </input-label>
+          <bs-combo-box 
+            [id]="'popup-units-combo'"
+            fontIcon="true" [icon]="'arrow_drop_down'" iconSize="24px"
+            height="48px" width="100%" menuWidth="100%"
+            [itemsSource]="units" [selectedValue]="unitId"
+            (onItem)="unitId=$event">
+          </bs-combo-box>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-top: 50px; float: right">
+      <primary-button [id]="'ok'" [text]="createText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
+        width="180px" height="40px" borderRadius="2px"></primary-button>
+    </div>
+  </div>
 </creation-wizard>
+
+<!-- For TypeScript strings -->
+<ng-container>
+  <span hidden id="Create_Estimate" i18n="@@CreateEstimateComponent_CreateEstimate">Create New Estimate</span>
+  <span hidden id="Untitled" i18n="Untitled estimate name@@CreateEstimateComponent_Untitled">Untitled</span>
+</ng-container> 
