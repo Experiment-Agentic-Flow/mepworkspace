@@ -1,18 +1,21 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '../../../common/textinput/TextInputLogic';
+import { UnitSearchProvider, SuggestionSelection } from "../../../common/autoComplete/SearchProviders"
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 
-// TODO: UT
 @Component({
   selector: 'hcworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.css']
 })
 export class CreateEstimateComponent {
+  getElementText = LocalizationManager.getElementText;
+
   units: UnitDto[];
   createText: string;
   createEstimateText: string;
@@ -23,15 +26,22 @@ export class CreateEstimateComponent {
 
   name: TextInputLogic = new TextInputLogic();
   size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  unitId: string;
+
+  textInputLogic: TextInputLogic;
+  autoCompleteProvider: UnitSearchProvider = new UnitSearchProvider();
+  textInputEscapeKeyReverts: boolean = true;
 
   constructor(
     private readonly router: Router,
-    private readonly estimateService: EstimateService
+    private readonly estimateService: EstimateService,
+    private readonly unitService: UnitService
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
     this.size.validatorKey = () => this.validateProjectSizeKey();
+
+    this.textInputLogic = new TextInputLogic();
+    this.textInputEscapeKeyReverts = true;
   }
 
   private untitled: string;
@@ -45,26 +55,26 @@ export class CreateEstimateComponent {
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
     this.untitled = LocalizationManager.getElementText('Untitled');
 
-    // TODO
+    // TODO: Use forkJoin w/ estimateService
     //this.estimates = this.estimateService.get();
+    this.unitService.get<UnitDto[]>().subscribe(
+      (data: UnitDto[]) => {
+        this.units = data;
+        this.autoCompleteProvider.setItems(data);
+        this.autoCompleteProvider.reloadSuggestions();
 
-    // Find untitled name
-    let temp: string;
-    for (let i = 1; ; i++) {
-      temp = `${this.untitled} ${i}`;
-      if (!this.estimates.any(est => est.name === temp)) {
-        break;
-      }
-    }
-    this.name.value = temp;
-
-    // TODO: Get units
-    this.units = []
-    let unit = new UnitDto()
-    unit.id = "1";
-    unit.name = "Square Feet (GSF)"
-    this.units.push(unit);
-    this.unitId = this.units[0].id;
+        // Find untitled name
+        let temp: string;
+        for (let i = 1; ; i++) {
+          temp = `${this.untitled} ${i}`;
+          if (!this.estimates.any(est => est.name === temp)) {
+            break;
+          }
+        }
+        this.name.value = temp;
+      },
+      error => console.log("Error getting units", error)
+    );
   }
 
   get toolTipEstimateName() {
@@ -78,16 +88,26 @@ export class CreateEstimateComponent {
   onOk() {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
-    const createDto = new CreateEstimateDto(this.name.value, this.size.value, this.unitId);
+    const unit = this.textInputLogic.value; // It's UnitDto.unit
+    const createDto = new CreateEstimateDto(this.name.value, this.size.value, unit);
     const dto = this.estimateService.add(createDto);
     console.log("TODO: Server creates: ", JSON.stringify(createDto), dto);
-    
-    // Reset
-    this.name.setInitialValue("");
-    this.size.setInitialValue("");
-    this.unitId = this.units[0].id;
 
     this.router.navigate([`/estimates/${dto.id}`]);
+  }
+
+  onSuggestionSelected(selected: SuggestionSelection) {
+    const value = this.autoCompleteProvider.getSelectedValue(selected);
+    this.textInputLogic.value = value;
+  }
+
+  onSuggestionEntered(acId: string) {
+    if (this.textInputLogic.hasValue) {
+      const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
+      if (!value) {
+          this.textInputLogic.errorCode = "noMatchesFound"
+      }
+    }
   }
 
   private validateNameKey(): boolean {
