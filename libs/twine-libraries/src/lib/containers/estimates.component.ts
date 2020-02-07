@@ -124,9 +124,11 @@ export class EstimatesComponent {
     }
   }
 
-  private untitled: string;
+  navToCreate() {this.router.navigate(["/estimates/create"]);}
 
   // TODO: Move to wizard
+  private untitled: string;
+
   showPopup() {
     // Find untitled name
     let temp: string;
