@@ -13,7 +13,7 @@
     </div>
     <div class="flexRowFill est-scrollbar">
       <div class="column-heading-row centerVertical">
-        <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
+        <div class="column-heading-cell" style="width: 52px">&nbsp;</div>
         <div class="column-heading-cell centerVertical" style="width: 60%; cursor: pointer" (click)="sort('name')">
           Name
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
@@ -32,7 +32,9 @@
       <ng-container *ngFor="let est of estimates">
         <div class="est-row centerVertical" *ngIf="!est.isDeleted">
           <!-- TODO: Use a unique estimate icon-->
-          <div style="width: 40px; text-align: center; font-size:24px" class="centerVertical"><i ngClass="ticons ticons-folder_project"></i></div>
+          <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical">
+            <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+          </div>
           <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
           <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
           <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
@@ -95,7 +97,7 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
-  <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create Estimate</span>
+  <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create New Estimate</span>
   <span hidden id="Estimate_Deleted" i18n="Snackbar message for estimate deletion@@EstimatesComponent_EstimateDeleted">Estimate "[[0]]" successfully deleted</span>
   <span hidden id="Untitled" i18n="Untitled estimate name@@EstimatesComponent_Untitled">Untitled</span>
 </ng-container>

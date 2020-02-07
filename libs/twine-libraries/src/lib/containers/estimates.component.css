@@ -1,7 +1,7 @@
 .column-heading-row {
   white-space: nowrap;
   background-color: #F9F9FB;
-  height: 60px;
+  height: 56px;
 }
 
 .column-heading-cell {
@@ -11,11 +11,13 @@
 }
 
 .sort-arrow {
-  padding-left: 10px;
+  padding-left: 16px;
+  font-size: 24px;
+  /*color: #7B7A86;*/
 }
 
 .est-row {
-  height: 60px;
+  height: 56px;
   cursor: pointer;
   border-bottom: solid 1px #D8D8D8;
 }
