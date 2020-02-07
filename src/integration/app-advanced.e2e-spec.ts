@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, by } from 'protractor';
+import { browser, by, protractor } from 'protractor';
 
 const sleepTime = 500;
 const numberOfRepeats = 5;
@@ -24,11 +24,14 @@ const unknownLabelColor = 'rgba(191, 191, 198, 1)'; // gray
 const whiteColor = 'rgba(0, 0, 0, 0)';
 const labelText = 'label-text';
 
+const EC = protractor.ExpectedConditions;
+
 describe('Product Selector Advanced - valve category', async () => {
   let page: AppPage;
 
   const noSelectTextForValve = 'Select a valve to preview';
   const ariaChecked = 'aria-checked';
+  const borderRedClass = 'red-margins';
   const valveProperties = [
     'Category',
     'Manufacturer',
@@ -422,6 +425,47 @@ describe('Product Selector Advanced - valve category', async () => {
       await browser.driver.sleep(sleepTime);
       expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
     }
+  });
+
+  it('Test if red border does not appear if you search part of an existing category', async () => {
+    const isPresentCategoryFilter = EC.presenceOf(page.getCategoryFilter());
+    browser.wait(
+      isPresentCategoryFilter,
+      sleepTime,
+      'Select box is not present'
+    );
+    await page.sendKeyEvent('a');
+    expect(
+      await page.getCategoryFilter().getAttribute(classAttribute)
+    ).not.toContain(redMarginsClass);
+  });
+
+  it('Test if red border does not appear if you search part of an existing manufacturer', async () => {
+    const isPresentManufacturersFilter = EC.presenceOf(
+      page.getManufacturersFilter()
+    );
+    browser.wait(
+      isPresentManufacturersFilter,
+      sleepTime,
+      'Tag box is not present'
+    );
+    await page.sendKeyEvent('a');
+    expect(
+      await page.getManufacturersFilter().getAttribute(classAttribute)
+    ).not.toContain(redMarginsClass);
+  });
+
+  it('Test if red border does not appear if you search part of an existing diameter', async () => {
+    const isPresentDiameterFilter = EC.presenceOf(page.getDiametersFilter());
+    browser.wait(
+      isPresentDiameterFilter,
+      sleepTime,
+      'Select box is not present'
+    );
+    await page.sendKeyEvent('mm');
+    expect(
+      await page.getDiametersFilter().getAttribute(classAttribute)
+    ).not.toContain(redMarginsClass);
   });
 
   // AVAILABLE AREA

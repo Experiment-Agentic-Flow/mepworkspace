@@ -239,4 +239,16 @@ export class AppPage {
       by.className('dx-scrollable-scroll-content')
     );
   }
+
+  getCategoryFilter() {
+    return element(by.id('category'));
+  }
+
+  getManufacturersFilter() {
+    return element(by.id('manufacturer'));
+  }
+
+  getDiametersFilter() {
+    return element(by.id('diameter'));
+  }
 }
