@@ -28,7 +28,7 @@
         </div>
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
       </div>
-      <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence may not need virtualization -->
+      <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
       <ng-container *ngFor="let est of estimates">
         <div class="est-row centerVertical" *ngIf="!est.isDeleted">
           <!-- TODO: Use a unique estimate icon-->
@@ -50,6 +50,6 @@
 
 <!-- For TypeScript strings -->
 <ng-container>
-  <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create New Estimate</span>
+  <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create Estimate</span>
   <span hidden id="Estimate_Deleted" i18n="Snackbar message for estimate deletion@@EstimatesComponent_EstimateDeleted">Estimate "[[0]]" successfully deleted</span>
 </ng-container>
