@@ -105,11 +105,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
         this.contentWrapper = elems[0] as HTMLDivElement;
 
         const holders: { [key: string]: string } = {};
-        holders[ItemFieldNames.code] = this.myTl('code');
-        holders['description'] = this.myTl('description');
-        holders['formulaId'] = this.myTl('takeOffUnit');
-        holders[ItemFieldNames.takeOffUnit] = this.myTl('takeOffUnit');
-        holders[ItemFieldNames.costTypes] = this.myTl('costTypes');
+        holders[ItemFieldNames.code] = this.myTl('placeHolders.code');
+        holders['description'] = this.myTl('placeHolders.description');
+        holders['formulaId'] = this.myTl('placeHolders.formulaId');
+        holders[ItemFieldNames.takeOffUnit] = this.myTl('placeHolders.takeOffUnit');
+        holders[ItemFieldNames.costTypes] = this.myTl('placeHolders.costTypes');
         ItemFormItemRowComponent.dataEntryPlaceHolders = holders;
     }
 
