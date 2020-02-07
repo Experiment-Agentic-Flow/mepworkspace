@@ -1,7 +1,7 @@
 <creation-wizard callerUrl="/estimates/create" returnUrl="/estimates">
-  <div class="wizard-content">
+  <div class="wizard-content" style="width: 690px">
     <div id="wizard-title">
-      {{createEstimateText | uppercase}}
+      {{getElementText('Create_Estimate') | uppercase}}
     </div>
 
     <!-- autoFocus() doesn't work here-->
@@ -12,17 +12,17 @@
         [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName">
       </text-input>
       <div style="margin-top: 2em" class="centerVertical">
-        <div style="width: 50%; margin-right: 10px">
+        <!-- 50% of 690 -->
+        <div style="width: 345px; margin-right: 10px">
             <text-input [id]="'project-size'" [textInput]="size" [includeMagicLabel]="true" [maxLength]="31"
               label="Project Size" i18n-bind-label="Project Size Label@@CreateEstimateComponent_ProjectSizeLabel"
               placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@CreateEstimateComponent_ProjectSizePlaceholder">
             </text-input>
         </div>
-        <div style="width: 50%;">
-          <!-- TODO: Fix width-->
+        <div style="width: 345px;">
           <auto-complete 
             rightIconIsMaterial="true" [rightIcon]="'arrow_drop_down'" iconSize="24px"
-            height="48px" width="100%" menuWidth="100%"
+            height="48px" width="345px" menuWidth="100%"
             [id]="'units-combo'"
             [label]="getElementText('UnitLabel')" includeMagicLabel="true"
             [placeHolder]="getElementText('UnitHolder')"
@@ -31,15 +31,13 @@
             [escapeKeyReverts]="textInputEscapeKeyReverts"
             (suggestionSelected)="onSuggestionSelected($event)"
             (suggestionEntered)="onSuggestionEntered($event)">
-            <!--[itemsSource]="units" [selectedValue]="unitId"
-            (onItem)="unitId=$event"-->
           </auto-complete>
         </div>
       </div>
     </div>
 
     <div style="padding-top: 50px; float: right">
-      <primary-button [id]="'ok'" [text]="createText | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
+      <primary-button [id]="'ok'" [text]="getElementText('Generic_Create') | uppercase" [disabled]="okDisabled" (onButton)="onOk()"
         width="180px" height="40px" borderRadius="2px"></primary-button>
     </div>
   </div>
@@ -48,7 +46,7 @@
 <!-- For TypeScript strings -->
 <ng-container>
   <span hidden id="Create_Estimate" i18n="@@CreateEstimateComponent_CreateEstimate">Create New Estimate</span>
-  <span hidden id="Untitled" i18n="Untitled estimate name@@CreateEstimateComponent_Untitled">Untitled</span>
+  <span hidden id="Untitled" i18n="Untitled estimate name@@CreateEstimateComponent_Untitled">Estimate</span>
   <span hidden id="UnitLabel" i18n="Units@@CreateEstimateComponent_UnitsLabel">Units</span>
   <span hidden id="UnitHolder" i18n="Units@@CreateEstimateComponent_UnitsHolder">Select a unit...</span>
 </ng-container> 
