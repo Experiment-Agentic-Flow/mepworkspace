@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, switchMap, mergeMap, mapTo, take } from 'rxjs/operators'
+import { map, mergeMap, mapTo } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -22,7 +22,6 @@ import {
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
-  EstimateFirstDrawingLoaded,
   DuplicateEstimate,
   DuplicateEstimateError,
   EstimateDuplicated,
@@ -33,7 +32,6 @@ import {
   FetchThumbNails,
   ThumbNailsLoaded
 } from './estimates.actions';
-import { from, of, merge } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 
 @Injectable()
@@ -169,9 +167,7 @@ export class EstimatesEffects {
       return this.restestimateService.duplicateEstimate(action.payload).pipe(
         mergeMap(data =>
           [
-            new EstimateDuplicated(action.payload, data),
-            new LoadEstimates(),
-            new EstimateSelected(data.id)
+            new EstimateDuplicated(action.payload, data)
           ]
         )
       )

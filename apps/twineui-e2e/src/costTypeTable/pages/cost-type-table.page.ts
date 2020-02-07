@@ -1,3 +1,12 @@
+  bcrumbCostTypeTableName = element(by.id("bcrumb1"));
+  public async getCostTypeTableNameFromBreadcrumb(): Promise<string> {
+    await browserWaitUntilVisibilityOf(this.bcrumbCostTypeTableName, CostTypeTablePage.timeout);
+    return await this.bcrumbCostTypeTableName.getText();
+  };
+  public async clickBreadcrumb(): Promise<void> {
+    await this.breadcrumb.click();
+    await browserWaitUntilVisibilityOf(systemLevelTablePage.sectionHeader, CostTypeTablePage.timeout);
+  };
 import { element, by, promise, browser } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
@@ -112,11 +121,6 @@ export class CostTypeTablePage {
 
   public async isExistingCostCategorriesEnabled(indexNumber: number): Promise<boolean> {
     return await this.existingCostCategoryInputField.get(indexNumber).isEnabled();
-  };
-
-  public async clickCostTypesBreadCrumb(): Promise<void> {
-    await browser.sleep(4000);
-    await this.breadCrumb.click();
   };
 
   public async clickNewlyAddedCostCategoryInputField(): Promise<void> {

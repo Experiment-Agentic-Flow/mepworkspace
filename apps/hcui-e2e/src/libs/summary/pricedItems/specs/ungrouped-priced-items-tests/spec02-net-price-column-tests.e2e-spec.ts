@@ -94,11 +94,6 @@ describe('Spec02 - Ungrouped Priced Items - Net Price Column Tests', () => {
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '100000');
         const errorMessageText = await pricedItemsPage.getErrorMessageText();
         expect(errorMessageText).toEqual('Net price must be between 0.00 and 99999.00');
-
-        pricedItemsPage.applyDiscountMultiplierButton.click();
-        let multiText = pricedItemsPage.applyDiscountMultiplierButton.getText();
-        multiText = pricedItemsPage.getText(pricedItemsPage.cancelButton);
-        multiText = pricedItemsPage.getTextDisplayedOnApplyDiscountMultiplierButton()
     })
 
     it('Test02 ensure that "Net Price ($)" grid cell edit can be cancelled using ESC key on error', async () => {

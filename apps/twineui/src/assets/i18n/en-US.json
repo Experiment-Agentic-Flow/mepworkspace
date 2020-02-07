@@ -307,7 +307,7 @@
     "code": "Item Code",
     "description": "Description",
     "takeOffUnit": "Unit",
-    "formulaId": "Description",
+    "formulaId": "Formula",
     "costTypes": "Cost Category",
     "placeHolders": {
       "code": "Specify a code...",
@@ -340,8 +340,8 @@
   },
   "wbsRow": {
     "Unassigned_Wbs": "(Unassigned)",
-    "incompleteHierarchyWarning": "TODO: IncompleteHierarchyWarning",
-    "wbsAssignmentUpdateError": "TODO: WbsAssignmentUpdateError"
+    "incompleteHierarchyWarning": "The WBS hierarchy is incomplete.",
+    "wbsAssignmentUpdateError": "There was an error saving the WBS assignment."
   },
   "filterComboBox": {
     "filterByValues": "Filter by Values",

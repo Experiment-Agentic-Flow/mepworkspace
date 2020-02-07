@@ -218,4 +218,5 @@
 
 .min-height-drag-drop {
   min-height: 136px;
+  cursor: default; // Otherwise dx-list-item gives cursor but you can't click on header to do anything
 }

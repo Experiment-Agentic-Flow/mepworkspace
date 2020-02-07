@@ -44,7 +44,6 @@ exports.config = {
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
         // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
-        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
         // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-cost-library-name-test.e2e-spec.ts',
@@ -65,7 +64,29 @@ exports.config = {
         // './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
         // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts'
+        // './src/**/specs/spec1-cost-library-cards-all-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cost-library-cards-add-button-validations-test.e2e-spec.ts',
+        // "./src/**/specs/spec3-new-cost-library-cards-display-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec4-newly-cost-library-card-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec5-cost-library-tile-enable-disable-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
+        "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
+        './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
+        './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
+        './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
+        './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
+        './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
+        './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec10-wbs-in-use-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec11-cannot-take-wbs-offline-prompt-test.e2e-spec.ts',
+        './src/**/specs/spec12-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
+        './src/**/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
+        './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts'
         // './src/**/specs/spec1-verify-breadcrumb-functionality-test.e2e-spec.ts',
         // './src/**/specs/spec2-cursor-focus-on-clicking-addbutton-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-cost-category-name-test.e2e-spec.ts',
@@ -85,7 +106,7 @@ exports.config = {
     ],
 
     suites: {
-        WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
+        // WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
         // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
         // WBSTable: './src/**/specs/*.e2e-spec.ts',
     },

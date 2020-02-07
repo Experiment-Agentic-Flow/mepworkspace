@@ -9,11 +9,12 @@ import { waitForExpectedConditionsUsingAndOperator, waitForTextToBePresentInElem
 const wbsItemsPage = new WBSItemsPage();
 
 const jsonCommon = require('../../common/testData/data.json');
-const jsonWBSItemsData = require('../testData/data.json');
+const jsonWBSCreationData = require('../testData/data.json');
 
 export class WBSCreationPage {
   static timeout = 30000;
 
+  wizardTitle = element(by.id("wizard2-title"));
   wbsName = element(by.id("name"));
   wbsNameBar = element(by.id("nameBar"));
   wbsNameError = element(by.id("nameError"));
@@ -29,11 +30,15 @@ export class WBSCreationPage {
   wbsLevelNameTextInput = element.all(by.css("input[id*='wbsType']"));
   wbsLevelInputBar = element.all(by.css("div[id*='wbsType']"));
   wbsLevelNameError = element.all(by.css("span[id*='wbsType']"));
-  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"))
+  wbsLevelNameInfoIcon = element.all(by.css("div[id*='wbsType'] div i"));
+
+  public async getWizardTitle(): Promise<string> {
+    return await this.wizardTitle.getText();
+  };
 
   public async clickCreateButton() {
     await this.createButton.click();
-    await browserWaitUntilVisibilityOf(wbsItemsPage.breadcrumb, WBSCreationPage.timeout);
+    await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };
 
   public async enterNewWBSName(newName: string = generateUniqueName()) {
@@ -78,8 +83,19 @@ export class WBSCreationPage {
   };
 
   public async clickEscButton() {
-    await browserWaitUntilVisibilityOf(this.escButton, WBSCreationPage.timeout);
-    await this.escButton.click();
+    await browser.sleep(3000);
+    
+    try {
+
+      let result = await this.escButton.isDisplayed();
+
+      if (result === true) {
+        await this.escButton.click();
+      }
+
+    } catch (error) {
+
+    }
   };
 
   public async isCreateButtonEnabled(): Promise<boolean> {
