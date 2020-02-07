@@ -64,10 +64,10 @@ export class AppPage {
 
   // FILTERS
   getDisciplineFilter() {
-    return element(by.id('disciplineClearButton'));
+    return element(by.id('discipline'));
   }
   getFittingsFilter() {
-    return element(by.id('fiitingClearButton'));
+    return element(by.id('fiiting'));
   }
   getItems() {
     return element.all(by.className('dx-list-item'));
