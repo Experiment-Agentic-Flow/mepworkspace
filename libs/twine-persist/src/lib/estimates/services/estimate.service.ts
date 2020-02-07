@@ -9,8 +9,8 @@ import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimat
 export class EstimateService /*extends CrudService*/ {
   constructor() {
     this.estimates = [
-      new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
       new EstimateDto("Estimate 2", "Joe Estimator", new Date(2019, 7, 18)),
+      new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
       new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))
     ];
   }

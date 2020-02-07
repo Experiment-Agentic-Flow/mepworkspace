@@ -45,5 +45,5 @@ export const environment = {
     ipServiceURI: "https://api.ipify.org?format=json",
     companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
-    useTakeoffV2: false
+    useTakeoffV2: true
 };
