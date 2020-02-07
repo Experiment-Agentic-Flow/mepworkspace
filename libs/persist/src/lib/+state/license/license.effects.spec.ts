@@ -34,7 +34,6 @@ describe('LicenseEffects', () => {
       indirectLabor: true,
       breakdownFactor: true,
       truEst_UKLicense: true,
-      truEst_Drawings_PhysicalDrawingList: true,
       truEst_MCAA_Labor: true,
       truEst_Schedule_Items: true
     }));

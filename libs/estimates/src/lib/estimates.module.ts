@@ -27,6 +27,7 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, RegionGuardService],
@@ -51,6 +52,7 @@ export const estimatesRoutes: Route[] = [
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
     UtilsCommonModule,
+    FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],
