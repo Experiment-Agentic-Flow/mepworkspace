@@ -26,7 +26,8 @@ export class FiltersComponent implements OnInit {
   categories = new Array<FilterItem>();
 
   disciplines: FilterItem[] = [];
-  searchModeOption = 'startsWith';
+  searchModeOption = 'contains';
+
   searchExprOption = 'name';
   searchTimeoutOption = 0;
   minSearchLengthOption = 0;
@@ -37,7 +38,7 @@ export class FiltersComponent implements OnInit {
   dropdownContent: any;
   errorData: HttpErrorResponse;
   isFitting = true;
-  inputStartsWith = true;
+  inputContains = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
     private translocoService: TranslocoService,
@@ -152,11 +153,11 @@ export class FiltersComponent implements OnInit {
     this.currentElement = event.element;
     this.dropdownContent = document.querySelector(util.dropdownContent);
 
-    this.inputStartsWith = items.some(a =>
-      a.name.toUpperCase().startsWith(event.event.target.value.toUpperCase())
+    this.inputContains = items.some(a =>
+      a.name.toUpperCase().includes(event.event.target.value.toUpperCase())
     );
 
-    if (this.inputStartsWith) {
+    if (this.inputContains) {
       this.removeMarginDropdown();
     } else {
       this.dropdownContent.classList.add(
@@ -177,7 +178,7 @@ export class FiltersComponent implements OnInit {
       selectBox.selectedItem = selectedItem;
     }
     if (!element || this.currentElement === element) {
-      this.inputStartsWith = true;
+      this.inputContains = true;
       this.removeMarginDropdown();
     }
   }
@@ -204,7 +205,7 @@ export class FiltersComponent implements OnInit {
       event.instance &&
       event.opened &&
       this.currentElement === event.instance.element() &&
-      !this.inputStartsWith;
+      !this.inputContains;
     return shouldDisplay ? shouldDisplay : false;
   }
 
