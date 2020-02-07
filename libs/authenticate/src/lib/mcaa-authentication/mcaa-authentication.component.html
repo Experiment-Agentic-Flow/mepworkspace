@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureToggleData$ | async">
-  <div id="mcaaAuthenticationContainer" class="flex-container" *featureToggle="'TruEst_MCAA_Labor'">
+  <div id="mcaaAuthenticationContainer" class="flex-container" *featureToggle="'TruEst_USTest'">
 
     <div *ngIf="wizardState === 'Initial'" id="mcaaAuthenticationCard" class="card card-small">
       <div id="mcaaAuthenticationCardBody" class="card-body">
@@ -69,5 +69,5 @@
         </div>
       </div>
     </div>
-  </div>  
+  </div>
 </feature-toggle-provider>
