@@ -660,7 +660,7 @@ describe('FiltersComponent', () => {
             }
           },
           element: 1,
-          startsWith: false
+          contains: false
         },
         true
       ],
@@ -675,14 +675,14 @@ describe('FiltersComponent', () => {
             }
           },
           element: 0,
-          startsWith: false
+          contains: false
         },
         false
       ]
     )
     .it('testDisplayRedBorder', (input, expectedResult) => {
       component.currentElement = input.element;
-      component.inputStartsWith = input.startsWith;
+      component.inputContains = input.contains;
 
       const result = (component as any).displayRedBorder(input.event);
 
