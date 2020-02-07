@@ -2,30 +2,25 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor} from 'protractor';
+import { browser, protractor, ElementFinder} from 'protractor';
 
 export class BrowserWaitHelper {
-
     readonly timeout = 5000;
+    readonly EC = protractor.ExpectedConditions;
 
-    async waitForElement(ele:any, message:string) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.visibilityOf(ele), this.timeout,message);
+    async verifyElementPresence(element:ElementFinder, message:string) {
+        await browser.wait(this.EC.presenceOf(element), this.timeout, message);
     }
 
-    async waitForButton(ele) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.presenceOf(ele), this.timeout, `${ele.getText()} button is not present.`);
+    async verifyElementVisibility(element:ElementFinder, message:string){
+        await browser.wait(this.EC.visibilityOf(element), this.timeout, message);
     }
 
-    async waitForElementToBeClickable(ele) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.elementToBeClickable(ele), this.timeout);
+    async waitForElementToBeClickable(element:ElementFinder) {
+        await browser.wait(this.EC.elementToBeClickable(element), this.timeout);
     }
 
-    async waitForTextToBePresentInElement(ele, txt) {
-        const EC = protractor.ExpectedConditions;
-        await browser.wait(EC.textToBePresentInElement(ele, txt), this.timeout, `${ele.getText()} is not equal with ${txt}`);
+    async verifyElementTextPresence(element:ElementFinder, text:string){
+        await browser.wait(this.EC.textToBePresentInElement(element, text), this.timeout, `${element} does not contain ${text}`);  
     }
-
 }

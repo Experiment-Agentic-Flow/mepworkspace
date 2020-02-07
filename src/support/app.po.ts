@@ -15,26 +15,26 @@ export class AppPage {
 
   // LABELS
   getDisciplineLabel() {
-    return element(by.className('dx-field-label text-disabled')).getText();
+    return element(by.className('dx-field-label text-disabled'));
   }
 
   getFittingsLabel() {
-    return element.all(by.className('dx-field-label')).get(1).getText();
+    return element.all(by.className('dx-field-label')).get(1);
   }
 
   getProductLineLabel() {
-    return element(by.id('productLineLabel')).getText();
+    return element(by.id('productLineLabel'));
   }
 
   getTypeLabel() {
-    return element(by.id('property0')).getText();
+    return element(by.id('property0'));
   }
 
   getIncomingLabel() {
-    return element(by.id('property1')).getText();
+    return element(by.id('property1'));
   }
   getOutgoingLabel() {
-    return element(by.id('property2')).getText();
+    return element(by.id('property2'));
   }
 
   getPlaceholders() {
@@ -127,7 +127,7 @@ export class AppPage {
     return element.all(by.id('diameterSign1'));
   }
   getTooltip() {
-    return element.all(by.tagName('dx-tooltip'));
+    return element.all(by.className('tooltip-style'));
   }
 
   // ALERT
