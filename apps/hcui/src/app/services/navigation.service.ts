@@ -18,12 +18,12 @@ export class NavigationService {
   buildMainMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    const estimateSetupLink$ = combineLatest(menuText$, this.licenseFacade.featureScheduleItems$, this.estimateFacade.estimateSetupUrlForEstimate$).pipe(
+    const estimateSetupLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$, this.estimateFacade.estimateSetupUrlForEstimate$]).pipe(
       map(([menuText, featureScheduleItems, estimateSetupLink]) => {
         return featureScheduleItems ? [{ text: menuText.estimateSetup, link: estimateSetupLink, dataTest: 'estimate-setup-link' }] : []
       })
     );
-    const drawingsLink$ = combineLatest(menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$).pipe(
+    const drawingsLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
       map(([menuText, estimate, featureScheduleItems]) => {
         const entry = [];
         if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0 && !featureScheduleItems) {
@@ -32,12 +32,12 @@ export class NavigationService {
         return entry;
       })
     );
-    const systemsLink$ = combineLatest(menuText$, this.licenseFacade.featureScheduleItems$).pipe(
+    const systemsLink$ = combineLatest([menuText$, this.licenseFacade.featureScheduleItems$]).pipe(
       map(([menuText, featureScheduleItems]) => {
         return featureScheduleItems ? [] : [{ text: menuText.systems, link: '/systems', dataTest: 'systems-link' }]
       })
     );
-    const takeOffLink$ = combineLatest(menuText$, this.estimateFacade.selectedEstimates$, this.drawingsFacade.allDrawings$).pipe(
+    const takeOffLink$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
       map(([menuText, estimate, drawings]) => {
         const showTicksheet = (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length > 0) || drawings.filter(x => x.isDigitalDrawing).length === 0;
         return [{ text: menuText.takeoff, link: showTicksheet ? '/ticksheet' : '/takeoff', dataTest: 'takeoff-link' }]
@@ -50,7 +50,7 @@ export class NavigationService {
       map((menuText) => [{ text: menuText.closeout, link: '/closeout', dataTest: 'closeout-link' }])
     );
 
-    this.menuItems$ = combineLatest(estimateSetupLink$, drawingsLink$, systemsLink$, takeOffLink$, summaryLink$, closeOutLink$).pipe(
+    this.menuItems$ = combineLatest([estimateSetupLink$, drawingsLink$, systemsLink$, takeOffLink$, summaryLink$, closeOutLink$]).pipe(
       map(([estimateSetup, drawings, systems, takeoff, summary, closeout]) => {
         return [].concat(estimateSetup, drawings, systems, takeoff, summary, closeout);
       })
@@ -60,14 +60,16 @@ export class NavigationService {
   buildEstimateSetupMenu() {
     const menuText$ = this.translocoService.selectTranslateObject('menu');
 
-    this.menuEstimateSetupItems$ = combineLatest(menuText$, this.estimateFacade.selectedEstimates$).pipe(
-      map(([menuText, estimate]) => {
+    this.menuEstimateSetupItems$ = combineLatest([menuText$, this.estimateFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$]).pipe(
+      map(([menuText, estimate, featureScheduleItems]) => {
         const estimateSetupMenu = [];
-        if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
-          estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
+        if (featureScheduleItems) {
+          if (estimate && estimate.physicalDrawings && estimate.physicalDrawings.length === 0) {
+            estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
+          }
+          estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
+          estimateSetupMenu.push({ text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         }
-        estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-        estimateSetupMenu.push({ text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         return estimateSetupMenu;
       })
     );
