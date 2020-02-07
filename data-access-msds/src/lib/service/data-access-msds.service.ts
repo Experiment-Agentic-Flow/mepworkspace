@@ -585,7 +585,12 @@ export class DataAccessMsdsService {
    */
   private getHttpHeadersWithBearer(): HttpHeaders {
     let headers = new HttpHeaders();
-    headers = headers.set('Authorization', `Bearer ${UserConfig.accessToken}`);
+    if (UserConfig.accessToken) {
+      headers = headers.set(
+        'Authorization',
+        `Bearer ${UserConfig.accessToken}`
+      );
+    }
     return headers;
   }
 

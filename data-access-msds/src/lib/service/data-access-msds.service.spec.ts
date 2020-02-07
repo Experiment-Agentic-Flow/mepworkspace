@@ -10,7 +10,7 @@ import { using } from 'jasmine-test-cases';
 import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
 import { EType } from '../enums/eType';
-import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -434,12 +434,30 @@ describe('DataAccessMsdsService', () => {
   it('getHttpHeadersWithBearer', () => {
     UserConfig.accessToken = 'accessTokenTest';
     const userConfigAccesToken = new HttpHeaders();
-    userConfigAccesToken.set('Authorization', `Bearer ${UserConfig.accessToken}`);
+    userConfigAccesToken.set(
+      'Authorization',
+      `Bearer ${UserConfig.accessToken}`
+    );
 
     const resultHeaders = (service as any).getHttpHeadersWithBearer();
 
     expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
-    expect(resultHeaders.lazyUpdate[0].value).toEqual(`Bearer ${UserConfig.accessToken}`);
+    expect(resultHeaders.lazyUpdate[0].value).toEqual(
+      `Bearer ${UserConfig.accessToken}`
+    );
+  });
+
+  it('getHttpHeadersWithBearerUndefined', () => {
+    UserConfig.accessToken = undefined;
+    const userConfigAccesToken = new HttpHeaders();
+    userConfigAccesToken.set(
+      'Authorization',
+      `Bearer ${UserConfig.accessToken}`
+    );
+
+    const resultHeaders = (service as any).getHttpHeadersWithBearer();
+
+    expect(resultHeaders.lazyUpdate).toEqual(null);
   });
 
   using
