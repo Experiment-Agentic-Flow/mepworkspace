@@ -1,3 +1,5 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
   width: 300px !important;
@@ -112,7 +114,7 @@
 
 ::ng-deep .ng-option-label{
   color: #363545;
-font-family: "Open Sans",Arial,sans-serif;
+font-family: $primary-font;
 font-size: 10px;
 font-weight: bold;
 
@@ -120,7 +122,7 @@ font-weight: bold;
 
 ::ng-deep .ng-option {
   font-size: 12px;
-  font-family: "Open Sans",Arial,sans-serif;
+  font-family: $primary-font;
 }
 
 ::ng-deep .dx-state-disabled.dx-widget, .dx-state-disabled .dx-widget {
@@ -134,7 +136,7 @@ font-weight: bold;
 
 .systemHeader {
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 10px;
   font-weight: bold;
 }
