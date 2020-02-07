@@ -34,8 +34,8 @@
       <dx-select-box
         *ngIf="!showCategoriesLoadingScreen"
         #category
+        id="category"
         class="input"
-        id="categoriesClearButton"
         [dataSource]="categories"
         valueExpr="id"
         displayExpr="name"
@@ -74,6 +74,7 @@
       <dx-tag-box
         *ngIf="!showManufacturersLoadingScreen"
         #manufacturer
+        id="manufacturer"
         [dataSource]="manufacturers"
         displayExpr="name"
         valueExpr="id"
@@ -114,6 +115,7 @@
       <dx-select-box
         *ngIf="!showDiametersLoadingScreen"
         #diameter
+        id="diameter"
         [dataSource]="groupedDiameters"
         placeholder="{{ t('search/select') }}"
         (onInput)="inputValueChangeForDiameters($event)"
