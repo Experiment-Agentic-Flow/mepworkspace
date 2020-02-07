@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
-import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote } from './summary.actions';
+import { LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, RefreshPageOnSave } from './summary.actions';
 import { MantaEmailRequestModel } from '@hcworkspace/share';
 @Injectable()
 export class SummaryFacade {
@@ -60,5 +60,8 @@ export class SummaryFacade {
     this.store.dispatch(new RequestVendorQuote(sendQuoteModel));
   }
 
+  refreshPageOnSave() {
+    this.store.dispatch(new RefreshPageOnSave());
+  }
 
 }

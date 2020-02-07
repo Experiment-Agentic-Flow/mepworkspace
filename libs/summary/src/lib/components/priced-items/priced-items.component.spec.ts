@@ -86,7 +86,8 @@ describe('Priced items component', () => {
       updatePricedItemLaborHours() { },
       updatePricedItemVendor() { },
       updateSelectedPricedItems() { },
-      saveSummary() { }
+      saveSummary() { },
+      refreshPageOnSave() {}
     };
 
 
@@ -1626,13 +1627,14 @@ describe('Priced items component', () => {
     expect(spyOnCheckForPriceUpdate).not.toHaveBeenCalled();
   });
 
-  it('should reload summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is true', () => {
+  it('should save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is true', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUKLicense$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    const spyOnSummaryLoaded = spyOn(summaryFacade, 'loadSummary');
+    const spyOnSaveSummary = spyOn(summaryFacade, 'saveSummary');
+    const spyOnRefreshPage = spyOn(summaryFacade, 'refreshPageOnSave');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1640,16 +1642,18 @@ describe('Priced items component', () => {
 
     component.ngOnInit();
 
-    expect(spyOnSummaryLoaded).toHaveBeenCalled();
+    expect(spyOnRefreshPage).toHaveBeenCalled();
+    expect(spyOnSaveSummary).toHaveBeenCalled();
   });
 
-  it('should not reload summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is false', () => {
+  it('should not save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is false', () => {
     const stateService: StateService = TestBed.get(StateService);
     stateService.isUKLicense$ = of(true);
     stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    const spyOnSummaryLoaded = spyOn(summaryFacade, 'loadSummary');
+    const spyOnSaveSummary = spyOn(summaryFacade, 'saveSummary');
+    const spyOnRefreshPage = spyOn(summaryFacade, 'refreshPageOnSave');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1657,6 +1661,7 @@ describe('Priced items component', () => {
 
     component.ngOnInit();
 
-    expect(spyOnSummaryLoaded).not.toHaveBeenCalled();
+    expect(spyOnRefreshPage).not.toHaveBeenCalled();
+    expect(spyOnSaveSummary).not.toHaveBeenCalled();
   });
 });

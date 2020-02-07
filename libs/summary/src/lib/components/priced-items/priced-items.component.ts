@@ -210,7 +210,7 @@ export class PricedItemsComponent implements OnDestroy {
 
         //price update routine for UK side
         this.checkForLuckinsPriceUpdate();
-        this.reloadSummaryOnLuckinsPriceUpdateSuccess();
+        this.saveSummaryOnLuckinsPriceUpdateSuccess();
       } else {
         this.countryCode = "en-US";
       }
@@ -611,12 +611,14 @@ export class PricedItemsComponent implements OnDestroy {
       });
   }
 
-  reloadSummaryOnLuckinsPriceUpdateSuccess() {
+  saveSummaryOnLuckinsPriceUpdateSuccess() {
     this.stateService.isLuckinsPriceUpdateSuccess$
       .pipe(filter(isLuckinsPriceUpdateSuccess => isLuckinsPriceUpdateSuccess))
       .pipe(take(1))
       .subscribe(() => {
-        this.summaryFacade.loadSummary();
+        // race condition shouldn't occur here as the reducer will always be called first
+        this.summaryFacade.refreshPageOnSave();
+        this.summaryFacade.saveSummary();
       });
   }
 

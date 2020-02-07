@@ -20,6 +20,8 @@
         (onSelectionChanged)="onSelectionChanged($event)" [selectedRowKeys]="selectedPricedItems$ | async"
         (onToolbarPreparing)="onToolbarPreparing($event)">
 
+        <dxo-load-panel [enabled]="false"></dxo-load-panel>
+
         <dxo-state-storing [enabled]="true" type="custom" [customLoad]="loadState" [customSave]="saveState">
         </dxo-state-storing>
 
