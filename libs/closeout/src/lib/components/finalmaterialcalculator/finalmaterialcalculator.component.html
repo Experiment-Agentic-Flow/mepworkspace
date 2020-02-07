@@ -15,7 +15,7 @@
     <div class="col-xl-8 col-10">
       <div class="row" style="padding: 10px 0;">
         <div class="col-3 col-xl-3">
-          <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="material-tax-box">
+          <div *featureToggleWhenDisabled="'TruEst_UKTest'" class="final-pricing-adjustment" id="material-tax-box">
             <div>{{ t('tax') }}</div>
             <dx-number-box id="tax" [(value)]="_materialPricingModel.tax" format="#0.##%"  (onValueChanged)="onDataChange($event)"
               valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
@@ -23,7 +23,7 @@
           </div>
         </div>
         <div class="col-3 col-xl-3">
-          <div *featureToggleWhenDisabled="'TruEst_UKLicense'" class="final-pricing-adjustment" id="material-ovearhead-box">
+          <div *featureToggleWhenDisabled="'TruEst_UKTest'" class="final-pricing-adjustment" id="material-ovearhead-box">
             <div>{{ t('overhead') }}</div>
             <dx-number-box id="overhead" [(value)]="_materialPricingModel.overhead" format="#0.##%" (onValueChanged)="onDataChange($event)"
               valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
