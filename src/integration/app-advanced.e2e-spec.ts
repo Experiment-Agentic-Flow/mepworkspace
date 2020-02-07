@@ -34,6 +34,8 @@ describe('Element Selector Advanced', async () => {
   const dxListSelect = 'dx-list-select';
   const dxTexteditorInput = 'dx-texteditor-input';
 
+  const EC = protractor.ExpectedConditions;
+
   beforeAll(async () => {
     page = new AppPage();
   });
@@ -325,10 +327,15 @@ describe('Element Selector Advanced', async () => {
   });
 
   it('Test if red border does not appear if you search part of an existing fitting', async () => {
-    await page.getResetButtonFittingFilter();
-    await browser.driver.sleep(defaultTime);
+    const isPresentResetButtonFitting = EC.presenceOf(
+      page.getResetButtonFittingFilter()
+    );
+    browser.wait(
+      isPresentResetButtonFitting,
+      defaultTime,
+      'Button is not present'
+    );
     await page.sendKeyEvent('nd');
-    await browser.driver.sleep(defaultTime);
     expect(
       await page.getFittingsFilter().getAttribute(classAttribute)
     ).not.toContain(redMarginDropdown);
