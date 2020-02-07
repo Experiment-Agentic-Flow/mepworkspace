@@ -37,7 +37,7 @@ export class ProductListComponent implements OnInit {
   manufacturersList = new Array<Manufacturer>();
 
   customStore: CustomStore;
-
+  focusedRowKey = '';
   isPumpSelector = false;
   selectedRowItem: any;
 
@@ -94,6 +94,7 @@ export class ProductListComponent implements OnInit {
               product.manufacturerId
             )
           };
+          this.focusedRowKey = this.editProduct.id;
         }
 
         if (this.manufacturersList && this.manufacturersList.length > 0) {
@@ -147,9 +148,18 @@ export class ProductListComponent implements OnInit {
       this.dataGrid &&
       this.dataGrid.instance
     ) {
-      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
-      this.selectedRowItem.classList.add(util.selectedItemCss);
+      // const indx = this.dataGrid.instance.getRowIndexByKey(this.editProduct.id);
+      // if (indx !== -1) {
+      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0];
       this.dispatchSelectedElement(this.editProduct);
+      this.selectedRowItem.classList.add(util.selectedItemCss);
+      //  } else {
+      // this.dataGrid.instance.navigateToRow(
+      //   this.dataGrid.instance.getKeyByRowIndex(11)
+      // );
+      // this.customStore.load();
+      // }
+      // this.dataGrid.instance.navigateToRow(this.editProduct.id);
       this.firstTimeEdit = false;
     }
   }
@@ -186,13 +196,11 @@ export class ProductListComponent implements OnInit {
           store.selectedDiameter,
           store.searchedWord,
           this.manufacturersList,
-          this.editProduct,
-          this.firstTimeEdit,
           true
         );
-        if (this.dataGrid && this.dataGrid.instance) {
-          this.dataGrid.instance.getScrollable().scrollTo(0);
-        }
+        // if (this.dataGrid && this.dataGrid.instance) {
+        //   this.dataGrid.instance.getScrollable().scrollTo(0);
+        // }
       }
     });
   }
@@ -207,12 +215,11 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    editProduct: Product,
-    firstTimeEdit: boolean,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
+      key: 'id',
       load() {
         return dataService
           .getProductListWithPagination(
@@ -226,21 +233,16 @@ export class ProductListComponent implements OnInit {
           .then(productsQueryResults => {
             resetPage = false;
             let entities = new Array<Product>();
-            if (editProduct && firstTimeEdit) {
-              entities.push(editProduct);
-            }
             if (
               productsQueryResults &&
               productsQueryResults.data &&
               productsQueryResults.data.length > 0
             ) {
               // This will be romved when the selected product will be at correct position
-              entities = entities.concat(
-                ProductHelper.parseEntities(
-                  productsQueryResults.data,
-                  manufacturersList,
-                  dataService
-                )
+              entities = ProductHelper.parseEntities(
+                productsQueryResults.data,
+                manufacturersList,
+                dataService
               );
             }
             store.dispatch(
