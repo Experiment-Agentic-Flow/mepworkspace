@@ -1,0 +1,15 @@
+.wizard-content {
+  width: 690px;
+  margin: 10px auto 58px auto;
+}
+
+#wizard-title {
+  height: 33px;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 33px;
+  width: 100%;
+  text-align: center;
+}
