@@ -32,12 +32,15 @@
 }
 .tooltip-style {
   white-space: pre-line;
-  padding-left: 4px;
-  padding-right: 4px;
+  padding: 4px 10px 5px 10px;
   color: $col_trimble_gray;
   font-size: 12px;
   font-family: 'Segoe UI', sans-serif;
+  height: 26px;
+  width: 80px;
+  box-shadow: 0 0 5px 0 rgba(54, 53, 69, 0.15);
 }
+
 ::ng-deep.property-container {
   height: inherit;
   align-items: stretch;
@@ -276,4 +279,8 @@
 
 ::ng-deep.dx-tooltip-wrapper .dx-overlay-content .wrap {
   max-width: 100px;
+}
+
+::ng-deep.dx-popover-arrow {
+  display: none;
 }
