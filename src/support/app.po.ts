@@ -14,9 +14,7 @@ export class AppPage {
   }
 
   getResetButtonFittingFilter() {
-    return element(by.id('fiitingClearButton')).element(
-      by.className('dx-icon-clear')
-    );
+    return this.getFittingsFilter().element(by.className('dx-icon-clear'));
   }
 
   // LABELS
