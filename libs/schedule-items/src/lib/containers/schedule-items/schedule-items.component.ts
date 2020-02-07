@@ -1,6 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
-import { ScheduleItem } from '../../models/schedule-item.model';
 import { map } from 'rxjs/operators';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { Observable } from 'rxjs';

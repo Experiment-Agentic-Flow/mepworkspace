@@ -7,6 +7,7 @@ import { LogInEmailFormPage } from '../pages/login-email-form.page';
 import { LogInPasswordFormPage } from '../pages/login-password-form.page';
 import { resetRegionSettings } from './region-settings-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
+import { UserSettingsPage } from '../pages/user-settings.page';
 
 async function loginHoneyComb() {
     const honeycombIndexPage = new HoneycombIndexPage();
@@ -19,7 +20,7 @@ async function loginHoneyComb() {
         await browser.driver.get(browser.baseUrl);
         await browser.driver.sleep(1500);
         const logInEmailFormPage = new LogInEmailFormPage();
-
+        
         await logInEmailFormPage.enterEmail(browser.params.login.username);
 
         const logInPasswordFormPage = new LogInPasswordFormPage();
@@ -59,6 +60,15 @@ export async function selectCustomer(): Promise<void> {
     if (await browserWaitUntilUrlIs(CustomersPage.pageUrl, 8000).catch(() => false)) {
         await customersPage.selectCustomer(browser.params.login.customerName);
     }
+}
+
+export async function logout(){
+    const honeycombIndexPage = new HoneycombIndexPage();
+    const userSettingsPage = new UserSettingsPage();
+    await honeycombIndexPage.clickUserSettingsButton();
+    await userSettingsPage.clickSignOutButton();
+    await userSettingsPage.clickSignOutPromptButton();
+    await browserWaitUntilUrlIs(browser.baseUrl+'/login', 10000);
 }
 
 

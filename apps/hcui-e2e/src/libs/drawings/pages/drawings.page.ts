@@ -183,8 +183,13 @@ export class DrawingsPage {
     }
 
     async getAllDrawingNames() {
-        const names = await this.allDrawingNames.getText();
-        return names;
+        const uploadedDrawingNames = [];
+        const noOfDrawings = await this.allDrawingNames.count();
+        for(let i=0; i<=noOfDrawings-1; i++){
+            const drawingName = await this.allDrawingNames.get(i).getText();
+            uploadedDrawingNames.push(drawingName);
+        }
+        return uploadedDrawingNames;
     }
 
     async getNumberOfDrawingsInTheList(): Promise<number> {

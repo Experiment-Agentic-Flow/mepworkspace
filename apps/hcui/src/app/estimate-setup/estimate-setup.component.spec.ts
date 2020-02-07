@@ -16,6 +16,7 @@ import { LoggerConfigService } from "@hcworkspace/logger";
 import { DataPersistence } from "@nrwl/nx";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { EffectsModule } from "@ngrx/effects";
+import { ScheduleItemsFacade } from "@hcworkspace/schedule-items";
 
 
 @Component({ template: '' })
@@ -25,6 +26,14 @@ describe('EstimateSetupComponent', () => {
 
   let actions$: Observable<any>;
   let location: Location;
+  let scheduleItemsFacade = {
+    unassignedScheduleItems$: of([]),
+    SelectedScheduleItems$: of([]),
+    loadUnassignedScheduleItems(){},
+    setSelectedScheduleItems(){},
+
+
+  };
   let router: Router;
 
   const routes: Routes = [
@@ -33,6 +42,13 @@ describe('EstimateSetupComponent', () => {
     { path: 'scheduleitems', component: FakeComponent },
     { path: 'drawings', component: FakeComponent }
   ];
+
+  const scheduleItemsFacadeStub = <any>{
+    unassignedScheduleItems$: of([]),
+    loadUnassignedScheduleItems() { },
+    setSelectedScheduleItems() { },
+    SelectedScheduleItems$: of([])
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -46,8 +62,10 @@ describe('EstimateSetupComponent', () => {
         { provide: PersistConfigService, useValue: {}},
         { provide: MepFeatureConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}},
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         DataPersistence,
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
       declarations: [EstimateSetupComponent, FakeComponent]
     });
