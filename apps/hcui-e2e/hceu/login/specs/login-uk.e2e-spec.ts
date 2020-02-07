@@ -8,6 +8,7 @@ import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { TakeoffPage } from '../../../src/libs/takeoff/pages/takeoff.page';
 import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { CreateEstimatePopUpPage,EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const estimatesPage = new EstimatesPage();
@@ -42,10 +43,8 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
   });
 
   it('Test04 Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
-    await systemsPage.clickBeginTakeoffButton();
-    await takeoffPage.hasPageLoaded();
-    await ticksheetPage.clickStartTakeoffButton();
-    await searchPage.openSearchWindowBeforeSelectingPicklist();
+    await addSystemAndNavigateToTakeOff();
+    await openSearchWindow();
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
     await searchPage.cancelButton.click();
