@@ -11,6 +11,7 @@ import { AuthguardService } from '@hcworkspace/authenticate';
 import { EstimatesComponent } from "./containers/estimates.component"
 import { EstimateComponent } from "./containers/estimate/estimate.component"
 import { CreateEstimateComponent } from "./components/estimates/create/create-estimate.component"
+import { ModalUrlService } from './utils/modal-url-service';
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
@@ -33,4 +34,7 @@ export const estimatingRoutes: Route[] = [
   ]
 })
 export class TwineEstimatingModule {
+  constructor(modalUrlService: ModalUrlService) {
+    modalUrlService.register(["estimates/create"]);
+  }
 }
