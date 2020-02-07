@@ -324,6 +324,16 @@ describe('Element Selector Advanced', async () => {
     ).toContain(stateFocused);
   });
 
+  it('Test if red border does not appear if you search part of an existing fitting', async () => {
+    await page.getResetButtonFittingFilter();
+    await browser.driver.sleep(defaultTime);
+    await page.sendKeyEvent('nd');
+    await browser.driver.sleep(defaultTime);
+    expect(
+      await page.getFittingsFilter().getAttribute(classAttribute)
+    ).not.toContain(redMarginDropdown);
+  });
+
   // LISTS
   it('Test that the user cannot write in a disabled search from the lists', async () => {
     const numberOfSearchBox = (await page.getSearchSelectBox().count()) - 1;
