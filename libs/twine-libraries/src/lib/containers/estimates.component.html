@@ -14,17 +14,17 @@
     <div class="flexRowFill est-scrollbar">
       <div class="column-heading-row centerVertical">
         <div class="column-heading-cell" style="width: 52px">&nbsp;</div>
-        <div class="column-heading-cell centerVertical" style="width: 60%; cursor: pointer" (click)="sort('name')">
+        <div class="column-heading-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
           Name
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" (click)="sort('lastModifiedBy')">
+        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
           Owner
-          <i *ngIf="showSortIcon('lastModifiedBy')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow2"></i>
+          <i *ngIf="showSortIcon('lastModifiedBy')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow2"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" (click)="sort('lastModified')">
+        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
           Last Modified
-          <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow3"></i>
+          <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow3"></i>
         </div>
         <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
       </div>
@@ -35,9 +35,9 @@
           <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical">
             <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
           </div>
-          <div style="width: 60%" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
-          <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModifiedBy}}</div>
-          <div style="width: 20%" (click)="navigateToEstimate(est.id)">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
+          <div style="width: 60%; cursor: pointer;" tabindex="0" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
+          <div style="width: 20%">{{est.lastModifiedBy}}</div>
+          <div style="width: 20%">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
           <div style="width: 40px">
             <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
           </div>
