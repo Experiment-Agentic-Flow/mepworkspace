@@ -1,0 +1,128 @@
+<form id="send-quote-content" #submitQuoteForm="ngForm" name="submitQuoteForm" (keydown.enter)="$event.preventDefault()"
+  [ngClass]="{ 'not-shown' : !showSendQuotePanel, 'submitted' : submitQuoteForm.submitted }" (submit)="submitForm(submitQuoteForm)">
+ <!-- pencil edit with a default value makes no sense for uniue values on the
+subject, enforcing unuiqueness w/directive-->
+  <div #sendQuoteTitle class="send-quote-header">
+    <div class="send-quote-title" [hidden]="editingSubject">
+      {{sendQuoteModel.subject}}
+      <i class="ticons ticons-edit" id="edit-send-quote-title" (click)="startEditSubject()"></i>
+    </div>
+    
+    <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+        (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
+      <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
+        <div *ngIf="sendquotetitleedit.errors.required">
+          Quote name is required
+        </div>
+        <div *ngIf="!sendquotetitleedit.errors.required && sendquotetitleedit.errors.uniqueName">
+          There is already a quote with that name
+        </div>
+      </div>
+    </div>
+    <!-- <div class="subject-info">
+    <div class="field-label">Quote Subject</div>
+      <input id="subject" type="text" class="t-input" [(ngModel)]="sendQuoteModel.subject" 
+        required maxlength="255" name="subject" #subject="ngModel" [uniqueQuoteName]="this.subject"
+          placeholder="subject for vendor quote request email"/>
+        <div class="t-input-error-message" *ngIf="subject.errors?.uniqueName">There is already a
+          quote with that name.</div>
+        <div class="t-input-error-message" *ngIf="subject.invalid && submitQuoteForm.submitted">
+         Vendor Quote name is required
+      </div>
+  </div> -->
+</div>
+  <div class="send-quote-scrollable">
+    <div class="estimator-info">
+      <div class="field-label">Estimator Name</div>
+      <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName" 
+        required maxlength="255" name="estimator-name" #estimatorname="ngModel" />
+      <div class="t-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
+        Estimator name is required
+      </div>
+
+      <div class="field-label">Estimator Email</div>
+      <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
+        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" />
+      <div class="t-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
+        <div *ngIf="estimatoremail.errors.required">
+            Estimator email is required
+        </div>
+        <div *ngIf="!estimatoremail.errors.required && estimatoremail.errors.email">
+            Estimator email must be a valid email address
+        </div>
+      </div>
+    </div>
+
+    <div class="vendor-info">
+      <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index;" class="single-vendor">
+        <div class="single-vendor-fields">
+          <div class="field-label">Vendor {{i + 1}} Company</div>
+          <input id="vendor-name-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorName"
+            required maxlength="255" name="vendor-name-{{i}}" #vendorname="ngModel" />
+          <div class="t-input-error-message" *ngIf="vendorname.invalid && submitQuoteForm.submitted">
+            Vendor company is required
+          </div>
+      
+          <div class="field-label">Vendor {{i + 1}} Email</div>
+          <input id="vendor-email-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorEmail"
+            required email maxlength="255" name="vendor-email-{{i}}" #vendoremail="ngModel" />
+          <div class="t-input-error-message" *ngIf="vendoremail.invalid && submitQuoteForm.submitted">
+            <div *ngIf="vendoremail.errors.required">
+                Vendor email is required
+            </div>
+            <div *ngIf="!vendoremail.errors.required && vendoremail.errors.email">
+                Vendor email must be a valid email address
+            </div>
+          </div>
+
+        </div>
+
+        <div *ngIf="sendQuoteModel.vendors.length > 1" class="delete-vendor">
+            <i class="ticons ticons-trash_outline" id="delete-vendor-{{i}}" (click)="deleteVendor(i)"></i>
+        </div>
+      </div>
+
+      <div class="add-vendor">
+        <div class="add-vendor-button" (click)="addVendor()">
+            <i class="ticons ticons-add_circle_outline"></i>
+            Add another vendor
+        </div>
+      </div>
+    </div>
+
+    <div class="send-options">
+      <div class="field-label">Send</div>
+
+      <div class="selected-items-count">
+        <div class="num-items">{{numSelected == 1 ? "1 item" : numSelected + " items"}}</div>
+        <div class="num-items-wording">selected for quote</div>
+      </div>
+
+      <!-- <div class="file-type-options">
+        <input type="radio" name="document-type" value="excel" id="document-type-excel"
+          (change)="onDocTypeChange('excel')"> Excel Document
+        <input type="radio" name="document-type" value="pdf" id="document-type-excel"
+          (change)="onDocTypeChange('pdf')"> PDF
+
+      </div> 
+      Removing these for now as we only have Excel implemented -->
+    </div>
+
+    <div class="message-holder">
+      <div class="field-label">Message</div>
+      <textarea placeholder="Type your message here" id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent"></textarea>
+    </div>
+
+    <!-- <div class="additional-attachments">
+      <i class="ticons ticons-attach_file"></i> Additional Attachments
+    </div> -->
+
+  </div>
+
+  <div class="send-quote-buttons">
+    <button type="button" id="cancel-send-quote-button" name="cancel-send-quote-button" class="t-button secondary-color --small"
+      (click)="cancelSendQuote()">Cancel</button>
+    <button type="submit" id="confirm-send-quote-button" name="confirm-send-quote-button" class="t-button --small">Send Quote</button>
+  </div>
+</form>

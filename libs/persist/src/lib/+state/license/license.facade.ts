@@ -27,7 +27,6 @@ export class LicenseFacade {
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
   isUkLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_UKTest));
-  featurePhysicalDrawings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Drawings_PhysicalDrawingList));
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor || data.TruEst_USTest));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
 

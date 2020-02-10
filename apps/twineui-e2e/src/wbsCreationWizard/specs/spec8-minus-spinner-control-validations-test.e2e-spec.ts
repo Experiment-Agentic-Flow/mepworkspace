@@ -13,6 +13,7 @@ describe("Minus spinner control validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.incrementWBSHierarchyLevels();
   });
