@@ -37,7 +37,6 @@ export class ProductListComponent implements OnInit {
   manufacturersList = new Array<Manufacturer>();
 
   customStore: CustomStore;
-  focusedRowKey = '';
   isPumpSelector = false;
   selectedRowItem: any;
 
@@ -94,7 +93,6 @@ export class ProductListComponent implements OnInit {
               product.manufacturerId
             )
           };
-          this.focusedRowKey = this.editProduct.id;
         }
 
         if (this.manufacturersList && this.manufacturersList.length > 0) {
@@ -148,19 +146,19 @@ export class ProductListComponent implements OnInit {
       this.dataGrid &&
       this.dataGrid.instance
     ) {
-      // const indx = this.dataGrid.instance.getRowIndexByKey(this.editProduct.id);
-      // if (indx !== -1) {
-      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0];
-      this.dispatchSelectedElement(this.editProduct);
-      this.selectedRowItem.classList.add(util.selectedItemCss);
-      //  } else {
-      // this.dataGrid.instance.navigateToRow(
-      //   this.dataGrid.instance.getKeyByRowIndex(11)
-      // );
-      // this.customStore.load();
-      // }
-      // this.dataGrid.instance.navigateToRow(this.editProduct.id);
-      this.firstTimeEdit = false;
+      const indx = this.dataGrid.instance.getRowIndexByKey(this.editProduct.id);
+      if (indx >= 0) {
+        const scrollable = this.dataGrid.instance.getScrollable();
+        scrollable.scrollTo(scrollable.scrollHeight());
+        this.dataGrid.instance.navigateToRow(this.editProduct.id);
+        this.selectedRowItem = this.dataGrid.instance.getRowElement(indx)[0];
+        this.dispatchSelectedElement(this.editProduct);
+        this.selectedRowItem.classList.add(util.selectedItemCss);
+        this.firstTimeEdit = false;
+      } else {
+        const scrollable = this.dataGrid.instance.getScrollable();
+        scrollable.scrollTo(scrollable.scrollHeight());
+      }
     }
   }
 
@@ -198,9 +196,9 @@ export class ProductListComponent implements OnInit {
           this.manufacturersList,
           true
         );
-        // if (this.dataGrid && this.dataGrid.instance) {
-        //   this.dataGrid.instance.getScrollable().scrollTo(0);
-        // }
+        if (this.dataGrid && this.dataGrid.instance) {
+          this.dataGrid.instance.getScrollable().scrollTo(0);
+        }
       }
     });
   }
