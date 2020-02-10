@@ -1,16 +1,31 @@
-<div class="form-row align-items-center group-select-container" *transloco="let t; read:'summary.grouping'">
-  <div class="col-auto" *ngFor="let model of (models$ | async); index as i">
-    <ng-select
-      id="group-select-{{i}}"
-      [items]="model.availableColumns"
-      [ngModel]="model.selectedColumn"
-      [clearable]="false"
-      bindLabel="name"
-      placeholder="{{ t('addGrouping') }}"
-      (change)="valueChange(i, $event)"
-    ></ng-select>
-    <i *ngIf="model.selectedColumn" id="group-clear-{{i}}" (click)="clearOne(i)" class="ticons ticons-trash_outline glyph-btn glyph-btn-secondary"></i>
+<div *ngIf="(this.selectedColumns$ | async).length === 0">
+  <div class="form-row align-items-center group-select-container" *transloco="let t; read:'summary.grouping'">
+    <div class="col-auto" *ngFor="let model of (models$ | async); index as i">
+      <ng-select id="group-select-{{i}}" [items]="model.availableColumns" [ngModel]="model.selectedColumn"
+        [clearable]="false" bindLabel="name" placeholder="{{ t('addGrouping') }}" (change)="valueChange(i, $event)">
+      </ng-select>
+      <i *ngIf="model.selectedColumn" id="group-clear-{{i}}" (click)="clearOne(i)"
+        class="ticons ticons-trash_outline glyph-btn glyph-btn-secondary"></i>
+    </div>
   </div>
+</div>
+<div *ngIf="(this.selectedColumns$ | async).length > 0  && (this.selectedColumns$ | async)[0].name !== 'Quote'">
+  <div class="form-row align-items-center group-select-container" *transloco="let t; read:'summary.grouping'">
+    <div class="col-auto" *ngFor="let model of (models$ | async); index as i">
+      <ng-select id="group-select-{{i}}" [items]="model.availableColumns" [ngModel]="model.selectedColumn"
+        [clearable]="false" bindLabel="name" placeholder="{{ t('addGrouping') }}" (change)="valueChange(i, $event)">
+      </ng-select>
+      <i *ngIf="model.selectedColumn" id="group-clear-{{i}}" (click)="clearOne(i)"
+        class="ticons ticons-trash_outline glyph-btn glyph-btn-secondary"></i>
+    </div>
 
-  <button *ngIf="(models$ | async).length > 1" class="action-link" id="clear-groups-button" (click)="clearAll()">{{ t('clear') }}</button>
+    <button *ngIf="(models$ | async).length > 1" class="action-link" id="clear-groups-button"
+      (click)="clearAll()">{{ t('clear') }}</button>
+  </div>
+</div>
+<div *ngIf="(this.selectedColumns$ | async).length > 0  && (this.selectedColumns$ | async)[0].name === 'Quote'">
+  <div class="form-row align-items-center group-select-container" *transloco="let t; read:'summary.grouping'">
+    <button *ngIf="(models$ | async).length > 1" class="action-link" id="clear-groups-button"
+      (click)="clearAll()">{{ t('cleargroupingQuote') }}</button>
+  </div>
 </div>

@@ -141,7 +141,6 @@
               [noDataText]="noDataText"
               (onRowInserted)="onRowUpdating($event)"
               (onRowUpdating)="onRowUpdating($event)"
-              (onInitNewRow)="onInitNewRow($event)"
               (onEditingStart)="onEditingStart($event)"
               [allowColumnResizing]="false"
               (onRowClick)="rowClicked($event)"
@@ -353,23 +352,7 @@
                 >
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
-                    <!-- &nbsp; -->
                     <label class="quantity-label">{{ data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</label>
-                    <!-- <div div *ngIf="enableOST" class="delete-row-button">
-                      <button
-                        style="padding:0;color:#b2b2b7;height:40px;"
-                        class="btn"
-                        (click)="$event.stopPropagation(); deleteRow($event, data)"
-                      >
-                        <i
-                          style="color:#C81922;font-size: 16px;"
-                          class="ticons ticons-trash_outline"
-                          id="deleteTakeoffImage"
-                          title="Delete Takeoff"
-                        ></i>
-                        <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff">
-                      </button>
-                    </div> -->
                   </div>
 
                   <!-- edit mode button and quantity input -->
@@ -386,17 +369,6 @@
                       (onFocusIn)="onFocusInAction($event)"
                     >
                     </dx-number-box>
-
-                    <!-- <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
-                      <button
-                        style="padding:7px;color:#b2b2b7;"
-                        *ngIf="data.data.isValid"
-                        class="btn"
-                        (click)="$event.stopPropagation(); saveData()"
-                      >
-                        <i class="fas fa-check"></i>
-                      </button>
-                    </div> -->
                   </div>
                 </dxi-column>
 

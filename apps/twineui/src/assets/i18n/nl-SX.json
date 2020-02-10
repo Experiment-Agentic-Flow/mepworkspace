@@ -312,8 +312,8 @@
     "placeHolders": {
       "code": "nl - Specify a code...",
       "description": "nl - Provide a brief description...",
-      "takeOffUnit": "nl - Select a formula...",
-      "formulaId": "nl - Select a unit...",
+      "takeOffUnit": "nl - Select a unit...",
+      "formulaId": "nl - Select a formula...",
       "costTypes": "nl - Select one or more categories..."
     },
     "comingSoon": "nl - Coming Soon...",

@@ -4,9 +4,8 @@ import { Observable } from 'rxjs';
 import { PickListViewModel } from 'libs/schedule-items/src/lib/models/picklist.model';
 import { DxCheckBoxComponent } from 'devextreme-angular';
 import { async } from '@angular/core/testing';
+import { takeWhile } from 'rxjs/operators';
 import { PicklistsFacade } from '@hcworkspace/persist';
-
-// import { ScheduleItem } from '../../../../../scheduleitems/src/lib/models/scheduleitem.model';
 
 @Component({
   selector: 'mep-assign-schedule',
@@ -19,21 +18,29 @@ export class AssignScheduleComponent implements OnInit {
   selectedScheduleItems: PickListViewModel[];
   
   creating$ = this.picklistFacade.creating$;
+  alive = true;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, private picklistFacade: PicklistsFacade) { 
     //this.unassignedScheduleItems$ = this.scheduleItemsFacade.unassignedScheduleItems$;
-    this.scheduleItemsFacade.unassignedScheduleItems$.subscribe(x => {
+    this.scheduleItemsFacade.unassignedScheduleItems$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(x => {
       this.unassignedScheduleItems = x;
       this.selectedScheduleItems = [];
       this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
     });
 
     this.scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
-    //this.selectedScheduleItems$ = this.scheduleItemsFacade.SelectedScheduleItems$;
   }
 
   ngOnInit() {
     this.scheduleItemsFacade.loadUnassignedScheduleItems();
+  }
+
+  ngOnDestroy() {
+    // When user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
+    this.scheduleItemsFacade.resetUnassignedScheduleItems();
+    this.alive = false;
   }
 
   selectScheduleItemClick(event, item: PickListViewModel) {
