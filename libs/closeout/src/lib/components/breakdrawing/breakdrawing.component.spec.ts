@@ -73,19 +73,6 @@ describe('BreakdrawingComponent', () => {
     expect(component.drawingBreakdownsChanged.emit).toHaveBeenCalledWith(component.updatedBreakdownPayload.drawingBreakdowns);
   });
 
-  it('should handle keypress correctly', () => {
-   var fakeEvent = {
-    preventDefault : function() {},
-    keyCode : 46
-   };
-
-   spyOn(fakeEvent, 'preventDefault');
-
-   component.onKeyPress({event : fakeEvent});
-
-   expect(fakeEvent.preventDefault).toHaveBeenCalled();
-  });
-
   it('should call onEditorPreparing to focus', () => {
     var fakePrepare = {
       dataField: "factor",
