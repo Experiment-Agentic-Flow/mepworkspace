@@ -21,7 +21,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
-            id: '0',
             fittingEntryId: '184671',
             systemName: 'Chilled Water (Return)',
             itemType: 'Pipe',
@@ -36,7 +35,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             netPrice: 11.54,
         },
         {
-            id: '1',
             fittingEntryId: '2711',
             systemName: 'Chilled Water (Return)',
             itemType: 'Tee',
@@ -51,7 +49,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             netPrice: 1.10,
         },
         {
-            id: '2',
             fittingEntryId: "2729",
             systemName: 'Chilled Water (Return)',
             itemType: 'Flange',

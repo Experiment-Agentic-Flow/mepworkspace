@@ -9,6 +9,8 @@ import { setDrawingScale } from '../../../takeoff/utils/set-drawing-scale-helper
 import { navigateToSystemsPage, navigateToTakeoffPage } from '../../../common/utils/navigation-helper.util';
 import { addSystems } from '../../../systems/utils/add-system-helper.util';
 import { getAuthInfo } from './user.service';
+import { Guid } from "guid-typescript";
+
 export class SeedDataUtils {
   private estimatesUrl = 'https://dev-services.trimbleplatform.ninja/estimates/estimate';
   private convertUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert';
@@ -17,7 +19,7 @@ export class SeedDataUtils {
   private takeoffUrlV2 = 'https://dev-services.trimbleplatform.ninja/takeoffs/V2/takeoff';
   private drawingsUrl = 'https://dev-services.trimbleplatform.ninja/drawings/drawing/list';
   private queryConvertJobUrl = 'https://dev-services.trimbleplatform.ninja/conversions/convert/query';
- 
+
   private uuid: string;
   private pathToDrawings = '../../../../../test-data/pdf-drawings/';
 
@@ -39,7 +41,7 @@ export class SeedDataUtils {
     //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
 
-  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]) : Promise<{ estimateId: string, drawingIds: string[] }> {
+  async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]): Promise<{ estimateId: string, drawingIds: string[] }> {
     const estimateDrawingIds: string[] = [];
 
     const estimate = await this.createEstimate(estimateName, estimateId);
@@ -53,7 +55,7 @@ export class SeedDataUtils {
     return { estimateId: estimate.estimateid, drawingIds: estimateDrawingIds };
   }
 
-  async seedDataForEstimate(estimate: Estimate, estimateName:string, drawingNames: string[], systemNames: string[], data: Takeoff[]) {
+  async seedDataForEstimate(estimate: Estimate, estimateName: string, drawingNames: string[], systemNames: string[], data: Takeoff[]) {
     const estimatesPage = new EstimatesPage();
 
     const absolutePathToDrawing = path.resolve(__dirname, this.pathToDrawings + this.ensureFileExtension(drawingNames[0]));
@@ -138,15 +140,19 @@ export class SeedDataUtils {
       takeoffItems[i].drawingId = drawingId;
       takeoffItems[i].drawingName = drawingName;
       takeoffItems[i].catalog = 'e2e';
+      takeoffItems[i].id = Guid.create().toString();
+      takeoffItems[i].isValid = false;
+      takeoffItems[i].customItem = false;
+      takeoffItems[i].version = 0;
+      takeoffItems[i].jobItem = false;
 
-      console.log('uploading takeoff', takeoffItems[i].itemName)
-      const takeOffId = (await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
-        auditType: 'composite',
+      await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
         groupId: drawingId,
+        itemId: takeoffItems[i].id,
+        auditType: 'composite',
         primaryPayload: 'null',
         secondaryPayload: JSON.stringify(takeoffItems[i])
-      })).itemId;
-      takeoffItems[i].takeoffId = takeOffId;
+      });
     }
   }
 
@@ -204,11 +210,8 @@ export class SeedDataUtils {
     await navigateToTakeoffPage();
     await setDrawingScale(drawingNames);
 
-    for(let drawingIndex = 0; drawingIndex <= estimateInfo.drawingIds.length -1; drawingIndex++) {
+    for (let drawingIndex = 0; drawingIndex <= estimateInfo.drawingIds.length - 1; drawingIndex++) {
       await this.uploadTakeoff(estimateInfo.estimateId, estimateInfo.drawingIds[drawingIndex], drawingNames[drawingIndex], takeoffs[drawingIndex]);
     }
-    // for (let drawingIndex = 0, estimateDrawingIdsIndex = 1, dataArrayIndex=0; drawingIndex <= drawingNames.length - 1; drawingIndex++ , estimateDrawingIdsIndex++,dataArrayIndex++) {
-    //   await this.uploadTakeoff(estimateDrawingIds[0], estimateDrawingIds[estimateDrawingIdsIndex], drawingNames[drawingIndex], takeoffs[dataArrayIndex]);
-    // }
   }
 }
