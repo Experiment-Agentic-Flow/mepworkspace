@@ -79,20 +79,4 @@ describe('BreaksystemComponent', () => {
     component.onEditorPreparing(fakeEl);
     expect(fakeEl.editorOptions.onFocusIn).toBeTruthy();
   });
-
-  it('should preventDefault only on delete kepress when caught with onKeyPress', () => {
-    const fakeEvent = {
-      event: {
-        keyCode : 14, // Random number not 46 (46 is delete)
-        preventDefault: function() {}
-      }
-    };
-    spyOn(fakeEvent.event, 'preventDefault');
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
-
-    fakeEvent.event.keyCode = 46;
-    component.onKeyPress(fakeEvent);
-    expect(fakeEvent.event.preventDefault).toHaveBeenCalled();
-  });
 });
