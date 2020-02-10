@@ -264,7 +264,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
             laborHours: undefined,
             unitPrice: undefined,
-            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
+            manufacturerName : luckinsFitting.manufacturerName
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
