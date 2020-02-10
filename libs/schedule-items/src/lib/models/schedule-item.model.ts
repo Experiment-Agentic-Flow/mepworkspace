@@ -13,9 +13,10 @@ export class ScheduleItem {
   unitPrice: number;
   quantityType: QuantityType;
 
-  // Used for lookup optimisation only.
+  // Used for lookup optimization only
   itemTypeName?: string;
   quantityTypeName?: string;
 
   estimateId?: string;
+  isUsed: boolean;
 }
