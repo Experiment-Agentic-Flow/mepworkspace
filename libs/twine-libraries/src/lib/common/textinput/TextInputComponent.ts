@@ -68,6 +68,9 @@ export class TextInputComponent implements OnInit, OnChanges, AfterViewInit {
   }
   private _divHeight: string;
 
+  // For some reason, if parent is wide (> 345px), 100% in CSS may not work, so add this prop to set exact width
+  @Input() divWidth: string = "100%";
+
   // Styles/classes
   @Input() inheritBackground: boolean = false;
   @Input() cssBorderBottom: string;

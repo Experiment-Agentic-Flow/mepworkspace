@@ -5,13 +5,12 @@ export async function addNewScheduleItem(rowNumber, values: string[]): Promise<v
   const keys = Object.keys(ScheduleItemsGridColumns);
 
   for (let i = 0; i <= values.length - 1; i++) {
-    await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns[keys[i]], values[i]);
-    if (i === values.length - 1) {
-      await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns[keys[i]]);
-      await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns[keys[i]]);
-    } else {
+    if (i !== values.length - 1){
+      await scheduleItemsPage.enterNewValueInGridCell(rowNumber, ScheduleItemsGridColumns[keys[i]], values[i]);
       await scheduleItemsPage.tabToNextCell(rowNumber, ScheduleItemsGridColumns[keys[i]]);
-    }
+    }else if (i === values.length - 1) {
+      await scheduleItemsPage.acceptNewGridValueUsingEnterKey(rowNumber, ScheduleItemsGridColumns[keys[i]]);
+    } 
   }
 }
 

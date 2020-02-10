@@ -23,6 +23,34 @@
 
   }
 
+
+  &.specialty-color {
+    background-color: $col_trimble_yellow;
+    color: $col_trimble_gray;
+
+    &:hover {
+      background-color: $col_yellow_dark;
+    }
+
+    &:focus {
+      background-color: $col_yellow_dark;
+    }
+  }
+
+  &.outlined {
+    background-color: $col_blue_pale_2;
+    color: $col_blue_dark;
+    border: 1px solid $col_blue_dark; 
+
+    &:hover{
+      background-color: #CFE1EE;
+    }
+
+    &:focus{
+      background-color: #CFE1EE;
+    }
+  }
+
   &.delete-button {
     background-color: $col_red_light_legacy;
     color: white;

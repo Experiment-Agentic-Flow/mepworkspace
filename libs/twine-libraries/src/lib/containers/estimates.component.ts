@@ -1,51 +1,43 @@
-import { Component } from '@angular/core';
+// TODO: LOC
+import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+
 import { DropdownItem } from '../common/BaseDropdown';
 import { LocalizationManager } from '../common/localization/LocalizationManager';
-import { TextInputLogic, TextInputLogicMode, TextInputValidator } from '../common/textinput/TextInputLogic';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { SnackbarService } from "../common/snackbar/SnackbarService"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "../common/snackbar/SnackbarEntry"
 import { DateTimeFormats } from "../common/localization/DateTimeFormats";
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
+import { nameof } from "../utils/nameof";
+import { BsConfirmModalComponent, ConfirmModalData } from "../common/modals/bs-confirm-modal.component"
 
-// Note: Unit tests can't work w/ $() yet
 @Component({
   selector: 'hcworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css', '../common/modals/bs-modal.css']
 })
 export class EstimatesComponent {
-  menuItems: DropdownItem[] = [];
-  estimates: EstimateDto[];
-  units: UnitDto[];
+  @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
-  cancelText: string;
-  createText: string;
+  menuItems: DropdownItem[] = [];
+  // TODO
+  get estimates(): EstimateDto[] {
+    return this.estimateService.estimates
+  }
+  sortColumn: string = nameof<EstimateDto>('lastModified');
+  sortAscending: boolean = false;
+  arrowIcon: string;
   createEstimateText: string;
 
   readonly loadingEstimates: WaitingTextLogic;
-
-  consts = {
-    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
-  };
-
-  name: TextInputLogic = new TextInputLogic();
-  size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-  unitId: string;
 
   constructor(private readonly router: Router,
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     public readonly dateTimeFormats: DateTimeFormats) {
-
-    this.name.validatorKey = () => this.validateNameKey();
-    this.name.validatorBlur = () => this.validateNameBlur();
-    this.size.validatorKey = () => this.validateProjectSizeKey();
-
     // TODO: LOC
     this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
@@ -55,60 +47,55 @@ export class EstimatesComponent {
     //this.loadingEstimates.start();
 
     // TODO
-    this.estimates = //this.estimateService.get();
-      this.estimateService.estimates;
+    //this.estimates = this.estimateService.get();
 
-    this.units = []
-    let unit = new UnitDto()
-    unit.id = "1";
-    unit.name = "Square Feet (GSF)"
-    this.units.push(unit);
-    this.unitId = this.units[0].id;
-    //this.loadingEstimates.stop();
+    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.sortByColumn();
 
-    this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
-
-    this.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-    this.createText = LocalizationManager.getElementText('Generic_Create');
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
-    this.untitled = LocalizationManager.getElementText('Untitled');
+    this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
+    // TODO: Rename
   }
 
-  private untitled: string;
+  showSortIcon(columnName: string): boolean {
+    return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
+  }
 
-  showPopup() {
-    // Find untitled name
-    let temp: string;
-    for (let i = 1; ; i++) {
-      temp = `${this.untitled} ${i}`;
-      if (!this.estimates.any(est => est.name === temp)) {
+  sort(columnName: string) {
+    this.sortColumn = columnName;
+    this.sortAscending = !this.sortAscending;
+    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.sortByColumn();
+  }
+
+  private sortByColumn() {
+    switch (this.sortColumn) {
+      case nameof<EstimateDto>('name'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
+        }
         break;
-      }
+      case nameof<EstimateDto>('lastModifiedBy'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
+        }
+        break;
+      case nameof<EstimateDto>('lastModified'):
+        if (this.sortAscending) {
+          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
+        } else {
+          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+        }
+        break;
     }
-    this.name.value = temp;
-    $("#popup").show();
   }
 
-  onCancel() {
-    $("#popup").hide();
-    // Reset
-    this.name.setInitialValue("");
-    this.size.setInitialValue("");
-    this.unitId = this.units[0].id;
-  }
-
-  onOk() {
-    // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
-    // Since TIL isn't ready for parsing, let API does it
-    const createDto = new CreateEstimateDto(this.name.value, this.size.value, this.unitId);
-    const dto = this.estimateService.add(createDto);
-    console.log("TODO: Server creates: " + JSON.stringify(createDto));
-    console.log("Recv", dto);
-    this.onCancel();
-  }
-
-  get okDisabled() {
-    return !this.name.hasValue || this.name.hasError;
+  navToCreate() {
+    this.router.navigate(["/estimates/create"]);
   }
 
   navigateToEstimate(id: string) {
@@ -116,21 +103,65 @@ export class EstimatesComponent {
   }
 
   moreClicked(id: string) {
-    const estimate = this.estimates.mustFind(est => est.id === id);
-    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-    estimate.isDeleted = true;
-    // TODO: Use service's
-    //this.estimates.remove(estimate);
-    console.log("TODO: Server soft-deletes: " + id)
+    // TODO: Rename op
+    this.idRemoving = id;
+    this.showRemovePopup();
   }
 
-  get toolTipEstimateName() {
-    return this.name.hasValue ? this.name.value : "";
+  confirmOk() {
+    switch (this.confirmWhat) {
+      case ModalOps.removeEstimate:
+        this.removeEstimate();
+        break;
+    }
+  }
+
+  confirmCancel() {
+    this.confirmWhat = undefined;
+    this.idRemoving = undefined;
   }
 
   // Snackbar stuff
   showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
     this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+  }
+
+  private showRemovePopup() {
+    this.confirmWhat = ModalOps.removeEstimate;
+
+    const data = new ConfirmModalData();
+    data.modalClass = "modal-lg";
+    data.width = "520px";
+
+    // TODO: Use transloco
+    data.title = LocalizationManager.getElementText('removeEstimate_title');
+    data.paragraphs = [LocalizationManager.getElementText('removeEstimate_para1')];
+
+    data.inputLabel = LocalizationManager.getElementText('removeEstimate_label');
+    data.confirmText = LocalizationManager.getElementText("removeEstimate_remove").toLocaleLowerCase();
+
+    data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
+    data.okText = LocalizationManager.getElementText('removeEstimate_remove');
+
+    data.validatorBlur = (logic): boolean => {
+        logic.value = logic.value.trim();
+        return true;
+    }
+
+    this.confirmModal.init(data);
+    this.confirmModal.show();
+  }
+
+  private removeEstimate() {
+    const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
+    // TODO: Use service's
+    //this.estimates.remove(estimate);
+    console.log("TODO: Server soft-deletes: " + this.idRemoving);
+
+    // And do this upon success
+    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+    estimate.isDeleted = true;
+    this.idRemoving = undefined;
   }
 
   private onSnackbarUndo(data: any) {
@@ -142,45 +173,10 @@ export class EstimatesComponent {
     estimate.isDeleted = undefined;
   }
 
-  private validateNameKey(): boolean {
-    if (!this.name.value.isAlphaNumericSpecials()) {
-      this.name.errorCode = "fieldMustBeSpecial";
-      return false;
-    }
-    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) ||
-      !TextInputValidator.validateMinLength(this.name, this.consts.name.minLength)) {
-      return false;
-    }
-    return TextInputValidator.clearErrorCode(this.name);
-  }
+  private confirmWhat: ModalOps;
+  private idRemoving: string;
+}
 
-  private validateNameBlur(): boolean {
-    if (!TextInputValidator.validateRequired(this.name)) {
-      return false;
-    }
-    if (this.estimates && this.name.dirty) {
-      if (this.estimates.any(p => p.name === this.name.value)) {
-        this.name.errorCode = "nameAlreadyExists";
-        //this.name.errorArgs = { assetType: this.nomenclatureAssetTypeEstimate };
-        return false;
-      }
-    }
-    return true;
-  }
-
-  //Assumption of project size field validation because its pretty similar to the project fields
-  private validateProjectSizeKey(): boolean {
-    // Allow digits, commas, periods only
-    // TODO: LOC , and . for EU
-    if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
-      this.size.errorCode = "fieldMustBeNumeric";
-      return false;
-    }
-    if (this.size.value.length > this.size.maxNumberLength) {
-      this.size.errorCode = "fieldMustBeFewerChars";
-      this.size.errorArgs = { maxLength: this.size.maxNumberLength };
-      return false;
-    }
-    return TextInputValidator.clearErrorCode(this.size);
-  }
+enum ModalOps {
+  removeEstimate = "removeEstimate"
 }
