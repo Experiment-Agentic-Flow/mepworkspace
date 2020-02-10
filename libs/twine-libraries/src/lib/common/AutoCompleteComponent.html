@@ -4,7 +4,7 @@
     [style.width]="width" [style.min-height]="height" [style.backgroundColor]="backgroundColor" [style.color]="color">
     <!-- data-toggle is required -->
     <div id="{{id}}Button" [ngClass]="[disabled? '' : 'dropdown-toggle', 'centerVertical']" attr.data-toggle="{{disabled? '' : 'dropdown'}}">
-        <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight"
+        <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight" [divWidth]="width"
             [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder" [title]="title" 
             [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon" [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize"
             [escapeKeyReverts]="escapeKeyReverts"

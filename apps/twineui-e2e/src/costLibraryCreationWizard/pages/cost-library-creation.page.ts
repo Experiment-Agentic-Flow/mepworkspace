@@ -4,7 +4,6 @@ import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/ut
 import { pageScrollBottom } from "../../common/utils/page-scroll-helper.util";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { async } from "q";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 
 const jsonCommon = require('../../common/testData/data.json');
@@ -31,6 +30,7 @@ export class CostLibraryCreationPage {
   multiPricingToggleButton = element(by.css("div[id='cost-center-toggle-button'] div i"));
   multiPricingHintText = element(by.id("enable-multi-pricing"));
   wbschips = element.all(by.css("div[id='cl-wizard-wbs-list'] chip div[class='chip centerVertical d-flex flex-row bd-highlight noSelect']"));
+  wbsChipText = element.all(by.css("div[id*='-text'][class='chip-text useEllipses']"));
   costCenterBar = element(by.id("cl-wizard-costcenter"));
   costCenterInputText = element(by.id("cl-wizard-costcenter-input"));
   addCostCenterOption = element(by.id("add-new-cost-center-row"));
@@ -139,6 +139,7 @@ export class CostLibraryCreationPage {
   public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
+    await this.getCostLibraryName();
   };
 
   public async getNameErrorString(): Promise<string> {
@@ -186,6 +187,13 @@ export class CostLibraryCreationPage {
       return false;
     };
   };
+
+  public async selectDeselectDesiredWBSChip(wbsName): Promise<any> {
+    await this.wbsChipText.filter(async (wbsChip) => {
+      const wbsChipName = await wbsChip.getText();
+      return wbsChipName === wbsName;
+    }).click();
+  }
 
   public async selectDeselectAWBSChip(indexNumber: number): Promise<void> {
     await this.wbschips.get(indexNumber).click();

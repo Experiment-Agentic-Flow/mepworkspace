@@ -219,7 +219,7 @@ export class ToolsService {
         name: 'Pan',
         onName: 'Pan',
         tool: { name: 'pan' },
-        state: true,
+        state: false,
         cssIcon: 'fas fa-arrows-alt',
         onCssIcon: 'fas fa-arrows-alt',
         offName: 'Pan',
