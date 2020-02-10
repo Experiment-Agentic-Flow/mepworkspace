@@ -1,6 +1,7 @@
 // TODO: LOC
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { Key } from 'wijmo/wijmo';
 
 import { DropdownItem } from '../common/BaseDropdown';
 import { LocalizationManager } from '../common/localization/LocalizationManager';
@@ -13,6 +14,7 @@ import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { nameof } from "../utils/nameof";
 import { BsConfirmModalComponent, ConfirmModalData } from "../common/modals/bs-confirm-modal.component"
+import { KeysDownDirective } from '../common/directives/on-keys/keysdown.directive';
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -35,10 +37,11 @@ export class EstimatesComponent {
   readonly loadingEstimates: WaitingTextLogic;
 
   constructor(private readonly router: Router,
+    // Might use facade instead
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     public readonly dateTimeFormats: DateTimeFormats) {
-    // TODO: LOC
+    // TODO: Use MEP spinner
     this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
 
@@ -54,9 +57,15 @@ export class EstimatesComponent {
 
     this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
     this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
-    // TODO: Rename
+    // TODO: Rename item
   }
 
+  onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
+    if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+      this.sort(columnName);
+    }
+  }
+  
   showSortIcon(columnName: string): boolean {
     return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
   }
@@ -100,6 +109,12 @@ export class EstimatesComponent {
 
   navigateToEstimate(id: string) {
     this.router.navigate([`/estimates/${id}`]);
+  }
+
+  onKeyUpEstimate(event: KeyboardEvent, id: string) {
+    if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+      this.navigateToEstimate(id);
+    }
   }
 
   moreClicked(id: string) {
