@@ -13,6 +13,7 @@ describe("WBS level name - Duplicate check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.addALevel();
   });
