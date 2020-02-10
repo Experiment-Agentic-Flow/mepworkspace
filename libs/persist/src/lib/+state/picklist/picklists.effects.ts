@@ -140,9 +140,9 @@ export class PicklistsEffects {
           unitPrice: action.payload.unitPrice,
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
-          fittingEntryId: action.payload.fittingEntryId
+          fittingEntryId: action.payload.fittingEntryId,
+          manufacturerName: action.payload.manufacturerName
         };
-
         return this.tickSheetService.addCustomItem(payload).pipe(
           map( customId => {
             this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');

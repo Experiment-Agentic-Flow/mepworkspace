@@ -9,7 +9,8 @@ export interface CreateJobItemModel
     unitPrice?: number;
     size: string;
     shortDescription: string;
-    fittingEntryId?: string;
+    fittingEntryId?: string;   
+    manufacturerName?: string;  //used to pass the manufacturer for Luckins items (being created as custom items)
 }
 
 export class NewJobItemViewModel implements CreateJobItemModel {
