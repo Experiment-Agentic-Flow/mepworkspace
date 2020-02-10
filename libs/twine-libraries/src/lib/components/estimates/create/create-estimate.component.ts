@@ -21,7 +21,8 @@ export class CreateEstimateComponent {
   };
 
   name: TextInputLogic = new TextInputLogic();
-  size: TextInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
+  // Uncomment when ready
+  size: TextInputLogic = new TextInputLogic(/*TextInputLogicMode.FloatingPoint*/);
 
   textInputLogic: TextInputLogic;
   autoCompleteProvider: UnitSearchProvider = new UnitSearchProvider();
