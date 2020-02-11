@@ -19,7 +19,7 @@ export class SidePanelComponent {
   @Input() focusOutHide: boolean = false;
   @Output() close = new EventEmitter();
 
-  @ViewChild('panel', { static: true }) panel: ElementRef;
+  @ViewChild('panel', { static: false }) panel: ElementRef;
 
   /**
    * Whether or not the panel is visible.
@@ -68,7 +68,7 @@ export class SidePanelComponent {
   }
 
   onFocusOut(event: FocusEvent) {
-    if (this.focusOutHide && (event.relatedTarget == null || !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement))) {
+    if (this.focusOutHide && (event.relatedTarget == null || (this.panel && !this.panel.nativeElement.contains(event.relatedTarget as HTMLElement)))) {
       this.hide();
     }
   }

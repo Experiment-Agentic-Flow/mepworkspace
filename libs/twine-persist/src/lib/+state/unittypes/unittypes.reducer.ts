@@ -12,7 +12,6 @@ export const UNITTYPES_FEATURE_KEY = 'unittypes';
 
 export interface UnittypesState {
   typeList: UnitTypeDto[]; // list of Unittypes; analogous to a sql normalized table
-  selectedId?: string | number; // which Unittypes record has been selected
   loaded: boolean; // has the Unittypes list been loaded
   error?: any; // last none error (if any)
 }

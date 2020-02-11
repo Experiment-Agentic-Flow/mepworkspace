@@ -13,3 +13,4 @@ export * from './lib/application-services/state.service';
 export * from './lib/models/luckins-fitting-view.model';
 export * from './lib/models/luckins-data-filter.model';
 export * from './lib/models/data-filter.model';
+export * from './lib/models/luckins-item-price-view.model';

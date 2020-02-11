@@ -8,6 +8,8 @@ import { BaseInputLogic } from "./BaseInputLogic"
 import { TextInputLogic, TextInputValidator } from "./TextInputLogic";
 import { InputLabelComponent } from "../inputlabel/InputLabelComponent";
 import { ErrorMessagesComponent } from "../errormessages/ErrorMessagesComponent";
+import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 
 describe(TextInputComponent.name, () => {
   let comp: TextInputComponent;
@@ -16,7 +18,7 @@ describe(TextInputComponent.name, () => {
   beforeEach(async(() => {
       TestBed.configureTestingModule({
           declarations: [TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
-          imports: [FormsModule, MatIconModule]
+          imports: [FormsModule, MatIconModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
       });
   }));
 
@@ -89,10 +91,22 @@ describe(TextInputComponent.name, () => {
     fixture.detectChanges();
 
     expect(comp.textInput.hasError).toBeTruthy();
-    expect(comp.textInput.errorCode).toBe('FieldDataError_FieldMustBeMoreChars');
+    expect(comp.textInput.errorCode).toBe('fieldMustBeMoreChars');
 
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([`${comp.id}Error`]);
     expect(comp.cssBorderBottom).toBe(BaseInputLogic.errorBorderBottom);
+  });
+
+  it("can compact spaces", () => {
+    expect(comp.shouldCompactSpaces).toBeTruthy();
+
+    comp.onFocus();
+    comp.textInput.value = "a  b ";
+    comp.onFocusOut();
+    fixture.detectChanges();
+
+    expect(comp.textInput.hasChanges).toBeTruthy();
+    expect(comp.textInput.value).toBe("a b");
   });
 });

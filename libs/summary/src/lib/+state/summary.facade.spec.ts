@@ -13,15 +13,12 @@ import {
   ApplyPricingUpdate, 
   UpdatePricedItemVendor} from './summary.actions';
 import { of, EMPTY } from 'rxjs';
-import { cold } from 'jasmine-marbles';
-
 
 describe('SummaryFacade', () => {
   let storeStub: Store<SummaryState>;
 
   beforeEach(() => {
-
-    storeStub = storeStub = <any>{
+    storeStub = <any>{
       select(selector: any) { return EMPTY; },
       dispatch(action: any) { }
     }
@@ -45,9 +42,9 @@ describe('SummaryFacade', () => {
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.saveSummary(<any>{ id: 'summary-id' });
+    subject.saveSummary();
 
-    expect(dispatchSpy).toHaveBeenCalledWith(new SaveSummary(<any>{ id: 'summary-id' }));
+    expect(dispatchSpy).toHaveBeenCalledWith(new SaveSummary());
   });
 
   it('pricedItems$ should return the priced items from the store', done => {
@@ -92,7 +89,9 @@ describe('SummaryFacade', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
-          summary: {},
+          summary: {
+            pricedItems: []
+          },
           summaryLoaded: true
         }
       }));
@@ -115,7 +114,10 @@ describe('SummaryFacade', () => {
     spyOn(storeStub, 'select').and.callFake((selector) => {
       return of(selector({
         [SUMMARY_FEATURE_KEY]: {
-          summary: { id: 'summary-id' },
+          summary: { 
+            id: 'summary-id',
+            pricedItems: [] 
+          },
           summaryLoaded: true
         }
       }));
@@ -124,7 +126,7 @@ describe('SummaryFacade', () => {
     const subject = new SummaryFacade(<any>storeStub);
 
     subject.summary$.subscribe(data => {
-      expect(data).toEqual(<any>{ id: 'summary-id' });
+      expect(data).toEqual(<any>{ id: 'summary-id', pricedItems: [] });
       expect(summarySpy).toHaveBeenCalled();
       done();
     });

@@ -42,6 +42,8 @@ import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/u
 
 import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
 import { NonCostTypesDeletedPipe } from './components/cost-types/cost-type-row/editing-cost-type-row';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const librariesRoutes: Route[] = [
   { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
@@ -64,7 +66,9 @@ export const librariesRoutes: Route[] = [
     MatIconModule,
     TwineCommonModule,
     ScrollDispatchModule,
-    DragDropModule
+    DragDropModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     ChipComponent,

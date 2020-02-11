@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
-import { FeatureToggleData } from '@hcworkspace/mepfeature';
+import { FeatureToggleData } from '../../models/featureToggle-model';
 
 export enum LicenseActionTypes {
   LoadSingleLicense = '[License] Load Single License',

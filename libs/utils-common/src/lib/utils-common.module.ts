@@ -15,7 +15,7 @@ import { CookieService } from 'ngx-cookie-service';
   exports:[BusyDirective, VersionComponent],
   providers:[
     ToastService,
-    CookieService
+    CookieService,
     ]
 })
 export class UtilsCommonModule {

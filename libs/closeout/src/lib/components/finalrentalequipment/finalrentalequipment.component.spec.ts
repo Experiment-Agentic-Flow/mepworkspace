@@ -6,6 +6,8 @@ import { CloseoutFacade, RentalEquipmentPricingModel } from '@hcworkspace/persis
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 class MockRouter {
   navigate() {}
@@ -22,7 +24,7 @@ describe('FinalrentalequipmentComponent', () => {
   }
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalrentalequipmentComponent ],
       providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},

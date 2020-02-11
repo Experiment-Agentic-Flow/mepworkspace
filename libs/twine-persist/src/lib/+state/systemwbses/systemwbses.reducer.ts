@@ -56,6 +56,7 @@ export interface SystemwbsesState {
   selectedWbsTypes?: WbsTypeEntities;
   updated?: WbsTypeEntity | WbsTypeDto;
   deletedWbsTypeId?: string;
+  updateError?: any;
 }
 
 export interface SystemwbsesPartialState {
@@ -143,10 +144,34 @@ export function systemwbsesReducer(
       break;
     }
 
+    case SystemwbsesActionTypes.WbsTypeUpdateError: {
+      state = {
+        ...state,
+        updateError: action.payload
+      }
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearWbsTypeUpdateError: {
+      state = {
+        ...state,
+        updateError: null
+      };
+      break;
+    }
+
     case SystemwbsesActionTypes.ClearDeletedWbsType: {
       state = {
         ...state,
         deletedWbsTypeId: undefined
+      }
+      break;
+    }
+
+    case SystemwbsesActionTypes.ClearUpdatedWbsType: {
+      state = {
+        ...state,
+        updated: undefined
       }
       break;
     }

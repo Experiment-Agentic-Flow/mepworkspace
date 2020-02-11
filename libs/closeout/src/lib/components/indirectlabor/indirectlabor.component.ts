@@ -1,121 +1,99 @@
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
-import { Component, OnInit, Input, EventEmitter, Output, OnDestroy, ViewChild } from '@angular/core';
-import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, NewIndirectLaborCrewItemModel, UpdatablePropertyNamesLabor, LicenseFacade } from '@hcworkspace/persist';
+import { Component, Input, EventEmitter, Output, ViewChild } from '@angular/core';
+import { LaborPayloadModel, IndirectLaborCrewItemModel, CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { map, takeWhile, take } from 'rxjs/operators';
+import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
 import * as _ from 'lodash';
+import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-indirectlabor',
   templateUrl: './indirectlabor.component.html',
-  styleUrls: ['./indirectlabor.component.scss']
+  styleUrls: ['./indirectlabor.component.scss'],
+  providers: [GridRowManagerService]
 })
-export class IndirectlaborComponent implements OnInit, OnDestroy {
-  @Input() currencySymbol$: Observable<string>;
-  @Output() saveLabor: EventEmitter<LaborPayloadModel> = new EventEmitter();
+export class IndirectlaborComponent {
 
-  currentDate = Date.now();
+  @ViewChild('indirectLaborGrid', { static: false }) dataGrid: DxDataGridComponent;
+  @Output() save: EventEmitter<LaborPayloadModel> = new EventEmitter();
+  @Input() currencySymbol$: Observable<string>;
+  
+  _payloadModel: LaborPayloadModel;
+  @Input() set payloadModel(updatedPayload) {
+    if (!this._payloadModel){
+      this._payloadModel = updatedPayload;
+    }
+    else {
+      // We will end up with the inconsistent totals here if a second user is also making updates.
+      // Need a strategy to handle concurrent updates.
+      updatedPayload.indirectLaborCrewItemList.forEach(latest => {
+        this.gridService.applyHotUpdate(latest.id, (current) => {
+          current.total = latest.total;
+          return current;
+        });
+      });
+    }
+  }
+
   currentFilter = { key: 'auto', name: 'Immediately' };
   updatedLaborPayload: LaborPayloadModel;
-  laborAsync =  this.closeoutFacade.labor$
   rateTypesData: any;
-  newIndirectLaborCrewItemModel: IndirectLaborCrewItemModel = {
-        id: null,
-        description:  '[Add Indirect Labor]',
-        hours: 0,
-        cost:  0,
-        burden:  0,
-        fringe:  0,
-        hourlyCost: 0,
-        total:  0,
-        delete:false
-  };
-  public dataSource$: Observable<DataSource>;
-  private readonly keyFieldName = 'id';
-  alive = true;
-  added = false;
-  gridRowLength: number;
-  @ViewChild(DxDataGridComponent, { static: true }) dataGrid: DxDataGridComponent;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {}
-
-  ngOnInit() {
+  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
 
-    this.dataSource$ = this.closeoutFacade.labor$.pipe(
-      map(data => new DataSource({
-        store: new ArrayStore({
-          data: data.indirectLaborCrewItemList.map(indirectLaborCrewItem => new NewIndirectLaborCrewItemModel(indirectLaborCrewItem)),
-          key: this.keyFieldName,
-          onUpdating: (key, update) => this.dataSourceUpdating(key, update)
-        })
-      }))
-    );
-
-    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      this.updatedLaborPayload = _.cloneDeep(x);
+    // Multiple users editing the same list of items will keep overwiting each others changes as we only 
+    // publish our local version of state without updating from the server.
+    this.gridService.rowAdded$.subscribe((addedItem) => {
+      this.save.emit(this.generatePayload(addedItem));
+    });
+    this.gridService.rowUpdated$.subscribe((updatedItem) => {
+      this.save.emit(this.generatePayload(updatedItem));
+    });
+    this.gridService.rowDeleted$.subscribe((deletedItem) => {
+      deletedItem.delete = true;
+      this.save.emit(this.generatePayload(deletedItem));
     });
   }
 
-  deleteRow(data) {
-    this.dataSourceDeleting(data.row.key);
-  }
-
-  dataSourceDeleting(key: string) {
-    this.updatedLaborPayload.indirectLaborCrewItemList.find(il => il.id === key).delete = true;
-    this.saveLabor.emit(this.updatedLaborPayload);
-  }
-
-  dataSourceUpdating(key: string, update: Partial<Pick<IndirectLaborCrewItemModel, UpdatablePropertyNamesLabor>>) {
-    const indirectLaborListIndex = this.updatedLaborPayload.indirectLaborCrewItemList.findIndex(x => x.id === key);
-
-    switch (Object.keys(update)[0]) {
-      case 'description':
-        {
-          this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].description = update.description;
-          break;
-        }
-      case 'hours':
-        {
-          this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].hours = update.hours;
-          break;
-        }
-      case 'cost':
-        {
-          this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].cost = update.cost;
-          break;
-        }
-      case 'burden':
-        {
-          this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].burden = update.burden;
-          break;
-        }
-      case 'fringe':
-        {
-          this.updatedLaborPayload.indirectLaborCrewItemList[indirectLaborListIndex].fringe = update.fringe;
-          break;
-        }
-
+  private generatePayload(item: IndirectLaborCrewItemModel) {
+    const targetIndex = this._payloadModel.indirectLaborCrewItemList.findIndex(x => x.id == item.id);
+    
+    if (targetIndex === -1) {
+      this._payloadModel.indirectLaborCrewItemList.push(item);
     }
-    this.saveLabor.emit(this.updatedLaborPayload);
+    else  {
+      this._payloadModel.indirectLaborCrewItemList[targetIndex] = item;
+    }
+    return this._payloadModel;
   }
 
-  addLabor() {
-    this.updatedLaborPayload.indirectLaborCrewItemList.push(this.newIndirectLaborCrewItemModel);
-    this.saveLabor.emit(this.updatedLaborPayload);
-    this.added = true;
-  }
+  ngAfterViewInit() {
+    this.licenseFacade.isUkLicenseFlag$.pipe(
+      take(1)
+    )
+      .subscribe(flag => {
+        if (flag) {
+          this.dataGrid.instance.columnOption("burden", "visible", false);
+          this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
+        }
+      });
 
-  onEditorPreparing(e) {
-    if(e.parentType === "dataRow"){
-
-      e.editorOptions.onFocusIn = function(args){
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
-   }
+    const config = new NewRowConfig<IndirectLaborCrewItemModel>();
+    config.newRowPosition = 'top';
+    config.newRowData = {
+      description: null,
+      hours: 0,
+      cost: 0,
+      burden: 0,
+      fringe: 0,
+      hourlyCost: 0,
+      total: 0,
+      delete: false
+    };
+    this.gridService.initialize(this.dataGrid, config, this._payloadModel.indirectLaborCrewItemList);
   }
 
   onKeyPress(e) {
@@ -124,36 +102,16 @@ export class IndirectlaborComponent implements OnInit, OnDestroy {
     }
   }
 
-  onContentReady(e) {
-    const gridRowLengthCurrent = this.gridRowLength - 1;
-    this.gridRowLength = this.dataGrid.instance.totalCount() - 1;
-    if (this.gridRowLength !== gridRowLengthCurrent) {//don't do this twice as onContentReady fires mulitple times
-
-      //console.log("gridRowLength "+this.gridRowLength)
-      if (this.added) {
-        this.added = false;
-        setTimeout(() => {
-          const cell = this.dataGrid.instance.getCellElement(this.gridRowLength, 'description');
-          this.dataGrid.instance.focus(cell);
-          this.dataGrid.instance.editCell(this.gridRowLength, 'description');
-        }, 700);
-      }
-    }
+  addLabor() {
+    this.gridService.addRow();
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  deleteIndirectLabor = (e) => {
+    this.gridService.deleteRow(e.row.key.id);
   }
 
-  ngAfterViewInit() {
-    this.licenseFacade.isUkLicenseFlag$.pipe(
-      take(1))
-      .subscribe(flag => {
-        if (flag) {
-          this.dataGrid.instance.columnOption("burden", "visible", false);
-          this.dataGrid.instance.columnOption("fringe", "visible", false);
-          this.dataGrid.instance.columnOption("hourlyCost", "visible", false);
-        }
-    });
+  validateNotEmpty = (e) => {
+    const isValid = !(e.value === null || e.value === undefined || e.value.trim() === '');
+    return isValid;
   }
 }

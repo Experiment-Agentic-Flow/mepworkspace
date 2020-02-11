@@ -216,4 +216,14 @@ describe('SearchComponent', () => {
     expect(cancelLoadPagingSpy).toHaveBeenCalled();
     expect(cancelLoadItemDetailsSpy).toHaveBeenCalled();
   });
+
+  it('should trigger click on the call btnSearchItemDB', () => {
+    let divElement = document.createElement('div');
+    document.getElementById = jasmine.createSpy().and.returnValue(divElement);
+    const searcBtnClickSpy = spyOn(document.getElementById("btnSearchItemDB"),'click');
+
+    component.triggerClickOnSearchBtn();
+
+    expect(searcBtnClickSpy).toHaveBeenCalled();
+  });
 });

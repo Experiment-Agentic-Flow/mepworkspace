@@ -1,12 +1,18 @@
-import { Component, Renderer2, OnInit } from '@angular/core';
+import { Component, Renderer2, OnInit, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import { environment } from '../environments/environment';
+import * as LogRocket from 'logrocket';
+import { watch } from 'rxjs-watcher';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'twine-root',
@@ -16,9 +22,11 @@ import { environment } from '../environments/environment';
 export class AppComponent implements OnInit {
   hideMenu = false;
   showVerticalMenu = false;
-  menuData= null;
-  menuItems: any[]= null;
+  menuData = null;
+  menuItems: any[] = null;
+  featureMenuItems: any[] = null;
   showBusy$: Observable<boolean>;
+  featureFlagData$ = this.featureFacade.featureFlagData$;
 
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
@@ -28,6 +36,7 @@ export class AppComponent implements OnInit {
 
   userName: string;
   userEmail: string;
+  private unsubscribe = new Subject<void>();
 
   clickMenuExpandCollapse() {
     //toggle menu width
@@ -44,18 +53,21 @@ export class AppComponent implements OnInit {
     private readonly credentialsService: CredentialService,
     private router: Router,
     private readonly renderer: Renderer2,
-    private readonly store: Store<AppState>
-    ) {
+    private readonly store: Store<AppState>,
+    private featureFacade: FeatureFacade,
+    @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
+    private translation: TranslocoService
+  ) {
 
-      this.router.events
-        .pipe(filter(event => event instanceof NavigationEnd))
-        .subscribe((event: NavigationEnd) => {
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
         this.showVerticalMenu = false;
         this.isModal = false;
         AppComponent.modalPaths.forEach(path => {
           if (event.url.indexOf(path) !== -1) {
-              this.isModal = true;
-              return;
+            this.isModal = true;
+            return;
           }
         });
       });
@@ -65,15 +77,27 @@ export class AppComponent implements OnInit {
 
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
-      filter(token => token !== null)
-    ).subscribe(  (x) => {
+      filter(token => token !== null),
+      withLatestFrom(this.authFacade.isLogRocketEnabled$),
+      watch('LR setup')
+    ).subscribe(([x, lr]) => {
 
-        this.userName = x.name;
-        this.userEmail = x.email;
-
-        //register logged in user's name and email with gainsight
-        if (window['aptrinsic']) {
-          window['aptrinsic']('identify',
+      this.userName = x.name;
+      this.userEmail = x.email;
+      if (lr && this.env.logRocketProjectId) {
+        LogRocket.init(this.env.logRocketProjectId);
+        LogRocket.startNewSession();
+        LogRocket.identify(
+          this.userName,
+          {
+            name: this.userName,
+            email: this.userEmail
+          }
+        );
+      }
+      //register logged in user's name and email with gainsight
+      if (window['aptrinsic']) {
+        window['aptrinsic']('identify',
           {
             id: this.userEmail,  // Required for logged in app users
             email: this.userEmail,
@@ -83,8 +107,8 @@ export class AppComponent implements OnInit {
             id: 'Trimble - TWINE',  //Required
             name: 'Trimble - TWINE',
           });
-        }
       }
+    }
     );
 
     this.showBusy$ = this.store.select(state => state.isBusy);
@@ -97,17 +121,48 @@ export class AppComponent implements OnInit {
       //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
-    this.menuData = [
-      { text: 'Dashboard', link: '/dashboard', dataTest : 'dashboard-link' }
+    this.featureMenuItems = [
+      // TODO: LOC Estimates
+      // TODO: Use a unique estimate icon
+      { text: 'Estimates', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' }
     ];
+
+    this.menuData = [
+      { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
+    ];
+
+    this.translation.langChanges$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((lang) => {
+        this.loadMenuItems();
+        localStorage.setItem('languageId', lang);
+      });
+
+    this.translation.events$.pipe(filter(e => e.type === 'translationLoadSuccess'))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(() => {
+        this.loadMenuItems();
+      });
   }
 
   ngOnDestroy() {
     this.alive = false;
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  loadMenuItems() {
+    this.menuItems = [
+      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
+      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
+      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
+      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
+    ];
   }
 
   clickMenu(menuText) {
@@ -116,7 +171,18 @@ export class AppComponent implements OnInit {
     if (match) {
       //de-select all
       this.menuItems.forEach(mi => mi.selected = false);
+      this.featureMenuItems.forEach(mi => mi.selected = false);
 
+      //select this one
+      match.selected = true;
+    }
+
+    match = this.featureMenuItems.firstOrDefault(mi => mi.text == menuText);
+
+    if (match) {
+      //de-select all
+      this.featureMenuItems.forEach(mi => mi.selected = false);
+      this.menuItems.forEach(mi => mi.selected = false);
       //select this one
       match.selected = true;
     }
@@ -142,5 +208,9 @@ export class AppComponent implements OnInit {
 
   signOut() {
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+  }
+
+  setLanguage(lang: string) {
+    this.translation.setActiveLang(lang);
   }
 }

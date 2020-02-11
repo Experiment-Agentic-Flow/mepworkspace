@@ -1,4 +1,4 @@
-import { MeasurementSystem, Estimate } from '@hcworkspace/persist';
+import { MeasurementSystem, Estimate, LicenseFacade } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -20,9 +20,9 @@ import {
 } from './estimates.reducer';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { estimatesQuery } from './estimates.selectors';
-import { of, EMPTY, Observable } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Currency } from './models/estimate';
+import { Currency, draft } from './models/estimate';
 
 
 interface TestSchema {
@@ -56,7 +56,8 @@ describe('EstimatesFacade', () => {
       physicalDrawings: [],
           currency: null,
       mcaaLaborChosen: false,
-      status: 'Draft'
+      region: 'US',
+      status: draft
     });
   });
 
@@ -70,17 +71,18 @@ describe('EstimatesFacade', () => {
     beforeEach(() => {
       @NgModule({
         imports: [HttpClientTestingModule,
-          StoreModule.forFeature('estimates', estimatesReducer, { initialState:
-            initialStateEst
+          StoreModule.forFeature('estimates', estimatesReducer, {
+            initialState:
+              initialStateEst
           }),
           EffectsModule.forFeature([EstimatesEffects])
         ],
         providers: [EstimatesFacade, Store, RestEstimateService,
-          { provide: PersistConfigService, useValue: {}},
-          { provide: LogsFacade, useFactory: () => logsFacade}
+          { provide: PersistConfigService, useValue: {} },
+          { provide: LogsFacade, useFactory: () => logsFacade }
         ]
       })
-      class CustomFeatureModule {}
+      class CustomFeatureModule { }
 
       @NgModule({
         imports: [
@@ -90,8 +92,13 @@ describe('EstimatesFacade', () => {
           CustomFeatureModule
         ]
       })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
+      class RootModule { }
+      TestBed.configureTestingModule({
+        imports: [RootModule],
+        providers: [
+          { provide: LicenseFacade, useFactory: () => ({ featureScheduleItems$: EMPTY }) }
+        ]
+      });
 
       store = TestBed.get(Store);
       facade = TestBed.get(EstimatesFacade);

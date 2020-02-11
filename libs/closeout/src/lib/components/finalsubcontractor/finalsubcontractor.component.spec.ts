@@ -5,6 +5,8 @@ import { FinalsubcontractorComponent } from './finalsubcontractor.component';
 import { SubContractorsPricingModel } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class MockRouter {
   navigate() {}
@@ -19,7 +21,7 @@ describe('FinalsubcontractorComponent', () => {
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule],
+      imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalsubcontractorComponent ],
       providers: [{ provide: Router, useValue: mockRouter }]
     })
@@ -28,7 +30,7 @@ describe('FinalsubcontractorComponent', () => {
 
   beforeEach(() => {
 
-    
+
     const dummySubContractorsPricingModel: SubContractorsPricingModel = {
       subtotal: 0,
       adjustment: 0,

@@ -14,7 +14,7 @@ import {
   DxNumberBoxModule
 } from 'devextreme-angular';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
-import { Route, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -23,9 +23,10 @@ import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentDataModule } from '@hcworkspace/content-data';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 // export const ticksheetRoutes: Route[] = [{ path: '', component: TicksheetComponent, canActivate: [MepAuthGuard] }];
 
 @NgModule({
@@ -48,6 +49,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     LuckinsModule,
     ContentDataModule,
     TranslocoModule,
+    FeatureToggleModule,
     TranslocoLocaleModule.init()
   ],
   declarations: [
@@ -55,7 +57,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     TicksheetTotalsComponent,
     JobItemComponent,
     NewSizeComponent,
-    TakeoffinstructComponent
+    TakeoffinstructComponent,
+    AddTakeoffComponent
   ],
   exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })

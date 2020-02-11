@@ -2,192 +2,231 @@ import { NavigationService } from "./navigation.service";
 import { of } from "rxjs";
 
 describe('Navigation service', () => {
-  it('menuItems$ static menu items are correct', () => {
-    const setupTranslationsMenu = <any>{ drawings: 'Drawings', systems: 'Systems', takeoff: 'Takeoff', summary: 'Summary', closeout: 'Closeout' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: [] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(false) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
 
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
+  describe('Main Vertical Menu', () => {
 
-    const staticItems = emissions[0].filter(emission => emission.text !== setupTranslationsMenu.takeoff);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.drawings, link: '/drawings', dataTest: 'drawings-link' },
-      { text: setupTranslationsMenu.systems, link: '/systems', dataTest: 'systems-link' },
-      { text: setupTranslationsMenu.summary, link: '/summary', dataTest: 'summary-link' },
-      { text: setupTranslationsMenu.closeout, link: '/closeout', dataTest: 'closeout-link' }
-    ]);
-  });
+    it('should NEVER display when an estimate is not selected', () => {
+      const setupTranslationsMenu = <any>{ systems: 'Systems' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of(), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+      );
 
-  it('menuItems$ should include all items when there is no estimate selected as the service is called on every page', () => {
-    // note: only certain pages will actually show the menu items but there may not always be a selected estimate when the list of menuitems is evaluated so this makes sure
-    // in this case that all menu items are returned even if they are not shown
-    const setupTranslationsMenu = <any>{ drawings: 'Drawings', systems: 'Systems', takeoff: 'Takeoff', summary: 'Summary', closeout: 'Closeout' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of(undefined),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(false), featureScheduleItems$: of(false) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    expect(emissions).toEqual(
-      [[
-        { text: setupTranslationsMenu.drawings, link: '/drawings', dataTest: 'drawings-link' },
-        { text: setupTranslationsMenu.systems, link: '/systems', dataTest: 'systems-link' },
-        { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' },
-        { text: setupTranslationsMenu.summary, link: '/summary', dataTest: 'summary-link' },
-        { text: setupTranslationsMenu.closeout, link: '/closeout', dataTest: 'closeout-link' }
-      ]]);
-  });
-
-  it('menuItems$ should remove drawings from the menu if there are physical drawings and physical drawings feature flag is set to true', () => {
-    const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.drawings);
-    expect(staticItems).toEqual([]);
-  });
-
-  it('menuItems$ should show drawings in the menu if there are physical drawings and physical drawings feature flag is set to false', () => {
-    const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(false), featureScheduleItems$: of(false) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => {
-      console.log(v);
-      emissions.push(v);
-
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      expect(emissions).toEqual([]);
     });
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.drawings);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.drawings, link: '/drawings', dataTest: 'drawings-link' }
-    ]);
+
+    it('should ALWAYS display the systems link', () => {
+      const setupTranslationsMenu = <any>{ systems: 'Systems' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+      );
+
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      const systemLink = emissions[0].find(link => link.text === 'Systems');
+      expect(systemLink).toEqual({ text: 'Systems', link: '/systems', dataTest: 'systems-link' });
+    });
+
+    it('should ALWAYS display the summary link', () => {
+      const setupTranslationsMenu = <any>{ summary: 'Summary' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+      );
+
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      const systemLink = emissions[0].find(link => link.text === 'Summary');
+      expect(systemLink).toEqual({ text: 'Summary', link: '/summary', dataTest: 'summary-link' });
+    });
+
+    it('should ALWAYS display the closeout link', () => {
+      const setupTranslationsMenu = <any>{ closeout: 'Closeout' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(false) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+      );
+
+      const emissions = [];
+      subject.menuItems$.subscribe(v => emissions.push(v));
+      const systemLink = emissions[0].find(link => link.text === 'Closeout');
+      expect(systemLink).toEqual({ text: 'Closeout', link: '/closeout', dataTest: 'closeout-link' });
+    });
+
+    describe('Drawings', () => {
+      it('should NOT display the drawings link in the main menu if there are physical drawings present on the estimate', () => {
+        const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(true) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.drawings);
+        expect(staticItems).toEqual([]);
+      });
+
+      it('should display the drawings link in the main menu if there are no physical drawings on the estimate', () => {
+        const setupTranslationsMenu = <any>{ drawings: 'Drawings' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(false) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => {
+          emissions.push(v);
+        });
+        const drawingLink = emissions[0].find(link => link.dataTest === 'drawings-link');
+        expect(drawingLink).toEqual({ text: 'Drawings', link: '/drawings', dataTest: 'drawings-link' });
+      });
+    });
+
+    describe('Takeoff', () => {
+      it('should navigate to /ticksheet when there are no digital drawings.', () => {
+        const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(true) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([
+          { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' }
+        ]);
+      });
+
+      it('should navigate to /takeoff when there are digital drawings.', () => {
+        const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) },
+          <any>{ featureScheduleItems$: of(true) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([
+          { text: setupTranslationsMenu.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }
+        ]);
+      });
+
+      it('should navigate to /ticksheet when there are physical drawings.', () => {
+        const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(true) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
+        expect(staticItems).toEqual([
+          { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' }
+        ]);
+      });
+    });
+
+    describe('Estimate Setup', () => {
+      it('should navigate to the same url passed in from estimateSetupUrlForEstimate$.', () => {
+        const setupTranslationsMenu = <any>{ estimateSetup: 'Estimate Setup' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(true) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.estimateSetup);
+        expect(staticItems).toEqual([
+          { text: setupTranslationsMenu.estimateSetup, link: '/estimate-setup/test-link', dataTest: 'estimate-setup-link' }
+        ]);
+      });
+
+      it('should NOT be displayed if featureScheduleItems is false.', () => {
+        const setupTranslationsMenu = <any>{ estimateSetup: 'Estimate Setup' };
+        const subject = new NavigationService(
+          <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
+          <any>{ allDrawings$: of([]) },
+          <any>{ featureScheduleItems$: of(false) },
+          <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+        );
+
+        const emissions = [];
+        subject.menuItems$.subscribe(v => emissions.push(v));
+
+        const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.estimateSetup);
+        expect(staticItems).toEqual([]);
+      });
+    });
   });
 
-  it('menuItems$ Takeoff should navigate to /ticksheet when there are no digital drawings.', () => {
-    const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: [] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
+  describe('Estimate Setup Horizontal Menu', () => {
+    it('should create a list of estimate setup items that includes drawings when no physical drawings exist.', () => {
+      const setupTranslationsMenu = <any>{ takeoff: 'Takeoff', drawings: 'Drawings', systems: 'Systems', scheduleItems: 'Schedule Items' };
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: [] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(true) },
+        <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
+      );
 
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' }
-    ]);
+      const emissions = [];
+      subject.menuEstimateSetupItems$.subscribe(v => {
+        emissions.push(v);
+      });
+
+      expect(emissions[0]).toEqual([
+        { text: "Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link' },
+        { text: "Schedule Items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' },
+        { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
+      ]);
+    });
+
+    it('should not include the Drawings link when physical drawings exist.', () => {
+      const subject = new NavigationService(
+        <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }), estimateSetupUrlForEstimate$: of(undefined) },
+        <any>{ allDrawings$: of([]) },
+        <any>{ featureScheduleItems$: of(true) },
+        <any>{ selectTranslateObject() { return of({}) } }
+      );
+
+      const emissions = [];
+      subject.menuItems$.subscribe(() => {
+        subject.menuEstimateSetupItems$.subscribe(v => emissions.push(v));
+      });
+
+      expect(emissions[0].find(x => x.dataTest === 'drawings-link')).toBeUndefined();
+    });
   });
-
-  it('menuItems$ Takeoff should navigate to /takeoff when there are digital drawings.', () => {
-    const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: [] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([{ isDigitalDrawing: true }]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.takeoff, link: '/takeoff', dataTest: 'takeoff-link' }
-    ]);
-  });
-
-  it('menuItems$ Takeoff should navigate to /ticksheet when there are physical drawings.', () => {
-    const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.takeoff);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.takeoff, link: '/ticksheet', dataTest: 'takeoff-link' }
-    ]);
-  });
-
-  it('menuEstimateSetupItems$ Should create a list of estimate setup items.', () => {
-    const setupTranslationsMenu = <any>{ takeoff: 'Takeoff' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of(undefined) },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuEstimateSetupItems$.subscribe(v => emissions.push(v));
-    
-    expect(emissions).toEqual([[
-      { text:"Drawings", link: 'estimate-setup/drawings', dataTest: 'drawings-link'  },
-      { text:"Schedule items", link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' }, 
-      { text: "Systems", link: 'estimate-setup/systems', dataTest: 'systems-link' }
-    ]]);
-  });
-
-  it('menuItems$ Default link for estimate setup should be the same url passed in from estimateSetupUrlForEstimate$.', () => {
-    const setupTranslationsMenu = <any>{ estimateSetup: 'Estimate Setup' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(true) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.estimateSetup);
-    expect(staticItems).toEqual([
-      { text: setupTranslationsMenu.estimateSetup, link: '/estimate-setup/test-link', dataTest: 'estimate-setup-link' }
-    ]);
-  });
-
-  it('menuItems$ should not include estimate setup if featurescheduleitems is false.', () => {
-    const setupTranslationsMenu = <any>{ estimateSetup: 'Estimate Setup' };
-    const subject = new NavigationService(
-      <any>{ selectedEstimates$: of({ physicalDrawings: ["physicalDrawing1"] }),estimateSetupUrlForEstimate$: of('/estimate-setup/test-link') },
-      <any>{ allDrawings$: of([]) },
-      <any>{ featurePhysicalDrawings$: of(true), featureScheduleItems$: of(false) },
-      <any>{ selectTranslateObject() { return of(setupTranslationsMenu) } }
-    );
-
-    const emissions = [];
-    subject.menuItems$.subscribe(v => emissions.push(v));
-
-    const staticItems = emissions[0].filter(emission => emission.text === setupTranslationsMenu.estimateSetup);
-    expect(staticItems).toEqual([]);
-  });
- 
 });

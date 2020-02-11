@@ -114,7 +114,7 @@ const getEstimateSetupNavigationUrl = createSelector(
   getSelectedId,
   (estimatesNavigationList, estimateId) => {
     const result = estimatesNavigationList[estimateId];
-    return result ? result : '/estimate-setup/drawings';
+    return result ? result : '/estimate-setup';
   }
 );
 

@@ -34,8 +34,14 @@ export class CloseoutBreakdownFactoringPage {
     openSpaceOnPage = element(by.css('[class="breakdown-sidebar"]'));
     
     projectTotal = element.all(by.css('.total-value')).last();
+    addBreakdownText = element(by.css('.set-breakdown-text'));
+    unfactoredLabourHoursFooterTitle = element.all(by.css('.closeout-footer-title')).get(0);
+    totalLabourFactorFooterTitle = element.all(by.css('.closeout-footer-title')).get(1);
+    totalLabourHoursFooterTitle = element.all(by.css('.closeout-footer-title')).get(2);
+    totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
+    estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
+    laborButton = element(by.id('btnNext'));
 
-        
     static timeout = 15000;
 
 
@@ -190,5 +196,34 @@ export class CloseoutBreakdownFactoringPage {
     async getProjectTotal(): Promise<string>{
         return await this.projectTotal.getText();
     }
+
+    async getAddBreakdownText(): Promise<string>{
+        return await this.addBreakdownText.getText();
+    }
+
+    async getUnfactoredLabourHoursFooterTitle(): Promise<string>{
+        return await this.unfactoredLabourHoursFooterTitle.getText();
+    }
+
+    async getTotalLabourFactorFooterTitle(): Promise<string>{
+        return await this.totalLabourFactorFooterTitle.getText();
+    }
+
+    async getTotalLabourHoursFooterTitle(): Promise<string>{
+        return await this.totalLabourHoursFooterTitle.getText();
+    }
+
+    async getTotalLabourHoursTitle(): Promise<string>{
+        return await this.totalLabourHoursTitle.getText();
+    }
+
+    async getEstimateTotalTitle(): Promise<string>{
+        return await this.estimateTotalTitle.getText();
+    }
+
+    async getLabourButtonText(): Promise<string>{
+        return await this.laborButton.getText();
+    }
+    
  
 }; // end CloseoutBreakdownFactoringPage

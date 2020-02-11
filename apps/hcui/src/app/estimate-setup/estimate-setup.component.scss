@@ -1,3 +1,8 @@
+.estimate-setup-container-small {
+  width: 672px;
+  margin: auto;
+}
+
 .estimate-setup-container{
   width: 754px;
   margin: auto;
@@ -8,14 +13,19 @@
   margin: auto;
 }
 
+.card-small {
+  min-width: 672px;
+  max-width: 672px;
+}
+
 .card-large {
-  min-height: 684px;
+  //min-height: 684px;
   min-width: 754px;
   max-width:754px;    
   display: inline-block;
   box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
   padding-bottom: 0;
-  margin-bottom: 100px;
+  height: 100%;
 }
 
 .card-xlarge {
@@ -26,6 +36,18 @@
   box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
   padding-bottom:24px;
   margin-bottom: 100px;
+}
+
+.card.card-small {
+  background: none;
+  border: none;
+  box-shadow: 0 2px 3px 0 rgba(0,0,0,0.11);
+  margin-bottom: 96px;
+  max-height: 900px;
+
+  & #estimateSetupNavigation {
+    background: white;
+  }
 }
 
 #estimateSetupNavigation{
@@ -55,7 +77,38 @@
 }
 
 .card-body {
-  border: 1px solid #E2E2E7;
+  border: none;
   height:100%;  
   padding: 0;
+}
+
+.estimate-setup-container.flex-container {
+  display: flex;
+  flex-direction: row;
+  height: calc(100% - 48px);
+}
+
+.flex-container.show-assign-schedule {
+  margin-right: 0;
+  margin-left: -24px;
+  width: calc(100% + 48px);
+}
+
+.flex-container.show-assign-schedule .card.card-large {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.assign-schedule-container {
+  margin-left: 24px;
+  padding: 24px;
+  background: transparent;
+  width: 434px;
+  min-width: 434px;
+  //box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+}
+
+.assign-schedule-counteract {
+  width: 434px;
+
 }

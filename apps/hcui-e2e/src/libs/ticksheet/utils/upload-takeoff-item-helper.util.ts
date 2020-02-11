@@ -1,27 +1,38 @@
 import { TicksheetPage } from "../pages/ticksheet.page";
 
-export async function addTakeoffItem(picklistItem: string, itemDescription: string, size: string, quantity: number): Promise<void> {
+export class TakeoffItems {
+  takeoffListItem: string; 
+  itemDescription: string; 
+  size: string; 
+  quantity: number
+}
+
+export async function addTakeoffItem(takeoffListItem: string, itemDescription: string, size: string, quantity: number): Promise<void> {
   const ticksheetPage = new TicksheetPage();
 
   await ticksheetPage.clickStartTakeoffButton();
 
-  await ticksheetPage.selectPicklistItem(picklistItem);
+  await ticksheetPage.selectTakeoffListItem(takeoffListItem);
 
-  await ticksheetPage.selectItemDescription(itemDescription);
+  await ticksheetPage.selectItem(itemDescription);
 
   await ticksheetPage.selectSize(size);
 
   await ticksheetPage.enterQuantity(quantity);
 }
 
-export async function uploadMoreTakeoffItems(picklistItem: string, itemDescription: string, size: string, quantity: number): Promise<void> {
+export async function addMultipleTakeoffItems(takeoffItems: TakeoffItems[]): Promise<void> {
+  for(let i=0; i<=takeoffItems.length-1; i++){
+    await addTakeoffItem(takeoffItems[i].takeoffListItem, takeoffItems[i].itemDescription, takeoffItems[i].size, takeoffItems[i].quantity);
+  }
+}
+
+export async function addMoreTakeoffItems(takeoffListItem: string, item: string, size: string, quantity: number): Promise<void> {
   const ticksheetPage = new TicksheetPage();
 
-  await ticksheetPage.clickStartTakeoffButton();
+  await ticksheetPage.selectTakeoffListInNextAddRow(takeoffListItem);
 
-  await ticksheetPage.selectPicklistItemInTicksheetGrid(picklistItem);
-
-  await ticksheetPage.selectItemDescription(itemDescription);
+  await ticksheetPage.selectItem(item);
 
   await ticksheetPage.selectSize(size);
 

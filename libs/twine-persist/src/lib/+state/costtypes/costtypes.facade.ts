@@ -11,8 +11,7 @@ import { JsonPatch } from '../../CrudService';
 export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCostTypes));
-  error$ = this.store.pipe(select(costtypesQuery.getError))
-  selectedCosttypes$ = this.store.pipe(select(costtypesQuery.getSelectedCostTypes));
+  error$ = this.store.pipe(select(costtypesQuery.getError));
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
   createdId$ = this.store.pipe(select(costtypesQuery.getCreatedId));
   updateError$ = this.store.pipe(select(costtypesQuery.getUpdatedError));
@@ -39,8 +38,8 @@ export class CosttypesFacade {
     this.store.dispatch(new CostTypeDelete(id))
   }
 
-  duplicateCostType(costType: CostTypeDto) {
-    this.store.dispatch(new DuplicateCostType(costType));
+  duplicateCostType(id: string) {
+    this.store.dispatch(new DuplicateCostType(id));
   }
 
   restoreCostType(id: string) {

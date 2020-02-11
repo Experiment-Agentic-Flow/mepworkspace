@@ -1,5 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, Estimate, EstimateViewModel, DuplicateEstimateViewModel, Currency, draft, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -64,6 +65,14 @@ describe('ViewComponent', () => {
       saveEstimates() { },
     };
 
+    const scheduleItemsFacadeStub = <any>{
+      resetUnassignedScheduleItems: () => {}
+    }
+
+    const licenseStub: LicenseFacade = <any> {
+      get featureScheduleItems$() { return of(true)}
+    }
+
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
       translate(){},
@@ -92,7 +101,9 @@ describe('ViewComponent', () => {
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub}
+        { provide: TranslocoService, useFactory: () => translocoServiceStub},
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseStub}
       ]
     }).compileComponents();
   }));
@@ -277,7 +288,8 @@ describe('ViewComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: true,
-      status: 'string'
+      region: 'US',
+      status: draft
     };
     const index = 1;
 

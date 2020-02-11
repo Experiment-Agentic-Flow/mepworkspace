@@ -1,20 +1,20 @@
 <div class="add-system-picklist" *transloco="let t; read:'systems'">
-  <div class="dropdown-title">{{ t('picklist') }}</div>
-      
   <div class="picklist-row-holder">
-    <dx-select-box [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
-      displayExpr='name' valueExpr='tid' [width]="288" [disabled]=used [searchEnabled]="true" (selectedItemChange)="onPicklistChanged($event)">
+
+    <dx-select-box id="materialSelector" class="dropdown-list" [items]="tenantPicklistsForEstimate" [value]=selectedPicklistId
+      displayExpr='name' valueExpr='tid' [disabled]=used [searchEnabled]="true" [deferRendering]="false"     
+      (selectedItemChange)="onPicklistChanged($event)"
+      >
       <div *dxTemplate="let data of 'item'">
-        <div id={{data.name}} style="display:inline-block">{{data.name}}</div>
+        <div id={{data.name}}>{{data.name}}</div>
       </div>
       <dx-validator>
         <dxi-validation-rule type="required" message="{{ t('picklistRequired') }}"></dxi-validation-rule>
         <dxi-validation-rule type="custom" [validationCallback]="validateCallBackPicklistNotTaken" message="{{ t('picklistInUseValidation') }}">
-                </dxi-validation-rule>
+        </dxi-validation-rule>
       </dx-validator>
     </dx-select-box>
     
-    <button class="picklist-remove" (click)="removePicklist($event)" [disabled]="used"><i class="ticons ticons-trash_outline"></i></button>
+    <button class="material-remove" (click)="removePicklist($event)" [disabled]="used"><i class="ticons ticons-trash_outline"></i></button>
   </div>
-
 </div>

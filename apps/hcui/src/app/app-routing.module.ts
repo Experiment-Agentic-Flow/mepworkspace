@@ -5,12 +5,10 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/estimates';
 import { LicenseErrorsComponent, MepCustomerComponent, MepcustomerGuard, MepEmsLicenseGuard } from '@hcworkspace/meplicense';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
-import { TheronGuard, EulaComponent, EulaGuardService } from '@hcworkspace/authenticate';
+import { TheronGuard, EulaComponent, EulaGuardService, RegionSelectionComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, DetachedTicksheetComponent } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { picklistRoutes } from '@hcworkspace/picklist';
-import { DrawingsResolverService } from './services/drawings-resolver.service';
-import { RedirectGuard } from './services/redirect.guard';
 import { EstimatesGuard } from '@hcworkspace/estimates'
 import { closeoutRoutes } from '@hcworkspace/closeout';
 import { summaryRoutes } from '@hcworkspace/summary';
@@ -18,28 +16,32 @@ import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveSe
 import { TakeoffResolverService } from '@hcworkspace/persist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
-import { PhysicalDrawingsGuard } from './services/physical.drawings.guard';
 import { McaaAuthenticationComponent } from 'libs/authenticate/src/lib/mcaa-authentication/mcaa-authentication.component';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
-import { scheduleItemsRoutes } from '@hcworkspace/scheduleitems'
-
+import { scheduleItemsRoutes } from '@hcworkspace/schedule-items'
+import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
+import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
+import { RedirectGuard } from './services/guards/redirect.guard';
+import { UnassignedScheduleItemsGuard } from 'libs/schedule-items/src/lib/services/unassigned-schedule-items.guard';
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
-const estimateSetupRoutes: Route[] =  [
-    { path: '', component: EstimateSetupComponent,
-        children:[
-            { 
-                path: '', 
+const estimateSetupRoutes: Route[] = [
+    {
+        path: '', component: EstimateSetupComponent,
+        children: [
+            {
+                path: '',
                 redirectTo: 'drawings',
-                pathMatch: 'full'                
+                pathMatch: 'full'
             },
-            { 
-                path: 'drawings', 
-                children: [...drawingRoutes, estimateNameRoute], 
-                canActivate: [PhysicalDrawingsGuard], 
-                resolve: [DrawingsResolverService] 
+            {
+                path: 'drawings',
+                children: [...drawingRoutes, estimateNameRoute],
+                canActivate: [EstimateSetupPhysicalDrawingGuard],
+                resolve: [DrawingsResolverService]
             },
             {
                 path: 'systems', children: [...picklistRoutes, estimateNameRoute],
@@ -49,12 +51,13 @@ const estimateSetupRoutes: Route[] =  [
                 },
                 data: { context: 'TENANT' }
             },
-            { 
-                path: 'scheduleitems', 
-                children: [...scheduleItemsRoutes, estimateNameRoute], 
+            {
+                path: 'scheduleitems',
+                children: [...scheduleItemsRoutes, estimateNameRoute]
             }
 
-        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] }]
+        ], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
+    }]
 
 const appRoutes: Routes = [
     { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -62,26 +65,33 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     { path: 'eula', component: EulaComponent },
+    { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, EulaGuardService] },
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
-
-    { path: 'estimate-setup',  children: [...estimateSetupRoutes, estimateNameRoute],canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
-
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+        path: 'estimate-setup',
+        children: [...estimateSetupRoutes, estimateNameRoute],
+        canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
+    },
+    {
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     {
         path: 'ticksheet', component: DetachedTicksheetComponent,
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
-
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
-    { path: 'drawings', children: [...drawingRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard], resolve: [DrawingsResolverService] },
+    {
+        path: 'drawings',
+        children: [...drawingRoutes, estimateNameRoute],
+        canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, PhysicalDrawingsGuard],
+        resolve: [DrawingsResolverService]
+    },
     { path: 'picklist', redirectTo: '/systems' },
     {
         path: 'systems', children: [...picklistRoutes, estimateNameRoute], canActivate: [MepAuthGuard, EulaGuardService, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
@@ -115,7 +125,7 @@ const appRoutes: Routes = [
 ];
 
 @NgModule({
-    providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard],
+    providers: [RedirectGuard, EstimatesGuard, PhysicalDrawingsGuard, EstimateSetupPhysicalDrawingGuard],
     declarations: [RedirectGuard],
     imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
     exports: [RouterModule]

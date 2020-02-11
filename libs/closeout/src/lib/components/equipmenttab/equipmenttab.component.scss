@@ -82,10 +82,13 @@
   margin-left: 24px;
 }
 
-// ::ng-deep .ostTicksheet #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
-//   border-color: transparent;  
-// }
+.deleteEquipmentItemIcon {
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: #8C8B96;
+}
 
-::ng-deep  #gridContainerEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }

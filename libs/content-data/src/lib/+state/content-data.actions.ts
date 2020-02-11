@@ -3,6 +3,7 @@ import { DataFilter } from '../models/data-filter.model';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 
 export enum ContentDataActionTypes {
   LoadContentData = '[ContentData] Load ContentData',
@@ -17,7 +18,10 @@ export enum ContentDataActionTypes {
   LoadDataSourceItems = '[ContentData] Load Data Source Items',
   DataSourceItemsLoaded = '[ContentData] Data Source Items Loaded',
   CancelLoadPaging = '[ContentData] Cancel Load Paging',
-  CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails'
+  CancelLoadItemDetails = '[ContentData] Cancel Load ItemDetails',
+  FetchPriceForLuckinsItems = '[ContentData] FetchPriceForLuckinsItems',
+  PriceForLuckinsItemsLoaded = '[ContentData] PriceForLuckinsItemsLoaded',
+  UnloadPricing = '[ContentData] UnloadPricing'
 }
 
 export class LoadContentData implements Action {
@@ -85,6 +89,21 @@ export class CancelLoadItemDetails implements Action {
   constructor() {}
 }
 
+export class FetchPriceForLuckinsItems implements Action {
+  readonly type = ContentDataActionTypes.FetchPriceForLuckinsItems;
+  constructor(public payload: string) {}
+}
+
+export class PriceForLuckinsItemsLoaded implements Action {
+  readonly type = ContentDataActionTypes.PriceForLuckinsItemsLoaded;
+  constructor(public payload: LuckinsItemPriceViewModel) {}
+}
+
+export class UnloadPricing implements Action {
+  readonly type = ContentDataActionTypes.UnloadPricing;
+  constructor() {}
+}
+
 export type ContentDataAction =
   | LoadContentData
   | ContentDataLoadError
@@ -98,7 +117,10 @@ export type ContentDataAction =
   | LoadDataSourceItems
   | DataSourceItemsLoaded
   | CancelLoadPaging
-  | CancelLoadItemDetails;
+  | CancelLoadItemDetails
+  | FetchPriceForLuckinsItems
+  | PriceForLuckinsItemsLoaded
+  | UnloadPricing;
 
 export const fromContentDataActions = {
   LoadContentData,
@@ -113,5 +135,8 @@ export const fromContentDataActions = {
   LoadDataSourceItems,
   DataSourceItemsLoaded,
   CancelLoadPaging,
-  CancelLoadItemDetails
+  CancelLoadItemDetails,
+  FetchPriceForLuckinsItems,
+  PriceForLuckinsItemsLoaded,
+  UnloadPricing
 };

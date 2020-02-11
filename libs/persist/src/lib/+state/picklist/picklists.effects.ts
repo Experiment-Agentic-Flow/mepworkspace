@@ -15,6 +15,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
+import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
 
 @Injectable()
 export class PicklistsEffects {
@@ -36,9 +37,11 @@ export class PicklistsEffects {
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: LoadPicklistsForTenant, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  {
-        return new PicklistsLoadedForTenant(data);
-      }));
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(
+        map(data =>  {
+          return new PicklistsLoadedForTenant(data);
+        })
+      );
     },
 
     onError: (action: LoadPicklistsForTenant, error) => {
@@ -56,9 +59,15 @@ export class PicklistsEffects {
           systems: action.payload
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(map (data =>  {
-          return new CreateSystemCreated(data);
-        }));
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
+          // map(data => {
+          //   return new CreateSystemCreated(data);
+          // })
+          switchMap(data => [
+            new CreateSystemCreated(data),
+            ScheduleItemActions.loadUnassignedScheduleItems()
+          ])
+        );
       },
 
       onError: (action: CreateSystem, error) => {
@@ -188,6 +197,8 @@ export class PicklistsEffects {
       run: (action: ItemSizeSelected, state: any) => {
         const itemId = state.picklists.selectedTakeoffItemId;
         const estimateId = state.estimates.selectedId;
+        // return new SelectedItemPriceLoaded(  {'fittingId': itemId, 'price': 1, 'labor': 1, 'itemSize': action.size, 'key': action.key}, action.size ); 
+
         return this.itemService.getFittingPricing(itemId, action.key, action.size, estimateId).pipe(map (data => {
           return new SelectedItemPriceLoaded(data, action.size);
         }));

@@ -36,7 +36,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.showVerticalMenu = false;
       });
 
-    this.menuItems$ = navigationService.menuItems$;
+    this.menuItems$ = navigationService.menuItems$;   
   }
 
   ngOnInit() {
@@ -50,7 +50,21 @@ export class AppComponent implements OnInit, OnDestroy {
         this.userName = x.name;
         this.userEmail = x.email;
 
-        LogRocket.init('nrtgow/truest');
+        LogRocket.init('nrtgow/truest', {
+          network: {
+            requestSanitizer: request => {
+              const myreq = <any>request;
+
+              if (myreq.url.toLowerCase().indexOf('aptrinsic') !== -1) {
+                // ignore the request response pair
+                return null;
+              }
+
+              // otherwise log the request normally
+              return request;
+            },
+          },
+        });
 
         LogRocket.identify(
           this.userName,
@@ -78,8 +92,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
-    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' || 
-    route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
+    this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
+      route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
 
   @HostListener("document:click", ["$event"])

@@ -1,4 +1,15 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges, ChangeDetectorRef, ViewChild, ElementRef, ViewChildren, QueryList } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  SimpleChanges,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+  ViewChildren,
+  QueryList
+} from '@angular/core';
 import { Key } from 'wijmo/wijmo';
 
 import { ChipItem, BaseChipConfig, ChipSelectionLogic, InputChipItem, ChipComponent } from '../chip/ChipComponent';
@@ -54,6 +65,7 @@ export class ChipWbsBoxComponent {
   public consts = ChipWbsBoxConsts;
   public chipHasError: boolean;
   public focusHelper = new FocusHelper();
+  @Input() isBubbleErrorToolTip: boolean = false;
 
   // Outputs
   @Output() onFocusEvent = new EventEmitter();
@@ -125,7 +137,7 @@ export class ChipWbsBoxComponent {
 
   updateChipItem(updatedChipItem: ChipItem) {
     if (this.costCenterExists(updatedChipItem)) {
-      this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+      this.textInput.errorCode = 'costCenterAlreadyExists';
       this.onErrorValidator.emit(this.textInput.hasError);
       return;
     }
@@ -145,7 +157,7 @@ export class ChipWbsBoxComponent {
     let dupItem: InputChipItem;
     for (let i = 0; i < this.items.length; i++) {
       let input = this.items[i] as InputChipItem;
-      if (input.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+      if (input.textInput.errorCode === 'costCenterAlreadyExists') {
         dupItem = input;
         break;
       }
@@ -160,12 +172,19 @@ export class ChipWbsBoxComponent {
         if (input) input.focus();
       }
     }
+    setTimeout(() => {
+      let input = document.getElementById(this.id + '-input') as HTMLInputElement;
+
+      if (input) {
+        input.focus();
+      }
+    }, 250);
 
     this.onCostCenterRemove.emit(item.id);
   }
 
   checkClearDuplicateError() {
-    if (this.textInput.errorCode === 'FieldDataError_CostCenterAlreadyExists') {
+    if (this.textInput.errorCode === 'costCenterAlreadyExists') {
       if (this.items.length > 1) {
         const first = this.items[0];
         const ln = first.text.toLocaleLowerCase();
@@ -189,7 +208,14 @@ export class ChipWbsBoxComponent {
     this.placeHolderText();
     //this.calculateWidth();
     this.checkClearDuplicateError();
-
+    this._costCenterErrorCode = undefined;
+    this._costCenterErrorArgs = undefined;
+    setTimeout(() => {
+      let input = document.getElementById(this.id + '-input') as HTMLInputElement;
+      if (input) {
+        input.focus();
+      }
+    }, 0);
     this.onEditCostCenterRemove.emit(item.id);
   }
 
@@ -223,8 +249,7 @@ export class ChipWbsBoxComponent {
 
     if (this.items.length === 0) {
       this.inputElem.nativeElement.style.width = '100%';
-    }
-    else {
+    } else {
       if (!this.inputElem.nativeElement.readOnly || this.textInput.hasValue) {
         this.inputElem.nativeElement.style.width = 'auto';
         this.inputElem.nativeElement.style.minWidth = '30px';
@@ -232,8 +257,7 @@ export class ChipWbsBoxComponent {
         setTimeout(() => {
           this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
         });
-      }
-      else {
+      } else {
         this.inputElem.nativeElement.style.width = '0px';
         this.inputElem.nativeElement.style.minWidth = '0px';
       }
@@ -246,17 +270,21 @@ export class ChipWbsBoxComponent {
     var chipComponentItems = this.chipComPonentChildrenList.toArray();
     if (chipComponentItems.length > 0) {
       chipComponentItems.forEach(element => {
-        if (element.isEditing)
-          allowFocus = false;
+        if (element.isEditing) allowFocus = false;
       });
     }
-    if (allowFocus)
-      this.inputElem.nativeElement.focus();
+    if (allowFocus) {
+      let element = this.inputElem.nativeElement;
+
+      if (element) {
+        element.focus();
+      }
+    }
   }
 
   addingCostCenter() {
     if (this.textInput.hasValue && this.textInput.value.trim() !== '' && !this.textInput.hasError) {
-      const value = this.textInput.value.trim().replace(/ +/g, " ");
+      const value = this.textInput.value.trim().replace(/ +/g, ' ');
       this.focusHelper.requestFocusOnId('textInput');
 
       if (this.items && this.items.length > 0) {
@@ -269,35 +297,34 @@ export class ChipWbsBoxComponent {
             this.textInput.value = '';
           }
         } else {
-          this.textInput.errorCode = 'FieldDataError_CostCenterAlreadyExists';
+          this.textInput.errorCode = 'costCenterAlreadyExists';
           this.onErrorValidator.emit(this.textInput.hasError);
         }
       } else {
         this.onCostCenter.emit(value);
         this.textInput.value = '';
       }
-      
+
       let textInput = document.getElementById(this.id + '-input');
-      if (textInput)
-        textInput.focus();
+      if (textInput) textInput.focus();
     }
   }
 
   // event: KeyboardEvent;
   validateNameKey(): boolean {
     if (this.textInput.value.length > this.consts.maxLengths.name) {
-      this.textInput.errorCode = 'FieldDataError_ChipNameMaxLength';
+      this.textInput.errorCode = 'chipNameMaxLength';
       this.textInput.errorArgs = { maxLength: this.consts.maxLengths.name };
       this.onErrorValidator.emit(this.textInput.hasError);
       return false;
-    }   
+    }
     this.textInput.errorCode = '';
     return true;
   }
 
   validateNameBlur(): boolean {
     if (this.items.length < 1 && !this.textInput.hasValue) {
-      this.textInput.errorCode = 'FieldDataError_FieldIsRequired';
+      this.textInput.errorCode = 'fieldIsRequired';
       if (this.textInput.errorCode) {
         this.onErrorValidator.emit(this.textInput.hasError);
       }
@@ -330,8 +357,7 @@ export class ChipWbsBoxComponent {
     var chipComponentItems = this.chipComPonentChildrenList.toArray();
     if (chipComponentItems.length > 0) {
       chipComponentItems.forEach(element => {
-        if (element.isEditing)
-          allowFocus = false;
+        if (element.isEditing) allowFocus = false;
       });
     }
     if (allowFocus) {
@@ -353,8 +379,7 @@ export class ChipWbsBoxComponent {
     }
     if ((this.textInput.focused && !this.inputElem.nativeElement.readOnly) || this.textInput.hasValue) {
       this.inputElem.nativeElement.style.width = `calc(100% - ${this.inputElem.nativeElement.offsetLeft + 5}px)`;
-    }
-    else {
+    } else {
       this.inputElem.nativeElement.style.width = '0px';
       this.inputElem.nativeElement.style.minWidth = '0px';
     }
@@ -362,7 +387,8 @@ export class ChipWbsBoxComponent {
 
   onFocusOut() {
     this.inputBlur();
-    if (this.textInput.value.length > 0) return;
+    this.textInput.focused = false;
+    if (this.textInput.hasValue) return;
     if (!this.textInput.hasError) {
       this.editCompleted();
       if (this.escapeKeyReverts) this.textInput.commitChanges();
@@ -379,10 +405,9 @@ export class ChipWbsBoxComponent {
       }
     }
 
-    if (!this.textInput.hasError) {
-      this.textInput.focused = false;
-      this.setInputWidth();
-    }
+    //if (!this.textInput.hasError) {
+    this.setInputWidth();
+    //}
     this.onFocusOutEvent.emit();
   }
 
@@ -402,7 +427,9 @@ export class ChipWbsBoxComponent {
       if (this.textInput.hasError) {
         // force focus back, but must let Tab do its natural thing, then we set it back a 10th of second later
         if (this.restoreFocusOnError) {
-          setTimeout(() => me.focus(), 100);
+          setTimeout(() => {
+            if (me) me.focus();
+          }, 100);
         }
       } else {
         // if there is nowhere to tab to, do the editCompleted
@@ -464,17 +491,19 @@ export class ChipWbsBoxComponent {
         if (i.type == 'text') tabToInputs.push(i);
       });
 
-      let index = -1;
-      let activeIndex = tabToInputs.indexOf(activeElement);
-      if (reverseDirection) {
-        if (activeIndex == 0) index = tabToInputs.length - 1;
-        else index = activeIndex - 1;
-      } else {
-        index = (activeIndex + 1) % tabToInputs.length;
-      }
+      if (tabToInputs) {
+        let index = -1;
+        let activeIndex = tabToInputs.indexOf(activeElement);
+        if (reverseDirection) {
+          if (activeIndex == 0) index = tabToInputs.length - 1;
+          else index = activeIndex - 1;
+        } else {
+          index = (activeIndex + 1) % tabToInputs.length;
+        }
 
-      if (index >= 0 && index < tabToInputs.length) {
-        nextInput = tabToInputs[index];
+        if (index >= 0 && index < tabToInputs.length) {
+          nextInput = tabToInputs[index];
+        }
       }
     } catch (ex) {
       // TODO: what to do?
@@ -488,7 +517,7 @@ export class ChipWbsBoxComponent {
   }
 
   setBorderBottom(): void {
-    if (!(this.cssBorderBottom && !this.textInput.focused)) {
+    if (!this.cssBorderBottom || this.textInput.focused || this.costCenterErrorCode) {
       this.cssBorderBottom = this.textInput.borderBottom;
     } else {
       this.cssBorderBottom = '3px solid transparent';
@@ -588,4 +617,17 @@ export class ChipWbsBoxComponent {
 
   private _costCenterErrorCode: string;
   private _costCenterErrorArgs: object | string[];
+
+  get isEditedChipFocused(): boolean {
+    if (this.chipComPonentChildrenList) {
+      let items = this.chipComPonentChildrenList.toArray();
+      let item = items.find(item => item.isEditing);
+
+      if (item) {
+        return item.editInputFocus;
+      }
+    }
+
+    return false;
+  }
 }

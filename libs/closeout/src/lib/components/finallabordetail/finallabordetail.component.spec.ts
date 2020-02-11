@@ -4,6 +4,8 @@ import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class MockRouter {
   navigate() {}
@@ -19,10 +21,10 @@ describe('FinallabordetailComponent', () => {
     subGroups$: of(),
     updateSub() {}
   }
-  
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [ RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinallabordetailComponent ],
        providers: [
         {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},

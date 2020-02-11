@@ -1,5 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+
 let SpecReporter = require('jasmine-spec-reporter').SpecReporter;
 let Jasmine2HtmlReporter = require('protractor-jasmine2-html-reporter');
 let HtmlReporter = require('protractor-beautiful-reporter');
@@ -17,36 +18,82 @@ exports.config = {
         // baseUrl: 'https://staging.stimating.com/twine/'
     },
     multiCapabilities: [
-        { 'browserName': 'chrome' },
+        {
+            'browserName': 'chrome',
+            // 'shardTestFiles': true,
+            // 'maxInstances': 2,
+        },
         // { 'browserName' : 'MicrosoftEdge'},
         // { 'browserName': 'firefox' }
     ],
     framework: 'jasmine',
     specs: [
-
-/**************** Mono Repo Converted Modules ************************/
-        
-        // './src/**/CostTypesTableSpec.ts',
-        //  './src/**/SystemLevelTableSpec.ts'
-        //'./src/**/CostLibraryCreationWizardSpec.ts',        
-        // './src/**/CostLibrarySectionSpec.ts',
-        // './src/**/WBSCreationWizardSpec.ts',
-        './src/**/WBSLandingPageSpec.ts',
-        //'./src/**/ItemsCostTypesSpec.ts',
-        // './src/**/ItemsSettingsPanelSpec.ts'
-
-
-/*****************Yet To Be Converted To Mono Repo*******************/
-
-        // './src/**/DashboardSpec.ts',
-        // './src/**/ProjectInventorySpec.ts'
-        // './src/**/EstimateLayoutSpec.ts'
-        // './src/**/CreateNewEstimateSpec.ts'
-        // './src/**/LeftNavigationPanelSpec.ts'
-        // './src/**/CreateNewProjectSpec.ts'
-        // './src/**/AdminDashboardSpec.ts',
-        // './src/**/UsersSpec.ts',
+        // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-wbs-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-wbs-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-plus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-minus-spinner-control-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-spinner-control-text-input-area-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-default-wbs-level-names-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec11-wbs-level-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
+        // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-cost-library-name-test.e2e-spec.ts',
+        // './src/**/specs/spec4-cl-wizard-max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-cl-wizard-min-length-test.e2e-spec.ts',
+        // './src/**/specs/spec6-cl-wizard-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-duplicate-cost-library-name-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-default-WBS-chips-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-WBS-chips-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-cl-multi-dimensional-toggle-validations-test.e2e.spec.ts',
+        // './src/**/specs/spec11-blank-cost-center-bounding-box-test.e2e-spec.ts',
+        // './src/**/specs/spec12-adding-cost-center-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-duplicate-cost-center-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec14-cl-wizard-max-length-cost-center-test.e2e-spec.ts',
+        // './src/**/specs/spec15-cl-wizard-cost-center-allowed-characters-specialcharacters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec16-cl-wizard-remove-cost-center-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec17-cl-wizard-editing-cost-center-chips-duplication-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec18-cl-wizard-cost-center-editing-characters-specialcharacters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec19-cl-wizard-max-length-editing-cost-center-test.e2e-spec.ts',
+        // './src/**/specs/spec20-cl-cl-wizard-create-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec1-cost-library-cards-all-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cost-library-cards-add-button-validations-test.e2e-spec.ts',
+        // "./src/**/specs/spec3-new-cost-library-cards-display-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec4-newly-cost-library-card-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec5-cost-library-tile-enable-disable-validations-test.e2e-spec.ts",
+        // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
+        "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
+        './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
+        './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
+        './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
+        './src/**/specs/spec4-cost-type-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec5-wbs-page-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec6-units-table-navigation-from-system-tables-test.e2e-spec.ts',
+        './src/**/specs/spec7-sample-wbs-fundamental-checks-test.e2e-spec.ts',
+        './src/**/specs/spec8-verify-wbs-more-menu-content-test.e2e-spec.ts',
+        './src/**/specs/spec9-unused-wbs-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec10-wbs-in-use-online-offline-test.e2e-spec.ts',
+        './src/**/specs/spec11-cannot-take-wbs-offline-prompt-test.e2e-spec.ts',
+        './src/**/specs/spec12-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
+        './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
+        './src/**/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
+        './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts'
     ],
+
+    suites: {
+        // WBSCreationWizard: './src/wbsCreationWizard/specs/*.e2e-spec.ts'
+        // CostLibraryCreation: './src/**/specs/*.e2e-spec.ts',
+        // WBSTable: './src/**/specs/*.e2e-spec.ts',
+    },
+
     jasmineNodeOpts: {
         defaultTimeoutInterval: 90000
     },
@@ -61,8 +108,6 @@ exports.config = {
         // browser.get("http://localhost:4200/");
         browser.get("https://dev-twine.trimbleplatform.ninja/")
         // browser.get("https://staging.stimating.com/twine/");
-        browser.manage().window().maximize();
-        browser.manage().timeouts().implicitlyWait(20000);
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,

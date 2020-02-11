@@ -10,16 +10,18 @@ export class TakeoffPage {
     systemsDropDownLink = browser.element(by.css('[data-test="systems-link"]'));
     takeoffDropDownLink = browser.element(by.css('[data-test="takeoff-link"]'));
     ticksheetDropDownLink = browser.element(by.css('[data-test="ticksheet-link"]'));
+    closeoutDropDownLink = browser.element(by.css('[data-test="closeout-link"]'));
     summaryDropDownLink = browser.element(by.css('[data-test="summary-link"]'));
     backToEstimateLink = browser.element(by.className('vertical-menu-popover')).element(by.css('a[href="/"]'))
     navigateSummaryButton = browser.element(by.id('btnNavigateSummary'));
+    setScaleDropdownEditorIcon = browser.element(by.id('drawingScalePanel')).element(by.css('[class="dx-dropdowneditor-icon"]'));
     setScaleButton = browser.element(by.id('btnSetScale2'));
-    setScaleDropdownEditorIcon = browser.element.all(by.css('[class="dx-dropdowneditor-icon"]')).first();
     lastScaleInSetScaleDropDownList = browser.element.all(by.css('[class="dx-item-content dx-list-item-content"]')).last();
     fullScreenLink = browser.element(by.id('pnlTicksheet')).element(by.css('div[class="row ticksheetfooter"]')).all(by.tagName('div')).get(2).element(by.tagName('span')).element(by.css('a[href="/ticksheet"]'))
-    startTakeoffButton = browser.element(by.id('btnAddItem'));
+    startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
     selectDrawingComboBox = browser.element(by.id('drawingSelect')).element(by.css('div[class="ng-value-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     takeoffMaterial = browser.element.all(by.css('.total-value')).last();
+    takeoffLabour = browser.element.all(by.css('.total-title')).first();
 
     async enterDrawingName(drawingName: string): Promise<void> {
         await browserWaitUntilElementIsClickable(this.selectDrawingComboBox,120000);
@@ -95,6 +97,14 @@ export class TakeoffPage {
 
     async getTakeoffMaterial(): Promise<string> {
         return await this.takeoffMaterial.getText();
-      }
+    }
+
+    async getCloseoutDropdownLinkText(): Promise<string> {
+        return await this.closeoutDropDownLink.getText();
+    }
+
+    async getTakeoffLabour(): Promise<string> {
+        return await this.takeoffLabour.getText();
+    }
 }
 

@@ -19,16 +19,25 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   navigateToDrawings$ = this.actions$.pipe(
+    filter((action) => action.type === EstimatesActionTypes.EstimateSelected),
+    tap((action) => {
+      this.router.navigate(['drawings'], { state: { waitForResolver: true } })
+    })   
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimateSetup$ = this.actions$.pipe(
     combineLatest(this.licenseFacade.featureScheduleItems$),
-    filter(([action]) => action.type === EstimatesActionTypes.EstimateSelected || action.type === EstimatesActionTypes.EstimateCreated),
-    tap(([action,scheduleItemsFeatureFlag]) => {
-      if (scheduleItemsFeatureFlag === true){
-        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: action.type !== EstimatesActionTypes.EstimateCreated } })
+    filter(([action, _]) => action.type === EstimatesActionTypes.EstimateCreated ||
+    action.type === EstimatesActionTypes.EstimateDuplicated),
+    tap(([action, scheduleItemsFeatureFlag]) => {
+      if (scheduleItemsFeatureFlag){
+        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } })
       }
       else{
-        this.router.navigate(['drawings'], { state: { waitForResolver: action.type !== EstimatesActionTypes.EstimateCreated } })
+        this.router.navigate(['drawings'], { state: { waitForResolver: false } })
       }
-    })   
+    }) 
   );
 
   @Effect({ dispatch: false })

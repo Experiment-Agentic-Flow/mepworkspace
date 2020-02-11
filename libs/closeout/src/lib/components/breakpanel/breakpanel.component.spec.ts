@@ -1,8 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreakpanelComponent } from './breakpanel.component';
-import { CloseoutFacade, BreakdownType } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 
@@ -23,7 +24,7 @@ describe('BreakpanelComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ BreakpanelComponent ],
-        imports: [DevextremeTestDoublesModule],
+        imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
         providers: [
           { provide: CloseoutFacade, useFactory: () => closeoutFacade }
         ]

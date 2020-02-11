@@ -1,7 +1,7 @@
 <div class="system-breakdown">
   <div class="blue-left-border"></div>
-  <div style="padding: 12px 24px 24px 19px;">
-    <h4>System Breakdown</h4>
+  <div style="padding: 12px 24px 24px 19px;" *transloco="let t; read: 'breakdownFactoring'">
+    <h4>{{ t('factorGrids.systemBreakdown') }}</h4>
 
     <dx-data-grid id="gridContainerSystemBreakdown" [dataSource]="dataSource$ | async" showRowLines="true"
       [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
@@ -13,7 +13,7 @@
 
       <!-- Column Definitions-->
 
-      <dxi-column dataField="name" headerCellTemplate="nameHeader" cellTemplate="defaultCell" [allowEditing]="false"
+      <dxi-column dataField="name" headerCellTemplate="nameHeader" [allowEditing]="false"
         width="150">
       </dxi-column>
 
@@ -21,16 +21,16 @@
         [allowEditing]="false" [width]="90">
         <div style="padding-left: 8px" *dxTemplate="let mkc of 'initHrs'" [attr.data-test-row]="mkc.rowIndex"
           [attr.data-test-field]="mkc.column.dataField">
-          <label> {{  (mkc.data.initialHours) | number: '1.3-3'   }} </label>
+          <label> {{ (mkc.data.initialHours) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }} </label>
         </div>
       </dxi-column>
 
       <dxi-column dataField="factor" headerCellTemplate="systemFactorHeader" cellTemplate="defaultCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{step:0}">
       <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
       <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-        message="Factor must be a number between 0.000 and 10000.000"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Factor is a required value"></dxi-validation-rule>
+        message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
     </dxi-column>
 
       <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="defaultCell"
@@ -51,23 +51,19 @@
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
         {{cell.column.caption}}
       </div>
-      <div *dxTemplate="let cell of 'nameHeader'" [attr.data-test-header]="cell.column.dataField">System</div>
-      <div *dxTemplate="let cell of 'initialHoursHeader'" [attr.data-test-header]="cell.column.dataField">Initial
-        Hours</div>
-      <div *dxTemplate="let cell of 'systemFactorHeader'" [attr.data-test-header]="cell.column.dataField">System
-        Factor</div>
-      <div *dxTemplate="let cell of 'adjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField">System
-        Adj. Hours</div>
+      <div *dxTemplate="let cell of 'nameHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('system') }}</div>
+      <div *dxTemplate="let cell of 'initialHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.initialHours') }}</div>
+      <div *dxTemplate="let cell of 'systemFactorHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.systemFactor') }}</div>
+      <div *dxTemplate="let cell of 'adjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.systemHours') }}</div>
       <div *dxTemplate="let cell of 'globalAdjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField" class="gridHeaderBorder">
-            Global Adj. Hours  </div> 
-      <div *dxTemplate="let cell of 'totalHoursHeader'" [attr.data-test-header]="cell.column.dataField">Total System
-        Hours</div>
+        {{ t('factorGrids.globalHours') }}  </div>
+      <div *dxTemplate="let cell of 'totalHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.totalSystemHours') }}</div>
 
 
       <!-- Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" class="dx-user-name-cell"
       [attr.data-test-field]="cell.column.dataField" title="{{cell.text}}">
-      {{cell.text}}
+      {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
     </div>
 
     </dx-data-grid>

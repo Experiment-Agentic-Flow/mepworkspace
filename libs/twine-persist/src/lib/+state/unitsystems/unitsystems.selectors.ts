@@ -20,22 +20,9 @@ const getAllUnitsystems = createSelector(
     return isLoaded ? state.systemList : [];
   }
 );
-const getSelectedId = createSelector(
-  getUnitsystemsState,
-  (state: UnitsystemsState) => state.selectedId
-);
-const getSelectedUnitsystems = createSelector(
-  getAllUnitsystems,
-  getSelectedId,
-  (unitsystems, id) => {
-    const result = unitsystems.find(it => it['id'] === id);
-    return result ? Object.assign({}, result) : undefined;
-  }
-);
 
 export const unitsystemsQuery = {
   getLoaded,
   getError,
-  getAllUnitsystems,
-  getSelectedUnitsystems
+  getAllUnitsystems
 };

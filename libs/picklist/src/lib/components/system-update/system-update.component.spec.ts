@@ -6,6 +6,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Discriminator } from '@hcworkspace/adminpicklist';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { of } from 'rxjs';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -65,6 +67,12 @@ class MeppicklisteditJobItemDoubleComponent {
 
 //}
 
+
+
+const scheduleItemsFacade: ScheduleItemsFacade = <any> {
+  SelectedScheduleItems$: of([])
+}
+
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
@@ -82,7 +90,7 @@ describe('SystemUpdateComponent', () => {
         MeppicklisteditJobItemDoubleComponent
       ],
       providers: [
-        // {provide: RestSystemService, useValue: mockRestService},
+        {provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
         {
           provide: DomSanitizer, useValue: {
             sanitize: () => 'safeString',
@@ -195,19 +203,134 @@ describe('SystemUpdateComponent', () => {
     expect(component.systemForEstimate.pickLists.length).toEqual(expected);
   });
 
-  it('should emit on submit', () => {
-    const spy = spyOn(component.saveChanges, 'emit');
-    component.onFormSubmit({});
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+  describe('onSaveSystem ', () => {
+    
+    it('should emit if validation passes', () => {
+      const spy = spyOn(component.saveChanges, 'emit');
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should not emit if validation fails', () => {
+      component.systemForEstimate.jobItem = true;
+      const spy = spyOn(component.saveChanges, 'emit');
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: false
+            }
+          }
+        }
+      });
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
+    });
+  
+    it('should set the estimate picklist items jobitem to true if the estimate has a jobitem and validation passed', () => {
+      component.systemForEstimate.jobItem = true;
+      component.systemForEstimate.pickLists = <any>[
+        { id: "PL1", jobItem: false },
+        { id: "PL2", jobItem: false }
+      ]
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.systemForEstimate.pickLists).toEqual(<any>[
+        { id: "PL1", jobItem: true },
+        { id: "PL2", jobItem: true }
+      ]);
+    });
+
+    it('should set the estimate picklist  to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+      component.systemForEstimate.pickLists = undefined;
+      
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.systemForEstimate.pickLists).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
+    });
+
+    it('should set the trackPickListSelects array to empty if validation passed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+           
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: true
+            }
+          }
+        }
+      });      
+      expect(component.trackPicklistSelects).toEqual(<any>[ ]);
+    });
+
+    it('should not set the trackPickListSelects array to empty if validation failed', () => {
+      component.trackPicklistSelects = <any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]
+      component.systemForEstimate.jobItem = false;
+           
+      component.onSaveSystem({
+        validationGroup: {
+          validate(){
+            return {
+              isValid: false
+            }
+          }
+        }
+      });      
+      expect(component.trackPicklistSelects).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
+    });
   });
 
-  it('should emit on submit job item', () => {
-    component.systemForEstimate.jobItem = true;
-    const spy = spyOn(component.saveChanges, 'emit');
-    component.onFormSubmit({});
-    fixture.detectChanges();
-    expect(spy).toHaveBeenCalled();
+
+ it('materialCount should return the estimate picklists length', () => {
+    component.systemForEstimate.pickLists = <any>[
+    { id: "PL1", jobItem: false },
+    { id: "PL2", jobItem: false }
+  ];
+
+  expect(component.materialsCount()).toEqual(2);
+
   });
 
   it('should emit on remove system', () => {
@@ -235,9 +358,48 @@ describe('SystemUpdateComponent', () => {
   });
 
   it('should set the discriminator for picklist based on parent system', () => {
-    component.addPicklist(null);
+    component.addMaterial(null);
     expect(component.systemForEstimate.pickLists[0].discriminator).toBe(component.systemForEstimate.discriminator);
     expect(component.systemForEstimate.pickLists[1].discriminator).toBe(component.systemForEstimate.discriminator);
-  })
+  });
+
+  it('moveSelectedScheduleItems should emit', () => {
+    var testModel: SystemSetupViewModel = {
+      id: "id",
+      context: ContextSetting.Estimate,
+      estimateId: "est id",
+      name: "string",
+      color: "string",
+      createdDate: null,
+      modifiedDate: null,
+      delete: false,
+      pickLists: [],
+      update: false, // used in app to indicate if this object is in update mode
+      jobItem: false,
+      measurementSystem: null,
+      originalSeedSystemId: "string",
+      discriminator: Discriminator.US,
+    };
+    component.systemForEstimate = testModel;
+
+    spyOn(component.moveScheduleItems, 'emit');
+    component.moveSelectedScheduleItems(testModel);
+
+    expect(component.moveScheduleItems.emit).toHaveBeenCalledWith(testModel);
+  });
+
+  it('moveSelectedScheduleItems should stop event propogation on mouse event', () => {
+    var event: MouseEvent = new MouseEvent('mouseup', {bubbles: true});
+    var event2: any = {
+      stopPropagation() {}
+    };
+    spyOn(event, 'stopPropagation');
+    component.moveSelectedScheduleItems(event);
+    expect(event.stopPropagation).toHaveBeenCalled();
+
+    spyOn(event2, 'stopPropagation');
+    component.moveSelectedScheduleItems(event2);
+    expect(event2.stopPropagation).not.toHaveBeenCalled();
+  });
 
 });

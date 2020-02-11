@@ -16,6 +16,9 @@ import { CostLibraryItemService } from "libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { RecalcOnChanges } from "./recalc-on-changes";
+import { TextInputRules } from "../../../utils/textinputrules/textinputrules";
+import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
     selector: "item-form-cost-row",
@@ -43,7 +46,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     public prodUnits:  {id: string, name: string}[]; 
     private _updatedSubscription: Subscription;
 
-    constructor(private itemService: CostLibraryItemService) {
+    constructor(private itemService: CostLibraryItemService, private readonly translation: TranslocoService) {
         this.prodUnits = ProductivityUnits.list;
         this.label = "";
         this.iconName = "";
@@ -121,7 +124,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             const entries: DataEntryInfo[] = [];
  
             this.columnInfos.forEach(columnInfo => {
-                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format);
+                const entry = new DataEntryInfo(columnInfo.dataEntryMode, columnInfo.fieldName, columnInfo.dataType, columnInfo.fieldDisplayName, columnInfo.width, columnInfo.align, columnInfo.format, columnInfo.rules);
                 entries.push(entry);
             });
 
@@ -138,7 +141,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     // TODO: Remove when not needed
                     const isCode = entry.fieldName === nameof<CostItem>("code");
                     if (isCode) {
-                        value = "Coming Soon...";
+                        value = this.translation.translate('itemsContainer.comingSoon');
                     }
                     
                     if (value == undefined) {
@@ -287,7 +290,7 @@ class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": "rate", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "code", "dataType": DataType.String, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "", "fieldName": "conversion", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
-        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete },
+        { "fieldDisplayName": "", "fieldName": "unit", "dataType": DataType.String, "format": "", "align": "center", "width": 150, "dataEntryMode": DataEntryMode.AutoComplete, rules: new TextInputRules(ItemDto.constraints.takeOffUnit.minLength, ItemDto.constraints.takeOffUnit.maxLength) },
         { "fieldDisplayName": "", "fieldName": "quantityAdjustment", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
         { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, "align": "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
         { "fieldDisplayName": "", "fieldName": "unitCost", "dataType": DataType.Number, "format": "N2", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },

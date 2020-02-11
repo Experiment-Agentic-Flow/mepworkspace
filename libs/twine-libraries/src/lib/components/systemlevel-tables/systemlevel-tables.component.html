@@ -1,18 +1,16 @@
-<div class="box-system mb-3" style="background-color:white;">
+<div class="box-system mb-3" style="background-color:white;" *transloco="let tl; read: 'libraries.systemLevelTables'">
   <div class=" d-flex flex-row justify-content-between w-100 m-4">
     <div id="system-level-tables-title-bar" class="title-bar d-flex align-items-center"
       style="margin-top:-23px;margin-bottom:10px;">
       <span id="system-level-tables-text-title" class="text-title" data-toggle="tooltip" data-placement="top"
         title="SYSTEM LEVEL TABLES">
-        <span id="system-level-tables"
-          i18n="System level tables Buttons@@SystemLevelTablesButtonsComponent_LibraryTypes"> SYSTEM-LEVEL TABLES
-        </span>
+        <span id="system-level-tables">{{tl('title')}}</span>
       </span>
     </div>
     <div class="d-flex align-items-center" style="margin-top:-18px;">
       <span id="new-library-text-button" class="mr-5 new-library-text" style="margin-top:14px;">
         <bs-dropdown id="system-new-table" height="40px" icon="wizard:chevrondown" [items]="menuItems"
-          [text]="getElementText('Generic_NewTable')" toolTipTextForButton="Create New Table" style="float: right"
+          text="{{ tl('newTable') }}" toolTipTextForButton="{{ tl('newTable') }}" style="float: right"
           itemTextAlign="left" itemFontSize="14px"></bs-dropdown>
       </span>
     </div>
@@ -20,13 +18,13 @@
 
   <div class="row ml-0 d-flex align-items-center" style="background-color: #F9F9FB; height: 50px; cursor: default">
     <div id="name" class="col-4" style="padding-left: 55px; font-size: 14px; font-weight: 600;" data-toggle="tooltip"
-      data-placement="top" title="Name">Name</div>
+      data-placement="top" title="Name">{{tl('name')}}</div>
     <div id="owner" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 35px" data-toggle="tooltip"
-      data-placement="top" title="Owner">Owner</div>
+      data-placement="top" title="Owner">{{'owner' | transloco}}</div>
     <div id="last modified" class="col-3" style="font-size: 14px; font-weight: 600; padding-left: 26px;"
-      data-toggle="tooltip" data-placement="top" title="Last Modified">Last Modified</div>
+      data-toggle="tooltip" data-placement="top" title="Last Modified">{{'lastModified' | transloco}}</div>
     <div id="status" class="col-auto" style="font-size: 14px; font-weight: 600; padding-left: 13px"
-      data-toggle="tooltip" data-placement="top" title="Status">Status</div>
+      data-toggle="tooltip" data-placement="top" title="Status">{{tl('status')}}</div>
     <div class="col-1"></div>
   </div>
 
@@ -42,7 +40,7 @@
               style="position: relative; font-size: 24px" tabindex="0">
             </i>
           </span>
-          <div id="{{ x.name }}" class="col-4" title="{{ x.name }}" data-placement="top">{{ x.name }}</div>
+          <div class="col-4" title="{{ x.translationNeeded ? (x.name | transloco) : x.name }}" data-placement="top">{{ x.translationNeeded ? (x.name | transloco) : x.name }}</div>
           <div class="col-3" style="margin-left:23px;"></div>
           <div class="col-3"></div>
           <div class="col-2"></div>
@@ -55,7 +53,7 @@
               (focusout)="y.focused = false" (keyup)="onTabKey($event, y, x.type)" (keypress)="onKeyPress($event)"
               tabindex="0">
               <div class="row">
-                <div class="col-4 name useEllipses" title="{{ y.name }}" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.name }}
+                <div class="col-4 name useEllipses" title="{{ y.translationNeeded ? (y.name | transloco) : y.name }}" [id]="'table-name-' + x.type + y.id" style="margin-left:10px;">{{ y.translationNeeded ? (y.name | transloco) : y.name }}
                 </div>
 
                 <div class="col-3 owner" [id]="'owner-name-' + x.type + y.id"
@@ -67,16 +65,16 @@
                   <span>{{ y.lastModified | date: 'MMM dd y hh:mm a' }}</span>
 
                 </div>
-                <div class="col-auto status">
+                <div class="col-auto d-flex status" style="align-items: center;">
                   <div *ngIf="x.type === 'wbsType'" id="status-indicator"
                     [ngClass]="y.isOnline ? 'online-indicator' : 'offline-indicator'">
-                    <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> Online</i></span>
-                    <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> Offline</i></span>
+                    <span><i id="online-icon" *ngIf="y.isOnline" class="ticons ticons status-text"> {{'online' | transloco }}</i></span>
+                    <span><i id="offline-icon" *ngIf="!y.isOnline" class="ticons ticons status-text"> {{'offline' | transloco }}</i></span>
                   </div>
                 </div>
               </div>
             </div>
-            <div *ngIf="x.type === 'wbsType'" class="col-auto more-menu">
+            <div *ngIf="x.type === 'wbsType'" class="col-auto d-flex more-menu">
               <more-menu id="wbs-more-menu" [items]="getMoreItems(y)" (onItem)="moreClicked($event, y)"></more-menu>
             </div>
           </div>
@@ -106,42 +104,7 @@
 </div>
 
 <bs-confirm-modal #wbsTypeDeleteConfirmModal [id]="'wbsTypeDeleteConfirmModal'" (okClicked)="confirmOk()"
-  (cancelClicked)="confirmCancel()">
+  (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true">
 </bs-confirm-modal>
 <bs-simple-modal #wbsTypeCantDeleteModal [id]="'wbsTypeCantDeleteModal'"></bs-simple-modal>
 <bs-simple-modal #wbsTypeCantChangeOnlineModal [id]="'wbsTypeCantChangeOnlineModal'"></bs-simple-modal>
-
-<ng-container>
-  <span hidden id="Generic_NewTable" i18n="@@Generic_NewTable">NEW TABLE</span>
-  <span hidden id="SystemLevelTableComponent_WorkBreakdownStructure"
-    i18n="@@SystemLevelTableComponent_WorkBreakdownStructure">Work Breakdown Structure (WBS)</span>
-  <span hidden id="SystemLevelTableComponent_Formulas" i18n="@@SystemLevelTableComponent_Formulas">Formulas</span>
-  <span hidden id="SystemLevelTableComponent_LaborDefinitionAndRates"
-    i18n="@@SystemLevelTableComponent_LaborDefinitionAndRates">Labor Definition and Rates</span>
-  <span hidden id="SystemLevelTableComponent_EquipmentDefinitionAndRates"
-    i18n="@@SystemLevelTableComponent_EquipmentDefinitionAndRates">Equipment Definition and Rates</span>
-  <span hidden id="SystemLevelTableComponent_MarkupsTaxesAndBonds"
-    i18n="@@SystemLevelTableComponent_MarkupsTaxesAndBonds">Markups, Taxes, and Bonds</span>
-  <span hidden id="SystemLevelTablesComponent_WbsTypeDeleted"
-    i18n="Snackbar message for wbs type deletion@@SystemLevelTablesComponent_WbsTypeDeleted">WBS successfully
-    deleted</span>
-  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedTitle"
-    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedTitle">Confirm Delete Wbs</span>
-  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedParagraph"
-    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedParagraph">Deleting the selected Wbs will permanently delete
-    all of the items and assemblies (and
-    associated data). This operation cannot be undone.</span>
-  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmText"
-    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedConfirmText">Delete</span>
-  <span hidden id="SystemLevelTablesComponent_ConfirmWbsTypeDeletedConfirmTextIndicator"
-    i18n="SystemLevelTablesComponent@@ConfirmWbsTypeDeletedDeletedConfirmTextIndicator">Type "delete" to confirm</span>
-  <span hidden id="WbsTypeDeleteCantDeleteWarning_Title" i18n="WbsTypeDeleteCantDeleteWarning@@Title">Cannot Delete WBS
-    System-Level Table</span>
-  <span hidden id="WbsTypeDeleteCantDeleteWarning_Paragraph" i18n="WbsTypeDeleteCantDeleteWarning@@Paragraph">The
-    selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
-    deleted.</span>
-    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Title" i18n="WbsTypeDeleteCantChangeOnlineWarning@@Title">Cannot make WBS to offline System-Level Table</span>
-    <span hidden id="WbsTypeDeleteCantChangeOnlineWarning_Paragraph" i18n="WbsTypeDeleteCantChangeOnlineWarning@@Paragraph">The
-      selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be
-      changed to offline.</span>
-</ng-container>

@@ -7,7 +7,7 @@
   <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
   <!-- Column Definitions-->
-  <div *transloco="let t; read:'closeout.laborTab'">
+  <div *transloco="let t; read:'closeout'">
     <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell"
       [allowEditing]="true" [cssClass]="'editable-cell'">
     </dxi-column>
@@ -15,8 +15,8 @@
     <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="percentCell"
       [allowEditing]="true" [cssClass]="'editable-cell'">
       <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-        message="{{t('burdenMessage')}}"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="{{t('burdenRequired')}}"></dxi-validation-rule>
+        message="{{t('laborTab.burdenMessage')}}"></dxi-validation-rule>
+      <dxi-validation-rule type="required" message="{{t('laborTab.burdenRequired')}}"></dxi-validation-rule>
     </dxi-column>
 
     <dxi-column dataField="fringe" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="precisionTwoCell"
@@ -35,12 +35,12 @@
 
     <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">{{t('cost')}} ({{currencySymbol$ | async}})
     </div>
-    <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('burden')}} %
+    <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.burden')}} %
     </div>
-    <div *dxTemplate="let cell of 'adjHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{t('fringe')}} ({{currencySymbol$ | async}})
+    <div *dxTemplate="let cell of 'adjHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{t('laborTab.fringe')}} ({{currencySymbol$ | async}})
     </div>
     <div *dxTemplate="let cell of 'globalAdjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField"
-      class="gridHeaderBorder">{{t('fringe')}} ({{currencySymbol$ | async}})</div>
+      class="gridHeaderBorder">{{t('laborTab.fringe')}} ({{currencySymbol$ | async}})</div>
     <div *dxTemplate="let cell of 'totalGlobalHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{'total' | transloco}} ({{currencySymbol$ | async}})</div>
   </div>
 

@@ -1,9 +1,10 @@
 <div [ngClass]="orientationClass" role="group" data-toggle="buttons">
   <span *ngFor="let tool of tools">
 
-    <button id="toolbar-activate-{{tool.id}}" type="button" [ngClass]="{'active': tool.id == localActiveToolId, 'disabled': tool.enabled == false,'btn-primary' : tool.category == 'singleUseCommand', 'btn-light' : tool.category != 'singleUseCommand'  }"
-      class="btn" title="{{tool.name}}" [disabled]="!tool.enabled || readOnly" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
-      <i *ngIf="tool.cssIcon !== null" class="lcc-sm" [ngClass]="tool.cssIcon"></i>
+    <button id="toolbar-activate-{{tool.id}}" type="button"
+     [ngClass]="{'disabled': tool.enabled == false, 'btnactive': tool.state  }"
+      class="btn btn-light" title="{{tool.name}}" [disabled]="!tool.enabled || readOnly" (keyup)="$event.preventDefault();$event.stopPropagation();" (click)="activateTool(tool, $event);">
+      <i *ngIf="tool.cssIcon !== null" [ngClass]="tool.cssIcon"></i>
 
       <!-- <svg-image *ngIf="tool.svgIcon !== null" class="icon-svg" src="tool.svgIcon" active-class="tool.isToolActive"></svg-image> -->
     </button>

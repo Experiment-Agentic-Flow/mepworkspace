@@ -1,5 +1,5 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency } from '@hcworkspace/persist';
+import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, Currency, MeasurementSystem, CustomerFacade, draft } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -43,12 +43,17 @@ describe('NewestimateComponent', () => {
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{createEstimateButton: "Create estimate", saveEstimateButton: "Save estimate"} },
       getActiveLang() {return ""},
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
         reRenderOnLangChange: false
       },
       langChanges$: of()
+    }
+
+    const customerFacadeStub = {
+     region$: of('US')
     }
 
     TestBed.configureTestingModule({
@@ -61,7 +66,8 @@ describe('NewestimateComponent', () => {
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -93,7 +99,8 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      region: 'US',
+      status: draft
     };
 
     const allEstimates = [est];
@@ -134,7 +141,8 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      region: 'US',
+      status: draft
     };
 
     const allEstimates = [est];
@@ -182,7 +190,8 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      region: 'US',
+      status: draft
 
     };
     const allEstimates = [est];
@@ -229,7 +238,8 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      region: 'US',
+      status: draft
     };
 
     const allEstimates = [est];
@@ -281,7 +291,8 @@ describe('NewestimateComponent', () => {
       physicalDrawings: [],
       currency: Currency.USD,
       mcaaLaborChosen: false,
-      status: 'string'
+      region: 'US',
+      status: draft
     };
 
     const allEstimates = [est];
@@ -379,6 +390,22 @@ describe('NewestimateComponent', () => {
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
+  });
+
+  it('should set Region on Form Submit', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+     const component = fixture.componentInstance;
+    component.estimateForm = <any>{
+      instance: {
+        resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+      }
+    }
+    fixture.detectChanges();
+
+    component.estimateViewModel = new EstimateViewModel('smokey');
+    component.onFormSubmit({ preventDefault: function () { } });
+
+    expect(component.estimateViewModel.region).toEqual('US');
   });
 
 
@@ -937,7 +964,9 @@ describe('NewestimateComponent', () => {
 
         component.onFormSubmit({ preventDefault: function () { } });
 
+        expect(component.estimateViewModel.status).toEqual("Draft");
         expect(newEstimateSpy).toHaveBeenCalled();
+
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid ='testEstimateId';
@@ -949,7 +978,7 @@ describe('NewestimateComponent', () => {
         expect(editstimateSpy).toHaveBeenCalled();
       });
 
-      it('should set GBP Currency when UK Feature Flag is set on Form Submit', () => {
+      it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
         const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
         licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -961,9 +990,12 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel = new EstimateViewModel('smokey');
         component.estimateViewModel.name = 'testName';
         component.estimateViewModel.estimateid ='testEstimateId';
+        component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
+        expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
       });
 
       it('should set USD Currency when UK Feature Flag is not set on Form Submit', () => {
@@ -982,6 +1014,29 @@ describe('NewestimateComponent', () => {
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
+      });
+
+      it('should set Status on Form Submit when a new estimate is created', () => {
+        const fixture = TestBed.createComponent(NewestimateComponent);
+         const component = fixture.componentInstance;
+        component.estimateForm = <any>{
+          instance: {
+            resetValues() { }, validate() { return { isValid: true } }, itemOption() { }
+          }
+        }
+        fixture.detectChanges();
+        const estimateFacadeStub = TestBed.get(EstimatesFacade);
+        const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
+
+        const logsFacadeStub = TestBed.get(LogsFacade);
+        const logSpy = spyOn(logsFacadeStub, 'saveLog').and.callThrough();
+
+        component.estimateViewModel = new EstimateViewModel('smokey');
+        component.onFormSubmit({ preventDefault: function () { } });
+
+        expect(component.estimateViewModel.status).toEqual("Draft");
+        expect(newEstimateSpy).toHaveBeenCalled();
+        expect(logSpy).toHaveBeenCalled();
       });
 
       it('should set estimateViewModel.mcaaLaborChosen to true if the user has set the current Labor Unit to MCAA Labor', () => {
@@ -1007,7 +1062,7 @@ describe('NewestimateComponent', () => {
   });
 
   describe('UK Labour units', () => {
-    it('should set the default labour units to "UK Labour" when UK Feature Flag is set on create estimate', () => {
+    it('should set "UK Labour" and "Metric scale" when UK Feature Flag is set on create estimate', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -1016,8 +1071,12 @@ describe('NewestimateComponent', () => {
       component.estimateViewModel = new EstimateViewModel("test");
       component.estimateViewModel.name = 'testName';
       component.estimateViewModel.estimateid ='testEstimateId';
+      component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
+
       component.ngOnInit();
+
       expect(LaborUnits.UKLabour).toEqual(component.estimateViewModel.laborUnits);
+      expect(MeasurementSystem.MetricScale).toEqual(component.estimateViewModel.measurementSystem);
     });
 
     it('should not show the "UK Labour" as an option when UK feature flag is disabled', () => {
@@ -1033,7 +1092,7 @@ describe('NewestimateComponent', () => {
       expect(emits).not.toContain(LaborUnits.UKLabour);
     });
 
-    it('should not show Labour Units option for UK license', () => {
+    it('should not show Labour Units and Measurement Units option for UK license', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(true);
 
@@ -1046,11 +1105,12 @@ describe('NewestimateComponent', () => {
       }
       fixture.detectChanges();
 
-      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(1);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledTimes(2);
       expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("laborUnits", "visible", false);
+      expect(component.estimateForm.instance.itemOption).toHaveBeenCalledWith("measurementSystem", "visible", false);
     });
 
-    it('should show Labour Units option for US license', () => {
+    it('should show Labour Units and Measurement Units option for US license', () => {
       const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
 
