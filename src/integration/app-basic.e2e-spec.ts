@@ -6,7 +6,7 @@ import { AppPage } from '../support/app.po';
 import { browser, protractor } from 'protractor';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-fdescribe('Element Selector Basic', async () => {
+describe('Element Selector Basic', async () => {
   let page: AppPage;
   let index = 0;
   const localhost = 'http://localhost:4200/';
@@ -226,7 +226,7 @@ fdescribe('Element Selector Basic', async () => {
   });
 
   // LOADING SCREEN
-  // ToDo
+  // ToDo: loading screen isn't tested correct
   it('Should check if the loading screen appears on the tree view and SP', async () => {
     const fittingsFilter = page.getFittingsFilter();
     await browserWaitHelper.verifyElementPresence(fittingsFilter, "Fittings filter is not present");
