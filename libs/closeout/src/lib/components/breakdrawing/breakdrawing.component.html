@@ -28,17 +28,8 @@
 
 
       </dxi-column>
-<!--
-      <dxi-column dataField="factor" headerCellTemplate="drawingFactorHeader" cellTemplate="defaultCell" [width]="110"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{onKeyPress: onKeyPress, step:0}"
-        dataType="number">
-        <dxo-format type="fixedPoint" [precision]="1"></dxo-format>
-        <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-          message="Factor be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Factor is a required value"></dxi-validation-rule>
-      </dxi-column> -->
       <dxi-column dataField="factor" headerCellTemplate="drawingFactorHeader" cellTemplate="defaultCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="110" [editorOptions]="{onKeyPress: onKeyPress, step:0}">
+      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="110" [editorOptions]="{step:0}">
       <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
       <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
         message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>

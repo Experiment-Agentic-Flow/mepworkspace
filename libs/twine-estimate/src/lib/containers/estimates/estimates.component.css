@@ -1,0 +1,45 @@
+.column-heading-row {
+  white-space: nowrap;
+  background-color: #F9F9FB;
+  height: 56px;
+}
+
+.column-heading-cell {
+  color: #6A6976;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.sort-arrow {
+  padding-left: 16px;
+  font-size: 24px;
+  /*color: #7B7A86;*/
+}
+
+.est-row {
+  height: 56px;
+  border-bottom: solid 1px #D8D8D8;
+}
+
+.flexRowContainer {
+  display: flex;
+  flex-flow: column;
+  height: 100%;
+}
+
+.flexRowContainer .flexRowStatic {
+  flex: 0 0 auto;
+}
+
+.flexRowContainer .flexRowFill {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* TODO: Use better one */
+.est-scrollbar {
+  overflow-y: hidden;
+}
+.est-scrollbar:hover {
+  overflow-y: auto;
+}

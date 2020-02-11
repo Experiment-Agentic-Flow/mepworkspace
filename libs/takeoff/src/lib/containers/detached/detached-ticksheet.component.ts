@@ -147,18 +147,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     }
     return rawShapes;
   }
-  // onTicksheetDataEvent(event: any) {
-  //   const objectToSave: TakeoffViewModel = {
-  //     groupId: this.activeDrawing.id,
-  //     itemId: event.id,
-  //     auditType: 'composite',
-  //     primaryPayload: null,
-  //     secondaryPayload: event
-  //   };
-
-  //   objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
-  //   this.takeoffFacade.saveTakeoff(objectToSave, null);
-  // }
 
   onTicksheetCanvasEvent(request: CanvasCommandRequest) {
     this.processCommandRequest(request);
@@ -173,8 +161,6 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.updateRun(request.commandArgs, null);
         break;
       case COMMAND.endRun:
-        // command = this.toolsService.buildEndTakeoffCommand();
-        // this.takeoffFacade.endRun();
         this.takeoffFacade.endNewRun(true, {
           drawingId: this.activeDrawing.id,
           system: true,
@@ -190,12 +176,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.addCanvasCommand(command);
         break;
       default:
-        //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
-
-    // if (command)
-    //   this.takeoffFacade.addCanvasCommand(command);
   }
 
   navigateSummary() {

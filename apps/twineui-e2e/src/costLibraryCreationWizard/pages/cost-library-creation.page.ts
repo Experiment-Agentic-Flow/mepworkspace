@@ -89,6 +89,10 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costLibraryName = await this.name.getAttribute('title');
   };
 
+  public async getWizardTitle(): Promise<string> {
+    return await this.wizardTitle.getText();
+  };
+
   public async isNameFieldBorderBottomBlue(): Promise<boolean> {
     let result = await this.namebar.getCssValue("border-bottom-color");
 
@@ -137,7 +141,7 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async enterCostLibraryname(name: string = generateUniqueName()): Promise<void> {
+  public async enterCostLibraryname(name: string = generateUniqueName()) {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
     await this.getCostLibraryName();
@@ -157,11 +161,11 @@ export class CostLibraryCreationPage {
     return await this.nameError.getText();
   };
 
-  public async clickNameField(): Promise<void> {
+  public async clickNameField() {
     await this.name.click();
   };
 
-  public async clickEscButton(): Promise<void> {
+  public async clickEscButton() {
     await browserWaitUntilVisibilityOf(this.escButton, CostLibraryCreationPage.timeout);
     await this.escButton.click();
   };
@@ -178,7 +182,7 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clearCostLibraryName(): Promise<void> {
+  public async clearCostLibraryName() {
     await this.name.click();
 
     for (let i = 101; i > 0; i--) {
@@ -205,7 +209,7 @@ export class CostLibraryCreationPage {
     }).click();
   }
 
-  public async selectDeselectAWBSChip(indexNumber: number): Promise<void> {
+  public async selectDeselectAWBSChip(indexNumber: number) {
     await this.wbschips.get(indexNumber).click();
   };
 
@@ -297,7 +301,7 @@ export class CostLibraryCreationPage {
     return results;
   };
 
-  public async enableDisableMultiDimensionalPricing(): Promise<void> {
+  public async enableDisableMultiDimensionalPricing() {
     await this.multiPricingToggleButton.click();
   };
 
@@ -357,7 +361,7 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clickAddCostCenterOption(): Promise<void> {
+  public async clickAddCostCenterOption() {
     await this.addCostCenterOption.click();
   };
 
@@ -365,7 +369,7 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterTextInputBar = await this.costCenterInputText.getAttribute('title');
   };
 
-  public async addACoupleOfCCChips(newName1: string = generateUniqueName(), newName2: string = generateUniqueName()): Promise<void> {
+  public async addACoupleOfCCChips(newName1: string = generateUniqueName(), newName2: string = generateUniqueName()) {
     await this.addNewCC(newName1);
     await this.addNewCC(newName2);
   };
@@ -391,7 +395,7 @@ export class CostLibraryCreationPage {
     });
   };
 
-  public async clearCostCenterName(): Promise<void> {
+  public async clearCostCenterName() {
     await this.costCenterInputText.click();
 
     for (let i = 101; i > 0; i--) {
@@ -400,7 +404,7 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clearCostCenterEditBar(): Promise<void> {
+  public async clearCostCenterEditBar() {
     await this.costCenterEditBarTextInput.click();
 
     for (let i = 101; i > 0; i--) {
@@ -429,11 +433,11 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterChipText = await this.costCenterChipTexts.get(indexNumber).getText();
   }
 
-  public async removeACostCenterChip(indexNumber: number): Promise<void> {
+  public async removeACostCenterChip(indexNumber: number) {
     await this.costCenterChipRemoveIcon.get(indexNumber).click();
   }
 
-  public async doubleClickCostCenterChip(indexNumber: number): Promise<void> {
+  public async doubleClickCostCenterChip(indexNumber: number) {
     await browser.actions().doubleClick(this.costCenterChips.get(indexNumber)).perform();
     await browser.sleep(6000);
   }
@@ -484,7 +488,7 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterEditBarText = await this.costCenterEditBarTextInput.getAttribute('title');
   };
 
-  public async clickCostLibraryCreateButton(): Promise<void> {
+  public async clickCostLibraryCreateButton() {
     await this.createButton.click();
     await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, CostLibraryCreationPage.timeout);
   };
