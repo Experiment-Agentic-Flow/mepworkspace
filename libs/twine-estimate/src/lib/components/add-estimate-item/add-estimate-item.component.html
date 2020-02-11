@@ -1,0 +1,89 @@
+<!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
+<div class="row h-100">
+  <div class="col" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
+    <div class="row h-100">
+      <div class="col-8 p-4">
+        <div class="row" #addEstimateItemTitle>
+          <div class="col title add-estimate-items-title">
+            {{tl('addItemToEstimate')}}
+          </div>
+        </div>
+        <div class="row pb-2" #dropDownFilter>
+          <div class="col">
+          </div>
+          <div class="col-auto dropdown pr-2">
+            <!-- TODO: Cost Library Dropdown -->
+            <bs-combo-box [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
+              [selectedValue]="costLibraries[0].id" height="40px" width="100%" menuWidth="100%" menuHeight="187px"
+              fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#363545"
+              iconSize="24px" isCssNoBorder="true">
+            </bs-combo-box>
+          </div>
+          <div class="col-auto dropdown">
+            <!-- TODO: Cost Library's WorkBreakDown Dropdown -->
+            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true"
+              [itemsSource]="wbsHierarchies" [selectedValue]="costLibraries[0].id" height="40px" width="100%"
+              menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
+              iconColor="#363545" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
+            </bs-combo-box>
+          </div>
+        </div>
+        <div class="row" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
+          <div class="col pr-2">
+            <div class="card h-100">
+              <!-- TODO: WorkBreakDown Items -->
+            </div>
+          </div>
+          <div class="col pl-2">
+            <div class="card h-100">
+              <!-- TODO: CostLibrary Items -->
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4 p-4 takeOff">
+        <div class="row h-50">
+          <div class="col">
+            <div class="row pb-4" #takeOffTitle>
+              <div class="col title takeoff-items-title">
+                {{tl('takeOffItems', {count: 0})}}
+              </div>
+            </div>
+            <div class="row" [style.height]="'calc(100% - '+ takeOffTitleHeight +'px)'">
+              <div class="col">
+                <div class="card h-100 border-0">
+                  <!-- TODO: TakeOff Items -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row h-50">
+          <div class="col pt-4">
+            <div class="row pb-4" #attributesTitle>
+              <div class="col title attributes-title">
+                {{tl('attributes', {count: 0})}}
+              </div>
+              <div class="col-auto title add-attributes-title">
+                <a (click)="onAddAttributes()">+ {{tl('addAttribute')}}</a>
+              </div>
+            </div>
+            <div class="row" [style.height]="'calc(100% - '+ attributesTitleHeight +'px)'">
+              <div class="col">
+                <!-- TODO: Attributes -->
+              </div>
+            </div>
+            <div class="row pt-2" #btnAddCancel>
+              <div class="col d-flex justify-content-end align-items-center">
+                <secondary-button [text]="'cancel' | transloco" [title]="'cancel' | transloco"
+                  height="2.5em" (onButton)="cancelClicked.emit()"></secondary-button>
+                <primary-button [text]="'add' | transloco" [title]="'add' | transloco" [rightIcon]="false"
+                  isButtonMedium="true" height="2.5em" (onButton)="okClicked.emit()"></primary-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

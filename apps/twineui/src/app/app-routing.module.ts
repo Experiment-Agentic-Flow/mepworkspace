@@ -4,7 +4,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthguardService, LoginComponent } from '@hcworkspace/authenticate';
 
 import { RedirectGuard } from './services/redirect.guard';
-import { librariesRoutes, estimatingRoutes } from '@hcworkspace/twine-libraries';
+import { librariesRoutes } from '@hcworkspace/twine-libraries';
+import { estimatingRoutes } from '@hcworkspace/twine-estimate';
 
 // For development experimentation.
 import { SandBoxModule } from "../../../../libs/twine-libraries/src/lib/sandbox/SandBoxModule";
