@@ -1,8 +1,8 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
-<div class="row h-100">
-  <div class="col" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100">
-      <div class="col-8 p-4">
+<div class="row h-100 mh-100">
+  <div class="col h-100 mh-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
+    <div class="row h-100 mh-100">
+      <div class="col-8 h-100 mh-100 p-4">
         <div class="row" #addEstimateItemTitle>
           <div class="col title add-estimate-items-title">
             {{tl('addItemToEstimate')}}
@@ -29,20 +29,20 @@
           </div>
         </div>
         <!-- CL & WBS Column -->
-        <div class="row" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
-          <div class="col pr-2">
-            <div class="card h-100 mw-100">
+        <div class="row mh-100" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
+          <div class="col h-100 mh-100 pr-2 scroll-bar-wrap">
+            <div class="card h-100 mh-100 mw-100 scroll-box">
               <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs"></hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
           <div class="col pl-2">
-            <div class="card h-100 mw-100">
+            <div class="card h-100 mh-100 mw-100">
               <!-- TODO: CostLibrary Items -->
             </div>
           </div>
         </div>
       </div>
-      <div class="col-4 p-4 takeOff">
+      <div class="col-4 p-4 h-100 takeOff">
         <!-- TakeOff Items Column -->
         <div class="row h-50">
           <div class="col">

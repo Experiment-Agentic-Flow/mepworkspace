@@ -64,7 +64,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
       if (result) {
         this.systemWbsesFacade.clearSelectedWbsTypes();
-        const mf = result.filter(wbs => wbs.name === 'MasterFormat');
+        const mf = result.filter(wbs => wbs.name === 'Master Format');
         if(mf.length > 0){
         this.systemWbsesFacade.selectWbsTypes(mf[0].rootWorkBreakDownTypeId);
       }

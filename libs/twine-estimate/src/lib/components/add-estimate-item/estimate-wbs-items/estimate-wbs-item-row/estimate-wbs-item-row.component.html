@@ -1,29 +1,21 @@
-<div class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1">
-  <div class="col">
-    <div class="row align-items-center">
-      <div class="col-2 pt-1">
-        <div class="row align-items-center">
-          <div class="col"
-            [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
-            <div class="row align-items-end">
-              <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" class="col-auto text-center"
-                id="ExpandCollapseIcon"
-                [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
-                (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
-                (keypress)="onKeyPressWbsRowControl($event)" [tabindex]="!isDisabled ? 0 : -1">
-                <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
-              </div>
-              <ng-template #noExpandIcon>
-                <div style="width: 32px;" id="ExpandCollapseIcon"></div>
-              </ng-template>
-            </div>
-          </div>
-          <div class="col wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
-            [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
-            {{ wbs?.wbs?.wbsType?.name }}
-          </div>
-        </div>
+<div class="row wbs-row pl-2 pr-2 align-items-center" tabindex="-1">
+  <div class="col-auto"
+    [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
+    <div class="row align-items-end">
+      <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" class="col-auto text-center " id="ExpandCollapseIcon"
+        [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
+        (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
+        (keypress)="onKeyPressWbsRowControl($event)" [tabindex]="!isDisabled ? 0 : -1">
+        <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
+          style="font-size: 24px; color: #6A6976; cursor: pointer;"></i>
       </div>
+      <ng-template #noExpandIcon>
+        <div style="width: 32px;" id="ExpandCollapseIcon"></div>
+      </ng-template>
     </div>
+  </div>
+  <div class="col wbs-code-description text-truncate" [title]="wbs?.wbs?.wbsType?.name"
+    [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
+    {{ wbs?.wbs?.wbsType?.code }} - {{ wbs?.wbs?.wbsType?.name }}
   </div>
 </div>
