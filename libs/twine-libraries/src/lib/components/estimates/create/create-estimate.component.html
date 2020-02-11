@@ -26,9 +26,9 @@
             [id]="'units-combo'"
             [label]="getElementText('UnitLabel')" includeMagicLabel="true"
             [placeHolder]="getElementText('UnitHolder')"
-            [textInput]="textInputLogic"
-            [searchProvider]="autoCompleteProvider"
-            [escapeKeyReverts]="textInputEscapeKeyReverts"
+            [textInput]="unitLogic"
+            [searchProvider]="unitSearchProvider"
+            [escapeKeyReverts]="unitEscapeKeyReverts"
             (suggestionSelected)="onSuggestionSelected($event)"
             (suggestionEntered)="onSuggestionEntered($event)">
           </auto-complete>

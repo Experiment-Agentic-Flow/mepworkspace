@@ -24,9 +24,9 @@ export class CreateEstimateComponent {
   // Uncomment when ready
   size: TextInputLogic = new TextInputLogic(/*TextInputLogicMode.FloatingPoint*/);
 
-  textInputLogic: TextInputLogic;
-  autoCompleteProvider: UnitSearchProvider = new UnitSearchProvider();
-  textInputEscapeKeyReverts: boolean = true;
+  unitLogic: TextInputLogic;
+  unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
+  unitEscapeKeyReverts: boolean = true;
 
   constructor(
     private readonly router: Router,
@@ -37,9 +37,9 @@ export class CreateEstimateComponent {
     this.name.validatorBlur = () => this.validateNameBlur();
     this.size.validatorKey = () => this.validateProjectSizeKey();
 
-    this.textInputEscapeKeyReverts = true;
-    this.textInputLogic = new TextInputLogic();
-    this.textInputLogic.showError = false;
+    this.unitEscapeKeyReverts = true;
+    this.unitLogic = new TextInputLogic();
+    this.unitLogic.showError = false;
   }
 
   private untitled: string;
@@ -55,12 +55,12 @@ export class CreateEstimateComponent {
     //this.estimates = this.estimateService.get();
     this.unitService.get<UnitDto[]>().subscribe(
       (data: UnitDto[]) => {
-        this.autoCompleteProvider.setItems(data);
-        this.autoCompleteProvider.reloadSuggestions();
+        this.unitSearchProvider.setItems(data);
+        this.unitSearchProvider.reloadSuggestions();
 
         const sqft = data.firstOrDefault(u => u.unit == "sqft");
         if (sqft) {
-          this.textInputLogic.value = sqft.unit;
+          this.unitLogic.value = sqft.unit;
         }
 
         // Find untitled name
@@ -82,13 +82,13 @@ export class CreateEstimateComponent {
   }
 
   get okDisabled() {
-    return !this.name.hasValue || this.name.hasError || this.size.hasError || this.textInputLogic.hasError;
+    return !this.name.hasValue || this.name.hasError || this.size.hasError || this.unitLogic.hasError;
   }
 
   onOk() {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
-    const unit = this.textInputLogic.value; // It's UnitDto.unit
+    const unit = this.unitLogic.value; // It's UnitDto.unit
     const createDto = new CreateEstimateDto(this.name.value, this.size.value, unit);
     const dto = this.estimateService.add(createDto);
     console.log("TODO: Server creates: ", JSON.stringify(createDto), dto);
@@ -97,15 +97,15 @@ export class CreateEstimateComponent {
   }
 
   onSuggestionSelected(selected: SuggestionSelection) {
-    const value = this.autoCompleteProvider.getSelectedValue(selected);
-    this.textInputLogic.value = value;
+    const value = this.unitSearchProvider.getSelectedValue(selected);
+    this.unitLogic.value = value;
   }
 
   onSuggestionEntered(acId: string) {
-    if (this.textInputLogic.hasValue) {
-      const value = this.autoCompleteProvider.getEnteredValue(this.textInputLogic.value);
+    if (this.unitLogic.hasValue) {
+      const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
-          this.textInputLogic.errorCode = "noMatchesFound"
+          this.unitLogic.errorCode = "noMatchesFound"
       }
     }
   }

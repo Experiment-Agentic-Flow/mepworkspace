@@ -14,7 +14,6 @@ import { DateTimeFormats } from "../common/localization/DateTimeFormats";
 import { WaitingTextLogic } from "../../../../../libs/twine-libraries/src/lib/common/WaitingTextLogic";
 import { nameof } from "../utils/nameof";
 import { BsConfirmModalComponent, ConfirmModalData } from "../common/modals/bs-confirm-modal.component"
-import { KeysDownDirective } from '../common/directives/on-keys/keysdown.directive';
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -37,7 +36,7 @@ export class EstimatesComponent {
   readonly loadingEstimates: WaitingTextLogic;
 
   constructor(private readonly router: Router,
-    // Might use facade instead
+    // TODO: Use real svc
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     public readonly dateTimeFormats: DateTimeFormats) {

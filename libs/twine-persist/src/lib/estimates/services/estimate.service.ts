@@ -8,11 +8,11 @@ import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimat
 // TODO: Prefix Twine?
 export class EstimateService /*extends CrudService*/ {
   constructor() {
-    this.estimates = [
+    /*this.estimates = [
       new EstimateDto("Estimate 2", "Joe Estimator", new Date(2019, 7, 18)),
       new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
       new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))
-    ];
+    ];*/
   }
   
   get(): EstimateDto[] {
