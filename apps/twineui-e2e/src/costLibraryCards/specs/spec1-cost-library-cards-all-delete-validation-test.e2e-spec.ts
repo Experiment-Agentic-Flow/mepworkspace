@@ -5,7 +5,7 @@ import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.uti
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("Cost library tile - Delete all Existing Cost Library", () => {
+describe("Delete all the existing cost libraries", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -17,7 +17,11 @@ describe("Cost library tile - Delete all Existing Cost Library", () => {
 
   it("Test01 - The user should be able to delete all the existing cost libraries except the Sample Cost Library", async () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    expect(await costLibraryCardsPage.retrieveCount()).toBe(1);
+    expect(await costLibraryCardsPage.getCLCardsCount()).toBe(1);
+  });
+
+  it("Test02 - Ensure the presence of Sample Cost Library", async () => {
+    expect(await costLibraryCardsPage.isSampleCostLibraryDisplayed()).toBe(true);
   });
 
 });
