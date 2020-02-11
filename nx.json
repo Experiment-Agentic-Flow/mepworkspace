@@ -110,6 +110,9 @@
     "schedule-items": {
       "tags": []
     },
+    "twine-estimate": {
+      "tags": []
+    },
     "prodesign": {
       "tags": []
     },
@@ -118,6 +121,6 @@
     },
     "designsuite-libraries": {
       "tags": []
-    }
+    }    
   }
 }

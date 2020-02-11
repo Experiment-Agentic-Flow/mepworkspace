@@ -22,10 +22,7 @@
             "main": "apps/hcui/src/main.ts",
             "polyfills": "apps/hcui/src/polyfills.ts",
             "tsConfig": "apps/hcui/tsconfig.app.json",
-            "assets": [
-              "apps/hcui/src/favicon.ico",
-              "apps/hcui/src/assets"
-            ],
+            "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -43,9 +40,7 @@
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           },
           "configurations": {
@@ -136,31 +131,19 @@
             "polyfills": "apps/hcui/src/polyfills.ts",
             "tsConfig": "apps/hcui/tsconfig.spec.json",
             "karmaConfig": "apps/hcui/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "scripts": [],
-            "assets": [
-              "apps/hcui/src/favicon.ico",
-              "apps/hcui/src/assets"
-            ],
+            "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/hcui/tsconfig.app.json",
-              "apps/hcui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["apps/hcui/tsconfig.app.json", "apps/hcui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -190,9 +173,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/hcui-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -232,13 +213,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/authenticate/tsconfig.lib.json",
-              "libs/authenticate/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/authenticate/tsconfig.lib.json", "libs/authenticate/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -278,13 +254,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/estimates/tsconfig.lib.json",
-              "libs/estimates/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/estimates/tsconfig.lib.json", "libs/estimates/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -325,13 +296,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/takeoff/tsconfig.lib.json",
-              "libs/takeoff/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/takeoff/tsconfig.lib.json", "libs/takeoff/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -354,13 +320,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/drawings/tsconfig.lib.json",
-              "libs/drawings/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/drawings/tsconfig.lib.json", "libs/drawings/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -383,13 +344,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/ticksheet/tsconfig.lib.json",
-              "libs/ticksheet/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/ticksheet/tsconfig.lib.json", "libs/ticksheet/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -423,13 +379,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/persist/tsconfig.lib.json",
-              "libs/persist/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/persist/tsconfig.lib.json", "libs/persist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -455,9 +406,7 @@
               "libs/devextreme-test-doubles/tsconfig.lib.json",
               "libs/devextreme-test-doubles/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -475,22 +424,15 @@
             "tsConfig": "libs/closeout/tsconfig.spec.json",
             "karmaConfig": "libs/closeout/karma.conf.js",
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/closeout/tsconfig.lib.json",
-              "libs/closeout/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/closeout/tsconfig.lib.json", "libs/closeout/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -512,13 +454,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/summary/tsconfig.lib.json",
-              "libs/summary/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/summary/tsconfig.lib.json", "libs/summary/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -545,13 +482,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/schedule-items/tsconfig.lib.json",
-              "libs/schedule-items/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/schedule-items/tsconfig.lib.json", "libs/schedule-items/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -578,13 +510,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/sockets/tsconfig.lib.json",
-              "libs/sockets/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/sockets/tsconfig.lib.json", "libs/sockets/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -607,13 +534,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/adminpicklist/tsconfig.lib.json",
-              "libs/adminpicklist/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/adminpicklist/tsconfig.lib.json", "libs/adminpicklist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -635,13 +557,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/picklist/tsconfig.lib.json",
-              "libs/picklist/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/picklist/tsconfig.lib.json", "libs/picklist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -663,13 +580,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/share/tsconfig.lib.json",
-              "libs/share/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/share/tsconfig.lib.json", "libs/share/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -693,10 +605,7 @@
             "main": "apps/twineui/src/main.ts",
             "polyfills": "apps/twineui/src/polyfills.ts",
             "tsConfig": "apps/twineui/tsconfig.app.json",
-            "assets": [
-              "apps/twineui/src/favicon.ico",
-              "apps/twineui/src/assets"
-            ],
+            "assets": ["apps/twineui/src/favicon.ico", "apps/twineui/src/assets"],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -801,9 +710,7 @@
             "polyfills": "apps/twineui/src/polyfills.ts",
             "tsConfig": "apps/twineui/tsconfig.spec.json",
             "karmaConfig": "apps/twineui/karma.conf.js",
-            "styles": [
-              "apps/twineui/src/styles.css"
-            ],
+            "styles": ["apps/twineui/src/styles.css"],
             "scripts": [],
             "assets": [
               "apps/twineui/src/favicon.ico",
@@ -846,9 +753,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/twineui-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -982,9 +887,7 @@
             "polyfills": "apps/oldtwine/src/polyfills.ts",
             "tsConfig": "apps/oldtwine/tsconfig.spec.json",
             "karmaConfig": "apps/oldtwine/karma.conf.js",
-            "styles": [
-              "apps/oldtwine/src/styles.css"
-            ],
+            "styles": ["apps/oldtwine/src/styles.css"],
             "scripts": [],
             "assets": [
               "apps/oldtwine/src/favicon.ico",
@@ -1027,9 +930,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/oldtwine-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -1468,6 +1369,31 @@
           "styleext": "scss"
         }
       }
+    },
+    
+    "twine-estimate": {
+      "projectType": "library",
+      "root": "libs/twine-estimate",
+      "sourceRoot": "libs/twine-estimate/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/twine-estimate/tsconfig.lib.json", "libs/twine-estimate/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/twine-estimate/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/twine-estimate/src/test.ts",
+            "tsConfig": "libs/twine-estimate/tsconfig.spec.json",
+            "karmaConfig": "libs/twine-estimate/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     },
     "prodesign": {
       "projectType": "application",
