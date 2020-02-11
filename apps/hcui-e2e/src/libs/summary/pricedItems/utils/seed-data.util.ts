@@ -25,7 +25,7 @@ export class SeedDataUtils {
 
   private httpService = new HttpService();
 
-  async login() {
+  async setAuthorisationHeaders() {
     const authInfo = await getAuthInfo();
     this.httpService.headers['Authorization'] = `Bearer ${authInfo.accessToken}`;
   }
@@ -38,7 +38,6 @@ export class SeedDataUtils {
     const uploadedDrawingId = await this.drawingUpload(estimate.id, drawingName, absolutePathToDrawing, 2);
     estimateDrawingIds.push(uploadedDrawingId);
     return estimateDrawingIds;
-    //await this.uploadTakeoff(estimate.id, uploadedDrawingId, path.basename(drawingName), data);
   }
 
   async createEstimateUploadDrawings(estimateName: string, estimateId: string, drawingNames: string[]): Promise<{ estimateId: string, drawingIds: string[] }> {
@@ -141,10 +140,6 @@ export class SeedDataUtils {
       takeoffItems[i].drawingName = drawingName;
       takeoffItems[i].catalog = 'e2e';
       takeoffItems[i].id = Guid.create().toString();
-      takeoffItems[i].isValid = false;
-      takeoffItems[i].customItem = false;
-      takeoffItems[i].version = 0;
-      takeoffItems[i].jobItem = false;
 
       await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
         groupId: drawingId,
@@ -200,7 +195,7 @@ export class SeedDataUtils {
   async setEstimateUpAndUploadTakeoff(estimateName: string, drawingNames: string[], takeoffs): Promise<void> {
     const estimatesPage = new EstimatesPage();
 
-    await this.login();
+    await this.setAuthorisationHeaders();
     const estimateInfo = await this.createEstimateUploadDrawings(estimateName, '0001', drawingNames);
 
     await browser.refresh();
@@ -212,6 +207,28 @@ export class SeedDataUtils {
 
     for (let drawingIndex = 0; drawingIndex <= estimateInfo.drawingIds.length - 1; drawingIndex++) {
       await this.uploadTakeoff(estimateInfo.estimateId, estimateInfo.drawingIds[drawingIndex], drawingNames[drawingIndex], takeoffs[drawingIndex]);
+    }
+  }
+
+  async createEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems): Promise<void> {
+    await this.setAuthorisationHeaders();
+    const estimate = await this.createEstimate(estimateName, '0001');
+
+    console.log(`Uploading ${takeoffItems.length} takeoff items...`);
+
+    for (let i = 0; i < takeoffItems.length; i++) {
+      takeoffItems[i].estimateId = estimate.id;
+      takeoffItems[i].drawingName = 'No Drawing';
+      takeoffItems[i].catalog = 'e2e';
+      takeoffItems[i].id = Guid.create().toString();
+   
+      await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
+        groupId: estimate.id,
+        itemId: takeoffItems[i].id,
+        auditType: 'composite',
+        primaryPayload: 'null',
+        secondaryPayload: JSON.stringify(takeoffItems[i])
+      })
     }
   }
 }
