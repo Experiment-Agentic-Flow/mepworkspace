@@ -3,7 +3,7 @@ import { CostTypeVM } from "./costtype";
 import { WbsVM } from "./wbs";
 import { CostDto } from "../dto/cost";
 import { WbsTypeVM } from "./wbstype";
-
+import '../../../../../libs/twine-libraries/src/lib/components/extensions/ArrayExtensions';
 export class CostVM {
     code: string;
     conversion: number;
@@ -46,7 +46,7 @@ export class CostVM {
           //@ts-ignore
             const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory == true);
             if (jccWbsType && jccWbsType.wbses)
-                vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id == dto.jobCostCategoryId);
+                vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
         }
 
         if (dto.costCenterId && costCenters) {
@@ -64,6 +64,7 @@ export class CostVM {
 
         return vm;
     }
+    
 }
 
 export enum AdjustmentMethod {
