@@ -16,7 +16,6 @@ describe("Cost library tile - Newly created CL State Validation", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await costLibraryCardsPage.clickAddCostLibraryButton();
     await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
@@ -25,13 +24,14 @@ describe("Cost library tile - Newly created CL State Validation", () => {
   afterEach(async () => {
     await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
     await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await browser.sleep(2000);
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
     await browser.sleep(2000);
   });
 
   it("Test01 - Ok button on the Confirm Delete CL should not be enabled upon typing something other than 'delete'", async () => {
-    await browser.sleep(2000);
+    await browser.sleep(4000);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
     expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
   });
@@ -63,6 +63,7 @@ describe("Cost library tile - Newly created CL State Validation", () => {
   });
 
   it("Test07 - Pressing the enter key after typing 'delete' into the type delete text input field should delete the WBS Table", async () => {
+    await browser.sleep(2000);
     await costLibraryCardsPage.deleteCLByPressingEnterKeyAfterTypingInDeleteText();
     expect(await costLibraryCardsPage.getListOfCLTiles()).not.toContain(CLCreationGlobals.costLibraryName);
   });
