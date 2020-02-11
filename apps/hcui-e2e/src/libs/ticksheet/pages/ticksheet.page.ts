@@ -27,7 +27,7 @@ export class TicksheetPage {
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
-  cancelEditButton = browser.element(by.id('btnCancelEdit'));
+  cancelEditTakeoffButton = browser.element(by.id('btnCancelNewTakeoff'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
   cancelTakeoffButton = browser.element(by.id('btnCancelNewTakeoff'));
 
@@ -59,7 +59,7 @@ export class TicksheetPage {
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
   itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
-  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
+  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
@@ -268,8 +268,8 @@ export class TicksheetPage {
   }
 
   async clickCancelEditTakeoffButton(): Promise<void> {
-    await browserWaitUntilElementIsClickable(this.cancelEditButton, 120000);
-    await this.cancelEditButton.click();
+    await browserWaitUntilElementIsClickable(this.cancelEditTakeoffButton, 120000);
+    await this.cancelEditTakeoffButton.click();
   }
 
   async clickEndTakeoffButton(): Promise<void> {
