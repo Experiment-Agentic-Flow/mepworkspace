@@ -11,6 +11,7 @@
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "add": "ADD",
   "app": {
     "signOut": "Sign Out",
     "collapseNav": "Collapse the Navigation panel",
@@ -156,7 +157,7 @@
       "CostTypeCantChangeWarningParagraph": "Changing the selected cost type is not supported as item in one or more of your cost libraries are currently referencing it.",
       "deleteText": "Type \"{{value}}\" to confirm "
     },
-    "costTypeTemplate":{
+    "costTypeTemplate": {
       "labor": "Labor",
       "equipment": "Equipment",
       "material": "Material",
@@ -374,5 +375,15 @@
   },
   "filterCondition": {
     "value": "Value"
+  },
+  "estimates": {
+    "estimate": {
+      "addEstimateItem": {
+        "addItemToEstimate": "Add Item To Estimate",
+        "takeOffItems": "Takeoff Items ({{count}})",
+        "attributes": "Attributes ({{count}})",
+        "addAttribute": "Add Attribute"
+      }
+    }
   }
 }
