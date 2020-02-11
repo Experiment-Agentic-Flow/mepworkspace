@@ -176,7 +176,7 @@ export class AppPage {
       .click();
   }
 
-   selectManufacturer(selectedNumer: number) {
+   getManufacturer(selectedNumer: number) {
     return this.getTreeViewItem()
       .get(selectedNumer)
   }
