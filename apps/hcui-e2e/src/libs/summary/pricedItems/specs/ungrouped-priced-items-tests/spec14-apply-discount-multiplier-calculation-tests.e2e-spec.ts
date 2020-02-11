@@ -1,6 +1,6 @@
 import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
-import { deleteAllEstimates, deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { deleteEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { SeedDataUtils } from "../../utils/seed-data.util";
 import { EstimatesPage } from "../../../../estimates/pages/estimates.page";
@@ -8,7 +8,6 @@ import { TakeoffPage } from "../../../../takeoff/pages/takeoff.page";
 import { formatNumber } from "@angular/common";
 import { calculateProjectTotal } from "../../utils/calculations-helper.util";
 import { browser } from "protractor";
-import { deleteLocalStorageGridUserStateKey } from "../../utils/local-storage-helper.util";
 
 describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculation Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -27,13 +26,13 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1.000,
-            unitLabor: 1.027,
-            netPrice: 2999.99
+            unitLabor: 1.185,
+            netPrice: 17.80
         },
         {
             id: '1',
@@ -42,13 +41,13 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
+            unitLabor: 1.185,
             discountMultiplier: 1.000,
-            netPrice: 2999.99
+            netPrice: 17.80
         },
         {
             id: '2',
@@ -57,13 +56,13 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '4',
             quantity: 129.00,
-            unitPrice: 4589.99,
-            unitLabor: 2.333,
+            unitPrice: 60.65,
+            unitLabor: 3.630,
             discountMultiplier: 1.000,
-            netPrice: 4589.99
+            netPrice: 60.65
         },
         {
             id: '3',
@@ -75,10 +74,10 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             itemName: 'VIC 10 90 Elbow',
             sizeId: '2',
             quantity: 2.00,
-            unitPrice: 49.99,
-            unitLabor: 0.250,
+            unitPrice: 120.50,
+            unitLabor: 0.683,
             discountMultiplier: 1.000,
-            netPrice: 49.99
+            netPrice: 120.50
         },
         {
             id: '4',
@@ -91,10 +90,10 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 56.00,
-            unitPrice: 0.00,
-            discountMultiplier: null,
-            netPrice: 0.00,
-            unitLabor: 0.333,
+            unitPrice: 186.00,
+            discountMultiplier: 1.000,
+            netPrice: 186.00,
+            unitLabor: 0.690,
         },
         {
             id: '5',
@@ -102,14 +101,15 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             systemName: 'Chilled Water (Return)',
             materialName: 'Ductile Iron',
             manufacturerName: 'Victaulic',
+            vendor:'',
             itemType: 'Tee',
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 45.00,
-            unitPrice: 0.00,
-            discountMultiplier: null,
-            netPrice: 0.00,
-            unitLabor: 0.333,
+            unitPrice: 186.00,
+            discountMultiplier: 1.000,
+            netPrice: 186.00,
+            unitLabor: 0.690,
         }]
 
     beforeAll(async (done) => {
