@@ -46,7 +46,7 @@ fdescribe('Element Selector Advanced', async () => {
 
   // BUTTONS
   it(' Test if tab working from cancel buttons', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
@@ -61,25 +61,25 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if Place button is enabled when one item is soft-selected and the others are selected', async () => {
-    const selectFirstManufatcurer = page.selectManufacturer(0);
+    const selectFirstManufatcurer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufatcurer);
 
     await selectFirstManufatcurer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectFirstItemFromPropertiesTableList = await page.selectItemFromPropertiesTableList(dxListItem, 0, 0);
+    const selectFirstItemFromPropertiesTableList = page.selectItemFromPropertiesTableList(dxListItem, 0, 0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstItemFromPropertiesTableList);
 
     await selectFirstItemFromPropertiesTableList.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondItemFromPropertiesTableList = await page.selectItemFromPropertiesTableList(dxListItem, 1, 0);
+    const selectSecondItemFromPropertiesTableList =  page.selectItemFromPropertiesTableList(dxListItem, 1, 0);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondItemFromPropertiesTableList);
 
     await selectSecondItemFromPropertiesTableList.click();
@@ -128,7 +128,7 @@ fdescribe('Element Selector Advanced', async () => {
 
   // ALERTS
   it('Display noData warning with correct icon', async () => {
-    const fittingsFilter = await page.getFittingsFilter()
+    const fittingsFilter =  page.getFittingsFilter()
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
     await fittingsFilter.click();
@@ -140,13 +140,13 @@ fdescribe('Element Selector Advanced', async () => {
     await selectSecondItem.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectThirdManufacturer = page.selectManufacturer(2);
+    const selectThirdManufacturer = page.getManufacturer(2);
     await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
 
     await selectThirdManufacturer.click();
@@ -178,13 +178,13 @@ fdescribe('Element Selector Advanced', async () => {
     await selectSecondItem.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectThirdManufacturer = page.selectManufacturer(2);
+    const selectThirdManufacturer = page.getManufacturer(2);
     await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
 
     await selectThirdManufacturer.click();
@@ -500,7 +500,7 @@ fdescribe('Element Selector Advanced', async () => {
         .getAttribute(classAttribute)
     ).toContain(softselection);
 
-    const selectThirdManufacturer = page.selectManufacturer(2);
+    const selectThirdManufacturer = page.getManufacturer(2);
     await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
 
     await selectThirdManufacturer.click();
@@ -544,13 +544,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if soft selection is made both from left to right and right to left on lists', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -579,13 +579,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if searched value does not exist in list a red border will appear', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -607,13 +607,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if there are no results after search', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -641,13 +641,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if there is a single option in list after search and press enter to select that option it must be displayed in searchBox with font-weight bold', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -681,13 +681,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if clear button from list resets the content of the list and deletes the value from list searchBox', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0); //??????
+    const selectFirstManufacturer = page.getManufacturer(0); //??????
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -728,13 +728,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if filtering after search is working properly', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -782,7 +782,7 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Check if when a node from manufacturer tree is selected there are leaves', async () => { //?????
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
@@ -884,13 +884,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('check if we selected an item from tree it has blue-mid background color', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -905,13 +905,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Check if we select something and the we press clear button the selection will be reset', async () => { //????
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -939,13 +939,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Check if selected item has a font weight bold', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -964,13 +964,13 @@ fdescribe('Element Selector Advanced', async () => {
 
   // GENERAL FLOW
   it('Test if when we select an item from last list there is a soft-selected item in the previous list and there are filtered items in the other lists', async () => {
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();
@@ -1000,13 +1000,13 @@ fdescribe('Element Selector Advanced', async () => {
   });
 
   it('Test if you search for a disabled item', async () => { //????
-    const selectFirstManufacturer = page.selectManufacturer(0);
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
     await browser.driver.sleep(defaultTime);
 
-    const selectSecondManufacturer = page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
 
     await selectSecondManufacturer.click();

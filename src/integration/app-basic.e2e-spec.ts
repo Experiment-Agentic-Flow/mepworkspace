@@ -152,10 +152,10 @@ describe('Element Selector Basic', async () => {
   });
 
   it('Should check if the value selected appears in the text box', async () => {
-    await page.selectManufacturer(1);
+    await page.getManufacturer(1);
     await browser.driver.sleep(sleepTime);
 
-    await page.selectManufacturer(2);
+    await page.getManufacturer(2);
     await browser.driver.sleep(sleepTime);
 
     const selectionText = await page
