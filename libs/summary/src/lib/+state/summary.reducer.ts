@@ -43,7 +43,7 @@ export const initialState: SummaryState = {
 
 export function summaryReducer(state: SummaryState = initialState, action: SummaryAction | RouterNavigatedAction): SummaryState {
   switch (action.type) {
-    case SummaryActionTypes.RefreshPageOnSave:
+    case SummaryActionTypes.SaveAndRefreshPage:
     case SummaryActionTypes.LoadSummary: {
       state = {
         ...state,

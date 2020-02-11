@@ -87,7 +87,7 @@ describe('Priced items component', () => {
       updatePricedItemVendor() { },
       updateSelectedPricedItems() { },
       saveSummary() { },
-      refreshPageOnSave() {}
+      saveAndRefreshPage() {}
     };
 
 
@@ -1633,8 +1633,7 @@ describe('Priced items component', () => {
     stateService.isLuckinsPriceUpdateSuccess$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    const spyOnSaveSummary = spyOn(summaryFacade, 'saveSummary');
-    const spyOnRefreshPage = spyOn(summaryFacade, 'refreshPageOnSave');
+    const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1642,8 +1641,7 @@ describe('Priced items component', () => {
 
     component.ngOnInit();
 
-    expect(spyOnRefreshPage).toHaveBeenCalled();
-    expect(spyOnSaveSummary).toHaveBeenCalled();
+    expect(spyOnSaveAndRefreshSummary).toHaveBeenCalled();
   });
 
   it('should not save and refresh summary when there is a UK license and isLuckinsPriceUpdateSuccess$ is false', () => {
@@ -1652,8 +1650,7 @@ describe('Priced items component', () => {
     stateService.isLuckinsPriceUpdateSuccess$ = of(false);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    const spyOnSaveSummary = spyOn(summaryFacade, 'saveSummary');
-    const spyOnRefreshPage = spyOn(summaryFacade, 'refreshPageOnSave');
+    const spyOnSaveAndRefreshSummary = spyOn(summaryFacade, 'saveAndRefreshPage');
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1661,7 +1658,6 @@ describe('Priced items component', () => {
 
     component.ngOnInit();
 
-    expect(spyOnRefreshPage).not.toHaveBeenCalled();
-    expect(spyOnSaveSummary).not.toHaveBeenCalled();
+    expect(spyOnSaveAndRefreshSummary).not.toHaveBeenCalled();
   });
 });

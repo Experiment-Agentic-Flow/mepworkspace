@@ -21,7 +21,7 @@ export enum SummaryActionTypes {
   RequestVendorQuote = '[Summary] Request Vendor Quote',
   RequestVendorQuoteSent = '[Summary] Request Vendor Quote Sent',
   RequestVendorQuoteError = '[Summary] Request Vendor Quote Error',
-  RefreshPageOnSave = '[Summary] Refresh Page On Save'
+  SaveAndRefreshPage = '[Summary] Save And Refresh Page'
 }
 
 
@@ -116,15 +116,15 @@ export class RequestVendorQuoteSent implements Action {
 
 //use this action to set summaryLoaded on false which activates the spinner
 //this is mainly used after a price update is done for UK
-export class RefreshPageOnSave implements Action {
-  readonly type = SummaryActionTypes.RefreshPageOnSave;
+export class SaveAndRefreshPage implements Action {
+  readonly type = SummaryActionTypes.SaveAndRefreshPage;
   constructor() {}
 }
 
 export type SummaryAction = LoadSummary | SummaryLoaded | SummaryLoadError | UpdatePricedItemDiscountMultiplier |
   BulkUpdatePricedItemDiscountMultiplier | UpdatePricedItemNetPrice| UpdatePricedItemLaborHours | UpdateSelectedPricedItems |
   SaveSummary | SummarySaved | SummarySaveError | ApplyPricingUpdate | ApplyPricingUpdateSuccess | ApplyPricingUpdateError | UpdatePricedItemVendor |
-  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | RefreshPageOnSave;
+  RequestVendorQuote | RequestVendorQuoteSent | RequestVendorQuoteError | SaveAndRefreshPage;
 
 export const fromSummaryActions = {
   LoadSummary,
@@ -142,5 +142,5 @@ export const fromSummaryActions = {
   RequestVendorQuote,
   RequestVendorQuoteSent,
   RequestVendorQuoteError,
-  RefreshPageOnSave
+  SaveAndRefreshPage
 };

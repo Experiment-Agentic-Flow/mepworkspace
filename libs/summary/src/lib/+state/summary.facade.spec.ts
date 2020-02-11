@@ -12,7 +12,7 @@ import {
   SaveSummary,
   ApplyPricingUpdate,
   UpdatePricedItemVendor,
-  RefreshPageOnSave} from './summary.actions';
+  SaveAndRefreshPage } from './summary.actions';
 import { of, EMPTY } from 'rxjs';
 
 
@@ -216,14 +216,14 @@ describe('SummaryFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(new UpdatePricedItemVendor({ ids: ['id'], vendor: "Sears"}));
   });
 
-  it('refreshPageOnSave should dispatch a RefreshPageOnSave action', () => {
+  it('saveAndRefreshPage should dispatch a SaveAndRefreshPage action', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.refreshPageOnSave();
+    subject.saveAndRefreshPage();
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(new RefreshPageOnSave());
+    expect(action).toEqual(new SaveAndRefreshPage());
   });
 });
