@@ -1,11 +1,12 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, of } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, catchError } from 'rxjs/operators';
 import { SessionToken } from '../model/sessionToken.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
+import { Logout } from '../../+state/authenticate/actions/actions';
 
 @Injectable({
   providedIn: 'root'
