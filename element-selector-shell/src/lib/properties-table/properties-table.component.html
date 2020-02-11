@@ -15,6 +15,7 @@
       }}<span
         *ngIf="prop.translationKey.includes(diameter)"
         id="diameterSign{{ i }}"
+        class="center-icon"
       >
         {{ diameterSign }}</span
       >
@@ -74,9 +75,14 @@
     </dx-list>
     <dx-tooltip
       target="#diameterSign{{ i }}"
-      showEvent="dxhoverstart"
-      hideEvent="dxhoverend"
+      [showEvent]="{ name: 'dxhoverstart', delay: 200 }"
+      [hideEvent]="{ name: 'dxhoverend' }"
+      position="top"
     >
+      <dxo-animation
+        [show]="{ type: 'fade', from: 0, to: 1, duration: 200 }"
+        [hide]="{ type: 'fade', to: 0, duration: 200 }"
+      ></dxo-animation>
       <div class="tooltip-style">
         {{ t('diameter') }}
       </div>
