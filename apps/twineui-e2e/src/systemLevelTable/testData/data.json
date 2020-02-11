@@ -2,10 +2,8 @@
 
   "expandCollapseIcons": {
     "collapseIcon": "ticons ticons-chevron_down"
-  }
+  }, 
 
-}
-{
   "expectedText": {
     "sectionHeader": "SYSTEM-LEVEL TABLES",
     "newTableButtonText": "NEW TABLE",
@@ -61,4 +59,5 @@
     "title": "Cannot Delete WBS System-Level Table",
     "description": "The selected Work Breakdown Structure (WBS) system-level table is currently being used by a Cost Library and cannot be deleted."
   }
+  
 }

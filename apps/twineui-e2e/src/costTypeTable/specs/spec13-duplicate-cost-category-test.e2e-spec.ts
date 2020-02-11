@@ -14,8 +14,8 @@ describe("Verify the duplicate functionality", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.clickOnCostTypes();
-    await systemLevelTablePage.clickOnCostTypeTableSubMenu();
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable();
   });
 
   afterAll(async () => {
@@ -36,17 +36,23 @@ describe("Verify the duplicate functionality", () => {
   it("Test03 - Duplicated cost category should be displayed by mentioning copy of [cost category name]", async () => {
     await costTypeTablePage.verifyTheDetailsOfDuplicatedCostCategory();
     expect(await CostTypeTableGlobals.existingCostCategoryNameOfLast).toBe('Copy of ' + CostTypeTableGlobals.existingCostCategoryName);
+  });
+
+  it("Test04 - Duplicated cost category should be displayed with the same cost type value", async () => {
     expect(await CostTypeTableGlobals.existingCostTypeNameLast).toBe(CostTypeTableGlobals.existingCostTypeNameFirst);
   });
 
-  it("Test04 - Verify the row count is increased by one after duplicating the existing duplicated cost category", async () => {
+  it("Test05 - Verify the row count is increased by one after duplicating the existing duplicated cost category", async () => {
     await costTypeTablePage.verifyTheCountAfterDuplicatingAnAlreadyDuplicatedCostCategory();
     expect(await CostTypeTableGlobals.costCategoryRowCountAfterAdditionDeletionDuplication).toEqual(CostTypeTableGlobals.costCategoryRowCountBeforeAdditionDeletionDuplication + 1);
   }); 
 
-  it("Test05 - Duplicating an already duplicated cost category row should be displayed by mentioning copy [number] of [cost category name]", async () => {
+  it("Test06 - Duplicating an already duplicated cost category row should be displayed by mentioning copy [number] of [cost category name]", async () => {
     await costTypeTablePage.verifyTheDetailsOfDuplicatedCostCategory();
     expect(await CostTypeTableGlobals.existingCostCategoryNameOfLast).toBe('Copy 1 of ' + CostTypeTableGlobals.existingCostCategoryName);
+  });
+
+  it("Test07 - Duplicated cost category should be displayed with the same cost type value", async () => {
     expect(await CostTypeTableGlobals.existingCostTypeNameLast).toBe(CostTypeTableGlobals.existingCostTypeNameFirst);
   });
 

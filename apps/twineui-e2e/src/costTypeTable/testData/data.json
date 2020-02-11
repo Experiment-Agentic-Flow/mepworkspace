@@ -1,3 +1,4 @@
+
 {
   "textInput": {
     "twoChar": "CC"
@@ -33,14 +34,15 @@
     ],
     "equipment": "Equipment",
     "equipmentAttributeText": "ticons ticons-equipment_cost",
+    "breadcrumbCTTableName": "COST TYPE TABLE",
     "deleteText": "Delete",
-    "duplicateText": "Duplicate"
+    "duplicateText": "Duplicate",
+    "moreMenu": [
+      "Duplicate",
+      "Delete"
+    ]
+  },
+  "snackBarText": {
+    "costCategoryDeleted": "Cost type successfully deleted"
   }
-}
-{
-
-  "expectedText": {
-    "breadcrumbCTTableName": "COST TYPE TABLE"
-  }
-
 }
