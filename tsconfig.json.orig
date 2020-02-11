@@ -1,0 +1,54 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "downlevelIteration": true,
+    "target": "es5",
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
+    "baseUrl": ".",
+    "paths": {
+      "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "@hcworkspace/authenticate": ["libs/authenticate/src/index.ts"],
+      "@hcworkspace/estimates": ["libs/estimates/src/index.ts"],
+      "@hcworkspace/license": ["libs/license/src/index.ts"],
+      "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
+      "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
+      "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
+      "@hcworkspace/ticksheet": ["libs/ticksheet/src/index.ts"],
+      "@hcworkspace/persist": ["libs/persist/src/index.ts"],
+      "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
+      "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
+      "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
+      "@hcworkspace/summary": ["libs/summary/src/index.ts"],
+      "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
+      "@hcworkspace/picklist": ["libs/picklist/src/index.ts"],
+      "@hcworkspace/share": ["libs/share/src/index.ts"],
+      "@hcworkspace/twine-persist": ["libs/twine-persist/src/index.ts"],
+      "@hcworkspace/twine-libraries": ["libs/twine-libraries/src/index.ts"],
+      "@hcworkspace/ui-common": ["libs/ui-common/src/index.ts"],
+      "@hcworkspace/utils-common": ["libs/utils-common/src/index.ts"],
+      "@hcworkspace/logger": ["libs/logger/src/index.ts"],
+      "@hcworkspace/command-broker": ["libs/command-broker/src/index.ts"],
+      "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
+      "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
+      "@hcworkspace/mepauthenticate": ["libs/mepauthenticate/src/index.ts"],
+      "@hcworkspace/canvas": ["libs/canvas/src/index.ts"],
+      "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
+      "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
+      "@hcworkspace/ipaddress": ["libs/ipaddress/src/index.ts"],
+      "@hcworkspace/gainsight": ["libs/gainsight/src/index.ts"],
+      "@hcworkspace/schedule-items": ["libs/schedule-items/src/index.ts"],
+<<<<<<< HEAD
+      "@hcworkspace/designsuite-libraries": ["libs/designsuite-libraries/src/index.ts"]
+=======
+      "@hcworkspace/twine-estimate": ["libs/twine-estimate/src/index.ts"]
+>>>>>>> fcf709976d45186086076c5368501efe6053f284
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

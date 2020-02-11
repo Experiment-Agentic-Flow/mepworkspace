@@ -14,7 +14,6 @@ import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { of } from 'rxjs';
-import { ɵpatchComponentDefWithScope } from '@angular/core';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -22,16 +21,19 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 describe('WbsItemsContainerComponent', () => {
   let component: WbsItemsContainerComponent;
   let fixture: ComponentFixture<WbsItemsContainerComponent>;
-  let wbsService: WbsService;
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
-        return of([]);
+        return of(undefined);
       },
       get createdId$() {
-        return of([]);
+        return of(undefined);
       },
-      clearCreatedWbsItem: () => {}
+      get getUpdated$() {
+        return of(undefined);
+      },
+      clearCreatedWbsItem: () => {},
+      clearUpdatedWbsItem: () => {}
     };
     TestBed.configureTestingModule({
       imports: [

@@ -12,8 +12,8 @@ export const environment = {
     licenseURI : "https://dev-services.trimbleplatform.ninja/licenses",
     estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
     consumerURI : "https://dev-services.trimbleplatform.ninja/estimates/consumer",
-    picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist/v2",
-    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system/v2",
+    picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist",
+    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system",
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
     takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
@@ -28,7 +28,7 @@ export const environment = {
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
 
-    scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem/v1",
+    scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",

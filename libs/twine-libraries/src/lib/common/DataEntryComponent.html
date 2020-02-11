@@ -37,7 +37,9 @@
             [searchProvider]="logic.autoCompleteProvider"
             [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
             (suggestionSelected)="logic.onSuggestionSelected($event)"
-            (suggestionEntered)="logic.onSuggestionEntered($event)">
+            (suggestionEntered)="logic.onSuggestionEntered($event)"
+            [isBubbleErrorToolTip]="logic.isBubbleErrorToolTip"
+            >
         </auto-complete>
     </div>
 </div>

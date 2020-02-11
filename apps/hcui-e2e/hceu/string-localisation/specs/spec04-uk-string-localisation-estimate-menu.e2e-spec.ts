@@ -6,18 +6,19 @@ import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { stringLocalisationData } from "../../../test-data/localisation/string-localisation-data";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Verify UK string localisation in estimate menu ', () => {
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   const estimateName = generateUniqueName('UK string localisation estimate menu');
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await systemsPage.clickBeginTakeoffButton();
+    await secondaryNavigationPage.clickTakeoffLink();
     done();
   });
 

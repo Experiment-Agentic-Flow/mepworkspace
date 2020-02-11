@@ -11,6 +11,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -25,6 +26,12 @@ class MepSystemHostListDoubleComponent {
   @Input() systemsForEstimate;
   @Input() tenantPicklistsForEstimate;
   @Input() inAddMode;
+  @Input() selectedScheduleItems;
+}
+
+@Component({ selector: 'mep-assign-schedule', template: '' })
+class AssignScheduleDoubleComponent {
+ 
 }
 
 @Directive({
@@ -50,6 +57,12 @@ class BusyStubDirective {
 @Component({ template: '' })
 class FakeComponent { }
 
+const scheduleItemsFacadeStub = <any>{
+  SelectedScheduleItems$: of([]),
+  unassignedScheduleItems$: of([]),
+  resetUnassignedScheduleItems: () => {}
+}
+
 describe('PicklistComponent', () => {
 
   let router: Router;
@@ -64,7 +77,9 @@ describe('PicklistComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
-        DevextremeTestDoublesModule, TranslocoTestingModule, RouterTestingModule.withRoutes(routes)
+        DevextremeTestDoublesModule, 
+        TranslocoTestingModule, 
+        RouterTestingModule.withRoutes(routes)
       ],     
       providers: [
         { provide: ColorSelectorService, useValue: { } },
@@ -82,9 +97,10 @@ describe('PicklistComponent', () => {
           useValue: {
             menuItems$: of([])
           } 
-        }
+        },
+        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
-      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent],
+      declarations: [ PicklistComponent, MeppicklistDoubleComponent, MepSystemHostListDoubleComponent, BusyStubDirective, RouterLinkDirectiveStub, FakeComponent, AssignScheduleDoubleComponent],
     }).compileComponents();
 
     router = TestBed.get(Router);
@@ -146,6 +162,65 @@ describe('PicklistComponent', () => {
 
     component.onDeleteSystemForEstimate('pkp');
     expect(pickListFacade.deleteSystem).toHaveBeenCalled();
+
+  })
+
+  describe('Begin Takeoff Button', () => {
+    it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]); // no unassigned schedule items
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}]; // has system
+      fixture.componentInstance.canAddNewSystem$ = of(true); // saving/deleting done
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled if the estimate has unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([{}]); // HAS unassigned schedule items
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
+      fixture.componentInstance.canAddNewSystem$ = of(true);
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
+    });
+
+    it('should be disabled if the estimate has no system(s)', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]);
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = []; // has NO system(s)
+      fixture.componentInstance.canAddNewSystem$ = of(true);
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
+    });
+
+    it('should be disabled if the estimate is saving/deleting', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]);
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
+      fixture.componentInstance.canAddNewSystem$ = of(false); // saving/deleting NOT done
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
+    });
 
   })
 

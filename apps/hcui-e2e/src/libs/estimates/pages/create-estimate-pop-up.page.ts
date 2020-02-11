@@ -27,10 +27,10 @@ export class CreateEstimatePopUpPage {
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
+    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
     getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[class="dx-item dx-radiobutton"]')) }
-    submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
-
+    
     async getSelectedLaborUnit(): Promise<string> {
         return await this.selectedLaborUnit.getAttribute('value');
     }

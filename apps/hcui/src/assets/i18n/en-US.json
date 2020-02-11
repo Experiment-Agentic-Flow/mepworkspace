@@ -23,6 +23,7 @@
     "idNumberJob": "ID number for job (optional)",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
+    "scheduleItems": "Schedule Items",
     "systems": "Systems",
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
@@ -94,7 +95,8 @@
     },
     "grouping": {
       "addGrouping": "Add grouping...",
-      "clear": "Clear"
+      "clear": "Clear",
+      "cleargroupingQuote": "Clear quote grouping"
     },
     "grid": {
       "search": "Search...",
@@ -148,7 +150,7 @@
     "title": "Define your systems",
     "noSystemsPlaceholder": "You don't have any systems yet. <br/> Click \"Add new system\" to add one to your estimate!",
     "description": "Systems are categories of work to be done on a project, such as \"Chilled water\" or \"Sanitary vent\". Assign materials to be used in systems, and takeoffs will be color-coded by the system of the material you've selected.",
-    "addSystem":  "Add system",
+    "addSystem": "Add system",
     "addThisSystem": "Add this system",
     "addNewSystem": "Add new system",
     "nextTakeOff": "Next: Begin Takeoff",
@@ -171,7 +173,8 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
-    "itemLists": "Item Lists"
+    "itemLists": "Item Lists",
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
@@ -200,7 +203,8 @@
     "itemTypePlaceholder": "Enter an item type",
     "loadError": "Schedule items could not be loaded",
     "saveError": "Schedule item could not be saved",
-    "exportScheduleItems": "Export schedule items"
+    "exportScheduleItems": "Export schedule items",
+    "enterOrTabToCreate": "Enter or tab to create"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -292,7 +296,7 @@
       "geRequiredMessage": "General Expense is a required value",
       "overheadMessage": "Overhead must be a number between 0.001 and 99.999"
     },
-    "rentalEquipmentTab":{
+    "rentalEquipmentTab": {
       "addRentalEquipment": "Add Rental Equipment",
       "descriptionPlaceholder": "Enter a description",
       "descriptionRequired": "Description is a required value",
@@ -321,7 +325,7 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes"
     }
-  },  
+  },
   "ticksheet": {
     "projectDrawings": "Project drawings",
     "noDrawing": "No drawing",
@@ -372,7 +376,7 @@
       "createSize": "Create Size",
       "sizeRequired": "Size is required"
     }
-  },  
+  },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
     "manageDrawingList": "Manage drawing list",
@@ -418,7 +422,7 @@
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance."
     }
-  }, 
+  },
   "breakdownFactoring": {
     "definingBreakdowns": "Defining Breakdowns",
     "addABreakdown": "Add a breakdown",
@@ -454,7 +458,7 @@
       "totalLaborFactor": "Total Labor Factor",
       "totalLaborHours": "Total Labor Hours"
     }
-  }, 
+  },
   "status": {
     "draft": "Draft",
     "lost": "Lost",
