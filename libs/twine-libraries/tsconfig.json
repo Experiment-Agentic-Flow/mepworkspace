@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["jasmine", "node"]
   },
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../twine-estimate/src/lib/containers/estimate/estimates/estimates.component.ts"]
 }
