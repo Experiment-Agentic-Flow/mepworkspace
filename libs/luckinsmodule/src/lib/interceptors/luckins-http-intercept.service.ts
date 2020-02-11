@@ -17,10 +17,12 @@ export class LuckinsHttpInterceptService implements HttpInterceptor {
       take(1),
       filter(([currentIp, companySettings]) => currentIp != null && companySettings != null),
       switchMap(([currentIp, companySettings]) => {
-        const regionSettings = companySettings.regionSettings as UKSettings;
         let customerIdentifier = '';
-        if (regionSettings && regionSettings.luckinsIdentifier.length > 0) {
-          customerIdentifier = regionSettings.luckinsIdentifier;
+        if (companySettings.regionSettings) {
+          const settings = companySettings.regionSettings as UKSettings;
+          if (settings.luckinsIdentifier && settings.luckinsIdentifier.length > 0) {
+            customerIdentifier = settings.luckinsIdentifier;
+          }
         }
 
         let finalRequest = request;
