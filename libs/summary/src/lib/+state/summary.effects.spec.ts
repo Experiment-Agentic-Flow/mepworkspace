@@ -20,7 +20,8 @@ import {
   SummarySaveError,
   ApplyPricingUpdate,
   ApplyPricingUpdateError,
-  ApplyPricingUpdateSuccess
+  ApplyPricingUpdateSuccess,
+  SaveAndRefreshPage
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -175,6 +176,39 @@ describe('SummaryEffects', () => {
 
       expect(toastSpy).toHaveBeenCalled();
 
+    });
+  });
+
+  describe('saveSummaryAndRefresh$', () => {
+    it('should call putSummary with summary from state on SaveAndRefreshPage', () => {
+      actions$ = hot('a', { a: new SaveAndRefreshPage() });
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      summaryService.putSummary = jasmine.createSpy('putSummary');
+
+      subject.saveSummaryAndRefresh$.subscribe();
+      getTestScheduler().flush();
+
+      expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
+    });
+
+    it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+
+      summaryService.putSummary = () => throwError('error loading priced items');
+
+      actions$ = hot('a', { a: new SaveAndRefreshPage() });
+
+      expect(subject.saveSummaryAndRefresh$).toBeObservable(
+        hot('a', { a: new SummarySaveError('error loading priced items') })
+      );
+
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 

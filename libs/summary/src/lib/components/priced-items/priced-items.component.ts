@@ -616,9 +616,8 @@ export class PricedItemsComponent implements OnDestroy {
       .pipe(filter(isLuckinsPriceUpdateSuccess => isLuckinsPriceUpdateSuccess))
       .pipe(take(1))
       .subscribe(() => {
-        // race condition shouldn't occur here as the reducer will always be called first
-        this.summaryFacade.refreshPageOnSave();
-        this.summaryFacade.saveSummary();
+        //save summary and refresh page in one action
+        this.summaryFacade.saveAndRefreshPage();
       });
   }
 

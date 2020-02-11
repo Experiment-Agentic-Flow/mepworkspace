@@ -1,4 +1,4 @@
-import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor, SummarySaved, RefreshPageOnSave } from './summary.actions';
+import { SummaryLoaded, UpdatePricedItemDiscountMultiplier, UpdatePricedItemNetPrice, UpdatePricedItemLaborHours, UpdateSelectedPricedItems, BulkUpdatePricedItemDiscountMultiplier, ApplyPricingUpdateSuccess, ApplyPricingUpdate, ApplyPricingUpdateError, LoadSummary, UpdatePricedItemVendor, SummarySaved, SaveAndRefreshPage } from './summary.actions';
 import { SummaryState, summaryReducer, initialState } from './summary.reducer';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PriceUpdateStatus } from '../models/price-update-status.enum';
@@ -447,11 +447,11 @@ describe('Summary Reducer', () => {
     expect(result.summaryLoaded).toEqual(true);
   })
 
-   it('should set summaryLoaded on false on RefreshPageOnSave', () => {
+   it('should set summaryLoaded on false on SaveAndRefreshPage', () => {
     const previousState = <any> {
       summaryLoaded: true
     };
-    const action = new RefreshPageOnSave();
+    const action = new SaveAndRefreshPage();
     const result = summaryReducer(previousState, action);
 
     expect(result.summaryLoaded).toEqual(false);
