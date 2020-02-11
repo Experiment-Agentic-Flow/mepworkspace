@@ -10,7 +10,7 @@ const jsonSystemLevelTableData = require('../testData/data.json');
 
 export class NavigateToSLTFromWBSUtil {
 
-  public async clickBreadcrumb(): Promise<void> {
+  public async clickBreadcrumb() {
     await wbsItemsPage.breadcrumb.click();
     await waitForTextToBePresentInElement(systemLevelTablePage.sectionHeader, jsonSystemLevelTableData.expectedText.sectionHeader);
     await browser.sleep(2000);

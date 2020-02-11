@@ -185,53 +185,57 @@ export class SearchPage {
   }
 
   async verifyColumnHeaders(userType: string) {
-    if (userType === "UK") {
+    var endLimit = 0;
+    var expectedColumnHeaders:string[]; 
+    var actualColumnHeaders:string[];
+    if (userType = "UK") {
       const expectedUKColumnHeaders = [searchData.columnHeaders.ukLuckinsHeaders.catalogueNumber,
-      searchData.columnHeaders.ukLuckinsHeaders.description,
-      searchData.columnHeaders.ukLuckinsHeaders.size,
-      searchData.columnHeaders.ukLuckinsHeaders.finish,
-      searchData.columnHeaders.ukLuckinsHeaders.price,
-      searchData.columnHeaders.ukLuckinsHeaders.per];
-      const actualUKColumnHeaders = [await this.itemGridHeaderColumn1.getText(),
-      await this.itemGridHeaderColumn2.getText(),
-      await this.itemGridHeaderColumn3.getText(),
-      await this.itemGridHeaderColumn4.getText(),
-      await this.itemGridHeaderColumn5.getText(),
-      await this.itemGridHeaderColumn6.getText()];
-      for (let i = 1; i < expectedUKColumnHeaders.length; i++) {
-        if (expectedUKColumnHeaders[i] === actualUKColumnHeaders[i]) {
-          return true;
-        }
-        else {
-          return false;
-        }
-      }
+        searchData.columnHeaders.ukLuckinsHeaders.description,
+        searchData.columnHeaders.ukLuckinsHeaders.size,
+        searchData.columnHeaders.ukLuckinsHeaders.finish,
+        searchData.columnHeaders.ukLuckinsHeaders.price,
+        searchData.columnHeaders.ukLuckinsHeaders.per];
+        const actualUKColumnHeaders = [await this.itemGridHeaderColumn1.getText(),
+        await this.itemGridHeaderColumn2.getText(),
+        await this.itemGridHeaderColumn3.getText(),
+        await this.itemGridHeaderColumn4.getText(),
+        await this.itemGridHeaderColumn5.getText(),
+        await this.itemGridHeaderColumn6.getText()];
+      endLimit = expectedUKColumnHeaders.length;
+      expectedColumnHeaders = expectedUKColumnHeaders;
+      actualColumnHeaders = actualUKColumnHeaders;
     }
     else if (userType = "US") {
       const expectedUSColumnHeaders = [searchData.columnHeaders.usBuildingDataHeaders.image,
-      searchData.columnHeaders.usBuildingDataHeaders.itemDescription,
-      searchData.columnHeaders.usBuildingDataHeaders.material,
-      searchData.columnHeaders.usBuildingDataHeaders.installMethod,
-      searchData.columnHeaders.usBuildingDataHeaders.productLine,
-      searchData.columnHeaders.usBuildingDataHeaders.itemType,
-      searchData.columnHeaders.usBuildingDataHeaders.manufacturer,
-      searchData.columnHeaders.usBuildingDataHeaders.units];
-      const actualUSColumnHeaders = [await this.itemGridHeaderColumn1.getText(),
-      await this.itemGridHeaderColumn2.getText(),
-      await this.itemGridHeaderColumn3.getText(),
-      await this.itemGridHeaderColumn4.getText(),
-      await this.itemGridHeaderColumn5.getText(),
-      await this.itemGridHeaderColumn6.getText(),
-      await browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(6).getText(),
-      await browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(7).getText()];
-      for (let i = 1; i < expectedUSColumnHeaders.length; i++) {
-        if (expectedUSColumnHeaders[i] === actualUSColumnHeaders[i]) {
-          return true;
-        }
-        else {
-          return false;
-        }
+        searchData.columnHeaders.usBuildingDataHeaders.itemDescription,
+        searchData.columnHeaders.usBuildingDataHeaders.material,
+        searchData.columnHeaders.usBuildingDataHeaders.installMethod,
+        searchData.columnHeaders.usBuildingDataHeaders.productLine,
+        searchData.columnHeaders.usBuildingDataHeaders.itemType,
+        searchData.columnHeaders.usBuildingDataHeaders.manufacturer,
+        searchData.columnHeaders.usBuildingDataHeaders.units];
+        const actualUSColumnHeaders = [await this.itemGridHeaderColumn1.getText(),
+        await this.itemGridHeaderColumn2.getText(),
+        await this.itemGridHeaderColumn3.getText(),
+        await this.itemGridHeaderColumn4.getText(),
+        await this.itemGridHeaderColumn5.getText(),
+        await this.itemGridHeaderColumn6.getText(),
+        await browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(6).getText(),
+        await browser.element.all(by.css('#bdGridView .dx-cell-focus-disabled.dx-datagrid-drag-action')).get(7).getText()];
+      endLimit = expectedUSColumnHeaders.length;
+      expectedColumnHeaders = expectedUSColumnHeaders;
+      actualColumnHeaders = actualUSColumnHeaders;
+    }
+    var flag:boolean=false;
+    for (let i = 0; i <= endLimit-1; i++) 
+    {
+      if (expectedColumnHeaders[i] == actualColumnHeaders[i]) {
+        flag = true;
+      }
+      else {
+        flag = false;
       }
     }
+    return flag;
   }
 }
