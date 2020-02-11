@@ -13,11 +13,13 @@
           <div class="vertical-menu-title">
               <router-outlet name="estimate-name"></router-outlet>
           </div>
-          <a routerLink="/{{item.link}}" *ngFor="let item of (menuItems$ | async)" routerLinkActive="active" [attr.data-test]="item.dataTest">
+
+          <a routerLink="/{{item.link}}" *ngFor="let item of (menuItems$ | async)" routerLinkActive="active" [attr.data-test]="item.dataTest" id="{{item.dataTest}}">
             <span [ngClass]="{ 'currently-selected' : (router.url == item.link || (router.url == '/ticksheet' && item.link == '/takeoff')) }">
               {{item.text}}
             </span>
           </a>
+
           <div class="vertical-menu-estimates">
               <a routerLink="/">
                 <i  class="ticons ticons-home"></i>
@@ -33,12 +35,12 @@
     </div>
     <div class="col-2"></div>
     <!-- Leaving these commented in case logs/socket info would help development
-      <div class="col-1 text-right">
-        <mep-socket></mep-socket>
-    </div>
-    <div class="col-1 text-right">
-      <mep-logs></mep-logs>
-  </div> -->
+          <div class="col-1 text-right">
+            <mep-socket></mep-socket>
+        </div>
+        <div class="col-1 text-right">
+          <mep-logs></mep-logs>
+        </div> -->
     <div class="col-1 text-right">
       <mep-settings-menu></mep-settings-menu>
       <!-- <mep-eula></mep-eula> -->

@@ -1,5 +1,6 @@
-<div class="row align-items-center" style="outline:none;" tabindex="-1" (focusout)="onUnitRowFocusOut($event)"
-  (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)" #unitRowContainer>
+<div *transloco="let tl; read:'units'" class="row align-items-center" style="outline:none;" tabindex="-1"
+  (focusout)="onUnitRowFocusOut($event)" (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)"
+  #unitRowContainer>
   <div class="col">
     <div class="row align-items-center p-2 text-center" style="min-height:52px;"
       [style.border-left]="unit?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
@@ -13,10 +14,9 @@
         <div class="row align-items-center">
           <div class="col-2 text-left" style="cursor: text;">
             <text-input #textUnit *ngIf="isEditable; else nonSelectedRowUnit" [id]="'unit-' + unit?.unit?.id"
-              [textInput]="unit?.unitLogic" bind-placeHolder="'Specify Unit...'"
-              i18n-bind-placeHolder="Placeholder for Unit@@UnitRowContainerComponent_UnitPlaceholder"
-              [isCssMedium]="true" (focusout)="saveChanges()" [title]="toolTipUnitName"
-              [maxLength]="consts.maxLengths.unit + 1"
+              [textInput]="unit?.unitLogic" placeHolder="{{tl('unitPlaceHolder')}}" [isCssMedium]="true"
+              (focusout)="saveChanges()" [title]="toolTipUnitName" [maxLength]="consts.maxLengths.unit + 1"
+              [isBubbleErrorToolTip]="true"
               [disabled]="isDisabled || unit?.unit.isBaseUnit || unit?.isAssociatedWithOtherUnit"
               [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
             </text-input>
@@ -31,10 +31,9 @@
           <div class="col-4 text-left pl-2" style="cursor: text;">
             <text-input #textAliases *ngIf="isEditable; else nonSelectedRowAliases"
               [id]="'unit-aliases-' + unit?.unit?.id" [textInput]="unit?.aliasesLogic"
-              bind-placeHolder="'Separate Multiple aliases with commas...'"
-              i18n-bind-placeHolder="Placeholder for aliases@@UnitRowContainerComponent_AliasesPlaceholder"
-              [isCssMedium]="true" [title]="toolTipAliasName" [disabled]="isDisabled" (focusout)="saveChanges()"
-              [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false">
+              placeHolder="{{tl('aliasesPlaceHolder')}}" [isCssMedium]="true" [title]="toolTipAliasName"
+              [disabled]="isDisabled" (focusout)="saveChanges()" [restoreFocusOnError]="false"
+              [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowAliases>
               <div class="row">
@@ -47,11 +46,10 @@
           </div>
           <div class="col-2 text-left pl-2" style="cursor: text;">
             <text-input #textName *ngIf="isEditable; else nonSelectedRowName" [id]="'unit-name-' + unit?.unit?.id"
-              [textInput]="unit?.nameLogic" bind-placeHolder="'Specify Description...'"
-              i18n-bind-placeHolder="Placeholder for name@@UnitRowContainerComponent_NamePlaceholder"
-              [isCssMedium]="true" [title]="toolTipName" (focusout)="saveChanges()"
-              [maxLength]="consts.maxLengths.name + 1" [disabled]="isDisabled" [restoreFocusOnError]="false"
-              [simulateNextInputControlOnEnter]="false">
+              [textInput]="unit?.nameLogic" placeHolder="{{tl('descriptionPlaceHolder')}}" [isCssMedium]="true"
+              [title]="toolTipName" (focusout)="saveChanges()" [maxLength]="consts.maxLengths.name + 1"
+              [disabled]="isDisabled" [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false"
+              [isBubbleErrorToolTip]="true">
             </text-input>
             <ng-template #nonSelectedRowName>
               <div class="row">
@@ -72,12 +70,12 @@
             <ng-template #nonSelectedRowUnitType>
               <div class="row">
                 <div class="col">
-                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.typeName">
+                  <div class="row align-items-center unit-row-type-label" [title]="unitType?.localizedTypeName">
                     <div class="col-auto pr-2 unit-row-label" style="padding-top: 7px;">
                       <i [ngClass]="'ticons ticons-'+ unitType?.iconName"></i>
                     </div>
                     <div class="col text-left text-truncate">
-                      <span>{{  unitType?.typeName }}</span>
+                      <span>{{  unitType?.localizedTypeName }}</span>
                     </div>
                     <div class="col-auto" style="padding-top: 9px; font-size: 24px; padding-right: 6px;">
                       <i class="ticons ticons-arrow_drop_down"></i>
@@ -110,7 +108,8 @@
       </div>
       <div class="col-auto pr-1 pl-0 text-right" style="width:40px; cursor: pointer;">
         <more-menu *ngIf="!unit?.unit?.isBaseUnit" [id]="'unit-more-menu' + unit?.unit?.id" [items]="moreItems"
-          [disabled]="isDisabled" (onItem)="onMoreMenuItem($event, unit)" (focus)="onUnitRowFocus($event)"></more-menu>
+          [disabled]="isDisabled" (onItem)="onMoreMenuItem($event, unit)" (focus)="onUnitRowFocus($event)">
+        </more-menu>
       </div>
     </div>
     <div class="row">

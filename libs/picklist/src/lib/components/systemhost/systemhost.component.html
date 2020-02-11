@@ -1,74 +1,91 @@
 <div *transloco="let t;">
-    <form (submit)="onFormSubmit($event)">
+    <form>
         <div class="systemHostDiv">
-            <div *ngIf="!systemSelected">
-                <div class="system-color-type">
-                    <div class="system-color-holder system-color-holder-disabled">
-                        <mep-colorselector [systemColor]="systemSetupViewModel.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
-                    </div>
-                    <div class="system-select-holder">
-                        <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
-                    </div>
+
+            <div class="add-system-div background-edit bottom-border" *ngIf="!saved">
+                <div class="system-color-holder">
+                    <mep-colorselector [systemColor]="systemSetupViewModel.color"
+                        (selectedColor)="onColorChange($event)">
+                    </mep-colorselector>
                 </div>
-        
-                <div class="system-add-controls">
-                    <div>
-                        <div class="system-add-buttons">
-                            <button id="btnRemoveSystemNew" (click)="onCancel()">
-                                <i class="ticons ticons-trash_outline"></i> {{ t('systems.removeSystem') }}
-                            </button>
-                            
-                            <button id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel()">{{ t('cancel') }}</button>
-                            
-                            <button type="submit" id="btnSaveSystem" class="t-button" disabled>{{ t('save') }}</button>
+                <div class="system-select-holder">
+                    <mep-systemselector (systemSelected)="onSystemSelected($event)"></mep-systemselector>
+                </div>
+
+
+                <div id="buttons-holder">
+                    <button id="btnCancelSystem" class="button-font t-button secondary-color "
+                        (click)="onCancel()">{{ t('cancel') }}</button>
+
+                    <button type="submit" id="btnCreateNewSystem" class="button-font t-button"
+                        [disabled]="!systemSelected" (click)="onCreateNewSystem()">{{ t('systems.createNewSystem') }}
+                    </button>
+                </div>
+            </div>
+
+            <div *ngIf="saved">
+                <div class="add-system-div">
+                    <div class="system-color-type">
+                        <div class="system-color-holder">
+                            <mep-colorselector [systemColor]="systemSetupViewModel.color"
+                                (selectedColor)="onColorChange($event)"></mep-colorselector>
+                        </div>
+                        <div class="system-select-holder">
+                            <dx-text-box [(value)]="systemSetupViewModel.name" [width]="288" id="txtSystemName">
+                                <dx-validator [validationGroup]="systemNameValidationGroup">
+                                    <dxi-validation-rule type="required" message="System is required">
+                                    </dxi-validation-rule>
+                                    <dxi-validation-rule type="custom"
+                                        [validationCallback]="validateCallBackSystemNotTaken"
+                                        message="{{ t('systems.systemInUseValidation') }}">
+                                    </dxi-validation-rule>
+                                </dx-validator>
+                            </dx-text-box>
                         </div>
                     </div>
                 </div>
-            </div>
+                <div class="edit-picklist-div">
 
-            <div *ngIf="systemSelected">
-                <div class="system-color-type">
-                    <div class="system-color-holder">
-                        <mep-colorselector [systemColor]="systemSetupViewModel.color" (selectedColor)="onColorChange($event)"></mep-colorselector>
-                    </div>
-                    <div class="system-select-holder">
-                        <dx-text-box [(value)]="systemSetupViewModel.name" [width]="288" id="txtSystemName">
-                            <dx-validator>
-                                <dxi-validation-rule type="required" message="System is required"></dxi-validation-rule>
-                                <dxi-validation-rule type="custom" [validationCallback]="validateCallBackSystemNotTaken"
-                                    message="{{ t('systems.systemInUseValidation') }}">
-                                </dxi-validation-rule>
-                            </dx-validator>
-                        </dx-text-box>
-                    </div>
-                </div>
-                <div *ngFor="let item of systemSetupViewModel.pickLists; let i = index">
-                    <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate" [selectedPicklistId]=item.tid  
-                        (removePicklistSelected)="onRemovePicklistSelected($event,i)"[used]=item.used [beforeSavingPicklist]="isValidPicklist"  
-                        (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
-                    </mep-picklistedit>
-                </div>
-            </div>
+                    <div *ngIf="materialsCount() > 0" class="materials-edit">{{ t('systems.itemLists') }}:</div>
 
-            <div *ngIf="systemSelected" class="system-add-controls">
-                <div>
-                    <button type="button" id="btnAddMaterialNew" (click)="addPicklist(); false">
-                        {{ t('systems.addPicklist') }}
-                    </button>
-                    <div class="system-add-buttons">
-                        <button type="button" id="btnRemoveSystemNew" (click)="removeSystemNew()">
-                            <i class="ticons ticons-trash_outline"></i>  {{ t('systems.removeSystem') }}
+                    <div class="multi-col-container">
+
+                        <div *ngFor="let item of systemSetupViewModel.pickLists; let i = index">
+                            <mep-picklistedit [tenantPicklistsForEstimate]="tenantPicklistsForEstimate"
+                                [selectedPicklistId]=item.tid
+                                (removePicklistSelected)="onRemovePicklistSelected($event,i)" [used]=item.used
+                                [beforeSavingPicklist]="isValidPicklist"
+                                (picklistSelectedChanged)="onPicklistSelectedChanged($event, item, i)">
+                            </mep-picklistedit>
+                        </div>
+
+                    </div>
+                    <div>
+                        <button type="button" id="btnAddMaterialNew" (click)="addMaterial(); false">
+                            + {{ t('systems.addItemList') }}
                         </button>
-                        
-                        <button type="button" id="btnCancelSystem" class="t-button secondary-color" (click)="onCancel()">{{ t('cancel') }}</button>
-                        
-                        <dx-button type="default" id="btnSaveSystem" class="t-button" text="{{ t('save') }}" [useSubmitBehavior]="true"></dx-button>
                     </div>
+
                 </div>
             </div>
 
-            <dx-validation-summary id="summary"></dx-validation-summary>
+            <div *ngIf="saved">
+                <div class="system-controls">
+                    <div class="system-buttons">
+                            <div class="validation-div">
+                                    <dx-validation-summary id="summary"></dx-validation-summary>
+                                  </div>
+                        <button class="btn btn-secondary --small" itemType="button" id="btnCancelSystem" (click)="onCancel($event)">
+                             {{ t('cancel') }}
+                        </button>
+
+                        <dx-button class="btn btn-primary --small" itemtype="default" id="btnSaveSystem" (onClick)="onSaveSystem($event)" [validationGroup]="validationGroupName">
+                            {{ t('systems.addThisSystem') }}
+                        </dx-button>
+                    </div>
+                </div>
+
+            </div>
         </div>
-        
     </form>
 </div>

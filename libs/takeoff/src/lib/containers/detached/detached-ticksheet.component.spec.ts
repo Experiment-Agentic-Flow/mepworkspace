@@ -14,7 +14,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 
 import * as helper from '@angular/common';
-import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
+import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -25,6 +25,7 @@ class MepDrawingSelectTestDoubleComponent { }
 class MepTicksheetTotalsTestDoubleComponent {
   @Input() align;
   @Input() currencySymbol$;
+  @Input() fullScreenTicksheet;
 }
 
 @Component({ template: '' })
@@ -184,7 +185,7 @@ describe('DetachedTicksheetComponent', () => {
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
 
-    component.onTicksheetDataEvent({});
+    component.onTicksheetDataEvent({takeoff: {id:'takeoffid'}});
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
 

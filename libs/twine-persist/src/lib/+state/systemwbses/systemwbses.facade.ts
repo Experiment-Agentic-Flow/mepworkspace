@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 
 import { systemwbsesQuery } from './systemwbses.selectors';
 import { SystemwbsesPartialState } from './systemwbses.reducer';
-import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType } from './systemwbses.actions';
+import { LoadSystemwbses, CreateWbsType, SelectWbsTypes, ClearSelectedWbsTypes, UpdateWbsType, DeleteWbsType, ClearWbsTypeError, ClearDeletedWbsType, ClearUpdatedWbsType, ClearWbsTypeUpdateError } from './systemwbses.actions';
 import { WbsTypeDto } from '../../../../../../apps/twineui/src/app/dto/wbstype';
 import { JsonPatch } from '../../CrudService';
 
@@ -15,10 +15,11 @@ import { JsonPatch } from '../../CrudService';
 export class SystemwbsesFacade {
   isSystemWbsesLoaded$ = this.store.pipe(select(systemwbsesQuery.getLoaded));
   allSystemWbses$ = this.store.pipe(select(systemwbsesQuery.getAllSystemwbses));
-  error$ = this.store.pipe(select(systemwbsesQuery.getError))
+  error$ = this.store.pipe(select(systemwbsesQuery.getError));
   getSelectedWbsTypes$ = this.store.pipe(select(systemwbsesQuery.getSelectedWbsTypes));
   getUpdated$ = this.store.pipe(select(systemwbsesQuery.getUpdated));
   deletedWbsType$ = this.store.pipe(select(systemwbsesQuery.getDeletedWbsType));
+  updateError$ = this.store.pipe(select(systemwbsesQuery.getUpdateError));
 
   constructor(private store: Store<SystemwbsesPartialState>) {}
 
@@ -52,5 +53,13 @@ export class SystemwbsesFacade {
 
   clearDeletedWbsType(){
     this.store.dispatch(new ClearDeletedWbsType());
+  }
+
+  clearUpdatedWbsType(){
+    this.store.dispatch(new ClearUpdatedWbsType());
+  }
+
+  clearWbsTypeUpdateError(){
+    this.store.dispatch(new ClearWbsTypeUpdateError());
   }
 }

@@ -2,6 +2,8 @@ import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/cor
 import { Breakdown, CloseoutFacade, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
+
 @Component({
   selector: 'mep-breakmaster',
   templateUrl: './breakmaster.component.html',
@@ -13,16 +15,14 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   showSystemBreakdown: boolean;
   showDrawingBreakdown: boolean;
   removeBreakdDownPopupVisible = false;
-  switchBreakdDownPopupVisible = false;
   modalTitleRemove: string;
-  modalSwitchBreakdown: string;
   showBreakdownDdl: boolean;
   breakdownPayloadModelCopy: BreakdownPayloadModel;
   alive = true;
 
 
   switchBreakdownType: string;
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     let breakdownType: BreakdownType = null;
@@ -33,14 +33,12 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
           breakdownType = data.selectedBreakdown;
           if (breakdownType.toString() === '0') {
             this.showSystemBreakdown = true;
-            this.modalTitleRemove = 'Remove System Breakdown?';
-            this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?'
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
 
           }
           else if (breakdownType.toString() === '1') {
             this.showDrawingBreakdown = true;
-            this.modalTitleRemove = 'Remove Drawing Breakdown?';
-            this.modalSwitchBreakdown = 'Switch to System Breakdown?'
+            this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
           }
         }
         else{
@@ -75,20 +73,12 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
     }
-    //devnote: only need to ask them if they want to switch if a selectedBreakdown already exists
-    if (existingselectedBreakdown !== null) {
-      this.switchBreakdDownPopupVisible = true;
-    }
-    else {  //devnote: must be that this is first time setting selectedBreakdown -or- they removed selectedBreakdown via trashcan
-      //so no reason to interrupt with popup
-      this.changeBreakDown();
-    }
+    this.changeBreakDown();
   }
 
   private changeBreakDown() {
     if (this.switchBreakdownType === 'System') {
-      this.modalTitleRemove = 'Remove System Breakdown?';
-      this.modalSwitchBreakdown = 'Switch to Drawing Breakdown?';
+      this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeSystemBreakdown');
       this.showSystemBreakdown = true;
       this.showDrawingBreakdown = false;
 
@@ -97,8 +87,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     }
     else if (this.switchBreakdownType === "Drawing") //e must = 'Drawing'
     {
-      this.modalTitleRemove = 'Remove Drawing Breakdown?';
-      this.modalSwitchBreakdown = 'Switch to System Breakdown?';
+      this.modalTitleRemove = this.translocoService.translate('breakdownFactoring.removeDrawingBreakdown');
       this.showSystemBreakdown = false;
       this.showDrawingBreakdown = true;
 
@@ -115,10 +104,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
     this.removeBreakdDownPopupVisible = false;
   }
 
-  onCancelBreakdownSwitch(e) {
-    this.switchBreakdDownPopupVisible = false;
-  }
-
   onRemoveBreakdownType(e: boolean) {
     //TODO: we may need to ..but does that kill data we may want to see on select of breakdown type again
     this.breakdownPayloadModelCopy.selectedBreakdown = null;
@@ -128,7 +113,6 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
 
   onSwitchBreakdownType(e: boolean) {
     this.changeBreakDown();
-    this.switchBreakdDownPopupVisible = false;
   }
 
   ngOnDestroy() {

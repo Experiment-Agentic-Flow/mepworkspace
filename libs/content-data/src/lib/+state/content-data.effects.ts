@@ -1,6 +1,6 @@
 import { tap } from 'node_modules/rxjs/operators';
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 
 import {
   LoadContentData,
@@ -13,11 +13,14 @@ import {
   LoadDataSourceItems,
   CancelLoadPaging,
   DataSourceItemsLoaded,
-  CancelLoadItemDetails
+  CancelLoadItemDetails,
+  FetchPriceForLuckinsItems,
+  PriceForLuckinsItemsLoaded
 } from './content-data.actions';
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
 @Injectable()
 export class ContentDataEffects {
   @Effect()
@@ -77,13 +80,32 @@ export class ContentDataEffects {
       action.type === ContentDataActionTypes.CancelLoadPaging
         ? of()
         : this.contentDataService.getDataSourceItems(action.payload).pipe(
+            take(1),
+            map(data => {
+              return new DataSourceItemsLoaded(data);
+            }),
+            catchError(error => of(new ContentDataLoadError(error)))
+          )
+    )
+  );
+
+  fetchPriceForLuckinsItems$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<FetchPriceForLuckinsItems>(ContentDataActionTypes.FetchPriceForLuckinsItems),
+      switchMap(action =>
+        this.contentDataService.fetchDataPrice(action.payload).pipe(
           take(1),
           map(data => {
-            return new DataSourceItemsLoaded(data);
+            return new PriceForLuckinsItemsLoaded(data);
           }),
           catchError(error => of(new ContentDataLoadError(error)))
+        )
       )
     )
   );
-  constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
+
+  constructor(
+    private actions$: Actions,
+    private contentDataService: ContentDataService
+  ) {}
 }

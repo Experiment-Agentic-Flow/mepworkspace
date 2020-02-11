@@ -10,7 +10,6 @@ import { LoadUnittypes, ClearUnitTypes } from './unittypes.actions';
 export class UnittypesFacade {
   loaded$ = this.store.pipe(select(unittypesQuery.getLoaded));
   allUnittypes$ = this.store.pipe(select(unittypesQuery.getAllUnittypes));
-  selectedUnittypes$ = this.store.pipe(select(unittypesQuery.getSelectedUnittypes));
 
   constructor(private store: Store<UnittypesPartialState>) {}
 

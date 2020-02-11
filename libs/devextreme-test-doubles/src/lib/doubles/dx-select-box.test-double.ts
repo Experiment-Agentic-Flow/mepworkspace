@@ -11,4 +11,6 @@ export class DxSelectBoxTestDoubleComponent {
     @Input() disabled;
     @Input() searchEnabled;
     @Input() readOnly;
+    @Input() deferRendering;
+    @Input() opened;
 }

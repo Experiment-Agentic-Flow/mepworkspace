@@ -49,6 +49,9 @@ describe('ContentDataService', () => {
       },
       getMore() {
         return of();
+      },
+      fetchDataPrice() {
+        return of();
       }
     };
 
@@ -445,5 +448,77 @@ describe('ContentDataService', () => {
       emits.push(message);
     });
     expect(emits[0]).toEqual(true);
+  });
+
+  it('should fetchDataPrice() when using a UK license', () => {
+    const luckinsSearch = TestBed.get(LuckinsSearchService);
+    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    stateService.isUkLicense$ = of(true);
+
+    const luckinsSearchSpy = spyOn(luckinsSearch, 'fetchDataPrice').and.returnValue(
+      of(<any>{
+        tsiItemCode: '1234',
+        price: '10.5',
+        labor: '1.2',
+        itemSize: '29mm'
+      })
+    );
+
+    const emits = [];
+    service.fetchDataPrice('1234').subscribe(value => {
+      emits.push(value);
+      expect(luckinsSearchSpy).toHaveBeenCalled();
+    });
+
+    expect(emits[0]).toEqual(<any>{
+      tsiItemCode: '1234',
+      price: '10.5',
+      labor: '1.2',
+      itemSize: '29mm'
+    });
+  });
+
+  it('fetchDataPrice() should return EMPTY when using a US license ', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const stateService: StateService = TestBed.get(StateService);
+
+    stateService.isUkLicense$ = of(false);
+    const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice');
+
+    const emits = [];
+    service.fetchDataPrice('1234').subscribe(item => {
+      emits.push(item);
+    });
+
+    expect(emits.length).toBe(0);
+    expect(luckinsServiceSpy).toHaveBeenCalledTimes(0);
+  });
+
+  it('should catchError when trying to fetchDataPrice() from LuckinsSearchService', () => {
+    const luckinsService = TestBed.get(LuckinsSearchService);
+    const logsFacade = TestBed.get(LogsFacade);
+    const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+    const stateService: StateService = TestBed.get(StateService);
+    stateService.isUkLicense$ = of(true);
+
+    const errorMessage = { message: 'Server error' };
+    const luckinsServiceSpy = spyOn(luckinsService, 'fetchDataPrice').and.returnValue(throwError(errorMessage));
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const errors = [];
+    service.fetchDataPrice('1234').subscribe({
+      error: value => {
+        errors.push(true);
+      }
+    });
+
+    expect(errors).toEqual([true]);
+    expect(luckinsServiceSpy).toHaveBeenCalled();
+    expect(handleErrorSpy).toHaveBeenCalledWith(`get fetchDataPrice failed: ${errorMessage.message}`, 'error');
   });
 });

@@ -1,0 +1,39 @@
+export const searchData = {
+  "columnHeaders": {
+    "usBuildingDataHeaders": {
+      "image": "Image",
+      "itemDescription": "Item Description",
+      "material": "Material",
+      "installMethod": "Install Method",
+      "productLine": "Product Line",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "units": "Units"
+    },
+    "ukLuckinsHeaders": {
+      "catalogueNumber": "Catalogue Number",
+      "description": "Description",
+      "size": "Size",
+      "finish": "Finish",
+      "price": "Price",
+      "per": "Per"
+    }
+  },
+  "defaultTextMessages": {
+      "defaultGridText": "Use keywords to search TruEst's item database",
+      "noResultsText": "No results found",
+      "errorOccurredText": "An error occurred with your search, please try again.",
+      "defaultDetailsPaneText": "Please select an item to show more details"
+    },
+    "searchInputData": {
+      "abd": "abd",
+      "bend": "bend",
+      "system": "Hot water - Uk",
+      "picklistitem": "Hot water picklist - UK-Hot water - Uk",
+      "picklist": "Hot water picklist - UK",
+      "bendDescription": "Ansell ACONLED/FBEND Flexi Bend 200mm",
+      "bendSize": "200mm",
+      "quantity": 5,
+      "expectedSummaryMaterial": "£18.50"
+    }
+  }

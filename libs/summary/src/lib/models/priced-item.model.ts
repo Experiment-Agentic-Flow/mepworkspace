@@ -23,4 +23,13 @@ export class PricedItem {
   subProductName = 'default';
   drawingName: string;
   vendor: string;
+  sendQuoteModelSubject: string;
+  isMultipleVendorQuote: boolean;
+  originId: string;
+  vendorQuotes: VendorQuoteView[];
+}
+
+export interface VendorQuoteView
+{
+    subject: string;
 }

@@ -8,12 +8,12 @@ export class RetryHelper {
 
     
 
-    public async retryHelperAddFailedSpecFile(specFile): Promise<any> {
+    public async retryHelperAddFailedSpecFile(specFile, application, folder): Promise<any> {
 
         const fs = await require("fs");
-        const path = './apps/hcui-e2e/retryTests.bat';
+        const path = './apps/' + application + '/retryTests.bat';
 
-        const data = 'call npm run e2e:feature -- --specs=./specs/' + specFile + '\r\n';
+        const data = 'call npm run e2e:feature -- --specs=./' + folder + '/' + specFile + '\r\n';
 
         await fs.appendFile(path, data, function(error) {
             if (error) {
@@ -25,17 +25,17 @@ export class RetryHelper {
         
     };
 
-    public async retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName): Promise<any> {
+    public async retryHelperAddFailedSpecFileMultipleIts(nameOfFailedItStatementsArray, specFileName, application, folder): Promise<any> {
 
         const retryHelper = new RetryHelper();
         const specName = 'zz_temp_' + specFileName;
 
-        await retryHelper.retryHelperAddFailedSpecFile(specName);
+        await retryHelper.retryHelperAddFailedSpecFile(specName, application, folder);
 
         let namesToRerun = '';        
         
         const fs2 = await require("fs");
-        const path = './apps/hcui-e2e/reports/fileWithMultipleIts.txt';
+        const path = './apps/' + application + '/reports/fileWithMultipleIts.txt';
 
         // loop through nameOfFailedItStatementsArray and add record in fileWithMultipleIts.txt
         // had to use substring since Powershell command I used in later code replaces a word not entire string

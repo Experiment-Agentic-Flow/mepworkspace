@@ -1,5 +1,9 @@
-<ng-select [items]="systems" placeholder="{{ translationSystems.selectSystem }}" bindLabel="name" bindValue="id" id="systemSelect"
-  (search)="onSearch($event)" (change)="onChange($event)">
+<ng-select id="systemSelect"
+  [items]="systems$ | async" 
+  placeholder="{{ translationSystems.selectSystem }}" 
+  bindLabel="name" bindValue="id" 
+  [addTag]="onAddNewItem" addTagText="{{ translationSystems.addSystem }}"
+  (search)="onSearch($event)" (change)="onChange($event)" >
   <ng-template ng-option-tmp let-item="item">
     <div class="system-select-option">
       <span class="system-select-name">{{item.name}}</span>
@@ -8,25 +12,6 @@
   </ng-template>
 
   <ng-template ng-footer-tmp let-search="searchTerm">
-    <div class="system-select-create">
-      <a [routerLink]="" (click)="onCreateNewSystem($event)">
-        <i class="ticons ticons-add_circle_outline"></i>
-        <span>{{ translationSystems.createSystem }} {{search != null && search.length > 0 ? '"' : ''}}{{search}}{{search != null && search.length > 0 ? '"' : ''}}</span>
-      </a>
-    </div>
+    
   </ng-template>
 </ng-select>
-
-<dx-popup [width]="400" [height]="208" [showTitle]="true" title="{{ translationSystems.createSystem }}" [dragEnabled]="false"
-  [closeOnOutsideClick]="true" [(visible)]="popupVisible" >
-  <div *dxTemplate="let data of 'content'">
-    <form (submit)="onFormSubmit()">
-      <dx-form [formData]="newSystem" [showColonAfterLabel]="false" labelLocation="top" [showValidationSummary]="true" >
-        <dxi-item dataField="name">
-          <dxi-validation-rule type="required" message="{{ translationSystems.systemNameRequired }}"></dxi-validation-rule>
-        </dxi-item>
-        <dxi-item itemType="button" [buttonOptions]="submitButtonOptions"></dxi-item> 
-      </dx-form>
-    </form>
-  </div>
-</dx-popup>

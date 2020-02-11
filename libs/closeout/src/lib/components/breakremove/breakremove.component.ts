@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-breakremove',
@@ -10,11 +11,12 @@ export class BreakremoveComponent implements OnInit {
   @Input() showSystem: boolean;
   @Output() cancelRemove: EventEmitter<any> = new EventEmitter();
   @Output() removeBreakdownType: EventEmitter<boolean> = new EventEmitter();
-  buttonText = 'Remove Breakdown'
-  constructor(private closeoutFacade: CloseoutFacade) { }
+  buttonText: string;
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
     //this.buttonText = this.showSystem ? 'Remove System Breakdown' : 'Remove Drawing Breakdown';
+    this.buttonText = this.translocoService.translate('breakdownFactoring.removeBreakdown');
   }
   onCancel(e) {
     this.cancelRemove.emit();

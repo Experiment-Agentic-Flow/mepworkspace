@@ -18,6 +18,8 @@ import { Key } from 'wijmo/wijmo';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { WbsVM, EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;
@@ -29,10 +31,15 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([0]);
+        return of(undefined);
+      },
+      get updateError$() {
+        return of([]);
       },
       loadAllSystemWbses() {},
-      updateWbsType(id: string, patch: JsonPatch) {}
+      updateWbsType(id: string, patch: JsonPatch) {},
+      clearWbsTypeUpdateError() {},
+      clearUpdatedWbsType() {}
     };
 
     const costLibraryServiceStub = <any>{
@@ -46,7 +53,7 @@ describe('WbsSettingsComponent', () => {
         return of([]);
       },
       get getUpdated$() {
-        return of([]);
+        return of(undefined);
       },
 
       loadAll() {},
@@ -54,7 +61,7 @@ describe('WbsSettingsComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, StoreModule.forRoot({})],
+      imports: [TwineCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [
         WbsSettingsComponent,
         WbsSettingsLevelComponent,
@@ -104,18 +111,10 @@ describe('WbsSettingsComponent', () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
-  // TODO: Fix it
-  xit('should not create Wbs with less than 3 char length', () => {
-    component.name.value = 'AB';
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
-  });
-
   it('should not create Wbs with more than 35 char length', () => {
     const maxLength = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
-
-    component.name.value = maxLength;
-    component.validateNameKey();
+    component.name.setInitialValue(maxLength);
+    component.name.validateKey();
     expect(component.name.errorCode).toBeTruthy();
   });
 
@@ -129,14 +128,6 @@ describe('WbsSettingsComponent', () => {
     component.onTabKeyEvent({ keyCode: Key.Enter } as KeyboardEvent);
     component.beginEdit();
     fixture.detectChanges();
-  });
-
-  // TODO: Fix it
-  xit('should not create Wbs with more than 35 char length', () => {
-    const maxLength = 'a';
-    component.name.value = maxLength;
-    component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();
   });
 
   it('should toggle online', () => {

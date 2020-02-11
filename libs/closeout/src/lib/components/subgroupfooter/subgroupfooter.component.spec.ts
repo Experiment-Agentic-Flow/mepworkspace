@@ -6,6 +6,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { of } from 'rxjs';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
@@ -37,7 +39,7 @@ describe('SubgroupfooterComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[DevextremeTestDoublesModule, FeatureToggleModule],
+      imports:[ DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ SubgroupfooterComponent ],
       providers: [
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }

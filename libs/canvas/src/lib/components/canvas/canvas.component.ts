@@ -13,7 +13,14 @@ import {
 } from '@angular/core';
 
 import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import { CanvasCommand, CanvasCallback, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK } from '../../models/canvasCommand';
+import {
+  CanvasCommand,
+  CanvasCallback,
+  TOOL_TYPE,
+  COMMAND,
+  CANVAS_CALLBACK_TYPE,
+  CANVAS_CALLBACK
+} from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-canvas',
@@ -30,6 +37,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() activeDrawing: any;
   @Input() rotationChange: any;
   @Input() tempAnnotations: any;
+  @Input() runValid: boolean;
 
   @Input() canvasCommand: CanvasCommand;
   @Output() dataChangedEvent = new EventEmitter<CanvasCallback>();
@@ -40,11 +48,12 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   currentRotation = 0;
   resizeId = null;
   options = null;
+  initialViewport = null;
   @ViewChild('canvasContainer', { static: false }) canvasContainerElement: ElementRef;
 
   ngOnInit() {
     const viewport = { height: 1000, width: 1680 };
-
+    //console.log('INITIAL CANVAS SIZE: '+ this.calculateCanvasSize());
     this.options = {
       viewport: viewport,
       canvasId: 'annotationCanvas',
@@ -79,7 +88,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.MEPCanvas.setViewport(this.calculateCanvasSize());
+    this.initialViewport = this.calculateCanvasSize();
+    // console.log('AFTER CANVAS SIZE: height: '+ this.calculateCanvasSize().height + ' width: ' + this.calculateCanvasSize().width );
+    this.MEPCanvas.setViewport(this.initialViewport);
   }
 
   onCanvasResize(event: any) {
@@ -89,9 +100,10 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     }, 500);
   }
   canvasResized() {
-    const height = this.canvasContainerElement.nativeElement.offsetHeight;
-    const width = this.canvasContainerElement.nativeElement.offsetWidth;
-    this.MEPCanvas.setViewport({ width: width, height: height });
+    // const height = this.canvasContainerElement.nativeElement.offsetHeight;
+    // const width = this.canvasContainerElement.nativeElement.offsetWidth;
+    // this.MEPCanvas.setViewport({ width: width, height: height });
+    this.MEPCanvas.setViewport(this.calculateCanvasSize());
   }
 
   calculateCanvasSize() {
@@ -128,14 +140,22 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
         }
 
         if (propName === 'activeAnnotations' && !changedProp.isFirstChange() && changedProp.currentValue !== null) {
-          this.currentRotation = 0;
-          this.processAnnotationsChange();
-          this.MEPCanvas.changeMode({ name: 'Select' });
+          if (
+            JSON.stringify(changedProp.previousValue) !== JSON.stringify(changedProp.currentValue)
+          ) {
+            this.currentRotation = 0;
+            this.processAnnotationsChange();
+            this.MEPCanvas.changeMode({ name: 'Select' });
+          }
         }
 
         if (propName === 'rotationChange' && !changedProp.isFirstChange()) {
-         // this.currentRotation = 0;
+          // this.currentRotation = 0;
           this.processDrawingChange(this.activeDrawing);
+        }
+
+        if(propName === 'runValid'){
+          this.MEPCanvas.setRunValid(changedProp.currentValue);
         }
       }
     }
@@ -163,6 +183,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           break;
         default:
           console.log('No handler for tool.type: ' + command.type);
+          break;
       }
     }
   }
@@ -195,21 +216,20 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     }
   }
 
- clearAnnotations(){
-  this.MEPCanvas.clearAnnotations();
- }
+  clearAnnotations() {
+    this.MEPCanvas.clearAnnotations();
+  }
 
- loadAnnotations(annotations){
-  this.MEPCanvas.loadAnnotations(annotations, null, null);
- }
+  loadAnnotations(annotations) {
+    this.MEPCanvas.loadAnnotations(annotations, null, null);
+  }
 
- processAnnotationsChange() {
-   this.clearAnnotations();
- }
-
+  processAnnotationsChange() {
+    this.clearAnnotations();
+  }
 
   processDrawingChange(drawing) {
-    if (drawing.rotation !== this.currentRotation && this.tempAnnotations.length ===0) {
+    if (drawing.rotation !== this.currentRotation && this.tempAnnotations.length === 0) {
       this.currentRotation = drawing.rotation;
       this.activeAnnotations = [];
       this.clearAnnotations();
@@ -242,7 +262,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
             this.MEPCanvas.loadDrawing(this.activeDrawing);
           }
           if (callbackEvent.name === CANVAS_CALLBACK.drawingLoadedCallback) {
-            this.canvasResized();
+            // this.canvasResized();
+            this.MEPCanvas.setViewport(this.initialViewport); //reset canvas to initial viewport to keep it from growing outside the visible area
           }
           break;
         default:

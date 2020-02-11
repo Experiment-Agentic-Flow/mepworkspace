@@ -20,12 +20,4 @@ export class UnitService extends CrudService {
   getUnits(): Observable<UnitDto[]> {
     return this.get<UnitDto[]>();
   }
-
-  getOppositeUnitSystemUnits(unitSystemId: string, unitTypeId: string): Observable<UnitDto[]> {
-    return this.getRequest(`GetOppositeUnitSystemUnits/${unitSystemId}/${unitTypeId}`);
-  }
-
-  getUnitsByUnitType(unitTypeId: string): Observable<UnitDto[]> {
-    return this.getRequest(`UnitType/${unitTypeId}`);
-  }
 }

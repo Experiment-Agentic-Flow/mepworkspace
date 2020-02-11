@@ -45,7 +45,6 @@ export interface CostType {
 */
 export interface CosttypesState {
   list: CostTypeDto[]; // list of Costtypes; analogous to a sql normalized table
-  selectedId?: string | number; // which Costtypes record has been selected
   loaded: boolean; // has the Costtypes list been loaded
   error?: any; // last none error (if any)
   created?: CostTypeDto;
@@ -118,8 +117,7 @@ export function costtypesReducer(
         ...state,
         list: [...state.list, action.payload],
         createdId: action.payload.id,
-        created: action.payload,
-        selectedId: action.payload.id
+        created: action.payload
       };
       break;
     }
@@ -151,8 +149,7 @@ export function costtypesReducer(
       }
       state = {
         ...state,
-        list: oldCostTypestate,
-        selectedId: null
+        list: oldCostTypestate
       };
       break;
     }
@@ -187,7 +184,7 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearCostTypeEditError: {
       state = {
         ...state,
-        updatedError: null
+        updatedError: undefined
       }
     }
 
@@ -210,8 +207,8 @@ export function costtypesReducer(
     case CosttypesActionTypes.ClearCreatedCostType: {
       state = {
         ...state,
-        created: null,
-        createdId: null
+        created: undefined,
+        createdId: undefined
 
       };
       break;

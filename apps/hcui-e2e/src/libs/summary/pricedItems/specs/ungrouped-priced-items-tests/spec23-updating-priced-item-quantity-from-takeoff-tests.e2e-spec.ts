@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
@@ -42,7 +42,7 @@ describe('Spec23 - Ungrouped Priced Items - Updating priced item quantity from t
     ]
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
@@ -50,7 +50,7 @@ describe('Spec23 - Ungrouped Priced Items - Updating priced item quantity from t
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',189);
+        await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',189);
         await navigateToSummaryPage();
         done();
     })

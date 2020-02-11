@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsPage } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
@@ -8,8 +8,28 @@ import { DrawingsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/dra
 import { addSystems } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/utils/add-system-helper.util";
 import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/takeoff/utils/set-drawing-scale-helper.util";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
-import { addTakeoffItem } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem, addMultipleTakeoffItems } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
+const takeoffItems = [
+    {
+        takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
+        itemDescription: 'CS 90 LR Elbow STD',
+        size: '1',
+        quantity: 17.00,
+    },
+    {
+        takeoffListItem: 'Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)',
+        itemDescription: 'VIC 10 90 Elbow',
+        size: '2',
+        quantity: 2.00,
+    },
+    {
+        takeoffListItem: 'Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)',
+        itemDescription: 'CS 90 LR Elbow STD',
+        size: '1',
+        quantity: 17.00,
+    },
+]
 
 describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
@@ -19,17 +39,15 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
-        await addSystems(['Chilled Water (Return)', 'Heating Hot Water (Return)']);
+        await addSystems(['Heating Hot Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
-        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Chilled Water (Return)', ' CS 90 LR Elbow STD', '1', 17.00);
-        await addTakeoffItem('Carbon Steel, Std Wt, Butt Weld-Heating Hot Water (Return)', ' CS 90 LR Elbow STD', '1', 17.00);
-        await addTakeoffItem('Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)','VIC 10 90 Elbow','2',2.00);
+        await addMultipleTakeoffItems(takeoffItems);
         await navigateToSummaryPage();
         done();
     })

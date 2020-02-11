@@ -36,6 +36,8 @@ export class DataEntryLogic {
     errorStateChanged: (elementId: string, inErrorState: boolean) => void;
     required: boolean;
     item: ItemVM;
+    shouldCompactSpaces: boolean = true;
+    isBubbleErrorToolTip: boolean = false;
 
     get isNewItem(): boolean {
         return this.item && this.item.isNewRow;
@@ -58,7 +60,7 @@ export class DataEntryLogic {
             this.textInputLogic.setInitialValue(valueStringOrNumber);
             this.textInputEscapeKeyReverts = true;
             this.textInputRestoreFocusOnError = false;
-            
+
             // these are basic that you can get  for just sending in a textInputRules, if you need something more complicated implement it on the textInputLogic after you create this constructor completes
             if (this.dataEntryInfo.textInputRules) {
                 this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
@@ -70,12 +72,13 @@ export class DataEntryLogic {
                 this.textInputLogic.showError = false;
             }
         }
-        
+
         // defaults
         this.includeMagicLabel = true;
         this.alwaysShowLabel = true;
         this.noBorder = false;
         this.showPlaceHolders = true;
+        this.isBubbleErrorToolTip = true;
 
         if (dataEntryMode === DataEntryMode.ComboBox) {
             this.comboBoxSource = [];
@@ -98,7 +101,7 @@ export class DataEntryLogic {
 
             this.textInputLogic.setValueDirect(valueStringOrNumber);
         } else if (dataEntryMode === DataEntryMode.ComboBox) {
-            if (value === null || value === undefined) 
+            if (value === null || value === undefined)
                 this.comboBoxSelectedId = undefined;
             else if (typeof value === "string")
                 this.comboBoxSelectedId = value;
@@ -114,36 +117,36 @@ export class DataEntryLogic {
         switch (this.dataEntryInfo.textInputRules.characterTest) {
             case TextInputRulesCharacterTest.isControlCharacterFree: {
                 if ( !value.isControlCharacterFree())
-                    errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
-            
+                    errorCode = "fieldMustBeCtrlCharFree";
+
                 break;
                 }
             case TextInputRulesCharacterTest.isAlphaNumericSpecials: {
                 if ( !value.isAlphaNumericSpecials())
-                    errorCode = "FieldDataError_FieldMustBeSpecial";
-            
+                    errorCode = "fieldMustBeSpecial";
+
                 break;
                 }
             case TextInputRulesCharacterTest.isAlphaNumericSpecials1: {
                 if ( !value.isAlphaNumericSpecials1())
-                    errorCode = "FieldDataError_FieldMustBeSpecial1";
-            
+                    errorCode = "fieldMustBeSpecial1";
+
                 break;
                 }
             case TextInputRulesCharacterTest.isAlphaNumericSpecials2: {
                 if ( !value.isAlphaNumericSpecials2())
-                    errorCode = "FieldDataError_FieldMustBeSpecial2";
-            
+                    errorCode = "fieldMustBeSpecial2";
+
                 break;
                 }
              case TextInputRulesCharacterTest.isAlphaNumericSpecials3: {
                  if ( !value.isAlphaNumericSpecials3())
                      errorCode = "FieldDataError_FieldMustBeSpecial3";
-            
+
                  break;
                  }
             }
-        
+
         return errorCode;
     }
 
@@ -153,13 +156,13 @@ export class DataEntryLogic {
         let errorArgs = {};
 
         errorCode = this.doCharacterSetTest(value);
-     
+
         if  ( ! errorCode) {
             const maxLength = this.dataEntryInfo.textInputRules.maxLength;
-            
+
             if (maxLength != undefined && value.length  > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
+                errorCode = "fieldMustBeFewerChars";
+                errorArgs = { maxLength: maxLength };
             }
         }
 
@@ -170,13 +173,25 @@ export class DataEntryLogic {
 
         this.textInputLogic.errorCode = errorCode;
         this.textInputLogic.errorArgs = errorArgs;
+
+        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete && this.textInputLogic.hasValue) {
+            const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
+            if (ret == 0) {
+                this.textInputLogic.errorCode = "noMatchesFound";
+            }
+        }
+
         return errorCode === "";
     }
 
     validateTextInputOnBlur(): boolean {
+        if (this.textInputLogic.hasError) {
+            return false;
+        }
+
         const minLength = this.dataEntryInfo.textInputRules.minLength;
         const maxLength = this.dataEntryInfo.textInputRules.maxLength;
-        
+
         const value = this.textInputLogic.value;
         let errorCode = "";
         let errorArgs = {};
@@ -186,14 +201,14 @@ export class DataEntryLogic {
 
         if ( ! errorCode) {
             if (maxLength != undefined && value.length  > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
+                errorCode = "fieldMustBeFewerChars";
+                errorArgs = { maxLength: maxLength };
             } else if (minLength != undefined && value.length  < minLength) {
-                errorCode = "FieldDataError_FieldMustBeMoreChars"; 
-                errorArgs = { minLength: minLength }; 
+                errorCode = "fieldMustBeMoreChars";
+                errorArgs = { minLength: minLength };
             }
         }
-        
+
         if (this.errorStateChanged) {
             if ((this.textInputLogic.errorCode === "") !== (errorCode === ""))
                 this.errorStateChanged(this.id, errorCode !== "");
@@ -232,7 +247,7 @@ export class DataEntryLogic {
                 if (value) {
                     this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
                 } else {
-                    this.textInputLogic.errorCode = "FieldDataError_NoMatchesFound"
+                    this.textInputLogic.errorCode = "noMatchesFound"
                 }
             } else {
                 this.dataChanged(acId, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, '');
@@ -259,14 +274,14 @@ export class DataEntryLogic {
 
 
     onCheckboxComboChanged(selected: { id: number}) {
-        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
+        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on
         if (this.dataEntryInfo.fieldName && ! this.checkBoxComboBoxHasOkCancel) {
             this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
     }
 
     onCheckboxComboClosed(acceptChanges) {
-        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on 
+        // as currently designed the checkBoxComboBoxSelectedIds were passed in are get maintained on
         if (this.dataEntryInfo.fieldName && this.checkBoxComboBoxHasOkCancel && acceptChanges) {
             this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
@@ -303,8 +318,8 @@ export class DataEntryLogic {
     }
 
     get width(): string {
-        return (typeof this.dataEntryInfo.width === "number")? 
-            this.dataEntryInfo.width + "px" : 
+        return (typeof this.dataEntryInfo.width === "number")?
+            this.dataEntryInfo.width + "px" :
             (this.dataEntryInfo.width.indexOf("%") != -1? "100%" : this.dataEntryInfo.width);
     }
 
@@ -332,7 +347,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     dataEntryMode: DataEntryMode;
     textInputRules?: TextInputRules;
     required: boolean;
-    
+
     constructor(
         dataEntryMode: DataEntryMode,
         fieldName: string,

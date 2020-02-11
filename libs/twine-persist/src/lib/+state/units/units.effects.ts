@@ -81,7 +81,7 @@ export class UnitsEffects {
   });
 
   @Effect()
-  restoreCostType$ = this.dataPersistence.fetch(UnitsActionTypes.RestoreUnit, {
+  restoreUnit$ = this.dataPersistence.fetch(UnitsActionTypes.RestoreUnit, {
     run: (action: RestoreUnit) => {
       return this.unitService.restore<UnitDto>(action.payload).pipe(mergeMap(data => [new UnitRestored(data)]));
     },

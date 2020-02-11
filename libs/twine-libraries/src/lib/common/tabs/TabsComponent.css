@@ -22,6 +22,7 @@
 }
 
 .tab-header-active {
+    outline: 0;
     color: #363545;
     cursor: pointer;
     font-weight: 600;

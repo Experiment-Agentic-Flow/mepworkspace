@@ -95,6 +95,10 @@ export class BaseDropdown {
 
   // TODO: Rename itemClicked?
   @Output() onItem = new EventEmitter<string>();
+  
+  @Input() dropDownErrorCode: string;
+  @Input() dropDownErrorArgs: object | string[];
+  @Input() isBubbleErrorToolTip: true;
 
   // Use it to specify color, esp. ng::deep when needed
   // Otherwise, use iconColor/Size like bs-combo does

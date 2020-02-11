@@ -1,6 +1,6 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
-import { MeasurementSystem, Estimate, Currency } from './models/estimate';
+import { MeasurementSystem, Estimate, Currency, draft } from './models/estimate';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
 describe('Estimates Reducer', () => {
@@ -27,7 +27,8 @@ describe('Estimates Reducer', () => {
         physicalDrawings: [],
         currency: Currency.USD,
         mcaaLaborChosen: false,
-        status: 'string'
+        region: 'US',
+        status: draft
       });
   });
 

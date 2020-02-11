@@ -1,0 +1,46 @@
+@import '../../../../../../apps/hcui/src/styles/colors';
+
+.scheduleitems-container {
+  height: 100%;
+}
+
+.my-card {
+  height: 100%;
+  width: 1000px;
+  max-width: 1000px;
+}
+
+.my-card-body {
+  padding: 24px 24px 0 24px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+
+.subtitle {
+  padding-bottom: 4px;
+  margin-left: 50px;
+  margin-right: 50px;
+}
+
+.subtitles {
+  margin-bottom: 24px;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  padding-left: 29px;
+}
+
+.btn-export {
+  color: $col_blue_dark;
+  background-color: $col_blue_pale_2;
+  border: 1px solid $col_blue_dark;
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+  }
+}

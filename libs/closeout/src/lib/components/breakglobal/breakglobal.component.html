@@ -1,9 +1,9 @@
-<div class="global-container">
+<div class="global-container" *transloco="let t; read:'breakdownFactoring'">
   <div *ngIf="subSectionShown" class="blue-left-border"></div>
 
   <div class="global-inner-container">
 
-    <h4>Global Factor</h4>
+    <h4>{{ t('factorGrids.globalFactor') }}</h4>
 
     <dx-data-grid id="gridContainerGlobalFactor" [dataSource]="dataSource$ | async" showRowLines="true"
       [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)">
@@ -19,16 +19,16 @@
         [allowEditing]="false" [width]="90">
         <div style="padding-left: 8px" *dxTemplate="let mkc of 'initHrs'" [attr.data-test-row]="mkc.rowIndex"
           [attr.data-test-field]="mkc.column.dataField">
-          <label> {{  (mkc.data.initialHours) | number: '1.3-3' }} </label>
+          <label> {{ (mkc.data.initialHours) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }} </label>
         </div>
       </dxi-column>
 
       <dxi-column dataField="globalFactor" headerCellTemplate="globalFactorHeader" cellTemplate="defaultCell"
-        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{onKeyPress: onKeyPress, step:0, format: '#0.000'}">
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="95" [editorOptions]="{step:0}">
         <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
         <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-          message="Factor must be a number between 0.000 and 10000.000"></dxi-validation-rule>
-        <dxi-validation-rule type="required" message="Factor is a required value"></dxi-validation-rule>
+          message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
       </dxi-column>
 
       <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader"
@@ -45,22 +45,21 @@
         {{cell.column.caption}}
       </div>
 
-      <div *dxTemplate="let cell of 'initialHoursHeader'" [attr.data-test-header]="cell.column.dataField">Initial Hours
+      <div *dxTemplate="let cell of 'initialHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.initialHours') }}
       </div>
-      <div *dxTemplate="let cell of 'globalFactorHeader'" [attr.data-test-header]="cell.column.dataField">Global Factor
+      <div *dxTemplate="let cell of 'globalFactorHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.globalFactor') }}
       </div>
-      <div *dxTemplate="let cell of 'adjHoursHeader'" [attr.data-test-header]="cell.column.dataField">Drawing Adj. Hours
+      <div *dxTemplate="let cell of 'adjHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.drawingHours') }}
       </div>
       <div *dxTemplate="let cell of 'globalAdjHoursDisplayHeader'" [attr.data-test-header]="cell.column.dataField"
-        class="gridHeaderBorder"> Global Adj. Hours </div>
-      <div *dxTemplate="let cell of 'totalGlobalHoursHeader'" [attr.data-test-header]="cell.column.dataField">Total Global
-        Hours</div>
+        class="gridHeaderBorder"> {{ t('factorGrids.globalHours') }} </div>
+      <div *dxTemplate="let cell of 'totalGlobalHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.totalGlobalHours') }}</div>
 
 
       <!-- Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
         [attr.data-test-field]="cell.column.dataField">
-        {{cell.text}}
+        {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </div>
 
     </dx-data-grid>

@@ -7,12 +7,16 @@ import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { take } from 'rxjs/operators';
+import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 
 describe('TicksheetService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
-      providers: [TicksheetService, { provide: PersistConfigService, useValue: {} }, { provide: LogsFacade }]
+      providers: [TicksheetService, 
+        { provide: PersistConfigService, useValue: {} }, 
+        { provide: MepFeatureConfigService, useValue: {}},
+        { provide: LogsFacade }]
     })
   );
 

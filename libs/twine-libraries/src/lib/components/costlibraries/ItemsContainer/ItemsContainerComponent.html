@@ -1,7 +1,7 @@
 <div class="d-flex flex-column h-100" style="width: 100%;">
     <div class="column-heading-row">
         <ng-container *ngFor="let column of itemColumnInfos">
-            <div class="column-heading-cell" [style.min-width]="column.width">{{column.fieldDisplayName}}</div>
+            <div class="column-heading-cell" [style.min-width]="column.width">{{myTl(column.fieldName)}}</div>
         </ng-container>
     </div>
     <div id="items-list" class="flex-grow-1 item-list">
@@ -18,7 +18,8 @@
             (fieldChanged)="onItemFieldChanged($event)"
             (itemAdded)="onItemAdded($event)"
             (itemDeleted)="onItemDeleted($event)"
-            (itemDuplicated)="onItemDuplicated($event)"></item-row-container>
+            (itemDuplicated)="onItemDuplicated($event)"
+            (itemExpandedOrCollapsed)="onItemExpandedOrCollapsed($event)"></item-row-container>
         <!-- itemSize matches row height (collapsed, in pixels); 
             Seems SystemlevelTablesComponent's scroll bar trick doesn't work w/ the viewport
             With few rows, viewport hides vscroll, and may clip last row's combo like More button (BS4 dropdown). Since it doesn't have the problem
@@ -49,17 +50,3 @@
         </cdk-virtual-scroll-viewport>
     </div>
 </div>
-
-<!-- For TypeScript strings -->
-<ng-container>
-    <span hidden id="ItemsContainerComponent_ItemAdded" i18n="Snackbar message for item creation@@ItemsContainerComponent_ItemAdded">Item successfully added</span>
-    <span hidden id="ItemsContainerComponent_ItemDeleted" i18n="Snackbar message for item deletion@@ItemsContainerComponent_ItemDeleted">Item "[[0]]" successfully deleted</span>
-    <span hidden id="ItemsContainerComponent_ItemDuplicated" i18n="Snackbar message for item duplication@@ItemsContainerComponent_ItemDuplicated">Item successfully duplicated</span>
-    <span hidden id="Generic_Duplicate" i18n="More menu text of Duplicate@@Generic_Duplicate">Duplicate</span>
-    <!-- For ItemFormItemRowComponent (IFIR) -->
-    <span hidden id="IFIR_Code" i18n="Placeholder for new item's code@@IFIR_Code">Specify a code...</span>
-    <span hidden id="IFIR_Description" i18n="Placeholder for new item's description@@IFIR_Description">Provide a brief description...</span>
-    <span hidden id="IFIR_Formula" i18n="Placeholder for new item's formulaId@@IFIR_Formula">Select a formula...</span>
-    <span hidden id="IFIR_Unit" i18n="Placeholder for new item's takeoffUnit@@IFIR_Unit">Select a unit...</span>
-    <span hidden id="IFIR_CostTypes" i18n="Placeholder for new item's costTypes@@IFIR_CostTypes">Select one or more categories...</span>
-</ng-container>

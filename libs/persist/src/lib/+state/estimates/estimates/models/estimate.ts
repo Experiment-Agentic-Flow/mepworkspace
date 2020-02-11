@@ -1,3 +1,5 @@
+import { Region } from "../../../license/customer.reducer";
+
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
   MetricScale = "Metric (centimeters, meters)"
@@ -14,8 +16,9 @@ export enum Currency {
    GBP = "GBP"
 }
 
-type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
+export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
 export type statusRecord = Record<estimateStatus,string>;
+export const draft: estimateStatus = 'Draft';
 
 export interface PhysicalDrawing {
   id: string;
@@ -41,7 +44,8 @@ export interface Estimate {
   physicalDrawings: PhysicalDrawing[];
   currency: Currency;
   mcaaLaborChosen: boolean;
-  status: string;
+  region: Region;
+  status: estimateStatus;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -67,21 +71,25 @@ export class EstimateViewModel implements Estimate {
   priceUpdateAvailable: Boolean;
   physicalDrawings: PhysicalDrawing[] = [];
   currency: Currency;
-  mcaaLaborChosen: boolean = false;
-  status: string;
+  mcaaLaborChosen = false;
+  region: Region;
+  status: estimateStatus;
 }
 
 export class DuplicateEstimateViewModel {
   originalId: string;
   name: string; // name of the new estimate
+  scheduleItems: boolean;
   systems: boolean;
   closeout: boolean;
   laborColumn: boolean;
   duplicate: boolean;
+  scheduleItemsFlagSet: boolean;
 
   constructor(id: string) {
     this.originalId = id;
     this.name = '';
+    this.scheduleItems = true;
     this.systems = true;
     this.closeout = true;
     this.laborColumn = true;

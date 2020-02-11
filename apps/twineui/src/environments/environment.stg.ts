@@ -10,7 +10,10 @@ export const environment = {
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fstg-twine.trimbleplatform.ninja%3A%2Flogin",
   authenticationURI : "https://stg-services.trimbleplatform.ninja/authentications",
   licenseURI : "https://stg-services.trimbleplatform.ninja/licenses",
-  estimateURI : "https://stg-services.trimbleplatform.ninja/estimates",
+  estimateURI : "https://stg-services.trimbleplatform.ninja/estimates/estimate",
+  consumerURI : "https://stg-services.trimbleplatform.ninja/estimates/consumer",
+  picklistURI : "https://stg-services.trimbleplatform.ninja/estimates/picklist/v2",
+  systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
   takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
   toolsURI : "toolsuri-goes-here",
@@ -39,7 +42,9 @@ export const environment = {
 
   costLibraryURI: "https://stg-services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://stg-services.trimbleplatform.ninja/units",
-  wbsURI: "https://stg-services.trimbleplatform.ninja/workbreakdowns"
+  wbsURI: "https://stg-services.trimbleplatform.ninja/workbreakdowns",
+  logRocketProjectId: "4ozw0m/twine-stg",
+  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings"  
 };
 
 ///log rocket account: twine@mxdev.pro

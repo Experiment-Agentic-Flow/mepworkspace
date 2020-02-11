@@ -3,6 +3,7 @@ import { custom } from 'devextreme/ui/dialog';
 import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
+import { AuthConfig } from '../config/auth.config';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -23,11 +24,13 @@ export class SettingsMenuComponent  {
   mcaaExpired$: BehaviorSubject<boolean>;  
   mcaaAuthDetailsSub: Subscription;
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
-
+  ampURI = this.authConfig.ampURI;
+  
   constructor(private authFacade: AuthFacade,
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
-    private router: Router
+    private router: Router,
+    private authConfig: AuthConfig
   ) {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);

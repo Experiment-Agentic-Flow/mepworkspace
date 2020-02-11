@@ -3,6 +3,8 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
 import { CloseoutFacade, Breakdown, BreakdownPayloadModel } from '@hcworkspace/persist';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -13,14 +15,14 @@ describe('BreakdrawingComponent', () => {
       const closeoutFacade = <any>{
         get breakdown$() {
           return of();
-        } 
+        }
       };
 
 
 
     TestBed.configureTestingModule({
       declarations: [ BreakdrawingComponent ],
-      imports: [DevextremeTestDoublesModule],
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
@@ -71,30 +73,17 @@ describe('BreakdrawingComponent', () => {
     expect(component.drawingBreakdownsChanged.emit).toHaveBeenCalledWith(component.updatedBreakdownPayload.drawingBreakdowns);
   });
 
-  it('should handle keypress correctly', () => {
-   var fakeEvent = {
-    preventDefault : function() {},
-    keyCode : 46
-   };
-
-   spyOn(fakeEvent, 'preventDefault');
-
-   component.onKeyPress({event : fakeEvent});
-
-   expect(fakeEvent.preventDefault).toHaveBeenCalled();
-  });
-
   it('should call onEditorPreparing to focus', () => {
     var fakePrepare = {
       dataField: "factor",
       parentType : "dataRow",
       editorOptions: { onFocusIn : null }
     };
-    
+
     expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
- 
+
     component.onEditorPreparing(fakePrepare);
- 
+
     // Should be truthy instead of null
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
    });

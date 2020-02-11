@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
-import { initialFeatureData } from '@hcworkspace/mepfeature';
+import { initialFeatureData } from '../../models/featureToggle-model';
 // Lookup the 'License' feature state managed by NgRx
 const getLicenseState = createFeatureSelector<LicenseState>('license');
 

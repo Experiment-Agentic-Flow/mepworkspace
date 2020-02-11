@@ -10,8 +10,12 @@ export const environment = {
     logoutUrl : "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
     authenticationURI : "https://dev-services.trimbleplatform.ninja/authentications",
     licenseURI : "https://dev-services.trimbleplatform.ninja/licenses",
-    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates",
+    estimateURI : "https://dev-services.trimbleplatform.ninja/estimates/estimate",
+    consumerURI : "https://dev-services.trimbleplatform.ninja/estimates/consumer",
+    picklistURI : "https://dev-services.trimbleplatform.ninja/estimates/picklist",
+    systemURI : "https://dev-services.trimbleplatform.ninja/estimates/system",
     takeoffURI : "https://dev-services.trimbleplatform.ninja/takeoffs",
+    takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
     toolsURI : "toolsuri-goes-here",
     settingsURI : "settingsuri-goes-here",
     closeoutURI : "https://dev-services.trimbleplatform.ninja/closeouts",
@@ -20,8 +24,11 @@ export const environment = {
     honeycombProductSKU : "HON-LCC-PROD-D",
     drawingConvertURI : "https://dev-services.trimbleplatform.ninja/conversions",
     summaryURI : "https://dev-services.trimbleplatform.ninja/summaries/summary",
+    summaryV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
     pricingUpdateURI : "https://dev-services.trimbleplatform.ninja/priceupdates",
     mcaaWebLemURI : "https://dev-services.trimbleplatform.ninja/mcaaweblems",
+
+    scheduleItemsURI : "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
 
     socketsURI : "wss://dev-services.trimbleplatform.ninja/sockets/ws",
     loggerURI : "",
@@ -35,5 +42,8 @@ export const environment = {
 
     luckinsURI : "https://dev-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json"
+    ipServiceURI: "https://api.ipify.org?format=json",
+    ampURI: "https://ecom-stg.trimblepaas.com/account",    
+    useTakeoffV2: true,
+    companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings"
 };

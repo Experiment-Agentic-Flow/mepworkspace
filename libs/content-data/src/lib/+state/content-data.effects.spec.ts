@@ -1,5 +1,11 @@
+import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
 import { cold, hot } from 'jasmine-marbles';
-import { SearchResultsViewModel, DataFilter, LuckinsFittingViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/content-data';
+import {
+  SearchResultsViewModel,
+  DataFilter,
+  LuckinsFittingViewModel,
+  LuckinsSearchResultsViewModel
+} from '@hcworkspace/content-data';
 import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
@@ -12,7 +18,17 @@ import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/nx';
 
 import { ContentDataEffects } from './content-data.effects';
-import { ContentDataLoadError, LoadContentData, ContentDataLoaded, LoadItemDetails, ItemDetailsLoaded, LoadDataSourceItems, DataSourceItemsLoaded } from './content-data.actions';
+import {
+  ContentDataLoadError,
+  LoadContentData,
+  ContentDataLoaded,
+  LoadItemDetails,
+  ItemDetailsLoaded,
+  LoadDataSourceItems,
+  DataSourceItemsLoaded,
+  FetchPriceForLuckinsItems,
+  PriceForLuckinsItemsLoaded
+} from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 
 describe('ContentDataEffects', () => {
@@ -24,7 +40,8 @@ describe('ContentDataEffects', () => {
     getContentData(searchTerm): any {},
     getGridColumns: function() {},
     getItemDetails(id): any {},
-    getDataSourceItems: () => {}
+    getDataSourceItems: () => {},
+    fetchDataPrice: () => {}
   };
 
   beforeEach(() => {
@@ -89,7 +106,7 @@ describe('ContentDataEffects', () => {
       const serviceSpy = spyOn(contentDataServiceStub, 'getItemDetails').and.returnValue(of(initialData));
 
       let resultData: any = null;
-      subject.loadItemDetails$.subscribe(d => resultData = d);
+      subject.loadItemDetails$.subscribe(d => (resultData = d));
 
       expect(resultData).toEqual(new ItemDetailsLoaded(initialData));
 
@@ -135,6 +152,34 @@ describe('ContentDataEffects', () => {
       spyOn(contentDataServiceStub, 'getDataSourceItems').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadDataSourceItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
+    });
+  });
+
+  describe('fetchPriceForLuckinsItems$', () => {
+    it('should return a PriceForLuckinsItemsLoaded action with the payload that includes LuckinsItemPriceViewModel', () => {
+      actions$ = of(new FetchPriceForLuckinsItems(<any>{}));
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const initialPrice: LuckinsItemPriceViewModel = <any>{};
+      const serviceSpy = spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(of(initialPrice));
+
+      let resultPrice: any[] = [];
+      subject.fetchPriceForLuckinsItems$.subscribe(result => (resultPrice.push(result)));
+
+      expect(resultPrice[0]).toEqual(new PriceForLuckinsItemsLoaded(initialPrice));
+      expect(resultPrice.length).toEqual(1);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(subject.fetchPriceForLuckinsItems$).toBeDefined;
+      expect(subject.fetchPriceForLuckinsItems$).toBeObservable;
+    });
+
+    it('should emit a ContentDataLoadError when an error occurs', () => {
+      actions$ = hot('a', { a: new FetchPriceForLuckinsItems(<any>{}) });
+
+      const contentDataServiceStub = TestBed.get(ContentDataService);
+      spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.fetchPriceForLuckinsItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
     });
   });
 });

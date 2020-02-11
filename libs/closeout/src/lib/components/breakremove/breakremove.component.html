@@ -1,21 +1,21 @@
-<div style='font-family: Arial, Helvetica, sans-serif; font-size: 12px'>
+<div style='font-family: Arial, Helvetica, sans-serif; font-size: 12px' *transloco="let t; read: 'breakdownFactoring'">
   <div *ngIf="showSystem; else showDrawing">
     <div>
-      Removing your system breakdown will clear out any factoring changes you have made with that breakdown.
+      {{ t('removingYourSystem') }}
     </div>
   </div>
 
   <ng-template #showDrawing>
     <div>
-      Removing your drawing breakdown will clear out any factoring changes you have made with that breakdown.
+      {{ t('removingYourDrawing') }}
     </div>
   </ng-template>
   <div class="breakremove-buttons">
     <button (click)="onCancel($event)" class="btn btn-secondary --small" id="btnCancel">
-      Cancel
-    </button>    
+      {{ 'cancel' | transloco }}
+    </button>
     <button (click)="onRemoveBreakdown($event)" class="btn btn-primary --small" id="btnRemoveBreakdown">
-      {{buttonText}}
+      {{ buttonText }}
     </button>
   </div>
 </div>

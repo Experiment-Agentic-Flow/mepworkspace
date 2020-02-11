@@ -1,18 +1,18 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../../../authenticate/utils/login-helper.util";
+import { login } from "../../../../authenticate/utils/login-helper.util";
 import { PricedItemsGridColumns } from "../../pages/priced-items.page";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { GroupingDropDownList } from "../../pages/grouping-drop-down-list.page";
 import { browser, protractor } from "protractor";
 import { navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../estimates/pages/create-estimate-pop-up.page";
 
 describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsSelectGroupBoxTests');
     const groupingDropDownList = new GroupingDropDownList();
 
     beforeAll(async (done) => {
-        await loginIfUserIsNotAlreadyLoggedIn();
+        await login();
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await navigateToSummaryPage();
         done();

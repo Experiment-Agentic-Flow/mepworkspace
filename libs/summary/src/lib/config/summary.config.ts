@@ -4,5 +4,8 @@ import { Injectable } from "@angular/core";
 export class SummaryConfig {
   production: boolean;
   summaryURI: string;
+  summaryV2_URI: string;
   pricingUpdateURI: string;
+
+  useTakeoffV2: boolean;
 }

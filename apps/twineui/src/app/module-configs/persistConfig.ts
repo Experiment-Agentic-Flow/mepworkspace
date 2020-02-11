@@ -4,6 +4,9 @@ import { environment } from "../../environments/environment";
 export const persistConfig: TwinePersistConfig = {
     production : environment.production,
     estimateURI: environment.estimateURI,
+    consumerURI: environment.consumerURI,
+    picklistURI: environment.picklistURI,
+    systemURI: environment.systemURI,
     toolsURI: environment.toolsURI,
     takeoffURI: environment.takeoffURI,
     tpassUrl: environment.tpassUrl,
@@ -19,12 +22,16 @@ export const persistConfig: TwinePersistConfig = {
     drawingsURI: environment.drawingsURI,
     costLibraryURI: environment.costLibraryURI,
     unitURI: environment.unitURI,
-    wbsURI: environment.wbsURI,
+    wbsURI: environment.wbsURI,    
+    logRocketProjectId: environment.logRocketProjectId,
+    companySettingsURI: environment.companySettingsURI,
 
     //devnote: intentionally not added; trying to loosen the coupling between twine and hcui environment files
     productSKUv2: '',
     trialproductSKU: '',
-    licenseURIv2: '',
-    authenticationURIv2: '',
-    featureFlagURI: ''
+    licenseURIv2: environment.licenseURIv2,
+    authenticationURIv2:  environment.authenticationURIv2,
+    featureFlagURI: environment.featureFlagURI,
+    takeoffV2_URI: '',
+    useTakeoffV2: false
   }

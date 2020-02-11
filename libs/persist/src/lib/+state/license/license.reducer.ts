@@ -1,7 +1,7 @@
 import { License, TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
-import { FeatureToggleData } from '@hcworkspace/mepfeature';
+import { FeatureToggleData } from '../../models/featureToggle-model';
  
 
 export const LICENSE_FEATURE_KEY = 'license';
@@ -143,8 +143,4 @@ export function licenseReducer(
     }
   }
   return state;
-}
-
-function compareArrays(first, second){
-  return first.every((e)=> second.includes(e)) && second.every((e)=> first.includes(e));
 }

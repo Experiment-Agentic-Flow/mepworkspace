@@ -1,3 +1,4 @@
+<feature-toggle-provider [features]="featureFlagData$ | async">
 <div class="card-body p-0 takeoff-ticksheet">
   <div class="container" style="max-width: 100%; position: relative;">
     <div
@@ -8,45 +9,54 @@
       "
     >
       <div class="col" [ngClass]="enableOST ? 'ostTicksheet' : 'noOstTicksheet'">
-        <div *transloco="let t; read:'ticksheet'">
+        <div *transloco="let t; read: 'ticksheet'">
+          <!-- Full Screen Detailed View -->
           <div class="row" *ngIf="!enableOST">
             <div class="col-md-8">
               <div class="drawing-select-holder">
                 <mep-drawing-select
                   (drawingSelectedEvent)="onDrawingSelected($event)"
                   [showUploadDrawing]="showUploadDrawing$ | async"
-                  [isDisabled]="isEditing"
+                  [isDisabled]="runActive$ | async"
                   [manageDrawings]="isManageDrawingsAllowed$ | async"
                 >
                 </mep-drawing-select>
               </div>
+                 <!-- ADD NEW TAKEOFF -->
 
-              <button
-                class="btn btn-lg btn-block btn-secondary"
-                id="btnSaveData"
-                *ngIf="runActive$ | async"
-                (click)="($event.stopPropagation); endRun()"
-              >
-                {{ t('endTakeoff') }}
-              </button>
+                 <div class="noOstAddTakeoff" *transloco="let t; read: 'ticksheet'">
+                    <mep-add-takeoff
+                     [isRunActive]="runActive$ | async"
+                     [isRunValid]="runValid$ | async"
+                     [isStartTakeoffAllowed]="(isStartTakeoffAllowed$ | async)"
+                     [isDisabled]="isEditing"
+                     [groupedSystems]="groupedSystems"
+                     [systems]="systems"
+                     [sizes]="sizes$ | async"
+                     [configureMaterialParts]="configureMaterialParts$ | async"
 
-              <button
-                class="btn btn-warning btn-lg btn-block"
-                id="btnAddItem"
-                *ngIf="!(runActive$ | async) && !isEditing"
-                (click)="($event.stopPropagation); addItem($event)"
-                [disabled]="!(isStartTakeoffAllowed$ | async)"
-              >
-                {{ t('startTakeoff') }}
-              </button>
-              <button
-                class="btn btn-secondary btn-lg btn-block"
-                id="btnCancelEdit"
-                *ngIf="!(runActive$ | async) && isEditing"
-                (click)="($event.stopPropagation); cancelEdit($event)"
-              >
-                {{ 'cancel' | transloco }}
-              </button>
+                     [selectedSystem]="selectedPicklist$ | async"
+                     [selectedItem]="selectedItem$ | async"
+                     [selectedSize]="selectedSize$ | async"
+                     [newRun]="newRun$ | async"
+                     [busy]="(isGettingPricing$ | async) || (takeoffSaving$  | async) "
+
+                     (onStartNewTakeoff)="startNewTakeoff()"
+                     (onCancelNewTakeoff)="cancelNewTakeoff()"
+                     (onEndNewTakeoff)="endNewTakeoff($event)"
+
+                     (onAddNewTakeoffSystemChanged)="addNewTakeoffSystemChanged($event)"
+                     (onAddNewTakeoffItemChanged)="addNewTakeoffItemChanged($event)"
+                     (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
+                     (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
+
+                     (onCreateCustomItem)="addNewCreateCustomItem($event)"
+                     (onCreateNewSize)="showCreateNewSize()"
+
+                    ></mep-add-takeoff>
+                   </div>
+
+                   <!-- END ADD NEW TAKEOFF -->
             </div>
 
             <div *ngIf="!enableOST" class="col-md-2 offset-md-2">
@@ -56,7 +66,7 @@
                   [showClearButton]="true"
                   class="searchAuditTextBoxFullScreen"
                   id="searchAuditTxtNoOST"
-                  [placeholder]=" t('searchTakeoff') "
+                  [placeholder]="t('searchTakeoff')"
                   (onValueChanged)="onSearchChanged($event)"
                   [visible]="!enableOST"
                   mode="search"
@@ -66,66 +76,65 @@
             </div>
           </div>
 
-          <div class="drawing-select-holder-ost" *ngIf="enableOST">
-            <mep-drawing-select
-              [manageDrawings]="isManageDrawingsAllowed$ | async"
-              [showUploadDrawing]="showUploadDrawing$ | async"
-              [isDisabled]="isEditing"
-              (drawingSelectedEvent)="onDrawingSelected($event)"
-            >
-            </mep-drawing-select>
-          </div>
-
+          <!-- Docked On Screen View -->
           <div class="takeoff-button-ost" *ngIf="enableOST">
-            <button
-              class="btn btn-lg btn-block btn-secondary"
-              id="btnSaveData"
-              *ngIf="runActive$ | async"
-              (click)="($event.stopPropagation); endRun()"
-            >
-              {{ t('endTakeoff') }}
-            </button>
+              <!-- ADD NEW TAKEOFF -->
 
-            <button
-              class="btn btn-warning btn-lg btn-block"
-              id="btnAddItem"
-              *ngIf="!(runActive$ | async) && !isEditing"
-              (click)="($event.stopPropagation); addItem($event)"
-              [disabled]="!(isStartTakeoffAllowed$ | async)"
-            >
-              {{ t('startTakeoff') }}
-            </button>
-            <button
-              class="btn btn-secondary btn-lg btn-block"
-              id="btnCancelEdit"
-              *ngIf="!(runActive$ | async) && isEditing"
-              (click)="($event.stopPropagation); cancelEdit($event)"
-            >
-              {{ 'cancel' | transloco }}
-            </button>
+              <div *transloco="let t; read: 'ticksheet'">
+                  <mep-add-takeoff
+                   [isRunActive]="runActive$ | async"
+                   [isRunValid]="runValid$ | async"
+                   [isStartTakeoffAllowed]="isStartTakeoffAllowed$ | async"
+                   [isDisabled]="isEditing"
+                   [groupedSystems]="groupedSystems"
+                   [systems]="systems"
+                   [sizes]="sizes$ | async"
+                   [configureMaterialParts]="configureMaterialParts$ | async"
+
+                   [selectedSystem]="selectedPicklist$ | async"
+                   [selectedItem]="selectedItem$ | async"
+                   [selectedSize]="selectedSize$ | async"
+                   [newRun]="newRun$ | async"
+                   [busy]="isGettingPricing$ | async"
+
+                   (onStartNewTakeoff)="startNewTakeoff()"
+                   (onCancelNewTakeoff)="cancelNewTakeoff()"
+                   (onEndNewTakeoff)="endNewTakeoff($event)"
+
+                   (onAddNewTakeoffSystemChanged)="addNewTakeoffSystemChanged($event)"
+                   (onAddNewTakeoffItemChanged)="addNewTakeoffItemChanged($event)"
+                   (onAddNewTakeoffSizeChanged)="addNewTakeoffSizeChanged($event)"
+                   (onAddNewTakeoffQuantityChanged)="addNewTakeoffQuantityChanged($event)"
+
+                   (onCreateCustomItem)="addNewCreateCustomItem($event)"
+                   (onCreateNewSize)="showCreateNewSize()"
+
+                  ></mep-add-takeoff>
+                 </div>
+
+                 <!-- END ADD NEW TAKEOFF -->
           </div>
         </div>
 
-        <div
-          class="grid-scroll-helper"
+        <div class="grid-scroll-helper"
           [ngClass]="{
             'hide-scroll-helper': showScaleInstructions || showTakeoffInstructions || activeAuditTrail?.length > 0,
-            'visible-overflow': ticksheetCollapsed$ | async
-          }"
-        >
-          <div
-            [ngClass]="{
+            'visible-overflow': ticksheetCollapsed$ | async,
+            'show-delete-button': editIndex >= 0 && pendingRunTakeoffId == null }" >
+
+
+          <div [mepBusy]="isLoadingParts" [ngClass]="{
               'hide-data-grid': !(runPending || isEditing || !(ticksheetCollapsed$ | async)),
               'grid-collapsed': ticksheetCollapsed$ | async,
-              'sidebar-grid': enableOST
-            }"
-          >
+              'sidebar-grid': enableOST }"  >
+
             <dx-data-grid
               #ticksheetGridView
               id="ticksheetGridView"
               [dataSource]="activeAuditTrail"
               keyExpr="id"
               [columnAutoWidth]="true"
+              [showColumnHeaders]="!enableOST"
               [showBorders]="true"
               [hoverStateEnabled]="true"
               (onCellPrepared)="onCellPrepared($event)"
@@ -136,11 +145,13 @@
               (onEditingStart)="onEditingStart($event)"
               [allowColumnResizing]="false"
               (onRowClick)="rowClicked($event)"
+              (onKeyDown)="onKeyDown($event)"
+              [disabled]="runActive$ | async"
             >
-              <div *transloco="let t; read:'ticksheet'">
+              <div *transloco="let t; read: 'ticksheet'">
                 <dxo-sorting mode="none"> </dxo-sorting>
-                <!-- <dxo-scrolling showScrollbar="never" [useNative]="true"> </dxo-scrolling> -->
-                <dxo-scrolling mode="virtual"></dxo-scrolling>
+                <!-- horizontal scroll in ticksheet datagrid: [useNative]="true" seems to prevent multiple scrollbars -->
+                <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
                 <dxo-paging [enabled]="false"></dxo-paging>
                 <dxo-editing
                   mode="row"
@@ -164,7 +175,8 @@
                 <dxi-column dataField="customItem" [visible]="false"></dxi-column>
                 <dxi-column dataField="jobItem" [visible]="false"></dxi-column>
                 <dxi-column dataField="picklistId" [visible]="false"></dxi-column>
-                <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="ascOrder" dataType="datetime">
+                <dxi-column dataField="catalog" [visible]="false"></dxi-column>
+                <dxi-column dataField="sortOrder" [visible]="false" [sortOrder]="sortOrder" dataType="datetime">
                 </dxi-column>
                 <dxi-column dataField="version" [visible]="false"></dxi-column>
                 <!-- flatId is the concatenation of  picklistId to systemId; the unique identifer into the select box-->
@@ -262,7 +274,7 @@
                       [(ngModel)]="ekp.data.fittingEntryId"
                       appendTo="dx-data-grid"
                       (change)="takeoffItemChanged($event, ekp, ekp.setValue)"
-                      [placeholder]=" t('enterItem')  "
+                      [placeholder]="t('enterItem')"
                       [searchFn]="itemCustomSearch"
                       (keydown.enter)="itemSearchEnterClick()"
                     >
@@ -277,7 +289,7 @@
                           (click)="createCustomItem(search || '', ekp.data.picklistId)"
                         >
                         {{t('searchAndCreateItem')}}<span *ngIf="search != null && search.length > 0"
-                            >: "{{t('search')}}"</span
+                            >: "{{ search }}"</span
                           >
                         </div>
                       </ng-template>
@@ -324,7 +336,7 @@
                       >
                         <ng-template ng-footer-tmp let-search="searchTerm">
                           <div class="ng-tag-label" id="createNewSizeDiv" (click)="showCreateNewSize()">
-                              {{t('createNewSize')}}
+                            {{ t('createNewSize') }}
                           </div>
                         </ng-template>
                       </ng-select>
@@ -333,21 +345,17 @@
                 </dxi-column>
                 <dxi-column
                   dataField="quantity"
-                  [caption]="enableOST ? ('takeoff.grid.qty' | transloco) :  t('grid.quantity')"
+                  [caption]="enableOST ? ('takeoff.grid.qty' | transloco) : t('grid.quantity')"
                   cellTemplate="quantityTemplate"
                   editCellTemplate="quantityEditTemplate"
                   [cssClass]="'editable-cell'"
-                  [width]="enableOST ? '50' : null"
+                  [width]="enableOST ? '67' : null"
                 >
                   <!-- read only run type and count [ngClass]="{'grid-yellow-background': activeCommand?.commandArgs?.groupId == data.data.id}" -->
                   <div *dxTemplate="let data of 'quantityTemplate'" class="quantity-delete-cell">
-                    <!-- <i *ngIf="data.data.type == 'count'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-circle"></i>
-                <i *ngIf="data.data.type == 'length'" [ngStyle]="{'color': data.data.systemColor}"
-                  class="fas fa-minus"></i> -->
                     <!-- &nbsp; -->
-                    <label>{{ data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</label>
-                    <div div *ngIf="enableOST" class="delete-row-button">
+                    <label class="quantity-label">{{ data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}</label>
+                    <!-- <div div *ngIf="enableOST" class="delete-row-button">
                       <button
                         style="padding:0;color:#b2b2b7;height:40px;"
                         class="btn"
@@ -359,9 +367,9 @@
                           id="deleteTakeoffImage"
                           title="Delete Takeoff"
                         ></i>
-                        <!-- <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff"> -->
+                        <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff">
                       </button>
-                    </div>
+                    </div> -->
                   </div>
 
                   <!-- edit mode button and quantity input -->
@@ -369,16 +377,17 @@
                     <dx-number-box
                       #tbQuantity
                       id="tbQuantity"
-                      value="{{data.data.quantity | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}"
+                      value="{{data.data.quantity}}"
                       (onValueChanged)="onQuantityChanged(data, this.tbQuantity.value)"
                       valueChangeEvent="change"
+                      format="#,##0.##"
                       [step]="0"
                       dataType="number"
                       (onFocusIn)="onFocusInAction($event)"
                     >
                     </dx-number-box>
 
-                    <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
+                    <!-- <div *ngIf="enableOST && data.data.isValid" class="delete-row-button">
                       <button
                         style="padding:7px;color:#b2b2b7;"
                         *ngIf="data.data.isValid"
@@ -387,58 +396,65 @@
                       >
                         <i class="fas fa-check"></i>
                       </button>
-                    </div>
+                    </div> -->
                   </div>
                 </dxi-column>
 
-                <dxi-column
-                  dataField="unitPrice"
-                  [visible]="!enableOST"
-                  cellTemplate="precisionTwoCell"
-                  [allowEditing]="false"
-                  headerCellTemplate="unitPriceHeader"
-                >
+                <dxi-column dataField="unitPrice" [visible]="!enableOST" cellTemplate="precisionTwoCell" [allowEditing]="false"
+                  headerCellTemplate="unitPriceHeader">
                 </dxi-column>
 
-                <dxi-column
-                  dataField="unitLabor"
-                  [visible]="!enableOST"
-                  cellTemplate="precisionThreeCell"
-                  [allowEditing]="false"
-                  headerCellTemplate="unitLaborHeader"
-                >
-                </dxi-column>
+                <div *featureToggle="'TruEst_Takeoff_FullPricing'">
 
-                <dxi-column
-                  dataField="priceTotal"
-                  [visible]="!enableOST"
-                  [allowEditing]="false"
-                  headerCellTemplate="priceTotalHeader"
-                  cellTemplate="ptTemplate"
-                >
-                  <div
-                    style="text-align: right;"
-                    *dxTemplate="let mkc of 'ptTemplate'"
-                    [attr.data-test-row]="mkc.rowIndex"
-                    [attr.data-test-field]="mkc.column.dataField"
-                  >
-                    <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
+                  <dxi-column dataField="discountMultiplier" [visible]="!enableOST" cellTemplate="discountMultiplierPrecisionThreeCellBold"
+                    [allowEditing]="false" headerCellTemplate="discountMultiplierHeader">
+                  </dxi-column>
+
+                  <dxi-column dataField="discountMultiplierManuallyChanged" [visible]="false">
+                  </dxi-column>
+
+                  <dxi-column dataField="netPrice" [visible]="!enableOST" cellTemplate="precisionTwoCellBold" [allowEditing]="false"
+                    headerCellTemplate="netPriceHeader">
+                  </dxi-column>
+
+                  <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
+                  </dxi-column>
+
+                </div>
+
+                  <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
+                    headerCellTemplate="unitLaborHeader">
+                  </dxi-column>
+
+                  <dxi-column dataField="unitLaborChanged" [visible]="false">
+                  </dxi-column>
+
+                  <div *featureToggle="'TruEst_Takeoff_FullPricing'">
+                    <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                      cellTemplate="ptTemplate">
+                      <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
+                        [attr.data-test-field]="mkc.column.dataField">
+                        <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
+                      </div>
+                    </dxi-column>
                   </div>
-                </dxi-column>
 
-                <dxi-column
-                  dataField="laborTotal"
-                  [visible]="!enableOST"
-                  [allowEditing]="false"
-                  headerCellTemplate="laborTotalHeader"
-                  cellTemplate="ltTemplate"
-                >
-                  <div
-                    style="text-align: right;"
-                    *dxTemplate="let mkc of 'ltTemplate'"
-                    [attr.data-test-row]="mkc.rowIndex"
-                    [attr.data-test-field]="mkc.column.dataField"
-                  >
+                  <div *featureToggleWhenDisabled="'TruEst_Takeoff_FullPricing'">
+
+                    <dxi-column dataField="priceTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="priceTotalHeader"
+                      cellTemplate="ptTemplate">
+                      <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
+                        [attr.data-test-field]="mkc.column.dataField">
+                        <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
+                      </div>
+                    </dxi-column>
+
+                  </div>
+
+                <dxi-column dataField="laborTotal" [visible]="!enableOST" [allowEditing]="false" headerCellTemplate="laborTotalHeader"
+                  cellTemplate="ltTemplate">
+                  <div style="text-align: right;" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
+                    [attr.data-test-field]="mkc.column.dataField">
                     <label> {{ formatTotalValue(mkc.data.unitLabor, mkc.data.quantity, 3) }} </label>
                   </div>
                 </dxi-column>
@@ -452,10 +468,15 @@
                   cellTemplate="commandTemplate"
                   editCellTemplate="commandEditTemplate"
                   [width]="34"
+                  [cssClass]="'editable-cell'"
                 >
                   <div *dxTemplate="let data of 'commandTemplate'" class="delete-row-cell">
                     <div class="delete-row-cell-inner" (click)="$event.stopPropagation(); deleteRow($event, data)">
-                      <img src="assets/images/delete_icon.png" id="deleteTakeoffImage" title="Delete Takeoff" />
+                      <i
+                          class="ticons ticons-trash_outline"
+                          id="deleteTakeoffImage"
+                          title="Delete Takeoff"
+                        ></i>
                     </div>
                   </div>
                   <div *dxTemplate="let data of 'commandEditTemplate'">
@@ -471,45 +492,75 @@
 
                 <!-- Column Header Templates -->
                 <div *dxTemplate="let cell of 'unitPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-                  {{t('grid.price')}} ({{ currencySymbol$ | async }})
+                  {{ t('grid.price') }} ({{ currencySymbol$ | async }})
+                </div>
+
+                <div *dxTemplate="let cell of 'discountMultiplierHeader'" [attr.data-test-header]="cell.column.dataField">
+                  {{t('grid.discountMultiplier')}}
+                </div>
+                <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
+                  {{t('grid.netPrice')}} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'priceTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalPrice')}} ({{ currencySymbol$ | async }})
+                  {{ t('grid.totalPrice') }} ({{ currencySymbol$ | async }})
                 </div>
 
                 <div *dxTemplate="let cell of 'unitLaborHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.labor')}} (Hrs)
+                  {{ t('grid.labor') }} (Hrs)
                 </div>
 
                 <div *dxTemplate="let cell of 'laborTotalHeader'" [attr.data-test-header]="cell.column.dataField">
-                    {{t('grid.totalLabor')}} (Hrs)
+                  {{ t('grid.totalLabor') }} (Hrs)
                 </div>
 
                 <!-- Cell Templates-->
                 <div
                   *dxTemplate="let cell of 'precisionTwoCell'"
+                  sounds
+                  gt
                   [attr.data-test-row]="cell.rowIndex"
                   [attr.data-test-field]="cell.column.dataField"
                 >
-                  {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+                  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
                 </div>
+
+                <div
+                *dxTemplate="let cell of 'precisionTwoCellBold'"
+                [attr.data-test-row]="cell.rowIndex"
+                [attr.data-test-field]="cell.column.dataField"
+                [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+              >
+                {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
+              </div>
+
                 <div
                   *dxTemplate="let cell of 'precisionThreeCell'"
                   [attr.data-test-row]="cell.rowIndex"
                   [attr.data-test-field]="cell.column.dataField"
                 >
+                  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+                </div>
+
+                <div
+                  *dxTemplate="let cell of 'precisionThreeCellBold'"
+                  [attr.data-test-row]="cell.rowIndex"
+                  [attr.data-test-field]="cell.column.dataField"
+                  [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
+                >
                   {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
                 </div>
 
                 <div
-                *dxTemplate="let cell of 'precisionThreeCell'"
+                *dxTemplate="let cell of 'discountMultiplierPrecisionThreeCellBold'"
                 [attr.data-test-row]="cell.rowIndex"
                 [attr.data-test-field]="cell.column.dataField"
+                [ngClass]="{'edited-cell-value': isManuallyChanged(cell)}"
               >
-                {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
+              <span *ngIf="cell.data.unitPrice > 0">{{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}</span>
               </div>
-              </div>
+            </div>
+
             </dx-data-grid>
 
             <div *ngIf="showScaleInstructions" id="drawingScalePanel">
@@ -542,13 +593,17 @@
 
     <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
       <div class="row" *ngIf="enableOST">
+        <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
+          Delete
+        </button>
+
         <div id="input_container" *transloco="let t; read:'ticksheet'">
           <dx-text-box
             valueChangeEvent="keyup"
             [showClearButton]="true"
             class="searchAuditTextBox"
             id="searchAuditTxt"
-            [placeholder]=" t('searchTakeoff') "
+            [placeholder]="t('searchTakeoff')"
             (onValueChanged)="onSearchChanged($event)"
             [visible]="enableOST"
             mode="search"
@@ -630,3 +685,4 @@
     <div class="popup-center-title">{{ 'ticksheet.customItem.createSize' | transloco }}</div>
   </div>
 </dx-popup>
+</feature-toggle-provider>

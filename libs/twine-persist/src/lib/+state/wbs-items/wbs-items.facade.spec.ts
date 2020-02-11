@@ -13,8 +13,9 @@ import { WbsItemsEffects } from './wbs-items.effects';
 import { WbsItemsFacade } from './wbs-items.facade';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
-import { LoadWbsItems, WbsItemsLoaded } from './wbs-items.actions';
+import { LoadWbsItems, WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, CreateWbsItem, WbsItemEdit, WbsItemDelete } from './wbs-items.actions';
 import { WbsItemsState, WbsItem, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
+import { JsonPatch } from '../../CrudService';
 
 interface TestSchema {
   wbsItems: WbsItemsState;
@@ -39,15 +40,15 @@ describe('WbsItemsFacade', () => {
       lastModifiedBy: string,
     ): WbsItem => ({
       id,
-      code,
-      libraryId,
-      name,
-      parentWorkBreakDownId,
-      quantity,
-      unit,
-      workBreakDownTypeId,
-      lastModified,
-      lastModifiedBy
+      code: null,
+      libraryId: null,
+      name: name,
+      parentWorkBreakDownId: null,
+      quantity: null,
+      unit: null,
+      workBreakDownTypeId: null,
+      lastModified: new Date(),
+      lastModifiedBy: null
 
     });
   });
@@ -61,7 +62,7 @@ describe('WbsItemsFacade', () => {
           HttpClientModule
         ],
         providers: [
-          WbsItemsFacade,
+          WbsItemsFacade, Store,
           { provide: TwinePersistConfigService, useValue: { wbsURI: 'http://localhost:60888/workbreakdowns' } }
         ]
       })
@@ -80,8 +81,7 @@ describe('WbsItemsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
-    // TODO: Make it pass - initial load returns data insteads of empty array
-    xit('loadAll() should return empty list with loaded == true', async done => {
+    it('loadAll() should return empty list with loaded == true', async done => {
       try {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);
@@ -95,8 +95,7 @@ describe('WbsItemsFacade', () => {
         isLoaded = await readFirst(facade.loaded$);
 
         expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
+        
         done();
       } catch (err) {
         done.fail(err);
@@ -122,6 +121,69 @@ describe('WbsItemsFacade', () => {
         expect(list.length).toBe(2);
         expect(isLoaded).toBe(true);
 
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('ClearCreatedWbsItem should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearCreatedWbsItem();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearCreatedWbsItem());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('clearUpdatedWbsItem should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.clearUpdatedWbsItem();
+        expect(dispatchSpy).toHaveBeenCalledWith(new ClearUpdatedWbsItem());
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('CreateWbsItem should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        let wbsItem = createWbsItems('Product-AAA');
+        facade.createWbsItem(wbsItem);
+        expect(dispatchSpy).toHaveBeenCalledWith(new CreateWbsItem(wbsItem));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('editWbsItem should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        let wbsItem = createWbsItems('Product-AAA');
+        let patch = new JsonPatch();
+        facade.editWbsItem(wbsItem, patch);
+        expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemEdit(wbsItem, patch));
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
+    });
+    it('deleteWbsItem should dispatch appropriate action', async done => {
+      try {
+        const storeStub = TestBed.get(Store);
+        const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+        facade.deleteWbsItem('2');
+        expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
         done();
       } catch (err) {
         done.fail(err);

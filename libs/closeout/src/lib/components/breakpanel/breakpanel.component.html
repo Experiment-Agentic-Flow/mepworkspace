@@ -1,33 +1,35 @@
+<div *transloco="let t; read: 'breakdownFactoring'">
 <div class="breakdown-header">
-  Defining Breakdowns
+  {{ t('definingBreakdowns') }}
 </div>
 
 <div *ngIf="!showDefine; else showChooseBreakdown">
   <div>
     <dx-button id="btnAddBreakdown" template="buttonTemp" (onClick)="addBreakdownClicked()">
       <div *dxTemplate="let itemData of 'buttonTemp'">
-        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add a breakdown
+        <i class="ticons ticons-add_circle_outline" style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('addABreakdown') }}
       </div>
     </dx-button>
   </div>
 
-  <div class="set-breakdown-text">Set a factor to the total labor. Or add a breakdown to adjust factors on a detailed level.</div>
-  <div class="remove-breakdown-text">You can always remove your breakdown.</div>
+  <div class="set-breakdown-text">{{ t('setFactorToLabor') }}</div>
+  <div class="remove-breakdown-text">{{ t('alwaysRemove') }}</div>
 </div>
 
 <ng-template #showChooseBreakdown>
   <div class="delete-breakdown-text">
-    Delete your added breakdown to only use a global factor.
+    {{ t('deleteBreakdown') }}
   </div>
   <div class="system-select-header">
-    Breakdown
+    {{ t('breakdown') }}
   </div>
   <div class="select-delete-breakdown">
-    <dx-select-box [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
+    <dx-select-box [disabled]="!enableDropdown" maxLength="2" [items]="breakdownType" [value]="selectedBreakdownVal" (onValueChanged)="onValueChanged($event)">
     </dx-select-box>
-    <div [class.disabled]="!enableTrashIcon" title="Remove Breakdown" (click)="$event.stopPropagation(); removeBreakdown()"
+    <div [class.disabled]="!enableTrashIcon" title="{{ t('removeBreakdown') }}" (click)="$event.stopPropagation(); removeBreakdown()"
       class="trash-holder">
       <i class="ticons ticons-trash_outline" id="deleteBreakdownImage"></i>
     </div>
   </div>
 </ng-template>
+</div>

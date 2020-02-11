@@ -4,7 +4,7 @@ import { RouterModule, Route } from '@angular/router';
 import { AngularFontAwesomeModule } from 'angular-font-awesome';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { EulaGuardService } from '@hcworkspace/authenticate';
+import { EulaGuardService, RegionGuardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
@@ -27,9 +27,10 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard],
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, RegionGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -51,6 +52,7 @@ export const estimatesRoutes: Route[] = [
     EffectsModule.forFeature([EstimatesEffects]),
     DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule,
     UtilsCommonModule,
+    FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],

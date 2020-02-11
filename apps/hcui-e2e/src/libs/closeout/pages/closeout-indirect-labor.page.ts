@@ -12,8 +12,8 @@ export class CloseoutIndirectLaborPage {
     projectManagerDescription = element(by.css('[aria-rowindex="2"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[data-test-field="description"]'));
     estimatorDescription2 = element(by.css('[aria-rowindex="3"]')).element(by.css('[aria-colindex="1"]')).element(by.css('[class="dx-texteditor-input"]'));
-    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="4"]')).element(by.css('[data-test-field="description"]'));
-
+    newAddIndirectLaborDescription = element(by.css('[aria-rowindex="1"]')).element(by.css('input[role="textbox"]'));
+   
     // Buttons
     addIndirectLaborButton = element(by.id('btnAddLabor'));
     deleteEstimatorTrashCan = element.all(by.id('deleteIndirectLaborImage')).get(2);
@@ -38,6 +38,11 @@ export class CloseoutIndirectLaborPage {
     totalHeader = element(by.css('[data-test-header="total"]'));
     projectTotal = element.all(by.css('.total-value')).last();
     totalIndirectLabourCost = element.all(by.css('.closeout-footer-value')).last();
+    totalLabourHoursTitle = browser.element.all(by.css('.total-title')).first();
+    estimateTotalTitle = browser.element.all(by.css('.total-title')).last();
+    totalIndirectLabourHoursFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(0);
+    totalIndirectLabourCostFooterTitle = browser.element.all(by.css('.closeout-footer-title')).get(1);
+    laborButton = element(by.id('btnNext'));
     
     static timeout = 5000;
 
@@ -214,6 +219,34 @@ export class CloseoutIndirectLaborPage {
 
     async getTotalIndirectLaborCost(): Promise<string>{
         return await this.totalIndirectLabourCost.getText();
+    }
+
+    async getTotalLabourHoursTitle(): Promise<string>{
+        return await this.totalLabourHoursTitle.getText();
+    }
+
+    async getEstimateTotalTitle(): Promise<string>{
+        return await this.estimateTotalTitle.getText();
+    }
+
+    async getLabourButtonText(): Promise<string>{
+        return await this.laborButton.getText();
+    }
+
+    async getAddIndirectLabourButtonText(): Promise<string>{
+        return await this.addIndirectLaborButton.getText();
+    }
+
+    async getNewAddIndirectLabourDescription(): Promise<string>{
+        return await this.newAddIndirectLaborDescription.getAttribute('value');
+    }
+
+    async getTotalIndirectLabourHoursFooterTitle(): Promise<string>{
+        return await this.totalIndirectLabourHoursFooterTitle.getText();
+    }
+
+    async getTotalIndirectLabourCostFooterTitle(): Promise<string>{
+        return await this.totalIndirectLabourCostFooterTitle.getText();
     }
 
 }; // end CloseoutIndirectLaborPage

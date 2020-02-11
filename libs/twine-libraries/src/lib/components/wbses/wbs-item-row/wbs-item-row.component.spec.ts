@@ -19,6 +19,8 @@ import { DropDown } from 'wijmo/wijmo.input';
 import { Key } from 'wijmo/wijmo';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsRowComponent', () => {
   let component: WbsItemRowComponent;
@@ -28,13 +30,17 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
-        return of([]);
+        return of(undefined);
       },
       get createdId$() {
-        return of([]);
+        return of(undefined);
+      },
+      get getUpdated$(){
+        return of(undefined);
       },
       deleteWbsItem: () => {},
-      clearCreatedWbsItem: () => {}
+      clearCreatedWbsItem: () => {},
+      clearUpdatedWbsItem: () => {}
     };
 
     const libraryItemsFacadeStub: CostLibraryItemService = <any>{
@@ -48,6 +54,8 @@ describe('WbsItemsRowComponent', () => {
         FormsModule,
         HttpClientModule,
         TwineCommonModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
       declarations: [
@@ -78,12 +86,6 @@ describe('WbsItemsRowComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should display more menu items', () => {
-    component.moreMenuItemsToDisplay;
-    fixture.detectChanges();
-    expect(component.moreClicked).toBeTruthy();
   });
 
   it('should validate code key', () => {
@@ -122,7 +124,7 @@ describe('WbsItemsRowComponent', () => {
     component.wbs.nameLogic.value = '';
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbs.nameLogic.errorCode).toBeTruthy();
-    component.wbs.nameLogic.errorCode = 'FieldDataError_EitherWbsItemCodeOrItemDescriptionIsRequried';
+    component.wbs.nameLogic.errorCode = 'eitherWbsItemCodeOrItemDescriptionIsRequried';
   });
 
   it('on tab add child event', () => {

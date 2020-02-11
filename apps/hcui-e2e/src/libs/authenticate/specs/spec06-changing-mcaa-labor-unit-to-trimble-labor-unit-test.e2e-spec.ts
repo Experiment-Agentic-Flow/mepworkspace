@@ -1,4 +1,4 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../utils/login-helper.util";
+import { login } from "../utils/login-helper.util";
 import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
@@ -29,7 +29,7 @@ describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and 
   const drawingName = 'E1.1 - Trimble WCO';
 
   beforeAll(async (done) => {
-    await loginIfUserIsNotAlreadyLoggedIn();
+    await login();
     await mcaaAuthenticateUser('56A3D6EFC7D3D75F0C99E68688888888');
     await mcaaAuthenticationPassPage.clickBackToEstimating();
     done();
@@ -48,7 +48,7 @@ describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and 
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);
     await navigateToTicksheetPage();
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', ' Type L Hard Copper Tube PE', '1', 189);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 189);
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await editEstimate(estimateName);
     await createEstimatePopUpPage.selectLaborUnit(EstimateLaborUnits.TrimbleLabor);

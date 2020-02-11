@@ -1,25 +1,37 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
-import { NxModule, DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
+import { NxModule, DataPersistence } from '@nrwl/nx';
+import { hot, cold } from '@nrwl/nx/testing';
 
 import { UnitsEffects } from './units.effects';
-import { LoadUnits, UnitsLoaded } from './units.actions';
+import { LoadUnits, UnitsLoaded, CreateUnit, UnitCreated, UnitsError, UnitEdit, UnitEdited, DeleteUnit, UnitDeleted, RestoreUnit, UnitRestored } from './units.actions';
+import { HttpClientModule } from '@angular/common/http';
+import { UnitService } from '../../units/service/units.service';
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
+import { JsonPatch } from '../../CrudService';
 
-xdescribe('UnitsEffects', () => {
+describe('UnitsEffects', () => {
   let actions: Observable<any>;
   let effects: UnitsEffects;
 
   beforeEach(() => {
+    const serviceStub: UnitService = <any>{
+      getUnits() { },
+      add() { },
+      update() { },
+      delete() { },
+      restore() { }
+    }
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
-      providers: [UnitsEffects, DataPersistence, provideMockActions(() => actions)]
+      imports: [HttpClientModule, NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      providers: [UnitsEffects, DataPersistence, provideMockActions(() => actions), { provide: UnitService, useFactory: () => serviceStub }]
     });
 
     effects = TestBed.get(UnitsEffects);
@@ -27,8 +39,107 @@ xdescribe('UnitsEffects', () => {
 
   describe('loadUnits$', () => {
     it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      spyOn(serviceStub, 'getUnits').and.returnValue(of([]));
+
       actions = hot('-a-|', { a: new LoadUnits() });
       expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsLoaded([]) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const response = cold("#", null, { error: 'Error' })
+      spyOn(serviceStub, 'getUnits').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new LoadUnits() });
+      expect(effects.loadUnits$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'load' }) }));
+    });
+  });
+
+  describe('createUnit$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const unit = new UnitDto();
+      spyOn(serviceStub, 'add').and.returnValue(of(unit));
+
+      actions = hot('-a-|', { a: new CreateUnit(unit) });
+      expect(effects.createUnit$).toBeObservable(hot('-a-|', { a: new UnitCreated(unit) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const unit = new UnitDto();
+      const response = cold("#", null, { error: 'Error' })
+      spyOn(serviceStub, 'add').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new CreateUnit(unit) });
+      expect(effects.createUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'create' }) }));
+    });
+  });
+
+  describe('editUnit$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const unit = new UnitDto();
+      const patch = new JsonPatch();
+      spyOn(serviceStub, 'update').and.returnValue(of(unit));
+
+      actions = hot('-a-|', { a: new UnitEdit(unit, patch) });
+      expect(effects.editUnit$).toBeObservable(hot('-a-|', { a: new UnitEdited(unit) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const unit = new UnitDto();
+      const patch = new JsonPatch();
+      const response = cold("#", null, { error: 'Error' })
+      spyOn(serviceStub, 'update').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new UnitEdit(unit, patch) });
+      expect(effects.editUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: undefined, message: 'Error', type: 'edit' }) }));
+    });
+  });
+
+  describe('deleteUnit$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const id = 'Product-AAA';
+      spyOn(serviceStub, 'delete').and.returnValue(of(id));
+
+      actions = hot('-a-|', { a: new DeleteUnit(id) });
+      expect(effects.deleteUnit$).toBeObservable(hot('-a-|', { a: new UnitDeleted(id) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const id = 'Product-AAA';
+      const response = cold("#", null, { error: 'Error' })
+      spyOn(serviceStub, 'delete').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new DeleteUnit(id) });
+      expect(effects.deleteUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'delete' }) }));
+    });
+  });
+
+  describe('restoreUnit$', () => {
+    it('should work', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const id = 'Product-AAA';
+      const unit = new UnitDto();
+      spyOn(serviceStub, 'restore').and.returnValue(of(unit));
+
+      actions = hot('-a-|', { a: new RestoreUnit(id) });
+      expect(effects.restoreUnit$).toBeObservable(hot('-a-|', { a: new UnitRestored(unit) }));
+    });
+
+    it('should emit an appropriate action error', () => {
+      const serviceStub = TestBed.get(UnitService);
+      const id = 'Product-AAA';
+      const response = cold("#", null, { error: 'Error' })
+      spyOn(serviceStub, 'restore').and.returnValue(response);
+
+      actions = hot('-a-|', { a: new RestoreUnit(id) });
+      expect(effects.restoreUnit$).toBeObservable(hot('-a-|', { a: new UnitsError({ id: id, message: 'Error', type: 'restore' }) }));
     });
   });
 });

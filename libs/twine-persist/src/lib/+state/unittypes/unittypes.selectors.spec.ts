@@ -8,15 +8,15 @@ describe('Unittypes Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createUnittypes = (id: string, name = '', iconName: string = ''): UnitTypeDto => ({
+    const createUnittypes = (id: string, name = '', localizedTypeName = "", iconName: string = ''): UnitTypeDto => ({
       id,
       typeName: name || `name-${id}`,
+      localizedTypeName,
       iconName
     });
     storeState = {
       unittypes: {
-        list: [createUnittypes('PRODUCT-AAA'), createUnittypes('PRODUCT-BBB'), createUnittypes('PRODUCT-CCC')],
-        selectedId: 'PRODUCT-BBB',
+        typeList: [createUnittypes('PRODUCT-AAA'), createUnittypes('PRODUCT-BBB'), createUnittypes('PRODUCT-CCC')],
         error: ERROR_MSG,
         loaded: true
       }
@@ -24,19 +24,22 @@ describe('Unittypes Selectors', () => {
   });
 
   describe('Unittypes Selectors', () => {
-    xit('getAllUnittypes() should return the list of Unittypes', () => {
-      const results = unittypesQuery.getAllUnittypes(storeState);
+    it('getAllUnittypes() should return the list of Unittypes', () => {
+      let results = unittypesQuery.getAllUnittypes(storeState);
       const selId = getUnittypesId(results[1]);
 
       expect(results.length).toBe(3);
       expect(selId).toBe('PRODUCT-BBB');
-    });
 
-    xit('getSelectedUnittypes() should return the selected Entity', () => {
-      const result = unittypesQuery.getSelectedUnittypes(storeState);
-      const selId = getUnittypesId(result);
+      storeState={
+        unittypes:{
+          ...storeState.unittypes,
+          loaded: false
+        }
+      }
+      results = unittypesQuery.getAllUnittypes(storeState);
 
-      expect(selId).toBe('PRODUCT-BBB');
+      expect(results.length).toBe(0);
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {

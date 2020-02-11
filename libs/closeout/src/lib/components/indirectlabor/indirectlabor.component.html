@@ -1,113 +1,122 @@
 <div class="indirect-labor-content">
-  <div>
+  <div *transloco="let t; read: 'closeout.laborTab'">
     <header style="padding-bottom: 8px;">
-      <dx-button id="btnAddLabor" template="buttonTemplate" text="+ Add Indirect Labor"
-        (onClick)="addLabor();$event.stopPropagation;">
+      <dx-button id="btnAddLabor" template="buttonTemplate" text="+ {{ t('indirectLaborTab.addIndirectLabor') }}"
+        (onClick)="addLabor()">
         <div *dxTemplate="let itemData of 'buttonTemplate'">
           <i class="ticons ticons-add_circle_outline"
-            style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Indirect Labor
+            style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('indirectLaborTab.addIndirectLabor') }}
         </div>
       </dx-button>
     </header>
   </div>
 
-
-  <dx-data-grid id="gridContainerIndirectLabor" [dataSource]="dataSource$ | async" showRowLines="true"
-    [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)"
-    (onContentReady)="onContentReady($event)">
-    <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-    </dxo-filter-row>
-
+  <dx-data-grid id="gridIndirectLabor" #indirectLaborGrid showRowLines="true" [showBorders]="true" [allowColumnResizing]="true">
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
+    <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
+    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+      <dxo-texts confirmDeleteMessage=""></dxo-texts>
+    </dxo-editing>
+    <div *transloco="let t; read: 'closeout'">
+        <!-- Column Definitions-->
+        <dxi-column dataField="description" headerCellTemplate="descriptionHeader" cellTemplate="descriptionCell"
+          [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
+          [editorOptions]="{ placeholder: t('laborTab.indirectLaborTab.descriptionPlaceholder') }">
+          <dxi-validation-rule 
+            type="required" 
+            message="{{ t('laborTab.indirectLaborTab.descriptionRequired') }}">
+          </dxi-validation-rule>
+        </dxi-column>
 
-    <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxi-column dataField="hours" headerCellTemplate="hoursHeader" cellTemplate="defaultCell"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{ step:0 }">
+        <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
 
-    <dxi-column dataField="description" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-      <dxi-validation-rule type="required" message="Description is a required value"></dxi-validation-rule>
-    </dxi-column>
+        <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
+          message="{{ t('laborTab.indirectLaborTab.hoursMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.hoursRequired') }}"></dxi-validation-rule>
+      </dxi-column>
 
-    <dxi-column dataField="hours" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [width]="70" [editorOptions]="{format: '#0.000', step:0}">
-      <!--[editorOptions]="{onKeyPress: onKeyPress}" -->
+      <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="precisionTwoCell" [width]="85"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
+        [editorOptions]="{ step:0 }">
+        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+          message="{{ t('laborTab.costMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.indirectLaborTab.costRequired') }}"></dxi-validation-rule>
+      </dxi-column>
 
-      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-      <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
-        message="Hours must be a number between 0.000 and 10000.000"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Hours is a required value"></dxi-validation-rule>
-    </dxi-column>
+      <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
+        <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
+          message="{{ t('laborTab.burdenMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.burdenRequired') }}"></dxi-validation-rule>
+      </dxi-column>
 
-    <dxi-column dataField="cost" headerCellTemplate="costHeader" cellTemplate="defaultCell" [width]="85"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
-      [editorOptions]="{format: '#0.00', step:0 }">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-      <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-        message="Cost must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Cost is a required value"></dxi-validation-rule>
-    </dxi-column>
+      <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="precisionTwoCell" width="100"
+        [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
+        <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
+          message="{{ t('laborTab.fringeMessage') }}"></dxi-validation-rule>
+        <dxi-validation-rule type="required" message="{{ t('laborTab.fringeRequired') }}"></dxi-validation-rule>
+      </dxi-column>
 
-    <dxi-column dataField="burden" headerCellTemplate="burdenHeader" cellTemplate="defaultCell" [width]="100"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.000', step:0 }">
-      <dxo-format type="fixedPoint" [precision]="3"></dxo-format>
-      <dxi-validation-rule type="range" min="0.000" max="100.000" ignoreEmptyValue="false"
-        message="Burden must be a number between 0.000 and 100.000"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Burden is a required value"></dxi-validation-rule>
-    </dxi-column>
+      <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="precisionTwoCell" width="100">
+      </dxi-column>
 
-    <dxi-column dataField="fringe" headerCellTemplate="fringeHeader" cellTemplate="defaultCell" width="100"
-      [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-      <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-        message="Fringe must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
-      <dxi-validation-rule type="required" message="Fringe is a required value"></dxi-validation-rule>
-    </dxi-column>
+      <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
+        [allowEditing]="false" alignment="right">
+      </dxi-column>
 
-    <dxi-column dataField="hourlyCost" headerCellTemplate="hourlyCostHeader" cellTemplate="defaultCell" width="100">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-    </dxi-column>
+      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        [cssClass]="'editable-cell'"
+        editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
+        <div *dxTemplate="let data of 'commandTemplate'">
+          <span (click)="deleteIndirectLabor(data)" 
+            title="{{ t('laborTab.indirectLaborTab.deleteIndirectLabor') }}" 
+            class="btn deleteIndirectLaborIcon">
+            <i class="ticons ticons-trash_outline" id="deleteIndirectLaborImage"></i>
+          </span>
+        </div>
+      </dxi-column>
 
-
-    <dxi-column dataField="total" headerCellTemplate="totalHeader" cellTemplate="totalCell" width="100"
-      [allowEditing]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
-      <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
-    </dxi-column>
-
-    <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
-      editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
-      <div *dxTemplate="let data of 'commandTemplate'">
-        <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;"
-          (click)="$event.stopPropagation(); deleteRow(data)" title="Delete Indirect Labor" class="btn">
-          <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteIndirectLaborImage">
-        </span>
+      <!-- Column Header Templates-->
+      <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
+        {{ t('description') }}
       </div>
-
-    </dxi-column>
-    <!-- Column Header Templates-->
-    <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
-      {{cell.column.caption}}
+      <div *dxTemplate="let cell of 'hoursHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('laborTab.indirectLaborTab.hours') }}
+        </div>
+      <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('cost') }}
+        ({{currencySymbol$ | async}})</div>
+      <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.fringe') }}
+        ({{currencySymbol$ | async}})</div>
+      <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.indirectLaborTab.hourlyCost') }}
+        ({{currencySymbol$ | async}})</div>
+      <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('laborTab.burden') }} (%)</div>
+      <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">{{ 'total' | transloco }}
+        ({{currencySymbol$ | async}})</div>
     </div>
-    <div *dxTemplate="let cell of 'costHeader'" [attr.data-test-header]="cell.column.dataField">Cost
-      ({{currencySymbol$ | async}})</div>
-    <div *dxTemplate="let cell of 'fringeHeader'" [attr.data-test-header]="cell.column.dataField">Fringe
-      ({{currencySymbol$ | async}})</div>
-    <div *dxTemplate="let cell of 'hourlyCostHeader'" [attr.data-test-header]="cell.column.dataField">Hourly Cost
-      ({{currencySymbol$ | async}})</div>
-    <div *dxTemplate="let cell of 'burdenHeader'" [attr.data-test-header]="cell.column.dataField">Burden (%)</div>
-    <div *dxTemplate="let cell of 'totalHeader'" [attr.data-test-header]="cell.column.dataField">Total
-      ({{currencySymbol$ | async}})</div>
 
     <!-- Cell Templates-->
+    <div *dxTemplate="let cell of 'descriptionCell'" [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      {{ cell.text }}
+    </div>
+
     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
-      {{cell.text}}
+      {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+    </div>
+
+    <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField">
+      {{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
     </div>
 
     <div *dxTemplate="let cell of 'totalCell'" [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField">
-      <div style="font-weight: bold;">{{cell.text}}
+      <div style="font-weight: bold;">{{ (cell.text) | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
       </div>
     </div>
-
   </dx-data-grid>
-
 </div>

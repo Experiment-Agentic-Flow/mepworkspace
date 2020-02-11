@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TrimbleButtonComponent } from './components/trimble-button/trimble-button.component';
-import { TrimbleInputfieldComponent } from './components/trimble-inputField/trimble-inputField.component';
+import { TrimbleInputFieldComponent } from './components/trimble-input-field/trimble-input-field.component';
 import { UiCommonComponent } from './containers/ui-common/ui-common.component';
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component'
@@ -16,8 +16,8 @@ export const uiCommonRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init()],
-  declarations: [TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent
+  declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent
   ],
-  exports:[TrimbleButtonComponent, TrimbleInputfieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
+  exports:[TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent]
 })
 export class UiCommonModule {}

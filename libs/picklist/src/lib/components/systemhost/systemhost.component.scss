@@ -1,18 +1,19 @@
+@import '../../../../../../apps/hcui/src/styles/colors';
+
 ::ng-deep .system-select-holder input{
     color: #363545;
-}
-
-#pTag {
+  }
+  
+  #pTag {
    color: #1F7BB5;
    font: bolder;
-}
+  }
+  
+  .systemHostDiv{
+    background:#F9F9FB;
+  }
 
-.systemHostDiv{
-    background:#F5F5F5;
-    padding-top: 16px;
-    border-top: 1px solid #E2E2E7;
-    border-bottom: 1px solid #E2E2E7;
-}
+  
 
 #btnRemoveSystemNew{
     background-color: inherit;
@@ -21,41 +22,86 @@
     align-items: center;
     cursor: pointer;
     font-size: 14px;
-}
+  }
 
-#btnRemoveSystemNew i {
+  .materials-disp {
+    color: gray;
+    font-size: smaller;
+    margin: 16px 0 8px 24px;
+    text-align: left;
+  }
+
+  #btnRemoveSystemNew i {
     padding-right: 8px;
-}
+  }
+  
 
-#btnAddMaterialNew{
+  .material-element {
+    width: 50%;
+    text-align: left;
+    padding: 4px 0 10px 24px;
+  }
+  
+  .edit-body {
+    border-top: 1px solid #e2e2e7;
+    background-color: #f3f3f7;
+    margin: -16px;
+    padding: 16px;
+  }
+  
+  .edit-element {
+    width: 50%;
+    text-align: left;
+    padding: 4px 0 4px 16px;
+  }
+  
+  #btnRemoveSystemTop {
+    margin-top: -4px;
+    position: absolute;
+    right: 24px;
+  }
+
+  #btnAddMaterialNew{
     background-color: inherit;
     border: none;
     color: #005F9E;
     font-size: 12px;
     cursor: pointer;
-    padding-left: 32px;
-    padding-bottom: 24px;
+    padding: 15px 0 24px 44px;  
     &:hover{
         text-decoration: underline;
     }
     &:focus{
         outline: none;
     }
-}
+  }
+
+  #btnAddPicklistNew {
+    background-color: inherit;
+    border: none;
+    color: #005f9e;
+    font-size: 12px;
+    cursor: pointer;
+    padding-left: 32px;
+    padding-bottom: 24px;
+    &:hover {
+      text-decoration: underline;
+    }
+    &:focus {
+      outline: none;
+    }
+  }
 
  
 .system-color-type {
-    padding-left: 16px;
-    display: flex;
-}
+    display: flex;   
+  }
 
 .system-color-holder{
     padding-right: 4px;
 }
 
-.system-add-controls{
-    padding: 16px 16px 16px 24px;
-}
+
 
 .system-add-buttons{
     display: flex;
@@ -63,15 +109,32 @@
 }
 
 #btnCancelSystem{
-    margin-left: auto;
-    width: 80px;
-    margin-right: 8px;
-}
+    width: 77px;
+    height: 32px;
+    margin-right: 16px;
+  }
 
 #btnSaveSystem{
-    width: 80px;
+    width: 128px;
+    padding: 0px
 }
 
+#btnAddMaterial {
+  background-color: inherit;
+  border: none;
+  color: $col_blue;
+  font-size: 12px;
+  cursor: pointer;
+  margin-top: 16px;
+  margin-bottom: 24px;
+  padding-left: 24px;
+  &:hover {
+    text-decoration: underline;
+  }
+  &:focus {
+    outline: none;
+  }
+}
 button:disabled{
     cursor: default;
     pointer-events: none;
@@ -80,3 +143,92 @@ button:disabled{
 .system-color-holder-disabled{
     pointer-events: none;
 }
+
+
+#btnCreateNewSystem{
+    width: 143px;
+    height:32px;
+  }
+
+.button-font{
+    font-family: "Open Sans";	
+    font-size: 12px;	
+    font-weight: 600;	
+    line-height: 17px;	
+    text-align: center;
+  }
+
+.multi-col-container {
+    white-space: normal;
+    display: flex;
+    flex-wrap: wrap;
+   
+    padding-left:20px;
+  }
+  
+  .edit-picklist-div{
+    background-color: #F3F3F7;
+    border-top: solid 1px #E2E2E7;
+  }
+
+  .materials-edit {
+    color: #8C8B96;
+    font-size: 10px;
+    text-align: left;
+    padding-left: 40px;
+    padding-top:16px;
+    line-height: 14px;
+  }
+
+#buttons-holder{
+    float: right;
+    margin-left: auto;
+    
+  }
+
+  .validation-div{
+    padding: 10px 170px 0 0;
+  }
+
+  .background-edit{
+    background-color: #F9F9FB;
+  }
+
+.system-color-holder{
+    padding-right: 9px;
+  }
+
+.add-system-div{
+  height:66px;
+  padding: 16px 24px;
+  display: flex;     
+}
+
+.top-border{
+  border-top: solid 1px #E2E2E7;
+}
+
+.bottom-border{
+  border-bottom: 1px solid #E2E2E7;
+}
+
+.system-controls {
+  border-top: 1px solid #e2e2e7;
+  border-bottom: 1px solid #E2E2E7;
+  padding: 16px;
+}
+
+.system-buttons {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+
+  & .dx-button {
+    width: 172px;
+  }
+
+  & #btnCancelSystem {
+    margin-right: 16px;
+  }
+}
+

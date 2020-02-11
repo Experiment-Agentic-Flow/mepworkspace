@@ -1,0 +1,19 @@
+#region {
+  padding-top: 60px;
+  h1 {
+    font-size: 22px;
+    line-height: 30px;
+  }
+  h5 {
+    font-size: 14px;
+    color: #363545;
+    line-height: 24px;
+  }
+  #btnContinue {
+    background-color: #005F9E;
+    width: 150px;
+  }
+}
+#region ::ng-deep .region-form .dx-button-mode-contained.dx-button-default {
+  background-color: #005F9E;
+}

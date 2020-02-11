@@ -11,7 +11,7 @@ import { SelectedItemDataSourceComponent } from "../../data-sources/selected-ite
   styleUrls: ["./simple-text-input-with-auto-suggest-options.component.css"]
 })
 export class SimpleTextInputWithAutoSuggestOptionsComponent {
-  
+
   @ViewChild('input', { read: ElementRef, static: false }) input: ElementRef
 
   @Input() id: string;
@@ -43,11 +43,15 @@ export class SimpleTextInputWithAutoSuggestOptionsComponent {
    * Gets the constant value for the attribute that indicates an error.
    */
   get errorAttribute(): string {
-      return TextInputValidatorBase.ErrorAttribute;
+    return TextInputValidatorBase.ErrorAttribute;
   }
 
   focus(): void {
-    this.input.nativeElement.focus();
+    let element = this.input.nativeElement;
+
+    if (element) {
+      element.focus();
+    }
   }
 
   // For a simple control, we really don't want to have logic like this not in the template,

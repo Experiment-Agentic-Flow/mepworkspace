@@ -20,15 +20,12 @@ import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";
-import { LocalizationManager } from "../../../common/localization/LocalizationManager";
-import { SnackbarEntryActionType, SnackbarEntryMessageType } from "../../../common/snackbar/SnackbarEntry";
-import { SnackbarService } from "../../../common/snackbar/SnackbarService";
 import { takeUntil } from "rxjs/operators";
 
 @Component({
     // Below [] is required as attribute directive for the component to be used as table row, and isn't in other cases.
     // See https://angular.io/guide/attribute-directives
-    selector: "item-form-item-row", 
+    selector: "item-form-item-row",
     templateUrl: "./item-form-item-row.component.html",
     styleUrls: [
         "./item-form-item-row.component.css"
@@ -40,8 +37,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     @Input() itemRow: ItemRow;
     //@Input() systemCostTypes: CostType[];
     @Input() itemColumnInfos: any[];
-    @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean}; 
-    @Input() updated$: Observable<ItemUpdate<Item>>;    
+    @Input() testItemUniqueItemCode: {isUnique: (item: Item, value: string) => boolean};
+    @Input() updated$: Observable<ItemUpdate<Item>>;
     @Input() isExpanded: boolean; // in case someone needs this someday
     @Output() fieldChanged = new EventEmitter<object>();
     //@Output() costItemAdded = new EventEmitter<CostType>();
@@ -60,7 +57,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     private unsubscribe = new Subject<void>();
 
     static dataEntryPlaceHolders: {[key: string]: string};
-    
+
     /*
     // this seems to be subsumed under isExpanded
     get showDetails(): boolean {
@@ -76,7 +73,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
     */
 
-    constructor(public itemService: CostLibraryItemService, private readonly _snackbarService: SnackbarService) {//, private readonly itemRowService: ItemRowService) {
+    constructor(public itemService: CostLibraryItemService) {//, private readonly itemRowService: ItemRowService) {
         this.label = "";
         this.iconName = "";
         this.itemKeyFieldName = nameof<Item>("code") as string;
@@ -85,7 +82,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         //this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     }
 
-    // We are doing our initialization on ngOnChanges rather than ngOnInit because 
+    // We are doing our initialization on ngOnChanges rather than ngOnInit because
     // the input to this component can change (the virtual scrolling caches and reuses components)
     ngOnChanges(changes: SimpleChanges) {
         const keys = Object.keys(changes);
@@ -96,7 +93,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         if (keys.any(key => key == nameof<ItemFormItemRowComponent>("itemRow")))
             this.initFromInputs();
 
-        if (this.item && keys.any(key => key === nameof<ItemFormItemRowComponent>("updated$"))) 
+        if (this.item && keys.any(key => key === nameof<ItemFormItemRowComponent>("updated$")))
             this.initFromUpdated();
     }
 
@@ -105,13 +102,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.unsubscribeUpdated();
         this.unsubscribe.next();
         this.unsubscribe.complete();
-        this._snackbarService.clearEntry();
     }
 
     unsubscribeUpdated() {
-        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in  
+        // because we are using virtual scrolling, we have to be prepared to reload when a new item is switched in
         if (this._updatedSubscription) {
-            this._updatedSubscription.unsubscribe();       
+            this._updatedSubscription.unsubscribe();
             this._updatedSubscription = undefined;
         }
     }
@@ -131,7 +127,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     let updateAllFields = ! update.fieldName;
                     let doUpdate =  updateAllFields || update.fieldName === logic.dataEntryInfo.fieldName;
                     // if a field is in an error state, don't update it if we are doing an  "update all" operation
-                    if (updateAllFields && this.itemRow.errorIds.firstOrDefault(e => e.endsWith(":" + logic.dataEntryInfo.fieldName))) 
+                    if (updateAllFields && this.itemRow.errorIds.firstOrDefault(e => e.endsWith(":" + logic.dataEntryInfo.fieldName)))
                         doUpdate = false;
 
                     if (doUpdate) {
@@ -140,10 +136,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                             const costTypes = this.itemRow.collections.systemCostTypes || [];
                             value = this.costTypeSelectedIds(costTypes);
                         }
-                        
+
                         logic.update(value);
                     }
-                });           
+                });
             }
         },
         error => {
@@ -153,15 +149,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     // convenient property via getter
     public get item(): Item {
-      return this.itemRow ? this.itemRow.item : undefined; 
+      return this.itemRow ? this.itemRow.item : undefined;
     }
 
     // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
-    // it is not enough to do this just on ngInit.  
+    // it is not enough to do this just on ngInit.
     initFromInputs() {
         if (this.item) {
             const entries: DataEntryInfo[] = [];
- 
+
             this.dataEntryLogics.clear();
 
             this.columnInfos.forEach(column => {
@@ -178,7 +174,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
-                            if (!ct.isDeleted) 
+                            if (!ct.isDeleted)
                             {
                                 costTypes.push(ct);
                             } else {
@@ -189,7 +185,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                             }
                         });
                     }
-                    
+
                     const checkableItems = costTypes;
 
                     logic = new DataEntryLogic(elementId, undefined, entry, this.valueChanged);
@@ -210,13 +206,16 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                         this.logicItemCode = logic;
                         this.logicItemCode.textInputLogic.validatorKey = () => this.validateItemCodeOnKey();
                         this.logicItemCode.textInputLogic.validatorBlur = () => this.validateItemCodeOnBlur();
-                        
+
                         logic.textInputRestoreFocusOnError = false;
                     } else if (entry.fieldName === nameof<Item>("formulaId")) {
                         this.setupFormulaLogic(logic);
                     } else if (entry.fieldName === nameof<Item>("takeOffUnit")) {
                         logic.setupUints(this.itemRow.collections.units);
-                    }
+                    } /*else if (entry.fieldName === nameof<Item>("description")) {
+                        // Uncomment to compact spaces in description
+                        logic.shouldCompactSpaces = false;
+                    }*/
                 }
 
                 if (logic) {
@@ -230,7 +229,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     if (ItemFormItemRowComponent.dataEntryPlaceHolders) {
                         logic.placeHolder = ItemFormItemRowComponent.dataEntryPlaceHolders[entry.fieldName];
                     }
-  
+
                     this.dataEntryLogics.push(logic);
                 }
             });
@@ -241,13 +240,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         const alreadyThere = this.itemRow.errorIds.any(id => id === elementId);
         if (alreadyThere && inErrorState)
             return;
-        
+
         if ( ! alreadyThere && ! inErrorState)
             return;
 
         if (inErrorState)
             this.itemRow.errorIds.push(elementId);
-        else 
+        else
             this.itemRow.errorIds.remove(elementId);
     }
 
@@ -263,11 +262,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             if (selectedIds != undefined) {
                 this.changeSetOfCostsForItem(selectedIds);
             }
-                
+
         } else {
             // regular fields
             let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
-            
+
             if (oldValue == undefined) {
                 oldValue = FieldUtils.defaultValueFromDataType(dataType);
             }
@@ -277,7 +276,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 newValue = newValue.trim();
             }
 
-            let applyChange = oldValue != newValue; 
+            let applyChange = oldValue != newValue;
 
             // TODO remove this when formulas are working
             // This code basically undoes any change the user might make to the formula combo
@@ -302,8 +301,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         }
     };
 
-    
-    // 
+    //
     private addItem(itemKeyFieldName: string, itemKeyValue: string) {
         const values = {};
         values[itemKeyFieldName] = itemKeyValue;
@@ -321,12 +319,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 const existing = this.item.costs[key];
                 if (existing)
                     costs[key] = existing.toDto();
-            });                        
+            });
         });
 
         values[nameof<ItemDto>("costs")] = costs;
 
-        
+
         /* TODO
         // gather up any assigned wbs ids
         const wbsItemIds = [];
@@ -345,7 +343,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             if (typeOfValue === "string" && value !== "" || typeOfValue === "number" && value !== 0 || typeOfValue === "boolean" && value !== false || value instanceof Date)
                 values[key] = value;
         });
-        
+
         if (this.itemService) {
             // do the create
             this.itemService.add(values).pipe(takeUntil(this.unsubscribe)).subscribe(itemReturned => {
@@ -356,12 +354,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
                 // Send added item to others (IRC and CL)
                 this.emitFieldChanged(itemKeyFieldName, itemKeyValue);
+                // items-container will handle this for new and duplicate
                 this.emitFieldChanged(idFieldName, this.item.id);
                 // Tell the other (collapsed) row about it
                 //this.itemRowService.rowCreated.emit(this.item);
-                this.itemRow.itemUpdated(itemKeyFieldName);                
+                this.itemRow.itemUpdated(itemKeyFieldName);
                 this.itemRow.itemUpdated(idFieldName);
-                
+
                 // Since focus may be given to other input when Description is still disabled, so give it time and then focus
                 /* DVR: Changed TextInputs to readOnly rather than disabled, removes the issue this code below solves
                 setTimeout(() => {
@@ -372,9 +371,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     }
                 }, 250);
                 */
-
-               this.showSnackbar('ItemsContainerComponent_ItemAdded', [], SnackbarEntryMessageType.Success, SnackbarEntryActionType.None);
-
               },
             error => {
                 // TODO: show error state
@@ -423,7 +419,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         if (oldValue) {
             values["oldValue"] = oldValue;
         }
-        
+
         this.fieldChanged.emit({itemRow: this.itemRow, item: this.item, values: values});
     }
 
@@ -434,13 +430,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         if (itemRow) {
             id = itemRow.id;
         }
-        
+
         return "item:" + id + ":" + fieldName;
     }
 
     private getColumnInfosForItem(): any[] {//ColumnInfo[] {
         return ItemFormRowColumns.getColumnInfo();
-        
+
         // TODO: get these from somewhere else
         /*
         if ( ! this.itemColumnInfos)
@@ -456,19 +452,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     copy.fieldDisplayName = ici.fieldDisplayName;
                 if (ici.width != undefined && typeof ici.width === "number")
                     copy.width = ici.width;
-                
-                columnInfosSubSet.push(copy); 
+
+                columnInfosSubSet.push(copy);
             }
         })
 
         return columnInfosSubSet;
         */
-    }
-
-    // Snackbar stuff
-    showSnackbar(message: string, messageArgs: string[], messageType: SnackbarEntryMessageType, actionType: SnackbarEntryActionType, data?: any, action?: any) {
-        let localizationMessage = LocalizationManager.getElementText(message, messageArgs);
-        this._snackbarService.show("cl-items", messageType, localizationMessage, actionType);
     }
 
     onFocus() {
@@ -479,7 +469,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.focusChanged.emit(false);
     }
 
-    
+
     validateItemCodeOnKey(): boolean {
         const textInputLogicItemCode = this.logicItemCode.textInputLogic;
         let itemKey = textInputLogicItemCode.value;
@@ -490,15 +480,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             itemKey = itemKey.trim();
 
         if (itemKey && !itemKey.isControlCharacterFree()) {
-            errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+            errorCode = "fieldMustBeCtrlCharFree";
         }
 
         if  ( ! errorCode) {
             const maxLength = ItemDto.constraints.code.maxLength;
-            
+
             if (maxLength != undefined && itemKey.length > maxLength) {
-                errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                errorArgs = { maxLength: maxLength }; 
+                errorCode = "fieldMustBeFewerChars";
+                errorArgs = { maxLength: maxLength };
             }
         }
 
@@ -522,24 +512,24 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             itemKey = itemKey.trim();
 
         if ( ! itemKey) {
-            errorCode = "FieldDataError_FieldIsRequired"; 
+            errorCode = "fieldIsRequired";
         } else {
 
             if ( ! this.logicItemCode.textInputLogic.hasChanges)
                 return;
-            
+
             if (itemKey && !itemKey.isControlCharacterFree()) {
-                errorCode = "FieldDataError_FieldMustBeControlCharacterFree";
+                errorCode = "fieldMustBeCtrlCharFree";
             } else {
                 const maxLength = ItemDto.constraints.code.maxLength
                 const minLength = ItemDto.constraints.code.minLength
-                
+
                 if (itemKey.length > maxLength) {
-                    errorCode = "FieldDataError_FieldMustBeFewerChars"; 
-                    errorArgs = { maxLength: maxLength }; 
+                    errorCode = "fieldMustBeFewerChars";
+                    errorArgs = { maxLength: maxLength };
                 } else if (minLength != undefined && itemKey.length  < minLength) {
-                    errorCode = "FieldDataError_FieldMustBeMoreChars"; 
-                    errorArgs = { minLength: minLength };             
+                    errorCode = "fieldMustBeMoreChars";
+                    errorArgs = { minLength: minLength };
                 } else  if (this.testItemUniqueItemCode != undefined) {
                     // check if key field is in use by another
                     const isUnique = this.testItemUniqueItemCode.isUnique(this.itemRow.item, itemKey);
@@ -547,7 +537,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                         //const fieldInfo = this.columnInfos.firstOrDefault(ci => ci.fieldName == this.itemKeyFieldName);
                         //const fieldDisplayName = fieldInfo ? fieldInfo.fieldDisplayName : this.itemKeyFieldName;
 
-                        errorCode = "FieldDataError_ItemCodeAlreadyExists"; 
+                        errorCode = "itemCodeAlreadyExists";
                         //errorArgs = { fieldDisplayName: fieldDisplayName, assetType: "Cost Library Item" }; // TODO: i18n
                     }
                 }
@@ -572,15 +562,15 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             return selectedIds;
 
         const costs = this.itemRow.item.costs;
-        
+
         if (costs) {
             Object.keys(costs).forEach(key => {
-                const ci = costs[key]; 
+                const ci = costs[key];
                 if (ci.costType && ci.costType.id)// && ! ci.isDeleted)
                     usedCostTypeIds.push(ci.costType.id);
             });
-        } 
-        
+        }
+
         // this.itemRow.costItems.forEach(ci => {
         //     if (ci.costType && ci.costType.id)// && ! ci.isDeleted)
         //         usedCostTypeIds.push(ci.costType.id);
@@ -593,7 +583,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     selectedIds.push(ct.id);
             });
         }
-    
+
         return selectedIds;
     }
 
@@ -604,7 +594,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         const costTypesToRemove: CostType[] = [];
         const item = this.itemRow.item;
         const costTypesInUse: CostType[] = [];
- 
+
         // figure out which types are in use already
         Object.keys(item.costs).forEach(key => {
             const costItem = item.costs[key];
@@ -640,12 +630,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             //if (this.costItemRemoved)
             //    this.costItemRemoved.emit(costType);
         });
-     
+
     }
 
     costItemAdd(costType: CostType) {
         const costCenters = this.costCentersOrNotArray();
-    
+
         if ( ! this.itemService) {
             this.updateOnCostItemAdd(costType, costCenters);
         } else {
@@ -657,10 +647,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 const costs = {};
                 if (costType)
                     costs[nameof<CostDto>("costTypeId")] = costType.id;
-                
+
                 if (costCenter)
                     costs[nameof<CostDto>("costCenterId")] = costCenter.id;
-    
+
                 patch.add(costPath, costs);
             });
 
@@ -684,11 +674,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
             const costKey = FieldUtils.composeCostKey(costType, costCenter);
             if ( ! this.itemRow.item.costs)
                 this.itemRow.item.costs = {};
-            
+
             this.itemRow.item.costs[costKey] = costItem;
         });
 
-        this.itemRow.loadItemRowCostItems();            
+        this.itemRow.loadItemRowCostItems();
         this.itemRow.itemUpdated();
         // Send it to CL for last modified
         this.emitFieldChanged(ItemFieldNames.costTypes);
@@ -707,14 +697,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                 if (replaceWithEmptyInsteadOfRemove) {
                     const costItem = {};
                     costItem[nameof<CostDto>("costTypeId")] = "";
-                    
+
                     patch.replace(costPath, costItem);
                 } else {
 
                     patch.remove(costPath);
                 }
             });
-    
+
             this.itemService.update(this.item.id, patch).subscribe(nullReturned => {
                 //console.log("itemService patch succeeded: " + JSON.stringify(patch));
                 this.updateForRemove(costType, costCenters);
@@ -730,14 +720,14 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     updateForRemove(costType: CostType, costCenters: CostCenter[]) {
         costCenters.forEach(costCenter => {
             const costKey = FieldUtils.composeCostKey(costType, costCenter);
-            const costs = this.item.costs; 
+            const costs = this.item.costs;
             delete(this.item.costs[costKey]);
         });
-        
+
         this.itemRow.loadItemRowCostItems();
         this.itemRow.itemUpdated();
         // Send it to CL for last modified
-        this.emitFieldChanged(ItemFieldNames.costTypes);   
+        this.emitFieldChanged(ItemFieldNames.costTypes);
     }
 
     costCentersOrNotArray() {
@@ -806,7 +796,7 @@ class ItemFormRowColumns {
         /* will use the "costTypes" as  fieldname for costTypes, it is not a real field on the estimateItem */
         { fieldDisplayName: "Cost Types", fieldName: ItemFieldNames.costTypes, dataType: DataType.Object, format: "", align: "left", width: "19%", "dataEntryMode": DataEntryMode.CheckboxComboBox },
         ];
-    
+
 
     //static columnInfos: Map<string, object>;
     static getColumnInfo(): ColumnInfo[] {
@@ -825,12 +815,12 @@ class ItemFormRowColumns {
                     copy.fieldDisplayName = ici.fieldDisplayName;
                 if (ici.width != undefined && typeof ici.width === "number")
                     copy.width = ici.width;
-                
-                columnInfosSubSet.push(copy); 
+
+                columnInfosSubSet.push(copy);
             }
         })
 
         return columnInfosSubSet;
 */
-    }    
+    }
 }

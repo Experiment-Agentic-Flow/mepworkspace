@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { UrlTree, CanActivate, Router } from '@angular/router';
+import { UrlTree, CanActivate } from '@angular/router';
 import { Observable } from 'rxjs';
 import { filter, switchMap } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { MepFeatureApi } from './../../lib/publicapi/MepFeatureApi'
+import { MepFeatureService } from './rest-feature.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +12,11 @@ import { MepFeatureApi } from './../../lib/publicapi/MepFeatureApi'
 
 export class MepFeatureGuard implements CanActivate {
 
-  constructor(private appApi: MepFeatureApi, private router: Router) {  
+  constructor(private appApi: MepFeatureApi, private mepFeatureAPI: MepFeatureService) {  
   }
 
   waitForFlags() : Observable<boolean> {
-    return this.appApi.featureFlagsAcquired$.pipe(
+    return this.mepFeatureAPI.featureFlagsAcquired$.pipe(
       watch('wait for flags', 60),
       filter(acq => acq)
     )
@@ -26,12 +27,11 @@ export class MepFeatureGuard implements CanActivate {
       watch('session acquired for fetch feature flags', 60),
       filter(acq => acq),
       switchMap(  () => {
-        this.appApi.fetchFeatureFlags();
+        this.mepFeatureAPI.fetchFeatureFlags();
         return this.waitForFlags();
       })
     )
   }
-
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return this.waitForSession();

@@ -10,7 +10,6 @@ import { LoadUnitsystems, ClearUnitSystems } from './unitsystems.actions';
 export class UnitsystemsFacade {
   loaded$ = this.store.pipe(select(unitsystemsQuery.getLoaded));
   allUnitsystems$ = this.store.pipe(select(unitsystemsQuery.getAllUnitsystems));
-  selectedUnitsystems$ = this.store.pipe(select(unitsystemsQuery.getSelectedUnitsystems));
 
   constructor(private store: Store<UnitsystemsPartialState>) {}
 

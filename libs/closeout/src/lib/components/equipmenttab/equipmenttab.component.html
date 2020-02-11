@@ -1,28 +1,34 @@
 <div class="equipment-content">
-  <div>
-    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment();$event.stopPropagation;">
+  <div *transloco="let t; read:'closeout.rentalEquipmentTab'">
+    <dx-button id="btnAddEquipment" template="buttonTemplate" (onClick)="addEquipment()">
       <div *dxTemplate="let itemData of 'buttonTemplate'">
         <i class="ticons ticons-add_circle_outline"
-          style="font-size: 20px; margin-bottom: -4px; display: block;"></i>Add Rental Equipment
+          style="font-size: 20px; margin-bottom: -4px; display: block;"></i>{{ t('addRentalEquipment') }}
       </div>
     </dx-button>
   </div>
 
-    <div class="equipment-grid-holder">
-      <dx-data-grid id="gridContainerEquipment" [dataSource]="_equipmentPayloadModel.equipmentList" showRowLines="true"
-        [showBorders]="true" [allowColumnResizing]="true" (onEditorPreparing)="onEditorPreparing($event)" (onContentReady)="onContentReady($event)"
-        data-test="dxDataGrid" (onRowUpdating)="onRowUpdating($event)">
+  <div class="equipment-grid-holder">
+    <dx-data-grid id="gridContainerEquipment" id="gridRentalEquipment" #equipmentGrid showRowLines="true"
+      [showBorders]="true" [allowColumnResizing]="true" [columnMinWidth]="40" data-test="dxDataGrid">
 
-        <dxo-filter-row [visible]="false" [applyFilter]="currentFilter">
-        </dxo-filter-row>
-        <dxo-scrolling mode="virtual"></dxo-scrolling>
-        <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
+      <dxo-load-panel [enabled]="false"></dxo-load-panel>
+      <dxo-filter-row [visible]="false" [applyFilter]="currentFilter"></dxo-filter-row>
+      <dxo-scrolling mode="virtual"></dxo-scrolling>
+      <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true">
+        <dxo-texts confirmDeleteMessage=""></dxo-texts>
+      </dxo-editing>
 
+      <div *transloco="let t; read:'closeout'">
         <!-- Column Definitions-->
-
         <dxi-column dataField="equipment" headerCellTemplate="descriptionHeader" cellTemplate="defaultCell"
-          [allowEditing]="true" [cssClass]="'editable-cell'" width="150">
-          <dxi-validation-rule type="required" message="Equipment is a required value"></dxi-validation-rule>
+          [allowEditing]="true" [cssClass]="'editable-cell'" width="150"
+          [editorOptions]="{ placeholder: t('rentalEquipmentTab.descriptionPlaceholder') }">
+
+          <dxi-validation-rule 
+            type="required" 
+            message="{{ t('rentalEquipmentTab.descriptionRequired') }}">
+          </dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="quantity" headerCellTemplate="quantityHeader" cellTemplate="defaultCell"
@@ -30,119 +36,141 @@
           [editorOptions]="{onKeyPress: onKeyPress, step:0}">
           <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="Quantity must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Quantity is a required value"></dxi-validation-rule>
+            message="{{ t('quantityMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('quantityRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="rentalLength" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
+        <dxi-column dataField="rentalLength" headerCellTemplate="rentalLengthHeaderCell" cellTemplate="defaultCell"
           [width]="95" [allowEditing]="true" [cssClass]="'editable-cell'"
           [editorOptions]="{onKeyPress: onKeyPress, step:0}" dataType="number">
           <dxo-format type="fixedPoint" [precision]="0"></dxo-format>
           <dxi-validation-rule type="range" min="0" max="1000000000" ignoreEmptyValue="false"
-            message="Rental Length must be a number between 0 and 1,000,000,000"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Rental Length is a required value"></dxi-validation-rule>
+            message="{{ t('rentalEquipmentTab.rentalLengthMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalLengthRequiredhMessage') }}">
+          </dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="rateType" caption="Rate Type" dataType="text" [width]="85" [cssClass]="'editable-cell'">
+        <dxi-column dataField="rateType" headerCellTemplate="rentalRateTypeHeaderCell" cellTemplate="defaultCell" dataType="text" [width]="85" [cssClass]="'editable-cell'">
           <dxo-lookup [dataSource]="rateTypesData"></dxo-lookup>
-          <!-- <dxi-validation-rule type="required" message="Rate Type is a required value"></dxi-validation-rule> -->
         </dxi-column>
 
-        <dxi-column dataField="rentalRate" headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell" [width]="85"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
-          [editorOptions]="{format: '#0.00', step:0 }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+        <dxi-column dataField="rentalRate" headerCellTemplate="rentalRateHeaderCell" cellTemplate="precisionTwoCell"
+          [width]="85" [allowEditing]="true" [cssClass]="'editable-cell'" [allowSearch]="false"
+          [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="1000000000.00" ignoreEmptyValue="false"
-            message="Rental Rate must be a number between 0.00 and 1,000,000,000.00"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Rental Rate is a required value"></dxi-validation-rule>
+            message="{{ t('rentalEquipmentTab.rentalRateMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('rentalEquipmentTab.rentalRateRequiredhMessage') }}">
+          </dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="defaultCell"
+        <dxi-column dataField="initialTotal" headerCellTemplate="initialTotalHeader" cellTemplate="precisionTwoCell"
           width="100" [allowEditing]="false">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
         </dxi-column>
 
-        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="defaultCell" [width]="60"
-          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{format: '#0.00', step:0 }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+        <dxi-column dataField="tax" headerCellTemplate="taxHeader" cellTemplate="precisionTwoCell" [width]="60"
+          [allowEditing]="true" [cssClass]="'editable-cell'" [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="Tax must be a number between 0 and 100"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Tax is a required value"></dxi-validation-rule>
+            message="{{ t('taxMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('taxRequiredMessage') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="defaultCell" [width]="100"
-          [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
-          [editorOptions]="{format: '#0.00', step:0  }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+        <dxi-column dataField="overhead" headerCellTemplate="overheadHeader" cellTemplate="precisionTwoCell"
+          [width]="100" [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right"
+          [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="Overhead must be a number between 0 and 100"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Overhead is a required value"></dxi-validation-rule>
+            message="{{ t('rentalEquipmentTab.overheadMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('overheadRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="defaultCell" [width]="85"
+        <dxi-column dataField="markup" headerCellTemplate="markupHeader" cellTemplate="precisionTwoCell" [width]="85"
           [allowEditing]="true" [cssClass]="'editable-cell'" alignment="right" [visible]="true"
-          [editorOptions]="{format: '#0.00', step:0  }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+          [editorOptions]="{ step:0 }">
           <dxi-validation-rule type="range" min="0.00" max="100.00" ignoreEmptyValue="false"
-            message="Markup must be a number between 0 and 100"></dxi-validation-rule>
-          <dxi-validation-rule type="required" message="Markup is a required value"></dxi-validation-rule>
+            message="{{ t('markupMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule type="required" message="{{ t('markupRequired') }}"></dxi-validation-rule>
         </dxi-column>
 
         <dxi-column dataField="adjustedTotal" headerCellTemplate="adjustedTotalHeader" cellTemplate="adjustedTotalCell"
-          width="100" [allowEditing]="false" alignment="right" [editorOptions]="{format: '#0.00' }">
-          <dxo-format type="fixedPoint" [precision]="2"></dxo-format>
+          width="100" [allowEditing]="false" alignment="right">
         </dxi-column>
 
         <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+          [cssClass]="'editable-cell'"
           editCellTemplate="commandEditTemplate" alignment="center" [width]="30">
           <div *dxTemplate="let data of 'commandTemplate'">
-            <span style="padding:0;color:#b2b2b7; cursor: pointer; vertical-align: middle;" class="btn"
-              title="Delete Equipment" (click)="$event.stopPropagation(); deleteRow(data)">
-              <img style="padding-top: 10px;" src="assets/images/delete_icon.png" id="deleteEquipmentImage">
+            <span (click)="deleteEquipmentItem(data)" 
+              title="{{ t('rentalEquipmentTab.deleteEquipment') }}" 
+              class="btn deleteEquipmentItemIcon">
+              <i class="ticons ticons-trash_outline" id="deleteEquipmentImage"></i>
             </span>
           </div>
         </dxi-column>
+
         <!-- Column Header Templates-->
-        <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
-          {{cell.column.caption}}
+        <div *dxTemplate="let cell of 'rentalLengthHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('rentalEquipmentTab.rentalLength') }}
         </div>
-        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">Description
+        <div *dxTemplate="let cell of 'rentalRateHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('rentalEquipmentTab.rentalRate') }}
         </div>
-        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">Quantity</div>
-        <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">Sub-Total
+
+        <div *dxTemplate="let cell of 'rentalRateTypeHeaderCell'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('rentalEquipmentTab.rateType') }}
+        </div>
+
+        <div *dxTemplate="let cell of 'descriptionHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('description') }}
+        </div>
+        <div *dxTemplate="let cell of 'quantityHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'quantity' | transloco }}</div>
+        <div *dxTemplate="let cell of 'initialTotalHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('subTotal') }}
           ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">Total
+        <div *dxTemplate="let cell of 'adjustedTotalHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ 'total' | transloco}}
           ({{currencySymbol$ | async}})</div>
-        <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">Tax (%)</div>
-        <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">Overhead (%)</div>
-        <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">Markup (%)</div>
-
-        <!-- Cell Templates-->
-        <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          {{cell.text}}
+        <div *dxTemplate="let cell of 'taxHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('tax') }} (%)
         </div>
+        <div *dxTemplate="let cell of 'overheadHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('overhead') }} (%)</div>
+        <div *dxTemplate="let cell of 'markupHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('markup') }}
+          (%)</div>
+      </div>
 
-        <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
-          [attr.data-test-field]="cell.column.dataField">
-          <div style="font-weight: bold;">{{cell.text}}
-          </div>
-          <!-- doesn't work <div style="font-weight: 900">{{cell.text}}</div>   -->
+      <!-- Cell Templates-->
+     
+     <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{cell.text}}
+      </div>
+      
+      <div *dxTemplate="let cell of 'adjustedTotalCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        <div style="font-weight: bold;">
+          {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
+      </div>
 
-
-      </dx-data-grid>
-    </div>
+      <div *dxTemplate="let cell of 'precisionTwoCell'" [attr.data-test-row]="cell.rowIndex"
+        [attr.data-test-field]="cell.column.dataField">
+        {{ cell.text | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+      </div>
+    </dx-data-grid>
+  </div>
 </div>
 
-<div class="closeout-footer">
+<div class="closeout-footer" *transloco="let t; read:'closeout.rentalEquipmentTab'">
   <div class="closeout-footer-equipcost">
-    <div class="closeout-footer-title"> Equipment Initial Cost</div>
-    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentInitialCost | currency: (currencySymbol$ | async)}}</div>
+    <div class="closeout-footer-title"> {{ t('equipmentInitialCost') }}</div>
+    <div class="closeout-footer-value">
+      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentInitialCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+    </div>
   </div>
 
   <div class="closeout-footer-totalcost">
-    <div class="closeout-footer-title">Total Equipment Cost</div>
-    <div class="closeout-footer-value"> {{(equipmentAsync | async)?.equipmentTotalCost | currency: (currencySymbol$ | async)}}</div>
+    <div class="closeout-footer-title">{{ t('totalEquipmentCost') }}</div>
+    <div class="closeout-footer-value">
+      {{ (currencySymbol$ | async) }}{{(equipment$ | async)?.equipmentTotalCost | translocoDecimal:{ minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+    </div>
   </div>
 </div>
