@@ -7,7 +7,16 @@
 .card-body-header {
   padding-top: 14px;
   background: white;
+}
+
+.sticky-button-holder{
+  position:-webkit-sticky; // Webkit prefix for safari
+  position:sticky;
+  top:0;
+  width: 100%;
+  z-index: 50;
   border-bottom: 1px solid #e2e2e7;
+  background-color: white;
 }
 
 .page-module-titles {
