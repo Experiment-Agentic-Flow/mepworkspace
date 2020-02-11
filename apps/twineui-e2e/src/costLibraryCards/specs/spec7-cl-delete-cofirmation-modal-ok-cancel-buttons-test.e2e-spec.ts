@@ -1,13 +1,13 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCardsPage } from "../pages/cost-library-cards.page";
-import { CreateNewCostLibraryUtil } from "../../costLibraryCreationWizard/utils/create-cost-library-helper.util";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.util";
 import { browser, protractor } from "protractor";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
-const createNewCostLibraryUtil = new CreateNewCostLibraryUtil();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const jsonCommon = require('../../common/testData/data.json');
@@ -17,14 +17,14 @@ describe("Cost library tile - Newly created CL State Validation", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await costLibraryCardsPage.clickAddCostLibraryButton();
-    await createNewCostLibraryUtil.createNewCostLibrary();
-    await itemsPage.clickBreadCrumb();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
   });
 
   afterEach(async () => {
     await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
     await browser.sleep(2000);
@@ -58,8 +58,12 @@ describe("Cost library tile - Newly created CL State Validation", () => {
 
   it("Test06 - Clicking the Ok button after typing 'delete' into the type delete text input field should delete the CL Table", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await costLibraryCardsPage.clickCLDeleteConfModalOkButton();
-    await browser.sleep(2000);
-    expect(await costLibraryCardsPage.getListOfCLTile()).not.toContain(CLCreationGlobals.costLibraryName);
+    await costLibraryCardsPage.clickCLDeleteConfModalDeleteButton();
+    expect(await costLibraryCardsPage.getListOfCLTiles()).not.toContain(CLCreationGlobals.costLibraryName);
+  });
+
+  it("Test07 - Pressing the enter key after typing 'delete' into the type delete text input field should delete the WBS Table", async () => {
+    await costLibraryCardsPage.deleteCLByPressingEnterKeyAfterTypingInDeleteText();
+    expect(await costLibraryCardsPage.getListOfCLTiles()).not.toContain(CLCreationGlobals.costLibraryName);
   });
 });
