@@ -31,10 +31,11 @@ export class ItemsPage {
   snackbar = element(by.css("table[id='snackbar']"));
   snackbarText = element(by.css("tr td[class='snacktext']"));
   snackbarUndoButton = element(by.css("td span[id='snackbar-btn-txt']"));
-  costCategoryCombobox = element.all(by.css("button[id*=':costTypesButton']"));
+  costCategoryCombobox = element.all(by.css("button[id*=':costTypesButton']")); 
+  costCategoryCombobox1 = element.all(by.css("button[id='item::costTypesButton']"));
   costCategoryComboboxValue = element.all(by.css("button[id*=':costTypesButton']"));
   costCategoryComboboxList = element.all(by.css("ul[id*='costTypesList']"));
-  costCategoryDropdownListItem = element.all(by.css("span[id*='item::costTypesSuggestions-checkbox-label-']"));
+  costCategoryDropdownListItem = element.all(by.css("span[id*='costTypesSuggestions-checkbox-label']"));
   costTypeTabLabel = element.all(by.css("span[id*=':COSTLABEL']"));
   costCategoryComboBoxText = element.all(by.css("span[class='selected-text']"));
 
@@ -192,6 +193,7 @@ export class ItemsPage {
   };
 
   public async clickAddItemButton(): Promise<void> {
+    await browser.sleep(2000);
     await this.addItemButton.click();
     await browserWaitUntilVisibilityOf(this.newItemRow, ItemsPage.timeout);
   };
@@ -205,7 +207,7 @@ export class ItemsPage {
   };
 
   public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
-    await browser.sleep(3000);
+    await browser.sleep(5000);
     await this.costCategoryCombobox.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
   };
@@ -213,7 +215,6 @@ export class ItemsPage {
   public async clickCostCategoryDropdownListItem(indexNumber: number): Promise<void> {
     await this.costCategoryDropdownListItem.get(indexNumber).click();
   };
-
 
   public async isMoreMenuHavingOnHoverState(indexNumber: number): Promise<boolean> {
     let result = await this.moreMenuItems.get(indexNumber).getCssValue("background-color");
@@ -368,6 +369,7 @@ export class ItemsPage {
   // };
 
   public async getCostCategoryDropdownListItemTexts(): Promise<void> {
+    await browser.sleep(2000);
     ItemsGlobals.costCategoryDropdownListItem = await new Array();
     await this.costCategoryDropdownListItem.each(async (value) => {
       await browser.actions().mouseMove(value).perform();

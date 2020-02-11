@@ -39,7 +39,6 @@ export class CostLibraryCardsPage {
   defaultCLOwnerName = element.all(by.id("new-cost-libraries-card-owner-info"));
 
   costLibraryDeleteConfModal = element(by.id("dialog-costLibraryDeleteConfirmModal"));
-  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div"));
   modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
 
 
@@ -54,7 +53,7 @@ export class CostLibraryCardsPage {
   public async clickAddCostLibraryButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.addCostLibraryButton, CostLibraryCardsPage.timeout);
     await this.addCostLibraryButton.click();
-    await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCostLibraryCreationData.titles.pageTitle);
+    await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCLCreationData.titles.pageTitle);
     await browser.sleep(2000);
   };
 

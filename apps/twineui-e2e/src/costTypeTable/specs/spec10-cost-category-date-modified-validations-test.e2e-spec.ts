@@ -12,16 +12,17 @@ describe("Date modified validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.clickOnCostTypes();
-    await systemLevelTablePage.clickOnCostTypeTableSubMenu();
-    await costTypeTablePage.clickAddButton();
-    await costTypeTablePage.enterUniqueCostCategoryName();
-    await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable()
+     await costTypeTablePage.clickAddButton();
+     await costTypeTablePage.enterCostCategoryName();
+     await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
     await costTypeTablePage.clickNewlyAddedDropdownListItem(1);
   });
 
   afterAll(async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+    await costTypeTablePage.clickBreadcrumb();
+    await systemLevelTablePage.collapseCostTypes();
   });
 
   it("Test01 - Ensure that the newly added row is saved with current time and date in the respective date modified field", async () => {

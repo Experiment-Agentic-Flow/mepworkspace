@@ -13,14 +13,15 @@ const itemsPage = new ItemsPage();
 
 const jsonCostTypeTableData = require('../testData/data.json');
 
-describe("Verify the cost category associated to item can be deleted", () => {
+describe("Verify the duplicated cost category associated to item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.clickOnCostTypes();
-    await systemLevelTablePage.clickOnCostTypeTableSubMenu();
-    await costTypeTablePage.createCostCategory();
-    await costTypeTablePage.getExistingCostCategoryNameOfLastOne();
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable();
+    await costTypeTablePage.editExistingCostCategoryName();
+    await costTypeTablePage.duplicateExistingCostCategoryRow(0);
+    await costTypeTablePage.verifyTheDetailsOfDuplicatedCostCategory();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
     await costTypeTablePage.methodToCreateCostLibrary(); 
     await costTypeTablePage.methodToCreateItem();
@@ -30,7 +31,7 @@ describe("Verify the cost category associated to item can be deleted", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Verify the last cost category is displayed in the drop down list of cost category in items page", async () => {
+  it("Test01 - Verify the duplicated cost category is displayed in the drop down list of cost category in items page", async () => {
     await costTypeTablePage.verifyTheCostCategoryIsAvailableInTheDropdown();
     expect(await ItemsGlobals.costCategoryDropdownListItem).toContain(CostTypeTableGlobals.existingCostCategoryNameOfLast);
   });
@@ -40,9 +41,10 @@ describe("Verify the cost category associated to item can be deleted", () => {
     expect(await itemsPage.getCostCategoryComboBoxText(1)).toBe(CostTypeTableGlobals.existingCostCategoryNameOfLast);
   });
 
-  it("Test03 - Verify that cost category can be deleted even if it's in use by CL items", async () => {
-    await costTypeTablePage.deleteCostCategoryWhichUsedByCLItems();
-    expect(await CostTypeTableGlobals.costCategoryNameList).not.toContain(CostTypeTableGlobals.existingCostCategoryNameOfLast);
+  it("Test03 - Verify the duplicate cost category can be associate to an item", async () => {
+    await costTypeTablePage.verifyTheCostCategoryAssociatedToItem();
+    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBeTruthy();
+    await costTypeTablePage.clickOKButtonCostTypeChangePopUp();
   });
 
 })

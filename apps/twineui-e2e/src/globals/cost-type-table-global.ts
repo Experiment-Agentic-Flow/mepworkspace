@@ -6,7 +6,7 @@ export class CostTypeTableGlobals {
   static existingCostTypeNameFirst = "";
   static existingCostTypeNameLast = "";
   static costCategoryNameList = new Array();
-  static costTypeListItemNames = new Array();
+  static costTypeListItems = new Array();
   static moreMenuListItemNames = new Array();
   static dateModified = "";
   static addedSysTime = "";
