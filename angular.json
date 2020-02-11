@@ -1301,6 +1301,7 @@
         }
       },
       "schematics": {}
+    },
     "designsuite-prodesign": {
       "projectType": "application",
       "schematics": {
