@@ -48,6 +48,7 @@ export class SummaryEffects {
     }
   });
 
+  //unable to handle two effects with optimisticUpdate so setup a new effect for SaveAndRefreshPage action
   @Effect()
   saveSummaryAndRefresh$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
     run: (_action, state: any) => this.saveSummary(state),
@@ -99,6 +100,7 @@ export class SummaryEffects {
     }
   });
 
+  //used by both saveSummary$ and saveSummaryAndRefresh$
   saveSummary(state: any) {
     //devnote: ation dispatched on logout from summary page
     //thus authenticated check to avoid toast
