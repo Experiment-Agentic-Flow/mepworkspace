@@ -50,13 +50,6 @@ export class BreakglobalComponent implements OnInit, OnDestroy {
       }
     }
   }
-
-  onKeyPress(e) {
-    if (e.event.keyCode === 46) {
-      e.event.preventDefault();
-    }
-  }
-
   
   ngOnDestroy() {
     this.alive = false;
