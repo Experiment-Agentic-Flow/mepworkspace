@@ -48,7 +48,8 @@ export class ProductListComponent implements OnInit {
 
   showLoadingScreen = false;
   firstTimeEdit = true;
-
+  stepToIncreaseScroll = 0;
+  scrollH = 0;
   properties: {
     propertyName: string;
     productProperty: string;
@@ -56,6 +57,7 @@ export class ProductListComponent implements OnInit {
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.stepToIncreaseScroll = this.isPumpSelector ? 640 : 560;
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
@@ -85,15 +87,7 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getEditProduct))
       .subscribe(product => {
         // This will be romved when the selected product will be at correct position
-        if (product) {
-          this.editProduct = {
-            ...product,
-            manufacturerName: ProductHelper.getManufacturerNameById(
-              this.manufacturersList,
-              product.manufacturerId
-            )
-          };
-        }
+        this.editProduct = product;
 
         if (this.manufacturersList && this.manufacturersList.length > 0) {
           this.getEntities();
@@ -147,20 +141,47 @@ export class ProductListComponent implements OnInit {
       this.dataGrid.instance
     ) {
       const indx = this.dataGrid.instance.getRowIndexByKey(this.editProduct.id);
+
       if (indx >= 0) {
-        const scrollable = this.dataGrid.instance.getScrollable();
-        scrollable.scrollTo(scrollable.scrollHeight());
-        this.dataGrid.instance.navigateToRow(this.editProduct.id);
+        // if (indx > this.dataGrid.instance.getVisibleRows().length - 7) {
+        this.scrollH = this.scrollH + this.stepToIncreaseScroll;
+        //   alert('z');
+        // }
+        //   setTimeout(() => {
+        const rest =
+          this.dataGrid.instance.getRowIndexByKey(this.editProduct.id) % 7;
+        // alert(rest);
+        if (rest < 4) {
+          this.scrollH = this.scrollH - (3 - rest) * 80;
+        } else if (rest > 4) {
+          this.scrollH = this.scrollH + Math.abs(3 - rest) * 80;
+        } else {
+          this.scrollH = this.scrollH + 80;
+        }
+        this.dataGrid.instance.getScrollable().scrollTo(this.scrollH);
+        //    }, 600);
+        // set correct position
+
         this.selectedRowItem = this.dataGrid.instance.getRowElement(indx)[0];
         this.dispatchSelectedElement(this.editProduct);
         this.selectedRowItem.classList.add(util.selectedItemCss);
         this.firstTimeEdit = false;
+        //  }, 1000);
       } else {
-        const scrollable = this.dataGrid.instance.getScrollable();
-        scrollable.scrollTo(scrollable.scrollHeight());
+        setTimeout(() => {
+          this.scrollH = this.scrollH + this.stepToIncreaseScroll;
+          const scrollable = this.dataGrid.instance.getScrollable();
+          scrollable.scrollTo(this.scrollH);
+        }, 1000);
       }
     }
   }
+
+  // scroll() {
+  //   this.scrollH = this.scrollH + this.ste;
+  //   const scrollable = this.dataGrid.instance.getScrollable();
+  //   scrollable.scrollTo(this.scrollH);
+  // }
 
   /**
    * Dispatch selected element
@@ -236,7 +257,6 @@ export class ProductListComponent implements OnInit {
               productsQueryResults.data &&
               productsQueryResults.data.length > 0
             ) {
-              // This will be romved when the selected product will be at correct position
               entities = ProductHelper.parseEntities(
                 productsQueryResults.data,
                 manufacturersList,
