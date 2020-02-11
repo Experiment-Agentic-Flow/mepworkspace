@@ -5,7 +5,9 @@ import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/c
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const costLibraryCreationPage = new CostLibraryCreationPage();
 
-describe("Cost library tile - Add Cost Library Button Validation", () => {
+const jsonCostLibraryCreationData = require('../../costLibraryCreationWizard/testData/data.json');
+
+describe("Add Cost Library Button Validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -17,8 +19,8 @@ describe("Cost library tile - Add Cost Library Button Validation", () => {
 
   it("Test01 - Clicking the Add Cost Library Button should take the user to the Cost Library Creation Wizard", async () => {
     await costLibraryCardsPage.clickAddCostLibraryButton();
-    expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
-  })
+    expect(await costLibraryCreationPage.getWizardTitle()).toBe(jsonCostLibraryCreationData.titles.pageTitle);
+  });
 
 
 });
