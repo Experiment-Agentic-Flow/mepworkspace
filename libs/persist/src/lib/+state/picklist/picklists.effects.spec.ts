@@ -20,7 +20,7 @@ import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
 
-fdescribe('PicklistsEffects', () => {
+describe('PicklistsEffects', () => {
   let actions$: Observable<any>;
   let subject: PicklistsEffects;
   const logsFacadeStub: LogsFacade = <any>{
@@ -74,7 +74,7 @@ fdescribe('PicklistsEffects', () => {
     it('should return a CustomItemAdded action with the payload result from the service', () => {
       const payload: CreateJobItemModel = <any>{
         fittingEntryId: '1010101',
-        manufacturerName: 'ManufacName'
+        luckinsManufacturerName: 'ManufacName'
       };
       actions$ = of(new CreateNewJobItem(payload));
 
