@@ -115,6 +115,7 @@ export class RequestVendorQuoteSent implements Action {
 }
 
 //use this action to set summaryLoaded on false which activates the spinner
+//this action is used also for the save summary in case a UK price update is done
 //this is mainly used after a price update is done for UK
 export class SaveAndRefreshPage implements Action {
   readonly type = SummaryActionTypes.SaveAndRefreshPage;
