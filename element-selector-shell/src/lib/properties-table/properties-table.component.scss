@@ -30,16 +30,6 @@
     padding-left: 0px !important;
   }
 }
-.tooltip-style {
-  white-space: pre-line;
-  padding: 4px 10px 5px 10px;
-  color: $col_trimble_gray;
-  font-size: 12px;
-  font-family: 'Segoe UI', sans-serif;
-  height: 26px;
-  width: 79px;
-  box-shadow: 0 0 5px 0 rgba(54, 53, 69, 0.15);
-}
 
 ::ng-deep.property-container {
   height: inherit;
@@ -288,8 +278,21 @@
   max-width: 100px;
 }
 
-::ng-deep.dx-popover-arrow {
-  width: 0 !important;
-  display: none;
-  height: 4px !important;
+::ng-deep .diameter-tooltip {
+  .dx-popover-arrow {
+    width: 0 !important;
+    display: none;
+    height: 4px !important;
+  }
+
+  .tooltip-style {
+    white-space: pre-line;
+    padding: 4px 10px 5px 10px;
+    color: $col_trimble_gray;
+    font-size: 12px;
+    font-family: 'Segoe UI', sans-serif;
+    height: 26px;
+    width: 79px;
+    box-shadow: 0 0 5px 0 rgba(54, 53, 69, 0.15);
+  }
 }
