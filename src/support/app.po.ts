@@ -13,6 +13,10 @@ export class AppPage {
     return element(by.className('filter-list'));
   }
 
+  getResetButtonFittingFilter() {
+    return this.getFittingsFilter().element(by.className('dx-icon-clear'));
+  }
+
   // LABELS
   getDisciplineLabel() {
     return element(by.className('dx-field-label text-disabled'));
@@ -46,20 +50,21 @@ export class AppPage {
   }
 
   getErrorMessage() {
-    return element(by.className('alert alert-dismissible warning')).element(by.tagName('span'));
+    return element(by.className('alert alert-dismissible warning')).element(
+      by.tagName('span')
+    );
   }
 
   getInputs() {
     return element.all(by.className('dx-texteditor-input'));
   }
 
-
   // FILTERS
   getDisciplineFilter() {
-    return element(by.id('disciplineClearButton'));
+    return element(by.id('discipline'));
   }
   getFittingsFilter() {
-    return element(by.id('fiitingClearButton'));
+    return element(by.id('fiiting'));
   }
   getItems() {
     return element.all(by.className('dx-list-item'));
@@ -68,8 +73,18 @@ export class AppPage {
     return element.all(by.className('dx-dropdowneditor-icon'));
   }
 
-  getClearButton() {
-    return element.all(by.className('dx-clear-button-area'));
+  getDropDown() {
+    return element
+      .all(
+        by.className(
+          'dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'
+        )
+      )
+      .first();
+  }
+
+  getDropDownContent() {
+    return this.getDropDown().element(by.className('dx-popup-content'));
   }
 
   getInputFromDropdown() {
