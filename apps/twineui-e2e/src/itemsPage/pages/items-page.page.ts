@@ -16,16 +16,16 @@ export class ItemsPage {
     return await this.bcrumbCLName.getText();
   };
 
-  public async clickBreadCrumb(): Promise<void> {
+  public async clickBreadCrumb() {
     await this.breadcrumb.click();
     await browser.sleep(2000);
   };
 
-  public async clickGearIcon(): Promise<void> {
+  public async clickGearIcon() {
     await this.gearIcon.click();
   };
 
-  public async removeCCOrWBS(costCenterOrWBSName: string): Promise<void> {
+  public async removeCCOrWBS(costCenterOrWBSName: string) {
     let title = await costCenterOrWBSName
     let chipDeleteIcon = await element(by.xpath("//div[@title='" + title + "']/parent::div/child::mat-icon"));
     await browserWaitUntilVisibilityOf(chipDeleteIcon, ItemsPage.timeout);
