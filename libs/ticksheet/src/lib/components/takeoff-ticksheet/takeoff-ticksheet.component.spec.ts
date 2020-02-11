@@ -1099,7 +1099,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
 
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
@@ -1167,7 +1167,7 @@ describe('TakeoffTicksheetComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', catalog: Catalog.Custom };
+    const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
     const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 
@@ -1190,7 +1190,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
 
 
-    const event = { fittingEntryId: 'cust_123', type: <any>{}, name: '', catalog: Catalog.Custom };
+    const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Custom };
     const ekp = { data: { quantity: 0, sizeId: '29mm', type: <any>{} }, rowIndex: 0  };
     component.takeoffItemChanged(event, ekp, () => {});
 
@@ -1210,7 +1210,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     const mkc = new Stub();
     const event = { tag: false, value: 10 };
-    const ekp = { data: { quantity: 0, fittingEntryId: 'cust_123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
     component.itemSizeChanged(event, ekp, mkc.dummy);
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, ekp.row.rowIndex);
