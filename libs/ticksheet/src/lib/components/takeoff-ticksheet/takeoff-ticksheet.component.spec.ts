@@ -404,17 +404,6 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.cancelEdit).toHaveBeenCalled();
   });
 
-  it('should handle on new rows', () => {
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.activeAuditTrail = <any>mockAuditTrail;
-    fixture.detectChanges();
-
-    const event = { data: { takeoffid: null } };
-    component.onInitNewRow(event);
-    expect(component.addRowInit).toBeTruthy();
-  });
-
   it('should handle Cancel Custom Size', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
