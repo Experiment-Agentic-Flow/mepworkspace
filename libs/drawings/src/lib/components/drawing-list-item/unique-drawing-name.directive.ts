@@ -1,7 +1,7 @@
 import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from "@angular/forms";
-import { Injectable, Directive, forwardRef, Input } from "@angular/core";
-import { Observable, of } from "rxjs";
-import { catchError, map, tap, take,  } from "rxjs/operators";
+import { Directive, forwardRef, Input } from "@angular/core";
+import { of } from "rxjs";
+import { catchError, map, take,  } from "rxjs/operators";
 import { DrawingsFacade } from "../../+state/drawings.facade";
 
 @Directive({
@@ -15,6 +15,7 @@ import { DrawingsFacade } from "../../+state/drawings.facade";
       }
     ]
   })
+  
   export class UniqueDrawingNameValidatorDirective implements AsyncValidator {
 
     // tslint:disable-next-line: no-input-rename

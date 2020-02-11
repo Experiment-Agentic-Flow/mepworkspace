@@ -22,16 +22,16 @@
   <div [hidden]="!showNewTakeoffForm">
     <div class="container">
       <div class="row add-takeoff-header">
-        <div class="col-3 add-takeoff-section">{{ t('grid.picklist') }}</div>
-        <div class="col-4 add-takeoff-section">{{ t('grid.itemDescription') }}</div>
-        <div class="col-2 add-takeoff-section">{{ t('grid.size') }}</div>
-        <div class="col-3 add-takeoff-section">{{ t('grid.quantity') }}</div>
+        <div class="add-takeoff-section grid-takeoff grid-takeoff-picklist">{{ t('grid.picklist') }}</div>
+        <div class="add-takeoff-section grid-takeoff grid-takeoff-item">{{ t('grid.itemDescription') }}</div>
+        <div class="add-takeoff-section grid-takeoff grid-takeoff-size">{{ t('grid.size') }}</div>
+        <div class="add-takeoff-section grid-takeoff grid-takeoff-quantity">{{ t('grid.quantity') }}</div>
       </div>
       <div class="row add-takeoff-row">
-        <div class="col-3 nopad">
-          <!-- <button class="btn btn-default" (click)="lockSystem = !lockSystem"><i class="fas fa-lock"></i></button> -->
+        <div class="grid-takeoff grid-takeoff-picklist nopad">
           <dx-select-box
             #addNewTakeoffSystemSelect
+            class="grid-takeoff grid-takeoff-picklist"
             id="addNewTakeoffSystemSelect"
             [dataSource]="groupedSystems"
             [value]="newTakeoff.flatId"
@@ -75,9 +75,9 @@
             </div>
           </dx-select-box>
         </div>
-        <div class="col-4 nopad">
+        <div class="grid-takeoff grid-takeoff-item nopad">
           <ng-select
-            class="ticksheetItemSelect"
+            class="ticksheetItemSelect grid-takeoff grid-takeoff-item"
             name="itemSelectNewTakeoff"
             [disabled]="newTakeoff.quantity > 0 || newRun?.secondaryPayload?.quantity > 0"
             #addNewTakeoffItemSelect
@@ -108,10 +108,11 @@
             </ng-template>
           </ng-select>
         </div>
-        <div class="col-2 nopad">
+        <div class="grid-takeoff grid-takeoff-size nopad">
           <div [hidden]="newTakeoff.customItem">
             <dx-select-box
               #sizesSelectBoxNewTakeoff
+              class="grid-takeoff grid-takeoff-size"
               [dataSource]="sizes"
               [disabled]="!newTakeoff.itemId"
               [value]="newRun?.secondaryPayload?.sizeId"
@@ -122,7 +123,7 @@
           </div>
           <div [hidden]="!newTakeoff.customItem" style="width: 120px">
             <ng-select
-              class="ticksheetItemSelect"
+              class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
               ngDefaultControl
               [disabled]="!newTakeoff.itemId"
               #sizesSelectBoxNgNewTakeoff
@@ -142,7 +143,7 @@
             </ng-select>
           </div>
         </div>
-        <div class="col-3 nopad">
+        <div class="grid-takeoff grid-takeoff-quantity nopad">
           <dx-number-box
             *ngIf="newRun?.secondaryPayload?.userQuantityEdit || !newRun?.secondaryPayload?.quantity || manualEdit"
             #tbNewTakeoffQuantity
@@ -150,6 +151,7 @@
             [value]="newTakeoff.quantity | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }"
             (onValueChanged)="addNewTakeoffQuantityChanged($event)"
             valueChangeEvent="change"
+            class="grid-takeoff grid-takeoff-quantity"
             [step]="0"
             dataType="number"
             (onFocusIn)="onFocusInAction($event)"
@@ -164,7 +166,6 @@
               newRun?.secondaryPayload?.quantity
                 | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
             }}
-            <!-- <button class="btn btn-default" (click)="manualEdit = true">change</button> -->
           </label>
         </div>
         <div class="float-btn">

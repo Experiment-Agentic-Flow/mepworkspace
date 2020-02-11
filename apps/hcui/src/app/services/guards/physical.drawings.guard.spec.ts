@@ -41,9 +41,6 @@ describe('Physical Drawings Guard', () => {
         const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
         
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-        licenseFacade.featurePhysicalDrawings$ = of(true);
-
         const subject = TestBed.get(PhysicalDrawingsGuard);
 
         const emissions = [];

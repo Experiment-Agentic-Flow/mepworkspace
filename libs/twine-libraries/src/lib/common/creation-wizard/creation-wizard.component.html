@@ -1,0 +1,14 @@
+<div class="container-fluid m-0 p-0 h-100" style="overflow: auto;">
+  <div class="d-flex flex-row-reverse">
+    <div style="margin: 4px 28px 11px 14px;">
+      <i class="ticons ticons-content_close close-button" (click)="cancel()" (keyup)="onTabKeyEscape($event)"
+        tabindex="0" id="close-button"></i>
+    </div>
+  </div>
+  <div class="d-flex flex-row-reverse bd-highlight">
+    <!-- TODO: Use diff section for LOC -->
+    <div id="esc-text" (click)="cancel()">{{'createCL.escText'| transloco }}</div>
+  </div>
+
+  <ng-content></ng-content>
+</div>

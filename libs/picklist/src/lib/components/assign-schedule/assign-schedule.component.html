@@ -1,62 +1,48 @@
-<div id="assign-schedule-pane">
-  <div class="assign-schedule-title"> Assign your schedule to a system </div>
-
-  <div class="assign-schedule-copy"> These are the lists defined in your schedule section. <br/> 
-    They must be assigned to a system for takeoff. 
-  </div>
-  <div class="assign-schedule-list" cdkDropList>
-    <!-- <dx-data-grid id="assign-schedule-grid" [dataSource]="unassignedScheduleItems$ | async" showRowLines="true">
-      <dxo-selection mode="multiple" showCheckBoxesMode="always"></dxo-selection>
-      <dxi-column caption="Schedule Lists" dataField="name" dataType="string" [width]="343"></dxi-column>
-    </dx-data-grid> -->
-    <div class="items-list-header items-list-row">
-      <div class="check-box-holder">
-        <dx-check-box id="selectAllScheduleItems" [value]="unassignedScheduleItems.length > 0 && (unassignedScheduleItems.length == selectedScheduleItems.length)" 
-          (onValueChanged)="toggleSelectAll($event)">
-        </dx-check-box>
-      </div>
-      <div class="items-list-name">
-        Schedule Lists
-      </div>
+<div id="assign-schedule-pane" [hidden]="unassignedScheduleItems.length <= 0">
+  <div class="assign-schedule-content">
+    <div *ngIf="(creating$ | async)" class="disable-pane">
 
     </div>
 
+    <div class="assign-schedule-title"> Assign your schedule to a system </div>
 
-    <div *ngFor="let curItem of unassignedScheduleItems" class="items-list-item" [ngClass]="{ 'selected-row' : selectedScheduleItems.includes(curItem.id) }" 
-      cdkDrag [cdkDragDisabled]="!selectedScheduleItems.includes(curItem.id)">
-
-      <div class="draggable-row items-list-row">
+    <div class="assign-schedule-copy"> These are the lists defined in your schedule section. <br/> 
+      They must be assigned to a system for takeoff. 
+    </div>
+    <div class="assign-schedule-list" #assignScheduleList cdkDropList cdkDropListSortingDisabled>
+      <div class="items-list-header items-list-row">
         <div class="check-box-holder">
-          <dx-check-box [value]="selectedScheduleItems.includes(curItem.id)" (onValueChanged)="selectScheduleItemClick($event, curItem.id)">
+          <dx-check-box id="selectAllScheduleItems" [value]="unassignedScheduleItems.length > 0 && (unassignedScheduleItems.length == selectedScheduleItems.length)" 
+            (onValueChanged)="toggleSelectAll($event)">
           </dx-check-box>
         </div>
         <div class="items-list-name">
-          {{curItem.name}}
+          Schedule Lists
         </div>
 
-        <div *cdkDragPreview class="draggable-row items-list-row dragging-row">
+      </div>
+
+
+      <div *ngFor="let curItem of unassignedScheduleItems" class="items-list-item" [ngClass]="{ 'selected-row' : selectedItemContains(curItem) }" 
+        cdkDrag [cdkDragDisabled]="!selectedItemContains(curItem)">
+
+        <div class="draggable-row items-list-row">
           <div class="check-box-holder">
-            <dx-check-box [value]="true">
+            <dx-check-box [value]="selectedItemContains(curItem)" (onValueChanged)="selectScheduleItemClick($event, curItem)">
             </dx-check-box>
           </div>
           <div class="items-list-name">
             {{curItem.name}}
           </div>
-        </div>
 
+          <div *cdkDragPreview class="draggable-row items-list-row dragging-row">
+            <i class="ticons ticons-solid_view_list"></i> Move {{selectedScheduleItems.length}} Schedule List{{selectedScheduleItems.length > 1 ? 's' : ''}}
+          </div>
+
+        </div>
+        
       </div>
 
-      <!-- <div class="undraggable-row">
-        <div class="check-box-holder">
-          <dx-check-box [value]="selectedScheduleItems.includes(curItem.id)" (onValueChanged)="selectScheduleItemClick($event, curItem.id)">
-          </dx-check-box>
-        </div>
-        <div class="items-list-name">
-          {{curItem.name}}
-        </div>
-      </div> -->
-      
     </div>
-
   </div>
 </div>
