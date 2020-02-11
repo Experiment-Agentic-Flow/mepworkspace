@@ -312,8 +312,8 @@
     "placeHolders": {
       "code": "Specify a code...",
       "description": "Provide a brief description...",
-      "takeOffUnit": "Select a formula...",
-      "formulaId": "Select a unit...",
+      "takeOffUnit": "Select a unit...",
+      "formulaId": "Select a formula...",
       "costTypes": "Select one or more categories..."
     },
     "comingSoon": "Coming Soon...",

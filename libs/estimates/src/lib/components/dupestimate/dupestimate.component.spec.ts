@@ -7,11 +7,12 @@ import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
-
+   
   beforeEach(async(() => {
     const storeStub = {
       select() { return of(); },
@@ -33,11 +34,12 @@ describe('DupestimateComponent', () => {
 
     const licenseFacadeStub = {
       featureMCAALabor$: EMPTY,
-      isUkLicenseFlag$: EMPTY
+      isUkLicenseFlag$: EMPTY,
+      get featureFlagData$() { return of( {TruEst_Schedule_Items: true}  )}
     }
 
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule],
       declarations: [DupestimateComponent],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
@@ -291,7 +293,7 @@ describe('DupestimateComponent', () => {
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
-      mcaaTokenExpired: false
+      mcaaTokenExpired: false 
     });
 
     const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
