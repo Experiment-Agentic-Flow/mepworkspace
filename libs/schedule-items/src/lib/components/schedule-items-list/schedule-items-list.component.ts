@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
-import { take, takeWhile, map, filter } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { ScheduleItemType } from '../../models/schedule-item-type.model';
@@ -37,6 +37,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     private stateService: StateService) {
     this.translator = translocoService.translateObject('scheduleitems');
 
+    this.quantityTypes = this.getQuantityTypes();
+
     this.scheduleItemsFacade.scheduleItemTypes$.pipe(
       takeWhile(() => this.alive),
       map(types => _.cloneDeep(types))
@@ -49,6 +51,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       takeWhile(() => this.alive),
       map(items => {
         for (let i = 0; i <= items.length - 1; i++) {
+          items[i].itemTypeName = this.lookupItemTypeName(items[i].itemTypeId);
+          items[i].quantityTypeName = this.lookupQuantityTypeName(items[i].quantityType);
           const itemType = this.itemTypes.find(type => type.id === items[i].itemTypeId);
           if (itemType) {
             items[i].itemTypeName = itemType.name;
@@ -61,16 +65,33 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
         this.gridService.setDataSource(items);
       });
 
-    this.quantityTypes = this.getQuantityTypes();
-
-    this.gridService.rowAdded$
+    this.gridService.rowAdded$.pipe(
+      takeWhile(() => this.alive)
+    )
       .subscribe(newScheduleItem => {
         const insertedItemType = this.itemTypes.find(type => type.id === newScheduleItem.itemTypeId && type.isNew)
         if (insertedItemType) {
           const { isNew, ...newItemType } = insertedItemType;
           scheduleItemsFacade.saveScheduleItemType(newItemType);
         }
-        this.scheduleItemsFacade.saveScheduleItem(newScheduleItem);
+        this.scheduleItemsFacade.addScheduleItem(newScheduleItem);
+      });
+
+    this.gridService.rowUpdated$
+      .subscribe(editedScheduleItem => {
+        const insertedItemType = this.itemTypes.find(type => type.id === editedScheduleItem.itemTypeId && type.isNew)
+        if (insertedItemType) {
+          const { isNew, ...newItemType } = insertedItemType;
+          scheduleItemsFacade.saveScheduleItemType(newItemType);
+        }
+        this.scheduleItemsFacade.saveScheduleItem(editedScheduleItem);
+      });
+
+    this.gridService.rowDeleted$.pipe(
+      takeWhile(() => this.alive)
+    )
+      .subscribe(deletedItem => {
+        scheduleItemsFacade.deleteScheduleItem(deletedItem);
       });
 
     this.setupItemTypeLookupEditor();
@@ -89,15 +110,19 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
       description: null,
       laborHours: 0.000,
       unitPrice: 0.00,
+      isUsed: false,
       itemTypeId: null,
-      quantityType: QuantityType.countBased
+      quantityType: QuantityType.countBased,
+      quantityTypeName: this.lookupQuantityTypeName(QuantityType.countBased)
     }
 
     this.gridService.initialize(this.scheduleItemsGrid, config);
   }
 
   deleteRow = (e) => {
-    this.gridService.deleteRow(e.row.key.id);
+    if (!e.row.key.isUsed) {
+      this.gridService.deleteRow(e.row.key.id);
+    }
   }
 
   validateSymbolUnique = (e: { value: string, data: ScheduleItem }) => {
@@ -106,7 +131,30 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onKeyPress = (e) => {
-    if (e.event.key === 46) { e.event.preventDefault(); } // Delete key
+    if (e.event.key === 46) { // Delete key
+      e.event.preventDefault();
+    }
+  }
+
+  onRowPrepared(e) {
+    if (e.rowType === 'data' && e.data && e.data.isUsed) {
+      e.rowElement.classList.add('disabledRow');
+    }
+  }
+
+  onEditingStart(e) {
+    if (e.data && e.data.isUsed) {
+      e.cancel = true;
+    }
+  }
+
+  /**
+   * Used to set both the id and name values for item type. This is required as we are using calculateDisplayValue
+   * and as such for new entries this value has to be set otherwise we would see a blank cell.
+   */
+  setItemTypeValue = (rowData, itemTypeId) => {
+    rowData.itemTypeId = itemTypeId;
+    rowData.itemTypeName = this.lookupItemTypeName(itemTypeId);
   }
 
   private getQuantityTypes(): LocalizedQuantityType[] {
@@ -126,30 +174,44 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
     this.lookupColumnOptions = {
       maxLength: 20,
       placeholder: '',
-      noDataText: 'Add item type',
+      noDataText: this.translator['enterOrTabToCreate'],
       acceptCustomValue: true,
-      onEnterKey: (e) => {
-        this.scheduleItemsGrid.instance.saveEditData();
-        this.scheduleItemsGrid.instance.closeEditCell();
+      onSelectionChanged: (e) => {
+        // Handle closing of editor after a item has been selected.
+        if (e.component._options.opened) {
+          this.scheduleItemsGrid.instance.closeEditCell();
+        }
       },
       onCustomItemCreating: (e) => {
-        if (e.text) {
-          const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
-          if (!existingItemType) {
-            const newItemType = {
-              id: Guid.create().toString(),
-              name: e.text.trim(),
-              isNew: true
-            };
-            this.itemTypes.push(newItemType);
-            e.customItem = newItemType;
-          }
-          else {
-            e.customItem = existingItemType;
-          }
+        if (!e.text) {
+          e.customItem = null;
+          return;
+        }
+        const existingItemType = this.itemTypes.find(type => type.name.trim().toLocaleLowerCase() === e.text.trim().toLocaleLowerCase());
+        if (!existingItemType) {
+          const newItemType = {
+            id: Guid.create().toString(),
+            name: e.text.trim(),
+            isNew: true
+          };
+          this.itemTypes.push(newItemType);
+          e.customItem = newItemType;
+        }
+        else {
+          e.customItem = existingItemType;
         }
       }
     }
+  }
+
+  private lookupItemTypeName(typeId: string) {
+    const itemType = this.itemTypes.find(type => type.id === typeId);
+    return itemType ? itemType.name : '';
+  }
+
+  private lookupQuantityTypeName(quantityType: QuantityType) {
+    const localizedType = this.quantityTypes.find(type => type.id === quantityType);
+    return localizedType ? localizedType.description : '';
   }
 
   exportToExcel() {

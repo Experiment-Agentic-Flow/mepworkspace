@@ -17,7 +17,8 @@ import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TwinePersistModule } from '@hcworkspace/twine-persist';
-import { TwineLibrariesModule, TwineEstimatingModule } from '@hcworkspace/twine-libraries';
+import { TwineLibrariesModule } from '@hcworkspace/twine-libraries';
+import { TwineEstimateModule } from '@hcworkspace/twine-estimate';
 import { MatIconModule, MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from "@angular/platform-browser";
 // TODO: Add app to paths in tsconfig
@@ -73,7 +74,7 @@ const env = browserWindow['__environment'] || {}
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
     TwineLibrariesModule,
-    TwineEstimatingModule,
+    TwineEstimateModule,
     TwinePersistModule.forRoot(persistConfig),
     StoreModule.forRoot(reducers, { metaReducers }),
     EffectsModule.forRoot([OrchestrationEffects]),

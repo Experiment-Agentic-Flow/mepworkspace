@@ -42,7 +42,7 @@
 
 .read-only-view {
   margin: 0 56px;
-  border-top: 1px #eeeef1 solid;
+  //border-top: 1px #eeeef1 solid;
 }
 
 #btnSaveSystem {
@@ -50,7 +50,8 @@
 }
 
 .background-view {
-  background: #f5f5f5 !important;
+  background: $col_gray_half !important;
+  cursor: default;
 }
 
 #btnAddMaterialNew {
@@ -59,7 +60,7 @@
   color: #005f9e;
   font-size: 12px;
   cursor: pointer;
-  padding: 15px 0 24px 44px;
+  padding: 15px 0 0 44px;
   &:hover {
     text-decoration: underline;
   }
@@ -72,6 +73,7 @@
   white-space: normal;
   display: flex;
   flex-wrap: wrap;
+  padding-left: 20px;
 }
 
 .material-element {
@@ -91,11 +93,12 @@
 }
 
 #btnRemoveSystemTop {
-  margin-left: 193px;
+  margin-left: auto;
 }
 
 .system-color-type {
   display: flex;
+  width: 100%;
 }
 
 .system-color-holder {
@@ -104,11 +107,13 @@
 
 .edit-body {
   background-color: #f3f3f7;
+  padding-bottom: 16px;
 }
 
 .system-controls {
   border-top: 1px solid #e2e2e7;
   padding: 16px;
+  //margin-top: 24px;
 }
 
 .system-buttons {
@@ -218,4 +223,42 @@
 
 .min-height-drag-drop {
   min-height: 136px;
+  cursor: default; // Otherwise dx-list-item gives cursor but you can't click on header to do anything
+}
+
+button.material-remove {
+  border: none;
+  background-color: inherit;
+  font-size: 16px;
+  color: #8c8b96;
+  padding: 0 8px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.materials-edit.schedule-items-divider {
+  margin: 16px 40px 0 40px;
+  padding-top: 12px;
+  padding-left: 0px;
+  border-top: 1px solid $col_gray_1;
+  
+}
+
+.schedule-items-edit-list {
+  padding-bottom: 8px;
+}
+
+.schedule-item-edit {
+  padding-left: 23px;
+  padding-top:16px;
+  width: 325px;
+}
+
+.picklist-row-holder {
+  white-space: nowrap;
+}
+
+.schedule-item-name {
+  width: 270px;
+  cursor: not-allowed;
 }

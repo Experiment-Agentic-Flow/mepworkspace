@@ -30,13 +30,17 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(async(() => {
     const wbsItemsFacadeStub = <any>{
       get getCreated$() {
-        return of([]);
+        return of(undefined);
       },
       get createdId$() {
-        return of([]);
+        return of(undefined);
+      },
+      get getUpdated$(){
+        return of(undefined);
       },
       deleteWbsItem: () => {},
-      clearCreatedWbsItem: () => {}
+      clearCreatedWbsItem: () => {},
+      clearUpdatedWbsItem: () => {}
     };
 
     const libraryItemsFacadeStub: CostLibraryItemService = <any>{
@@ -82,12 +86,6 @@ describe('WbsItemsRowComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should display more menu items', () => {
-    component.moreMenuItemsToDisplay;
-    fixture.detectChanges();
-    expect(component.moreClicked).toBeTruthy();
   });
 
   it('should validate code key', () => {
