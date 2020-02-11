@@ -171,7 +171,7 @@ export class CostLibraryCardsPage {
   };
 
   public async deleteCLByPressingEnterKeyAfterTypingInDeleteText() {
-    await this.clTypeDeleteLabel.sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
     await browser.sleep(5000);

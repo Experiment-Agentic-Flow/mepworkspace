@@ -14,7 +14,7 @@ const itemsPage = new ItemsPage();
 const userProfilePage = new UserProfilePage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
-const jsonProfileData = require('../../profile-icon/testData/data.json');
+// const jsonProfileData = require('../../profile-icon/testData/data.json');
 const jsonCostLibraryCardsData = require('../testData/data.json')
 
 describe("Newly created CL Validations", () => {

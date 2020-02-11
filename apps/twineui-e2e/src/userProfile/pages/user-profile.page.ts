@@ -1,5 +1,6 @@
 import { element, by, browser } from "protractor";
-import { browserWaitUntilVisibilityOf } from "common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+// import { browserWaitUntilVisibilityOf } from "common_e2e_files/utils/browser-wait-helper.util";
 import { UserProfileGlobals } from "../../globals/user-profile-global";
 
 export class UserProfilePage {
