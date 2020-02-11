@@ -54,15 +54,14 @@
   margin-bottom: 4px;
   text-overflow: ellipsis;
   color: $col_trimble_gray;
-}
 
-.center-icon {
-  text-align: center;
-  display: inline-block;
-  width: 16px;
-  padding-top: 0;
+  .center-icon {
+    text-align: center;
+    display: inline-block;
+    width: 16px;
+    padding-top: 0;
+  }
 }
-
 ::ng-deep.dx-clear-button-area {
   width: 22px !important;
   height: 22px !important;
