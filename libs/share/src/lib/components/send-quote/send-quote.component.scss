@@ -85,6 +85,8 @@ div.field-label:not(:first-of-type){
 .send-quote-scrollable {
   height: calc(100% - 96px);
   overflow-y: auto;
+  display:flex;
+  flex-direction: column;
 }
 
 .subject-info{
@@ -192,6 +194,7 @@ div.field-label:not(:first-of-type){
 .message-holder {
   border-top: 1px solid #E3DECF;
   padding: 16px;
+  flex-grow: 1;
 }
 
 #send-quote-message {
@@ -199,6 +202,9 @@ div.field-label:not(:first-of-type){
   width: 100%;
   resize: none;
   padding: 8px;
+  height: calc(100% - 15px);
+  min-height: 200px;
+  border: 1px solid $col_gray_1;
 }
 
 .additional-attachments {

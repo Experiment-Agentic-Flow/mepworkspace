@@ -13,6 +13,12 @@
   padding-top: 2px;
 }
 
+.t-input:disabled {
+  border-color: #D3D3D3;
+  background-color: white;
+  opacity: .5;
+}
+
 form.submitted .t-input.ng-invalid{
   border-bottom: 2px solid $col_red_dark;
 }

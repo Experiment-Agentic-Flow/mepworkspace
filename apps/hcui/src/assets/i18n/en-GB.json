@@ -23,6 +23,7 @@
     "idNumberJob": "ID number for job (optional)",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
+    "scheduleItems": "Schedule Items",
     "systems": "Systems",
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
@@ -172,7 +173,8 @@
     "removeSystemTitle": "Remove System",
     "removeSystemQuestion": "Are you sure you want to remove this system?",
     "saveChanges": "Save changes",
-    "itemLists": "Item Lists"
+    "itemLists": "Item Lists",
+    "scheduleItemLists": "Schedule Lists"
   },
   "scheduleitems": {
     "addScheduleItem": "Add a Schedule Item",
