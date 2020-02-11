@@ -11,6 +11,7 @@
   "duplicate": "nl - Duplicate",
   "undo": "nl - UNDO",
   "retry": "nl - RETRY",
+  "add": "NL - ADD",
   "app": {
     "signOut": "nl - Sign Out",
     "collapseNav": "nl - Collapse the Navigation panel",
@@ -307,13 +308,13 @@
     "code": "nl - Item Code",
     "description": "nl - Description",
     "takeOffUnit": "nl - Unit",
-    "formulaId": "nl - Description",
+    "formulaId": "nl - Formula",
     "costTypes": "nl - Cost Category",
     "placeHolders": {
       "code": "nl - Specify a code...",
       "description": "nl - Provide a brief description...",
-      "takeOffUnit": "nl - Select a formula...",
-      "formulaId": "nl - Select a unit...",
+      "takeOffUnit": "nl - Select a unit...",
+      "formulaId": "nl - Select a formula...",
       "costTypes": "nl - Select one or more categories..."
     },
     "comingSoon": "nl - Coming Soon...",
@@ -340,8 +341,8 @@
   },
   "wbsRow": {
     "Unassigned_Wbs": "nl - (Unassigned)",
-    "incompleteHierarchyWarning": "nl - TODO: IncompleteHierarchyWarning",
-    "wbsAssignmentUpdateError": "nl - TODO: WbsAssignmentUpdateError"
+    "incompleteHierarchyWarning": "nl - The WBS hierarchy is incomplete.",
+    "wbsAssignmentUpdateError": "nl - There was an error saving the WBS assignment."
   },
   "filterComboBox": {
     "filterByValues": "nl - Filter by Values",
@@ -374,5 +375,15 @@
   },
   "filterCondition": {
     "value": "nl - Value"
+  },
+  "estimates": {
+    "estimate": {
+      "addEstimateItem":{
+        "addItemToEstimate": "nl - Add Item To Estimate",
+        "takeOffItems": "nl - Takeoff Items ({{count}})",
+        "attributes": "nl - Attributes ({{count}})",
+        "addAttribute": "nl - Add Attribute"
+      }
+    }
   }
 }

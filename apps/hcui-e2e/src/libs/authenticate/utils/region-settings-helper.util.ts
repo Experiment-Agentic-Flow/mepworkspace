@@ -6,6 +6,11 @@ type CustomerInfo = {
   selectedId: string,
   list: { accountId: string, accountName: string }[]
 }
+
+type Estimates = {
+  estimateList: { name: string, region: string }[]
+}
+
 export class CompanySettings {
   region: string;
   tenant: string;
@@ -41,8 +46,22 @@ export async function resetRegionSettings(customerName: string): Promise<void> {
 
 export async function getCustomersInfo(): Promise<CustomerInfo> {
   const customerInfo = await <string><any>browser.executeScript('return localStorage.getItem(\'customer\');');
-   if (!customerInfo) { throw 'No customer details found in local storage.'; }
+  if (!customerInfo) { throw 'No customer details found in local storage.'; }
   const customerInfoModel = <CustomerInfo>JSON.parse(customerInfo);
   return customerInfoModel;
+}
+
+export async function getEstimatesInfo(): Promise<Estimates> {
+  const estimates = await <string><any>browser.executeScript('return window.localStorage.getItem(\'estimates\');');
+  const estimatesModel = <Estimates>JSON.parse(estimates);
+  return estimatesModel;
+}
+
+export async function getEstimateRegion(estimateName: string): Promise<string> {
+  const estimatesInfo = await this.getEstimatesInfo();
+  const estimate = estimatesInfo.estimateList.find(estimate => {
+    return estimate.name === estimateName;
+  })
+  return estimate.region;
 }
 

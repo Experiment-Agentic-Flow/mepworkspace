@@ -12,6 +12,10 @@
   .picklist-row-holder {
     white-space: nowrap;
   }
+
+  .picklist-row-holder.disabled-picklist-edit {
+    cursor: not-allowed;
+  }
   
   .dropdown-list {
    width: 270px;

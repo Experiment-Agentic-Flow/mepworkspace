@@ -1,0 +1,9 @@
+<div class="modal h-100 p-4" [id]="id">
+  <div class="modal-dialog drop-shadow-right h-100 mw-100 m-0">
+    <div id="dialog-{{id}}" class="modal-content h-100" [style.backgroundColor]="backgroundColor">
+      <div class="modal-body m-0 p-0">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
+</div>

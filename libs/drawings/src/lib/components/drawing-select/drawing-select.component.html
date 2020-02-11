@@ -17,10 +17,8 @@
             <a [routerLink]="" (click)="onUploadNewDrawing($event)">{{ t('uploadNewDrawing') }}</a>
           </div>
 
-          <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
-            <div *ngIf="manageDrawings" style="text-align: left">
-              <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">{{ t('manageDrawingList') }}</a>
-            </div>
+          <div *ngIf="manageDrawings" style="text-align: left">
+            <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-drawings-option">{{ t('manageDrawingList') }}</a>
           </div>
         </ng-template>
       </ng-select>
@@ -55,33 +53,27 @@
     </div>
   </div>
 
+  <div *ngIf="hasPhysicalDrawings$ | async">
+    <ng-select [items]="physicalDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name"
+      bindValue="id" id="physicalDrawingSelect" (change)="onPhysicalDrawingChanged($event)" [disabled]="isDisabled"
+      [ngModel]="selectedId$ | async" data-test="select-physical-drawings" [clearable]="false">
 
-  <div *featureToggle="'TruEst_Drawings_PhysicalDrawingList'">
+      <ng-template ng-option-tmp let-item="item">
+        <div title="{{item.name}}">{{item.name}}</div>
+        <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
+      </ng-template>
 
-    <div *ngIf="hasPhysicalDrawings$ | async">
-
-      <ng-select [items]="physicalDrawings$ | async" placeholder="Select or type a drawing" bindLabel="name"
-        bindValue="id" id="physicalDrawingSelect" (change)="onPhysicalDrawingChanged($event)" [disabled]="isDisabled"
-        [ngModel]="selectedId$ | async" data-test="select-physical-drawings" [clearable]="false">
-
-        <ng-template ng-option-tmp let-item="item">
-          <div title="{{item.name}}">{{item.name}}</div>
-          <span [ngStyle]="{'background-color': item.color, 'width':'24px', 'height':'24px', 'float':'right'}"></span>
-        </ng-template>
-
-        <ng-template ng-footer-tmp data-test="footer-template">
-          <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-physical-drawing"
-            id="upload-physical-drawing">
-            <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
-          </div>
-          <div *ngIf="manageDrawings" style="text-align: left">
-            <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-physical-drawings-option">Manage Drawing
-              List</a>
-          </div>
-
-        </ng-template>
-      </ng-select>
-    </div>
+      <ng-template ng-footer-tmp data-test="footer-template">
+        <div *ngIf="showUploadDrawing$ | async" style="text-align: left" data-test="upload-physical-drawing"
+          id="upload-physical-drawing">
+          <a [routerLink]="" (click)="onUploadNewDrawing($event)">Upload new drawing</a>
+        </div>
+        <div *ngIf="manageDrawings" style="text-align: left">
+          <a [routerLink]="" (click)="onManageDrawings()" data-test="manage-physical-drawings-option">Manage Drawing
+            List</a>
+        </div>
+      </ng-template>
+    </ng-select>
   </div>
 
   <dx-popup [width]="656" [height]="525" [showTitle]="true" title="Manage Drawing List" [dragEnabled]="false"
@@ -92,8 +84,6 @@
       <mep-manage-drawings *ngIf="showManageDrawings$ | async" (onSave)="savePhysicalDrawings($event)"
         (onClose)="closePhysicalDrawings()">
       </mep-manage-drawings>
-
     </div>
   </dx-popup>
-
 </feature-toggle-provider>
