@@ -11,6 +11,7 @@
   "duplicate": "nl - Duplicate",
   "undo": "nl - UNDO",
   "retry": "nl - RETRY",
+  "add": "NL - ADD",
   "app": {
     "signOut": "nl - Sign Out",
     "collapseNav": "nl - Collapse the Navigation panel",
@@ -312,8 +313,8 @@
     "placeHolders": {
       "code": "nl - Specify a code...",
       "description": "nl - Provide a brief description...",
-      "takeOffUnit": "nl - Select a formula...",
-      "formulaId": "nl - Select a unit...",
+      "takeOffUnit": "nl - Select a unit...",
+      "formulaId": "nl - Select a formula...",
       "costTypes": "nl - Select one or more categories..."
     },
     "comingSoon": "nl - Coming Soon...",
@@ -374,5 +375,15 @@
   },
   "filterCondition": {
     "value": "nl - Value"
+  },
+  "estimates": {
+    "estimate": {
+      "addEstimateItem":{
+        "addItemToEstimate": "nl - Add Item To Estimate",
+        "takeOffItems": "nl - Takeoff Items ({{count}})",
+        "attributes": "nl - Attributes ({{count}})",
+        "addAttribute": "nl - Add Attribute"
+      }
+    }
   }
 }
