@@ -32,7 +32,7 @@
         <div class="row" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
           <div class="col pr-2">
             <div class="card h-100 mw-100">
-              <!-- TODO: WorkBreakDown Items -->
+              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs"></hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
           <div class="col pl-2">
