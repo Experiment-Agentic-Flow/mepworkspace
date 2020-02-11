@@ -13,6 +13,7 @@ import { TwinePersistConfig } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
+import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 
 @Component({
   selector: 'twine-root',
@@ -56,20 +57,15 @@ export class AppComponent implements OnInit {
     private readonly store: Store<AppState>,
     private featureFacade: FeatureFacade,
     @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
-    private translation: TranslocoService
+    private translation: TranslocoService,
+    private readonly modalUrlService: ModalUrlService
   ) {
 
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
         this.showVerticalMenu = false;
-        this.isModal = false;
-        AppComponent.modalPaths.forEach(path => {
-          if (event.url.indexOf(path) !== -1) {
-            this.isModal = true;
-            return;
-          }
-        });
+        this.isModal = this.modalUrlService.isModal(event.url);
       });
   }
 
@@ -202,10 +198,6 @@ export class AppComponent implements OnInit {
   }
 
   isModal = false;
-
-  // This module's modal paths
-  // TODO: Find way to load modals from feature/other modules
-  private static modalPaths = ["libraries/costs/create", "libraries/wbs/create"];
 
   signOut() {
     this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);

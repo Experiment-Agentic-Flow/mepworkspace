@@ -85,6 +85,7 @@ export class DuplicateEstimateViewModel {
   laborColumn: boolean;
   duplicate: boolean;
   scheduleItemsFlagSet: boolean;
+  isMCaaAuthenticated: boolean;
 
   constructor(id: string) {
     this.originalId = id;

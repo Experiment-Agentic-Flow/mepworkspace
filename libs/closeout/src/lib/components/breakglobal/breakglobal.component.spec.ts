@@ -65,17 +65,6 @@ describe('BreakglobalComponent', () => {
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
   });
 
-  it('should handle keypress correctly', () => {
-    var fakeEvent = {
-      preventDefault : function() {},
-      keyCode : 46
-    };
-
-    spyOn(fakeEvent, 'preventDefault');
-    component.onKeyPress({event : fakeEvent});
-    expect(fakeEvent.preventDefault).toHaveBeenCalled();
-   });
-
    it('should update on dataSourceUpdating', () => {
     spyOn(component.globalFactorsChanged, 'emit');
 
