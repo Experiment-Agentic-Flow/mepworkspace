@@ -1,5 +1,12 @@
 
 {
+
+  "expectedText": {
+    "breadcrumbCTTableName": "COST TYPE TABLE"
+  }
+
+}
+{
   "textInput": {
     "twoChar": "CC"
   },
