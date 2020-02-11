@@ -6,20 +6,32 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { TestHelper } from "../../../../test/TestHelper"
-import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { of } from 'rxjs';
 
+import { TestHelper } from "../../../../test/TestHelper"
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 import { CreateEstimateComponent } from './create-estimate.component';
+import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
   beforeEach(async(() => {
+    const unitServiceStub = <any>{
+      get() { 
+        const sqft = new UnitDto();
+        sqft.unit = "sqft";
+        return of([sqft]); 
+      }
+    }
+
     TestBed.configureTestingModule({
       declarations: [CreateEstimateComponent],
       imports: [FormsModule, MatIconModule, RouterTestingModule, HttpClientTestingModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [{ provide: TwinePersistConfigService, useValue: { unitURI: 'http://localhost:49791/units' }}]
+      providers: [
+        { provide: UnitService, useFactory: () => unitServiceStub }
+      ]
     });
   }));
 
@@ -34,10 +46,27 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should have required UI items', () => {
-    expect(component.okDisabled).toBeTruthy();
+    expect(component.okDisabled).toBeFalsy();
+    expect(component.name.value).toBe("Estimate 1");
+    expect(component.unitLogic.value).toBe("sqft");
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
     helper.mustHaveIds(["wizard-title", 'estimate-name', 'project-size', 'units-comboButton', "okButton"]);
+  });
+
+  it('should parse project size properly', () => {
+    const errorId = "project-sizeError";
+    const helper = new TestHelper(fixture.debugElement);
+
+    ["1000", "1,234.56"].forEach(val => {
+      component.size.value = val;
+      fixture.detectChanges();
+      helper.cantHaveIds([errorId])
+    });
+    
+    component.size.value = "1a";
+    fixture.detectChanges();
+    helper.mustHaveIds([errorId])
   });
 });
