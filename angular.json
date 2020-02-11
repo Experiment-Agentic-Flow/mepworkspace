@@ -24,7 +24,6 @@
             "tsConfig": "apps/hcui/tsconfig.app.json",
             "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
             "styles": [
-              "./node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css",
@@ -133,7 +132,6 @@
             "tsConfig": "apps/hcui/tsconfig.spec.json",
             "karmaConfig": "apps/hcui/karma.conf.js",
             "styles": ["apps/hcui/src/styles.scss"],
-              "./node_modules/@angular/material/prebuilt-themes/deeppurple-amber.css",
             "scripts": [],
             "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
             "stylePreprocessorOptions": {
@@ -1311,7 +1309,7 @@
       },
       "root": "apps/designsuite/prodesign",
       "sourceRoot": "apps/designsuite/prodesign/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "build": {
           "builder": "@angular-devkit/build-angular:browser",
@@ -1440,7 +1438,7 @@
       "projectType": "library",
       "root": "libs/designsuite-libraries",
       "sourceRoot": "libs/designsuite-libraries/src",
-      "prefix": "hcworkspace",
+      "prefix": "mep",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
