@@ -165,6 +165,4 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         expect(await worksheet.getRow(6).getCell(7).value).toEqual(dataArray[4].unitPrice);
         expect(await worksheet.getRow(6).getCell(9).value).toEqual(0);
     })
-
-    
 });

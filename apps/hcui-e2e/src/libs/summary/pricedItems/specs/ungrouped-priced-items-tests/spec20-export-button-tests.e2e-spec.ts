@@ -89,21 +89,21 @@ describe('Spec20 - Ungrouped Priced Items - Export button Tests', () => {
     })
 
     it('Test01 ensure that export button text is correct by default', async () => {
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download all items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download BOM');
     })
 
     it('Test02 ensure that export button text is correct when at least one row is selected', async () => {
         await pricedItemsPage.selectRows(0);
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download selected items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download Selected Items');
     })
 
     it('Test03 ensure that export button text is correct when no rows are selected', async () => {
         await pricedItemsPage.unselectRows(0);
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download all items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download BOM');
     })
 
     it('Test04 ensure that export button text is correct when all rows are selected', async () => {
         await pricedItemsPage.selectAllRows();
-        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download selected items');
+        expect(await pricedItemsPage.getExportButtonText()).toEqual('Download Selected Items');
     })
 });

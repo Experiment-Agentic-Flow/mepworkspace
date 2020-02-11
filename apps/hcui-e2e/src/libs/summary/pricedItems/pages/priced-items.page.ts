@@ -18,7 +18,8 @@ export enum PricedItemsGridColumns {
     Labor = "laborHours",
     TotalPrice = "totalPrice",
     TotalLabor = "totalLabor",
-    Drawing = "drawingName"
+    Drawing = "drawingName",
+    Quote = "quote"
 };
 
 export class PricedItemsPage {
