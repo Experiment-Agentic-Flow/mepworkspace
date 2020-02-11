@@ -6,9 +6,9 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { getEstimateRegion } from '../../../src/libs/authenticate/utils/region-settings-helper.util';
 
-describe('Verify Region Selection Screen Functionalities', () => {
+describe('Verify Region Selection Screen CA Functionalities', () => {
   const regionPage = new RegionPage();
-  const estimateName = generateUniqueName('UK Estimate Region');
+  const estimateName = generateUniqueName('CA Estimate Region');
   beforeAll(async (done) => {
     await loginWithoutRegion('Honeycomb Romania Team');
     done();
@@ -22,13 +22,13 @@ describe('Verify Region Selection Screen Functionalities', () => {
   });
   it('Test03 Ensure ability to select region from combo box', async () => {
     await regionPage.clickRegionComboBox();
-    await regionPage.selectRegion(Region.UK);
+    await regionPage.selectRegion(Region.CA);
     await regionPage.clickContinueButton();
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
   it('Test04 Ensure region combo box disabled when accessing region page directly(Through URL)', async () => {
     await browser.get(browser.baseUrl + '/region');
-    await expect(regionPage.getRegionPlaceHolderText()).toContain('Region already selected as United Kingdom');
+    await expect(regionPage.getRegionPlaceHolderText()).toContain('Region already selected as Canada');
   });
   it('Test05 Ensure user with region gets landed to estimate screen', async () => {
     await logout();
@@ -37,6 +37,12 @@ describe('Verify Region Selection Screen Functionalities', () => {
   });
   it('Test06 Ensure estimate created with the region specific to the user', async () => {
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    expect(await getEstimateRegion(estimateName)).toContain('UK');
+    expect(await getEstimateRegion(estimateName)).toContain('CA');
   });
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    await regionPage.clearAllStorageAndCookies();
+    await logout();
+    done();
+  })
 });

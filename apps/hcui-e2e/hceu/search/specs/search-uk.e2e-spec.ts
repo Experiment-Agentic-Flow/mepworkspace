@@ -7,17 +7,20 @@ import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { searchData } from "../../../test-data/search-data/search-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Verify UK Luckins Search E2E', () => {
   const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK search e2e');
   const searchPage = new SearchPage();
   const ticksheetPage = new TicksheetPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await estimatesPage.navigate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystemAndNavigateToTakeOff();
     await openSearchWindow();
     done();
