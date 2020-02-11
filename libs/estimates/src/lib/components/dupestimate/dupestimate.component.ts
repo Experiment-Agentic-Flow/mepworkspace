@@ -25,8 +25,11 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   hasMcaaMcaaToken$: BehaviorSubject<boolean>;
   disableLabor$: Observable<boolean>;
   isUkLicense: boolean;
+  isMCaaAuthenticated = false;
 
-  constructor(private estimateFacade: EstimatesFacade, licenseFacade: LicenseFacade, authFacade: AuthFacade) {
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
+
+  constructor(private estimateFacade: EstimatesFacade, private licenseFacade: LicenseFacade, private authFacade: AuthFacade) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
@@ -34,8 +37,18 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
+  
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
+
+    this.authFacade.mcaaAuthDetails$.pipe(
+      takeWhile(() => this.alive)).subscribe(mcaaDetail => {
+        if (mcaaDetail) {
+          if (mcaaDetail.mcaaToken) {
+            this.isMCaaAuthenticated = mcaaDetail.mcaaToken.length > 0;
+          }
+        }
+      })
   }
 
   ngOnInit() {
@@ -55,15 +68,11 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       this.disableLabor$.pipe(
         take(1)
       ).subscribe(disableLabor => {
-          this.model.laborColumn = !disableLabor;
+        this.model.laborColumn = !disableLabor;
       });
     });
 
     this.spyDuplicateEstimatePopupVisible();
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
   }
 
   onFormSubmit(e) {
@@ -71,6 +80,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     if (this.duplicateForm.instance.validate().isValid) {
       const copy = { ...this.model };
       copy.duplicate = true;
+      copy.isMCaaAuthenticated = this.isMCaaAuthenticated;
       this.duplicateForm.instance.resetValues();
       this.duplicateComplete.emit(copy);
     }
@@ -122,5 +132,9 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     if (this.isUkLicense) {
       this.duplicateForm.instance.itemOption('checkboxGroup.laborColumn', 'visible', false);
     }
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

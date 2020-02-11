@@ -8,6 +8,7 @@ export class LogInEmailFormPage {
 
     async enterEmail(name: string) {
         await this.email.click();
+        await this.email.clear();
         await this.email.sendKeys(name);
 
         await this.nextButton.click();
