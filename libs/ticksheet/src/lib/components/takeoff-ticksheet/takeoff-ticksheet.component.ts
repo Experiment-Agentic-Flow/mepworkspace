@@ -514,6 +514,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.isLoadingParts = this.selectedPicklistId === e.data.picklistId ? false : true;
       this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
       this.currentTarget = e.data.itemId;
+
+      // set item size list: normally handled in TakeoffItemSelected but that is never dispatched if selected takeoff is within the same picklist as previous selection
+      if (this.currentTarget !== null && !this.isLoadingParts && this.items.findIndex(x => x.fittingEntryId === this.currentTarget) !== -1) {
+        this.picklistFacade.setItemSizeList(this.currentTarget);
+      }
     }
   }
 
