@@ -162,22 +162,21 @@ export class AppPage {
       .perform();
   }
 
-  selectGenericProductLine() {
+  getGenericProductLine() {
     return this.getTreeViewItem()
       .get(0);
   }
-  selectCopperProductLine() {
+
+  getCopperProductLine() {
     return this.getTreeViewItem()
       .get(1);
   }
 
   async softSelectionFlow(dxListItem: string, wantedItem: number) {
-    await this.getTreeViewItem()
-      .get(0)
+    await this.getGenericProductLine()
       .click();      
 
-    await this.getTreeViewItem()
-      .get(1)
+    await this.getCopperProductLine()
       .click();
 
     await this.getSelectablePropertiesById(0)
@@ -196,12 +195,12 @@ export class AppPage {
       .get(selectedNumer)
   }
 
-  selectItem(selectedNumber: number) {
+  getItem(selectedNumber: number) {
     return this.getItems()
       .get(selectedNumber)
   }
 
-  selectItemFromPropertiesTableList(
+  getItemFromPropertiesTableList(
     dxListItem: string,
     selectedNumber: number,
     wantedItem: number
