@@ -11,16 +11,17 @@ import { addEstimateItem } from '../../add-estimate-item';
 export class EstimateWbsItemRowComponent implements OnInit {
 
   wbs: EditingWbsRow;
+  backgroundColor: string;
+  wbsHierarchyNameFocusByClick: boolean = false;
 
   @Input('wbs') set setWbs(value: EditingWbsRow) {
     if (value != null) {
       this.wbs = value;
+      this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
   }
 
   @Input() wbsHierarchies: any;
-
-  wbsHierarchyNameFocusByClick: boolean = false;
 
   constructor() { }
 
@@ -52,6 +53,25 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 6;
+    return indexLevelNo * 8;
+  }
+  
+  getBackgroundColor(levelNo: number): string {
+    switch (levelNo) {
+      case 1:
+        return '#E0E0E0';
+      case 2:
+        return '#E5E5E5';
+      case 3:
+        return '#E8E8E8';
+      case 4:
+        return '#F0F0F0';
+      case 5:
+        return '#F5F5F5';
+      case 6:
+        return '#F8F8F8';
+      case 7:
+        return '#FFFFFF';
+    }
   }
 }
