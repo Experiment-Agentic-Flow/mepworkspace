@@ -40,21 +40,21 @@ describe('Element Selector Basic', async () => {
       .count();
 
     const disciplineFilter = page.getDisciplineFilter();
-    await browserWaitHelper.verifyElementPresence(disciplineFilter, 'Discipline filter is not present');
+    await browserWaitHelper.verifyElementPresence(disciplineFilter);
 
     const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.verifyElementPresence(fittingsFilter, 'Fittings filter is not present');
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
 
     const treeView = page.getTreeView();
-    await browserWaitHelper.verifyElementPresence(treeView, 'Tree view is not present');
+    await browserWaitHelper.verifyElementPresence(treeView);
 
     for (index = 0; index < numberOfSelectableProperties; index++) {
       const selectableProperties = page.getSelectablePropertiesById(index);
-      await browserWaitHelper.verifyElementPresence(selectableProperties, 'Selectable properties are not present');
+      await browserWaitHelper.verifyElementPresence(selectableProperties);
     }
 
     const okCancelButtons = page.getOkCancelButtons();
-    await browserWaitHelper.verifyElementPresence(okCancelButtons, 'Ok Cancel buttons are not present');
+    await browserWaitHelper.verifyElementPresence(okCancelButtons);
   });
 
   it('Should check the order of the TAB elements', async () => {
@@ -62,7 +62,7 @@ describe('Element Selector Basic', async () => {
     await browser.driver.sleep(sleepTime);
 
     const tabResetClick = page.getTabResetClick();
-    await browserWaitHelper.verifyElementPresence(tabResetClick, 'Tab is not present');
+    await browserWaitHelper.verifyElementPresence(tabResetClick);
     await browserWaitHelper.waitForElementToBeClickable(tabResetClick);
 
     await tabResetClick.click();
@@ -138,9 +138,18 @@ describe('Element Selector Basic', async () => {
     );
   });
 
-  // TREE VIEW
+  // TREE VIEW 
   it('Should select an item when you have a perfect match', async () => {
-    await page.selectCopperProductLine();
+    const selectGenericProductLine = page.getGenericProductLine();
+    await browserWaitHelper.waitForElementToBeClickable(selectGenericProductLine);
+
+    await selectGenericProductLine.click();
+    await browser.driver.sleep(sleepTime);
+
+    const selectCopperProductLine = page.getCopperProductLine();
+    await browserWaitHelper.waitForElementToBeClickable(selectCopperProductLine);
+
+    await selectCopperProductLine.click();
     await browser.driver.sleep(sleepTime);
 
     expect(
@@ -152,10 +161,16 @@ describe('Element Selector Basic', async () => {
   });
 
   it('Should check if the value selected appears in the text box', async () => {
-    await page.getManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondManufacturer);
+
+    await selectSecondManufacturer.click();
     await browser.driver.sleep(sleepTime);
 
-    await page.getManufacturer(2);
+    const selectThirdManufacturer = page.getManufacturer(2);
+    await browserWaitHelper.waitForElementToBeClickable(selectThirdManufacturer);
+
+    await selectThirdManufacturer.click();
     await browser.driver.sleep(sleepTime);
 
     const selectionText = await page
@@ -193,7 +208,7 @@ describe('Element Selector Basic', async () => {
   // FILTERS
   it('Should check if the fitting is changed', async () => {
     const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.verifyElementPresence(fittingsFilter, "Fittings filter is not present");
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
     await fittingsFilter.click();
@@ -203,7 +218,10 @@ describe('Element Selector Basic', async () => {
        .getFittingsFilter()
        .getAttribute(valueAttribute);
 
-    await page.selectItem(1);
+    const selectSecondItem = page.getItem(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
+
+    await selectSecondItem.click();
     await browser.driver.sleep(sleepTime);
 
     const currentSelectedElement = await page
@@ -222,23 +240,30 @@ describe('Element Selector Basic', async () => {
     await browser.driver.sleep(sleepTime);
 
     const tooltipVisibility =  page.getTooltip().first();
-    await  browserWaitHelper.verifyElementVisibility(tooltipVisibility, 'Tooltip is not visible');
+    await  browserWaitHelper.verifyElementVisibility(tooltipVisibility);
   });
 
   // LOADING SCREEN
   // ToDo: loading screen isn't tested correct
   it('Should check if the loading screen appears on the tree view and SP', async () => {
     const fittingsFilter = page.getFittingsFilter();
-    await browserWaitHelper.verifyElementPresence(fittingsFilter, "Fittings filter is not present");
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
     await fittingsFilter.click();
     await browser.driver.sleep(sleepTime);
 
-    await page.selectItem(3);
-      expect(
-      await browser.isElementPresent( page.getLoadingScreenOnTreeView())
-    ).toBe(true);
+    const selectFourthItem =  page.getItem(3);
+    await browserWaitHelper.waitForElementToBeClickable(selectFourthItem)
+
+    await selectFourthItem.click();
+    await browser.driver.sleep(sleepTime);
+    //   expect(
+    //   await browser.isElementPresent( page.getLoadingScreenOnTreeView())
+    // ).toBe(true);
+    // const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
+    // await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView, 'Loading screen on tree view is not present');
+
     // await browser.refresh();
     // await browser.driver.sleep(sleepTime);
 
