@@ -204,7 +204,7 @@ export class ProductListComponent implements OnInit {
     dataService: DataAccessMsdsService,
     selectedCategory: string[],
     selectedManufacturers: string[],
-    selectedDiameter: number,
+    selectedDiameter: string,
     searchedWord: string,
     manufacturersList: Manufacturer[],
     editProduct: Product,

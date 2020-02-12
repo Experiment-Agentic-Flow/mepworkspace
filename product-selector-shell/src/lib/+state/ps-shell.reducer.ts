@@ -89,7 +89,7 @@ export interface FiltersState {
 
   selectedCategory: string;
   selectedManufacturers: string[]; // IDs
-  selectedDiameter: number;
+  selectedDiameter: string;
   searchedWord: string;
 
   showCategoriesLoadingScreen: boolean;
@@ -295,7 +295,7 @@ export const getFilters = createSelector(
   (
     categories: string[],
     selectedCategory: string,
-    selectedDiameter: number,
+    selectedDiameter: string,
     selectedManufacturers: string[],
     searchedWord: string
   ) => {
