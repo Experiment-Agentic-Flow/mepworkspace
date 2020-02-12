@@ -42,7 +42,7 @@ const getSingleCustomer = createSelector(
   getCustomerState,
   (state: CustomerState) => {
     return state.list[0];
-  } 
+  }
 );
 
 const customerSelected = createSelector(
@@ -71,10 +71,10 @@ const getCustomer = createSelector(
   (state: CustomerState) => state.customer
 );
 
-const getCustomerRegion = createSelector(
+const getCompanySettings = createSelector(
   customerSelected,
   getCustomerState,
-  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.region: null
+  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.companySettings : null
 )
 
 const getCompanySettingsPending = createSelector(
@@ -92,6 +92,6 @@ export const customerQuery = {
   customerSelected,
   selectedOrSingle,
   getCustomer,
-  getCustomerRegion,
+  getCompanySettings,
   getCompanySettingsPending
 };

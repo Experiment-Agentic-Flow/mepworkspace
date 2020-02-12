@@ -11,6 +11,7 @@ import {
   LuckinsItemPriceViewModel
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
+import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -67,6 +68,18 @@ export class LuckinsSearchService {
     return this.httpClient
       .get<string>(this.luckinsConfig.luckinsURI + '/luckins/fetchDataPrice/' + itemId)
       .pipe(catchError(error => this.handleError('get Luckins fetchDataPrice', error)));
+  }
+
+  createCustomer(customerName: string): Observable<string> {
+    const headers = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      responseType: 'text' as 'json'
+    };
+    return this.httpClient
+      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
+      .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
   }
 
   private handleError(operation, error): Observable<any> {

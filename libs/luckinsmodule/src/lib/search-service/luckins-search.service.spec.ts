@@ -355,4 +355,71 @@ describe('LuckinsSearchService', () => {
       expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins fetchDataPrice failed: ${expectedError}`, 'error');
     });
   });
+
+  describe('createCustomer()', () => {
+    it('should call createCustomer() and httpClient get with correct URL.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const name: string = 'customerName';
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+
+      const result = service.createCustomer(name);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/customer', name);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.luckinsURI + '/luckins/customer', name);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+
+      let result: string;
+      const name: string = 'customerName';
+
+      service.createCustomer(name).subscribe(identifier => (result = identifier));
+
+      const testRequest = httpTestingController.expectOne(config.luckinsURI + '/luckins/customer', name);
+
+      const expectedIdentifier = '12333';
+
+      testRequest.flush(expectedIdentifier);
+      expect(result).not.toBeNull();
+      expect(result).toEqual(expectedIdentifier);
+    });
+
+    it('should catchError when the httpClient POST throws an error for createCustomer', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const name: any = '';
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const customerUri = config.luckinsURI + '/luckins/customer';
+
+      let errors = [];
+      service.createCustomer(name).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(customerUri, name);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(customerUri);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${customerUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins createCustomer failed: ${expectedError}`, 'error');
+    });
+  });
 });
