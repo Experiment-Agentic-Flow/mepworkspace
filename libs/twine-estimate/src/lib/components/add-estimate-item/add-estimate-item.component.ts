@@ -21,21 +21,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
   @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
 
-  costLibraryItems: ItemDto[];
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
+
+  costLibraryItems: ItemDto[];
   costLibraries: CostLibraryDto[];
   wbsHierarchies = null;
   allWbsTypes = null;
   wbsTypes = null;
-
   selectedCostLibraryId: string;
   selectedWbsTypeId: string;
   selectedCostLibraryItems: ItemDto[] = [];
-
   wbses: EditingWbsRow[];
   allWbses: EditingWbsRow[] = [];
-
   private unsubscribe = new Subject<void>();
 
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }

@@ -14,12 +14,10 @@ import { CreateEstimateComponent } from './components/create/create-estimate.com
 import { AddEstimateItemComponent } from './components/add-estimate-item/add-estimate-item.component';
 import { EstimateWbsItemRowComponent } from './components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateWbsItemContainerComponent } from './components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
-import { EstimateClItemContainerComponent } from './components/add-estimate-item/estimate-cl-items/estimate-cl-item-container/estimate-cl-item-container.component';
 import { EstimateClItemRowComponent } from './components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
-
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
@@ -44,7 +42,6 @@ export const estimatingRoutes: Route[] = [
     AddEstimateItemComponent,
     EstimateWbsItemRowComponent,
     EstimateWbsItemContainerComponent,
-    EstimateClItemContainerComponent,
     EstimateClItemRowComponent
   ]
 })

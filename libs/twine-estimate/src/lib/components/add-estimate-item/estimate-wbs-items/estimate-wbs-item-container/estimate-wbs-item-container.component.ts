@@ -10,17 +10,14 @@ export class EstimateWbsItemContainerComponent implements OnInit {
 
   wbs: EditingWbsRow;
 
+  @Input() wbsHierarchies: any;
   @Input('wbs') set setWbs(value: EditingWbsRow) {
     if (value != null) {
       this.wbs = value;
     }
   }
-
-  @Input() wbsHierarchies: any;
-
   constructor() { }
 
   ngOnInit() {
   }
-
 }

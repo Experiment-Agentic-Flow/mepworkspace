@@ -7,7 +7,8 @@
 
 <div class="row" *ngIf="wbs?.isExpanded">
   <div class="col">
-    <hcworkspace-estimate-wbs-item-container *ngFor="let childWbs of wbs.children" [wbs]="childWbs" [wbsHierarchies]="wbsHierarchies">
+    <hcworkspace-estimate-wbs-item-container *ngFor="let childWbs of wbs.children" [wbs]="childWbs"
+      [wbsHierarchies]="wbsHierarchies">
     </hcworkspace-estimate-wbs-item-container>
   </div>
 </div>

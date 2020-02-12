@@ -29,7 +29,7 @@ export class LibraryDataVM {
     lastModifiedBy: string;
     created: Date;
     createdBy: string;
-  
+
     addWbsType(wbsType: WbsTypeVM) {
         // NOTE: Because of the way the ChipPanel handles binding, we need to replace
         // the array in order for it to update.  Should probably fix the ChipPanel to
@@ -45,7 +45,7 @@ export class LibraryDataVM {
         systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[],
         units: UnitDto[]): LibraryDataVM {
-        
+
         const vm = new LibraryDataVM();
         vm.units = units;
 
@@ -61,7 +61,7 @@ export class LibraryDataVM {
 
         if ( ! dto.costCenters)
             dto.costCenters = [];
-            
+
         /* Remove test cost centers
         // temp code
         let mockcc = dto.costCenters.length == 0;
@@ -99,7 +99,7 @@ export class LibraryDataVM {
         vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
 
-        vm.wbsTypes = dto.workBreakdownTypeIds 
+        vm.wbsTypes = dto.workBreakdownTypeIds
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
             : [];
 
@@ -137,35 +137,3 @@ export class LibraryDataVM {
 
     private itemCostTypes: CostTypeDto[] = [];
 }
-
-export const staticData: any[] = [{
-  id:1,
-  icon: "gfgfdgd",
-  code: 123,
-  name: "Raj",
-  unit: "sqft"
-},{
-  id:2,
-  icon: "gfgfdgd",
-  code: 124,
-  name: "Sathya",
-  unit: "each"
-},{
-  id:3,
-  icon: "gfgfdgd",
-  code: 125,
-  name: "Dinesh",
-  unit: "m"
-},{
-  id:4,
-  icon: "gfgfdgd",
-  code: 126,
-  name: "Vijay",
-  unit: "sqft"
-},{
-  id:5,
-  icon: "gfgfdgd",
-  code: 127,
-  name: "Vasi",
-  unit: "cm"
-}];
