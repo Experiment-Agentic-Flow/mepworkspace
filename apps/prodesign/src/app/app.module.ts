@@ -4,7 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { RouterModule } from '@angular/router';
-import { ProdesignSpdFormComponent } from '../../../../../libs/designsuite-libraries/src/lib/prodesign-spd-form/prodesign-spd-form.component';
+import { ProdesignSpdFormComponent } from '../../../../libs/designsuite-libraries/src/lib/prodesign-spd-form/prodesign-spd-form.component';
 import { AppComponent } from './app.component';
 
 @NgModule({
