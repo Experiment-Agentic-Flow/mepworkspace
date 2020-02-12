@@ -12,17 +12,15 @@
         <div class="row pb-3" #dropDownFilter>
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
-            <!-- TODO: Cost Library Dropdown -->
             <bs-combo-box [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
-              [selectedValue]="selectedCostLibraryId" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="100%" menuHeight="187px"
-              fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96"
-              iconSize="24px" isCssNoBorder="true">
+              [selectedValue]="selectedCostLibraryId" (onItem)="estimateCostLibraryChanged($event)" height="24px"
+              width="100%" menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" itemFontSize="12px"
+              [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
-            <!-- TODO: Cost Library's WorkBreakDown Dropdown -->
-            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true"
-              [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
+            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true" [itemsSource]="wbsTypes"
+              [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
               menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
               iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
@@ -32,16 +30,14 @@
         <div class="row mh-100" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
           <div class="col h-100 mh-100 pr-2 scroll-bar-wrap">
             <div class="card h-100 mh-100 mw-100 scroll-box">
-              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs"></hcworkspace-estimate-wbs-item-container>
+              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs" [wbsHierarchies]="wbsHierarchies">
+              </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
-          <div class="col pl-2">
-            <div class="card h-100 mh-100 mw-100">
-              <!-- TODO: CostLibrary Items -->
-              <div class = "row" *ngFor="let item of costLibraryItems">
-                <div class = "col">
-                  <hcworkspace-estimate-cl-item-row [item]="item"></hcworkspace-estimate-cl-item-row>
-              </div></div>
+          <div class="col pl-2  h-100 mh-100 scroll-bar-wrap">
+            <div class="card h-100 mh-100 mw-100 scroll-box">
+              <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems" [item]="item">
+              </hcworkspace-estimate-cl-item-row>
             </div>
           </div>
         </div>
@@ -77,7 +73,7 @@
             </div>
             <div class="row" [style.height]="'calc(100% - '+ attributesTitleHeight +'px)'">
               <div class="col">
-                  <!-- TODO: Attributes -->
+                <!-- TODO: Attributes -->
               </div>
             </div>
             <div class="row" #btnAddCancel>

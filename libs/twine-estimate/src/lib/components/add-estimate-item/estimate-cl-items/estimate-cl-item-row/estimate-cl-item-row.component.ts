@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { LibraryDataVM } from '../../../../../../../../apps/twineui/src/app/viewModel/librarydata';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-estimate-cl-item-row',
@@ -7,8 +8,7 @@ import { LibraryDataVM } from '../../../../../../../../apps/twineui/src/app/view
   styleUrls: ['./estimate-cl-item-row.component.scss']
 })
 export class EstimateClItemRowComponent implements OnInit {
-  // TODO
-  @Input() item: any;
+  @Input() item: ItemDto;
   @Output() selectedItem = new EventEmitter<any>();
   // preventSingleClick = false;
   // timer: any;

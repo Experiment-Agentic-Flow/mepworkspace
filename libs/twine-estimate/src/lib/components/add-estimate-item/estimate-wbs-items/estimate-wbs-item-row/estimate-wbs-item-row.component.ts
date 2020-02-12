@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { Key } from 'wijmo/wijmo';
+import { addEstimateItem } from '../../add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs-item-row',
@@ -17,11 +18,19 @@ export class EstimateWbsItemRowComponent implements OnInit {
     }
   }
 
+  @Input() wbsHierarchies: any;
+
   wbsHierarchyNameFocusByClick: boolean = false;
 
   constructor() { }
 
   ngOnInit() {
+  }
+
+  rowClicked() {
+    if (this.wbs.levelNo === this.wbsHierarchies.length) {
+      addEstimateItem.wbsItem.next(this.wbs.wbs.id);
+    }
   }
 
   onExpandOrCollapseClick() {

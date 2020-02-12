@@ -3,6 +3,9 @@ import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { addEstimateItem } from './add-estimate-item';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 @Component({
@@ -18,7 +21,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
   @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
 
-  costLibraryItems: any[] = staticData;
+  costLibraryItems: ItemDto[];
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
   costLibraries: CostLibraryDto[];
@@ -28,13 +31,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   selectedCostLibraryId: string;
   selectedWbsTypeId: string;
+  selectedCostLibraryItems: ItemDto[] = [];
 
   wbses: EditingWbsRow[];
   allWbses: EditingWbsRow[] = [];
 
   private unsubscribe = new Subject<void>();
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
 
   ngOnInit() {
     combineLatest([
@@ -66,6 +70,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     });
 
+    addEstimateItem.wbsItem.subscribe(id => {
+      this.selectedCostLibraryItems = this.costLibraryItems.filter(clItem => {
+        let workBreakDownIds = [];
+        Object.keys(clItem.workBreakDownIds).forEach(key => {
+          let wbsId = clItem.workBreakDownIds[key];
+          workBreakDownIds.push(wbsId)
+        }
+        )
+        return workBreakDownIds.indexOf(id) > -1;
+      }
+      );
+    })
+
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.loadAll();
   }
@@ -77,21 +94,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   estimateCostLibraryChanged(costLibraryId: string) {
     this.selectedCostLibraryId = costLibraryId;
-    if (this.costLibraries.length > 0) {
-      const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
-      if (costLibrary.workBreakdownTypeIds.length > 0) {
-        this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
-        if (this.wbsTypes.length > 0) {
-          this.estimateWbsChanged(this.wbsTypes[0].id);
-        }
+    this.selectedCostLibraryItems = [];
+    const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
+    if (costLibrary.workBreakdownTypeIds.length > 0) {
+      this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+      if (this.wbsTypes.length > 0) {
+        this.estimateWbsChanged(this.wbsTypes[0].id);
       }
     }
+    this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
+      this.costLibraryItems = allCostLibraryItems.items;
+    });
   }
 
   estimateWbsChanged(wbsId: string) {
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
+      this.selectedCostLibraryItems = [];
       this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
     }
   }
