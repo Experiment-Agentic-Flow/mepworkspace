@@ -18,6 +18,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
   @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
 
+  costLibraryItems: any[] = staticData;
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
   costLibraries: CostLibraryDto[];
