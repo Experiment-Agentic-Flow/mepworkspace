@@ -37,6 +37,7 @@ import { DxSelectBoxTestDoubleComponent } from './doubles/dx-select-box.test-dou
 import { DxTemplateTestDoubleDirective } from './doubles/dx-template.test-double';
 import { DxTextBoxTestDoubleComponent } from './doubles/dx-text-box.test-double';
 import { DxTooltipTestDoubleComponent } from './doubles/dx-tooltip.test-double';
+import { DxoAnimationTestDoubleComponent } from './doubles/dxo-animation.test-double';
 import { DxAutocompleteTestDoubleComponent } from './doubles/dx-autocomplete.test-double';
 import { DxTabPanelTestDoubleComponent } from './doubles/dx-tab-panel.test-double';
 import { DxTagBoxTestDoubleComponent } from './doubles/dx-tag-box.test-double';
@@ -75,6 +76,7 @@ const exported = [
   DxSelectBoxTestDoubleComponent,
   DxListTestDoubleComponent,
   DxTooltipTestDoubleComponent,
+  DxoAnimationTestDoubleComponent,
   DxCheckBoxTestDoubleComponent,
   DxScrollViewTestDoubleComponent,
   DxAutocompleteTestDoubleComponent,
