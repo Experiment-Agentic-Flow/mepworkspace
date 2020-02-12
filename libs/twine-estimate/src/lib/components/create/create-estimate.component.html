@@ -9,14 +9,15 @@
       <text-input [id]="'estimate-name'" [textInput]="name" [includeMagicLabel]="true"
         label="Estimate Name" i18n-bind-label="Estimate Name Label@@CreateEstimateComponent_EstimateNameLabel"
         placeHolder="Estimate Name" i18n-bind-placeHolder="Estimate Name Placeholder@@CreateEstimateComponent_EstimateNamePlaceholder"
-        [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName">
+        [maxLength]="consts.name.maxLength+1" [title]="toolTipEstimateName" [isBubbleErrorToolTip]="true">
       </text-input>
       <div style="margin-top: 2em" class="centerVertical">
         <!-- 50% of 690 -->
         <div style="width: 345px; margin-right: 10px">
           <text-input [id]="'project-size'" [textInput]="size" [includeMagicLabel]="true" [maxLength]="31"
             label="Project Size" i18n-bind-label="Project Size Label@@CreateEstimateComponent_ProjectSizeLabel"
-            placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@CreateEstimateComponent_ProjectSizePlaceholder">
+            placeHolder="Project Size" i18n-bind-placeHolder="Project Size Placeholder@@CreateEstimateComponent_ProjectSizePlaceholder"
+            [isBubbleErrorToolTip]="true">
           </text-input>
         </div>
         <div style="width: 345px;">
