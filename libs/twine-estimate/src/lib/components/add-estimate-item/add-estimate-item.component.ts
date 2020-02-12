@@ -1,12 +1,11 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
+import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities } from '@hcworkspace/twine-persist';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { addEstimateItem } from './add-estimate-item';
-import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { AddEstimateItem, EstimateWbsItem } from './add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -15,25 +14,26 @@ import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 })
 export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //Title - Mostly used for checking dynamic height
-  @ViewChild('addEstimateItemTitle', { static: false }) addEstimateItemTitle: ElementRef;
-  @ViewChild('dropDownFilter', { static: false }) dropDownFilter: ElementRef;
-  @ViewChild('takeOffTitle', { static: false }) takeOffTitle: ElementRef;
-  @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
-  @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
+  // @ViewChild('addEstimateItemTitle', { static: false }) addEstimateItemTitle: ElementRef;
+  // @ViewChild('dropDownFilter', { static: false }) dropDownFilter: ElementRef;
+  // @ViewChild('takeOffTitle', { static: false }) takeOffTitle: ElementRef;
+  // @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
+  // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
 
+  loaded = false;
   costLibraryItems: ItemDto[];
   costLibraries: CostLibraryDto[];
-  wbsHierarchies = null;
-  allWbsTypes = null;
-  wbsTypes = null;
+  wbsHierarchies: WbsTypeEntities;
+  allWbsTypes: WbsTypeEntities;
+  wbsTypes: WbsTypeEntities;
   selectedCostLibraryId: string;
   selectedWbsTypeId: string;
   selectedCostLibraryItems: ItemDto[] = [];
-  wbses: EditingWbsRow[];
-  allWbses: EditingWbsRow[] = [];
+  wbses: EstimateWbsItem[] = [];
+  leafWbsHierarchyId: string;
   private unsubscribe = new Subject<void>();
 
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
@@ -43,7 +43,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$
     ]).pipe(takeUntil(this.unsubscribe)).subscribe(([result1, result2]) => {
-      if (result1 && result2 && result1.length > 0 && result2.length > 0) {
+      if (this.loaded && result1 && result2 && result1.length > 0 && result2.length > 0) {
         this.costLibraries = result1.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
         this.allWbsTypes = result2;
         const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
@@ -55,20 +55,39 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     });
 
     this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
-      if (selectedWbsTypes) {
+      if (this.loaded && selectedWbsTypes && selectedWbsTypes.length > 0) {
         this.wbsHierarchies = selectedWbsTypes.filter(f => f.parentWorkBreakDownTypeId != null);
 
-        const wbses: WbsEntities = [];
+        if (this.wbsHierarchies && this.wbsHierarchies.length > 0) {
+          this.leafWbsHierarchyId = this.wbsHierarchies[this.wbsHierarchies.length - 1].id;
+        }
+
+        const wbses: EstimateWbsItem[] = [];
+        let parentWbsIds: string[] = [];
         this.wbsHierarchies
           .filter(t => t.wbses != null && t.wbses.length > 0)
+          .sort((a, b) => b.order - a.order)
           .forEach(t => {
-            wbses.push(...t.wbses);
+            let t_wbses = t.wbses;
+
+            if (parentWbsIds.length > 0) {
+              t_wbses = t_wbses.filter(wbs => parentWbsIds.indexOf(wbs.id) > -1);
+              parentWbsIds = [];
+            }
+
+            t_wbses.forEach(wbs => {
+              wbses.push(EstimateWbsItem.fromDto(wbs));
+
+              if (wbs.parentWorkBreakDownId != null) {
+                parentWbsIds.push(wbs.parentWorkBreakDownId)
+              }
+            });
           });
         this.wbses = this.formWbses(wbses);
       }
     });
 
-    addEstimateItem.wbsItem.subscribe(id => {
+    AddEstimateItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
       this.selectedCostLibraryItems = this.costLibraryItems.filter(clItem => {
         let workBreakDownIds = [];
         Object.keys(clItem.workBreakDownIds).forEach(key => {
@@ -83,11 +102,32 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.systemWbsesFacade.loadAllSystemWbses();
     this.costLibraryFacade.loadAll();
+    this.loaded = true;
   }
 
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  initialize() {
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.costLibraryFacade.loadAll();
+    this.loaded = true;
+  }
+
+  clear() {
+    this.loaded = false;
+    this.costLibraryItems = [];
+    this.costLibraries = [];
+    this.wbsHierarchies = [];
+    this.allWbsTypes = [];
+    this.wbsTypes = [];
+    this.selectedCostLibraryId = undefined;
+    this.selectedWbsTypeId = undefined;
+    this.selectedCostLibraryItems = [];
+    this.wbses = [];
+    this.leafWbsHierarchyId = undefined;
   }
 
   estimateCostLibraryChanged(costLibraryId: string) {
@@ -114,81 +154,71 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  formWbses(wbses: WbsEntities): EditingWbsRow[] {
-    const result: EditingWbsRow[] = [];
-
+  formWbses(wbses: EstimateWbsItem[]): EstimateWbsItem[] {
+    const result: EstimateWbsItem[] = [];
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .forEach(wbs => {
-        const wbsVM = new WbsVM();
-        wbsVM.loadFromDto(wbs);
-        wbsVM.wbsType = this.wbsHierarchies[0];
-
-        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-        wbsRow.levelNo = 1;
+        let wbsRow = ({
+          ...wbs,
+          levelNo: 1
+        }) as EstimateWbsItem;
         result.push(wbsRow);
-        this.allWbses.push(wbsRow);
-
         this.formWbes(wbses, wbsRow);
       });
 
     return result;
   }
 
-  formWbes(wbses: WbsEntities, parentWbs: EditingWbsRow) {
+  formWbes(wbses: EstimateWbsItem[], parentWbs: EstimateWbsItem) {
     wbses
-      .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.wbs.id)
+      .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.id)
       .forEach(wbs => {
-        const wbsVM = new WbsVM();
-        wbsVM.loadFromDto(wbs);
-        wbsVM.parent = parentWbs.wbs;
-        wbsVM.wbsType = this.wbsHierarchies[parentWbs.levelNo];
-
-        const wbsRow = EditingWbsRow.fromWbsVM(wbsVM);
-        wbsRow.levelNo = parentWbs.levelNo + 1;
-        wbsRow.editingWbsRowParent = parentWbs;
+        let wbsRow = ({
+          ...wbs,
+          levelNo: parentWbs.levelNo + 1
+        }) as EstimateWbsItem;
         parentWbs.children.push(wbsRow);
-        this.allWbses.push(wbsRow);
-
         this.formWbes(wbses, wbsRow);
       });
   }
 
-  get addEstimateItemTitleHeight(): number {
+  //Don't delete it useful of responsive design
+  // get addEstimateItemTitleHeight(): number {
 
-    if (this.addEstimateItemTitle && this.dropDownFilter) {
-      const addEstimateItemTitle = (this.addEstimateItemTitle.nativeElement as HTMLElement);
-      const dropDownFilter = (this.dropDownFilter.nativeElement as HTMLElement);
+  //   if (this.addEstimateItemTitle && this.dropDownFilter) {
+  //     const addEstimateItemTitle = (this.addEstimateItemTitle.nativeElement as HTMLElement);
+  //     const dropDownFilter = (this.dropDownFilter.nativeElement as HTMLElement);
 
-      if (addEstimateItemTitle && dropDownFilter) {
-        return addEstimateItemTitle.clientHeight + dropDownFilter.clientHeight;
-      }
-    }
-    return 0;
-  }
+  //     if (addEstimateItemTitle && dropDownFilter) {
+  //       return addEstimateItemTitle.clientHeight + dropDownFilter.clientHeight;
+  //     }
+  //   }
+  //   return 0;
+  // }
 
-  get takeOffTitleHeight(): number {
-    if (this.takeOffTitle) {
-      const takeOffTitle = (this.takeOffTitle.nativeElement as HTMLElement);
+  // get takeOffTitleHeight(): number {
+  //   if (this.takeOffTitle) {
+  //     const takeOffTitle = (this.takeOffTitle.nativeElement as HTMLElement);
 
-      if (takeOffTitle) {
-        return takeOffTitle.clientHeight;
-      }
-    }
-    return 0;
-  }
+  //     if (takeOffTitle) {
+  //       return takeOffTitle.clientHeight;
+  //     }
+  //   }
+  //   return 0;
+  // }
 
-  get attributesTitleHeight(): number {
-    if (this.attributesTitle && this.btnAddCancel) {
-      const attributesTitle = (this.attributesTitle.nativeElement as HTMLElement);
-      const btnAddCancel = (this.btnAddCancel.nativeElement as HTMLElement);
+  // get attributesTitleHeight(): number {
+  //   if (this.attributesTitle && this.btnAddCancel) {
+  //     const attributesTitle = (this.attributesTitle.nativeElement as HTMLElement);
+  //     const btnAddCancel = (this.btnAddCancel.nativeElement as HTMLElement);
 
-      if (attributesTitle && btnAddCancel) {
-        return attributesTitle.clientHeight + btnAddCancel.clientHeight;
-      }
-    }
-    return 0;
-  }
+  //     if (attributesTitle && btnAddCancel) {
+  //       return attributesTitle.clientHeight + btnAddCancel.clientHeight;
+  //     }
+  //   }
+  //   return 0;
+  // }
 
   onAddAttributes() {
     alert('Coming Soon....')

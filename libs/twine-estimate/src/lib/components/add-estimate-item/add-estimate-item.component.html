@@ -1,15 +1,15 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
-<div class="row h-100 mh-100">
-  <div class="col h-100 mh-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100 mh-100">
-      <div class="col-8 h-100 mh-100 p-4">
-        <div class="row" #addEstimateItemTitle>
+<div class="row h-100">
+  <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
+    <div class="row h-100">
+      <div class="col-8 p-4  h-100">
+        <div class="row">
           <div class="col title add-estimate-items-title">
             {{tl('addItemToEstimate')}}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
-        <div class="row pb-3" #dropDownFilter>
+        <div class="row pb-3">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
@@ -27,33 +27,31 @@
           </div>
         </div>
         <!-- CL & WBS Column -->
-        <div class="row mh-100" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
-          <div class="col h-100 mh-100 pr-2 scroll-bar-wrap">
-            <div class="card h-100 mh-100 mw-100 scroll-box">
-              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs"
-                [wbsHierarchies]="wbsHierarchies">
-              </hcworkspace-estimate-wbs-item-container>
+        <div class="row" [style.height]="'calc(100% - 60px)'">
+          <div class="col-6  h-100 pr-2 scroll-bar-wrap">
+            <div class="card h-100 mw-100 scroll-box">
+              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId"></hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
-          <div class="col pl-2  h-100 mh-100 scroll-bar-wrap">
-            <div class="card h-100 mh-100 mw-100 scroll-box">
+          <div class="col-6 h-100 pl-2 scroll-bar-wrap">
+            <div class="card h-100 mw-100 scroll-box">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems" [item]="item">
               </hcworkspace-estimate-cl-item-row>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-4 p-4 h-100 takeOff">
+      <div class="col-4 h-100 p-4 takeOff">
         <!-- TakeOff Items Column -->
         <div class="row h-50">
-          <div class="col">
-            <div class="row pb-3" #takeOffTitle>
+          <div class="col h-100">
+            <div class="row pb-3">
               <div class="col title takeoff-items-title">
                 {{tl('takeOffItems', {count: 0})}}
               </div>
             </div>
-            <div class="row" [style.height]="'calc(100% - '+ takeOffTitleHeight +'px)'">
-              <div class="col">
+            <div class="row" [style.height]="'calc(100% - 32px)'">
+              <div class="col h-100">
                 <div class="card h-100 mw-100 border-0">
                   <!-- TODO: TakeOff Items -->
                 </div>
@@ -63,8 +61,8 @@
         </div>
         <!-- Attributes & Buttons -->
         <div class="row h-50">
-          <div class="col pt-3">
-            <div class="row pb-3" #attributesTitle>
+          <div class="col h-100 pt-3">
+            <div class="row pb-3">
               <div class="col title attributes-title">
                 {{tl('attributes', {count: 0})}}
               </div>
@@ -72,12 +70,12 @@
                 <a (click)="onAddAttributes()">+ {{tl('addAttribute')}}</a>
               </div>
             </div>
-            <div class="row" [style.height]="'calc(100% - '+ attributesTitleHeight +'px)'">
-              <div class="col">
+            <div class="row" [style.height]="'calc(100% - 68px)'">
+              <div class="col h-100">
                 <!-- TODO: Attributes -->
               </div>
             </div>
-            <div class="row" #btnAddCancel>
+            <div class="row">
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button [text]="'cancel' | transloco" [title]="'cancel' | transloco" height="2.5em"
                   (onButton)="cancelClicked.emit()"></secondary-button>

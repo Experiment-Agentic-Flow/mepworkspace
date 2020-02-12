@@ -7,7 +7,7 @@
       </div>
     </div>
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'" #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()" (cancelClicked)="hideEstimateAddItemPopup()"></hcworkspace-add-estimate-item>
+      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()" (cancelClicked)="hideEstimateAddItemPopup()"  #estimateAddItem></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>
   </div>
 </div>

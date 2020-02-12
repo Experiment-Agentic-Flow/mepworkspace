@@ -15,8 +15,8 @@
       </ng-template>
     </div>
   </div>
-  <div class="col wbs-code-description text-truncate" [title]="wbs?.wbs?.wbsType?.name"
+  <div class="col wbs-code-description text-truncate" [title]="wbs?.code + ' - ' + wbs?.name"
     [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
-    {{ wbs?.wbs?.code }} - {{ wbs?.wbs?.name }}
+    {{ wbs?.code }} - {{ wbs?.name }}
   </div>
 </div>
