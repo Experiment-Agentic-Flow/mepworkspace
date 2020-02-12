@@ -285,13 +285,20 @@
   }
 
   .tooltip-style {
-    white-space: pre-line;
     padding: 4px 10px 5px 10px;
     color: $col_trimble_gray;
-    font-size: 12px;
-    font-family: 'Segoe UI', sans-serif;
-    height: 26px;
-    width: 79px;
-    box-shadow: 0 0 5px 0 rgba(54, 53, 69, 0.15);
+    height: 24px;
+    width: 77px;
+    box-shadow: 0 0 5px 0 solid $col_trimble_gray;
+    box-sizing: border-box;
+    border: 1px $col_gray_1;
+    background-color: $col_white;
+
+    .tooltip-text {
+      font-size: 12px;
+      font-family: 'Segoe UI', sans-serif;
+      text-align: center;
+      line-height: 16px;
+    }
   }
 }
