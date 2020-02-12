@@ -9,7 +9,7 @@ import {
   SelectCurrentCustomer,
   CustomerSelectedError,
   LoadCompanySettings,
-  BuildRegionalSettings
+  BuildCompanySettings
 } from './customer.actions';
 import { CompanySettings } from '../../license/models/company-settings.model';
 import { take } from 'rxjs/operators';
@@ -26,7 +26,7 @@ export class CustomerFacade {
   customerSelected$ = this.store.select(customerQuery.customerSelected);
   selectedOrSingle$ = this.store.select(customerQuery.selectedOrSingle);
   customer$ = this.store.select(customerQuery.getCustomer);
-  region$ = this.store.select(customerQuery.getCustomerRegion);
+  companySettings$ = this.store.select(customerQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(customerQuery.getCompanySettingsPending);
 
   constructor(private store: Store<{ customer: CustomerState }>) {}
@@ -40,8 +40,8 @@ export class CustomerFacade {
   }
 
   loadCompanySettings(accountId: string) {
-    this.region$.pipe(take(1)).subscribe(region => {
-      if (region == null) {
+    this.companySettings$.pipe(take(1)).subscribe(companySettings => {
+      if (companySettings.region == null) {
         //load settings from service only when state value is null
         this.store.dispatch(new LoadCompanySettings(accountId));
       }
@@ -49,7 +49,7 @@ export class CustomerFacade {
   }
 
   addCompanySettings(companySettings: CompanySettings){
-    this.store.dispatch(new BuildRegionalSettings(companySettings));
+    this.store.dispatch(new BuildCompanySettings(companySettings));
   }
 
   selectCustomer(customer: Customer) {

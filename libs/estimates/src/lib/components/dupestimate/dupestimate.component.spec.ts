@@ -13,7 +13,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
-
+   
   beforeEach(async(() => {
     const storeStub = {
       select() { return of(); },
@@ -294,7 +294,7 @@ describe('DupestimateComponent', () => {
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
-      mcaaTokenExpired: false
+      mcaaTokenExpired: false 
     });
 
     const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
