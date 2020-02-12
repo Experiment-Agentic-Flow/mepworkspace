@@ -14,7 +14,7 @@
           <div class="col-auto dropdown pr-2">
             <!-- TODO: Cost Library Dropdown -->
             <bs-combo-box [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
-              [selectedValue]="costLibraries[0].id" height="24px" width="100%" menuWidth="100%" menuHeight="187px"
+              [selectedValue]="selectedCostLibraryId" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="100%" menuHeight="187px"
               fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96"
               iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
@@ -22,7 +22,7 @@
           <div class="col-auto dropdown">
             <!-- TODO: Cost Library's WorkBreakDown Dropdown -->
             <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true"
-              [itemsSource]="wbsHierarchies" [selectedValue]="costLibraries[0].id" height="24px" width="100%"
+              [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
               menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
               iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>

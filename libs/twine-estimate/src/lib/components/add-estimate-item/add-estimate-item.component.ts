@@ -1,8 +1,9 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsEntities, SystemwbsesFacade } from '@hcworkspace/twine-persist';
+import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto } from '@hcworkspace/twine-persist';
 import { takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -19,55 +20,34 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
+  costLibraries: CostLibraryDto[];
+  wbsHierarchies = null;
+  allWbsTypes = null;
+  wbsTypes = null;
 
-  costLibraries: any[] = [{
-    id: '1',
-    name: 'Sample Cost Library'
-  },
-  {
-    id: '2',
-    name: 'Cost Library [1]'
-  },
-  {
-    id: '3',
-    name: 'Cost Library [2]'
-  },
-  {
-    id: '4',
-    name: 'Cost Library [3]'
-  }]
-
-  wbsHierarchies: any[] = [{
-    id: '1',
-    name: 'WorkBreakdown Structure [1]'
-  }, {
-    id: '2',
-    name: 'WorkBreakdown Structure [2]'
-  }, {
-    id: '3',
-    name: 'WorkBreakdown Structure [3]'
-  }, {
-    id: '4',
-    name: 'WorkBreakdown Structure [4]'
-  }]
-
+  selectedCostLibraryId: string;
+  selectedWbsTypeId: string;
 
   wbses: EditingWbsRow[];
   allWbses: EditingWbsRow[] = [];
 
   private unsubscribe = new Subject<void>();
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade) { }
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade) { }
 
   ngOnInit() {
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.systemWbsesFacade.allSystemWbses$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      if (result) {
-        this.systemWbsesFacade.clearSelectedWbsTypes();
-        const mf = result.filter(wbs => wbs.name === 'Master Format');
-        if(mf.length > 0){
-        this.systemWbsesFacade.selectWbsTypes(mf[0].rootWorkBreakDownTypeId);
-      }
+    combineLatest([
+      this.costLibraryFacade.allCostlibraries$,
+      this.systemWbsesFacade.allSystemWbses$
+    ]).pipe(takeUntil(this.unsubscribe)).subscribe(([result1, result2]) => {
+      if (result1 && result2 && result1.length > 0 && result2.length > 0) {
+        this.costLibraries = result1.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
+        this.allWbsTypes = result2;
+        const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
+        if (selectedCostLibrary != null) {
+          this.selectedCostLibraryId = selectedCostLibrary.id;
+          this.estimateCostLibraryChanged(this.selectedCostLibraryId);
+        }
       }
     });
 
@@ -84,11 +64,35 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.wbses = this.formWbses(wbses);
       }
     });
+
+    this.systemWbsesFacade.loadAllSystemWbses();
+    this.costLibraryFacade.loadAll();
   }
 
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  estimateCostLibraryChanged(costLibraryId: string) {
+    this.selectedCostLibraryId = costLibraryId;
+    if (this.costLibraries.length > 0) {
+      const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
+      if (costLibrary.workBreakdownTypeIds.length > 0) {
+        this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+        if (this.wbsTypes.length > 0) {
+          this.estimateWbsChanged(this.wbsTypes[0].id);
+        }
+      }
+    }
+  }
+
+  estimateWbsChanged(wbsId: string) {
+    if (wbsId) {
+      const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
+      this.selectedWbsTypeId = wbsId;
+      this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+    }
   }
 
   formWbses(wbses: WbsEntities): EditingWbsRow[] {
