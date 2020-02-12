@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
+import { EstimateWbsItem } from '../../add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs-item-container',
@@ -8,14 +9,8 @@ import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 })
 export class EstimateWbsItemContainerComponent implements OnInit {
 
-  wbs: EditingWbsRow;
-
-  @Input() wbsHierarchies: any;
-  @Input('wbs') set setWbs(value: EditingWbsRow) {
-    if (value != null) {
-      this.wbs = value;
-    }
-  }
+  @Input() leafWbsHierarchyId: string;
+  @Input('wbses') wbses: EstimateWbsItem;
   constructor() { }
 
   ngOnInit() {

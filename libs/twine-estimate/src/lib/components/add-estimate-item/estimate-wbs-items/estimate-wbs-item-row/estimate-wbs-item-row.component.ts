@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { Key } from 'wijmo/wijmo';
-import { addEstimateItem } from '../../add-estimate-item';
+import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs-item-row',
@@ -10,12 +10,11 @@ import { addEstimateItem } from '../../add-estimate-item';
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 
-  wbs: EditingWbsRow;
+  wbs: EstimateWbsItem;
   backgroundColor: string;
-  wbsHierarchyNameFocusByClick: boolean = false;
 
-  @Input() wbsHierarchies: any;
-  @Input('wbs') set setWbs(value: EditingWbsRow) {
+  @Input() leafWbsHierarchyId: string;
+  @Input('wbs') set setWbs(value: EstimateWbsItem) {
     if (value != null) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
@@ -28,8 +27,8 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   rowClicked() {
-    if (this.wbs.levelNo === this.wbsHierarchies.length) {
-      addEstimateItem.wbsItem.next(this.wbs.wbs.id);
+    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
+      AddEstimateItem.wbsItem.next(this.wbs.id);
     }
   }
 
