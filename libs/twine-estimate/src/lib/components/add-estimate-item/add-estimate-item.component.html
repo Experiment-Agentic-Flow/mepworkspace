@@ -30,7 +30,8 @@
         <div class="row mh-100" [style.height]="'calc(100% - '+ addEstimateItemTitleHeight +'px)'">
           <div class="col h-100 mh-100 pr-2 scroll-bar-wrap">
             <div class="card h-100 mh-100 mw-100 scroll-box">
-              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs" [wbsHierarchies]="wbsHierarchies">
+              <hcworkspace-estimate-wbs-item-container *ngFor="let wbs of wbses" [wbs]="wbs"
+                [wbsHierarchies]="wbsHierarchies">
               </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>

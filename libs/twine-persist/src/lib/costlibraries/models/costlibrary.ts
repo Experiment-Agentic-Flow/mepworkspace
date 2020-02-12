@@ -12,6 +12,5 @@ export interface CostLibraryDto {
 export interface CostLibraryCreateDto extends CostLibraryDto {
   costCenterNames?: string[];
   enablePricing?: boolean;
-
   // TODO: Bool for grid/form view
 }

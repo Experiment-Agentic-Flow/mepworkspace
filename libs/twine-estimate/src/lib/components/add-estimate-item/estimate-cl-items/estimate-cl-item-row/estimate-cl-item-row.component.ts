@@ -14,9 +14,9 @@ export class EstimateClItemRowComponent implements OnInit {
   // timer: any;
   // delay: Number;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   selectedItems() {
     this.selectedItem.emit(this);

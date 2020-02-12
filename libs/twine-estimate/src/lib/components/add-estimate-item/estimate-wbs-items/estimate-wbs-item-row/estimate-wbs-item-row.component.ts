@@ -14,14 +14,13 @@ export class EstimateWbsItemRowComponent implements OnInit {
   backgroundColor: string;
   wbsHierarchyNameFocusByClick: boolean = false;
 
+  @Input() wbsHierarchies: any;
   @Input('wbs') set setWbs(value: EditingWbsRow) {
     if (value != null) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
     }
   }
-
-  @Input() wbsHierarchies: any;
 
   constructor() { }
 
@@ -55,7 +54,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
     let indexLevelNo = levelNo + 1;
     return indexLevelNo * 8;
   }
-  
+
   getBackgroundColor(levelNo: number): string {
     switch (levelNo) {
       case 1:
