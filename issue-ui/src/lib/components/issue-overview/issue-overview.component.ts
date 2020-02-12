@@ -83,6 +83,21 @@ export class IssueOverviewComponent implements OnInit {
     });
   }
 
+  createObserver(elements: Element[], method: (callBack: any) => void) {
+    const observer = new MutationObserver(method);
+
+    const config = {
+      attributes: true,
+      childList: true,
+      characterData: false,
+    };
+
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < elements.length; i++) {
+      observer.observe(elements[i], config);
+    }
+  }
+
   onToolbarPreparing(e: any) {
     const toolbarItems = e.toolbarOptions.items;
 
@@ -91,6 +106,29 @@ export class IssueOverviewComponent implements OnInit {
         template: 'GroupedOnTemplate',
         location: 'Before'
     });
+
+    // Create a MutationObserver on body for recognizing if the filter selection is created
+    this.createObserver([document.body], (mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.addedNodes[0] && mutation.addedNodes[0].className === 'dx-overlay-wrapper dx-header-filter-menu dx-popup-wrapper') {
+          // Create a MutationObserver on .dx-scrollview-scrollbottom for recognizing if the filter selection is loaded
+          this.createObserver(Array.from(document.getElementsByClassName('dx-scrollview-scrollbottom')), this.decodeFilterItemsHTML);
+          break;
+        }
+      }
+    });
+  }
+
+  decodeFilterItemsHTML() {
+    const elements = document.getElementsByClassName('dx-list-item-content');
+    // tslint:disable-next-line: prefer-for-of
+    for (let i = 0; i < elements.length; i++) {
+      const element = elements[i];
+      if (!element.classList.contains('decoded')) {
+        element.innerHTML = element.textContent;
+        element.classList.add('decoded');
+      }
+    }
   }
 
   onRowPrepared(e: any) {
