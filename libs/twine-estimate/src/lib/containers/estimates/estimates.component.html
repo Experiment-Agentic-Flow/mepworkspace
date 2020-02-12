@@ -11,47 +11,50 @@
     <div class="flexRowStatic" style="padding: 1em; height: 65px">
       <primary-button id='add-estimate' style="float: right" height="40px" [text]="createEstimateText | uppercase" (onButton)="navToCreate()"></primary-button>
     </div>
-    <div class="flexRowFill est-scrollbar">
-      <div class="column-heading-row centerVertical">
-        <div class="column-heading-cell" style="width: 52px">&nbsp;</div>
-        <div class="column-heading-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
+    <div class="flexRowFill">
+      <div class="column-header-row centerVertical">
+        <div class="column-header-cell" style="width: 52px">&nbsp;</div>
+        <div class="column-header-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
           Name
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
+        <div class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
           Owner
           <i *ngIf="showSortIcon('lastModifiedBy')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow2"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
+        <div class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
           Last Modified
           <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow3"></i>
         </div>
-        <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
+        <div class="column-header-cell" style="width: 40px">&nbsp;</div>
       </div>
       <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
-      <ng-container *ngFor="let est of estimates">
-        <div id="estimate-row" class="est-row centerVertical" *ngIf="!est.isDeleted" tabindex="0">
-          <!-- TODO: Use a unique estimate icon-->
-          <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical"
-            (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
-            <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+      <div class="container" style="overflow:auto;">
+        <ng-container *ngFor="let est of estimates">
+          <div id="estimate-row" class="est-row centerVertical" *ngIf="!est.isDeleted" tabindex="0">
+            <!-- TODO: Use a unique estimate icon-->
+            <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+            </div>
+            <div id="estimate-name" style="width: 60%;" class="useEllipses" [title]="est.name"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              {{est.name}}
+            </div>
+            <div id="estimate-owner" style="width: 20%" class="useEllipses" [title]="est.lastModifiedBy"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              {{est.lastModifiedBy}}
+            </div>
+            <div id="last-modified-estimate" style="width: 20%" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              <!-- Was dateTimeFormats.mediumDate; TODO: EU fmt -->
+              {{est.lastModified | date: 'MMM dd y h:mm a'}}
+            </div>
+            <div style="width: 40px">
+              <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
+            </div>
           </div>
-          <div id="estimate-name" style="width: 60%;" class="useEllipses" [title]="est.name"
-            (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
-            {{est.name}}
-          </div>
-          <div id="estimate-owner" style="width: 20%" class="useEllipses" [title]="est.lastModifiedBy"
-            (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
-            {{est.lastModifiedBy}}
-          </div>
-          <div id="last-modified-estimate" style="width: 20%" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
-            {{est.lastModified | date: dateTimeFormats.mediumDate}}
-          </div>
-          <div style="width: 40px">
-            <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
-          </div>
-        </div>
-      </ng-container>
+        </ng-container>
+      </div>
     </div>
     <waiting-text [waitingTextLogic]="loadingEstimates" [isCssMedium]="true"></waiting-text>
   </div>
