@@ -5,7 +5,7 @@
 }
 
 .column-heading-cell {
-  color: #6A6976;
+  color: #363545;
   font-weight: 600;
   font-size: 14px;
 }
@@ -18,6 +18,8 @@
 
 .est-row {
   height: 56px;
+  cursor: pointer;
+  font-size: 14px;
   border-bottom: solid 1px #D8D8D8;
 }
 

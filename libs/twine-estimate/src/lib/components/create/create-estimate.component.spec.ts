@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper"
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
 import { CreateEstimateComponent } from './create-estimate.component';
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
@@ -74,9 +75,31 @@ describe('CreateEstimateComponent', () => {
 
   it('should reject blank name', () => {
     component.name.value = '';
+    component.validateNameBlur();
     fixture.detectChanges();
 
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds(['estimate-nameError']);
+  });
+
+  it("should create estimate with any alphanumeric chars", () => {
+    const alphaNumeric = "abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><"
+    component.name.value = alphaNumeric;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
+  });
+
+  it("should not create estimate with more than 256 char length", () => {
+    const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength + 1)
+    component.name.value = maxLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
+  it("should create estimate with 256 char length", () => {
+    const maxLength = 'a'.repeat(EstimateDto.constraints.name.maxLength)
+    component.name.value = maxLength;
+    component.validateNameKey();
+    expect(component.name.errorCode).toBeFalsy();
   });
 });
