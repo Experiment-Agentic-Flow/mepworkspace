@@ -76,6 +76,7 @@ describe('Priced items component', () => {
       summary$: of(),
       vendors$: of(),
       selectedPricedItemIds$: of(),
+      selectedPricedItems$: of(),
       pricedItems$: of(),
       summaryLoaded$: of(),
       priceUpdateStatus$: of(),
@@ -131,7 +132,6 @@ describe('Priced items component', () => {
   }));
 
   it('should be created', () => {
-
     const subject: PricedItemsComponent = TestBed.get(PricedItemsComponent);
     expect(subject).toBeTruthy();
   });
