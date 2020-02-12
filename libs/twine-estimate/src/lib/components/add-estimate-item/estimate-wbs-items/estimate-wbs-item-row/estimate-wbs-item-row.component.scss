@@ -18,3 +18,36 @@
   font-size: 14px;	
   line-height: 19px;
 }
+
+.div-circle {
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  border: none !important;
+  outline: none !important;
+  background-color: transparent;
+  opacity: 1;
+  height: 32px;
+  width: 32px;
+  padding-top: 3px;
+
+  &:hover {
+    background-color: #177db626;
+  }
+  &:focus {
+    background-color: #177db626;
+  }
+
+  i {
+    color: #7b7a86;
+    font-size: 24px;
+    cursor: pointer;
+  }
+}
+
+.div-circle-disable {
+  background-color: transparent !important;
+  i {
+    cursor: default !important;
+  }
+}

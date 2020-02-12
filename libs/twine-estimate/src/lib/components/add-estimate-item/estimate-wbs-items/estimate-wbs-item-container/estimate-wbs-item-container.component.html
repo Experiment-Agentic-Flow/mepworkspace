@@ -1,13 +1,13 @@
-<div class="row">
+<div class="row align-items-center w-100">
   <div class="col">
     <hcworkspace-estimate-wbs-item-row class="w-100" [wbs]="wbs" [wbsHierarchies]="wbsHierarchies">
     </hcworkspace-estimate-wbs-item-row>
   </div>
 </div>
 
-<div class="row" *ngFor="let childWbs of wbs.children">
+<div class="row" *ngIf="wbs?.isExpanded">
   <div class="col">
-    <hcworkspace-estimate-wbs-item-container [wbs]="childWbs" [wbsHierarchies]="wbsHierarchies">
+    <hcworkspace-estimate-wbs-item-container *ngFor="let childWbs of wbs.children" [wbs]="childWbs" [wbsHierarchies]="wbsHierarchies">
     </hcworkspace-estimate-wbs-item-container>
   </div>
 </div>
