@@ -4,6 +4,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { LuckinsHttpInterceptService } from '../interceptors/luckins-http-intercept.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { CustomerFacade } from '@hcworkspace/persist';
 
 describe('LuckinshttpclientService', () => {
   let service: LuckinsHttpClientService;
@@ -25,6 +26,12 @@ describe('LuckinshttpclientService', () => {
     }
   };
 
+  const customerFacadeStub: CustomerFacade = <any>{
+    get companySettings$() {
+      return of(<any>{});
+    }
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -38,6 +45,10 @@ describe('LuckinshttpclientService', () => {
         {
           provide: IpAddressFacade,
           useFactory: () => ipAddressFacade
+        },
+        {
+          provide: CustomerFacade,
+          useFactory: () => customerFacadeStub
         }
       ]
     });

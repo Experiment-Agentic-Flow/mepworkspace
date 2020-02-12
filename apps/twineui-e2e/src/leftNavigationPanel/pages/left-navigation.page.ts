@@ -9,7 +9,7 @@ export class LeftNavigationPage {
 
   costLibrariesLink = element(by.className("menu-item-selected"));
 
-  public async selectCostLibrariesFromLeftNav(): Promise<void> {
+  public async selectCostLibrariesFromLeftNav() {
     await this.costLibrariesLink.click();
     await browserWaitUntilVisibilityOf(costLibraryCardsPage.addCostLibraryButton, LeftNavigationPage.timeout);
   };

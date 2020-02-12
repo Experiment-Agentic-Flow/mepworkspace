@@ -235,27 +235,6 @@ describe('SystemUpdateComponent', () => {
       fixture.detectChanges();
       expect(spy).not.toHaveBeenCalled();
     });
-  
-    it('should set the estimate picklist items jobitem to true if the estimate has a jobitem and validation passed', () => {
-      component.systemForEstimate.jobItem = true;
-      component.systemForEstimate.pickLists = <any>[
-        { id: "PL1", jobItem: false },
-        { id: "PL2", jobItem: false }
-      ]
-      component.onSaveSystem({
-        validationGroup: {
-          validate(){
-            return {
-              isValid: true
-            }
-          }
-        }
-      });      
-      expect(component.systemForEstimate.pickLists).toEqual(<any>[
-        { id: "PL1", jobItem: true },
-        { id: "PL2", jobItem: true }
-      ]);
-    });
 
     it('should set the estimate picklist  to the trackPickListSelects if estimate doesnt have a jobitem and validation passed', () => {
       component.trackPicklistSelects = <any>[
@@ -280,7 +259,7 @@ describe('SystemUpdateComponent', () => {
       ]);
     });
 
-    it('should set the trackPickListSelects array to empty if validation passed', () => {
+    it('should NOT set the trackPickListSelects array to empty if validation passed (we need that data)', () => {
       component.trackPicklistSelects = <any>[
         { id: "TPL1"},
         { id: "TPL2"}
@@ -296,7 +275,10 @@ describe('SystemUpdateComponent', () => {
           }
         }
       });      
-      expect(component.trackPicklistSelects).toEqual(<any>[ ]);
+      expect(component.trackPicklistSelects).toEqual(<any>[
+        { id: "TPL1"},
+        { id: "TPL2"}
+      ]);
     });
 
     it('should not set the trackPickListSelects array to empty if validation failed', () => {
@@ -320,17 +302,6 @@ describe('SystemUpdateComponent', () => {
         { id: "TPL2"}
       ]);
     });
-  });
-
-
- it('materialCount should return the estimate picklists length', () => {
-    component.systemForEstimate.pickLists = <any>[
-    { id: "PL1", jobItem: false },
-    { id: "PL2", jobItem: false }
-  ];
-
-  expect(component.materialsCount()).toEqual(2);
-
   });
 
   it('should emit on remove system', () => {

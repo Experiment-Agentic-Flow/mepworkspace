@@ -12,6 +12,7 @@ import {
 } from '@hcworkspace/content-data';
 import { GridColumn } from '@hcworkspace/content-data';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
+import { HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
@@ -92,6 +93,18 @@ export class LuckinsSearchService {
   applyPriceUpdate(estimateId: string, priceUpdates: LuckinsItemPriceUpdate[]): Observable<boolean> {
     return this.httpClient.disableLuckinsInterceptor().post<boolean>(this.luckinsConfig.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, priceUpdates)
       .pipe(catchError(error => this.handleError('apply price updates for Luckins items', error)));
+  }
+
+  createCustomer(customerName: string): Observable<string> {
+    const headers = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json'
+      }),
+      responseType: 'text' as 'json'
+    };
+    return this.httpClient
+      .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
+      .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
   }
 
   private handleError(operation, error): Observable<any> {
