@@ -71,4 +71,12 @@ describe('CreateEstimateComponent', () => {
     fixture.detectChanges();
     helper.mustHaveIds([errorId])
   });
+
+  it('should reject blank name', () => {
+    component.name.value = '';
+    fixture.detectChanges();
+
+    const helper = new TestHelper(fixture.debugElement);
+    helper.mustHaveIds(['estimate-nameError']);
+  });
 });
