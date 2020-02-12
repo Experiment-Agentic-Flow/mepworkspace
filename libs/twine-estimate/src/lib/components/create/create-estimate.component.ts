@@ -69,6 +69,11 @@ export class CreateEstimateComponent {
           }
         }
         this.name.value = temp;
+
+        const elem = document.getElementById("estimate-name");
+        if (elem) {
+          elem.focus();
+        }
       },
       error => console.log("Error getting units", error)
     );
@@ -89,6 +94,7 @@ export class CreateEstimateComponent {
     const createDto = new CreateEstimateDto(this.name.value, this.size.value, unit);
     const dto = this.estimateService.add(createDto);
     console.log("TODO: Server creates: ", JSON.stringify(createDto), dto);
+    // TODO: Handle duplicate from server
 
     this.router.navigate([`/estimates/${dto.id}`]);
   }
@@ -107,25 +113,26 @@ export class CreateEstimateComponent {
     }
   }
 
-  private validateNameKey(): boolean {
-    if (!TextInputValidator.validateRequired(this.name)) {
-      return false;
-    }
-    if (!this.name.value.isAlphaNumericSpecials()) {
-      this.name.errorCode = "fieldMustBeSpecial";
-      return false;
-    }
-    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength) ||
-      !TextInputValidator.validateMinLength(this.name, this.consts.name.minLength)) {
+  validateNameKey(): boolean {
+    if (!TextInputValidator.validateMaxLength(this.name, this.consts.name.maxLength)) {
       return false;
     }
     return TextInputValidator.clearErrorCode(this.name);
   }
 
-  private validateNameBlur(): boolean {
+  validateNameBlur(): boolean {
+    if (!TextInputValidator.validateRequired(this.name)) {
+      return false;
+    }
+
+    this.name.value = this.name.value.trim();
+
     if (this.estimates && this.name.dirty) {
-      if (this.estimates.any(p => p.name === this.name.value)) {
-        this.name.errorCode = "nameAlreadyExists";
+      const lower = this.name.value.toLocaleLowerCase();
+      if (this.estimates.any(p => p.name.toLocaleLowerCase() === lower)) {
+        this.name.errorCode = 'nameAlreadyExists';
+        // TODO: Use this
+        //this.getElementText('DuplicateName');
         return false;
       }
     }
@@ -134,16 +141,18 @@ export class CreateEstimateComponent {
 
   //Assumption of project size field validation because its pretty similar to the project fields
   private validateProjectSizeKey(): boolean {
-    // Allow digits, commas, periods only
-    // TODO: LOC , and . for EU
-    if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
-      this.size.errorCode = "fieldMustBeNumeric";
-      return false;
-    }
-    if (this.size.value.length > this.size.maxNumberLength) {
-      this.size.errorCode = "fieldMustBeFewerChars";
-      this.size.errorArgs = { maxLength: this.size.maxNumberLength };
-      return false;
+    if (this.size.hasChanges && this.size.value.length > 0) {
+      // Allow digits, commas, periods only
+      // TODO: LOC , and . for EU
+      if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
+        this.size.errorCode = "fieldMustBeNumeric";
+        return false;
+      }
+      if (this.size.value.length > this.size.maxNumberLength) {
+        this.size.errorCode = "fieldMustBeFewerChars";
+        this.size.errorArgs = { maxLength: this.size.maxNumberLength };
+        return false;
+      }
     }
     return TextInputValidator.clearErrorCode(this.size);
   }
