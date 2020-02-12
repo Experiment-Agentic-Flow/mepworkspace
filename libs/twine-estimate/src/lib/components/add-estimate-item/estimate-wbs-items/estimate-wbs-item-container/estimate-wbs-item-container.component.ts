@@ -15,6 +15,9 @@ export class EstimateWbsItemContainerComponent implements OnInit {
       this.wbs = value;
     }
   }
+
+  @Input() wbsHierarchies: any;
+
   constructor() { }
 
   ngOnInit() {

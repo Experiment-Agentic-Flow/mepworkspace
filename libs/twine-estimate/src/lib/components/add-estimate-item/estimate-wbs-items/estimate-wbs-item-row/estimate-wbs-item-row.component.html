@@ -1,4 +1,4 @@
-<div class="row wbs-row pl-2 pr-2 align-items-center" tabindex="-1">
+<div class="row wbs-row pl-2 pr-2 align-items-center cursor-pointer" tabindex="-1" (click)="rowClicked()">
   <div class="col-auto"
     [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'padding-right': '6px' }">
     <div class="row align-items-end">

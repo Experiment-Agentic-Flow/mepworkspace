@@ -1,2 +1,13 @@
-<hcworkspace-estimate-wbs-item-row class="w-100" [wbs]="wbs">
-</hcworkspace-estimate-wbs-item-row>
+<div class="row">
+  <div class="col">
+    <hcworkspace-estimate-wbs-item-row class="w-100" [wbs]="wbs" [wbsHierarchies]="wbsHierarchies">
+    </hcworkspace-estimate-wbs-item-row>
+  </div>
+</div>
+
+<div class="row" *ngFor="let childWbs of wbs.children">
+  <div class="col">
+    <hcworkspace-estimate-wbs-item-container [wbs]="childWbs" [wbsHierarchies]="wbsHierarchies">
+    </hcworkspace-estimate-wbs-item-container>
+  </div>
+</div>
