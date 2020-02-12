@@ -186,6 +186,7 @@ export class DrawingsPage {
         const uploadedDrawingNames = [];
         const noOfDrawings = await this.allDrawingNames.count();
         for(let i=0; i<=noOfDrawings-1; i++){
+            await browser.actions().mouseMove(await this.allDrawingNames.get(i)).perform();
             const drawingName = await this.allDrawingNames.get(i).getText();
             uploadedDrawingNames.push(drawingName);
         }
