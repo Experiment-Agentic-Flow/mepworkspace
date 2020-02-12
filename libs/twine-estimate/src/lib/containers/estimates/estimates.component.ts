@@ -25,10 +25,7 @@ export class EstimatesComponent {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   menuItems: DropdownItem[] = [];
-  // TODO
-  get estimates(): EstimateDto[] {
-    return this.estimateService.estimates
-  }
+  estimates: EstimateDto[];
   sortColumn: string = nameof<EstimateDto>('lastModified');
   sortAscending: boolean = false;
   arrowIcon: string;
@@ -49,8 +46,8 @@ export class EstimatesComponent {
     // TODO: Uncomment when ready
     //this.loadingEstimates.start();
 
-    // TODO
-    //this.estimates = this.estimateService.get();
+    // TODO: Use real one
+    this.estimates = this.estimateService.get();
 
     this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
     this.sortByColumn();
@@ -81,23 +78,23 @@ export class EstimatesComponent {
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
         if (this.sortAscending) {
-          this.estimateService.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
+          this.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
         } else {
-          this.estimateService.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
+          this.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
         }
         break;
       case nameof<EstimateDto>('lastModifiedBy'):
         if (this.sortAscending) {
-          this.estimateService.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
         } else {
-          this.estimateService.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
         }
         break;
       case nameof<EstimateDto>('lastModified'):
         if (this.sortAscending) {
-          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
         } else {
-          this.estimateService.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
         }
         break;
     }
@@ -170,22 +167,21 @@ export class EstimatesComponent {
   private removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
     // TODO: Use service's
-    //this.estimates.remove(estimate);
+    this.estimateService.delete(estimate.id);
     console.log("TODO: Server soft-deletes: " + this.idRemoving);
 
     // And do this upon success
     this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-    estimate.isDeleted = true;
     this.idRemoving = undefined;
   }
 
   private onSnackbarUndo(data: any) {
     console.log("TODO: Server restores: " + data.item.name)
+    this.estimateService.restore(data.item.id);
     this.onEstimateRestored(data.item);
   }
 
   private onEstimateRestored(estimate: EstimateDto) {
-    estimate.isDeleted = undefined;
   }
 
   private confirmWhat: ModalOps;

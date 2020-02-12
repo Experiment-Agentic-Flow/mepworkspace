@@ -43,16 +43,13 @@ export class CreateEstimateComponent {
   }
 
   private untitled: string;
-  // TODO
-  get estimates(): EstimateDto[] {
-    return this.estimateService.estimates
-  }
+  private estimates: EstimateDto[];
 
   ngOnInit() {
     this.untitled = LocalizationManager.getElementText('Untitled');
 
     // TODO: Use forkJoin w/ estimateService
-    //this.estimates = this.estimateService.get();
+    this.estimates = this.estimateService.get();
     this.unitService.get<UnitDto[]>().subscribe(
       (data: UnitDto[]) => {
         this.unitSearchProvider.setItems(data);
@@ -111,6 +108,9 @@ export class CreateEstimateComponent {
   }
 
   private validateNameKey(): boolean {
+    if (!TextInputValidator.validateRequired(this.name)) {
+      return false;
+    }
     if (!this.name.value.isAlphaNumericSpecials()) {
       this.name.errorCode = "fieldMustBeSpecial";
       return false;
@@ -123,9 +123,6 @@ export class CreateEstimateComponent {
   }
 
   private validateNameBlur(): boolean {
-    if (!TextInputValidator.validateRequired(this.name)) {
-      return false;
-    }
     if (this.estimates && this.name.dirty) {
       if (this.estimates.any(p => p.name === this.name.value)) {
         this.name.errorCode = "nameAlreadyExists";
