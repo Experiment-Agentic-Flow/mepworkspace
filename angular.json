@@ -1335,7 +1335,7 @@
               "fileReplacements": [
                 {
                   "replace": "apps/prodesign/src/environments/environment.ts",
-                  "with": "apps/prodesign/src/environments/environment.prod.ts"
+                  "with": "apps/prodesign/src/environments/environment.dev.ts"
                 }
               ],
               "optimization": true,
