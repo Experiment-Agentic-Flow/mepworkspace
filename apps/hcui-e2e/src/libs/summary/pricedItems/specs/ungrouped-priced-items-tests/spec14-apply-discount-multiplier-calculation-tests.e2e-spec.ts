@@ -90,10 +90,11 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 56.00,
-            unitPrice: 186.00,
-            discountMultiplier: 1.000,
-            netPrice: 186.00,
+            unitPrice: 0.00,
+            discountMultiplier: null,
+            netPrice: 0.00,
             unitLabor: 0.690,
+            catalog: 'e2e'
         },
         {
             id: '5',
@@ -106,10 +107,11 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
             itemName: 'VIC 20 Tee',
             sizeId: '2',
             quantity: 45.00,
-            unitPrice: 186.00,
-            discountMultiplier: 1.000,
-            netPrice: 186.00,
+            unitPrice: 0.00,
+            discountMultiplier: null,
+            netPrice: 0.00,
             unitLabor: 0.690,
+            catalog: 'e2e'
         }]
 
     beforeAll(async (done) => {
