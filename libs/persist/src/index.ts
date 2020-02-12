@@ -1,4 +1,5 @@
 export * from './lib/persist.module';
+export * from './lib/application-services/state.service';
 
 export * from './lib/+state/estimates/estimates/estimates.facade';
 export * from './lib/+state/estimates/estimates/estimates.actions';

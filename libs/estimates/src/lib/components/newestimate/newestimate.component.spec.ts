@@ -53,7 +53,7 @@ describe('NewestimateComponent', () => {
     }
 
     const customerFacadeStub = {
-     region$: of('US')
+     companySettings$: of(<any>{ region: 'US' })
     }
 
     TestBed.configureTestingModule({
