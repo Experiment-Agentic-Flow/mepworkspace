@@ -4,8 +4,7 @@ import { Guid } from "guid-typescript";
 // Estimate View/input
 export class EstimateDto {
     static constraints = {
-        // TODO: Confirm
-        name: { minLength: 3, maxLength: 150 }
+        name: { minLength: 1, maxLength: 256 }
     };
 
     id: string;
