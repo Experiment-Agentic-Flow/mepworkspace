@@ -1,10 +1,9 @@
-import { Component, OnInit, ViewChild, AfterViewInit, AfterContentInit, HostListener, Input } from '@angular/core';
-import { map, takeWhile } from 'rxjs/operators';
+import { Component, OnInit, ViewChild, HostListener, Input } from '@angular/core';
+import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import {  DxValidationGroupComponent, DxNumberBoxComponent } from 'devextreme-angular';
 import { Key } from 'ts-key-enum'
-import { watch } from 'rxjs-watcher';
 import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
 import { PricedItem } from '../../models/priced-item.model';
 
@@ -17,7 +16,6 @@ export class ApplyDiscountComponent implements OnInit {
   @Input() selectedPricedItemsList: PricedItem[];
   showDialog = false;
   discountValue  = '1.000';
-  alive: boolean;
   @ViewChild('discountValidation', { static: false }) discountValidator: DxValidationGroupComponent;
   @ViewChild('discountControl', { static: false }) discountControl: DxNumberBoxComponent;
   takeoffSummaryModel: TakeoffSummaryModel;
@@ -93,7 +91,4 @@ export class ApplyDiscountComponent implements OnInit {
     }
   }
 
-  ngOnDestroy() {
-    this.alive = false;
-  }
 }
