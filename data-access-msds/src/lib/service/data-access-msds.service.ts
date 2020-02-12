@@ -120,6 +120,7 @@ export class DataAccessMsdsService {
         const element: Value = {
           sortingValue: d1SortingValue,
           value: d1Value,
+          displayValue: d1Value,
           disabled: false,
           dictionary: [
             {
@@ -330,7 +331,7 @@ export class DataAccessMsdsService {
   productsUrl = (
     manufacturers: string[],
     categories: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     currentPage = this.firstPage,
     itemsOnPage = 11
@@ -338,7 +339,7 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
+      filters += `${this.d1Description}="${diameter}"&&`;
     }
 
     // set manufacturer filter
@@ -392,7 +393,7 @@ export class DataAccessMsdsService {
   getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     resetPage: boolean = false
   ): Observable<any> {

@@ -87,7 +87,7 @@ describe('DataAccessMsdsService', () => {
       (
         manufacturers: string[],
         categories: string[],
-        diameter: number,
+        diameter: string,
         searchedWord: string,
         expectedUrl
       ) => {
@@ -151,7 +151,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
@@ -172,7 +172,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )

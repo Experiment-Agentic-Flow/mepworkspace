@@ -11,8 +11,8 @@ export class DataAccessMSDSServiceMocks {
   static mepSchemaComponentCollectionsBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list';
   static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
-  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
-  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1%3D25%26%26(item.data.manufacturer%3D%22generic%22)`;
+  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
+  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
   static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
 
   static get componentResultsWithData() {
@@ -178,6 +178,7 @@ export class DataAccessMSDSServiceMocks {
       {
         sortingValue: 48.3,
         value: '48.3',
+        displayValue: '48.3',
         dictionary: [
           {
             category: 'THREEWAYVALVE',
@@ -189,6 +190,7 @@ export class DataAccessMSDSServiceMocks {
       {
         sortingValue: 20,
         value: '20',
+        displayValue: '20',
         dictionary: [
           {
             category: 'THREEWAYVALVE',

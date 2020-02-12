@@ -3,8 +3,8 @@
  */
 
 export class Value {
-  // TODO MMAR: Rename value to display_value
   value: any;
+  displayValue: any;
   disabled = false;
   dictionary: Properties[] = [];
   // TODO MMAR:Verify if this should be nullable
