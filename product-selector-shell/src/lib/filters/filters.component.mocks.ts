@@ -130,14 +130,16 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -145,6 +147,7 @@ export class FiltersComponentDataMocks {
       sortingValue: 139.7,
       type: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     },
@@ -152,6 +155,7 @@ export class FiltersComponentDataMocks {
       sortingValue: 35,
       type: 'Milimeter',
       value: '35',
+      displayValue: '35',
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -159,6 +163,7 @@ export class FiltersComponentDataMocks {
       sortingValue: 35,
       type: 'Milimeter',
       value: '-',
+      displayValue: '-',
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -166,6 +171,7 @@ export class FiltersComponentDataMocks {
       sortingValue: null,
       type: null,
       value: null,
+      displayValue: undefined,
       disabled: null,
       dictionary: null
     }
@@ -173,7 +179,8 @@ export class FiltersComponentDataMocks {
   static readonly currentDimaeter = {
     sortingValue: 139.7,
     type: 'DN',
-    value: 'DN 125',
+    value: 'DN125',
+    displayValue: 'DN 125',
     disabled: true,
     dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
   };
@@ -184,14 +191,16 @@ export class FiltersComponentDataMocks {
         {
           sortingValue: 26.9,
           type: 'Inch',
-          value: '3/4 in',
+          value: `3/4''`,
+          displayValue: `3/4 in`,
           disabled: false,
           dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
         },
         {
           sortingValue: 139.7,
           type: 'DN',
-          value: 'DN 125',
+          value: 'DN125',
+          displayValue: 'DN 125',
           disabled: false,
           dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
         }
@@ -206,7 +215,8 @@ export class FiltersComponentDataMocks {
       {
         sortingValue: 26.9,
         type: 'Inches',
-        value: '3/4\'\'',
+        value: `3/4''`,
+        displayValue: `3/4''`,
         disabled: false,
         dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
       },
@@ -214,6 +224,7 @@ export class FiltersComponentDataMocks {
         sortingValue: 139.7,
         type: 'DN',
         value: 'DN125',
+        displayValue: 'DN125',
         disabled: false,
         dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
       }
@@ -224,7 +235,8 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -232,6 +244,7 @@ export class FiltersComponentDataMocks {
       sortingValue: 139.7,
       type: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
@@ -241,7 +254,8 @@ export class FiltersComponentDataMocks {
     {
       sortingValue: 26.9,
       type: 'Inches',
-      value: '3/4\'\'',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
@@ -249,6 +263,7 @@ export class FiltersComponentDataMocks {
       sortingValue: 139.7,
       type: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
