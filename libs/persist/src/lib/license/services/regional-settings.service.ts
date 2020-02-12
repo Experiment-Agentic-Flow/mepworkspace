@@ -1,29 +1,45 @@
 import { Region } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
 import { Injectable } from '@angular/core';
+import { filter, map, switchMap } from 'rxjs/operators';
+import { CustomerFacade } from '../../+state/license/customer.facade';
+import { StateService } from '../../application-services/state.service';
+import { Observable, of, combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class RegionalSettingsService {
-  public buildSettings(region: Region): UKSettings | USSettings | CASettings {
+  constructor(private customerFacade: CustomerFacade, private persistStateService: StateService) { }
+
+  public buildSettings(region: Region): Observable<any> {
     switch (region) {
       case 'UK': {
-        let ukSettings = new UKSettings();
-        //TODO: take this for the current customer from state
-        ukSettings.luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
-        return ukSettings;
+        return combineLatest(
+          this.customerFacade.selectedCustomer$
+        ).pipe(
+          filter(([customer]) => customer != null),
+          switchMap(([customer]) => {
+            return this.persistStateService.createLuckinsCustomer(customer.accountName).pipe(
+              map((identifier: string) => {
+                const ukSettings: UKSettings = {
+                  luckinsIdentifier: identifier
+                };
+                return ukSettings;
+              })
+            )
+          })
+        );
       }
       case 'US': {
-        return new USSettings();
+        return of(new USSettings());
       }
       case 'CA': {
-        return new CASettings();
+        return of(new CASettings());
       }
       default: {
-        return new USSettings();
+        return of(new USSettings());
       }
     }
   }
 }
-

@@ -1,6 +1,5 @@
-
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy } from "@angular/core";
+import { Component, ViewChild, OnDestroy, Output, EventEmitter } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
@@ -62,7 +61,6 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnDestroy {
-
   public showBusy$: Observable<boolean>;
 
   public showSendQuote: boolean = false;
@@ -100,7 +98,8 @@ export class PricedItemsComponent implements OnDestroy {
   currency$ = this.estimatesFacade.currency$;
   currencySymbol$: Observable<string>;
   countryCode: string;
-
+  takeoffSummaryModel: TakeoffSummaryModel;
+  selectedPricedItems = new Array<PricedItem>();
 
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
@@ -194,6 +193,7 @@ export class PricedItemsComponent implements OnDestroy {
         }
       });
 
+     this.spySelectedPricedItems();     
   }
 
   ngOnInit() {
@@ -507,15 +507,9 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
-    let summarySelected = new TakeoffSummaryModel();
-    this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      summarySelected = x;
-    });
-    sendQuoteModel.summaryView = summarySelected;
+    sendQuoteModel.summaryView = this.takeoffSummaryModel; 
     this.summaryFacade.sendQuoteRequest(sendQuoteModel);
-
     // Maybe we should listen to success and add a spinner?
-
     this.closeSendQuotePanel();
 
     this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
@@ -588,6 +582,21 @@ export class PricedItemsComponent implements OnDestroy {
 
   debug() {
     console.table(this.dataGrid.instance.getDataSource().items());
+  }
+
+  spySelectedPricedItems() {
+    this.summaryFacade.selectedPricedItems$.pipe(
+      watch('selectedPricedItems', 500),
+      takeWhile(() => this.alive)).subscribe(pi => {
+        if (pi) {
+          this.takeoffSummaryModel = pi;
+          this.selectedPricedItems = pi.pricedItems;
+        }
+        else {
+          this.takeoffSummaryModel = new TakeoffSummaryModel();
+          this.selectedPricedItems = new Array<PricedItem>();
+        }
+      }); 
   }
 
   ngOnDestroy() {
