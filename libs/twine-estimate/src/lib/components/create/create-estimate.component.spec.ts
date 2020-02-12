@@ -15,7 +15,7 @@ import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
-fdescribe('CreateEstimateComponent', () => {
+describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 

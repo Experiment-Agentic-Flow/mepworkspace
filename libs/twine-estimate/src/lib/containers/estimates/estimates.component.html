@@ -36,10 +36,12 @@
             (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
             <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
           </div>
-          <div id="estimate-name" style="width: 60%;"(keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+          <div id="estimate-name" style="width: 60%;" class="useEllipses" [title]="est.name"
+            (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
             {{est.name}}
           </div>
-          <div id="estimate-owner" style="width: 20%" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+          <div id="estimate-owner" style="width: 20%" class="useEllipses" [title]="est.lastModifiedBy"
+            (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
             {{est.lastModifiedBy}}
           </div>
           <div id="last-modified-estimate" style="width: 20%" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
