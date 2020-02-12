@@ -1,1 +1,10 @@
-<p>estimate-cl-item-row works!</p>
+
+  <div class="row cl-item-row"  tabindex="0" style="height:40px;align-items: center; font-size: 14px;" (click)="selectedItems()">
+    <div class="col" style="height: 12px;
+    padding-left: 18px;">
+      <i class="ticons ticons-wb_cloudy"></i>
+    </div>
+    <div class="col">{{item?.code}}</div>
+    <div class="col">{{item?.name}}</div>
+    <div class="col">{{item?.unit}}</div>       
+  </div>
