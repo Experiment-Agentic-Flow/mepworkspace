@@ -6,7 +6,7 @@
       <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" class="col-auto text-center " id="ExpandCollapseIcon"
         [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
         (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
-        (keypress)="onKeyPressWbsRowControl($event)" [tabindex]="!isDisabled ? 0 : -1">
+        (keypress)="onKeyPressWbsRowControl($event)">
         <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
           style="font-size: 24px; color: #6A6976; cursor: pointer;"></i>
       </div>
@@ -17,6 +17,6 @@
   </div>
   <div class="col wbs-code-description text-truncate" [title]="wbs?.wbs?.wbsType?.name"
     [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
-    {{ wbs?.wbs?.code }} - {{ wbs?.wbs?.wbsType?.name }}
+    {{ wbs?.wbs?.code }} - {{ wbs?.wbs?.name }}
   </div>
 </div>
