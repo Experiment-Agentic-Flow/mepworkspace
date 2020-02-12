@@ -14,8 +14,8 @@
         [disabled]="disabled" [title]="title" [readonly]="isReadOnly" (keydown)="onKeyDown($event)"
         (keyup)="onKeyUp($event)" (click)="onFocus()" (focus)="onFocus()" (focusout)="onFocusOut()" autocomplete="off"
         [style.background-color]="liveBackgroundColor" [style.color]="liveColor" />
-    <div *ngIf="textInput.hasError && isBubbleErrorToolTip"
-        style="cursor: pointer; padding-right: 16px; padding-top: 4px">
+    <div *ngIf="textInput.hasError && isBubbleErrorToolTip" class="bubble-error"
+        [style.padding-right]="(rightIcon)? '8px' : '16px'">
         <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
             (mouseover)="textInput.hoverErrorIcon = true;" (mouseout)="textInput.hoverErrorIcon = false;"></i>
     </div>

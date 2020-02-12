@@ -299,7 +299,7 @@
         {{ (selectedPricedItems$ | async)?.length > 0 ? "Download Selected Items" : "Download BOM" }}
       </button>
 
-      <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center"></mep-apply-discount>
+      <mep-apply-discount *ngIf="allowEditing$ | async" class="align-self-center" [selectedPricedItemsList]="selectedPricedItems"></mep-apply-discount>
 
       <button id="send-quote-button" class="t-button --small specialty-color" (click)="showSendGroupPanel()"
         *ngIf="(selectedPricedItems$ | async)?.length > 0">
