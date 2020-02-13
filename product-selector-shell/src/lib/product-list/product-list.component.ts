@@ -47,7 +47,7 @@ export class ProductListComponent implements OnInit {
   editProduct: Product;
 
   showLoadingScreen = false;
-  firstTimeEdit = true;
+  firstTimeEditProperty = { firstTimeEdit: true };
   stepToIncreaseScroll = 0;
   scrollH = 0;
   properties: {
@@ -133,56 +133,27 @@ export class ProductListComponent implements OnInit {
   /**
    * Preselect first Element in Edit Mode
    */
-  preselectFirstElementInEditMode() {
-    if (
-      this.editProduct &&
-      this.firstTimeEdit &&
-      this.dataGrid &&
-      this.dataGrid.instance
-    ) {
-      const indx = this.dataGrid.instance.getRowIndexByKey(this.editProduct.id);
+  preselectFirstElementInEditMode(event: any) {
+    if (this.editProduct && this.firstTimeEditProperty.firstTimeEdit) {
+      const indx = event.component.getRowIndexByKey(this.editProduct.id);
+      const preselectedRow = event.component.getRowElement(indx);
+      const preselectedRowToScroll = event.component.getRowElement(indx + 3);
 
-      if (indx >= 0) {
-        // if (indx > this.dataGrid.instance.getVisibleRows().length - 7) {
-        this.scrollH = this.scrollH + this.stepToIncreaseScroll;
-        //   alert('z');
-        // }
-        //   setTimeout(() => {
-        const rest =
-          this.dataGrid.instance.getRowIndexByKey(this.editProduct.id) % 7;
-        // alert(rest);
-        if (rest < 4) {
-          this.scrollH = this.scrollH - (3 - rest) * 80;
-        } else if (rest > 4) {
-          this.scrollH = this.scrollH + Math.abs(3 - rest) * 80;
+      this.selectedRowItem = preselectedRow[0];
+      this.dispatchSelectedElement(this.editProduct);
+      this.selectedRowItem.classList.add(util.selectedItemCss);
+      this.firstTimeEditProperty.firstTimeEdit = false;
+      setTimeout(() => {
+        if (preselectedRowToScroll) {
+          event.component
+            .getScrollable()
+            .scrollToElement(preselectedRowToScroll);
         } else {
-          this.scrollH = this.scrollH + 80;
+          event.component.getScrollable().scrollToElement(preselectedRow);
         }
-        this.dataGrid.instance.getScrollable().scrollTo(this.scrollH);
-        //    }, 600);
-        // set correct position
-
-        this.selectedRowItem = this.dataGrid.instance.getRowElement(indx)[0];
-        this.dispatchSelectedElement(this.editProduct);
-        this.selectedRowItem.classList.add(util.selectedItemCss);
-        this.firstTimeEdit = false;
-        //  }, 1000);
-      } else {
-        setTimeout(() => {
-          this.scrollH = this.scrollH + this.stepToIncreaseScroll;
-          const scrollable = this.dataGrid.instance.getScrollable();
-          scrollable.scrollTo(this.scrollH);
-        }, 1000);
-      }
+      }, 0);
     }
   }
-
-  // scroll() {
-  //   this.scrollH = this.scrollH + this.ste;
-  //   const scrollable = this.dataGrid.instance.getScrollable();
-  //   scrollable.scrollTo(this.scrollH);
-  // }
-
   /**
    * Dispatch selected element
    */
@@ -200,10 +171,9 @@ export class ProductListComponent implements OnInit {
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
       const enableToLoadProducts =
-        !UserConfig.trimbleIdEditMode ||
-        !this.firstTimeEdit ||
+        !this.firstTimeEditProperty.firstTimeEdit ||
         !this.editProduct ||
-        (this.firstTimeEdit &&
+        (this.firstTimeEditProperty.firstTimeEdit &&
           this.editProduct &&
           store.selectedDiameter !== undefined);
 
@@ -215,6 +185,9 @@ export class ProductListComponent implements OnInit {
           store.selectedDiameter,
           store.searchedWord,
           this.manufacturersList,
+          this.editProduct,
+          this.firstTimeEditProperty,
+          this.getParsedProducts,
           true
         );
         if (this.dataGrid && this.dataGrid.instance) {
@@ -234,46 +207,87 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: number,
     searchedWord: string,
     manufacturersList: Manufacturer[],
+    editProd: Product,
+    firstTimeEditProperty: any,
+    getParsedProducts: any,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
       key: 'id',
-      load() {
-        return dataService
-          .getProductListWithPagination(
+      async load() {
+        let entities = new Array<Product>();
+        if (editProd && firstTimeEditProperty.firstTimeEdit) {
+          let index = -1;
+          while (index < 0) {
+            const entitiesResulted = await getParsedProducts(
+              dataService,
+              selectedCategory,
+              selectedManufacturers,
+              selectedDiameter,
+              searchedWord,
+              manufacturersList,
+              resetPage
+            );
+
+            index = entitiesResulted.findIndex(
+              entity => entity.id === editProd.id
+            );
+
+            entities = entities.concat(entitiesResulted);
+            resetPage = false;
+          }
+        } else {
+          const entitiesResulted = await getParsedProducts(
+            dataService,
             selectedCategory,
             selectedManufacturers,
             selectedDiameter,
             searchedWord,
+            manufacturersList,
             resetPage
-          )
-          .toPromise()
-          .then(productsQueryResults => {
-            resetPage = false;
-            let entities = new Array<Product>();
-            if (
-              productsQueryResults &&
-              productsQueryResults.data &&
-              productsQueryResults.data.length > 0
-            ) {
-              entities = ProductHelper.parseEntities(
-                productsQueryResults.data,
-                manufacturersList,
-                dataService
-              );
-            }
-            store.dispatch(
-              fromPSShellAction.loadProductsSuccess({
-                lastLoadedProducts: entities
-              })
-            );
-            return entities;
+          );
+
+          entities = entities.concat(entitiesResulted);
+          resetPage = false;
+        }
+        store.dispatch(
+          fromPSShellAction.loadProductsSuccess({
+            lastLoadedProducts: entities
           })
-          .catch(error => {
-            store.dispatch(fromPSShellAction.displayError({ newError: error }));
-          });
+        );
+        return entities;
       }
     });
+  }
+
+  private async getParsedProducts(
+    dataService: DataAccessMsdsService,
+    selectedCategory: string[],
+    selectedManufacturers: string[],
+    selectedDiameter: number,
+    searchedWord: string,
+    manufacturersList: Manufacturer[],
+    resetPage: boolean
+  ) {
+    const result = await dataService
+      .getProductListWithPagination(
+        selectedCategory,
+        selectedManufacturers,
+        selectedDiameter,
+        searchedWord,
+        resetPage
+      )
+      .toPromise();
+
+    let entitiesResulted = new Array<util.Product>();
+    if (result && result.data && result.data.length > 0) {
+      entitiesResulted = ProductHelper.parseEntities(
+        result.data,
+        manufacturersList,
+        dataService
+      );
+    }
+    return entitiesResulted;
   }
 }
