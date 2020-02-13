@@ -30,13 +30,12 @@
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6  h-100 pr-2 scroll-bar-wrap">
-            <div class="card h-100 mw-100 scroll-box">
-              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
-              </hcworkspace-estimate-wbs-item-container>
+            <div class="card h-100 mw-100 scroll-box rounded-0 card-border">
+              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId"></hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
           <div class="col-6 h-100 pl-2 scroll-bar-wrap">
-            <div *ngIf="selectedCostLibraryItems.length > 0" class="card h-100 mw-100 scroll-box">
+            <div *ngIf="selectedCostLibraryItems.length > 0" class="card h-100 mw-100 scroll-box rounded-0 card-border">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems" [item]="item">
               </hcworkspace-estimate-cl-item-row>
             </div>

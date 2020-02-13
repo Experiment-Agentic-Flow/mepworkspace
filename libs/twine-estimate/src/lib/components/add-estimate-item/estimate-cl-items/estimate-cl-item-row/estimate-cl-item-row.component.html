@@ -1,12 +1,12 @@
-<div class="row cl-item-row" tabindex="0" style="height:40px;align-items: center; font-size: 14px;"
-  (click)="selectedItems()">
-  <div class="col-auto pl-4" style="height: 12px;">
-    <i class="ticons ticons-wb_cloudy"></i>
+<div class="row cl-item-row cursor-pointer align-items-center" style="height: 40px" tabindex="0"
+  (click)="selectedItems()" (keyup)="onKeyupSelectedItems($event)">
+  <div class="col-auto pl-4 pr-3" style="height: 12px;">
+    <i class="ticons ticons-wb_cloudy" style="font-size: 15px; color:#363545;"></i>
   </div>
-  <div class="col-auto" style="width: calc(100% - 32px);">
-    <div class="row">
-      <div class="col-3 pl-2 text-truncate" [title]="item?.code">{{item?.code}}</div>
-      <div class="col-7 pl-2 text-truncate" [title]="item?.description">{{item?.description}}</div>
+  <div class="col" style="width: calc(100% - 32px);">
+    <div class="row cl-item-text">
+      <div class="col-2 pl-2 pr-2 text-truncate" [title]="item?.code">{{item?.code}}</div>
+      <div class="col-8 pl-2 pr-2 text-truncate" [title]="item?.description">{{item?.description}}</div>
       <div class="col-2 pl-2 text-truncate" [title]="item?.takeOffUnit">{{item?.takeOffUnit}}</div>
     </div>
   </div>
