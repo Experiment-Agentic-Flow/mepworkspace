@@ -1,11 +1,12 @@
 @import '../../styles/colors';
+@import '../../styles/font.scss';
 
 .info-box {
   display: flex;
   flex-direction: column;
   color: #363545;
   background-color: #F3F3F7;
-  font-family: "Open Sans";
+  font-family: $primary-font;
   font-size: 12px;
   text-align: left;
   padding: 16px;
