@@ -88,10 +88,10 @@ export class ElementSelectorShellComponent implements OnInit {
    * Loads edit component
    */
   loadEditComponent() {
-    if (UserConfig.TrimbleIdEditMode) {
+    if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
-          id: UserConfig.TrimbleIdEditMode
+          id: UserConfig.TrimbleIdForEdit
         })
       );
     } else {
@@ -155,7 +155,7 @@ export class ElementSelectorShellComponent implements OnInit {
    * set input name for primary button
    */
   private setPrimaryButtonText() {
-    if (UserConfig.TrimbleIdEditMode) {
+    if (UserConfig.TrimbleIdForEdit) {
       this.primaryButtonTextName = 'edit';
     } else {
       if (UserConfig.Category === UserConfig.PipesCategory) {
