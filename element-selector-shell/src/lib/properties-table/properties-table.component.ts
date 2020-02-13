@@ -55,6 +55,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   // edit mode
   private initialPreselection = false;
+  private countPreselect = 0;
   private editcomponentId: any;
   private editElement: any;
 
@@ -140,6 +141,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     if (!this.initialPreselection) {
       return;
     }
+
     const renderedItems: Array<util.SelectableItem> = event.component.option(
       'items'
     );
@@ -147,9 +149,15 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       'dataSource'
     );
 
-    // if the rendered items lenght doesn't match tthe datasource length
+    // in the datasource or the renderedItems are not available yet return
+    if (!dataSource || !renderedItems) {
+      return;
+    }
+
+    // if the rendered items lenght doesn't match the datasource length
     // it means that not all the elements in the list are rendred yet
     if (renderedItems.length !== dataSource.length) {
+      event.component.scrollTo(dataSource.length);
       return;
     }
 
@@ -175,11 +183,18 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
 
+    // select element
     event.component.selectItem(propertyListIndex);
 
+    // scroll to element if the list is longer
+    event.component.scrollToItem(propertyListIndex);
+
+    // increase this count to know when all the lists finish the preselection done
+    this.countPreselect++;
+
     // set preselection boolean to false
-    // if all the selectable properties lists have preselection
-    if (propertyIndex === Object.keys(this.selectableProperties).length - 1) {
+    // if all the selectable properties lists finished preselection
+    if (this.countPreselect === Object.keys(this.selectableProperties).length) {
       this.initialPreselection = false;
     }
   }
