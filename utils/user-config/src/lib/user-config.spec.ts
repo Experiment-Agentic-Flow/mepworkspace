@@ -96,7 +96,7 @@ describe('UserConfig', () => {
         expect(UserConfig.Region).toBe(region);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.Language).toBe(language);
-        expect(UserConfig.TrimbleIdEditMode).toBe(trimbleId);
+        expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.Category).toBe(category);
         expect(resultObjectName).toBe(resultObject);
       }

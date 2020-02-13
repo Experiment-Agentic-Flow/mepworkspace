@@ -7,7 +7,7 @@ import { Injectable } from '@angular/core';
 @Injectable()
 export class UserConfig {
   private static stringEmpty = '';
-  private static trimbleIdEditMode = UserConfig.stringEmpty;
+  private static trimbleIdForEdit = UserConfig.stringEmpty;
   private static region = UserConfig.stringEmpty;
   private static category = UserConfig.stringEmpty;
   private static accessToken = UserConfig.stringEmpty;
@@ -21,8 +21,8 @@ export class UserConfig {
     return UserConfig.stringEmpty;
   }
 
-  static get TrimbleIdEditMode(): string {
-    return UserConfig.trimbleIdEditMode;
+  static get TrimbleIdForEdit(): string {
+    return UserConfig.trimbleIdForEdit;
   }
 
   static get Region(): string {
@@ -86,7 +86,7 @@ export class UserConfig {
       this.language = window[this.inputObjectName][languageWPF]
         ? window[this.inputObjectName][languageWPF]
         : undefined;
-      this.trimbleIdEditMode = window[this.inputObjectName][trimbleIdWPF]
+      this.trimbleIdForEdit = window[this.inputObjectName][trimbleIdWPF]
         ? window[this.inputObjectName][trimbleIdWPF]
         : undefined;
       this.category =
@@ -99,7 +99,7 @@ export class UserConfig {
       this.region = undefined;
       this.resultBoundObjectName = undefined;
       this.language = undefined;
-      this.trimbleIdEditMode = undefined;
+      this.trimbleIdForEdit = undefined;
     }
     return this.resultBoundObjectName;
   }
