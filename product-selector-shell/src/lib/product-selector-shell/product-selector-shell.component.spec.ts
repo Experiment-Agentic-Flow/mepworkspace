@@ -117,7 +117,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue('test');
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue('test');
 
     (component as any).setPrimaryButtonText();
 
@@ -125,7 +125,7 @@ describe('ProductSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue(null);
+    spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(null);
 
     (component as any).setPrimaryButtonText();
 
