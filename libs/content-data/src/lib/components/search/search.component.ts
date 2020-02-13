@@ -34,7 +34,6 @@ export class SearchComponent implements OnInit {
   spySearchPopupVisible() {
     this.contentDataService.searchItemStatus$
       .pipe(
-        watch('Search Item Popup Visible', 500),
         takeWhile(() => this.alive)
       )
       .subscribe(searchPopupVisible => {
