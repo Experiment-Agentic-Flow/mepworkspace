@@ -208,7 +208,7 @@ describe('Takeoff Reducer', () => {
       expect(newState.newRun).toBeTruthy(true);
       expect(newState.newRun.secondaryPayload.quantity).toBe(0);
 
-      const updateAction = new UpdateNewRunQuantity(50);
+      const updateAction = new UpdateNewRunQuantity(50, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
       expect(newResult.newRun.secondaryPayload.quantity).toBe(50);
     });

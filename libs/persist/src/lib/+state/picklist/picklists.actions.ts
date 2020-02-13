@@ -41,7 +41,7 @@ export enum PicklistsActionTypes {
   CustomSizeAdded = "[Picklists] CustomSizeAdded",
   CustomSizeError = "[Picklists] CustomSizeError",
   CreateNewJobItem = "[Picklists] CreateNewJobItem",
-  StartSpinnerForGettingPricing = "[Picklists] StartSpinnerForGettingPricing"
+  StartGettingPricing = "[Picklists] StartGettingPricing"
 }
 
 //Begin load systems and picklists
@@ -217,8 +217,8 @@ export class CustomSizeError implements Action {
   constructor(public payload: any) {}
 }
 
-export class StartSpinnerForGettingPricing implements Action {
-  readonly type = PicklistsActionTypes.StartSpinnerForGettingPricing;
+export class StartGettingPricing implements Action {
+  readonly type = PicklistsActionTypes.StartGettingPricing;
   constructor() {}
 }
 
@@ -255,7 +255,7 @@ export type PicklistsAction =
   | CustomSizeAdded
   | CreateNewJobItem
   | CustomSizeError
-  | StartSpinnerForGettingPricing;
+  | StartGettingPricing;
 
 export const fromPicklistsActionsTypes = {
   LoadPicklists,
@@ -290,7 +290,7 @@ export const fromPicklistsActionsTypes = {
   CustomSizeAdded,
   CreateNewJobItem,
   CustomSizeError,
-  StartSpinnerForGettingPricing
+  StartGettingPricing: StartGettingPricing
 
 }
 
