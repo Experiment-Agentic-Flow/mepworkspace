@@ -19,6 +19,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('takeOffTitle', { static: false }) takeOffTitle: ElementRef;
   // @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
+  @ViewChild('costLibraryComboBox', { static: false }) costLibraryComboBox: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
@@ -111,9 +112,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.costLibraryFacade.loadAll();
-    this.loaded = true;
+    // this.systemWbsesFacade.loadAllSystemWbses();
+    // this.costLibraryFacade.loadAll();
+    // this.loaded = true;
+    setTimeout(() => {
+      let button = document.getElementById('addEstimateItemCostLibrariesButton');
+      if (button) {
+        button.focus();
+      }
+    }, 0);
   }
 
   clear() {
