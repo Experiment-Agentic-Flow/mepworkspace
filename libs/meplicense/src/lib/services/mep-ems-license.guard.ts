@@ -42,12 +42,15 @@ export class MepEmsLicenseGuard implements CanActivate {
   waitForValidation(): Observable<boolean | UrlTree> {
     return this.appApi.validationComplete$.pipe(
       filter(complete => complete),
-      withLatestFrom(this.appApi.licenseValid$, this.appApi.customer$),
+      withLatestFrom(this.appApi.licenseValid$, this.appApi.customer$, this.appApi.sessionAcquired$),
       watch('license validation', 60),
-      switchMap( ([complete, valid, customer]) => {
-        if (valid) {
+      switchMap( ([complete, valid, customer, sessionAcq]) => {
+        if (valid && !sessionAcq) {
           this.appApi.getSession();
           return this.waitForSession();
+        }
+        else if(valid && sessionAcq) {
+          return of(true)
         }
         else {
           return this.buildTree();
@@ -61,8 +64,11 @@ export class MepEmsLicenseGuard implements CanActivate {
     return this.appApi.customerClaimAcquired$.pipe(
       watch('wait for customer claim', 60),
       filter(acquired => acquired),
-      withLatestFrom(this.appApi.licenseLoaded$, this.appApi.customer$),
-      switchMap(([acquired, loaded, customer]) => {
+      withLatestFrom(this.appApi.licenseLoaded$, this.appApi.customer$, this.appApi.licenseValid$),
+      switchMap(([acquired, loaded, customer, valid]) => {
+        if (valid) {
+          return this.waitForValidation();
+        }
         if (loaded) {
           this.appApi.validate();
           return this.waitForValidation();
@@ -76,7 +82,7 @@ export class MepEmsLicenseGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    this.appApi.clearSession();
+    //this.appApi.clearSession();
     return this.waitForCustomerClaim();
   }
 
