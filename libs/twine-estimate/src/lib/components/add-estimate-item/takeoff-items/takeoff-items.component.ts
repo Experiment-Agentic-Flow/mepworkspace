@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit,Input,Output,EventEmitter } from '@angular/core';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
   selector: 'hcworkspace-takeoff-items',
@@ -7,9 +8,14 @@ import { Component, OnInit } from '@angular/core';
 })
 export class TakeoffItemsComponent implements OnInit {
 
+  @Input() item: ItemDto;
+  @Output() takeOffItemRemoveEvent = new EventEmitter<ItemDto>();
   constructor() { }
 
   ngOnInit() {
   }
 
+  removeTakeOffItem(item:ItemDto){
+    this.takeOffItemRemoveEvent.emit(item);
+  }
 }
