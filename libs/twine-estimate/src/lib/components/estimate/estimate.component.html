@@ -6,6 +6,13 @@
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
     </div>
+
+    <div class="row estimate-tab-row">
+      <div class="col-3 estimate-tab rounded-top" style="background-color: white; height: 30px;">
+        <div *ngFor="let est of estimates" class="h-100 w-100">{{est.name}}</div>
+      </div>
+    </div>
+
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       #estimateAddItemPopup>
       <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()"
