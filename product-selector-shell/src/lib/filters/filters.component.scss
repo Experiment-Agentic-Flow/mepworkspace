@@ -229,6 +229,29 @@
       }
     }
   }
+
+  .reset-filters-button {
+    background-color: $col_gray_2;
+    border: 0;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    color: $col_trimble_gray;
+    width: 80px;
+    height: 24px;
+    font-family: 'Segoe UI';
+    margin-top: 30px;
+    &:hover {
+      background-color: $col_gray_1;
+    }
+    &:active {
+      background-color: $col_gray_4;
+      border-color: inherit;
+    }
+    &:focus {
+      outline: 0;
+    }
+  }
 }
 
 ::ng-deep .dx-overlay-wrapper {
