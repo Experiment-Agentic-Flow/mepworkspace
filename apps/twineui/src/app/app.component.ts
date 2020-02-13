@@ -121,12 +121,6 @@ export class AppComponent implements OnInit {
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
     ];
 
-    this.featureMenuItems = [
-      // TODO: LOC Estimates
-      // TODO: Use a unique estimate icon
-      { text: 'Estimates', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' }
-    ];
-
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
     ];
@@ -143,6 +137,15 @@ export class AppComponent implements OnInit {
       .subscribe(() => {
         this.loadMenuItems();
       });
+
+    this.featureFacade.featureFlagData$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(data => {
+      // Right way?
+      if (data["Twine_Estimate"]) {
+        this.loadFeatureMenuItems();
+      }
+    });
   }
 
   ngOnDestroy() {
@@ -158,6 +161,13 @@ export class AppComponent implements OnInit {
       //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
       { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: 'Twine_Estimate' },
       //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
+    ];
+  }
+
+  loadFeatureMenuItems() {
+    this.featureMenuItems = [
+      // TODO: Use a unique estimate icon
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' }
     ];
   }
 
