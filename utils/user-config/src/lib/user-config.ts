@@ -63,7 +63,7 @@ export class UserConfig {
       this.region = undefined;
       this.resultBoundObjectName = undefined;
       this.language = undefined;
-      this.trimbleIdEditMode = '05b5ef6a-0c7e-4b8e-9500-f3c05f77326f';
+      this.trimbleIdEditMode = undefined;
     }
     return this.resultBoundObjectName;
   }
