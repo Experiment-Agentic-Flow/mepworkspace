@@ -12,10 +12,11 @@
         <div class="row pb-3">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
-            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
-              [selectedValue]="selectedCostLibraryId" (onItem)="estimateCostLibraryChanged($event)" height="24px"
-              width="100%" menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" itemFontSize="12px"
-              [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
+            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
+              [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
+              (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="100%"
+              menuHeight="187px" fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'"
+              iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
@@ -30,13 +31,30 @@
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6  h-100 pr-2 scroll-bar-wrap">
             <div class="card h-100 mw-100 scroll-box">
-              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId"></hcworkspace-estimate-wbs-item-container>
+              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
+              </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
           <div class="col-6 h-100 pl-2 scroll-bar-wrap">
-            <div class="card h-100 mw-100 scroll-box">
+            <div *ngIf="selectedCostLibraryItems.length > 0" class="card h-100 mw-100 scroll-box">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems" [item]="item">
               </hcworkspace-estimate-cl-item-row>
+            </div>
+            <div *ngIf="selectedCostLibraryItems.length <= 0" class="card h-100 mw-100">
+              <div class="row h-100" style="margin: 75px; align-items: center;">
+                <div class="col-auto">
+                  <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
+                    inline="true"></mat-icon>
+                </div>
+                <div class="col m-2">
+                  <div class="row">
+                    <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsSelected')}}</div>
+                  </div>
+                  <div class="row">
+                    <div class="nocl-item-text" style="font-size: 14px">{{tl('itemsSelectGuide')}}</div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
