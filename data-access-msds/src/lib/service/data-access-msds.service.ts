@@ -586,10 +586,10 @@ export class DataAccessMsdsService {
    */
   private getHttpHeadersWithBearer(): HttpHeaders {
     let headers = new HttpHeaders();
-    if (UserConfig.accessToken) {
+    if (UserConfig.AccessToken) {
       headers = headers.set(
         'Authorization',
-        `Bearer ${UserConfig.accessToken}`
+        `Bearer ${UserConfig.AccessToken}`
       );
     }
     return headers;
