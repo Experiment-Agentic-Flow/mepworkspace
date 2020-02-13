@@ -391,7 +391,7 @@
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
       "para1": "nl - TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
-      "label": "nl - Type \"delete\" to confirm",
+      "label": "nl - Type \"nl - delete\" to confirm",
       "success": "nl - Estimate successfully deleted"
     },
     "createEstimate": {
