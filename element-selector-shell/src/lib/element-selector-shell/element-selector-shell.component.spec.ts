@@ -180,7 +180,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button with value', () => {
-    UserConfig.trimbleIdEditMode = 'test';
+    spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue('test');
 
     (component as any).setPrimaryButtonText();
 
@@ -188,7 +188,7 @@ describe('ElementSelectorShellComponent', () => {
   });
 
   it('check primary text button without value', () => {
-    UserConfig.trimbleIdEditMode = null;
+    spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue(null);
 
     (component as any).setPrimaryButtonText();
 
@@ -198,8 +198,8 @@ describe('ElementSelectorShellComponent', () => {
   using
     .cases([null, 'flowpath', 'draw'], [null, null, 'place'])
     .it('1', (trimbleID, category, expectedResult) => {
-      UserConfig.trimbleIdEditMode = trimbleID;
-      UserConfig.category = category;
+      spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue(trimbleID);
+      spyOnProperty(UserConfig, 'Category').and.returnValue(category);
 
       (component as any).setPrimaryButtonText();
 
@@ -240,7 +240,8 @@ describe('ElementSelectorShellComponent', () => {
       [null, actions.initializeFilters({ editComponent: null })]
     )
     .it('loadEditComponent', (trimbleId, parameterToHaveBeenCalledWith) => {
-      UserConfig.trimbleIdEditMode = trimbleId;
+      spyOnProperty(UserConfig, 'TrimbleIdEditMode').and.returnValue(trimbleId);
+
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(
         () => {}
       );

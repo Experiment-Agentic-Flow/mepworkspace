@@ -87,7 +87,7 @@ export class FiltersComponent implements OnInit {
                 return f.id === fitting;
               }) || this.categories[0];
 
-            if (UserConfig.pipesCategory === fitting) {
+            if (UserConfig.PipesCategory === fitting) {
               this.isFitting = false;
             }
           }

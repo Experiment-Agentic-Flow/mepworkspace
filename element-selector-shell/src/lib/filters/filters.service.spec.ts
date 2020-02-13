@@ -42,7 +42,7 @@ describe('FiltersService', () => {
     .it(
       'load categories',
       (userCategory, setUserCategory, expectedCategories) => {
-        UserConfig.category = userCategory;
+        spyOnProperty(UserConfig, 'Category').and.returnValue(userCategory);
 
         service.loadCategories().subscribe(loadedCategories => {
           expect(loadedCategories.categoriesList.length).toBe(
