@@ -8,7 +8,7 @@
     attr.data-toggle="{{disabled? '' : 'dropdown'}}">
     <text-input id="{{id}}Input" [textInput]="textInput" [disabled]="disabled" [divHeight]="inputDivHeight" [divWidth]="width"
       [maxLength]="maxLength" [isCssMedium]="overrideCss" [isCssNoBorder]="isCssNoBorder" [placeHolder]="placeHolder"
-      [title]="title" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
+      [title]="textInput.value" [icon]="icon" [iconIsMaterial]="iconIsMaterial" [rightIcon]="rightIcon"
       [rightIconIsMaterial]="rightIconIsMaterial" [iconSize]="iconSize" [escapeKeyReverts]="escapeKeyReverts"
       (rightIconClick)="onRightIconClick()" (keyup)="onKeyUp($event)" [isBubbleErrorToolTip]="isBubbleErrorToolTip">
       <!-- Don't use TI's label-->
