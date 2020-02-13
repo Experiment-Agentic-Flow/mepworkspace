@@ -6,16 +6,52 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class UserConfig {
-  static stringEmpty = '';
-  static trimbleIdEditMode = UserConfig.stringEmpty;
-  static region = UserConfig.stringEmpty;
-  static category = UserConfig.stringEmpty;
-  static accessToken = UserConfig.stringEmpty;
-  static language = UserConfig.stringEmpty;
-  static inputObjectName = UserConfig.stringEmpty;
-  static resultBoundObjectName: string;
+  private static stringEmpty = '';
+  private static trimbleIdForEdit = UserConfig.stringEmpty;
+  private static region = UserConfig.stringEmpty;
+  private static category = UserConfig.stringEmpty;
+  private static accessToken = UserConfig.stringEmpty;
+  private static language = UserConfig.stringEmpty;
+  private static inputObjectName = UserConfig.stringEmpty;
+  private static resultBoundObjectName: string;
 
-  static readonly pipesCategory = 'flowpath';
+  private static readonly pipesCategory = 'flowpath';
+
+  static get StringEmpty(): string {
+    return UserConfig.stringEmpty;
+  }
+
+  static get TrimbleIdForEdit(): string {
+    return UserConfig.trimbleIdForEdit;
+  }
+
+  static get Region(): string {
+    return UserConfig.region;
+  }
+
+  static get Category(): string {
+    return UserConfig.category;
+  }
+
+  static get AccessToken(): string {
+    return UserConfig.accessToken;
+  }
+
+  static get Language(): string {
+    return UserConfig.language;
+  }
+
+  static get InputObjectName(): string {
+    return UserConfig.inputObjectName;
+  }
+
+  static get ResultBoundObjectName(): string {
+    return UserConfig.resultBoundObjectName;
+  }
+
+  static get PipesCategory(): string {
+    return UserConfig.pipesCategory;
+  }
 
   static setBoundObject(params: URL): string {
     const inputObjectParameter = 'input_object_name';
@@ -50,7 +86,7 @@ export class UserConfig {
       this.language = window[this.inputObjectName][languageWPF]
         ? window[this.inputObjectName][languageWPF]
         : undefined;
-      this.trimbleIdEditMode = window[this.inputObjectName][trimbleIdWPF]
+      this.trimbleIdForEdit = window[this.inputObjectName][trimbleIdWPF]
         ? window[this.inputObjectName][trimbleIdWPF]
         : undefined;
       this.category =
@@ -63,7 +99,7 @@ export class UserConfig {
       this.region = undefined;
       this.resultBoundObjectName = undefined;
       this.language = undefined;
-      this.trimbleIdEditMode = undefined;
+      this.trimbleIdForEdit = undefined;
     }
     return this.resultBoundObjectName;
   }
