@@ -4,7 +4,7 @@ import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/e
 import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
-import { LocalizationManager } from 'libs/twine-libraries/src/lib/common/localization/LocalizationManager';
+import { TranslocoService } from '@ngneat/transloco';
 import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
 
@@ -14,8 +14,6 @@ import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/sr
   styleUrls: ['./create-estimate.component.css']
 })
 export class CreateEstimateComponent {
-  getElementText = LocalizationManager.getElementText;
-
   consts = {
     name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
   };
@@ -31,7 +29,8 @@ export class CreateEstimateComponent {
   constructor(
     private readonly router: Router,
     private readonly estimateService: EstimateService,
-    private readonly unitService: UnitService
+    private readonly unitService: UnitService,
+    private readonly translation: TranslocoService
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
@@ -46,7 +45,7 @@ export class CreateEstimateComponent {
   private estimates: EstimateDto[];
 
   ngOnInit() {
-    this.untitled = LocalizationManager.getElementText('Untitled');
+    this.untitled = this.translation.translate('estimates.createEstimate.untitled');
 
     // TODO: Use forkJoin w/ estimateService
     this.estimates = this.estimateService.get();
@@ -130,9 +129,7 @@ export class CreateEstimateComponent {
     if (this.estimates && this.name.dirty) {
       const lower = this.name.value.toLocaleLowerCase();
       if (this.estimates.any(p => p.name.toLocaleLowerCase() === lower)) {
-        this.name.errorCode = 'nameAlreadyExists';
-        // TODO: Use this
-        //this.getElementText('DuplicateName');
+        this.name.errorCode = 'estimateAlreadyExists';
         return false;
       }
     }
@@ -140,7 +137,7 @@ export class CreateEstimateComponent {
   }
 
   //Assumption of project size field validation because its pretty similar to the project fields
-  private validateProjectSizeKey(): boolean {
+  validateProjectSizeKey(): boolean {
     if (this.size.hasChanges && this.size.value.length > 0) {
       // Allow digits, commas, periods only
       // TODO: LOC , and . for EU
