@@ -49,7 +49,7 @@ export class EstimatesComponent {
     // TODO: Use real one
     this.estimates = this.estimateService.get();
 
-    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
@@ -69,8 +69,12 @@ export class EstimatesComponent {
   sort(columnName: string) {
     this.sortColumn = columnName;
     this.sortAscending = !this.sortAscending;
-    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
+  }
+
+  private fmtSortIcon(): string {
+    return 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
   }
 
   private sortByColumn() {
