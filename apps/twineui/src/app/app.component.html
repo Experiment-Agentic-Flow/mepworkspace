@@ -72,7 +72,7 @@
           </div>
         </feature-toggle-provider> -->
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}"
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" id="{{item.id}}"
                 (click)="clickMenu(item.text)"
                 tabindex="0" (keyup)="onKeyMenu($event, item.text, item.link)"
                 [title]="isMenuExpanded ? '' : item.text">
