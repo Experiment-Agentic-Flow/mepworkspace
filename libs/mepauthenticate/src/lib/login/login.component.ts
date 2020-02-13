@@ -26,7 +26,9 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     // confirm the auth token is valid
 
-    this.credentialService.isSessionValid('').pipe().subscribe(response => {
+    this.credentialService.isSessionValid('').pipe(
+      takeWhile(() => this.alive)
+    ).subscribe(response => {
       if (response) {
         this.router.navigate(['']);
       }
