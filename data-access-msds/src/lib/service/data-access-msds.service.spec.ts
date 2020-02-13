@@ -432,27 +432,28 @@ describe('DataAccessMsdsService', () => {
   });
 
   it('getHttpHeadersWithBearer', () => {
-    UserConfig.accessToken = 'accessTokenTest';
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue('accessTokenTest');
     const userConfigAccesToken = new HttpHeaders();
     userConfigAccesToken.set(
       'Authorization',
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
 
     const resultHeaders = (service as any).getHttpHeadersWithBearer();
 
     expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
     expect(resultHeaders.lazyUpdate[0].value).toEqual(
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
   });
 
   it('getHttpHeadersWithBearerUndefined', () => {
-    UserConfig.accessToken = undefined;
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue(undefined);
+
     const userConfigAccesToken = new HttpHeaders();
     userConfigAccesToken.set(
       'Authorization',
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
 
     const resultHeaders = (service as any).getHttpHeadersWithBearer();
