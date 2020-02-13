@@ -172,7 +172,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         const newRun = {...state.newRun};
         newRun.primaryPayload = metrics ? metrics : newRun.primaryPayload;
         newRun.secondaryPayload = options ? { ...newRun.secondaryPayload, ...options } : newRun.secondaryPayload;
-        const valid = validateRun(newRun.secondaryPayload);
+        const valid = validateRun(newRun.secondaryPayload, action.isUkLicense);
 
         state = {
           ...state,
@@ -224,7 +224,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
         updatedRun.secondaryPayload.quantity = action.quantity;
         updatedRun.secondaryPayload.userQuantityEdit = false;
       }
-      const valid = validateRun(updatedRun.secondaryPayload);
+      const valid = validateRun(updatedRun.secondaryPayload, action.isUkLicense);
       state = {
         ...state,
         newRun: updatedRun,
@@ -237,10 +237,17 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
   return state;
 }
 
-function validateRun(run: AuditTrailRecord) {
+function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
   let valid = false;
-  if (run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId) {
-    valid = true;
+  const isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+
+  if(isUkLicense && isItemValid) {
+    //Luckins items are valid only after the price is fetched and unitPrice > 0
+    if (run.unitPrice > 0 || run.customItem) {
+      valid = true;
+    }
+  } else if (isItemValid) {
+      valid = true;
   }
   return valid;
 }
