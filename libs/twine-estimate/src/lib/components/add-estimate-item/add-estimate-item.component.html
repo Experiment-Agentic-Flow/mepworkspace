@@ -12,7 +12,7 @@
         <div class="row pb-3">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
-            <bs-combo-box [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
+            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [itemsSource]="costLibraries"
               [selectedValue]="selectedCostLibraryId" (onItem)="estimateCostLibraryChanged($event)" height="24px"
               width="100%" menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" itemFontSize="12px"
               [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
