@@ -7,6 +7,12 @@ export interface AuditView {
 }
 
 export class Takeoff {
+  sortOrder?: string;
+  userQuantityEdit?: boolean;
+  discountMultiplierManuallyChanged?: boolean;
+  unitLaborManuallyChanged?: boolean;
+  netPriceManuallyChanged?: boolean;
+  version?: number;
   catalog: string;
   changedLabor?: number;
   unit?: string;

@@ -9,7 +9,8 @@ export interface CreateJobItemModel
     unitPrice?: number;
     size: string;
     shortDescription: string;
-    fittingEntryId?: string;
+    fittingEntryId?: string;   
+    luckinsManufacturerName?: string; 
 }
 
 export class NewJobItemViewModel implements CreateJobItemModel {

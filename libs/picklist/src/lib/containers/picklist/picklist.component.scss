@@ -1,3 +1,5 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
 #txtSelectSystem {
   height: 27px;
   width: 706px;
@@ -21,7 +23,7 @@
 
 .page-module-titles {
   color: #3e3d4c;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 20px;
   font-weight: 600;
   line-height: 27px;
@@ -52,7 +54,7 @@
 #txtSystemPicklists {
   width: 542px;
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   line-height: 24px;
   margin: auto;
@@ -63,7 +65,7 @@
   height: 40px;
   width: 157px;
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   font-weight: 600;
   line-height: 19px;

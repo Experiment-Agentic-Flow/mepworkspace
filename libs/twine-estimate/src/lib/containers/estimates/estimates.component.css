@@ -1,11 +1,11 @@
-.column-heading-row {
+.column-header-row {
   white-space: nowrap;
   background-color: #F9F9FB;
   height: 56px;
 }
 
-.column-heading-cell {
-  color: #6A6976;
+.column-header-cell {
+  color: #363545;
   font-weight: 600;
   font-size: 14px;
 }
@@ -13,11 +13,13 @@
 .sort-arrow {
   padding-left: 16px;
   font-size: 24px;
-  /*color: #7B7A86;*/
+  color: #6A6976;
 }
 
 .est-row {
   height: 56px;
+  cursor: pointer;
+  font-size: 14px;
   border-bottom: solid 1px #D8D8D8;
 }
 
@@ -36,10 +38,38 @@
   min-height: 0;
 }
 
-/* TODO: Use better one */
-.est-scrollbar {
-  overflow-y: hidden;
-}
-.est-scrollbar:hover {
+.container {
   overflow-y: auto;
+  overflow-x: hidden;
+  max-width: 100%;
+  display: inline-block;
+  padding: 0px 0px 0px 0px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #f9f9fb;
+  width: 8px;
+  height: 8px;
+  border-width: 0px;
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #7b7a86;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #7b7a86;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
