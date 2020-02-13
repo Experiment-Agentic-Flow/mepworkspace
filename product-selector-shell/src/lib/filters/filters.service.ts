@@ -12,9 +12,9 @@ import {
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
-  pumpsCategories,
-  pumpCategory,
-  valvesCategories
+  pumpsSubcategories,
+  pumpBaseCategory,
+  valvesSubcategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
@@ -32,7 +32,9 @@ export class FiltersService {
 
   loadCategories(): Observable<Array<string>> {
     const categories =
-      UserConfig.Category === pumpCategory ? pumpsCategories : valvesCategories;
+      UserConfig.Category === pumpBaseCategory
+        ? pumpsSubcategories
+        : valvesSubcategories;
 
     return of(categories);
   }

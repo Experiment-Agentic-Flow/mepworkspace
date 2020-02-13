@@ -69,7 +69,7 @@ export class FiltersComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.Category === util.pumpCategory;
+    this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
     this.subscribeCategories();
     this.subscribeManufacturers();
