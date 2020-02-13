@@ -32,6 +32,12 @@ export class EstimateWbsItemRowComponent implements OnInit {
     }
   }
 
+  onKeyupRowClicked(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.rowClicked();
+    }
+  }
+
   onExpandOrCollapseClick() {
     this.wbs.isExpanded = !this.wbs.isExpanded;
   }

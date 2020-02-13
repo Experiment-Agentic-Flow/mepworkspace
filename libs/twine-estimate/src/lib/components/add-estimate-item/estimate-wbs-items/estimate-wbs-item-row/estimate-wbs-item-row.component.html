@@ -1,10 +1,10 @@
-<div class="row wbs-row align-items-center cursor-pointer" tabindex="-1" (click)="rowClicked()"
+<div class="row wbs-row align-items-center cursor-pointer" (click)="rowClicked()"
   [ngStyle]="{'margin-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px' }">
-  <div class="col h-100">
+  <div class="col h-100" [tabindex]="wbs?.children?.length > 0 ? -1 : 0" (keyup)="onKeyupRowClicked($event)">
     <div class="row h-100 align-items-center" [ngStyle]="{ 'background-color': backgroundColor }">
       <div class="col-auto pl-2 pr-3">
         <div class="row align-items-end">
-          <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" class="col-auto text-center "
+          <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" tabindex="0" class="col-auto text-center "
             id="ExpandCollapseIcon"
             [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
             (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
