@@ -56,7 +56,7 @@ export class ProductListComponent implements OnInit {
   }[];
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.Category === pumpCategory;
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
@@ -171,7 +171,7 @@ export class ProductListComponent implements OnInit {
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
       const enableToLoadProducts =
-        !UserConfig.trimbleIdEditMode ||
+        !UserConfig.TrimbleIdEditMode ||
         !this.firstTimeEdit ||
         !this.editProduct ||
         (this.firstTimeEdit &&

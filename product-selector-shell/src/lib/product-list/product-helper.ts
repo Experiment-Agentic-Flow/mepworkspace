@@ -50,7 +50,7 @@ export class ProductHelper {
     );
 
     const elementHasCorrectCategory =
-      UserConfig.category === util.pumpCategory
+      UserConfig.Category === util.pumpCategory
         ? util.pumpsCategories.includes(
             parsedEditProduct.category.toUpperCase()
           )
