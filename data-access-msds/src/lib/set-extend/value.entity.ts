@@ -3,14 +3,14 @@
  */
 
 export class Value {
+  // we need to keep the original value for filtering in MepSchema
   value: any;
+  // the display value will be the one showed in the UI and needs to be modified.
   displayValue: any;
   disabled = false;
   dictionary: Properties[] = [];
-  // TODO MMAR:Verify if this should be nullable
-  sortingValue?: any;
-  // TODO MMAR: Rename type to unit
-  type?: any;
+  sortingValue: any;
+  unit?: any;
 }
 
 export class Properties {
