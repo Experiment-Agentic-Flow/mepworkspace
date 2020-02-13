@@ -1,4 +1,5 @@
 export const environment = {
+  env: "dev",
   isUnitTestEnvironment: false,
   production: true,
   showToasts: false,
@@ -45,6 +46,6 @@ export const environment = {
   wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
 
   logRocketProjectId: "bnggrb/twine-localhost",
-  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
+  companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings"
 };
 ///log rocket account: vasistan account
