@@ -37,6 +37,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   leafWbsHierarchyId: string;
   private unsubscribe = new Subject<void>();
 
+  //---------for Drag and Drop---------
+  draggedData:ItemDto;
+  draggedDataList:ItemDto[]=[];
+
+  //-----------for Multiselect-----------
+  selectedIndexes:ItemDto[]=[];
+
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
 
   ngOnInit() {
@@ -135,6 +142,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.selectedCostLibraryItems = [];
     this.wbses = [];
     this.leafWbsHierarchyId = undefined;
+    this.draggedDataList=[];
+    this.draggedData=undefined;
   }
 
   estimateCostLibraryChanged(costLibraryId: string) {
@@ -229,5 +238,40 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onAddAttributes() {
     alert('Coming Soon....')
+  }
+
+  //---------for Drag and Drop---------
+  onDrag(item,action:string){
+    this.draggedData = item;
+    if(action=="Double_click"){
+      this.draggedDataList.push(this.draggedData);
+    }
+  }
+
+  drop(ev) {
+    ev.preventDefault();
+    this.draggedDataList.push(this.draggedData);
+  }
+
+  allowDrop(ev) {
+    ev.preventDefault();
+  }
+
+//-----------for Multiselect------------
+  public setRow(item) { 
+    if (this.selectedIndexes.indexOf(item) === -1) {
+      this.selectedIndexes.push(item);
+    }
+    else {
+      let index = this.selectedIndexes.indexOf(item);
+      this.selectedIndexes.splice(index, 1);
+    }
+  }
+
+  getRemovedTakeOffItem(item:ItemDto){
+    if(item){
+          let index=this.draggedDataList.indexOf(item);
+          this.draggedDataList.removeAtIndex(index);
+    }
   }
 }
