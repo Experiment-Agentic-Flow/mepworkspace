@@ -156,7 +156,7 @@ export class ProductDetailsComponent implements OnInit {
         }
       ]
     ];
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.Category === pumpCategory;
     this.productsStore
       .pipe(select(fromPSState.getSelectedProduct))
       .subscribe(selectedProduct => {
