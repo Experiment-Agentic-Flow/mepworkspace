@@ -38,16 +38,16 @@ describe('PicklistComponent', () => {
 
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <ItemService> {
-      saveSeedSystems(e) {},
-      publishPicklists(e) {},
-      saveSeedPicklists(e) {},
-      discardDirtyPicklists(e) {},
-      getFittingDetail(e) {},
-      partCheckUnique(e) {},
-      picklistNameCheckUnique(e) {},
-      picklistSentToUpdate(e) {},
-      systemsSentToUpdate(e) {},
+    itemStub = <any> {
+      saveSeedSystems() {},
+      publishPicklists() {},
+      saveSeedPicklists() {},
+      discardDirtyPicklists() {},
+      getFittingDetail() {},
+      partCheckUnique() {},
+      picklistNameCheckUnique() {},
+      picklistSentToUpdate() {},
+      systemsSentToUpdate() {},
       get onSystemsToUpdate() {return of() ;},
     };
 
@@ -99,9 +99,12 @@ describe('PicklistComponent', () => {
 
   it('should emit on discard wip', () => {
     spyOn(component.discardDirtyPicklists, 'emit');
+
+    component.selectedDiscriminator = Discriminator.US;
     component.onDiscarWIP();
     fixture.detectChanges();
-    expect(component.discardDirtyPicklists.emit).toHaveBeenCalled();
+
+    expect(component.discardDirtyPicklists.emit).toHaveBeenCalledWith(<any>{ discriminator: component.selectedDiscriminator });
   });
 
   it('should emit name unique', () => {
@@ -191,16 +194,17 @@ describe('PicklistComponent', () => {
       createdDate: null,
       modifiedDate: null,
       jobItem: false,
-      discriminator: null
+      discriminator: Discriminator.US
     }
     component.allpicklists = new Array<PickListViewModel>();
     component.allpicklists.push(foo);
+    component.selectedDiscriminator = Discriminator.US;
 
     spyOn(component.publishPicklists, 'emit');
     component.onPublishNUD();
 
     fixture.detectChanges();
-    expect(component.publishPicklists.emit).toHaveBeenCalled();
+    expect(component.publishPicklists.emit).toHaveBeenCalledWith(<any>{ discriminator: component.selectedDiscriminator });
   })
 
   it('should emit on form submit', () => {
