@@ -37,7 +37,7 @@ describe("Verify the duplicated cost category associated to item", () => {
   });
 
   it("Test02 - Assign a cost category to an item", async () => {
-    await costTypeTablePage.assignCostCategoryToAnItem();
+    await costTypeTablePage.assignCostCategoryToAnItem(0);
     expect(await itemsPage.getCostCategoryComboBoxText(1)).toBe(CostTypeTableGlobals.existingCostCategoryNameOfLast);
   });
 

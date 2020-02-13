@@ -1,11 +1,13 @@
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { CostTypeTablePage } from "../../costTypeTable/pages/cost-type-table.page";
 import { browser } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
+const costTypeTablePage = new CostTypeTablePage();
 const itemsPage = new ItemsPage();
 
 export class CreateNewLibraryUtil {
@@ -35,4 +37,20 @@ export class CreateNewLibraryUtil {
     await costLibraryCreationPage.addNewCC();
     await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
+
+  public async createNewLibrary() {
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.clickCostLibraryCreateButton();
+  };
+
+
+  public async createNewLibraryAndAssignACostCategoryToAnItem() {
+    await costTypeTablePage.createACostCategory();
+    await costTypeTablePage.clickBreadcrumb();
+    await this.createNewLibrary();
+    await costTypeTablePage.methodToCreateItem();
+    await costTypeTablePage.assignCostCategoryToAnItem(0);
+    await itemsPage.clickBreadCrumb();
+  };
+
 }

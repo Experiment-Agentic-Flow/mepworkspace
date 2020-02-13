@@ -1,12 +1,5 @@
 
 {
-
-  "expectedText": {
-    "breadcrumbCTTableName": "COST TYPE TABLE"
-  }
-
-}
-{
   "textInput": {
     "twoChar": "CC"
   },
@@ -50,6 +43,7 @@
     ]
   },
   "snackBarText": {
-    "costCategoryDeleted": "Cost type successfully deleted"
+    "costCategoryDeleted": "Cost type successfully deleted",
+    "costCategoryAdded": "Cost type successfully added"
   }
 }
