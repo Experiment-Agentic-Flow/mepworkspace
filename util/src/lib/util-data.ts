@@ -81,9 +81,9 @@ export const noTopMarginDropdown = 'no-top-margin';
 // diameter consts
 export const noPropValue = '-';
 export const stringEmpty = '';
-export const inchType = 'Inch';
-export const mmType = 'Milimeter';
-export const dnType = 'DN';
+export const inchUnit = 'Inch';
+export const mmUnit = 'Milimeter';
+export const dnUnit = 'DN';
 
 export const inchesDataBaseExtension = '\'\'';
 export const mmExtension = ' mm';

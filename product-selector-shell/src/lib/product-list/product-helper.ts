@@ -376,7 +376,7 @@ export class ProductHelper {
       return util.displayInchesDiameters(diameterDescription);
     }
 
-    if (diameterDescription.toUpperCase().includes(util.dnType)) {
+    if (diameterDescription.toUpperCase().includes(util.dnUnit)) {
       return util.displayDnDiameters(diameterDescription);
     }
     return diameterDescription + util.mmExtension;
