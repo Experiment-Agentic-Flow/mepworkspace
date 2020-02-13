@@ -50,8 +50,8 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   getPaddingBasedOnLevels(levelNo: number): number {
-    let indexLevelNo = levelNo + 1;
-    return indexLevelNo * 8;
+    let indexLevelNo = levelNo - 1;
+    return indexLevelNo * 5;
   }
 
   getBackgroundColor(levelNo: number): string {
@@ -69,7 +69,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
       case 6:
         return '#F8F8F8';
       case 7:
-        return '#FFFFFF';
+        return '#FBFAFA';
     }
   }
 }

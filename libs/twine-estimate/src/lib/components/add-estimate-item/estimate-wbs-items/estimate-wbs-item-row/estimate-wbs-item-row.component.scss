@@ -1,9 +1,9 @@
 .wbs-row {
   height: 40px;
   border-bottom: 1px solid#FFFFFF;
-  border-left: 1px solid #f1f1f7;
-  border-right: 1px solid #e3e3e5;
-  box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75);
+  // border-left: 1px solid #f1f1f7;
+  // border-right: 1px solid #e3e3e5;
+  // box-shadow: -1px 0px 0px 0px rgba(196, 194, 194, 0.75);
   background-color: #eaeaef;
 }
 
@@ -27,9 +27,9 @@
   outline: none !important;
   background-color: transparent;
   opacity: 1;
-  height: 32px;
-  width: 32px;
-  padding-top: 3px;
+  height: 22px;
+  width: 22px;
+  // padding-top: 3px;
 
   &:hover {
     background-color: #177db626;
@@ -39,7 +39,7 @@
   }
 
   i {
-    color: #7b7a86;
+    color: #6A6976;
     font-size: 24px;
     cursor: pointer;
   }
