@@ -11,7 +11,7 @@
     </contentselectorworkspacenew-data-grid-loading-screen>
   </div>
   <dx-data-grid
-    [hidden]="showLoadingScreen"
+    [visible]="!showLoadingScreen"
     #gridContainer
     id="gridContainer"
     [dataSource]="customStore"
@@ -23,7 +23,7 @@
     [remoteOperations]="true"
     [noDataText]="t(isPumpSelector ? 'noPumpsFound' : 'noValvesFound')"
     (onRowClick)="selectItem($event)"
-    (onContentReady)="preselectFirstElementInEditMode()"
+    (onContentReady)="preselectFirstElementInEditMode($event)"
   >
     <dxi-column
       dataField="data.image"
