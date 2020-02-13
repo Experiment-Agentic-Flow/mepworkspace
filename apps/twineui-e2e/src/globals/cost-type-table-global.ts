@@ -1,6 +1,7 @@
 export class CostTypeTableGlobals {
 
   static costCategoryName = "";
+  static costTypeValue = "";
   static existingCostCategoryName = "";
   static existingCostCategoryNameOfLast = "";
   static existingCostTypeNameFirst = "";

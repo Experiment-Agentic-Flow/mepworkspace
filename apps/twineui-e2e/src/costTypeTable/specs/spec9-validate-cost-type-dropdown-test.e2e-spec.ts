@@ -41,7 +41,7 @@ describe("Cost type dropdown validations", () => {
   });
 
   it("Test04 - User should be able to select a cost type", async () => {
-    await costTypeTablePage.clickCostTypeByName("Equipment");
+    await costTypeTablePage.selectDesiredCostType("Equipment");
     expect(await costTypeTablePage.getCostTypeNameLast()).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 

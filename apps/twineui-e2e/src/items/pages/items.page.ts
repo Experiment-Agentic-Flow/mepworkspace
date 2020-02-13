@@ -1,7 +1,7 @@
 import { element, by, protractor, browser } from "protractor";
 import { ItemsGlobals } from "../../globals/items-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
@@ -203,11 +203,12 @@ export class ItemsPage {
   };
 
   public async clickItemCodeField(indexNumber: number): Promise<void> {
+    await browser.sleep(2000);
     await this.itemCodeInputText.get(indexNumber).click();
   };
 
   public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
-    await browser.sleep(5000);
+    await browser.sleep(6000);
     await this.costCategoryCombobox.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
   };
@@ -215,6 +216,14 @@ export class ItemsPage {
   public async clickCostCategoryDropdownListItem(indexNumber: number): Promise<void> {
     await this.costCategoryDropdownListItem.get(indexNumber).click();
   };
+
+    // Select a cost type by its name
+    public async selectDesiredCostType(costType): Promise<void> {
+      await this.costCategoryDropdownListItem.filter(async (item) => {
+        const text = await item.getText();
+        return text === costType;
+      }).click();
+    }
 
   public async isMoreMenuHavingOnHoverState(indexNumber: number): Promise<boolean> {
     let result = await this.moreMenuItems.get(indexNumber).getCssValue("background-color");
@@ -244,13 +253,17 @@ export class ItemsPage {
     await waitForTextToBePresentInElement(this.snackbarText, jsonItems.expectedText.duplicateSnackBarText);
   };
 
+  public async clickDuplicate(indexNumber: number): Promise<void> {
+    await this.duplicateOption.get(indexNumber).click();
+  };
+
   public async getAddItemButtonText(): Promise<string> {
     return await this.addItemButtonText.getText();
   };
 
   public async clickMoreButton(indexNumber: number): Promise<void> {
     await this.moreButton.get(indexNumber).click();
-    await browserWaitUntilVisibilityOf(this.moreMenu, ItemsPage.timeout);
+    await browserWaitUntilVisibilityOf(this.moreMenu.get(indexNumber), ItemsPage.timeout);
   };
 
   public async clickSnackBarUndoButton(): Promise<void> {
@@ -292,10 +305,8 @@ export class ItemsPage {
     await this.itemCodeInputText.sendKeys(itemCode);
   };
 
-  public async enterItemCode(indexNumber: number) {
-    await this.clearTheItemCodeField(indexNumber);
-    await this.itemCodeInputText.sendKeys(generateUniqueName(), protractor.Key.TAB);
-    await browser.sleep(4000);
+  public async enterItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
+    await this.itemCodeInputText.get(indexNumber).sendKeys(itemCode, protractor.Key.TAB);
   };
 
   public async clearTheDescriptionField(indexNumber: number) {

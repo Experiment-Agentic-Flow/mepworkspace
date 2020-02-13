@@ -70,7 +70,7 @@ exports.config = {
         // "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec5-cl-online-offline-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
-        "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
+        //"./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",
         // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
         // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
@@ -98,10 +98,12 @@ exports.config = {
         //  './src/**/specs/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
         // './src/**/specs/spec10-cost-category-date-modified-validations-test.e2e-spec.ts',
         // './src/**/specs/spec11-cost-category-more-menu-test.e2e-spec.ts',
-         './src/**/specs/spec12-delete-cost-category-test.e2e-spec.ts',
+        // './src/**/specs/spec12-delete-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec13-duplicate-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec14-duplicated-item-associated-to-cost-type-test.e2e-spec.ts',
-        // './src/**/specs/spec15-delete-item-associated-to-cost-type-test.e2e-spec.ts'
+         './src/**/specs/spec15-spec-test.e2e-spec.ts',
+        // './src/**/specs/spec16-spec1-test.e2e-spec.ts',
+        // './src/**/specs/spec17-spec2-test.e2e-spec.ts'
     ],
 
     suites: {

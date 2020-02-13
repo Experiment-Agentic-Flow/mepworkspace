@@ -26,7 +26,8 @@ describe("Cost category More-Delete", () => {
   });
 
   afterAll(async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+    await costTypeTablePage.clickBreadcrumb();
+    await systemLevelTablePage.collapseCostTypes();
   });
 
   it("Test01 - User should be able to delete a newly added cost category row which is not yet saved", async () => {
