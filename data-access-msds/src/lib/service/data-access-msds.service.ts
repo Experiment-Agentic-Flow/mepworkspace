@@ -66,13 +66,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
@@ -383,7 +383,7 @@ export class DataAccessMsdsService {
       );
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  }
+  };
 
   /**
    * Gets data from MS DS
@@ -585,10 +585,10 @@ export class DataAccessMsdsService {
    */
   private getHttpHeadersWithBearer(): HttpHeaders {
     let headers = new HttpHeaders();
-    if (UserConfig.accessToken) {
+    if (UserConfig.AccessToken) {
       headers = headers.set(
         'Authorization',
-        `Bearer ${UserConfig.accessToken}`
+        `Bearer ${UserConfig.AccessToken}`
       );
     }
     return headers;
