@@ -51,13 +51,6 @@ export class MepCredentialService {
         return of(null);
       })
     );
-
-
-    // return this.http.get<SessionToken>(this.env.authenticationURI + '/authentication/valid/token/' + authToken).pipe(
-    //   catchError(err => {
-    //     return of(null);
-    //   })
-    // );
   }
 
 
