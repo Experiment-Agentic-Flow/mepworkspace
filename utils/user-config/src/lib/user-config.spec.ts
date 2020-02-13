@@ -92,12 +92,12 @@ describe('UserConfig', () => {
         }
         const resultObjectName = UserConfig.setBoundObject(params);
 
-        expect(UserConfig.accessToken).toBe(accessToken);
-        expect(UserConfig.region).toBe(region);
-        expect(UserConfig.resultBoundObjectName).toBe(resultObject);
-        expect(UserConfig.language).toBe(language);
-        expect(UserConfig.trimbleIdEditMode).toBe(trimbleId);
-        expect(UserConfig.category).toBe(category);
+        expect(UserConfig.AccessToken).toBe(accessToken);
+        expect(UserConfig.Region).toBe(region);
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
+        expect(UserConfig.Language).toBe(language);
+        expect(UserConfig.TrimbleIdEditMode).toBe(trimbleId);
+        expect(UserConfig.Category).toBe(category);
         expect(resultObjectName).toBe(resultObject);
       }
     );
@@ -112,6 +112,6 @@ describe('UserConfig', () => {
     .it('Set category from URL', (category, expectedCategory) => {
       const params = new URL(`http://test.com/?category=${category}`);
       UserConfig.setBoundObject(params);
-      expect(UserConfig.category).toEqual(expectedCategory);
+      expect(UserConfig.Category).toEqual(expectedCategory);
     });
 });
