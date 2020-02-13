@@ -25,7 +25,7 @@ describe('PicklistPartsComponent', () => {
   beforeEach(async(() => {
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <ItemService> {
+    itemStub = <any> {
       saveSeedSystems(e) {},
       publishPicklists(e) {},
       saveSeedPicklists(e) {},

@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { AdminpicklistComponent } from './containers/adminpicklist/adminpicklist.component';
-import { DxFormModule, DxButtonModule, DxPopupModule, DxValidationSummaryModule, DxListModule, DxDataGridModule } from 'devextreme-angular';
+import { DxFormModule, DxButtonModule, DxPopupModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { PicklistComponent } from './components/picklist/picklist.component';
@@ -14,7 +14,7 @@ import { ManagePicklistComponent } from './components/manage-picklist/manage-pic
 import { ManagePartsComponent } from './components/manage-parts/manage-parts.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
- 
+
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [MepAuthGuard] }
 ];
@@ -23,6 +23,7 @@ export const adminpicklistRoutes: Route[] = [
   imports: [CommonModule, UtilsCommonModule,
     RouterModule,
     DxFormModule, DxButtonModule, DxPopupModule, DxValidationSummaryModule, DxListModule, DxDataGridModule,
+    DxSelectBoxModule,
     NgSelectModule, FormsModule, ShareModule
   ],
   declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, PicklistPartComponent, ManagePicklistComponent, ManagePartsComponent, SearchItemComponent]
