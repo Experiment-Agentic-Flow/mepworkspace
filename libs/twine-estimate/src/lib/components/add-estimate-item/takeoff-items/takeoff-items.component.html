@@ -1,8 +1,8 @@
-<div class="row takeoff-item-row" tabindex="0" style="height:40px;align-items: center; font-size: 14px;">
+<div class="row takeoff-item-row" tabindex="0" style="height:40px; align-items: center;">
   <div class="col-1"></div>
-  <div class="col">{{item?.code}} : {{item?.description}} </div>
+  <div class="col takeoff-item-text text-truncate">{{item?.code}} : {{item?.description}} </div>
   <div class="col-auto pr-4">
     <i class="ticons ticons-cancel" (click)="removeTakeOffItem(item)"
-      style="font-size: 22px; color: #6A6976;cursor:pointer"></i>
+      style="font-size: 17px; color: #6A6976;cursor:pointer"></i>
   </div>
 </div>

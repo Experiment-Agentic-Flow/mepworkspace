@@ -1,6 +1,8 @@
 import { Component, ViewChild } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -11,9 +13,17 @@ import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item
     ]
 })
 export class EstimateComponent {
+    estimates: EstimateDto[];
+
     @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
     @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
+    constructor(private readonly estimateService: EstimateService){}
+
+    ngOnInit() {
+        this.estimates = this.estimateService.get();
+    }
+    
     showEstimateAddItemPopup() {
         if (this.estimateAddItemPopup) {
             //Dont remove commented below. Need for future use.

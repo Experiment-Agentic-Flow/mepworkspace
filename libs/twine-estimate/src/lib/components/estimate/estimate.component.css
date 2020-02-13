@@ -4,3 +4,13 @@
   border: 0.5px solid #E2E2E7;	
   background-color: #F3F3F7;
 }
+
+.estimate-tab-row{
+  height: 40px; 
+  background-color: #F3F3F7;
+  align-items: flex-end; 
+}
+
+.estimate-tab {
+  padding: 7px;
+}

@@ -1,6 +1,8 @@
-<div class="row wbs-row align-items-center cursor-pointer" (click)="rowClicked()"
-  [ngStyle]="{'margin-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px' }">
-  <div class="col h-100" [tabindex]="wbs?.children?.length > 0 ? -1 : 0" (keyup)="onKeyupRowClicked($event)">
+<div class="row wbs-row align-items-center" (click)="rowClicked()"
+  [ngStyle]="{'margin-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px' }"
+  [ngClass]="wbs?.children?.length > 0 ?'':'cursor-pointer'">
+  <div class="col h-100" [tabindex]="wbs?.children?.length > 0 ? -1 : 0"
+    (keyup)="onKeyupRowClicked($event)">
     <div class="row h-100 align-items-center" [ngStyle]="{ 'background-color': backgroundColor }">
       <div class="col-auto pl-2 pr-3">
         <div class="row align-items-end">
