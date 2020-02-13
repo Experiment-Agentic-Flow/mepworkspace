@@ -10,7 +10,7 @@
 }
 
 .card-border {
-  border: 1px solid #D8D8D8;
+  border: 1px solid #d8d8d8;
 }
 
 .takeoff-items-title {
@@ -26,7 +26,7 @@
 //TODO: Need to change appropriate color from invision
 .add-attributes-title {
   font-size: 14px;
-  color: #005F9E;
+  color: #005f9e;
   cursor: pointer;
   line-height: 19px;
 }
@@ -49,11 +49,11 @@
   overflow-y: hidden;
 }
 .scroll-box::-webkit-scrollbar {
-  width: .5em;
+  width: 0.5em;
 }
 .scroll-box::-webkit-scrollbar,
 .scroll-box::-webkit-scrollbar-thumb {
-  overflow:visible;
+  overflow: visible;
   border-radius: 4px;
 }
 .scroll-box::-webkit-scrollbar-thumb {
@@ -66,14 +66,14 @@
   height: 100%;
   top: 0;
   right: 0;
-  width: .5em;
-  -webkit-transition: all .5s;
+  width: 0.5em;
+  -webkit-transition: all 0.5s;
   opacity: 1;
 }
 /* MAGIC HAPPENS HERE */
 .scroll-bar-wrap:hover .cover-bar {
-   opacity: 0;
-  -webkit-transition: all .5s;
+  opacity: 0;
+  -webkit-transition: all 0.5s;
 }
 
 .scroll-box:hover {
@@ -81,11 +81,10 @@
 }
 
 .nocl-item-text {
-    color: #9B9B9B;
-    font-weight: 300;
+  color: #9b9b9b;
+  font-weight: 300;
 }
 
-
 hcworkspace-estimate-cl-item-row.highlight > div {
-  background-color:blue !important;
+  background-color: blue !important;
 }
