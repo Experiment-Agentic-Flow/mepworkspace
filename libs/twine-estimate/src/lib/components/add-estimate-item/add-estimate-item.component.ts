@@ -19,7 +19,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   // @ViewChild('takeOffTitle', { static: false }) takeOffTitle: ElementRef;
   // @ViewChild('attributesTitle', { static: false }) attributesTitle: ElementRef;
   // @ViewChild('btnAddCancel', { static: false }) btnAddCancel: ElementRef;
-  @ViewChild('costLibraryComboBox', { static: false }) costLibraryComboBox: ElementRef;
+  @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
   @Output() okClicked = new EventEmitter();
@@ -33,13 +33,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   selectedCostLibraryId: string;
   selectedWbsTypeId: string;
   selectedCostLibraryItems: ItemDto[] = [];
+  flatWbses: EstimateWbsItem[] = [];
   wbses: EstimateWbsItem[] = [];
   leafWbsHierarchyId: string;
+  selectedEstimateWbsItem: EstimateWbsItem;
   private unsubscribe = new Subject<void>();
+
+  takeOffList: ItemDto[] = [];
 
   //---------for Drag and Drop---------
   draggedData: ItemDto;
-  draggedDataList: ItemDto[] = [];
 
   //-----------for Multiselect-----------
   selectedIndexes: ItemDto[] = [];
@@ -70,7 +73,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           this.leafWbsHierarchyId = this.wbsHierarchies[this.wbsHierarchies.length - 1].id;
         }
 
-        const wbses: EstimateWbsItem[] = [];
+        this.flatWbses = [];
         let parentWbsIds: string[] = [];
         this.wbsHierarchies
           .filter(t => t.wbses != null && t.wbses.length > 0)
@@ -84,18 +87,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             }
 
             t_wbses.forEach(wbs => {
-              wbses.push(EstimateWbsItem.fromDto(wbs));
+              this.flatWbses.push(EstimateWbsItem.fromDto(wbs));
 
               if (wbs.parentWorkBreakDownId != null) {
                 parentWbsIds.push(wbs.parentWorkBreakDownId)
               }
             });
           });
-        this.wbses = this.formWbses(wbses);
+        this.wbses = this.formWbses(this.flatWbses);
       }
     });
 
-    AddEstimateItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe(id => {
+    AddEstimateItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe(estimateWbsItem => {
+      if (this.selectedEstimateWbsItem) {
+        this.selectedEstimateWbsItem.isSelected = false;
+      }
+
+      estimateWbsItem.isSelected = true;
+      this.selectedEstimateWbsItem = estimateWbsItem;
       this.selectedCostLibraryItems = this.costLibraryItems.filter(clItem => {
         let workBreakDownIds = [];
         Object.keys(clItem.workBreakDownIds).forEach(key => {
@@ -103,7 +112,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           workBreakDownIds.push(wbsId)
         }
         )
-        return workBreakDownIds.indexOf(id) > -1;
+        return workBreakDownIds.indexOf(this.selectedEstimateWbsItem.id) > -1;
       }
       );
     })
@@ -142,7 +151,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.selectedCostLibraryItems = [];
     this.wbses = [];
     this.leafWbsHierarchyId = undefined;
-    this.draggedDataList = [];
+    this.takeOffList = [];
     this.draggedData = undefined;
   }
 
@@ -240,17 +249,29 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     alert('Coming Soon....')
   }
 
-  //---------for Drag and Drop---------
-  onDrag(item, action: string) {
-    this.draggedData = item;
-    if (action == "Double_click") {
-      this.draggedDataList.push(this.draggedData);
+  addItemToTakeOff(item: ItemDto) {
+    let addItem = { ...item };
+    if (this.selectedEstimateWbsItem) {
+      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
     }
+    this.takeOffList.push(addItem);
+
+    setTimeout(() => {
+      if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
+        let element = (this.divTakeOffList.nativeElement as HTMLElement);
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 0)
+  }
+
+  //---------for Drag and Drop---------
+  onDrag(item) {
+    this.draggedData = item;
   }
 
   drop(ev) {
     ev.preventDefault();
-    this.draggedDataList.push(this.draggedData);
+    this.addItemToTakeOff(this.draggedData);
   }
 
   allowDrop(ev) {
@@ -270,8 +291,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   getRemovedTakeOffItem(item: ItemDto) {
     if (item) {
-      let index = this.draggedDataList.indexOf(item);
-      this.draggedDataList.removeAtIndex(index);
+      this.takeOffList.remove(item);
     }
   }
 }

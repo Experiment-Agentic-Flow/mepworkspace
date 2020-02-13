@@ -1,5 +1,4 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { EditingWbsRow } from 'apps/twineui/src/app/viewModel/wbs';
 import { Key } from 'wijmo/wijmo';
 import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
 
@@ -12,6 +11,8 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   wbs: EstimateWbsItem;
   backgroundColor: string;
+  hovered: boolean = false;
+  focused: boolean = false;
 
   @Input() leafWbsHierarchyId: string;
   @Input('wbs') set setWbs(value: EstimateWbsItem) {
@@ -28,7 +29,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
 
   rowClicked() {
     if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      AddEstimateItem.wbsItem.next(this.wbs.id);
+      AddEstimateItem.wbsItem.next(this.wbs);
     }
   }
 

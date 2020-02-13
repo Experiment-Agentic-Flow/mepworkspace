@@ -2,7 +2,7 @@ import { Subject } from "rxjs";
 import { WbsDto } from "apps/twineui/src/app/dto/wbs";
 
 export class AddEstimateItem {
-  static wbsItem = new Subject<String>();
+  static wbsItem = new Subject<EstimateWbsItem>();
 }
 
 export class EstimateWbsItem {
@@ -12,6 +12,7 @@ export class EstimateWbsItem {
   parentWorkBreakDownId: string;
   workBreakDownTypeId: string;
   isExpanded: boolean = false;
+  isSelected: boolean = false;
   levelNo: number;
   children: EstimateWbsItem[] = [];
 
