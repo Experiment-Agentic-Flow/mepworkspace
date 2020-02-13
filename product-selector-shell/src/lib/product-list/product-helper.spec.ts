@@ -68,7 +68,7 @@ describe('ProductListHelper', () => {
     .it(
       'parseEditProduct ',
       (queryResult, manufacturerList, category, expectedResult) => {
-        UserConfig.category = category;
+        spyOnProperty(UserConfig, 'Category').and.returnValue(category);
         const result = ProductHelper.parseEditProduct(
           queryResult,
           manufacturerList,
