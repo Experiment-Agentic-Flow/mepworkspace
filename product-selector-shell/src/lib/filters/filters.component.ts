@@ -323,7 +323,6 @@ export class FiltersComponent implements OnInit {
       });
   }
 
-  // TODO: see if is tested
   /**
    * Groups diameters
    * @param diameters from state
@@ -335,13 +334,13 @@ export class FiltersComponent implements OnInit {
           element.displayValue &&
           element.displayValue.toUpperCase().includes(util.dnType)
         ) {
-          element.type = util.dnType;
+          element.unit = util.dnType;
           element.displayValue = util.displayDnDiameters(element.displayValue);
         } else if (
           element.displayValue &&
           element.displayValue.includes(util.inchesDataBaseExtension)
         ) {
-          element.type = util.inchType;
+          element.unit = util.inchType;
           element.displayValue = util.displayInchesDiameters(
             element.displayValue
           );
@@ -349,7 +348,7 @@ export class FiltersComponent implements OnInit {
           element.displayValue &&
           element.displayValue !== util.noPropValue
         ) {
-          element.type = util.mmType;
+          element.unit = util.mmType;
           element.displayValue += util.mmExtension;
         }
       });
@@ -360,7 +359,7 @@ export class FiltersComponent implements OnInit {
         data: diameters,
         key: 'value'
       }),
-      group: [{ getter: 'type', desc: true }]
+      group: [{ getter: 'unit', desc: true }]
     });
   }
 
