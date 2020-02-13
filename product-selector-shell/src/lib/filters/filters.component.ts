@@ -332,15 +332,15 @@ export class FiltersComponent implements OnInit {
       diameters.forEach(element => {
         if (
           element.displayValue &&
-          element.displayValue.toUpperCase().includes(util.dnType)
+          element.displayValue.toUpperCase().includes(util.dnUnit)
         ) {
-          element.unit = util.dnType;
+          element.unit = util.dnUnit;
           element.displayValue = util.displayDnDiameters(element.displayValue);
         } else if (
           element.displayValue &&
           element.displayValue.includes(util.inchesDataBaseExtension)
         ) {
-          element.unit = util.inchType;
+          element.unit = util.inchUnit;
           element.displayValue = util.displayInchesDiameters(
             element.displayValue
           );
@@ -348,7 +348,7 @@ export class FiltersComponent implements OnInit {
           element.displayValue &&
           element.displayValue !== util.noPropValue
         ) {
-          element.unit = util.mmType;
+          element.unit = util.mmUnit;
           element.displayValue += util.mmExtension;
         }
       });
