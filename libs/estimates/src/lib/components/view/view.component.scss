@@ -1,3 +1,5 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
 ::ng-deep .large-text {
     font-size: 24px;
     //color: #ff6a50;
@@ -181,7 +183,7 @@
 }
 
 .estimate-item-footer {
-    font-family: 'Open Sans', sans-serif;
+    font-family: $primary-font;
     font-weight: 600;
     font-size: 16px;
     color: #363545;
