@@ -1,3 +1,5 @@
+@import '../../../../../trimbleStyles/font.scss';
+
 .estimate-setup-container-small {
   width: 672px;
   margin: auto;
@@ -69,7 +71,7 @@
 
 .page-module-titles{
   color: #3E3D4C;	
-  font-family: "Open Sans";	
+  font-family: $primary-font;
   font-size: 20px;	
   font-weight: 600;	
   line-height: 27px;	
