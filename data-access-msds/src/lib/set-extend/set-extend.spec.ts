@@ -33,13 +33,15 @@ describe('Set extensions', () => {
       value: '101',
       displayValue: '101 mm',
       dictionary: [],
-      disabled: false
+      disabled: false,
+      sortingValue: '101'
     },
     {
       value: '',
       displayValue: '',
       dictionary: [],
-      disabled: false
+      disabled: false,
+      sortingValue: undefined
     }
   ]);
 
