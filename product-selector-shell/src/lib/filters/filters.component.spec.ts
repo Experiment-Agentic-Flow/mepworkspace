@@ -54,7 +54,7 @@ describe('FiltersComponent', () => {
 
   const testDiameters: Array<Value> = [
     {
-      type: 'DN',
+      unit: 'DN',
       value: 'DN15',
       displayValue: 'DN 15',
       sortingValue: 12,
@@ -63,7 +63,7 @@ describe('FiltersComponent', () => {
       disabled: false
     },
     {
-      type: 'Milimeters',
+      unit: 'Milimeters',
       value: '40',
       displayValue: '40',
       sortingValue: 40,

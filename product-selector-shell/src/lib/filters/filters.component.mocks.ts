@@ -129,7 +129,7 @@ export class FiltersComponentDataMocks {
   static readonly diametersList: Value[] = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
+      unit: 'Inches',
       value: `3/4''`,
       displayValue: `3/4''`,
       disabled: false,
@@ -137,7 +137,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 26.9,
-      type: 'Inches',
+      unit: 'Inches',
       value: `3/4''`,
       displayValue: `3/4''`,
       disabled: false,
@@ -145,7 +145,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
       displayValue: 'DN125',
       disabled: true,
@@ -153,7 +153,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 35,
-      type: 'Milimeter',
+      unit: 'Milimeter',
       value: '35',
       displayValue: '35',
       disabled: true,
@@ -161,7 +161,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 35,
-      type: 'Milimeter',
+      unit: 'Milimeter',
       value: '-',
       displayValue: '-',
       disabled: true,
@@ -169,7 +169,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: null,
-      type: null,
+      unit: null,
       value: null,
       displayValue: undefined,
       disabled: null,
@@ -178,7 +178,7 @@ export class FiltersComponentDataMocks {
   ];
   static readonly currentDimaeter = {
     sortingValue: 139.7,
-    type: 'DN',
+    unit: 'DN',
     value: 'DN125',
     displayValue: 'DN 125',
     disabled: true,
@@ -190,7 +190,7 @@ export class FiltersComponentDataMocks {
       data: [
         {
           sortingValue: 26.9,
-          type: 'Inch',
+          unit: 'Inch',
           value: `3/4''`,
           displayValue: `3/4 in`,
           disabled: false,
@@ -198,7 +198,7 @@ export class FiltersComponentDataMocks {
         },
         {
           sortingValue: 139.7,
-          type: 'DN',
+          unit: 'DN',
           value: 'DN125',
           displayValue: 'DN 125',
           disabled: false,
@@ -214,7 +214,7 @@ export class FiltersComponentDataMocks {
     return [
       {
         sortingValue: 26.9,
-        type: 'Inches',
+        unit: 'Inches',
         value: `3/4''`,
         displayValue: `3/4''`,
         disabled: false,
@@ -222,7 +222,7 @@ export class FiltersComponentDataMocks {
       },
       {
         sortingValue: 139.7,
-        type: 'DN',
+        unit: 'DN',
         value: 'DN125',
         displayValue: 'DN125',
         disabled: false,
@@ -234,7 +234,7 @@ export class FiltersComponentDataMocks {
   static readonly disabledDiameters = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
+      unit: 'Inches',
       value: `3/4''`,
       displayValue: `3/4''`,
       disabled: true,
@@ -242,7 +242,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
       displayValue: 'DN125',
       disabled: true,
@@ -253,7 +253,7 @@ export class FiltersComponentDataMocks {
   static readonly activeDiameterWithValveCategory = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
+      unit: 'Inches',
       value: `3/4''`,
       displayValue: `3/4''`,
       disabled: false,
@@ -261,7 +261,7 @@ export class FiltersComponentDataMocks {
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
       displayValue: 'DN125',
       disabled: true,
