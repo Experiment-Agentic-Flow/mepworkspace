@@ -112,9 +112,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   initialize() {
-    this.systemWbsesFacade.loadAllSystemWbses();
-    this.costLibraryFacade.loadAll();
-    this.loaded = true;
+    // this.systemWbsesFacade.loadAllSystemWbses();
+    // this.costLibraryFacade.loadAll();
+    // this.loaded = true;
     setTimeout(() => {
       let button = document.getElementById('addEstimateItemCostLibrariesButton');
       if (button) {

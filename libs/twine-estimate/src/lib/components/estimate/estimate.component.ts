@@ -26,7 +26,7 @@ export class EstimateComponent {
         if(this.estimateAddItemPopup){
             this.estimateAddItemPopup.hide();
             //Dont remove commented below. Need for future use.
-            this.estimateAddItem.clear();
+           //this.estimateAddItem.clear();
         }
     }
 }
