@@ -31,13 +31,15 @@
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6  h-100 pr-2 scroll-bar-wrap">
             <div class="card h-100 mw-100 scroll-box rounded-0 card-border">
-              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId"></hcworkspace-estimate-wbs-item-container>
+              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
+              </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
           <div class="col-6 h-100 pl-2 scroll-bar-wrap">
-            <div *ngIf="selectedCostLibraryItems.length > 0"  class="card h-100 mw-100 scroll-box rounded-0 card-border">
-              <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems" (dblclick)="onDrag(item,'Double_click')" (click)="setRow(item)" draggable="true" [ngClass]="{'highlight': true }"
-              (dragstart)="onDrag(item,'Drag')" [item]="item">
+            <div *ngIf="selectedCostLibraryItems.length > 0" class="card h-100 mw-100 scroll-box rounded-0 card-border">
+              <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems"
+                (dblclick)="onDrag(item,'Double_click')" (click)="setRow(item)" draggable="true"
+                [ngClass]="{'highlight': true }" (dragstart)="onDrag(item,'Drag')" [item]="item">
               </hcworkspace-estimate-cl-item-row>
             </div>
             <div *ngIf="selectedCostLibraryItems.length <= 0" class="card h-100 mw-100">
@@ -65,15 +67,16 @@
           <div class="col h-100">
             <div class="row pb-3">
               <div class="col title takeoff-items-title">
-                {{tl('takeOffItems', {count: 0})}}
+                {{tl('takeOffItems', {count: draggedDataList.length})}}
               </div>
             </div>
             <div class="row" [style.height]="'calc(100% - 32px)'">
               <div class="col h-100">
                 <div (drop)="drop($event)" (dragover)="allowDrop($event)" class="card h-100 mw-100 border-0">
-                  <hcworkspace-takeoff-items *ngFor="let item of draggedDataList" (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item">
+                  <hcworkspace-takeoff-items *ngFor="let item of draggedDataList"
+                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item">
                   </hcworkspace-takeoff-items>
-                  </div>
+                </div>
               </div>
             </div>
           </div>

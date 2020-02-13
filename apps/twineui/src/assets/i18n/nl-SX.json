@@ -380,7 +380,7 @@
   "estimates": {
     "estimate": {
       "addEstimateItem":{
-        "addItemToEstimate": "nl - Add Item To Estimate",
+        "addItemToEstimate": "nl - Add Item to Estimate",
         "takeOffItems": "nl - Takeoff Items ({{count}})",
         "attributes": "nl - Attributes ({{count}})",
         "addAttribute": "nl - Add Attribute",

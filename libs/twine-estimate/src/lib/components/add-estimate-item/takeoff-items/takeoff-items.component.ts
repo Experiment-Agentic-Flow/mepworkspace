@@ -1,4 +1,4 @@
-import { Component, OnInit,Input,Output,EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 @Component({
@@ -15,7 +15,7 @@ export class TakeoffItemsComponent implements OnInit {
   ngOnInit() {
   }
 
-  removeTakeOffItem(item:ItemDto){
+  removeTakeOffItem(item: ItemDto) {
     this.takeOffItemRemoveEvent.emit(item);
   }
 }

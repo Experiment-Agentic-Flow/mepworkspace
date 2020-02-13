@@ -38,11 +38,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
 
   //---------for Drag and Drop---------
-  draggedData:ItemDto;
-  draggedDataList:ItemDto[]=[];
+  draggedData: ItemDto;
+  draggedDataList: ItemDto[] = [];
 
   //-----------for Multiselect-----------
-  selectedIndexes:ItemDto[]=[];
+  selectedIndexes: ItemDto[] = [];
 
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
 
@@ -142,8 +142,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.selectedCostLibraryItems = [];
     this.wbses = [];
     this.leafWbsHierarchyId = undefined;
-    this.draggedDataList=[];
-    this.draggedData=undefined;
+    this.draggedDataList = [];
+    this.draggedData = undefined;
   }
 
   estimateCostLibraryChanged(costLibraryId: string) {
@@ -241,9 +241,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //---------for Drag and Drop---------
-  onDrag(item,action:string){
+  onDrag(item, action: string) {
     this.draggedData = item;
-    if(action=="Double_click"){
+    if (action == "Double_click") {
       this.draggedDataList.push(this.draggedData);
     }
   }
@@ -257,8 +257,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     ev.preventDefault();
   }
 
-//-----------for Multiselect------------
-  public setRow(item) { 
+  //-----------for Multiselect------------
+  public setRow(item) {
     if (this.selectedIndexes.indexOf(item) === -1) {
       this.selectedIndexes.push(item);
     }
@@ -268,10 +268,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  getRemovedTakeOffItem(item:ItemDto){
-    if(item){
-          let index=this.draggedDataList.indexOf(item);
-          this.draggedDataList.removeAtIndex(index);
+  getRemovedTakeOffItem(item: ItemDto) {
+    if (item) {
+      let index = this.draggedDataList.indexOf(item);
+      this.draggedDataList.removeAtIndex(index);
     }
   }
 }
