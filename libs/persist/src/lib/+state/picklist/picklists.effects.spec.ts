@@ -1,63 +1,100 @@
-import { State } from '@ngrx/store';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed, async } from '@angular/core/testing';
-
-import { Observable } from 'rxjs';
-
+import { TestBed } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
-
 import { NxModule } from '@nrwl/nx';
 import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
-
 import { PicklistsEffects } from './picklists.effects';
-import { LoadPicklists, PicklistsLoaded } from './picklists.actions';
+import {
+  LoadPicklists,
+  PicklistsLoaded,
+  CreateNewJobItem,
+  CustomItemAdded,
+  CreateNewItemError
+} from './picklists.actions';
 import { ItemService } from '../../item/services/item.service';
-import { PersistConfigService } from '../../config/services/persist-config.service';
-import { LoggerConfigService } from '@hcworkspace/logger';
- 
-describe('PicklistsEffects', () => {
-  let actions: Observable<any>;
-  let state: any;
-  let effects: PicklistsEffects;
+import { LogsFacade } from '@hcworkspace/logger';
+import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
+import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
+import { provideMockStore } from '@ngrx/store/testing';
 
-  beforeEach(() => {
-    const itemServiceStub: ItemService = <any> {
-      getEstimateSystemSetupForEstimate(id: string) {}
+describe('PicklistsEffects', () => {
+  let actions$: Observable<any>;
+  let subject: PicklistsEffects;
+  const logsFacadeStub: LogsFacade = <any>{
+    saveLog(): any {}
+  };
+  const itemServiceStub: ItemService = <any>{
+    getEstimateSystemSetupForEstimate(id: string) {}
+  };
+  const ticksheetServiceStub: TicksheetService = <any>{
+    addCustomItem(item: CreateJobItemModel) {}
+  };
+  const initialState = {
+    estimates: {
+      selectedId: 'selectId123'
+    },
+    picklists: {
+      takeoffPicklistId: 'takeoffPick123'
     }
+  };
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        NxModule.forRoot(), 
-        StoreModule.forRoot({}), 
-        EffectsModule.forRoot([]),
-        HttpClientTestingModule
-      ],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
-        {provide: ItemService, useFactory: () => itemServiceStub},
-        { provide: PersistConfigService, useValue: {} },
-        { provide: LoggerConfigService, useValue: {}},
-        PicklistsEffects, 
-        DataPersistence, 
-        provideMockActions(() => actions)]
+        PicklistsEffects,
+        DataPersistence,
+        { provide: ItemService, useFactory: () => itemServiceStub },
+        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: TicksheetService, useFactory: () => ticksheetServiceStub },
+        provideMockStore({ initialState }),
+        provideMockActions(() => actions$)
+      ]
     });
 
-    effects = TestBed.get(PicklistsEffects);
+    subject = TestBed.get(PicklistsEffects);
   });
 
   describe('loadPicklists$', () => {
-    xit('should work', () => {
-
-      state = { estimates: {selectedId: 'AAA'}};
+    it('should work', () => {
+      const pickListData = [<any>{ id: 'pick1111' }];
+      const loadResponse = cold('a', { a: pickListData });
 
       const itemService = TestBed.get(ItemService);
-
-      const loadResponse = cold('a', { a: [{id: 'systemId'}]  });
       spyOn(itemService, 'getEstimateSystemSetupForEstimate').and.returnValue(loadResponse);
 
-      actions = hot('-a-|', { a: new LoadPicklists() });
-      expect(effects.loadPicklists$).toBeObservable(hot('-a-|', { a: new PicklistsLoaded([<any>{id: 'systemId'}  ]  ) }));
+      actions$ = hot('-a', { a: new LoadPicklists() });
+      expect(subject.loadPicklists$).toBeObservable(hot('-a', { a: new PicklistsLoaded(pickListData) }));
+    });
+  });
+
+  describe('createNewJobItem$', () => {
+    it('should return a CustomItemAdded action with the payload result from the service', () => {
+      const payload: CreateJobItemModel = <any>{
+        fittingEntryId: '1010101',
+        luckinsManufacturerName: 'ManufacName'
+      };
+      actions$ = of(new CreateNewJobItem(payload));
+
+      const tickSheetService = TestBed.get(TicksheetService);
+      const serviceSpy = spyOn(tickSheetService, 'addCustomItem').and.returnValue(of(payload.fittingEntryId));
+
+      let resultData: any = null;
+      subject.createNewJobItem$.subscribe(d => (resultData = d));
+
+      expect(resultData).toEqual(new CustomItemAdded(payload.fittingEntryId));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit a CreateNewItemError when an error happened', () => {
+      actions$ = hot('a', { a: new CreateNewJobItem(<any>{}) });
+
+      const tickSheetService = TestBed.get(TicksheetService);
+      const error = 'There was a server error!';
+      spyOn(tickSheetService, 'addCustomItem').and.returnValue(cold('#', {}, error));
+      expect(subject.createNewJobItem$).toBeObservable(hot('a', { a: new CreateNewItemError(error) }));
     });
   });
 });

@@ -25,7 +25,6 @@ import {
   CustomSizeData,
   TakeoffFacade,
   LicenseFacade,
-  RunIncludes,
   Catalog
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
@@ -263,7 +262,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
             laborHours: undefined,
             unitPrice: undefined,
-            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
+            luckinsManufacturerName: luckinsFitting.manufacturerName
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
