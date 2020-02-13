@@ -25,7 +25,7 @@ export class AppComponent implements OnInit {
   showVerticalMenu = false;
   menuData = null;
   menuItems: any[] = null;
-  featureMenuItems: any[] = null;
+  featureMenuItems: any[] = [];
   showBusy$: Observable<boolean>;
   featureFlagData$ = this.featureFacade.featureFlagData$;
 
@@ -143,7 +143,7 @@ export class AppComponent implements OnInit {
     .subscribe(data => {
       // Right way?
       if (data["Twine_Estimate"]) {
-        this.loadFeatureMenuItems();
+        this.addEstimateToFeatureMenu();
       }
     });
   }
@@ -164,11 +164,11 @@ export class AppComponent implements OnInit {
     ];
   }
 
-  loadFeatureMenuItems() {
-    this.featureMenuItems = [
+  private addEstimateToFeatureMenu() {
+    if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
       // TODO: Use a unique estimate icon
-      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' }
-    ];
+      this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate' });
+    }
   }
 
   clickMenu(menuText) {
