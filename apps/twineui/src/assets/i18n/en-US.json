@@ -252,7 +252,8 @@
     "unitAliasAlreadyExists": "Alias is already defined in another unit",
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
-    "noMatchesFound": "No matches found"
+    "noMatchesFound": "No matches found",
+    "estimateAlreadyExists": "Duplicate Estimate Names not permitted"
   },
   "costLibrary": {
     "title": "Cost Libraries",
@@ -384,6 +385,20 @@
         "attributes": "Attributes ({{count}})",
         "addAttribute": "Add Attribute"
       }
+    },
+    "title": "Estimates",
+    "createButton": "CREATE ESTIMATE",
+    "deleteEstimate": {
+      "title": "Confirm Delete Estimate",
+      "para1": "TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
+      "label": "Type \"delete\" to confirm",
+      "success": "Estimate successfully deleted"
+    },
+    "createEstimate": {
+      "title": "Create New Estimate",
+      "estimateName": "Estimate Name",
+      "projectSize": "Project Size",
+      "untitled": "Estimate"
     }
   }
 }
