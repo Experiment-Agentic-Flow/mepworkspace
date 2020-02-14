@@ -10,7 +10,7 @@ import { Key } from 'wijmo/wijmo';
 })
 export class EstimateClItemRowComponent implements OnInit {
   @Input() item: ItemDto;
-  @Output() selectedItem = new EventEmitter<any>();
+  
   // preventSingleClick = false;
   // timer: any;
   // delay: Number;
@@ -18,16 +18,6 @@ export class EstimateClItemRowComponent implements OnInit {
   constructor() { }
 
   ngOnInit() { }
-
-  selectedItems() {
-    this.selectedItem.emit(this);
-  }
-
-  onKeyupSelectedItems(event: KeyboardEvent) {
-    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.selectedItems();
-    }
-  }
 
   // singleClick(event) {
   //   this.preventSingleClick = false;
