@@ -4,12 +4,13 @@
 import { TestBed } from '@angular/core/testing';
 import { DataAccessMsdsService } from './data-access-msds.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { hot, cold } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { of, EMPTY } from 'rxjs';
 import { DataAccessMSDSServiceMocks } from './data-access-msds.service.mocks';
 import { EType } from '../enums/eType';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 describe('DataAccessMsdsService', () => {
   let service: DataAccessMsdsService;
@@ -86,7 +87,7 @@ describe('DataAccessMsdsService', () => {
       (
         manufacturers: string[],
         categories: string[],
-        diameter: number,
+        diameter: string,
         searchedWord: string,
         expectedUrl
       ) => {
@@ -152,7 +153,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
@@ -175,7 +176,7 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
@@ -432,6 +433,36 @@ describe('DataAccessMsdsService', () => {
         }
       })
     );
+  });
+
+  it('getHttpHeadersWithBearer', () => {
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue('accessTokenTest');
+    const userConfigAccesToken = new HttpHeaders();
+    userConfigAccesToken.set(
+      'Authorization',
+      `Bearer ${UserConfig.AccessToken}`
+    );
+
+    const resultHeaders = (service as any).getHttpHeadersWithBearer();
+
+    expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
+    expect(resultHeaders.lazyUpdate[0].value).toEqual(
+      `Bearer ${UserConfig.AccessToken}`
+    );
+  });
+
+  it('getHttpHeadersWithBearerUndefined', () => {
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue(undefined);
+
+    const userConfigAccesToken = new HttpHeaders();
+    userConfigAccesToken.set(
+      'Authorization',
+      `Bearer ${UserConfig.AccessToken}`
+    );
+
+    const resultHeaders = (service as any).getHttpHeadersWithBearer();
+
+    expect(resultHeaders.lazyUpdate).toEqual(null);
   });
 
   using
