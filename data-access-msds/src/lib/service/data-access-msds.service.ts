@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 import { of, Observable, forkJoin, EMPTY } from 'rxjs';
 import { map, reduce, concatMap, startWith } from 'rxjs/operators';
@@ -11,6 +11,7 @@ import { Manufacturer } from '../models/manufacturer';
 import { ProductLine } from '../models/productline';
 import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import '@contentselectorworkspacenew/shared/set-extend';
 
 @Injectable({
@@ -119,6 +120,7 @@ export class DataAccessMsdsService {
         const element: Value = {
           sortingValue: d1SortingValue,
           value: d1Value,
+          displayValue: d1Value,
           disabled: false,
           dictionary: [
             {
@@ -294,7 +296,9 @@ export class DataAccessMsdsService {
       return EMPTY;
     }
     const url = `${this.baseUrl}Components/${id}`;
-    return this.httpClient.get(url);
+    return this.httpClient.get(url, {
+      headers: this.getHttpHeadersWithBearer()
+    });
   }
 
   /**
@@ -327,7 +331,7 @@ export class DataAccessMsdsService {
   productsUrl = (
     manufacturers: string[],
     categories: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     currentPage = this.firstPage,
     itemsOnPage = 11
@@ -335,7 +339,7 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
+      filters += `${this.d1Description}="${diameter}"&&`;
     }
 
     // set manufacturer filter
@@ -389,7 +393,7 @@ export class DataAccessMsdsService {
   getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     resetPage: boolean = false
   ): Observable<any> {
@@ -402,7 +406,8 @@ export class DataAccessMsdsService {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       http: this.httpClient,
       pageToken: false,
-      pageNumber: this.currentPage
+      pageNumber: this.currentPage,
+      headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch && batch.data ? batch.data : [],
@@ -464,7 +469,9 @@ export class DataAccessMsdsService {
       }ComponentCollections/suggestions?phrase=${encodeURIComponent(
         searchedWord
       )}`;
-      return this.httpClient.get(url);
+      return this.httpClient.get(url, {
+        headers: this.getHttpHeadersWithBearer()
+      });
     }
     return EMPTY;
   }
@@ -525,7 +532,8 @@ export class DataAccessMsdsService {
       url,
       http: this.httpClient,
       pageToken: false,
-      pageNumber: this.firstPage
+      pageNumber: this.firstPage,
+      headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch.data
@@ -575,16 +583,31 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Gets http headers including an authorization bearer
+   * @returns http headers
+   */
+  private getHttpHeadersWithBearer(): HttpHeaders {
+    let headers = new HttpHeaders();
+    if (UserConfig.AccessToken) {
+      headers = headers.set(
+        'Authorization',
+        `Bearer ${UserConfig.AccessToken}`
+      );
+    }
+    return headers;
+  }
+
+  /**
    * Gets one page
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  getOnePage({ url, http, pageToken, pageNumber }): Observable<any> {
+  getOnePage({ url, http, pageToken, pageNumber, headers }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
 
-    return http.get(url).pipe(
+    return http.get(url, { headers }).pipe(
       map((data: any) => {
         const result = {
           data: data.data,
