@@ -250,6 +250,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     alert('Coming Soon....')
   }
 
+  onKeyAddAttributes(event: KeyboardEvent) {
+    if(event.keyCode === Key.Space || event.keyCode === Key.Enter){
+      this.onAddAttributes();
+    }
+  }
+
   addItemToTakeOff(item: ItemDto) {
     let addItem = { ...item };
     if (this.selectedEstimateWbsItem) {

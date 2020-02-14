@@ -1,6 +1,6 @@
 .title {
   color: #403f4e;
-  font-family: 'Open Sans';
+  font-family: "Open Sans";
   font-weight: 600;
 }
 
@@ -91,8 +91,8 @@ hcworkspace-estimate-cl-item-row.highlight > div {
 
 //prevents text selection
 .row-of-icons {
-  -webkit-user-select: none;  /* Chrome all / Safari all */
-  -moz-user-select: none;     /* Firefox all */
-  -ms-user-select: none;      /* IE 10+ */
-  user-select: none;          /* Likely future */      
+  -webkit-user-select: none; /* Chrome all / Safari all */
+  -moz-user-select: none; /* Firefox all */
+  -ms-user-select: none; /* IE 10+ */
+  user-select: none; /* Likely future */
 }

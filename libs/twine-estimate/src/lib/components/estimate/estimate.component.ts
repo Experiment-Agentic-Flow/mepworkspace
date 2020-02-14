@@ -7,38 +7,38 @@ import { Router } from "@angular/router";
 
 // = Old TWINE's PageComponent
 @Component({
-  selector: "twine-estimate",
-  templateUrl: "./estimate.component.html",
-  styleUrls: [
-    "./estimate.component.css"
-  ]
+    selector: "twine-estimate",
+    templateUrl: "./estimate.component.html",
+    styleUrls: [
+        "./estimate.component.css"
+    ]
 })
 export class EstimateComponent {
-  estimate: EstimateDto;
+    estimate: EstimateDto;
 
-  @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
-  @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+    @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
+    @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
-  constructor(private readonly estimateService: EstimateService, private router: Router) { }
+    constructor(private readonly estimateService: EstimateService, private router: Router) { }
 
-  ngOnInit() {
-    let estimateId = this.router.url.split('/')[2];
-    this.estimate = this.estimateService.getById(estimateId);
-  }
-
-  showEstimateAddItemPopup() {
-    if (this.estimateAddItemPopup) {
-      //Dont remove commented below. Need for future use.
-      this.estimateAddItem.initialize();
-      this.estimateAddItemPopup.show();
+    ngOnInit() {
+        let estimateId = this.router.url.split('/')[2];
+        this.estimate = this.estimateService.getById(estimateId);
     }
-  }
 
-  hideEstimateAddItemPopup() {
-    if (this.estimateAddItemPopup) {
-      this.estimateAddItemPopup.hide();
-      //Dont remove commented below. Need for future use.
-      //this.estimateAddItem.clear();
+    showEstimateAddItemPopup() {
+        if (this.estimateAddItemPopup) {
+            //Dont remove commented below. Need for future use.
+            this.estimateAddItem.initialize();
+            this.estimateAddItemPopup.show();
+        }
     }
-  }
+
+    hideEstimateAddItemPopup() {
+        if (this.estimateAddItemPopup) {
+            this.estimateAddItemPopup.hide();
+            //Dont remove commented below. Need for future use.
+            //this.estimateAddItem.clear();
+        }
+    }
 }
