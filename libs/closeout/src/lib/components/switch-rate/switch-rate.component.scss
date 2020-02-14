@@ -1,10 +1,12 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
 div.rate-buttons-holder {
     display: flex;
 }
 
 button {
     width: 168px;
-    font-family: "Open Sans", Arial, sans-serif;
+    font-family: $primary-font;
 }
 
 #btnSwitch {
@@ -14,5 +16,5 @@ button {
 .rate-switch-content {
     padding: 3px 0 24px 0;
     font-size: 12px;
-    font-family: "Open Sans", Arial, sans-serif;
+    font-family: $primary-font;
 }

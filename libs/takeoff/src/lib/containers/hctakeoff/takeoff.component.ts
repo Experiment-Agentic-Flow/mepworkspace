@@ -249,7 +249,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   private streamCanvas() {
     this.takeoffFacade.canvasMetrics$
       .pipe(
-        watch('takeoffSmartContainerCanvasMetrics', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
@@ -261,7 +260,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   private streamAuditTrial() {
     this.takeoffFacade.auditTrail$
       .pipe(
-        watch('takeoffSmartContainerAuditTrail', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {

@@ -10,11 +10,11 @@ import { NxModule } from '@nrwl/nx';
 import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
-import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildRegionalSettings } from './customer.actions';
+import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildCompanySettings } from './customer.actions';
 import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
-import { CompanySettings } from '../../license/models/company-settings.model';
+import { CompanySettings, UKSettings } from '../../license/models/company-settings.model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
@@ -36,7 +36,9 @@ describe('CustomerFacade', () => {
   const settings: CompanySettings = {
     region: 'US',
     tenant: 'accountID',
-    regionSettings: null
+    regionSettings: <UKSettings> {
+      luckinsIdentifier: "1234"
+    }
   };
 
   let facade: CustomerFacade;
@@ -61,7 +63,7 @@ describe('CustomerFacade', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},   
+    buildSettings(): any {},
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -161,25 +163,28 @@ describe('CustomerFacade', () => {
       }
     });
 
-    it('region$ should return the region provided by selector from store', () => {
+    it('companySettings$ should return the company settings provided by selector from store', () => {
       spyOn(store, 'select').and.callFake(selector => {
-        if (selector === customerQuery.getCustomerRegion) {
-          return of('US');
+        if (selector === customerQuery.getCompanySettings) {
+          return of(settings);
         }
         return EMPTY;
       });
 
       facade = new CustomerFacade(store);
 
-      expect(facade.region$).toBeDefined;
-      expect(facade.region$).toBeObservable;
+      expect(facade.companySettings$).toBeDefined;
+      expect(facade.companySettings$).toBeObservable;
 
       const emits = [];
-      facade.region$.subscribe(region => {
-        emits.push(region);
+      facade.companySettings$.subscribe(companySettings => {
+        emits.push(companySettings);
       });
 
-      expect(emits[0]).toEqual('US');
+      expect(emits[0]).not.toBeNull();
+      expect(emits[0].region).toEqual(settings.region);
+      expect(emits[0].regionSettings).toEqual(settings.regionSettings);
+      expect(emits[0].tenant).toEqual(settings.tenant);
     });
 
     it('isCompanySettingsPending$ should return the pending value of the settings, provided by selector from store', () => {
@@ -204,18 +209,25 @@ describe('CustomerFacade', () => {
       expect(emits[0]).toEqual(isWaitingForSettings);
     });
 
-    it('addCompanySettings() should dispatch a BuildRegionalSettings action', () => {
+    it('addCompanySettings() should dispatch a BuildCompanySettings action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
       facade.addCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(BuildRegionalSettings));
+      expect(action).toEqual(jasmine.any(BuildCompanySettings));
     });
 
     it('loadCompanySettings() should dispatch a LoadCompanySettings action when region is null', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getCompanySettings) {
+          return of(<any>{ region: null });
+        }
+        return EMPTY;
+      });
 
+      facade = new CustomerFacade(store);
       facade.loadCompanySettings(<any>{});
 
       const action = dispatchSpy.calls.first().args[0];
@@ -225,8 +237,8 @@ describe('CustomerFacade', () => {
     it('loadCompanySettings() should not dispatch a LoadCompanySettings action when region is defined', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       spyOn(store, 'select').and.callFake(selector => {
-        if (selector === customerQuery.getCustomerRegion) {
-          return of('US');
+        if (selector === customerQuery.getCompanySettings) {
+          return of(<any>{ region: settings.region });
         }
         return EMPTY;
       });

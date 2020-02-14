@@ -1,0 +1,13 @@
+<div class="row h-100" [style.backgroundColor]="'white'">
+  <div class="col">
+    <div class="row row-header">
+      <div class="col p-4">
+        <primary-button text="Add Items" [rightIcon]="false" isButtonMedium="true" height="2.5em"
+          (onButton)="showEstimateAddItemPopup()"></primary-button>
+      </div>
+    </div>
+    <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'" #estimateAddItemPopup>
+      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()" (cancelClicked)="hideEstimateAddItemPopup()"></hcworkspace-add-estimate-item>
+    </hcworkspace-bs-component-modal>
+  </div>
+</div>
