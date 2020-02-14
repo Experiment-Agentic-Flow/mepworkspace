@@ -6,7 +6,8 @@ import {
   NewRunStarted,
   NewRunCancelled,
   NewRunEnded,
-  UpdateNewRunQuantity
+  UpdateNewRunQuantity,
+  NewRunUpdated
 } from './takeoff.actions';
 import { TakeoffState, initialTakeoffState, takeoffReducer } from './takeoff.reducer';
 
@@ -201,7 +202,7 @@ describe('Takeoff Reducer', () => {
       expect(newResult.newRun).toBeNull();
     });
 
-    it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated', () => {
+    it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is US license', () => {
       const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
       const action = new NewRunStarted(newTakeoff);
       const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
@@ -211,6 +212,99 @@ describe('Takeoff Reducer', () => {
       const updateAction = new UpdateNewRunQuantity(50, false);
       const newResult: TakeoffState = takeoffReducer(newState, updateAction);
       expect(newResult.newRun.secondaryPayload.quantity).toBe(50);
+    });
+
+    it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is UK license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload.unitPrice = 12;
+
+      expect(newState.newRun).toBeTruthy(true);
+      expect(newState.newRun.secondaryPayload.quantity).toBe(0);
+
+      const toUpdateQuantity = 100;
+      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.newRun.secondaryPayload.quantity).toBe(toUpdateQuantity);
+      expect(newResult.runValid).toBe(true);
+    });
+
+    it('should update the new takeoff audit trail object when RunQuantityFromCanvasUpdated and is UK license - custom items', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload.customItem = true;
+
+      expect(newState.newRun).toBeTruthy(true);
+      expect(newState.newRun.secondaryPayload.quantity).toBe(0);
+
+      const toUpdateQuantity = 100;
+      const updateAction = new UpdateNewRunQuantity(toUpdateQuantity, true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.newRun.secondaryPayload.quantity).toBe(toUpdateQuantity);
+      expect(newResult.runValid).toBe(true);
+    });
+
+    it('should return runValid true when NewRunUpdated and is US license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload = {
+        takeoffId: 'takeoff Id',
+        quantity: 1,
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        sizeId: '1/2',
+        fittingEntryId:'123'
+      };
+
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , false);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.runValid).toBe(true);
+    });
+
+    it('should return runValid true when NewRunUpdated and is UK license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload = {
+        unitPrice: 77,
+        takeoffId: 'takeoff Id',
+        quantity: 1,
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        sizeId: '1/2',
+        fittingEntryId:'123'
+      };
+
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.runValid).toBe(true);
+    });
+
+    it('should return runValid true when NewRunUpdated and is customItem and UK license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload = {
+        customItem: true,
+        takeoffId: 'takeoff Id',
+        quantity: 1,
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        sizeId: '1/2',
+        fittingEntryId:'123'
+      };
+
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.runValid).toBe(true);
     });
   });
 

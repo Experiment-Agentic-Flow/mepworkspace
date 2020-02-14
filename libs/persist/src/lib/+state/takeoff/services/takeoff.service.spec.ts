@@ -15,7 +15,9 @@ describe('TakeoffService', () => {
   let takeoffService: TakeoffService;
   let httpMock: HttpTestingController;
   let licenseFacadeStub: LicenseFacade;
- //let env = takeoffConfig;
+  const envStub = <any>{
+      useTakeoffV2: true
+  };
 
   licenseFacadeStub = <any> {
     isUkLicenseFlag$: of(false)
@@ -34,12 +36,11 @@ describe('TakeoffService', () => {
         TakeoffService,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        { provide: PersistConfigService, useValue: {} },
+        { provide: PersistConfigService, useValue: {envStub} },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
     takeoffService = TestBed.get(TakeoffService);
-   // env = takeoffService.env;
     httpMock = TestBed.get(HttpTestingController);
   });
 
@@ -48,9 +49,21 @@ describe('TakeoffService', () => {
   }));
 
   it('should create a new run takeoff object', inject([TakeoffService], (service: TakeoffService) => {
-   let newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
+   const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
    expect(newRun).toBeTruthy();
-  }))
+  }));
+
+  it('should set unitPrice null when a new takeoff object is created for UK users', inject([TakeoffService], (service: TakeoffService) => {
+    const licenseFacade = TestBed.get(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+    takeoffService = new TakeoffService(envStub, null,licenseFacade);
+
+    const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", <any> {});
+
+    expect(newRun).toBeDefined();
+    expect(newRun.secondaryPayload).toBeDefined();
+    expect(newRun.secondaryPayload.unitPrice).toBeNull();
+   }))
 
   // it('should return error if get takeoff request failed', (done) => {
   //   takeoffService.getAllTakeoffByDrawingId("DRAWINGID")
