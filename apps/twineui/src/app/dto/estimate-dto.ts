@@ -4,8 +4,7 @@ import { Guid } from "guid-typescript";
 // Estimate View/input
 export class EstimateDto {
     static constraints = {
-        // TODO: Confirm
-        name: { minLength: 3, maxLength: 150 }
+        name: { minLength: 1, maxLength: 256 }
     };
 
     id: string;
@@ -16,7 +15,7 @@ export class EstimateDto {
 
     // These are for w/o real client
     // TODO: Remove when ready
-    isDeleted?: boolean = false;
+    isDeleted: boolean = false;
     constructor(name: string, lastModifiedBy: string, lastModified: Date) {
         this.id = Guid.create().toString();
         this.name = name;

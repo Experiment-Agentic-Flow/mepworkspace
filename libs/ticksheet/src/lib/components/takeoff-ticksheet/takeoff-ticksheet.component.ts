@@ -202,7 +202,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     //exists in the new item's array
     this.picklistFacade.autoAssignedSize$
       .pipe(
-        watch('autoAssignSize', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(x => {
@@ -262,7 +261,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
             laborHours: undefined,
             unitPrice: undefined,
-            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null
+            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
+            luckinsManufacturerName: luckinsFitting.manufacturerName
           };
           this.picklistFacade.createNewJobItem(customItem);
         }
@@ -330,7 +330,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$
       .pipe(
-        watch('monitorTickSheetCollapse', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(isTicksheetCollapsed => {
@@ -439,7 +438,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   spyCustomItemAvailable() {
     this.picklistFacade.customItem$
       .pipe(
-        watch('Custom Item Available', 500),
         takeWhile(() => this.alive)
       )
       .subscribe(customItem => {
@@ -458,7 +456,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   spySearchPopupVisible() {
     this.contentDataService.searchItemStatus$
       .pipe(
-        watch('Search Item Popup Visible', 500),
         takeWhile(() => this.alive)
       )
       .subscribe(searchPopupVisible => {
@@ -522,6 +519,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.isLoadingParts = this.selectedPicklistId === e.data.picklistId ? false : true;
       this.picklistFacade.selectTakeoffPicklist(e.data.picklistId);
       this.currentTarget = e.data.itemId;
+
+      // set item size list: normally handled in TakeoffItemSelected but that is never dispatched if selected takeoff is within the same picklist as previous selection
+      if (this.currentTarget !== null && !this.isLoadingParts && this.items.findIndex(x => x.fittingEntryId === this.currentTarget) !== -1) {
+        this.picklistFacade.setItemSizeList(this.currentTarget);
+      }
     }
   }
 

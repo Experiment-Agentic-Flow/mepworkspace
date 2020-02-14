@@ -2,6 +2,7 @@ import { TwinePersistConfig } from "@hcworkspace/twine-persist";
 import { environment } from "../../environments/environment";
 
 export const persistConfig: TwinePersistConfig = {
+    env: environment.env,
     production : environment.production,
     estimateURI: environment.estimateURI,
     consumerURI: environment.consumerURI,
@@ -22,7 +23,7 @@ export const persistConfig: TwinePersistConfig = {
     drawingsURI: environment.drawingsURI,
     costLibraryURI: environment.costLibraryURI,
     unitURI: environment.unitURI,
-    wbsURI: environment.wbsURI,    
+    wbsURI: environment.wbsURI,
     logRocketProjectId: environment.logRocketProjectId,
     companySettingsURI: environment.companySettingsURI,
 

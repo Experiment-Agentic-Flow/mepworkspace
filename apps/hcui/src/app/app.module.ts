@@ -4,7 +4,7 @@ import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/nx';
 import { HttpClientModule } from '@angular/common/http';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { AuthenticateModule, StateService as CustomerStateServiceInterface } from '@hcworkspace/authenticate';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -13,7 +13,7 @@ import { EstimatesModule } from '@hcworkspace/estimates';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
 import { DrawingsModule } from '@hcworkspace/drawings';
-import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects } from '@hcworkspace/persist';
+import { PersistModule, customerReducer, licenseReducer, initialStateLicense, initialStateCust, LicenseEffects, CustomerEffects, StateService as PersistStateServiceInterface } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -42,6 +42,7 @@ import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { luckinsConfig } from './module-configs/luckinsConfig';
 import { ContentDataStateService } from './module-services/content-data-state.service';
+import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { StateService as ShareStateServiceInterface, ShareModule } from '@hcworkspace/share';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
@@ -69,6 +70,7 @@ import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
+import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
@@ -83,6 +85,8 @@ import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ti
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: PersistStateServiceInterface, useExisting: PersistStateService },
+    { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: TakeoffTicksheetServiceInterface, useExisting: TakeoffTicksheetfStateService },

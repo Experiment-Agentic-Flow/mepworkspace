@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
 import {
   LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
-  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartGettingPricing, SelectedItemPriceLoaded
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
@@ -106,6 +106,10 @@ export class PicklistsFacade {
 
   selectedItemSizeLoaded(item: PricingViewModel) {
     this.store.dispatch(new SelectedItemPriceLoaded(item, item.itemSize));
+  }
+
+  setItemSizeList(id: string) {
+    this.store.dispatch(new SetItemSizeList(id) ) ;
   }
 
   startGettingPricing() {

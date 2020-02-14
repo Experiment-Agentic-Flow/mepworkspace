@@ -53,7 +53,9 @@ export function licenseReducer(
       state = {
         ...state,
         single: action.payload,
-        loaded: true
+        loaded: true,
+        licenseValid: true
+
       };
       break;
     }
