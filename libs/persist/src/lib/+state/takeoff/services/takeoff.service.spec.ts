@@ -7,14 +7,19 @@ import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
+import { LicenseFacade } from '../../license/license.facade';
 
 
 describe('TakeoffService', () => {
 
   let takeoffService: TakeoffService;
   let httpMock: HttpTestingController;
+  let licenseFacadeStub: LicenseFacade;
  //let env = takeoffConfig;
 
+  licenseFacadeStub = <any> {
+    isUkLicenseFlag$: of(false)
+  };
 
   beforeEach(() => {
     const logsFacade: LogsFacade = <any> {
@@ -29,7 +34,8 @@ describe('TakeoffService', () => {
         TakeoffService,
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade},
-        {provide: PersistConfigService, useValue: {}}
+        { provide: PersistConfigService, useValue: {} },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
     takeoffService = TestBed.get(TakeoffService);

@@ -1,4 +1,4 @@
-import { TakeoffAction, TakeoffActionTypes, SaveTakeoff } from './takeoff.actions';
+import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
 import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
@@ -242,8 +242,8 @@ function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
   const isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
 
   if(isUkLicense && isItemValid) {
-    //Luckins items are valid only after the price is fetched and unitPrice > 0
-    if (run.unitPrice > 0 || run.customItem) {
+    //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined
+    if (run.unitPrice || run.customItem) {
       valid = true;
     }
   } else if (isItemValid) {
