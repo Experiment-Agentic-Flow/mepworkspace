@@ -14,9 +14,14 @@ export class EstimateService /*extends CrudService*/ {
       new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))*/
     ];
   }
-  
+
   get(): EstimateDto[] {
     return this.estimates;
+  }
+
+  getById(id: string): EstimateDto {
+    let estimate = this.estimates.find(es => es.id === id);
+    return estimate;
   }
 
   add(value: CreateEstimateDto): EstimateDto/*Observable<EstimateDto>*/ {

@@ -380,11 +380,14 @@
   "estimates": {
     "estimate": {
       "addEstimateItem": {
-        "addItemToEstimate": "Add Item To Estimate",
+        "addItemToEstimate": "Add Item to Estimate",
         "takeOffItems": "Takeoff Items ({{count}})",
         "attributes": "Attributes ({{count}})",
-        "addAttribute": "Add Attribute"
-      }
+        "addAttribute": "Add Attribute",
+        "noItemsSelected": "No items selected yet!",
+        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items"
+      },
+      "addItems": "Add Items"
     },
     "title": "Estimates",
     "createButton": "CREATE ESTIMATE",
