@@ -1,6 +1,6 @@
 .column-header-row {
   white-space: nowrap;
-  background-color: #F9F9FB;
+  background-color: #f9f9fb;
   height: 56px;
 }
 
@@ -13,14 +13,14 @@
 .sort-arrow {
   padding-left: 16px;
   font-size: 24px;
-  color: #6A6976;
+  color: #6a6976;
 }
 
 .est-row {
   height: 56px;
   cursor: pointer;
   font-size: 14px;
-  border-bottom: solid 1px #D8D8D8;
+  border-bottom: solid 1px #d8d8d8;
 }
 
 .flexRowContainer {
