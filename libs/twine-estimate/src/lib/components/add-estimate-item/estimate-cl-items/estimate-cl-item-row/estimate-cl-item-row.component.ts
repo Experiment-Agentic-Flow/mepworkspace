@@ -10,28 +10,8 @@ import { Key } from 'wijmo/wijmo';
 })
 export class EstimateClItemRowComponent implements OnInit {
   @Input() item: ItemDto;
-  
-  // preventSingleClick = false;
-  // timer: any;
-  // delay: Number;
 
   constructor() { }
 
   ngOnInit() { }
-
-  // singleClick(event) {
-  //   this.preventSingleClick = false;
-  //   const delay = 200;
-  //   this.timer = setTimeout(() => {
-  //     if (!this.preventSingleClick) {
-  //       //Navigate on single click
-  //     }
-  //   }, delay);
-  // }
-
-  // doubleClick(event) {
-  //   this.preventSingleClick = true;
-  //   clearTimeout(this.timer);
-  //   //Navigate on double click
-  // }
 }
