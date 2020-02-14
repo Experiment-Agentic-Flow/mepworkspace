@@ -513,7 +513,7 @@ describe('PSShell reducer', () => {
         [
           // changeDiameter
           PSActions.changeDiameter({
-            newDiameter: StateMocks.diameters[0].sortingValue
+            newDiameter: StateMocks.diameters[0].value
           }),
           {
             manufacturers: PsShellReducer.initialFiltersState.manufacturers,
@@ -524,7 +524,7 @@ describe('PSShell reducer', () => {
               PsShellReducer.initialFiltersState.selectedCategory,
             selectedManufacturers:
               PsShellReducer.initialFiltersState.selectedManufacturers,
-            selectedDiameter: StateMocks.diameters[0].sortingValue,
+            selectedDiameter: StateMocks.diameters[0].value,
             searchedWord: PsShellReducer.initialFiltersState.searchedWord,
             showCategoriesLoadingScreen: false,
             showManufacturersLoadingScreen: false,

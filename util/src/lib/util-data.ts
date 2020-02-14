@@ -48,10 +48,10 @@ export const readImage = 'binaries.Icon.url';
 export const readTrimbimUrl = 'binaries.ModelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
-export const pumpCategory = 'pump';
+export const pumpBaseCategory = 'pump';
 
 // electrical valves, endpiece valves, radiator valve
-export const valvesCategories: string[] = [
+export const valvesSubcategories: string[] = [
   'VALVE',
   // 'BALANCINGCONTROLVALVE',
   'BALANCINGVALVE',
@@ -64,7 +64,7 @@ export const valvesCategories: string[] = [
   // 'SAFETYVALVE'
 ];
 
-export const pumpsCategories: string[] = [
+export const pumpsSubcategories: string[] = [
   'DOUBLEPUMP',
   'PUMP',
   'FOUNDATIONPUMP'
@@ -81,9 +81,9 @@ export const noTopMarginDropdown = 'no-top-margin';
 // diameter consts
 export const noPropValue = '-';
 export const stringEmpty = '';
-export const inchType = 'Inch';
-export const mmType = 'Milimeter';
-export const dnType = 'DN';
+export const inchUnit = 'Inch';
+export const mmUnit = 'Milimeter';
+export const dnUnit = 'DN';
 
 export const inchesDataBaseExtension = '\'\'';
 export const mmExtension = ' mm';

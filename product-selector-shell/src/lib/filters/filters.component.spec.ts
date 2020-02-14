@@ -54,16 +54,18 @@ describe('FiltersComponent', () => {
 
   const testDiameters: Array<Value> = [
     {
-      type: 'DN',
+      unit: 'DN',
       value: 'DN15',
+      displayValue: 'DN 15',
       sortingValue: 12,
       dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
 
       disabled: false
     },
     {
-      type: 'Milimeters',
+      unit: 'Milimeters',
       value: '40',
+      displayValue: '40',
       sortingValue: 40,
       dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
       disabled: true
@@ -128,14 +130,14 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ value: 'DN12', sortingValue: 132 }, 132],
+      [{ value: 'DN12', sortingValue: 132 }, 'DN12'],
       [undefined, undefined],
       [null, undefined],
-      [{ value: '120 mm', sortingValue: null }, undefined]
+      [{ value: undefined, sortingValue: null }, undefined]
     )
     .it(
       'Select current diameter ',
-      (diameter: Value, expectDiameterValue: number) => {
+      (diameter: Value, expectDiameterValue: string) => {
         spyOn((component as any).filtersStore, 'dispatch');
 
         (component as any).selectCurrentDiameter(diameter);
@@ -690,7 +692,7 @@ describe('FiltersComponent', () => {
             }
           },
           element: 1,
-          startsWith: false
+          contains: false
         },
         true
       ],
@@ -705,14 +707,14 @@ describe('FiltersComponent', () => {
             }
           },
           element: 0,
-          startsWith: false
+          contains: false
         },
         false
       ]
     )
     .it('testDisplayRedBorder', (input, expectedResult) => {
       component.currentElement = input.element;
-      component.inputStartsWith = input.startsWith;
+      component.inputContains = input.contains;
 
       const result = (component as any).displayRedBorder(input.event);
 

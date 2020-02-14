@@ -12,9 +12,9 @@ import {
   Value
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import {
-  pumpsCategories,
-  pumpCategory,
-  valvesCategories
+  pumpsSubcategories,
+  pumpBaseCategory,
+  valvesSubcategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import {
@@ -28,11 +28,13 @@ import * as _ from 'lodash';
   providedIn: 'root'
 })
 export class FiltersService {
-  constructor(private readonly translateService: TranslocoService) { }
+  constructor(private readonly translateService: TranslocoService) {}
 
   loadCategories(): Observable<Array<string>> {
     const categories =
-      UserConfig.category === pumpCategory ? pumpsCategories : valvesCategories;
+      UserConfig.Category === pumpBaseCategory
+        ? pumpsSubcategories
+        : valvesSubcategories;
 
     return of(categories);
   }
@@ -56,7 +58,6 @@ export class FiltersService {
     selectedCategory: string,
     selectedManufacturers: string[]
   ) {
-
     const diametersUpdate = _.cloneDeep(diameters);
     diametersUpdate.forEach(diameter => {
       switch (true) {
@@ -67,11 +68,11 @@ export class FiltersService {
         case selectedCategory &&
           selectedManufacturers &&
           selectedManufacturers.length === 0: {
-            diameter.disabled =
-              diameter.dictionary.filter(d => d.category === selectedCategory)
-                .length === 0;
-            break;
-          }
+          diameter.disabled =
+            diameter.dictionary.filter(d => d.category === selectedCategory)
+              .length === 0;
+          break;
+        }
         case !selectedCategory && selectedManufacturers.length > 0: {
           diameter.disabled =
             diameter.dictionary.filter(d =>
@@ -103,21 +104,26 @@ export class FiltersService {
       return;
     }
 
-    this.translateService.selectTranslateObject(rawCategories).subscribe((translatedCategories: Array<string>) => {
-      const mergedLists = translatedCategories.reduce((result, field, index) => {
-        result[rawCategories[index]] = field;
-        return result;
-      }, {});
+    this.translateService
+      .selectTranslateObject(rawCategories)
+      .subscribe((translatedCategories: Array<string>) => {
+        const mergedLists = translatedCategories.reduce(
+          (result, field, index) => {
+            result[rawCategories[index]] = field;
+            return result;
+          },
+          {}
+        );
 
-      rawCategories.map(categoryKey => {
-        const category: FilterItem = {
-          id: categoryKey,
-          name: mergedLists[categoryKey]
-        };
-        categories.push(category);
+        rawCategories.map(categoryKey => {
+          const category: FilterItem = {
+            id: categoryKey,
+            name: mergedLists[categoryKey]
+          };
+          categories.push(category);
+        });
+        sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
       });
-      sortObjectsArrayByProperties(categories, nameof<FilterItem>('name'));
-    });
 
     return categories;
   }
