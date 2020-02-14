@@ -1,7 +1,7 @@
 <!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
 <div class="row h-100">
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
-    <div class="row h-100">
+    <div class="row h-100 row-of-icons">
       <div class="col-8 p-4  h-100">
         <div class="row">
           <div class="col title add-estimate-items-title">
@@ -15,14 +15,14 @@
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
               [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
               (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="100%"
-              menuHeight="187px" fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'"
+              menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'"
               iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
             <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true" [itemsSource]="wbsTypes"
               [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
-              menuWidth="100%" menuHeight="187px" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
+              menuWidth="100%" menuHeight="auto" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
               iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
           </div>
