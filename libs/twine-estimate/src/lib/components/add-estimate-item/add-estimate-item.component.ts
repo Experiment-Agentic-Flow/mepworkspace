@@ -6,6 +6,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { AddEstimateItem, EstimateWbsItem } from './add-estimate-item';
+import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -262,6 +263,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         element.scrollTop = element.scrollHeight;
       }
     }, 0)
+  }
+
+  onKeyupSelectedItems(event: KeyboardEvent, item: ItemDto) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.addItemToTakeOff(item);
+      event.preventDefault();
+      event.stopPropagation();
+    }
   }
 
   //---------for Drag and Drop---------

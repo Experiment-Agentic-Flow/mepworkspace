@@ -1,12 +1,12 @@
-<div class="row takeoff-item-row" tabindex="0" style="height:40px; align-items: center;">
+<div class="row takeoff-item-row cursor-pointer" tabindex="0" (keyup)="onKeyupDeleteTakeoffItems($event, item)" style="height:40px; align-items: center;">
   <div class="col-auto" style="width: calc(100% - 35px);">
-    <div class="row">
-      <div class="col-4 pl-4 takeoff-item-text text-truncate">{{item?.code}}</div>
-      <div class="col-8 pl-2 takeoff-item-text text-truncate">{{item?.description}} </div>
+    <div class="row ml-4">
+      <div class="col-2 pl-4 takeoff-item-text text-truncate">{{item?.code}}</div>
+      <div class="col pl-2 takeoff-item-text text-truncate">{{item?.description}} </div>
     </div>
   </div>
   <div class="col-auto pr-4">
-    <i class="ticons ticons-cancel" (click)="removeTakeOffItem(item)"
+    <i class="ticons ticons-cancel" (click)="removeTakeOffItem(item)" tabindex="0" (keydown)="onKeyupRemoveTakeoffItems($event, item)"
       style="font-size: 17px; color: #6A6976;cursor:pointer;"></i>
   </div>
 </div>
