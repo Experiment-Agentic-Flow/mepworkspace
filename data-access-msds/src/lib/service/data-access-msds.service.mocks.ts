@@ -17,7 +17,14 @@ export class DataAccessMSDSServiceMocks {
 
   static get componentResultsWithData() {
     return {
-      data: this.testBend
+      data: this.testBend,
+      nextParams: { pageToken: false }
+    };
+  }
+  static get resultGetProductListWithPagination() {
+    return {
+      data: this.testBend,
+      pageToken: false
     };
   }
 
