@@ -387,7 +387,7 @@
       }
     },
     "title": "nl - Estimates",
-    "createButton": "nl - CREATE ESTIMATE",
+    "createButton": "nl - + CREATE ESTIMATE",
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
       "para1": "nl - TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",

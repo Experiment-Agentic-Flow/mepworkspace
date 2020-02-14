@@ -13,16 +13,19 @@
     <div class="flexRowFill">
       <div class="column-header-row centerVertical">
         <div class="column-header-cell" style="width: 52px">&nbsp;</div>
-        <div class="column-header-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
+        <div id="header1" class="column-header-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0"
+          (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
           <!-- Use own if diff or hoist up to global -->
           {{'libraries.systemLevelTables.name' | transloco}}
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
         </div>
-        <div class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
+        <div id="header2" class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0"
+          (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
           {{'owner' | transloco}}
           <i *ngIf="showSortIcon('lastModifiedBy')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow2"></i>
         </div>
-        <div class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
+        <div id="header3" class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" 
+          (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
           {{'lastModified' | transloco}}
           <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow3"></i>
         </div>
