@@ -271,7 +271,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   drop(ev) {
     ev.preventDefault();
-    this.addItemToTakeOff(this.draggedData);
+    if (this.draggedData != null) {
+      this.addItemToTakeOff(this.draggedData);
+      this.draggedData = null;
+    }
   }
 
   allowDrop(ev) {
