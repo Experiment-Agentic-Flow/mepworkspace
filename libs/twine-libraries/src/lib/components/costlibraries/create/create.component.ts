@@ -309,7 +309,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
     // TODO: Get it right
     //cl.systemWbsIds = this.systemWbses;
 
-    cl.WorkBreakDownTypeIds = this.selectedWbsIds;
+    cl.workBreakdownTypeIds = this.selectedWbsIds;
 
     if (this.costCenters.length > 0) {
       cl.costCenterNames = new Array<string>();

@@ -43,8 +43,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.authFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
       filter(token => token !== null),
-      withLatestFrom(this.authFacade.isLogRocketEnabled$),
-      watch('LR setup')
+      withLatestFrom(this.authFacade.isLogRocketEnabled$)
     ).subscribe(([x, lr]) => {
       if (lr) {
         this.userName = x.name;
