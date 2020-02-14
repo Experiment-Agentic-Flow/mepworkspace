@@ -131,28 +131,35 @@ export class ProductListComponent implements OnInit {
   }
 
   /**
-   * Preselect first Element in Edit Mode
+   * Preselect element in Edit Mode
+   * @param event:any
    */
-  preselectFirstElementInEditMode(event: any) {
-    if (this.editProduct && this.firstTimeEditProperty.firstTimeEdit) {
-      const indx = event.component.getRowIndexByKey(this.editProduct.id);
-      const preselectedRow = event.component.getRowElement(indx);
-      const preselectedRowToScroll = event.component.getRowElement(indx + 3);
-
-      this.selectedRowItem = preselectedRow[0];
-      this.dispatchSelectedElement(this.editProduct);
-      this.selectedRowItem.classList.add(util.selectedItemCss);
-      this.firstTimeEditProperty.firstTimeEdit = false;
-      setTimeout(() => {
-        if (preselectedRowToScroll) {
-          event.component
-            .getScrollable()
-            .scrollToElement(preselectedRowToScroll);
-        } else {
-          event.component.getScrollable().scrollToElement(preselectedRow);
-        }
-      }, 0);
+  preselectElementInEditMode(event: any) {
+    if (!this.editProduct || !this.firstTimeEditProperty.firstTimeEdit) {
+      return;
     }
+
+    const editProductIndex = event.component.getRowIndexByKey(
+      this.editProduct.id
+    );
+    const preselectedRow = event.component.getRowElement(editProductIndex);
+
+    const preselectedRowToScroll = event.component.getRowElement(
+      editProductIndex + 3
+    );
+
+    this.selectedRowItem = preselectedRow[0];
+    this.dispatchSelectedElement(this.editProduct);
+    this.selectedRowItem.classList.add(util.selectedItemCss);
+    this.firstTimeEditProperty.firstTimeEdit = false;
+
+    setTimeout(() => {
+      if (preselectedRowToScroll) {
+        event.component.getScrollable().scrollToElement(preselectedRowToScroll);
+      } else {
+        event.component.getScrollable().scrollToElement(preselectedRow);
+      }
+    }, 0);
   }
   /**
    * Dispatch selected element
@@ -219,8 +226,9 @@ export class ProductListComponent implements OnInit {
         let entities = new Array<Product>();
         if (editProd && firstTimeEditProperty.firstTimeEdit) {
           let index = -1;
-          while (index < 0) {
-            const entitiesResulted = await getParsedProducts(
+          let isNextPage = true;
+          while (index < 0 && isNextPage) {
+            const result = await getParsedProducts(
               dataService,
               selectedCategory,
               selectedManufacturers,
@@ -229,16 +237,21 @@ export class ProductListComponent implements OnInit {
               manufacturersList,
               resetPage
             );
+            isNextPage = result.isNextPage;
+            if (isNextPage) {
+              index = result.entitiesResulted.findIndex(
+                (entity: util.Product) => {
+                  return entity.id === editProd.id;
+                }
+              );
+            }
 
-            index = entitiesResulted.findIndex(
-              entity => entity.id === editProd.id
-            );
+            entities = entities.concat(result.entitiesResulted);
 
-            entities = entities.concat(entitiesResulted);
             resetPage = false;
           }
         } else {
-          const entitiesResulted = await getParsedProducts(
+          const result = await getParsedProducts(
             dataService,
             selectedCategory,
             selectedManufacturers,
@@ -248,7 +261,7 @@ export class ProductListComponent implements OnInit {
             resetPage
           );
 
-          entities = entities.concat(entitiesResulted);
+          entities = entities.concat(result.entitiesResulted);
           resetPage = false;
         }
         store.dispatch(
@@ -261,6 +274,17 @@ export class ProductListComponent implements OnInit {
     });
   }
 
+  /**
+   * Get parsed products
+   * @param dataService :DataAccessMsdsService[]
+   * @param selectedCategory: string[]
+   * @param selectedManufacturers: string[]
+   * @param selectedDiameter: number
+   * @param searchedWord: string
+   * @param manufacturersList: Manufacturer[]
+   * @param resetPage: boolean
+   * @returns  Promise<{ entitiesResulted: Array<util.Product>; isNextPage: boolean }>
+   */
   private async getParsedProducts(
     dataService: DataAccessMsdsService,
     selectedCategory: string[],
@@ -269,7 +293,8 @@ export class ProductListComponent implements OnInit {
     searchedWord: string,
     manufacturersList: Manufacturer[],
     resetPage: boolean
-  ) {
+  ): Promise<{ entitiesResulted: Array<util.Product>; isNextPage: boolean }> {
+    let isNextPage = false;
     const result = await dataService
       .getProductListWithPagination(
         selectedCategory,
@@ -287,7 +312,9 @@ export class ProductListComponent implements OnInit {
         manufacturersList,
         dataService
       );
+
+      isNextPage = result.pageToken;
     }
-    return entitiesResulted;
+    return { entitiesResulted, isNextPage };
   }
 }

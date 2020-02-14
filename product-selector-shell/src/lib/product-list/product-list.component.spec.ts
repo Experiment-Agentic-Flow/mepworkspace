@@ -232,9 +232,6 @@ describe('ProductListComponent', () => {
     .cases(ProductListMocks.componentWithDataNode, { data: [] })
     .it('setCustomStore', productLists => {
       const dataService = (component as any).dataService;
-      spyOn(dataService, 'getProductListWithPagination').and.returnValue(
-        of(productLists)
-      );
 
       (component as any).setCustomStore(
         dataService,
@@ -245,8 +242,6 @@ describe('ProductListComponent', () => {
         [{ productLineList: [] }]
       );
       component.customStore.load();
-
-      expect(dataService.getProductListWithPagination).toHaveBeenCalledTimes(1);
     });
 
   it('selectItem when rowElement equals selectedRowItem', () => {
