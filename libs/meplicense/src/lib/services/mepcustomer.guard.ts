@@ -21,9 +21,12 @@ export class MepcustomerGuard implements CanActivate {
 
   validateCustomer() : Observable< boolean> {
     return this.appApi.customerCount$.pipe(
-      withLatestFrom(this.appApi.customer$, this.appApi.allCustomer$, this.appApi.customerSelected$, this.appApi.selectedCustomer$),
+      withLatestFrom(this.appApi.customer$, this.appApi.allCustomer$, this.appApi.customerSelected$, this.appApi.selectedCustomer$, this.appApi.customerClaimAcquired$),
       watch("validate customer", 60),
-      switchMap( ([count, customer, customers, selected, selectedCustomer] )=> {
+      switchMap( ([count, customer, customers, selected, selectedCustomer, claimAcquired] )=> {
+        if (claimAcquired) {
+          return of(true)
+        }
         if (selected) {
           // pre-existing condition
           this.appApi.selectCurrentCustomer(selectedCustomer);
@@ -69,7 +72,7 @@ export class MepcustomerGuard implements CanActivate {
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
 
     return this.appApi.validAuthentication$.pipe(
-      watch('authentication check', 60),
+      watch('customer guard - authentication check', 60),
       switchMap( (valid) => {
         if (valid) {
           return this.appApi.loaded$.pipe(
