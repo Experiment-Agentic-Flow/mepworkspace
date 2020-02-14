@@ -150,6 +150,7 @@ export class StateMocks {
         sortingValue: 22,
         type: 'mm',
         value: '22',
+        displayValue: '22',
         dictionary: [],
         disabled: false
       },
@@ -157,6 +158,7 @@ export class StateMocks {
         sortingValue: 80,
         type: 'mm',
         value: '80',
+        displayValue: '80',
         dictionary: [],
         disabled: true
       }
@@ -197,7 +199,7 @@ export class StateMocks {
 
         selectedCategory: StateMocks.categories[0],
         selectedManufacturers: StateMocks.selectedManufacturers,
-        selectedDiameter: StateMocks.diameters[0].sortingValue,
+        selectedDiameter: StateMocks.diameters[0].value,
         searchedWord: StateMocks.searchedWord
       },
       TrimbleId: {
@@ -212,6 +214,7 @@ export class StateMocks {
         sortingValue: 10,
         type: 'mm',
         value: '10',
+        displayValue: '10',
         dictionary: [],
         disabled: false
       },
@@ -219,6 +222,7 @@ export class StateMocks {
         sortingValue: 12,
         type: 'mm',
         value: '12',
+        displayValue: '12',
         dictionary: [],
         disabled: false
       },
@@ -226,6 +230,7 @@ export class StateMocks {
         sortingValue: 15.3,
         type: 'mm',
         value: '15.3',
+        displayValue: '15.3',
         dictionary: [],
         disabled: false
       },
@@ -233,6 +238,7 @@ export class StateMocks {
         sortingValue: 32.8,
         type: 'mm',
         value: '32.8',
+        displayValue: '32.8',
         dictionary: [],
         disabled: false
       },
@@ -240,6 +246,7 @@ export class StateMocks {
         sortingValue: 65.5,
         type: 'mm',
         value: '65.5',
+        displayValue: '65.5',
         dictionary: [],
         disabled: false
       }

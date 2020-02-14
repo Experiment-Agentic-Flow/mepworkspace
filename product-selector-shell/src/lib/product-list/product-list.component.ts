@@ -13,7 +13,10 @@ import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
 
-import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
+import {
+  pumpBaseCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -56,8 +59,9 @@ export class ProductListComponent implements OnInit {
   }[];
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+
     this.stepToIncreaseScroll = this.isPumpSelector ? 640 : 560;
+    this.isPumpSelector = UserConfig.category === pumpBaseCategory;
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
@@ -211,7 +215,7 @@ export class ProductListComponent implements OnInit {
     dataService: DataAccessMsdsService,
     selectedCategory: string[],
     selectedManufacturers: string[],
-    selectedDiameter: number,
+    selectedDiameter: string,
     searchedWord: string,
     manufacturersList: Manufacturer[],
     editProd: Product,
