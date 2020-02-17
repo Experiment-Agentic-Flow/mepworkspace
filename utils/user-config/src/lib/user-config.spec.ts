@@ -82,7 +82,7 @@ describe('UserConfig', () => {
   using
     .cases(['testTrimbleId', 'testTrimbleId'], ['', undefined])
     .it('Set e2eTrimbleId from URL', (e2eTrimbleId, expectedTrimbleId) => {
-      const params = new URL(`http://test.com/?e2eTrimbleID=${e2eTrimbleId}`);
+      const params = new URL(`http://test.com/?e2etrimbleid=${e2eTrimbleId}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.TrimbleIdForEdit).toEqual(expectedTrimbleId);
     });
