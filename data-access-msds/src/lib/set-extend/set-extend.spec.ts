@@ -7,89 +7,48 @@ import { using } from 'jasmine-test-cases';
 import './set-extend';
 
 describe('Set extensions', () => {
-  const expectedSortedSet: Set<Value> = new Set<Value>([
-    {
-      value: '1aaa',
-      sortingValue: undefined,
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '1aaaa',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '10',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '10inch',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'bbb',
-      sortingValue: '10inch',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: 'aaa',
-      sortingValue: '10inches',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: '101',
-      dictionary: [],
-      disabled: false
-    },
-    {
-      value: '',
-      dictionary: [],
-      disabled: false
-    }
-  ]);
   const addvalueSet: Set<Value> = new Set<Value>([
     {
-      value: '1aaa',
+      value: 'DN10',
+      displayValue: 'DN 10',
       sortingValue: undefined,
       dictionary: [],
       disabled: false
     },
     {
-      value: 'aaa',
+      value: `10''`,
+      displayValue: '10 in',
       sortingValue: '10inches',
       dictionary: [],
       disabled: false
     },
     {
-      value: 'bbb',
+      value: '15',
+      displayValue: '15 mm',
       sortingValue: '10inch',
       dictionary: [],
       disabled: false
     },
     {
       value: '101',
+      displayValue: '101 mm',
       dictionary: [],
-      disabled: false
+      disabled: false,
+      sortingValue: '101'
     },
     {
       value: '',
+      displayValue: '',
       dictionary: [],
-      disabled: false
+      disabled: false,
+      sortingValue: undefined
     }
   ]);
 
   using
     .cases(
-      [{ value: 'bbb' }, 0, false],
-      [{ value: 'abc', sortingValue: 'abc' }, 1, true]
+      [{ value: '15' }, 0, false],
+      [{ value: 'DN500', sortingValue: '500' }, 1, true]
     )
     .it(
       'addValueTest',
