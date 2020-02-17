@@ -200,7 +200,11 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test if image tab shows up in the detail area', async () => {
-    expect(await page.getImageTab()).toBe('Image');
+    expect(await page.getImageTabText()).toBe('Image');
+  });
+
+  it('Test if 3D tab shows up in the detail area', async () => {
+    expect(await page.get3DTabText()).toBe('3D');
   });
 
   it('Test should check if reset icon appears when type', async () => {
