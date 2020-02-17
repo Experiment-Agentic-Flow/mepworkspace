@@ -95,51 +95,52 @@ export class UtilsService {
     selectableProperty: Property,
     collection: any,
     selectableProperties: SelectableProperties
-  ) {
-    if (selectableProperty && collection) {
-      if (!selectableProperties[selectableProperty.propertyName]) {
-        selectableProperties[selectableProperty.propertyName] = new Array<
-          SelectableItem
-        >();
-      }
-
-      const catalogArticle = collection.attributeSets.catalogArticle.data;
-      const valueToAdd = this.service.getJsonProperty(
-        catalogArticle,
-        selectableProperty.propertyName
-      );
-
-      let sortingValueToAdd = this.service.getJsonProperty(
-        catalogArticle,
-        selectableProperty.sortingPropertyName
-      );
-
-      if (sortingValueToAdd === this.noPropValue) {
-        sortingValueToAdd = this.service.getJsonProperty(
-          catalogArticle,
-          selectableProperty.flexiblePropertyName
-        );
-      }
-
-      sortingValueToAdd =
-        sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
-
-      if (valueToAdd !== this.noPropValue) {
-        const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
-        let displayValue = valueToAdd.replace(/DN/im, 'DN ');
-        displayValue = displayValue.replace(/''/im, ' in');
-        selectableProperties[selectableProperty.propertyName].addSelectableItem(
-          {
-            value: valueToAdd,
-            displayValue,
-            measureUnit: measureUnitToAdd,
-            sortingValue: sortingValueToAdd,
-            disabled: false,
-            softSelected: false
-          }
-        );
-      }
+  ): SelectableProperties {
+    if (!selectableProperty || !collection) {
+      return selectableProperties;
     }
+
+    if (!selectableProperties[selectableProperty.propertyName]) {
+      selectableProperties[selectableProperty.propertyName] = new Array<
+        SelectableItem
+      >();
+    }
+
+    const catalogArticle = collection.attributeSets.catalogArticle.data;
+    const valueToAdd = this.service.getJsonProperty(
+      catalogArticle,
+      selectableProperty.propertyName
+    );
+
+    let sortingValueToAdd = this.service.getJsonProperty(
+      catalogArticle,
+      selectableProperty.sortingPropertyName
+    );
+
+    if (sortingValueToAdd === this.noPropValue) {
+      sortingValueToAdd = this.service.getJsonProperty(
+        catalogArticle,
+        selectableProperty.flexiblePropertyName
+      );
+    }
+
+    sortingValueToAdd =
+      sortingValueToAdd === this.noPropValue ? undefined : sortingValueToAdd;
+
+    if (valueToAdd !== this.noPropValue) {
+      const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
+      let displayValue = valueToAdd.replace(/DN/im, 'DN ');
+      displayValue = displayValue.replace(/''/im, ' in');
+      selectableProperties[selectableProperty.propertyName].addSelectableItem({
+        value: valueToAdd,
+        displayValue,
+        measureUnit: measureUnitToAdd,
+        sortingValue: sortingValueToAdd,
+        disabled: false,
+        softSelected: false
+      });
+    }
+    return selectableProperties;
   }
 
   /**
