@@ -50,7 +50,7 @@ export class UserConfig {
     const resultBoundObjectNameWPF = 'resultBoundObjectName';
     const categoryWPF = 'category';
     const wpfTrimbleId = 'trimbleID';
-    const e2eTrimbleId = 'e2eTrimbleID';
+    const e2eTrimbleId = 'e2etrimbleid';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
