@@ -28,59 +28,26 @@ describe('UserConfig', () => {
       [
         {
           accessToken: 'testToken',
-          region: 'testRegion',
           resultBoundObjectName: 'testBoundObject',
-          uILanguage: 'testLanguage',
           trimbleID: 'testTrimbleID',
           category: 'category'
         },
         'testToken',
-        'testRegion',
         'testBoundObject',
-        'testLanguage',
         'testTrimbleID',
         'category',
         'inputObject'
       ],
-      [
-        null,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'inputObject'
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'inputObject'
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'wrongInputObjectName'
-      ]
+      [null, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
     )
     .it(
       'Set parameters',
       (
         inputObject,
         accessToken,
-        region,
         resultObject,
-        language,
         trimbleId,
         category,
         inputObjectName
@@ -93,9 +60,7 @@ describe('UserConfig', () => {
         const resultObjectName = UserConfig.setBoundObject(params);
 
         expect(UserConfig.AccessToken).toBe(accessToken);
-        expect(UserConfig.Region).toBe(region);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
-        expect(UserConfig.Language).toBe(language);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.Category).toBe(category);
         expect(resultObjectName).toBe(resultObject);
