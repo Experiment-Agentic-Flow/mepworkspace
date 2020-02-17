@@ -63,7 +63,7 @@ describe('ProductListHelper', () => {
         ProductListMocks.parsedProduct
       ],
       [undefined, ProductListMocks.manufacturersList, 'pump', null],
-      [null, ProductListMocks.manufacturersList, 'pump', null]
+      [null, ProductListMocks.manufacturersList, 'valve', null]
     )
     .it(
       'parseEditProduct ',
@@ -108,7 +108,7 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ['12\'\'', '12 in'],
+      ["12''", '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],
@@ -134,7 +134,7 @@ describe('ProductListHelper', () => {
       [2, 'Wheel', { enumTypeOf: ControlType }, undefined],
       ['2', 'Wheel', { enumTypeOf: ControlType }, undefined],
       ['2', '2 mm', { diameterType: true }, undefined],
-      ['2\'\'', '2 in', { diameterType: true }, undefined],
+      ["2''", '2 in', { diameterType: true }, undefined],
       [100, '100', undefined, undefined],
       ['100', '100', undefined, undefined],
       [
