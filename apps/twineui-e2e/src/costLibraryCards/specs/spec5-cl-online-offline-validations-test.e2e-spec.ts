@@ -20,6 +20,10 @@ describe("CL online/offline validations", () => {
     await itemsPage.clickBreadCrumb();
   });
 
+  afterAll(async () => {
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+  });
+
   it("Test01 - The user can take a Cost Library online anytime by clicking on the Enable Library Sharing option from the more menu ", async () => {
     await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);
     expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(true);

@@ -380,14 +380,17 @@
   "estimates": {
     "estimate": {
       "addEstimateItem":{
-        "addItemToEstimate": "nl - Add Item To Estimate",
+        "addItemToEstimate": "nl - Add Item to Estimate",
         "takeOffItems": "nl - Takeoff Items ({{count}})",
         "attributes": "nl - Attributes ({{count}})",
-        "addAttribute": "nl - Add Attribute"
-      }
+        "addAttribute": "nl - Add Attribute",
+        "noItemsSelected": "nl - No items selected yet!",
+        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items"
+      },
+      "addItems": "nl - Add Items"
     },
     "title": "nl - Estimates",
-    "createButton": "nl - CREATE ESTIMATE",
+    "createButton": "nl - + CREATE ESTIMATE",
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
       "para1": "nl - TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
