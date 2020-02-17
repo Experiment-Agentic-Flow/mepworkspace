@@ -9,8 +9,8 @@ export class AppPage {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
 
-  navigateToEditMode(editModeURL: string) {
-    return browser.get(editModeURL) as Promise<any>;
+  navigateToEditMode(editModeParam: string) {
+    return browser.get(browser.baseUrl + editModeParam) as Promise<any>;
   }
 
   async sendKeyEvent(key: string) {
