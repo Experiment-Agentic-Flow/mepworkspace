@@ -39,6 +39,7 @@
   "mdpAt": "Maximum differential pressure at 20°C",
   "selectValveToPreview": "Select a valve to preview",
   "selectPumpToPreview": "Select a pump to preview",
+  "3DPreview": "Preview will be added soon!",
   "noValvesFound": "No valves found",
   "noPumpsFound": "No pumps found",
   "nominalVolumeFlowRate": "Nominal volume flow rate",
