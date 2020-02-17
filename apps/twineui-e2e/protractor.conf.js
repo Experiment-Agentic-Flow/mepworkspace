@@ -87,6 +87,7 @@ exports.config = {
         // './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
         // './src/**/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
         // './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts'
+
         // './src/**/specs/spec1-validate-cost-types-breadcrumb-test.e2e-spec.ts',
         // './src/**/specs/spec2-validate-cost-type-table-add-button-test.e2e-spec.ts',
         // './src/**/specs/spec3-validate-mandatory-fields-test.e2e-spec.ts',
@@ -101,9 +102,12 @@ exports.config = {
         // './src/**/specs/spec12-delete-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec13-duplicate-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec14-duplicated-item-associated-to-cost-type-test.e2e-spec.ts',
-         './src/**/specs/spec15-spec-test.e2e-spec.ts',
-        // './src/**/specs/spec16-spec1-test.e2e-spec.ts',
-        // './src/**/specs/spec17-spec2-test.e2e-spec.ts'
+        // './src/**/specs/spec15-user-cant-change-ct-referenced-by-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec16-user-cant-delete-cc-referenced-by-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec17-impact-of-cc-delete-to-existing-and-newly-added-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec18-validate-ct-change-after-remove-and-deleting-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec19-validate-cc-name-by-giving-previously-deleted-cc-name-test.e2e-spec.ts',
+         './src/**/specs/spec20-user-not-allowed-to-replace-existing-cc-name-test.e2e-spec.ts'
     ],
 
     suites: {

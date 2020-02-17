@@ -92,6 +92,11 @@ export class CostLibraryCardsPage {
     await browser.sleep(3000);
   };
 
+  public async clickCLMoreDelete(): Promise<void> {
+    await this.costLibraryMoreButton.last().click();
+    await this.costLibraryMoreDelete.last().click();
+  }
+
   public async isCLDeleteConfModalDisplayed(): Promise<boolean> {
     return await this.clDeleteConfModal.isDisplayed().then(() => {
       return true;
@@ -148,10 +153,10 @@ export class CostLibraryCardsPage {
     return await this.clTypeDeleteTextInput.getAttribute("title");
   };
 
-  public async clickCLDeleteConfModalDeleteButton() {
+  public async clickCLDeleteConfModalDeleteButton(): Promise<void> {
     await this.clDeleteConfModalDeleteButton.click();
     await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
-    await browser.sleep(4000);
+    await browser.sleep(7000);
   };
 
   public async clickCancelButtonConfirmDeleteCLModal() {

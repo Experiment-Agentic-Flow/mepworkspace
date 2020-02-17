@@ -11,6 +11,7 @@ import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { protractor } from "protractor/built/ptor";
 import moment = require("moment");
+import { ItemsGlobals } from "../../globals/items-global";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonCostTypeTableData = require('../testData/data.json');
@@ -25,7 +26,7 @@ const jsonItems = require('../../items/testData/data.json');
 
 export class CostTypeTablePage {
 
-  static timeout = 30000;
+  static timeout = 40000;
 
   pageTitle = element(by.id("title-header-text"));
   breadCrumb = element(by.id("bcrumb0"));
@@ -47,7 +48,7 @@ export class CostTypeTablePage {
   newlyAddedCostTypeDropDown = element(by.id("costtype-undefinedButton"));
   existingCostTypeDropdown = element.all(by.css("button[id*='costtype']"));
   newlyAddedCostTypeDropdownList = element(by.id("costtype-undefinedList"));
-  newlyAddedCostTypeDropdownListItems = element.all(by.css("ul[id='costtype'] a[class='dropdown-item useEllipses centerVertical']")) //ul[id='costtype-undefinedList']
+  newlyAddedCostTypeDropdownListItems = element.all(by.css("ul[id='costtype-undefinedList'] a[class='dropdown-item useEllipses centerVertical']")) //ul[id='costtype-undefinedList']
   existingCostTypeDropdownListItems = element.all(by.css("ul[id*='costtype'] a[class='dropdown-item useEllipses centerVertical']"));
   existingCostTypeDropdownList = element(by.css("ul[id*='costtype']"));
   costTypeDropdownTextField = element.all(by.css("span[class='selected-text']"));
@@ -56,8 +57,10 @@ export class CostTypeTablePage {
   costCategoryRowCount = element.all(by.id("costcategory"));
   costTypeIcon = element.all(by.css("div[class='col-1'] i"));
   dateModified = element.all(by.css("div[class*='centerVertical col-2 pr-2 date-modified']"));
-  costTypeChangePopUp = element.all(by.css("div[id*='title-costTypeCantChangeModal']"));
+  costTypeChangePopUp = element.all(by.css("div[id*='title-costTypeCantChangeModal']")); 
   oKButtonCostTypeChangePopUp = element.all(by.css("div[id*='buttons-costTypeCantChangeModal']"));
+  costCategoryChangePopUp = element.all(by.css("div[id*='title-costCategoryCantChangeModal']"));
+  oKButtonCostCategoryChangePopUp = element.all(by.css("div[id*='buttons-costCategoryCantChangeModal']"));
   snackBar = element(by.id("snackbar-text"));
   snackBarUndo = element(by.css("table[id='snackbar'] tr td:nth-child(2) span"));
 
@@ -161,6 +164,10 @@ export class CostTypeTablePage {
     await this.oKButtonCostTypeChangePopUp.last().click();
   };
 
+  public async clickOKButtonCostCategoryChangePopUp(): Promise<void> {
+    await this.oKButtonCostCategoryChangePopUp.last().click();
+  };
+
   public async clickUndo(): Promise<void> {
     await this.snackBarUndo.click();
   };
@@ -213,8 +220,10 @@ export class CostTypeTablePage {
   };
 
   public async deleteNewlyAddedCostCategory(): Promise<void> {
+    await browser.sleep(5000);
     await this.moreButton.last().click();
     await this.deleteOption.last().click();
+    
   };
 
   public async deleteNewlyAddedRow(): Promise<void> {
@@ -266,7 +275,7 @@ export class CostTypeTablePage {
   };
 
   public async getCostTypeNameLast(): Promise<string> {
-    await browser.sleep(2000);
+    await browser.sleep(4000);
     return CostTypeTableGlobals.existingCostTypeNameLast = await this.costTypeDropdownTextField.last().getAttribute('title');
   }
 
@@ -301,7 +310,7 @@ export class CostTypeTablePage {
   };
 
   public async getCostCategoryNameList(): Promise<any> {
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     CostTypeTableGlobals.costCategoryNameList = await new Array();
     await this.existingCostCategoryInputField.each(async (costCategoryList) => {
       await costCategoryList.getAttribute('title').then(async (costCategoryList) => {
@@ -412,8 +421,13 @@ export class CostTypeTablePage {
   };
 
   public async isCostTypeChangePopUpDisplayed(): Promise<boolean> {
-    await browser.sleep(3000);
+    await browser.sleep(5000);
     return await this.costTypeChangePopUp.last().isDisplayed();
+  };
+
+  public async isCostCategoryChangePopUpDisplayed(): Promise<boolean> {
+    await browser.sleep(3000);
+    return await this.costCategoryChangePopUp.last().isDisplayed();
   };
 
   public async getPageHeaderText(): Promise<string> {
@@ -474,9 +488,8 @@ export class CostTypeTablePage {
     return CostTypeTableGlobals.costCategoryName = await this.newlyAddedCostCategoryInputField.getAttribute("title");
   };
 
-  // Get cost type value
-
   public async editCostCategoryName(newName: string = generateUniqueName()) {
+    await browser.sleep(5000);
     await this.clearTheNewlyAddedCostCategoryInputField();
     await this.enterCostCategoryName(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
@@ -750,11 +763,43 @@ export class CostTypeTablePage {
     await itemsPage.enterItemCode(indexNumber);
   }
 
-  public async editCostType(): Promise<void> {
-        this.clickExistingCostTypeDropDownLast();
-        this.selectDesiredCostType("Labor");
-      }
+  public async editCostType(type): Promise<void> {
+    this.clickExistingCostTypeDropDownLast();
+    this.selectDesiredCostType(type);
+  }
+
+  public async removeTheSelectedCCFromDropdown(): Promise<void> {
+    await this.selectDesiredComboBoxText(CostTypeTableGlobals.costCategoryName);
+    await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
+  }
 
 
+
+  public async selectTheNewlyCreatedCCFromTheDropdown(): Promise<void> {
+
+    await itemsPage.getItemRowCount();
+    if (ItemsGlobals.retrievedRowCount === 0) {
+      await this.methodToCreateItem();
+      await itemsPage.clickCostCategoryCombobox(0);
+      await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
+    }
+    else {
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
+    }
+  }
+
+  public async selectDesiredComboBoxText(costCategory): Promise<void> {
+    await itemsPage.costCategoryComboBoxText.filter(async (item) => {
+      const text = await item.getText();
+      return text === costCategory;
+    }).click();
+  }
+
+  public async navigateToCTTAndEditTheCT(type): Promise<void> {
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable();
+    await this.editCostType(type);
+  }
 
 }

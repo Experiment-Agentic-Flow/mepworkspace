@@ -2,11 +2,9 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
-const leftNavigationPage = new LeftNavigationPage();
 
 const jsonCostTypeTableData = require('../testData/data.json');
 
@@ -19,7 +17,8 @@ describe("Verify the duplicate functionality", () => {
   });
 
   afterAll(async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+    await costTypeTablePage.clickBreadcrumb();
+    await systemLevelTablePage.collapseCostTypes();
   });
 
   it("Test01 - Make sure more button has only duplicate option when row count is one", async () => {

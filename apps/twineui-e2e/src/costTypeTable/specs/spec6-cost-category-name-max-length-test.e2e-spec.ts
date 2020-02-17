@@ -1,13 +1,10 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { browser, protractor } from "protractor";
-import { browserWaitUntilVisibilityOf } from "common_e2e_files/utils/browser-wait-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
-const leftNavigationPage = new LeftNavigationPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
