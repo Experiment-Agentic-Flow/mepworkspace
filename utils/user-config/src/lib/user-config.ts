@@ -60,9 +60,9 @@ export class UserConfig {
     const regionWPF = 'region';
     const resultBoundObjectNameWPF = 'resultBoundObjectName';
     const languageWPF = 'uILanguage';
-    const trimbleIdWPF = 'trimbleID';
+    const wpfTrimbleId = 'trimbleID';
     const categoryWPF = 'category';
-    const e2eId = 'e2eId';
+    const e2eTrimbleId = 'e2eTrimbleID';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -73,8 +73,8 @@ export class UserConfig {
           .toString()
           .toLowerCase()
       : undefined;
-    this.e2eEditId = params.searchParams.get(e2eId)
-      ? params.searchParams.get(e2eId)
+    this.e2eEditId = params.searchParams.get(e2eTrimbleId)
+      ? params.searchParams.get(e2eTrimbleId)
       : undefined;
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]
@@ -91,8 +91,8 @@ export class UserConfig {
       this.language = window[this.inputObjectName][languageWPF]
         ? window[this.inputObjectName][languageWPF]
         : undefined;
-      this.trimbleIdForEdit = window[this.inputObjectName][trimbleIdWPF]
-        ? window[this.inputObjectName][trimbleIdWPF]
+      this.trimbleIdForEdit = window[this.inputObjectName][wpfTrimbleId]
+        ? window[this.inputObjectName][wpfTrimbleId]
         : undefined;
       this.category =
         window[this.inputObjectName][categoryWPF] &&
