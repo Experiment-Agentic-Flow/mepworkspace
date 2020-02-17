@@ -10,7 +10,7 @@ export class AppPage {
   navigateTo(category?: string, trimbleId?: string) {
     let url = browser.baseUrl + '?';
     url += category ? 'category=' + category + '&' : this.stringEmpty;
-    url += trimbleId ? 'e2eTrimbleID=' + trimbleId : this.stringEmpty;
+    url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
     return browser.get(url) as Promise<any>;
   }
 
