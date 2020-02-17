@@ -24,29 +24,26 @@ export class AppPage {
 
   // LABELS
   getDisciplineLabel() {
-    return element(by.className('dx-field-label text-disabled')).getText();
+    return element(by.className('dx-field-label text-disabled'));
   }
 
   getFittingsLabel() {
-    return element
-      .all(by.className('dx-field-label'))
-      .get(1)
-      .getText();
+    return element.all(by.className('dx-field-label')).get(1);
   }
 
   getProductLineLabel() {
-    return element(by.id('productLineLabel')).getText();
+    return element(by.id('productLineLabel'));
   }
 
   getTypeLabel() {
-    return element(by.id('property0')).getText();
+    return element(by.id('property0'));
   }
 
   getIncomingLabel() {
-    return element(by.id('property1')).getText();
+    return element(by.id('property1'));
   }
   getOutgoingLabel() {
-    return element(by.id('property2')).getText();
+    return element(by.id('property2'));
   }
 
   getPlaceholders() {
@@ -150,7 +147,7 @@ export class AppPage {
     return element.all(by.id('diameterSign1'));
   }
   getTooltip() {
-    return element.all(by.tagName('dx-tooltip'));
+    return element.all(by.className('tooltip-style'));
   }
 
   // ALERT
@@ -170,23 +167,21 @@ export class AppPage {
       .perform();
   }
 
-  async selectCopperProductLine() {
-    await this.getTreeViewItem()
-      .get(0)
-      .click();
+  getGenericProductLine() {
+    return this.getTreeViewItem()
+      .get(0);
+  }
 
-    await this.getTreeViewItem()
-      .get(1)
-      .click();
+  getCopperProductLine() {
+    return this.getTreeViewItem()
+      .get(1);
   }
 
   async softSelectionFlow(dxListItem: string, wantedItem: number) {
-    await this.getTreeViewItem()
-      .get(0)
-      .click();
+    await this.getGenericProductLine()
+      .click();      
 
-    await this.getTreeViewItem()
-      .get(1)
+    await this.getCopperProductLine()
       .click();
 
     await this.getSelectablePropertiesById(0)
@@ -200,27 +195,24 @@ export class AppPage {
       .click();
   }
 
-  async selectManufacturer(selectedNumer: number) {
-    await this.getTreeViewItem()
+   getManufacturer(selectedNumer: number) {
+    return this.getTreeViewItem()
       .get(selectedNumer)
-      .click();
   }
 
-  async selectItem(selectedNumber: number) {
-    await this.getItems()
+  getItem(selectedNumber: number) {
+    return this.getItems()
       .get(selectedNumber)
-      .click();
   }
 
-  async selectItemFromPropiesTableList(
+  getItemFromPropertiesTableList(
     dxListItem: string,
     selectedNumber: number,
     wantedItem: number
   ) {
-    await this.getSelectablePropertiesById(selectedNumber)
+    return this.getSelectablePropertiesById(selectedNumber)
       .all(by.className(dxListItem))
       .get(wantedItem)
-      .click();
   }
 
   async selectFirstItemOfEveryPickbox() {
