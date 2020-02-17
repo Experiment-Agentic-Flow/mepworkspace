@@ -179,7 +179,7 @@ export class AppPage {
 
   async softSelectionFlow(dxListItem: string, wantedItem: number) {
     await this.getGenericProductLine()
-      .click();      
+      .click();
 
     await this.getCopperProductLine()
       .click();
@@ -197,12 +197,12 @@ export class AppPage {
 
    getManufacturer(selectedNumer: number) {
     return this.getTreeViewItem()
-      .get(selectedNumer)
+      .get(selectedNumer);
   }
 
   getItem(selectedNumber: number) {
     return this.getItems()
-      .get(selectedNumber)
+      .get(selectedNumber);
   }
 
   getItemFromPropertiesTableList(
@@ -212,7 +212,7 @@ export class AppPage {
   ) {
     return this.getSelectablePropertiesById(selectedNumber)
       .all(by.className(dxListItem))
-      .get(wantedItem)
+      .get(wantedItem);
   }
 
   async selectFirstItemOfEveryPickbox() {
