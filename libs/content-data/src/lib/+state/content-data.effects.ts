@@ -96,6 +96,7 @@ export class ContentDataEffects {
         this.contentDataService.fetchDataPrice(action.payload).pipe(
           take(1),
           map(data => {
+            console.log('Luckins price fetched');
             return new PriceForLuckinsItemsLoaded(data);
           }),
           catchError(error => of(new ContentDataLoadError(error)))
