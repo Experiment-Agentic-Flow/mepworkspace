@@ -46,17 +46,21 @@ describe('UtilsService', () => {
       ]
     )
     .it('should retrieve components', (input, expectedResult) => {
-      const mockedComponents = { a: input.components };
-      const expectedReturnValue = {
+      const mockedCollectionList = cold('(a|)', {
+        a: input.components
+      });
+      const expectedObservable = cold('(a|)', {
         a: {
           selectableItems: expectedResult.selectableItems,
           components: input.components
         }
-      };
-      const mockedCollectionList = cold('-----a-----|', mockedComponents);
-      const expectedObservable = cold('-----a-----|', expectedReturnValue);
+      });
       spyOn((utilService as any).service, 'getCollectionList').and.returnValue(
         mockedCollectionList
+      );
+
+      spyOn(utilService, 'populatePropertySet').and.returnValue(
+        expectedResult.selectableItems
       );
 
       const result = utilService.getSelectableProperties(
@@ -106,12 +110,10 @@ describe('UtilsService', () => {
       [UtilServiceMocks.itemWithUndefinedComponent, {}]
     )
     .it('test if property set is populated', (input, expectedResult) => {
-      const result = {};
-
-      (utilService as any).populatePropertySet(
+      const result = (utilService as any).populatePropertySet(
         input.category,
         input.component,
-        result
+        {}
       );
 
       expect(result).toEqual(expectedResult);
