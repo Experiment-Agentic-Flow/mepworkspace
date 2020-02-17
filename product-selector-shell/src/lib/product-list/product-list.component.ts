@@ -47,21 +47,18 @@ export class ProductListComponent implements OnInit {
   selectedManufacturers: string[];
   selectedDiameter: number;
   searchedWord: string;
-  editProduct: Product;
 
   showLoadingScreen = false;
-  firstTimeEditProperty = { firstTimeEdit: true };
-  stepToIncreaseScroll = 0;
-  scrollH = 0;
   properties: {
     propertyName: string;
     productProperty: string;
   }[];
 
-  ngOnInit() {
+  private firstTimeEditProperty = { firstTimeEdit: true };
+  private editProduct: Product;
 
-    this.stepToIncreaseScroll = this.isPumpSelector ? 640 : 560;
-    this.isPumpSelector = UserConfig.category === pumpBaseCategory;
+  ngOnInit() {
+    this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
@@ -135,29 +132,54 @@ export class ProductListComponent implements OnInit {
   }
 
   /**
-   * Preselect element in Edit Mode
+   * Preselect element in UI for Edit Mode
    * @param event:any
    */
   preselectElementInEditMode(event: any) {
-    if (!this.editProduct || !this.firstTimeEditProperty.firstTimeEdit) {
+    if (
+      !this.editProduct ||
+      !this.firstTimeEditProperty.firstTimeEdit ||
+      !event ||
+      !event.component
+    ) {
       return;
     }
 
+    // get edit element from data grid
     const editProductIndex = event.component.getRowIndexByKey(
       this.editProduct.id
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
 
-    const preselectedRowToScroll = event.component.getRowElement(
-      editProductIndex + 3
-    );
+    if (!preselectedRow || !preselectedRow[0]) {
+      return;
+    }
 
+    // add selectedItemCss class for preselect row
     this.selectedRowItem = preselectedRow[0];
-    this.dispatchSelectedElement(this.editProduct);
     this.selectedRowItem.classList.add(util.selectedItemCss);
+
     this.firstTimeEditProperty.firstTimeEdit = false;
 
+    const middleAditionalIndex = Math.floor(
+      (this.isPumpSelector
+        ? this.pumpLoadingElementNumber
+        : this.valveLoadingElementNumber) / 2
+    );
+
+    // dispacth the selected element
+    this.dispatchSelectedElement(this.editProduct);
+
+    if (editProductIndex <= middleAditionalIndex) {
+      return;
+    }
+
+    // TODO: We need to remove setTimeout
+    // the visual scroll is affected by visibility property from dx-data-grid
     setTimeout(() => {
+      const preselectedRowToScroll = event.component.getRowElement(
+        editProductIndex + middleAditionalIndex
+      );
       if (preselectedRowToScroll) {
         event.component.getScrollable().scrollToElement(preselectedRowToScroll);
       } else {
@@ -165,6 +187,7 @@ export class ProductListComponent implements OnInit {
       }
     }, 0);
   }
+
   /**
    * Dispatch selected element
    */
@@ -241,15 +264,15 @@ export class ProductListComponent implements OnInit {
               manufacturersList,
               resetPage
             );
-            isNextPage = result.isNextPage;
-            if (isNextPage) {
+
+            if (result && result.entitiesResulted.length > 0) {
               index = result.entitiesResulted.findIndex(
                 (entity: util.Product) => {
                   return entity.id === editProd.id;
                 }
               );
             }
-
+            isNextPage = result ? result.isNextPage : false;
             entities = entities.concat(result.entitiesResulted);
 
             resetPage = false;
@@ -293,7 +316,7 @@ export class ProductListComponent implements OnInit {
     dataService: DataAccessMsdsService,
     selectedCategory: string[],
     selectedManufacturers: string[],
-    selectedDiameter: number,
+    selectedDiameter: string,
     searchedWord: string,
     manufacturersList: Manufacturer[],
     resetPage: boolean
