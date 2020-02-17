@@ -202,14 +202,12 @@ export class CostLibraryCardsPage {
   };
 
   public async getListOfCLTiles(): Promise<string[]> {
-    CLCardsGlobals.listOfCLTiles = await new Array();
-    await this.costLibrarynames.each(async (wbs) => {
-      await wbs.getText().then(async (text) => {
-        await CLCardsGlobals.listOfCLTiles.push(text.toLocaleUpperCase());
-      });
+    let arr = await [];
+    await this.costLibrarynames.each(async (est) => {
+      let estName = await est.getText();
+      await arr.push(estName.toLocaleUpperCase());
     });
-    await CLCardsGlobals.listOfCLTiles.sort();
-    return await CLCardsGlobals.listOfCLTiles;
+    return await arr;
   };
 
   public async getTheOwnerNameOfNewlyCreatedCL() {
@@ -238,7 +236,7 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(1000);
+    await browser.sleep(2000);
   };
 
   public async deleteACostLibrary(indexNumber: number) {

@@ -12,7 +12,7 @@ describe("Delete all the existing cost libraries", () => {
   });
 
   afterAll(async () => {
-
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
   });
 
   it("Test01 - The user should be able to delete all the existing cost libraries except the Sample Cost Library", async () => {
