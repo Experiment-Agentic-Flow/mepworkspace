@@ -54,6 +54,7 @@ export class ProductListComponent implements OnInit {
     productProperty: string;
   }[];
 
+  // it will be transmitted by reference
   private firstTimeEditProperty = { firstTimeEdit: true };
   private editProduct: Product;
 
@@ -272,7 +273,7 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            isNextPage = result ? result.isNextPage : false;
+            isNextPage = !!result.isNextPage;
             entities = entities.concat(result.entitiesResulted);
 
             resetPage = false;
@@ -340,7 +341,7 @@ export class ProductListComponent implements OnInit {
         dataService
       );
 
-      isNextPage = result.pageToken;
+      isNextPage = !!result.pageToken;
     }
     return { entitiesResulted, isNextPage };
   }
