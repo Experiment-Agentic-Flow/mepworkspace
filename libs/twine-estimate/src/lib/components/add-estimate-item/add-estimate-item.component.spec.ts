@@ -84,53 +84,58 @@ describe('AddEstimateItemComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {   
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
   it('should check keypress', () => {
-    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto);
-    component.addItemToTakeOff(new ItemDto);
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto);
-    component.addItemToTakeOff(new ItemDto);
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto);
-    component.addItemToTakeOff(new ItemDto);
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
-  })
+  });
 
   it('should check onkeypress1', () => {
     component.onKeyAddAttributes({ keyCode: Key.Enter } as KeyboardEvent);
     component.onAddAttributes();
     expect(component.onAddAttributes).toBeTruthy();
     fixture.detectChanges();
-    
+
     component.onKeyAddAttributes({ keyCode: Key.Space } as KeyboardEvent);
     component.onAddAttributes();
     expect(component.onAddAttributes).toBeTruthy();
     fixture.detectChanges();
-  })
+  });
 
-
+  it('should check onKeypress2', () => {
+    component.onKeyAddAttributes({ keyCode: Key.Up } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+  });
 });
