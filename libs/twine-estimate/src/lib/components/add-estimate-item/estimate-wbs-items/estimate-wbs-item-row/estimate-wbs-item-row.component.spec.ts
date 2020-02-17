@@ -65,4 +65,29 @@ describe('EstimateWbsItemRowComponent', () => {
     component.rowClicked();
     fixture.detectChanges();
   });
+
+  it('should check background color', () => {
+    let wbs = new EstimateWbsItem();
+    wbs.levelNo = 1;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#E0E0E0');
+    wbs.levelNo = 2;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#E5E5E5');
+    wbs.levelNo = 3;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#E8E8E8');
+    wbs.levelNo = 4;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#F0F0F0');
+    wbs.levelNo = 5;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#F5F5F5');
+    wbs.levelNo = 6;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#F8F8F8');
+    wbs.levelNo = 7;
+    component.setWbs = wbs;
+    expect(component.backgroundColor).toBe('#FBFAFA');
+  });
 });
