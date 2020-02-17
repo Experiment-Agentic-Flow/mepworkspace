@@ -1102,6 +1102,7 @@ describe('TakeoffTicksheetComponent', () => {
     fixture.detectChanges();
 
     const event = { tag: false, value: 10 };
+    const ekp = { data: { quantity: 0, fittingEntryId: '123', catalog: Catalog.Custom, customItem: true }, row: { rowIndex: {} } };
 
     component.addNewTakeoffSizeChanged(event);
 

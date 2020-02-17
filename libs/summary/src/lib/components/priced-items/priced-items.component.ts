@@ -1,19 +1,17 @@
-
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy } from "@angular/core";
+import { Component, ViewChild, OnDestroy, Output, EventEmitter } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { PricedItem } from "../../models/priced-item.model";
-import { map, distinctUntilChanged, take, skip, takeWhile, tap } from "rxjs/operators";
+import { map, distinctUntilChanged, take, takeWhile, filter } from "rxjs/operators";
 import { Observable, combineLatest, BehaviorSubject, of } from "rxjs";
 import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-items-order.service";
-import { PricedItemViewModel, calculateTotalLaborHours, calculateTotalPrice } from "./priced-item.view-model";
+import { PricedItemViewModel } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
-import { EstimatesFacade, LicenseFacade } from "@hcworkspace/persist";
 import { watch } from "rxjs-watcher";
 import { VendorView, VendorModel } from "../../models/vendor.model";
 import { MantaEmailRequestModel, SendQuoteComponent } from "@hcworkspace/share";
@@ -62,7 +60,6 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnDestroy {
-
   public showBusy$: Observable<boolean>;
 
   public showSendQuote: boolean = false;
@@ -97,10 +94,14 @@ export class PricedItemsComponent implements OnDestroy {
 
   private readonly keyFieldName = 'id';
 
-  currency$ = this.estimatesFacade.currency$;
+  currency$ = this.stateService.currency$;
   currencySymbol$: Observable<string>;
   countryCode: string;
 
+  isUKLicense = false;
+
+  takeoffSummaryModel: TakeoffSummaryModel;
+  selectedPricedItems = new Array<PricedItem>();
 
 
   @ViewChild('pricedItemsGrid', { static: false }) dataGrid: DxDataGridComponent;
@@ -124,14 +125,14 @@ export class PricedItemsComponent implements OnDestroy {
   constructor(
     private summaryFacade: SummaryFacade,
     private stateService: StateService,
-    private itemTypeOrderService: PricedItemsOrderService,
-    private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade) {
+    private itemTypeOrderService: PricedItemsOrderService) {
 
     this.showBusy$ = combineLatest([
       this.summaryFacade.summaryLoaded$,
-      this.summaryFacade.priceUpdateStatus$
-    ]).pipe(map(([loaded, status]) => status == PriceUpdateStatus.Pending || !loaded)
+      this.summaryFacade.priceUpdateStatus$,
+      this.stateService.isLuckinsPriceUpdatePending$
+    ]).pipe(map(([loaded, bdsPriceUpdateStatus, isLuckinsPriceUpdatePending]) =>
+      bdsPriceUpdateStatus === PriceUpdateStatus.Pending || isLuckinsPriceUpdatePending || !loaded)
     );
 
     this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
@@ -194,6 +195,7 @@ export class PricedItemsComponent implements OnDestroy {
         }
       });
 
+     this.spySelectedPricedItems();
   }
 
   ngOnInit() {
@@ -204,9 +206,14 @@ export class PricedItemsComponent implements OnDestroy {
       }
       ));
 
-    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(isUKLicense => {
+    this.stateService.isUKLicense$.pipe(take(1)).subscribe(isUKLicense => {
       if (isUKLicense) {
+        this.isUKLicense = true;
         this.countryCode = "en-GB";
+
+        //price update routine for UK side
+        this.checkForLuckinsPriceUpdate();
+        this.saveSummaryOnLuckinsPriceUpdateSuccess();
       } else {
         this.countryCode = "en-US";
       }
@@ -296,14 +303,14 @@ export class PricedItemsComponent implements OnDestroy {
 
         let dropdownHolder = $("<div>", { "class": "raa" });
         let rowKeysSetVendor = [];
-    
+
         new SelectBox(dropdownHolder, {
           placeholder: "Enter or Select",
           acceptCustomValue: true,
           dataSource: this.vendorList,
           displayExpr: "vendor",
           valueExpr: "vendor",
-          onCustomItemCreating: function (args) {          
+          onCustomItemCreating: function (args) {
             const newItem: VendorView = { vendor: args.text };
             this.vendorList.unshift(newItem);//application state has the new value, but updating client was found to be
             //no wait time/latency to make instantly available
@@ -361,8 +368,12 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   isPriceChanged$(cell): Observable<boolean> {
-    const res = cell.column.dataField == 'price' && cell.data.isPriceChanged
-      ? this.summaryFacade.priceUpdateStatus$.pipe(map(status => status == PriceUpdateStatus.Success))
+    const res = cell.column.dataField === 'price' && cell.data.isPriceChanged
+      //in case price was changed and if there is a UK license, return isLuckinsPriceUpdateSuccess$ else return (status === PriceUpdateStatus.Success)
+      ? (this.isUKLicense ? this.stateService.isLuckinsPriceUpdateSuccess$
+          : this.summaryFacade.priceUpdateStatus$.pipe(map(status => status === PriceUpdateStatus.Success))
+        )
+      //the price was not changed so return false
       : of(false);
 
     return res;
@@ -486,7 +497,11 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   applyPricingUpdate() {
-    this.summaryFacade.applyPricingUpdate();
+    if(this.isUKLicense){
+      this.stateService.applyPriceUpdateForLuckinsItems();
+    } else {
+      this.summaryFacade.applyPricingUpdate();
+    }
   }
 
   clearFilter() {
@@ -507,15 +522,9 @@ export class PricedItemsComponent implements OnDestroy {
   }
 
   onSendQuotePanel(sendQuoteModel: MantaEmailRequestModel) {
-    let summarySelected = new TakeoffSummaryModel();
-    this.summaryFacade.selectedPricedItems$.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      summarySelected = x;
-    });
-    sendQuoteModel.summaryView = summarySelected;
+    sendQuoteModel.summaryView = this.takeoffSummaryModel;
     this.summaryFacade.sendQuoteRequest(sendQuoteModel);
-
     // Maybe we should listen to success and add a spinner?
-
     this.closeSendQuotePanel();
 
     this.sendQuoteComponent.submitQuoteForm.resetForm(); // Reset validation on the form
@@ -590,8 +599,46 @@ export class PricedItemsComponent implements OnDestroy {
     console.table(this.dataGrid.instance.getDataSource().items());
   }
 
+  spySelectedPricedItems() {
+    this.summaryFacade.selectedPricedItems$.pipe(
+      watch('selectedPricedItems', 500),
+      takeWhile(() => this.alive)).subscribe(pi => {
+        if (pi) {
+          this.takeoffSummaryModel = pi;
+          this.selectedPricedItems = pi.pricedItems;
+        }
+        else {
+          this.takeoffSummaryModel = new TakeoffSummaryModel();
+          this.selectedPricedItems = new Array<PricedItem>();
+        }
+      });
+  }
+
+  checkForLuckinsPriceUpdate() {
+    combineLatest([this.summaryFacade.summary$, this.stateService.isLuckinsPriceUpdateUndefined$])
+      .pipe(filter(([summary, isLuckinsPriceUpdateUndefined]) => summary != null && isLuckinsPriceUpdateUndefined))
+      .pipe(take(1))
+      .subscribe(() => {
+        this.stateService.luckinsCheckForPriceUpdate();
+      });
+  }
+
+  saveSummaryOnLuckinsPriceUpdateSuccess() {
+    this.stateService.isLuckinsPriceUpdateSuccess$
+      .pipe(filter(isLuckinsPriceUpdateSuccess => isLuckinsPriceUpdateSuccess))
+      .pipe(take(1))
+      .subscribe(() => {
+        //save summary and refresh page in one action
+        this.summaryFacade.saveAndRefreshPage();
+      });
+  }
+
   ngOnDestroy() {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
     this.alive = false;
+
+    if(this.isUKLicense) {
+      this.stateService.luckinsCancelCheckForPriceUpdate();
+    }
   }
 }

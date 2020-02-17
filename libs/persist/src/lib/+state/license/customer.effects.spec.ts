@@ -21,7 +21,7 @@ import {
   AddCompanySettings,
   CustomerLoadError,
   CompanySettingsLoadedSuccess,
-  BuildRegionalSettings
+  BuildCompanySettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { CompanySettings } from '../../license/models/company-settings.model';
@@ -55,7 +55,7 @@ describe('CustomerEffects', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},   
+    buildSettings(): any {},
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -168,20 +168,27 @@ describe('CustomerEffects', () => {
     });
   });
 
-  describe('buildRegionalSettings$', () => {
+  describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
+      const ukSettings: UKSettings = {
+        luckinsIdentifier: '1222222222222'
+      };
       const companySettings: CompanySettings = {
         region: 'UK',
         tenant: 'customer accountId',
-        regionSettings: null
+        regionSettings: ukSettings
       };
 
-      actions$ = of(new BuildRegionalSettings(companySettings));
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(of(companySettings.regionSettings));
 
-      let resultData: any = null;
-      subject.buildRegionalSettings$.subscribe(d => (resultData = d));
+      actions$ = of(new BuildCompanySettings(companySettings));
 
-      expect(resultData).toEqual(new AddCompanySettings(companySettings));
+      let resultData = [];
+      subject.buildCompanySettings$.subscribe(d => resultData.push(d));
+
+      expect(resultData[0]).toEqual(new AddCompanySettings(companySettings));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 

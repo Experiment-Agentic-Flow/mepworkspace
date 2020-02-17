@@ -1,14 +1,8 @@
-import { element, by, browser } from "protractor";
+import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { CLCardsGlobals } from "../../globals/cost-library-cards-global";
-import { ProfileIconPage } from "../../profile-icon/pages/profile-icon.page";
 
-const costLibraryCreationPage = new CostLibraryCreationPage();
-const profilePage = new ProfileIconPage();
-
-const jsonCLCreationData = require('../../costLibraryCreationWizard/testData/data.json');
 const jsonCostLibraryCardsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -29,33 +23,29 @@ export class CostLibraryCardsPage {
   CLDeleteConfModalDescription = element(by.id("paragraphs-costLibraryDeleteConfirmModal"));
   clTypeDeleteLabel = element(by.id("label-costLibraryDeleteConfirmModal"));
   clTypeDeleteTextInputBar = element(by.id("name-text-costLibraryDeleteConfirmModal"));
-  clDeleteConfModalOkButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
+  clDeleteConfModalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
   clTypeDeleteTextInput = element(by.id("logic-costLibraryDeleteConfirmModal"));
   clDeleteConfModalCancelButton = element(by.id("cancel-costLibraryDeleteConfirmModalButton"));
+  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div[id='status-indicator']"));
+  ownerNameOnCLCards = element.all(by.id("new-cost-libraries-card-owner-info"));
 
-  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div"));
-  enableCostLibraryIcon = element.all(by.id("online-icon"));
-  disableCostLibraryIcon = element.all(by.id("offline-icon"));
-  defaultCLOwnerName = element.all(by.id("new-cost-libraries-card-owner-info"));
+  public async getCLCardsCount(): Promise<number> {
+    return await this.costLibraryCards.count();
+  };
 
-  costLibraryDeleteConfModal = element(by.id("dialog-costLibraryDeleteConfirmModal"));
-  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div"));
-  modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
+  public async isSampleCostLibraryDisplayed(): Promise<boolean> {
+    const sampleCL = element(by.xpath("//span[text()='Sample Cost Library']"));
+    return await sampleCL.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
 
-
-  //Method to retrieve count
-  async retrieveCount(): Promise<number> {
-    await this.costLibraryCards.count().then((count) => {
-      CLCardsGlobals.retrievedCount = count;
-    })
-    return CLCardsGlobals.retrievedCount;
-  }
-
-  public async clickAddCostLibraryButton(): Promise<void> {
+  public async clickAddCostLibraryButton() {
     await browserWaitUntilVisibilityOf(this.addCostLibraryButton, CostLibraryCardsPage.timeout);
     await this.addCostLibraryButton.click();
-    await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCostLibraryCreationData.titles.pageTitle);
-    await browser.sleep(2000);
+    await browser.sleep(3000);
   };
 
   public async isAddCostLibraryButtonDisplayed(): Promise<boolean> {
@@ -93,19 +83,13 @@ export class CostLibraryCardsPage {
       let result = await this.costLibraryMoreDelete.get(indexNumber).isDisplayed();
 
       if (result === true) {
-        await await this.costLibraryMoreDelete.get(indexNumber).click();
+        await this.costLibraryMoreDelete.get(indexNumber).click();
       }
 
     } catch (error) {
 
     }
     await browser.sleep(3000);
-  };
-
-  public async clickModalDeleteButton(): Promise<void> {
-    await this.modalDeleteButton.click();
-    await browserWaitUntilVisibilityOf(this.costLibrarySnackbar, CostLibraryCardsPage.timeout);
-    await browser.sleep(5000);
   };
 
   public async isCLDeleteConfModalDisplayed(): Promise<boolean> {
@@ -145,7 +129,7 @@ export class CostLibraryCardsPage {
   };
 
   public async isOkButtonOnTheConfirmDeleteCLModalEnabled(): Promise<boolean> {
-    let result = await this.clDeleteConfModalOkButton.getCssValue("background-color");
+    let result = await this.clDeleteConfModalDeleteButton.getCssValue("background-color");
 
     if (result === jsonCommon.colorCodeRgb.deleteConfirmModalOkButtonEnabled) {
       return true;
@@ -164,11 +148,13 @@ export class CostLibraryCardsPage {
     return await this.clTypeDeleteTextInput.getAttribute("title");
   };
 
-  public async clickCLDeleteConfModalOkButton(): Promise<void> {
-    await this.clDeleteConfModalOkButton.click();
+  public async clickCLDeleteConfModalDeleteButton() {
+    await this.clDeleteConfModalDeleteButton.click();
+    await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
+    await browser.sleep(4000);
   };
 
-  public async clickCancelButtonConfirmDeleteCLModal(): Promise<void> {
+  public async clickCancelButtonConfirmDeleteCLModal() {
 
     try {
 
@@ -184,57 +170,61 @@ export class CostLibraryCardsPage {
     await browser.sleep(3000);
   };
 
+  public async deleteCLByPressingEnterKeyAfterTypingInDeleteText() {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
+    await browser.sleep(5000);
+  };
 
-  public async createdCLDisplayedUnderCostLibrarySection(): Promise<string> {
-    await browser.sleep(2000);
+
+  public async getNewlyCreatedCLNameFromLibrariesLandingPage(): Promise<string> {
     return await this.costLibrarynames.last().getText();
   };
 
-  public async isNewCostLibraryIsInOffline(): Promise<boolean> {
-    return await this.disableCostLibraryIcon.last().isDisplayed().then(() => {
+  public async isStatusOfANewlyCreatedCLOnline(): Promise<boolean> {
+
+    let status = await this.costLibraryStatusIndicator.last().getAttribute("class");
+
+    if (status === jsonCostLibraryCardsData.libraryStatus.online) {
       return true;
-    }, () => {
-      return false;
-    });
+    }
+
+    else {
+      try {
+        if (status === jsonCostLibraryCardsData.libraryStatus.offline) {
+          return false;
+        }
+      } catch (error) {
+
+      }
+    }
   };
 
-  public async getListOfCLTile(): Promise<any> {
-    CLCardsGlobals.listOfCLTiles = await new Array();
-    await this.costLibrarynames.each(async (wbs) => {
-      await wbs.getText().then(async (text) => {
-        await CLCardsGlobals.listOfCLTiles.push(text.toLocaleUpperCase());
-      });
+  public async getListOfCLTiles(): Promise<string[]> {
+    let arr = await [];
+    await this.costLibrarynames.each(async (est) => {
+      let estName = await est.getText();
+      await arr.push(estName.toLocaleUpperCase());
     });
-    await CLCardsGlobals.listOfCLTiles.sort();
-    return await CLCardsGlobals.listOfCLTiles;
+    return await arr;
   };
 
-  public async ownerNameVerification(): Promise<void> {
-    await profilePage.getUserName();
-    return (await this.defaultCLOwnerName.last()).getText();
+  public async getTheOwnerNameOfNewlyCreatedCL() {
+    let text = await this.ownerNameOnCLCards.last().getText();
+    let ownerName = await text.split(': ');
+    return await ownerName[1];
   }
 
-  public async getMoreOptionsText(): Promise<string> {
-    await this.clickCLMoreButton(0);
-    return (await this.costLibraryMoreMenu.getText());
+  public async getMoreMenuOptions(indexNumber: number): Promise<string> {
+    await this.clickCLMoreButton(indexNumber);
+    let clMoreMenuListItems = element.all(by.id("cost-library-more-menuList")).get(indexNumber).all(by.css("li a"));
+    return await clMoreMenuListItems.getText();
   }
 
-  public async clickCLCard(): Promise<void> {
-    await this.costLibraryCards.get(1).click();
-    await browser.sleep(4000);
-  }
-
-  public async SnackBarDisaplay(): Promise<boolean> {
-    return await this.costLibrarySnackbar.isDisplayed().then(() => {
-      return true;
-    }, () => {
-      return false;
-    });
-  };
-
-  public async clickEnableDisableLibrarySharing(indexNumber: number): Promise<void> {
+  public async clickEnableDisableLibrarySharing(indexNumber: number) {
     await browser.sleep(1000);
-    await this.costLibraryMoreButton.get(indexNumber).click();
+    await this.clickCLMoreButton(indexNumber);
     let result = await this.costLibrarySharingOption.getText();
     await this.costLibrarySharingOption.get(indexNumber).click();
 
@@ -246,19 +236,19 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(1000);
+    await browser.sleep(2000);
   };
 
-  public async deleteACostLibrary(indexNumber: number): Promise<void> {
+  public async deleteACostLibrary(indexNumber: number) {
     await this.clickCLMoreButton(indexNumber);
     await this.clickCLMoreDeleteOption(indexNumber);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await this.clickModalDeleteButton();
+    await this.clickCLDeleteConfModalDeleteButton();
     await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
     await browser.sleep(5000);
   };
 
-  public async enableLibrarySharingIfTheLibraryIsNotYetShared(indexNumber: number): Promise<void> {
+  public async enableLibrarySharingIfTheLibraryIsNotYetShared(indexNumber: number) {
     await this.costLibraryCards.count().then(async (cardsCount) => {
       if (cardsCount > 1) {
         let status = await this.costLibraryStatusIndicator.get(indexNumber).getAttribute("class");
@@ -269,8 +259,4 @@ export class CostLibraryCardsPage {
       }
     });
   };
-
-  public async GetCostLibraryAttribute(): Promise<string> {
-    return (await this.costLibraryStatusIndicator.get(1).getAttribute("class"));
-  }
 }
