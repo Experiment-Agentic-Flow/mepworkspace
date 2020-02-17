@@ -248,6 +248,10 @@
       background-color: $col_gray_4;
       border-color: inherit;
     }
+    &:disabled {
+      background-color: $col_gray_2;
+      opacity: 50%;
+    }
     &:focus {
       outline: 0;
     }

@@ -9,6 +9,7 @@
         [dataSource]="suggestionsList"
         (onValueChanged)="onSearch($event)"
         showClearButton="true"
+        [value]="searchInput"
       >
         <div *dxTemplate="let data of 'item'">
           <div [innerHTML]="data | markText: searchInput"></div>
@@ -146,7 +147,16 @@
       </div>
     </div>
   </div>
-  <button class="reset-filters-button">
+  <button
+    class="reset-filters-button"
+    (click)="resetFilters()"
+    [disabled]="
+      currentCategory == null &&
+      currentDiameter == null &&
+      searchInput == null &&
+      currentManufacturers.length == 0
+    "
+  >
     Reset filters
   </button>
 </div>

@@ -109,7 +109,7 @@ export const initialFiltersState: FiltersState = {
   selectedCategory: undefined,
   selectedManufacturers: [],
   selectedDiameter: undefined,
-  searchedWord: null,
+  searchedWord: undefined,
 
   showCategoriesLoadingScreen: false,
   showManufacturersLoadingScreen: false,
@@ -219,6 +219,16 @@ const filtersReducer = createReducer(
     ): FiltersState => ({
       ...state,
       showDiametersLoadingScreen
+    })
+  ),
+  on(
+    PSActions.resetFilters,
+    (state): FiltersState => ({
+      ...state,
+      selectedCategory: null,
+      selectedManufacturers: [],
+      selectedDiameter: null,
+      searchedWord: null
     })
   )
 );

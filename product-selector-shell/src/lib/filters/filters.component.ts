@@ -42,7 +42,7 @@ export class FiltersComponent implements OnInit {
   currentDiameter: Value;
   currentManufacturers = new Array<string>();
   suggestionsList = new Array<string>();
-  searchInput: any;
+  searchInput: string;
   searchButton: any;
   firstTimeToEdit = true;
 
@@ -383,6 +383,9 @@ export class FiltersComponent implements OnInit {
     }
   }
 
+  /**
+   * Displays red border
+   */
   public displayRedBorder(event: any): boolean {
     return !!(
       event &&
@@ -391,5 +394,16 @@ export class FiltersComponent implements OnInit {
       this.currentElement === event.instance.element() &&
       !this.inputContains
     );
+  }
+
+  /**
+   * Resets filters
+   */
+  public resetFilters() {
+    this.currentCategory = null;
+    this.currentDiameter = null;
+    this.currentManufacturers = [];
+    this.searchInput = null;
+    this.filtersStore.dispatch(fromPSShellAction.resetFilters());
   }
 }
