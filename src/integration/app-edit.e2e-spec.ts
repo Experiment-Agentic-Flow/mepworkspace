@@ -1,11 +1,14 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 
 describe('Product Selector Edit - valve category', () => {
   let page: AppPage;
-  let index = 0;
-  const localhost =
-    'http://localhost:4200/?e2eId=67cf5854-fbb8-408d-9409-9f7ed9f4a917';
+  const index = 0;
+  const e2eIdParam = '?e2eId=67cf5854-fbb8-408d-9409-9f7ed9f4a917';
   const sleepTime = 500;
 
   beforeAll(async () => {
@@ -17,7 +20,7 @@ describe('Product Selector Edit - valve category', () => {
   });
 
   beforeEach(async () => {
-    await page.navigateToEditMode(localhost);
+    await page.navigateToEditMode(e2eIdParam);
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
