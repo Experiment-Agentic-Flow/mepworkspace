@@ -28,59 +28,26 @@ describe('UserConfig', () => {
       [
         {
           accessToken: 'testToken',
-          region: 'testRegion',
           resultBoundObjectName: 'testBoundObject',
-          uILanguage: 'testLanguage',
           trimbleID: 'testTrimbleID',
           category: 'category'
         },
         'testToken',
-        'testRegion',
         'testBoundObject',
-        'testLanguage',
         'testTrimbleID',
         'category',
         'inputObject'
       ],
-      [
-        null,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'inputObject'
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'inputObject'
-      ],
-      [
-        {},
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        'wrongInputObjectName'
-      ]
+      [null, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, 'inputObject'],
+      [{}, undefined, undefined, undefined, undefined, 'wrongInputObjectName']
     )
     .it(
       'Set parameters',
       (
         inputObject,
         accessToken,
-        region,
         resultObject,
-        language,
         trimbleId,
         category,
         inputObjectName
@@ -94,8 +61,7 @@ describe('UserConfig', () => {
         expect(UserConfig.InputObjectName).toEqual(inputObjectName);
 
         expect(UserConfig.AccessToken).toBe(accessToken);
-        expect(UserConfig.Region).toBe(region);
-        expect(UserConfig.Language).toBe(language);
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.Category).toBe(category);
         expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
@@ -117,5 +83,12 @@ describe('UserConfig', () => {
       const params = new URL(`http://test.com/?category=${category}`);
       UserConfig.setBoundObject(params);
       expect(UserConfig.Category).toEqual(expectedCategory);
+    });
+  using
+    .cases(['testTrimbleId', 'testTrimbleId'], ['', undefined])
+    .it('Set e2eTrimbleId from URL', (e2eTrimbleId, expectedTrimbleId) => {
+      const params = new URL(`http://test.com/?e2eTrimbleID=${e2eTrimbleId}`);
+      UserConfig.setBoundObject(params);
+      expect(UserConfig.TrimbleIdForEdit).toEqual(expectedTrimbleId);
     });
 });
