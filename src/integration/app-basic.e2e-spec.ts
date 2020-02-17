@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor, element, by } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 
 describe('Product Selector - valve category', () => {
