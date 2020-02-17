@@ -149,10 +149,26 @@ export class AppPage {
     );
   }
 
-  getImageTab() {
-    return element(by.className('product-details'))
-      .element(by.className('dx-tabpanel-tabs'))
+  getImageTabText() {
+    return element
+      .all(by.className('dx-tab-content'))
+      .get(0)
+      .element(by.tagName('span'))
       .getText();
+  }
+
+  get3DTabText() {
+    return element
+      .all(by.className('dx-tab-content'))
+      .get(1)
+      .element(by.tagName('span'))
+      .getText();
+  }
+
+  get3DTab() {
+    return element
+      .all(by.className('dx-tab'))
+      .get(1);
   }
 
   getImageFromDetailArea() {
