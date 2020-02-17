@@ -7,7 +7,7 @@ import { AppPage } from '../support/app.po';
 
 describe('Product Selector Edit - valve category', () => {
   let page: AppPage;
-  const e2eIdParam = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
+  const valveTrimbleId = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
   const sleepTime = 500;
 
   beforeAll(async () => {
@@ -19,7 +19,7 @@ describe('Product Selector Edit - valve category', () => {
   });
 
   beforeEach(async () => {
-    await page.navigateTo(undefined, e2eIdParam);
+    await page.navigateTo(undefined, valveTrimbleId);
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
   });
