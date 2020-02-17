@@ -30,6 +30,10 @@ describe("Cost library tile - Newly created CL State Validation", () => {
     await browser.sleep(2000);
   });
 
+  afterAll(async () => {
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+  });
+
   it("Test01 - Ok button on the Confirm Delete CL should not be enabled upon typing something other than 'delete'", async () => {
     await browser.sleep(4000);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters);
@@ -41,7 +45,7 @@ describe("Cost library tile - Newly created CL State Validation", () => {
     expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
   });
 
-  it("Test03 - Ok button on the Confirm Delete WBS Hierarchy should only be enabled upon entering 'delete'", async () => {
+  it("Test03 - Ok button on the Confirm Delete CL should only be enabled upon entering 'delete'", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     expect(costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(true);
   });
