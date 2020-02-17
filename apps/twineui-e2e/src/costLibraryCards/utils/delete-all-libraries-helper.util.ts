@@ -18,7 +18,7 @@ export class DeleteAllLibrariesUtil {
           await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
           await costLibraryCardsPage.clickCLDeleteConfModalDeleteButton();
           await waitForTextToBePresentInElement(costLibraryCardsPage.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.delete);
-          await browser.sleep(5000);
+          // await browser.sleep(5000);
         };
       }
     });
