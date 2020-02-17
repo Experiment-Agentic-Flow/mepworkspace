@@ -45,7 +45,10 @@ export const readDischargeHead =
   'attributeSets.catalogArticle.data.DischargeHead';
 
 export const readImage = 'binaries.Icon.url';
+export const readImage1 = 'binaries.icon.url';
+
 export const readTrimbimUrl = 'binaries.ModelGeometryTrimBim.url';
+export const readTrimbimUrl1 = 'binaries.modelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
 export const pumpCategory = 'pump';
