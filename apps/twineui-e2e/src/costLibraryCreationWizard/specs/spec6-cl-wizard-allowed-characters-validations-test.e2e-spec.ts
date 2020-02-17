@@ -12,7 +12,7 @@ describe("Allowed characters check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
   });
 
   afterAll(async () => {

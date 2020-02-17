@@ -27,7 +27,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 189,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.046,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },
@@ -43,7 +43,7 @@ describe('Spec01 - Ungrouped Priced Items - Roll up same items tests', () => {
             sizeId: '1',
             quantity: 193,
             unitPrice: 6.54,
-            unitLabor: 0.0455,
+            unitLabor: 0.046,
             discountMultiplier: 1.000,
             netPrice: 6.54
         },

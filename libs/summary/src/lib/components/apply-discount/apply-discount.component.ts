@@ -1,9 +1,11 @@
-import { Component, OnInit, ViewChild, AfterViewInit, AfterContentInit, HostListener } from '@angular/core';
+import { Component, OnInit, ViewChild, HostListener, Input } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import {  DxValidationGroupComponent, DxNumberBoxComponent } from 'devextreme-angular';
 import { Key } from 'ts-key-enum'
+import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
+import { PricedItem } from '../../models/priced-item.model';
 
 @Component({
   selector: 'mep-apply-discount',
@@ -11,16 +13,19 @@ import { Key } from 'ts-key-enum'
   styleUrls: ['./apply-discount.component.scss']
 })
 export class ApplyDiscountComponent implements OnInit {
-
+  @Input() selectedPricedItemsList: PricedItem[];
   showDialog = false;
   discountValue  = '1.000';
-
   @ViewChild('discountValidation', { static: false }) discountValidator: DxValidationGroupComponent;
   @ViewChild('discountControl', { static: false }) discountControl: DxNumberBoxComponent;
-
-  constructor(private summaryFacade: SummaryFacade) { }
+  takeoffSummaryModel: TakeoffSummaryModel;
+ 
+  constructor(private summaryFacade: SummaryFacade) {
+   
+   }
 
   ngOnInit() {
+   
   }
 
   showApplyDiscountDialog(e) {
@@ -38,13 +43,19 @@ export class ApplyDiscountComponent implements OnInit {
   }
 
   applyDiscount() {
-
     const result = this.discountValidator.instance.validate();
     if (result.isValid) {
       const value = parseFloat(this.discountValue).toFixed(3);
+    
+      this.summaryFacade.updatePricedItemDiscountMultiplier(this.getItemIds(), Number(value));
+      this.summaryFacade.saveSummary(); 
       this.summaryFacade.bulkUpdatePricedItemDiscountMultiplier(Number(value));
       this.showDialog = false;
     }
+  }
+
+  getItemIds() {
+    return this.selectedPricedItemsList.map(x => x.id);
   }
 
   cancelDialog() {
@@ -79,4 +90,5 @@ export class ApplyDiscountComponent implements OnInit {
         return;
     }
   }
+
 }

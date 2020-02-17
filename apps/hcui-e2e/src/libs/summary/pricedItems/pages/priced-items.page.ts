@@ -18,7 +18,8 @@ export enum PricedItemsGridColumns {
     Labor = "laborHours",
     TotalPrice = "totalPrice",
     TotalLabor = "totalLabor",
-    Drawing = "drawingName"
+    Drawing = "drawingName",
+    Quote = "quote"
 };
 
 export class PricedItemsPage {
@@ -34,7 +35,7 @@ export class PricedItemsPage {
     cancelChangesIcon = browser.element(by.css('div[title="Cancel changes"]'));
     invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
     allMaterialImages = browser.element.all(by.css('div[data-test-field="material"] > img'));
-    exportButton = this.pricedItemsGrid.element(by.id('priced-items-grid-export-button'));
+    exportButton = browser.element(by.id('priced-items-grid-export-button'));
     subMenu = browser.element(by.css('div[class="dx-submenu"]'));
     exportAllDataMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export all data'));
     exportSelectedRowsMenu = this.subMenu.element(by.cssContainingText('span.dx-menu-item-text', 'Export selected rows'));

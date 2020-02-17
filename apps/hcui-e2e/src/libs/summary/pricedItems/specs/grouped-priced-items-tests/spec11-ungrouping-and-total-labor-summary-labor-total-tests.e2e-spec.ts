@@ -130,7 +130,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup1);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup1);
     })
 
     it('Test02 ensure that total labor summary is correct for group when ungrouped by drawing column - group 2', async () => {
@@ -143,7 +143,7 @@ describe('Spec11 - Grouped Priced Items - Total labor summary and labor total Te
 
         const displayedTotolLaborSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotolLaborSummaryForGroup[3]).toEqual(expectedTotalLaborSummaryForGroup2);
+        expect(displayedTotolLaborSummaryForGroup).toContain(expectedTotalLaborSummaryForGroup2);
     })
 
     it('Test03 ensure that labor total is correct', async () => {

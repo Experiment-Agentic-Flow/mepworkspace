@@ -60,18 +60,19 @@
       <div id="menu" class="col-auto" *ngIf="!isModal" style="background-color: #363545" [style.width]="menuWidth">
         <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png"/></div>
         <!-- <nav-menu></nav-menu> -->
-        <feature-toggle-provider [features]="featureFlagData$ | async">
+        <!-- TODO: Fix this once Feature flag is ready -->
+        <!-- <feature-toggle-provider [features]="featureFlagData$ | async">
           <div *ngFor="let item of featureMenuItems">
-            <div *featureToggle="item.featureName" [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
+            <div *featureToggle="item.featureName" id="left-nav-menu-item" [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
               routerLink="{{item.link}}" (click)="clickMenu(item.text)" tabindex="0"
               (keyup)="onKeyMenu($event, item.text, item.link)" [title]="isMenuExpanded ? '' : item.text">
               <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
               <div class="menu-link">{{item.text}}</div>
             </div>
           </div>
-        </feature-toggle-provider>
+        </feature-toggle-provider> -->
         <div *ngFor="let item of menuItems">
-          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}"
+          <div [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'" routerLink="{{item.link}}" id="{{item.id}}"
                 (click)="clickMenu(item.text)"
                 tabindex="0" (keyup)="onKeyMenu($event, item.text, item.link)"
                 [title]="isMenuExpanded ? '' : item.text">

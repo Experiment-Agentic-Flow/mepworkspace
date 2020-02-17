@@ -1,0 +1,44 @@
+import { TestBed } from '@angular/core/testing';
+import { EstimatesFacade } from '@hcworkspace/persist';
+import { SummaryFacade } from '@hcworkspace/summary';
+import { LuckinsStateService } from './luckins-state.service';
+import { of } from 'rxjs';
+
+describe('LuckinsStateService', () => {
+  const summaryFacadeStub = <any>{
+    get pricedItems$() {
+      return of();
+    }
+  };
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LuckinsStateService,
+        { provide: EstimatesFacade, useValue: {} },
+        {
+          provide: SummaryFacade,
+          useFactory: () => summaryFacadeStub
+        }
+      ]
+    });
+  });
+
+  it('should emit a LuckinsItemPriceUpdate list with distinct objects from summaryFacade.pricedItems$', () => {
+    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+
+    spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(
+      of([
+        <any>{ fittingId: '1234', price: 12, size: '2' },
+        <any>{ fittingId: '4321', price: 13, size: '3' },
+        <any>{ fittingId: '1234', price: 12, size: '2' }
+      ])
+    );
+
+    const subject = TestBed.get(LuckinsStateService);
+
+    const emit = [];
+    subject.summaryPricedItems$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual([<any>{ tsiItemCode: '1234', price: 12 }, <any>{ tsiItemCode: '4321', price: 13 }]);
+  });
+});
