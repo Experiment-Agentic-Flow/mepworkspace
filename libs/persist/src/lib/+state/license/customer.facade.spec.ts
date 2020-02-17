@@ -248,5 +248,24 @@ describe('CustomerFacade', () => {
 
       expect(dispatchSpy).not.toHaveBeenCalled();
     });
+
+    it('region$ should return the region provided by selector from store', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === customerQuery.getRegion) {
+          return of(settings.region);
+        }
+        return EMPTY;
+      });
+
+      facade = new CustomerFacade(store);
+
+      const emits = [];
+      facade.region$.subscribe(region => {
+        emits.push(region);
+      });
+
+      expect(emits[0]).not.toBeNull();
+      expect(emits[0]).toEqual(settings.region);
+    });
   });
 });
