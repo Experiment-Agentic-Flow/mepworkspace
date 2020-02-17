@@ -341,15 +341,15 @@ describe('ProductListComponent', () => {
   });
   using
     .cases(
-      [undefined, true, true, true, false, 1, 0],
-      [ProductListMocks.parsedProduct, false, true, true, false, 1, 0],
-      [ProductListMocks.parsedProduct, true, false, true, false, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, false, false, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, -1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1],
-      [ProductListMocks.parsedProduct, true, true, true, true, 1, 1],
-      [ProductListMocks.parsedProduct, true, true, true, true, 11, 1],
-      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1]
+      [undefined, true, true, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, false, true, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, false, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, false, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, false, -1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, true, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, true, 11, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, true, 16, 1, 1]
     )
     .it(
       'preselect element in Edit mode',
@@ -360,13 +360,15 @@ describe('ProductListComponent', () => {
         componentExist: boolean,
         isPumpSelector: boolean,
         rowIndex: number,
-        callDispatch: number
+        callDispatch: number,
+        callSetTimeOut: number
       ) => {
         (component as any).editProduct = editProduct;
         (component as any).firstTimeEditProperty.firstTimeEdit = firstTimeToEdit;
         component.isPumpSelector = isPumpSelector;
 
         spyOn(component as any, 'dispatchSelectedElement');
+        spyOn(window, 'setTimeout').and.callThrough();
         const event = ProductListMocks.getEvent(
           eventExist,
           componentExist,
@@ -378,6 +380,7 @@ describe('ProductListComponent', () => {
         expect(
           (component as any).dispatchSelectedElement
         ).toHaveBeenCalledTimes(callDispatch);
+        expect(window.setTimeout).toHaveBeenCalledTimes(callSetTimeOut);
       }
     );
 

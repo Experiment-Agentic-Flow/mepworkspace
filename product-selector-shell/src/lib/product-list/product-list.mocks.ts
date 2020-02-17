@@ -404,7 +404,7 @@ export class ProductListMocks {
     }
   };
 
-  // Mock for POnContentReady
+  // Mock for OnContentReady event
   static getEvent(
     eventExist: boolean,
     componentExist: boolean,
@@ -424,7 +424,7 @@ export class ProductListMocks {
           return rowIndexByKey;
         },
         getRowElement(index: number) {
-          if (rowIndexByKey < 0 || rowIndexByKey % 3 === 0) {
+          if (index < 0 || index % 3 === 0) {
             return undefined;
           }
           return [{ classList: { add(cssClass: string) {} } }];
