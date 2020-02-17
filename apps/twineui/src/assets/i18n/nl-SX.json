@@ -252,7 +252,8 @@
     "unitAliasAlreadyExists": "Alias is al in een andere eenheid gedefinieerd",
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
-    "noMatchesFound": "Geen overeenkomsten gevonden"
+    "noMatchesFound": "Geen overeenkomsten gevonden",
+    "estimateAlreadyExists": "nl - Duplicate Estimate Names not permitted"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
