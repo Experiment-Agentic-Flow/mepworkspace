@@ -70,7 +70,7 @@ describe('SystemlevelTablesComponent', () => {
   wbsType.wbsHierarchyId = '22';
   wbsType.isOnline = false;
   wbsType.isJobCostCategory = false;
-  wbsType.wbses = new WbsDto()
+  // wbsType.wbses = new WbsDto()
   allWbsTypeDtos.push(wbsType);
 
   wbsType = new WbsTypeDto();
@@ -82,7 +82,7 @@ describe('SystemlevelTablesComponent', () => {
   wbsType.wbsHierarchyId = '32';
   wbsType.isOnline = true;
   wbsType.isJobCostCategory = false;
-  wbsType.wbses = new WbsDto()
+  // wbsType.wbses = new WbsDto()
   allWbsTypeDtos.push(wbsType);
 
   let libraryType: LibraryType[] = [

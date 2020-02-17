@@ -7,6 +7,7 @@ import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/crea
 import { UserProfilePage } from "../../userProfile/pages/user-profile.page";
 import { UserProfileGlobals } from "../../globals/user-profile-global";
 import { NavigateToCLUtil } from "../utils/navigation-helper.util";
+import { browser } from "protractor";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
@@ -28,9 +29,11 @@ describe("Newly created CL Validations", () => {
 
   afterAll(async () => {
     await itemsPage.clickBreadCrumb();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
   });
 
   it("Test01 - Make sure that the newly created cost library is marked offline by default", async () => {
+    await browser.sleep(2000);
     expect(await costLibraryCardsPage.isStatusOfANewlyCreatedCLOnline()).toBe(false);
   });
 

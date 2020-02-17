@@ -1,4 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { Key } from 'wijmo/wijmo';
+import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-estimate-wbs-item-row',
@@ -7,11 +9,74 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 
-  @Input() estimateWbses;
+  wbs: EstimateWbsItem;
+  backgroundColor: string;
+  hovered: boolean = false;
+  focused: boolean = false;
+
+  @Input() leafWbsHierarchyId: string;
+  @Input('wbs') set setWbs(value: EstimateWbsItem) {
+    if (value != null) {
+      this.wbs = value;
+      this.backgroundColor = this.getBackgroundColor(this.wbs.levelNo);
+    }
+  }
 
   constructor() { }
 
   ngOnInit() {
   }
 
+  rowClicked() {
+    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
+      AddEstimateItem.wbsItem.next(this.wbs);
+    }
+  }
+
+  onKeyupRowClicked(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.rowClicked();
+    }
+  }
+
+  onExpandOrCollapseClick() {
+    this.wbs.isExpanded = !this.wbs.isExpanded;
+  }
+
+  onKeyPressWbsRowControl(event: KeyboardEvent) {
+    if (event.keyCode === Key.Space) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
+  onKeyupExpandOrCollapse(event: KeyboardEvent) {
+    if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      this.onExpandOrCollapseClick();
+    }
+  }
+
+  getPaddingBasedOnLevels(levelNo: number): number {
+    let indexLevelNo = levelNo - 1;
+    return indexLevelNo * 5;
+  }
+
+  getBackgroundColor(levelNo: number): string {
+    switch (levelNo) {
+      case 1:
+        return '#E0E0E0';
+      case 2:
+        return '#E5E5E5';
+      case 3:
+        return '#E8E8E8';
+      case 4:
+        return '#F0F0F0';
+      case 5:
+        return '#F5F5F5';
+      case 6:
+        return '#F8F8F8';
+      case 7:
+        return '#FBFAFA';
+    }
+  }
 }

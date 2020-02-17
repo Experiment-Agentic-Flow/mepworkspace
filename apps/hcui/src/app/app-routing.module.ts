@@ -82,7 +82,7 @@ const appRoutes: Routes = [
     },
     {
         path: 'ticksheet', component: DetachedTicksheetComponent,
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },
