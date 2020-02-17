@@ -87,7 +87,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     laborTotal: 0,
     sortOrder: null,
     version: 0,
-    catalog: ''
+    catalog: null
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -245,7 +245,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.laborTotal = 0;
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
-    this.newTakeoff.catalog = '';
+    this.newTakeoff.catalog = null;
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }

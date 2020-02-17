@@ -18,6 +18,7 @@ import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspac
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '@hcworkspace/takeoff';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -95,6 +96,7 @@ describe('DetachedTicksheetComponent', () => {
   let estimatesFacadeStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
+  let takeoffStateServiceStub: StateService;
 
   estimatesFacadeStub = <any>{
     selectedEstimates$: of(['123']),
@@ -136,7 +138,11 @@ describe('DetachedTicksheetComponent', () => {
   picklistsStub = <any> {
     isCreatingJobItem$: of(),
     isGettingPricing$: of()
-  }
+  };
+
+  takeoffStateServiceStub = <any>{
+    isUkLicense$: of(false)
+  };
 
   beforeEach(async(() => {
     const routes: Routes = [
@@ -164,7 +170,8 @@ describe('DetachedTicksheetComponent', () => {
         { provide: ToolsService, useClass: ToolsStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: TicksheetService, useFactory: () => ticksheetStub },
-        { provide: PicklistsFacade, useFactory: () => picklistsStub }
+        { provide: PicklistsFacade, useFactory: () => picklistsStub },
+        { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     })
       .compileComponents();
