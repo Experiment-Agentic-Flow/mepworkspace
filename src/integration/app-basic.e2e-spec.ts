@@ -4,6 +4,7 @@
 
 import { AppPage } from '../support/app.po';
 import { browser, protractor } from 'protractor';
+import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
 describe('Element Selector Basic', async () => {
   let page: AppPage;
@@ -17,6 +18,7 @@ describe('Element Selector Basic', async () => {
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
   const ariaLabel = 'aria-label';
+  const browserWaitHelper = new BrowserWaitHelper();
 
   beforeAll(async () => {
     page = new AppPage();
@@ -36,32 +38,34 @@ describe('Element Selector Basic', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
       .count();
-    expect(
-      await browser.isElementPresent(await page.getDisciplineFilter())
-    ).toEqual(true);
-    expect(
-      await browser.isElementPresent(await page.getFittingsFilter())
-    ).toEqual(true);
-    expect(await browser.isElementPresent(await page.getTreeView())).toEqual(
-      true
-    );
+
+    const disciplineFilter = page.getDisciplineFilter();
+    await browserWaitHelper.verifyElementPresence(disciplineFilter);
+
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
+
+    const treeView = page.getTreeView();
+    await browserWaitHelper.verifyElementPresence(treeView);
+
     for (index = 0; index < numberOfSelectableProperties; index++) {
-      expect(
-        await browser.isElementPresent(
-          await page.getSelectablePropertiesById(index)
-        )
-      ).toEqual(true);
+      const selectableProperties = page.getSelectablePropertiesById(index);
+      await browserWaitHelper.verifyElementPresence(selectableProperties);
     }
-    expect(
-      await browser.isElementPresent(await page.getOkCancelButtons())
-    ).toEqual(true);
+
+    const okCancelButtons = page.getOkCancelButtons();
+    await browserWaitHelper.verifyElementPresence(okCancelButtons);
   });
 
   it('Should check the order of the TAB elements', async () => {
     await page.selectFirstItemOfEveryPickbox();
     await browser.driver.sleep(sleepTime);
 
-    await page.getTabResetClick().click();
+    const tabResetClick = page.getTabResetClick();
+    await browserWaitHelper.verifyElementPresence(tabResetClick);
+    await browserWaitHelper.waitForElementToBeClickable(tabResetClick);
+
+    await tabResetClick.click();
     await browser.driver.sleep(sleepTime);
 
     await page.sendKeyEvent(protractor.Key.TAB);
@@ -136,7 +140,20 @@ describe('Element Selector Basic', async () => {
 
   // TREE VIEW
   it('Should select an item when you have a perfect match', async () => {
-    await page.selectCopperProductLine();
+    const selectGenericProductLine = page.getGenericProductLine();
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectGenericProductLine
+    );
+
+    await selectGenericProductLine.click();
+    await browser.driver.sleep(sleepTime);
+
+    const selectCopperProductLine = page.getCopperProductLine();
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectCopperProductLine
+    );
+
+    await selectCopperProductLine.click();
     await browser.driver.sleep(sleepTime);
 
     expect(
@@ -148,10 +165,20 @@ describe('Element Selector Basic', async () => {
   });
 
   it('Should check if the value selected appears in the text box', async () => {
-    await page.selectManufacturer(1);
+    const selectSecondManufacturer = page.getManufacturer(1);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectSecondManufacturer
+    );
+
+    await selectSecondManufacturer.click();
     await browser.driver.sleep(sleepTime);
 
-    await page.selectManufacturer(2);
+    const selectThirdManufacturer = page.getManufacturer(2);
+    await browserWaitHelper.waitForElementToBeClickable(
+      selectThirdManufacturer
+    );
+
+    await selectThirdManufacturer.click();
     await browser.driver.sleep(sleepTime);
 
     const selectionText = await page
@@ -188,14 +215,21 @@ describe('Element Selector Basic', async () => {
 
   // FILTERS
   it('Should check if the fitting is changed', async () => {
-    await page.getFittingsFilter().click();
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
+    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+
+    await fittingsFilter.click();
     await browser.driver.sleep(sleepTime);
 
     const previousSelectedElement = await page
       .getFittingsFilter()
       .getAttribute(valueAttribute);
 
-    await page.selectItem(1);
+    const selectSecondItem = page.getItem(1);
+    await browserWaitHelper.waitForElementToBeClickable(selectSecondItem);
+
+    await selectSecondItem.click();
     await browser.driver.sleep(sleepTime);
 
     const currentSelectedElement = await page
@@ -209,50 +243,79 @@ describe('Element Selector Basic', async () => {
   it('Should check if the tooltip is visible on hover', async () => {
     await browser
       .actions()
-      .mouseMove(await page.getDiameterSign().first())
+      .mouseMove(page.getDiameterSign().first())
       .perform();
     await browser.driver.sleep(sleepTime);
 
-    expect(
-      await page
-        .getTooltip()
-        .first()
-        .isPresent()
-    ).toEqual(true);
+    const tooltipVisibility = page.getTooltip().first();
+    await browserWaitHelper.verifyElementVisibility(tooltipVisibility);
   });
 
   // LOADING SCREEN
+  // ToDo: loading screen isn't tested correct
   it('Should check if the loading screen appears on the tree view and SP', async () => {
-    await page.getFittingsFilter().click();
+    const fittingsFilter = page.getFittingsFilter();
+    await browserWaitHelper.verifyElementPresence(fittingsFilter);
+    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+
+    await fittingsFilter.click();
     await browser.driver.sleep(sleepTime);
 
-    await page.selectItem(1);
-    await browser.driver.sleep(sleepTime);
+    const selectFourthItem = page.getItem(3);
+    await browserWaitHelper.waitForElementToBeClickable(selectFourthItem);
 
-    expect(
-      await browser.isElementPresent(await page.getLoadingScreenOnTreeView())
-    );
-    await browser.refresh();
+    await selectFourthItem.click();
     await browser.driver.sleep(sleepTime);
+    //   expect(
+    //   await browser.isElementPresent( page.getLoadingScreenOnTreeView())
+    // ).toBe(true);
+    // const getLoadingScreenOnTreeView = page.getLoadingScreenOnTreeView();
+    // await browserWaitHelper.verifyElementPresence(getLoadingScreenOnTreeView, 'Loading screen on tree view is not present');
 
-    await page.selectFirstItemOfEveryPickbox();
-    await browser.driver.sleep(sleepTime);
+    // await browser.refresh();
+    // await browser.driver.sleep(sleepTime);
 
-    expect(
-      await browser.isElementPresent(
-        await page.getLoadingScreenOnSelectableProperties()
-      )
-    );
+    // await page.selectFirstItemOfEveryPickbox();
+    // await browser.driver.sleep(sleepTime);
+
+    // const loadingScreenOnSelectableProperties = page.getLoadingScreenOnSelectableProperties();
+    // await browserWaitHelper.verifyElementPresence(loadingScreenOnSelectableProperties, "Loading screen on selectable properties is not present");
+    // await browser.driver.sleep(sleepTime);
   });
 
   it('Correct translates', async () => {
-    expect(await page.getDisciplineLabel()).toBe('Discipline');
-    expect(await page.getFittingsLabel()).toBe('Fittings');
+    const disciplineLabel = page.getDisciplineLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      disciplineLabel,
+      'Discipline'
+    );
 
-    expect(await page.getProductLineLabel()).toEqual('Product line');
-    expect(await page.getTypeLabel()).toEqual('Type');
-    expect(await page.getIncomingLabel()).toEqual('Incoming Ø');
-    expect(await page.getOutgoingLabel()).toEqual('Outgoing Ø');
+    const fittingsLabel = page.getFittingsLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      fittingsLabel,
+      'Fittings'
+    );
+
+    const productlineLabel = page.getProductLineLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      productlineLabel,
+      'Product line'
+    );
+
+    const typeLabel = page.getTypeLabel();
+    await browserWaitHelper.verifyElementTextPresence(typeLabel, 'Type');
+
+    const incomingLabel = page.getIncomingLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      incomingLabel,
+      'Incoming Ø'
+    );
+
+    const outgoingLabel = page.getOutgoingLabel();
+    await browserWaitHelper.verifyElementTextPresence(
+      outgoingLabel,
+      'Outgoing Ø'
+    );
 
     const placeholderList = page.getPlaceholders();
     for (let i = 0; i < (await placeholderList.count()); i++) {
@@ -263,13 +326,22 @@ describe('Element Selector Basic', async () => {
 
     const emptyMessages = page.getEmptyMessages();
     for (let i = 0; i < (await emptyMessages.count()); i++) {
-      expect(await emptyMessages.get(i).getText()).toEqual(
+      const emptyMessage = emptyMessages.get(i);
+      await browserWaitHelper.verifyElementTextPresence(
+        emptyMessage,
         'No product line selected'
       );
     }
 
-    expect(await page.getOkButton().getAttribute(ariaLabel)).toEqual('Place');
-    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual(
+    const okButtonAriaLabelAttribute = page.getOkButton();
+    await browserWaitHelper.verifyElementTextPresence(
+      okButtonAriaLabelAttribute,
+      'Place'
+    );
+
+    const cancelButtonAriaLabelAttribute = page.getCancelButton();
+    await browserWaitHelper.verifyElementTextPresence(
+      cancelButtonAriaLabelAttribute,
       'Cancel'
     );
   });
