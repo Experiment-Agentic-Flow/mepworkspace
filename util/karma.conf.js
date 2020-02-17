@@ -18,7 +18,7 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../../coverage/libs/es/util'),
       thresholds: {
-        emitWarning: false,
+        emitWarning: true,
         global: {
           statements: 100,
           branches: 88,
