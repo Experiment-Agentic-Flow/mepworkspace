@@ -410,7 +410,9 @@ export class DataAccessMsdsService {
       headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
-        data: batch && batch.data ? batch.data : []
+        data: batch && batch.data ? batch.data : [],
+        pageToken:
+          batch && batch.nextParams ? batch.nextParams.pageToken : false
       }))
     );
     return products$;

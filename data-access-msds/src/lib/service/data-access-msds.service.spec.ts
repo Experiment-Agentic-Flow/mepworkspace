@@ -134,7 +134,9 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.stringEmpty
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
 
     expect((service as any).currentPage).toBe(2);
@@ -156,7 +158,9 @@ describe('DataAccessMsdsService', () => {
         true
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
     expect((service as any).currentPage).toBe(1);
   });
@@ -176,7 +180,7 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
-    ).toBeObservable(hot('(a|)', { a: { data: [] } }));
+    ).toBeObservable(hot('(a|)', { a: { data: [], pageToken: false } }));
     expect((service as any).currentPage).toBe(1);
   });
 
