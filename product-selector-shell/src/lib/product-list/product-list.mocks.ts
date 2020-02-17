@@ -14,7 +14,8 @@ export class ProductListMocks {
 
   static get componentWithDataNode() {
     return {
-      data: [this.ballancingValve]
+      data: [this.ballancingValve],
+      pageToken: true
     };
   }
   static get componentResultsWithValidCategory() {
@@ -402,4 +403,36 @@ export class ProductListMocks {
       }
     }
   };
+
+  // Mock for POnContentReady
+  static getEvent(
+    eventExist: boolean,
+    componentExist: boolean,
+    rowIndexByKey: number = -1
+  ) {
+    if (!eventExist) {
+      return undefined;
+    }
+
+    if (!componentExist) {
+      return { component: undefined };
+    }
+
+    return {
+      component: {
+        getRowIndexByKey(key: any) {
+          return rowIndexByKey;
+        },
+        getRowElement(index: number) {
+          if (rowIndexByKey < 0 || rowIndexByKey % 3 === 0) {
+            return undefined;
+          }
+          return [{ classList: { add(cssClass: string) {} } }];
+        },
+        getScrollable() {
+          return { scrollToElement(element: any) {} };
+        }
+      }
+    };
+  }
 }
