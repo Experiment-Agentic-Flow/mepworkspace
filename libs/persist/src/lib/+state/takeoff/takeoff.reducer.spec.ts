@@ -306,6 +306,46 @@ describe('Takeoff Reducer', () => {
 
       expect(newResult.runValid).toBe(true);
     });
+
+    it('should return runValid false for unitPrice set to null when NewRunUpdated and is UK license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload = {
+        unitPrice: null,
+        takeoffId: 'takeoff Id',
+        quantity: 1,
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        sizeId: '1/2',
+        fittingEntryId:'123'
+      };
+
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.runValid).toBe(false);
+    });
+
+    it('should return runValid true for unitPrice set to 0 when NewRunUpdated and is UK license', () => {
+      const newTakeoff: TakeoffViewModel = getMockTakeoffVM();
+      const action = new NewRunStarted(newTakeoff);
+      const newState: TakeoffState = takeoffReducer(initialTakeoffState, action);
+      newState.newRun.secondaryPayload = {
+        unitPrice: 0,
+        takeoffId: 'takeoff Id',
+        quantity: 1,
+        systemId: 'systemId',
+        picklistId: 'picklistId',
+        sizeId: '1/2',
+        fittingEntryId:'123'
+      };
+
+      const updateAction = new NewRunUpdated(newState.newRun.secondaryPayload, newState.canvasMetrics , true);
+      const newResult: TakeoffState = takeoffReducer(newState, updateAction);
+
+      expect(newResult.runValid).toBe(true);
+    });
   });
 
   describe('unknown action', () => {

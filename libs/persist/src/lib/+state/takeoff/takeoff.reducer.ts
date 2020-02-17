@@ -243,7 +243,7 @@ function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
 
   if(isUkLicense && isItemValid) {
     //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined
-    if (run.unitPrice || run.customItem) {
+    if (!(run.unitPrice == null) || run.customItem) {
       valid = true;
     }
   } else if (isItemValid) {
