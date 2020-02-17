@@ -1,0 +1,59 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+import { CostTypeTablePage } from "../pages/cost-type-table.page";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util";
+import { ItemsPage } from "../../items/pages/items.page";
+
+const systemLevelTablePage = new SystemLevelTablePage();
+const costTypeTablePage = new CostTypeTablePage();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
+const navigateToCLUtil = new NavigateToCLUtil();
+const itemsPage = new ItemsPage();
+const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+
+describe("Spec 3", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable();
+    await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await costTypeTablePage.removeTheSelectedCCFromDropdown();
+  });
+
+  afterEach(async () => {
+    await costTypeTablePage.clickBreadcrumb();
+    await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
+    await costTypeTablePage.selectTheNewlyCreatedCCFromTheDropdown();
+  })
+
+  afterAll(async () => {
+    await costTypeTablePage.clickBreadcrumb();
+    await systemLevelTablePage.collapseCostTypes();
+  });
+
+  it("Test01 - The user should be allowed to change the type of the cost category after deselecting the cost category from the CL item to which the respective cost category is associated", async () => {
+    await itemsPage.clickBreadCrumb();
+    await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
+    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+  });
+
+  it("Test02 - The user should be allowed to change the type of the cost category after deleting a CL item to which the respective cost category is associated", async () => {
+    await itemsPage.clickMoreDelete(0);
+    await itemsPage.clickBreadCrumb();
+    await costTypeTablePage.navigateToCTTAndEditTheCT("Other");
+    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+  });
+
+  it("Test03 - The user should be allowed to change the type of the cost category after deleting a CL which is referencing the respective cost category", async () => {
+    await itemsPage.clickBreadCrumb();
+    await deleteAllLibrariesUtil.deleteNewlyCreatedCL();
+    await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
+    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+  });
+
+
+})

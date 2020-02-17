@@ -5,7 +5,6 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
-const leftNavigationPage = new LeftNavigationPage();
 
 
 describe("Date modified validations", () => {

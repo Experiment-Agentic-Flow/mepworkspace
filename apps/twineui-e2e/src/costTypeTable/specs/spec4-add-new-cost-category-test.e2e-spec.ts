@@ -1,12 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { browser, protractor } from "protractor";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const costTypeTablePage = new CostTypeTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
-const leftNavigationPage = new LeftNavigationPage();
 
 describe("Add new cost category row", () => {
 

@@ -1,13 +1,11 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
-const leftNavigationPage = new LeftNavigationPage();
 
 const jsonCostTypeTableData = require('../testData/data.json');
 
@@ -45,16 +43,18 @@ describe("Cost type dropdown validations", () => {
     expect(await costTypeTablePage.getCostTypeNameLast()).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
-  it("Test05 - Make sure that the cost type drop down is not displayed after selecting a cost type from the list", async () => {
-    expect(await costTypeTablePage.isNewlyAddedCostTypeDropdownListDisplayed()).toBe(false);
-  });
-
-  it("Test06 - Ensure snackbar is displayed after selecting the cost type from the cost type dropdown", async () => {
+  it("Test05 - Ensure snackbar is displayed after selecting the cost type from the cost type dropdown", async () => {
     expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
   });
 
-  it("Test07 - After defining the cost type field respective cost type Icon should be displayed", async () => {
+  it("Test06 - After defining the cost type field respective cost type Icon should be displayed", async () => {
     expect(await costTypeTablePage.getCostTypeIcon()).toBe(jsonCostTypeTableData.expectedText.equipmentAttributeText);
   });
+
+  it("Test07 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
+    await costTypeTablePage.editCostType("Labor");
+    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+  });
+
 
 })

@@ -4,8 +4,6 @@ import { CostTypeTablePage } from "../pages/cost-type-table.page";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
-const jsonCostTypeTableData = require('../testData/data.json');
-const jsonSystemLevelTableData = require('../../systemLevelTable/testData/data.json');
 
 describe("Validate cost types breadcrumb", () => {
 

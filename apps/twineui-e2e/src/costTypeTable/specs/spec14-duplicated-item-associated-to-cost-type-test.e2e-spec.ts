@@ -11,8 +11,6 @@ const costTypeTablePage = new CostTypeTablePage();
 const leftNavigationPage = new LeftNavigationPage();
 const itemsPage = new ItemsPage();
 
-const jsonCostTypeTableData = require('../testData/data.json');
-
 describe("Verify the duplicated cost category associated to item", () => {
 
   beforeAll(async () => {
@@ -28,7 +26,8 @@ describe("Verify the duplicated cost category associated to item", () => {
   });
 
   afterAll(async () => {
-    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+    await costTypeTablePage.clickBreadcrumb();
+    await systemLevelTablePage.collapseCostTypes();
   });
 
   it("Test01 - Verify the duplicated cost category is displayed in the drop down list of cost category in items page", async () => {
@@ -37,7 +36,9 @@ describe("Verify the duplicated cost category associated to item", () => {
   });
 
   it("Test02 - Assign a cost category to an item", async () => {
-    await costTypeTablePage.assignCostCategoryToAnItem(0);
+    await itemsPage.selectDesiredCostType(CostTypeTableGlobals.costCategoryName);
+    await itemsPage.clickCostCategoryDropdownListItemLast();
+    await itemsPage.clickItemCodeField(0);
     expect(await itemsPage.getCostCategoryComboBoxText(1)).toBe(CostTypeTableGlobals.existingCostCategoryNameOfLast);
   });
 

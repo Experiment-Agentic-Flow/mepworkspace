@@ -12,7 +12,7 @@ const jsonSystemLevelTableData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 export class SystemLevelTablePage {
-  static timeout = 30000;
+  static timeout = 40000;
 
   sectionHeader = element(by.id("system-level-tables"));
   newTablebutton = element(by.id("system-new-tableButton"));
@@ -63,13 +63,17 @@ export class SystemLevelTablePage {
   };
 
   public async expandCostTypes() {
+    await browser.sleep(2000);
     await this.expandCollapseIcon.first().click();
-    await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
+    await browser.sleep(2000);
+   // await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
   public async collapseCostTypes() {
+    await browser.sleep(3000);
+   // await browserWaitUntilInvisibilityOf(this.expandCollapseIcon.first(), SystemLevelTablePage.timeout);
     await this.expandCollapseIcon.first().click();
-    await browserWaitUntilInvisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
+   // await browserWaitUntilInvisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
   public async expandWBS() {
@@ -178,6 +182,7 @@ export class SystemLevelTablePage {
 
   public async clickCostTypeTable() {
     await this.costTypeTableSubmenu.click();
+    await browser.sleep(3000);
   };
 
   public async clickAWBSTable(wbsName: string) {

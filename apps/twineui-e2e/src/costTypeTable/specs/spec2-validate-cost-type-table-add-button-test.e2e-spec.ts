@@ -1,14 +1,10 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { browser } from "protractor";
 
 
 const costTypeTablePage = new CostTypeTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
-const leftNavigationPage = new LeftNavigationPage();
-const jsonCostTypeTableData = require('../testData/data.json');
 
 describe("Validate cost type table add button", () => {
 

@@ -11,6 +11,7 @@ export class ItemsPage {
   static timeout = 30000;
 
   gearIcon = element(by.id("settingsButton"));
+  breadcrumb = element(by.id("bcrumb0"));
   costLibraryName = element(by.id("bcrumb1"));
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
@@ -192,6 +193,11 @@ export class ItemsPage {
     }
   };
 
+  public async clickBreadCrumb() {
+    await this.breadcrumb.click();
+    await browser.sleep(2000);
+  };
+
   public async clickAddItemButton(): Promise<void> {
     await browser.sleep(2000);
     await this.addItemButton.click();
@@ -208,7 +214,7 @@ export class ItemsPage {
   };
 
   public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
-    await browser.sleep(6000);
+    await browser.sleep(5000);
     await this.costCategoryCombobox.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
   };
@@ -390,6 +396,15 @@ export class ItemsPage {
       return await ItemsGlobals.costCategoryDropdownListItem;
     })
   };
+
+  public async selectDesiredCostCategory(costCategory): Promise<void> {
+    await this.costCategoryDropdownListItem.filter(async (item) => {
+      const text = await item.getText();
+      return text === costCategory;
+    }).click();
+    //await waitForTextToBePresentInElement(this.snackBar, jsonCostTypeTableData.snackBarText.costCategoryAdded);
+    //await this.getCostTypeValue();
+  }
 
   public async getCostCategoryComboBoxText(indexNumber: number): Promise<string> {
     await browser.sleep(3000);
