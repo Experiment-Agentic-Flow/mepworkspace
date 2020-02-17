@@ -20,6 +20,7 @@ describe("Cost library tile - CL Confirm Delete modal validations", () => {
 
   afterAll(async () => {
     await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
   });
 
   it("Test01 - Clicking the more-delete option should display the confirmation modal", async () => {
@@ -44,7 +45,7 @@ describe("Cost library tile - CL Confirm Delete modal validations", () => {
     expect(await costLibraryCardsPage.isTypeDeleteTextInputBorderBottomBlue()).toBe(true);
   });
 
-  it("Test06 - Ok button on the Confirm Delete WBS Hierarchy dialog box should be in the disabled state by default", async () => {
+  it("Test06 - Ok button on the Confirm Delete CL dialog box should be in the disabled state by default", async () => {
     expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
   });
 });
