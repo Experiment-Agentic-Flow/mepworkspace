@@ -72,6 +72,10 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { TakeoffTicksheetfStateService } from './module-services/takeoff-ticksheet-state.service';
+import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ticksheet';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -84,6 +88,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
+    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
+    { provide: TakeoffTicksheetServiceInterface, useExisting: TakeoffTicksheetfStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
