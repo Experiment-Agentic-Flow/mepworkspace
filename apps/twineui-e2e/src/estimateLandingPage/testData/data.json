@@ -1,0 +1,17 @@
+{
+
+  "moreMenu": {
+    "delete": "Delete"
+  },
+
+  "confirmDeleteCL": {
+    "title": "Confirm Delete Estimate",
+    "description": "TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
+    "typeDeleteLabel": "Type \"delete\" to confirm"
+  },
+
+  "snackbarText": {
+    "delete": "Estimate successfully deleted"
+  }
+
+}

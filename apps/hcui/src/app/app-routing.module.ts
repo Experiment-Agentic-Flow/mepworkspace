@@ -24,6 +24,7 @@ import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-se
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
+import { UnassignedScheduleItemsGuard } from 'libs/schedule-items/src/lib/services/unassigned-schedule-items.guard';
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
@@ -76,12 +77,12 @@ const appRoutes: Routes = [
         canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard]
     },
     {
-        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard],
+        path: 'takeoff', children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu], canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     {
         path: 'ticksheet', component: DetachedTicksheetComponent,
-        canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, EstimatesGuard],
+        canActivate: [MepAuthGuard, EulaGuardService, EstimatesGuard, UnassignedScheduleItemsGuard],
         resolve: { TakeoffResolverService }
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [MepEmsLicenseGuard, MepFeatureGuard, EstimatesGuard] },

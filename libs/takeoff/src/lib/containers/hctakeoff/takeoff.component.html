@@ -39,8 +39,8 @@
             <span class="float-right sidebar-controls">
               <a id="fullscreen-ticksheet-link" target="_blank" routerLink="/ticksheet" routerLinkActive="active" *transloco="let t; read: 'takeoff.footer'">
                 {{ t('fullscreen') }} <i class="ticons ticons-launch" title="Open in new window"></i>
-                <!-- <i class="fas fa-external-link-alt" title="Open in new window"></i> -->
-              </a></span>
+              </a>
+            </span>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@
         <div class="control-section-title">{{ t('navigate') }}</div>
         <div class="control-section-navigate">
           <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-            (toolSelectedEvent)="onToolSelected($event)">
+            (toolSelectedEvent)="onToolSelected($event)" [activeCommand]="activeCommand">
           </mep-toolbar>
           <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChangedEvent($event)"
             [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0">

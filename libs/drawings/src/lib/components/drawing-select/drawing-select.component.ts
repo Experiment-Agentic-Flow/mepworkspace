@@ -102,7 +102,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }));
 
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
-      watch('drawing select', 500),
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
@@ -133,9 +132,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
     this.featureFlags$ = this.stateService.featureFlags$;
 
-    this.showUploadDrawing$ = combineLatest([this.drawingsFacade.allDrawings$, this.featureFlags$]).pipe(
-      map(([drawings, flags]) => !flags['TruEst_Drawings_PhysicalDrawingList'] ? this.showUploadDrawing : this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
-
+    this.showUploadDrawing$ = this.drawingsFacade.allDrawings$.pipe(
+      map(drawings => this.showUploadDrawing && drawings.some(d => d.isDigitalDrawing)));
   }
 
   onUploadNewDrawing() {

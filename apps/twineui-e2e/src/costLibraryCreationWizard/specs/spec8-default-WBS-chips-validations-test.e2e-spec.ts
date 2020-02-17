@@ -2,21 +2,21 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browser } from "protractor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
 import { SLTGlobals } from "../../globals/system-level-table-global";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
 describe("WBS chip - Default validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandWBSMenu();
+    await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.retrieveListOfOnlineWBSTables();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
   });
 
   afterAll(async () => {

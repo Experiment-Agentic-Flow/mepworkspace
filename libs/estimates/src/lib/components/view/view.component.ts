@@ -1,5 +1,5 @@
-import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { EstimateViewModel, DuplicateEstimateViewModel, LicenseFacade } from '@hcworkspace/persist';
+import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
@@ -9,19 +9,23 @@ import { Observable } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
+import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
+import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-view',
   templateUrl: './view.component.html',
   styleUrls: ['./view.component.scss']
 })
-export class ViewComponent implements OnInit {
+export class ViewComponent implements OnInit, OnDestroy {
+
   @Input() allEstimatesCopy: Estimate[];
   searchTerm = '';
   estimatesFilter: { name: string };
   isCreateEstimatePopupVisible$: Observable<boolean>;
   isEditEstimatePopupVisible$: Observable<boolean>;
   isDuplicateEstimatePopupVisible$: Observable<boolean>;
+  isDuplicateEstimateSpinnerVisible$: Observable<boolean>;
 
   editedEstimateId: string;
   estimatesLoaded$ = this.estimatesFacade.loaded$;
@@ -35,12 +39,19 @@ export class ViewComponent implements OnInit {
   dupEstimateViewModel: DuplicateEstimateViewModel;
 
   translationEstimates: any;
+  alive = true;
+  scheduledItemsFlag = false;
 
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, private translocoService: TranslocoService) {
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, 
+    private translocoService: TranslocoService, private licenseFacade: LicenseFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
+    this.licenseFacade.featureScheduleItems$.pipe( 
+      takeWhile( () => this.alive) ).subscribe( flagSet => {
+        this.scheduledItemsFlag = flagSet;
+      })
   }
 
   ngOnInit() {
@@ -51,6 +62,8 @@ export class ViewComponent implements OnInit {
   }
 
   selectEstimate(id: string) {
+    // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
+    this.scheduleItemsFacade.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
   }
 
@@ -111,6 +124,8 @@ export class ViewComponent implements OnInit {
 
   copyEstimate(estimate) {
     this.dupEstimateViewModel = new DuplicateEstimateViewModel(estimate.id);
+    this.dupEstimateViewModel.scheduleItemsFlagSet = this.scheduledItemsFlag;
+
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(true);
     this.isDuplicateEstimatePopupVisible$ = this.estimatesFacade.estimateDuplicatePopupVisibleStatus$;
     this.isPopupCreated = true;
@@ -118,6 +133,10 @@ export class ViewComponent implements OnInit {
 
   onEstimateDuplicate(estimate: DuplicateEstimateViewModel) {
     if (estimate.duplicate) {
+      this.editedEstimateId = estimate.originalId;
+      this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
+      this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;  
+      
       this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
@@ -134,4 +153,9 @@ export class ViewComponent implements OnInit {
   onHidden() {
     this.isPopupCreated = false;
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
+
 }

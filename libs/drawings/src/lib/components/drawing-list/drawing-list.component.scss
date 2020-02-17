@@ -20,8 +20,14 @@
     justify-content: center;
 }
 
-::ng-deep #drawing-list .dx-item {
-    cursor: context-menu;
+#drawing-list {
+    ::ng-deep & .dx-item {
+        cursor: context-menu;
+    }
+
+    ::ng-deep & .dx-scrollable-content {
+        max-height: 380px;
+    }
 }
 
 // Drawing Thumbnail Popup on click styles

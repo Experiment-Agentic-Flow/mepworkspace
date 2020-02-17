@@ -15,6 +15,7 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
+import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
 
 @Injectable()
 export class PicklistsEffects {
@@ -36,9 +37,11 @@ export class PicklistsEffects {
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: LoadPicklistsForTenant, state: any) => {
       // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(map (data =>  {
-        return new PicklistsLoadedForTenant(data);
-      }));
+      return this.itemService.getEstimateTenantSetup(state.estimates.selectedId).pipe(
+        map(data =>  {
+          return new PicklistsLoadedForTenant(data);
+        })
+      );
     },
 
     onError: (action: LoadPicklistsForTenant, error) => {
@@ -56,9 +59,15 @@ export class PicklistsEffects {
           systems: action.payload
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
-        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(map (data =>  {
-          return new CreateSystemCreated(data);
-        }));
+        return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
+          // map(data => {
+          //   return new CreateSystemCreated(data);
+          // })
+          switchMap(data => [
+            new CreateSystemCreated(data),
+            ScheduleItemActions.loadUnassignedScheduleItems()
+          ])
+        );
       },
 
       onError: (action: CreateSystem, error) => {
@@ -131,9 +140,9 @@ export class PicklistsEffects {
           unitPrice: action.payload.unitPrice,
           size: action.payload.size,
           shortDescription: action.payload.shortDescription,
-          fittingEntryId: action.payload.fittingEntryId
+          fittingEntryId: action.payload.fittingEntryId,
+          luckinsManufacturerName: action.payload.luckinsManufacturerName
         };
-
         return this.tickSheetService.addCustomItem(payload).pipe(
           map( customId => {
             this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');

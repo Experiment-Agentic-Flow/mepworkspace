@@ -1,3 +1,10 @@
+@import '../../../../../trimbleStyles/font.scss';
+
+.estimate-setup-container-small {
+  width: 672px;
+  margin: auto;
+}
+
 .estimate-setup-container{
   width: 754px;
   margin: auto;
@@ -6,6 +13,11 @@
 .estimate-setup-container-large{
   width: 1000px;
   margin: auto;
+}
+
+.card-small {
+  min-width: 672px;
+  max-width: 672px;
 }
 
 .card-large {
@@ -28,6 +40,18 @@
   margin-bottom: 100px;
 }
 
+.card.card-small {
+  background: none;
+  border: none;
+  box-shadow: 0 2px 3px 0 rgba(0,0,0,0.11);
+  margin-bottom: 96px;
+  max-height: 900px;
+
+  & #estimateSetupNavigation {
+    background: white;
+  }
+}
+
 #estimateSetupNavigation{
   padding-top: 4px;
   border-bottom: 1px solid #E2E2E7;
@@ -47,7 +71,7 @@
 
 .page-module-titles{
   color: #3E3D4C;	
-  font-family: "Open Sans";	
+  font-family: $primary-font;
   font-size: 20px;	
   font-weight: 600;	
   line-height: 27px;	
@@ -55,7 +79,7 @@
 }
 
 .card-body {
-  border: 1px solid #E2E2E7;
+  border: none;
   height:100%;  
   padding: 0;
 }
@@ -80,10 +104,10 @@
 .assign-schedule-container {
   margin-left: 24px;
   padding: 24px;
-  background: white;
+  background: transparent;
   width: 434px;
   min-width: 434px;
-  box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
+  //box-shadow: 0 0 4px 0 rgba(0,0,0,0.2);
 }
 
 .assign-schedule-counteract {

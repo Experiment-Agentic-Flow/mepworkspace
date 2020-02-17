@@ -14,6 +14,7 @@ describe("WBS Levels - Duplicate check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
+    await systemLevelTablePage.clickNewTableButton();
     await systemLevelTablePage.selectWBSFromNewTable();
     await wbsCreationPage.addALevel();
     await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonWBSCreationData.expectedText.defaultWBSLevelNames[2]);

@@ -16,6 +16,7 @@ import { LoggerConfigService } from "@hcworkspace/logger";
 import { DataPersistence } from "@nrwl/nx";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { EffectsModule } from "@ngrx/effects";
+import { ScheduleItemsFacade } from "@hcworkspace/schedule-items";
 
 
 @Component({ template: '' })
@@ -25,13 +26,29 @@ describe('EstimateSetupComponent', () => {
 
   let actions$: Observable<any>;
   let location: Location;
+  let scheduleItemsFacade = {
+    unassignedScheduleItems$: of([]),
+    SelectedScheduleItems$: of([]),
+    loadUnassignedScheduleItems(){},
+    setSelectedScheduleItems(){},
+
+
+  };
   let router: Router;
 
   const routes: Routes = [
     { path: '', redirectTo: 'scheduleitems', pathMatch: 'full' },
+    { path: 'systems', component: FakeComponent },
     { path: 'scheduleitems', component: FakeComponent },
     { path: 'drawings', component: FakeComponent }
   ];
+
+  const scheduleItemsFacadeStub = <any>{
+    unassignedScheduleItems$: of([]),
+    loadUnassignedScheduleItems() { },
+    setSelectedScheduleItems() { },
+    SelectedScheduleItems$: of([])
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -45,8 +62,10 @@ describe('EstimateSetupComponent', () => {
         { provide: PersistConfigService, useValue: {}},
         { provide: MepFeatureConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}},
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
         DataPersistence,
-        provideMockActions(() => actions$)
+        provideMockActions(() => actions$),
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub }
       ],
       declarations: [EstimateSetupComponent, FakeComponent]
     });
@@ -93,7 +112,20 @@ describe('EstimateSetupComponent', () => {
     tick();
   }));
 
-  it('Should have the css class "estimate-setup-container" applied if the route does not contain "scheduleitems"', fakeAsync(async () => {
+  it('Should have the css class "estimate-setup-container" applied if the route contains "systems"', fakeAsync(async () => {
+    const fixture = TestBed.createComponent(EstimateSetupComponent);
+    const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
+
+    router.navigate(["systems"]);
+    flush();
+    fixture.detectChanges();
+
+    expect(location.path()).toBe("/systems");
+    expect(flexContainer.classList.contains('estimate-setup-container')).toBeTruthy();
+    tick();
+  }));
+
+  it('Should have the css class "estimate-setup-container-small" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.flex-container')).nativeElement;
 
@@ -102,7 +134,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe("/drawings");
-    expect(flexContainer.classList.contains('estimate-setup-container')).toBeTruthy();
+    expect(flexContainer.classList.contains('estimate-setup-container-small')).toBeTruthy();
     tick();
   }));
 
@@ -115,11 +147,24 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe("/scheduleitems");
-    expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('card-xlarge');
+    expect(flexContainer.classList.contains('card-xlarge')).toBeTruthy();
     tick();
   }));
 
-  it('Should have the css class "card-large" applied if the route does not contain "scheduleitems"', fakeAsync(async () => {
+  it('Should have the css class "card-large" applied if the route contains "systems"', fakeAsync(async () => {
+    const fixture = TestBed.createComponent(EstimateSetupComponent);
+    const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
+
+    router.navigate(["systems"]);
+    flush();
+    fixture.detectChanges();
+
+    expect(location.path()).toBe("/systems");
+    expect(flexContainer.classList.contains('card-large')).toBeTruthy();
+    tick();
+  }));
+
+  it('Should have the css class "card-small" applied if the route contains "drawings"', fakeAsync(async () => {
     const fixture = TestBed.createComponent(EstimateSetupComponent);
     const flexContainer: HTMLElement = fixture.debugElement.query(By.css('.card')).nativeElement;
 
@@ -128,7 +173,7 @@ describe('EstimateSetupComponent', () => {
     fixture.detectChanges();
 
     expect(location.path()).toBe("/drawings");
-    expect(flexContainer.attributes['ng-reflect-ng-class'].value).toBe('card-large');
+    expect(flexContainer.classList.contains('card-small')).toBeTruthy();
     tick();
   }));
 });

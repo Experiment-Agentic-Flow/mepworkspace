@@ -4,8 +4,8 @@ import { Observable } from 'rxjs';
 import { PickListViewModel } from 'libs/schedule-items/src/lib/models/picklist.model';
 import { DxCheckBoxComponent } from 'devextreme-angular';
 import { async } from '@angular/core/testing';
-
-// import { ScheduleItem } from '../../../../../scheduleitems/src/lib/models/scheduleitem.model';
+import { takeWhile } from 'rxjs/operators';
+import { PicklistsFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-assign-schedule',
@@ -15,30 +15,59 @@ import { async } from '@angular/core/testing';
 export class AssignScheduleComponent implements OnInit {
 
   unassignedScheduleItems: PickListViewModel[];
-  selectedScheduleItems: string[];
+  selectedScheduleItems: PickListViewModel[];
+  
+  creating$ = this.picklistFacade.creating$;
+  alive = true;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade) { 
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private picklistFacade: PicklistsFacade) { 
     //this.unassignedScheduleItems$ = this.scheduleItemsFacade.unassignedScheduleItems$;
-    this.scheduleItemsFacade.unassignedScheduleItems$.subscribe(x => this.unassignedScheduleItems = x);
+    this.scheduleItemsFacade.unassignedScheduleItems$
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(x => {
+      this.unassignedScheduleItems = x;
+      this.selectedScheduleItems = [];
+      this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
+    });
 
     this.scheduleItemsFacade.SelectedScheduleItems$.subscribe(x => this.selectedScheduleItems = x);
-    //this.selectedScheduleItems$ = this.scheduleItemsFacade.SelectedScheduleItems$;
   }
 
   ngOnInit() {
     this.scheduleItemsFacade.loadUnassignedScheduleItems();
   }
 
-  selectScheduleItemClick(event, id) {
+  ngOnDestroy() {
+    // When user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
+    this.scheduleItemsFacade.resetUnassignedScheduleItems();
+    this.alive = false;
+  }
+
+  selectScheduleItemClick(event, item: PickListViewModel) {
     if(!event.event) return; // Break if this was not triggered by click
-    var indexOfItem = this.selectedScheduleItems.indexOf(id);
+
+    var indexOfItem = -1;// = this.selectedScheduleItems.indexOf(item);
+    
+    // Loop and find index of this item
+    for(var i = 0; i < this.selectedScheduleItems.length; i++) {
+      if(this.selectedScheduleItems[i].id == item.id) {
+        indexOfItem = i;
+        i = this.selectedScheduleItems.length;
+      }
+    }
+
     if(indexOfItem < 0) { // Wasn't currently selected
-      this.selectedScheduleItems.push(id);
+      this.selectedScheduleItems.push(item);
     }
     else { // Already selected, remove from selected list
       this.selectedScheduleItems.splice(indexOfItem, 1);
     }
+
     this.scheduleItemsFacade.setSelectedScheduleItems(this.selectedScheduleItems);
+  }
+
+  selectedItemContains(item: PickListViewModel) {
+    return this.selectedScheduleItems.some(x => x.id == item.id);
   }
 
   toggleSelectAll(event) {
@@ -50,7 +79,7 @@ export class AssignScheduleComponent implements OnInit {
     else {
       this.selectedScheduleItems = [];
       this.unassignedScheduleItems.forEach(item => {
-        this.selectedScheduleItems.push(item.id);
+        this.selectedScheduleItems.push(item);
       });
     }
     

@@ -96,7 +96,7 @@ export class CosttypesEffects {
   @Effect()
   duplicateCostType$ = this.dataPersistence.fetch(CosttypesActionTypes.DuplicateCostType, {
     run: (action: DuplicateCostType) => {
-      return this.costTypesService.duplicateCostType(action.payload.id).pipe(mergeMap(data => [new CostTypeDuplicated(data)]));
+      return this.costTypesService.duplicateCostType(action.payload).pipe(mergeMap(data => [new CostTypeDuplicated(data)]));
     },
     onError: (action: DuplicateCostType, error) => {
       console.error('Error', error);

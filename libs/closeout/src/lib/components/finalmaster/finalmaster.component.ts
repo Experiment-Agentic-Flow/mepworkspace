@@ -32,14 +32,10 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   subContractorsPricingModel: SubContractorsPricingModel;
   subModelState: SubContractorsPricingModel;
 
-  
-
   key: string;
   value: number;
   index: number;
-
-
-
+  
   ngOnInit() {
     this.closeoutFacade.finalPricing$.pipe(takeWhile(() => this.alive)).subscribe(x=>{
         //making copy so component values are immutable and redux takes care of state change
