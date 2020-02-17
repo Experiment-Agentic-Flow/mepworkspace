@@ -323,13 +323,14 @@ describe('DataAccessMsdsService', () => {
       expect(service.getCollectionList(fitting, pls)).toBeObservable(hot('|'));
     });
 
-  it('getProductById', () => {
+  it('getModelById', () => {
     spyOn((service as any).httpClient, 'get').and.returnValue(
       cold('a', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
     );
 
     expect(
-      service.getProductById(
+      (service as any).getModelById(
+        DataAccessMSDSServiceMocks.productUrl,
         DataAccessMSDSServiceMocks.componentResultsWithData.data.id
       )
     ).toBeObservable(
@@ -338,12 +339,60 @@ describe('DataAccessMsdsService', () => {
   });
 
   using
-    .cases([undefined], [null], [DataAccessMSDSServiceMocks.stringEmpty])
-    .it('getProductById', (trimbleId: string) => {
+    .cases(
+      [DataAccessMSDSServiceMocks.productUrl, undefined],
+      [DataAccessMSDSServiceMocks.productUrl, null],
+      [
+        DataAccessMSDSServiceMocks.productUrl,
+        DataAccessMSDSServiceMocks.stringEmpty
+      ],
+      [undefined, DataAccessMSDSServiceMocks.trimbleId],
+      [null, DataAccessMSDSServiceMocks.trimbleId],
+      [
+        DataAccessMSDSServiceMocks.stringEmpty,
+        DataAccessMSDSServiceMocks.trimbleId
+      ]
+    )
+    .it('getModelById', (modelUrl, trimbleId: string) => {
       spyOn((service as any).httpClient, 'get');
 
-      expect(service.getProductById(trimbleId)).toBeObservable(hot('|'));
+      expect((service as any).getModelById(modelUrl, trimbleId)).toBeObservable(
+        hot('|')
+      );
     });
+
+  it('getProductById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getProductById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'Components',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
+
+  it('getProductLineById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getProductLineById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'ProductLines',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
+
+  it('getManufacturerById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getManufacturerById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'Manufacturers',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
 
   using
     .cases(
