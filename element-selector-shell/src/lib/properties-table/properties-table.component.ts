@@ -18,6 +18,7 @@ import * as _ from 'lodash';
 import * as fromESState from '../+state/es-shell.reducer';
 import * as fromESActions from '../+state/es-shell.actions';
 import * as util from '@contentselectorworkspacenew/es/util';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
   Property,
   DataAccessMsdsService
@@ -89,8 +90,13 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
           this.resetDataAndTrimbleId();
           if (this.selectedProductLineId) {
             data.noContent
-              ? this.handlerService.noDataError()
-              : this.handlerService.noDisplayDataWarning();
+              ? // show warning
+                this.handlerService.toggleWarning(errorUtil.noDataWarning)
+              : // close warning
+                this.handlerService.toggleWarning(
+                  errorUtil.noDataWarning,
+                  true
+                );
           }
           this.dataExist = !data.noContent;
           if (Object.keys(this.selectableProperties).length > 0) {

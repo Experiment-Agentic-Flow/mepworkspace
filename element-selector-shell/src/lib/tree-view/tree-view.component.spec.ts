@@ -17,7 +17,6 @@ import {
 } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import { of } from 'rxjs';
 import {
   keyEvent,
   UtilsService,
@@ -28,6 +27,7 @@ import { TreeViewComponentMocks } from './tree-view.component.mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import {
   ErrorState,
@@ -104,7 +104,8 @@ describe('TreeViewComponent', () => {
 
   const mockedState = {
     Error: {
-      error: newValue
+      error: newValue,
+      warning: { name: newValue, type: newValue }
     },
     TreeView: {
       manufacturers: testManufacturers,
@@ -396,31 +397,40 @@ describe('TreeViewComponent', () => {
       }
     );
 
-  using
-    .cases(
-      // store has data
-      [TreeViewComponentMocks.storeData, false],
-      // store returns no data
-      [[], true]
-    )
-    .it('test on init', (storeManufacturers, storeNoContent) => {
-      (component as any).handlerService = service;
-      spyOn(service, 'noDataError');
-      spyOn(service, 'noDisplayDataWarning');
-      store.setState({
-        ...mockedState,
-        TreeView: {
-          ...mockedState.TreeView,
-          manufacturers: storeManufacturers,
-          noContent: storeNoContent
-        }
-      });
-
-      expect(service.noDataError).toHaveBeenCalledTimes(storeNoContent ? 1 : 0);
-      expect(service.noDisplayDataWarning).toHaveBeenCalledTimes(
-        storeNoContent ? 0 : 1
-      );
+  it('test on init', () => {
+    (component as any).handlerService = service;
+    spyOn(service, 'toggleWarning');
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        ...mockedState.TreeView,
+        manufacturers: TreeViewComponentMocks.storeData,
+        noContent: false
+      }
     });
+
+    expect(service.toggleWarning).toHaveBeenCalledTimes(1);
+    expect(service.toggleWarning).toHaveBeenCalledWith(
+      errorUtil.noDataWarning,
+      true
+    );
+  });
+
+  it('test on init close warning', () => {
+    (component as any).handlerService = service;
+    spyOn(service, 'toggleWarning');
+    store.setState({
+      ...mockedState,
+      TreeView: {
+        ...mockedState.TreeView,
+        manufacturers: [],
+        noContent: true
+      }
+    });
+
+    expect(service.toggleWarning).toHaveBeenCalledTimes(1);
+    expect(service.toggleWarning).toHaveBeenCalledWith(errorUtil.noDataWarning);
+  });
 
   using
     .cases(
