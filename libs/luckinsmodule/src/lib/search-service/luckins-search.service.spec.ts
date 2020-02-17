@@ -7,12 +7,27 @@ import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
+import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { of } from 'rxjs';
+import { CustomerFacade } from '@hcworkspace/persist';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
 
 let logsFacade: LogsFacade = <any>{
   saveLog() {}
+};
+
+const ipAddressFacade: IpAddressFacade = <any>{
+  get userIpAddress$() {
+    return of('10.0.75.1');
+  }
+};
+
+const customerFacadeStub: CustomerFacade = <any>{
+  get companySettings$() {
+    return of(<any>{});
+  }
 };
 
 describe('LuckinsSearchService', () => {
@@ -23,7 +38,15 @@ describe('LuckinsSearchService', () => {
         LuckinsSearchService,
         { provide: LuckinsConfig, useFactory: () => config },
         { provide: LoggerConfig, useFactory: () => loggerConfig },
-        { provide: LogsFacade, useFactory: () => logsFacade }
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        {
+          provide: IpAddressFacade,
+          useFactory: () => ipAddressFacade
+        },
+        {
+          provide: CustomerFacade,
+          useFactory: () => customerFacadeStub
+        }
       ]
     })
   );
@@ -353,6 +376,138 @@ describe('LuckinsSearchService', () => {
 
       const expectedError = `Http failure response for ${contentDataUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins fetchDataPrice failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('checkForPriceUpdate()', () => {
+    it('should call checkForPriceUpdate() and httpClient post with correct URL.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const pricedItems = <any>{};
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
+
+      const result = service.checkForPriceUpdate(pricedItems);
+      expect(result).toBeTruthy();
+
+      result.subscribe();
+
+      const testRequest = httpTestingController.expectOne(checkForPriceUpdateUri, pricedItems);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(checkForPriceUpdateUri);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const concheckForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
+
+      const pricedItems = <any>{};
+      let priceUpdatesResult: any[];
+      service.checkForPriceUpdate(pricedItems).subscribe(result => (priceUpdatesResult = result));
+
+      const testRequest = httpTestingController.expectOne(concheckForPriceUpdateUri, pricedItems);
+
+      const expectedResult = [
+        <any>{
+          tsiItemCode: '1234',
+          price: 10.5
+        }
+      ];
+
+      testRequest.flush(expectedResult);
+      expect(priceUpdatesResult).toEqual(expectedResult);
+    });
+
+    it('should catchError when the httpClient POST throws an error for checkForPriceUpdate', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      config.luckinsURI = 'https://dev-luckinsserviceTest';
+      const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
+
+      const pricedItems = <any>{};
+      let errors = [];
+      service.checkForPriceUpdate(pricedItems).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(checkForPriceUpdateUri, pricedItems);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(checkForPriceUpdateUri);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${checkForPriceUpdateUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins checkForPriceUpdate failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('applyPriceUpdate()', () => {
+    it('should call applyPriceUpdate() and httpClient post with correct URL.', () => {
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe();
+
+      const testRequest = httpTestingController.expectOne(
+        config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId,
+        priceItemsToUpdate
+      );
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
+    });
+
+    it('should catchError when the httpClient POST throws an error for applyPriceUpdate', () => {
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const subject: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+
+      const estimateId = 'esti1234';
+      const priceItemsToUpdate = <any>{};
+      let errors = [];
+      subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(
+        'http://priceupdate.service/PriceUpdate/luckins/' + estimateId,
+        priceItemsToUpdate
+      );
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${config.pricingUpdateURI +
+        '/PriceUpdate/luckins/' +
+        estimateId}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(
+        `apply price updates for Luckins items failed: ${expectedError}`,
+        'error'
+      );
     });
   });
 

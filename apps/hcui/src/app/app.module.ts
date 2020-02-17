@@ -65,6 +65,8 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { LuckinsStateService } from './module-services/luckins-state.service';
 import { ShareStateService } from './module-services/share-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
@@ -81,6 +83,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
