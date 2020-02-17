@@ -1,16 +1,16 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { browser, element, by } from 'protractor';
 
 export class AppPage {
   readonly stringEmpty = '';
-  navigateTo() {
-    return browser.get(browser.baseUrl) as Promise<any>;
-  }
 
-  navigateToEditMode(editModeParam: string) {
-    return browser.get(browser.baseUrl + editModeParam) as Promise<any>;
+  navigateTo(category?: string, trimbleId?: string) {
+    let url = browser.baseUrl + '?';
+    url += category ? 'category=' + category + '&' : this.stringEmpty;
+    url += trimbleId ? 'e2eTrimbleID=' + trimbleId : this.stringEmpty;
+    return browser.get(url) as Promise<any>;
   }
 
   async sendKeyEvent(key: string) {
