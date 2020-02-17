@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 import { PicklistsEffects } from './picklists.effects';
 import { PicklistsFacade } from './picklists.facade';
 
-import { PicklistsLoaded, SelectedItemPriceLoaded, StartSpinnerForGettingPricing } from './picklists.actions';
+import { PicklistsLoaded, SelectedItemPriceLoaded, StartGettingPricing } from './picklists.actions';
 import { PicklistsState, initialPicklistState, picklistsReducer, SystemSetupViewModel } from './picklists.reducer';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -139,13 +139,13 @@ describe('PicklistsFacade', () => {
       expect(action).toEqual(jasmine.any(SelectedItemPriceLoaded));
     });
 
-    it('startSpinnerForGettingPricing should dispatch a StartSpinnerForGettingPricing action', () => {
+    it('startGettingPricing should dispatch a StartGettingPricing action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.startSpinnerForGettingPricing();
+      facade.startGettingPricing();
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(StartSpinnerForGettingPricing));
+      expect(action).toEqual(jasmine.any(StartGettingPricing));
     });
   });
 });

@@ -1,12 +1,13 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
 import { AuditTrailRecord, RunIncludes } from '../interfaces/takeoffObjects';
-import { CanvasObject } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
+import { LicenseFacade } from '../../license/license.facade';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -14,8 +15,11 @@ import { Guid } from 'guid-typescript';
 export class TakeoffService {
   private useV2: boolean = this.env.useTakeoffV2;
   //private useV2 = false;
+  private isUkLicense: boolean;
 
-  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
+  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, licenseFacade: LicenseFacade) {
+    licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+  }
 
   //devnote: retired from ticksheet use in favor of getAllTakeoffRecordsByDrawingId but still called elsewhere
   getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
@@ -95,8 +99,14 @@ export class TakeoffService {
       netPrice: 0,
       discountMultiplierManuallyChanged: false,
       unitLaborManuallyChanged: false,
-      netPriceManuallyChanged: false
+      netPriceManuallyChanged: false,
+      catalog: null
     };
+
+    if(this.isUkLicense) {
+      // for UK items, run object is invalid if unitPrice is null or undefined
+      auditTrail.unitPrice = null;
+    }
 
     if (options) {
       auditTrail = { ...auditTrail, ...options };
@@ -137,7 +147,8 @@ export class TakeoffService {
       unitLabor: includes && includes.size ? lastRun.unitLabor : 0,
 
       drawingName: lastRun.drawingName,
-      estimateId: lastRun.estimateId
+      estimateId: lastRun.estimateId,
+      catalog: lastRun.catalog
     };
 
     return this.createNewRun(includes.drawingId, lastRun.estimateId, options);
