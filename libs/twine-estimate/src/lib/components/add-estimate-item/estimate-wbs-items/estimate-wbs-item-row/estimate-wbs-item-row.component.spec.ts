@@ -12,9 +12,8 @@ describe('EstimateWbsItemRowComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ EstimateWbsItemRowComponent ]
-    })
-    .compileComponents();
+      declarations: [EstimateWbsItemRowComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -28,14 +27,14 @@ describe('EstimateWbsItemRowComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should check onkeypress expand or collapse' , () => {
-    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+  it('should check onkeypress expand or collapse', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyPressWbsRowControl(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
-    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyPressWbsRowControl(event);
@@ -48,13 +47,12 @@ describe('EstimateWbsItemRowComponent', () => {
     component.onExpandOrCollapseClick();
     expect(component.onExpandOrCollapseClick).toBeTruthy();
     fixture.detectChanges();
-    
+
     component.onKeyupExpandOrCollapse({ keyCode: Key.Space } as KeyboardEvent);
     component.onExpandOrCollapseClick();
     expect(component.onExpandOrCollapseClick).toBeTruthy();
     fixture.detectChanges();
   });
-
 
   it('should validate onKeyUp Expand or collapse 1', () => {
     component.onKeyupRowClicked(({ keycode: Key.Enter } as unknown) as KeyboardEvent);
