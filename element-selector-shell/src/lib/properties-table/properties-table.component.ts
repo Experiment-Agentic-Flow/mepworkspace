@@ -167,11 +167,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    let selectableProps: util.SelectableProperties = {};
-    selectableProps = this.utilService.populatePropertySet(
+    const selectableProps = this.utilService.populatePropertySet(
       property,
       this.editElement,
-      selectableProps
+      {}
     );
 
     if (!selectableProps[property.propertyName]) {

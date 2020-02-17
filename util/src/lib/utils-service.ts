@@ -50,7 +50,7 @@ export class UtilsService {
       ? categories.get(fitting)
       : categories[0];
     let components = [];
-    const selectableItems: SelectableProperties = {};
+    let selectableItems: SelectableProperties = {};
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
@@ -66,7 +66,7 @@ export class UtilsService {
             ) {
               components.forEach((component: any) => {
                 properties.forEach(property => {
-                  this.populatePropertySet(
+                  selectableItems = this.populatePropertySet(
                     property,
                     component,
                     selectableItems
@@ -90,16 +90,17 @@ export class UtilsService {
    * Populates property set getting data from collection
    * @param selectableProperty :Property
    * @param collection :any
+   * @returns pupulated property set
    */
   populatePropertySet(
     selectableProperty: Property,
     collection: any,
-    selectableProperties: SelectableProperties
+    currentSelectableProperties: SelectableProperties
   ): SelectableProperties {
+    const selectableProperties = currentSelectableProperties;
     if (!selectableProperty || !collection) {
       return selectableProperties;
     }
-
     if (!selectableProperties[selectableProperty.propertyName]) {
       selectableProperties[selectableProperty.propertyName] = new Array<
         SelectableItem
@@ -140,6 +141,7 @@ export class UtilsService {
         softSelected: false
       });
     }
+
     return selectableProperties;
   }
 
