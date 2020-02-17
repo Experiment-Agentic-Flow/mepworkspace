@@ -8,12 +8,6 @@ import * as _ from 'lodash';
 import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class PropertiesTableComponentMocks {
-  static divMock = document.createElement('div') as HTMLElement;
-
-  private static readonly keyDownEventElement = {
-    nextElementSibling: { focus: () => {} }
-  };
-
   private static get diameterList() {
     return [
       this.generateDiameter({ value: '12' }),
@@ -690,6 +684,12 @@ export class PropertiesTableComponentMocks {
     ];
   }
 
+  static divMock = document.createElement('div') as HTMLElement;
+
+  private static readonly keyDownEventElement = {
+    nextElementSibling: { focus: () => {} }
+  };
+
   private static readonly roundEndpicedDiam16 = {
     id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
     attributeSets: {
@@ -1360,6 +1360,58 @@ export class PropertiesTableComponentMocks {
       }
     }
   ];
+
+  // mocks for edit mode
+  static readonly testValuesForEditProperties = [
+    {
+      disabled: false,
+      displayValue: 'Brass coupling',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: 'Brass coupling'
+    },
+    {
+      disabled: false,
+      displayValue: 'PPSU coupling',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: 'PPSU coupling'
+    }
+  ];
+
+  static readonly testValuesForEditPropertiesWithoutSelectedValue = [
+    {
+      disabled: false,
+      displayValue: '3RS-15°',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: '3RS-15°'
+    },
+    {
+      disabled: false,
+      displayValue: 'PPSU coupling',
+      measureUnit: 0,
+      softSelected: false,
+      sortingValue: undefined,
+      value: 'PPSU coupling'
+    }
+  ];
+
+  static readonly testValueForSelectableProp = {
+    Type: [
+      {
+        disabled: false,
+        displayValue: 'Brass coupling',
+        measureUnit: 0,
+        softSelected: false,
+        sortingValue: undefined,
+        value: 'Brass coupling'
+      }
+    ]
+  };
 
   /**
    * Generates type

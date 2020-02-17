@@ -103,6 +103,10 @@ describe('PropertiesTableComponent', () => {
     }
   ];
 
+  const testEditComponent = {
+    editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' }
+  };
+
   const mockedState = {
     Error: {
       error: newValue
@@ -231,6 +235,147 @@ describe('PropertiesTableComponent', () => {
         );
       }
     );
+
+  it('test ngAfterViewInit without edit mode', () => {
+    component.ngAfterViewInit();
+
+    expect((component as any).initialPreselection).toBe(false);
+    expect((component as any).editElement).toBe(undefined);
+    expect((component as any).editcomponentId).toBe(undefined);
+  });
+
+  it('test ngAfterViewInit in edit mode', () => {
+    store.setState({
+      ...mockedState,
+      EditComponent: testEditComponent
+    });
+
+    component.ngAfterViewInit();
+
+    expect((component as any).initialPreselection).toBe(true);
+    expect((component as any).editElement).toEqual(
+      testEditComponent.editComponent
+    );
+    expect((component as any).editcomponentId).toBe(
+      testEditComponent.editComponent.id
+    );
+  });
+
+  it('test preselect element edit mode - initial preselection false', () => {
+    const event = {};
+
+    const property = new Property();
+    const propertyIndex = 0;
+
+    (component as any).initialPreselection = false;
+
+    component.preselectElement(event, property, propertyIndex);
+
+    expect((component as any).initialPreselection).toBe(false);
+    expect((component as any).countPreselect).toBe(0);
+  });
+
+  using
+    .cases(
+      [undefined, undefined],
+      [null, null],
+      [[], []],
+      [[PropertiesTableComponentMocks.testValuesForEditProperties[0]], []],
+      [
+        PropertiesTableComponentMocks.testValuesForEditProperties,
+        [PropertiesTableComponentMocks.testValuesForEditProperties[1]]
+      ],
+      [
+        PropertiesTableComponentMocks.testValuesForEditProperties,
+        PropertiesTableComponentMocks.testValuesForEditProperties
+      ]
+    )
+    .it(
+      'test preselect element edit mode - initial preselection no data in component',
+      (dataSource, items) => {
+        const event = {
+          component: {
+            option(prop: string) {
+              if (prop === 'items') {
+                return items;
+              }
+              return dataSource;
+            },
+            scrollTo(index: number) {
+              return;
+            }
+          }
+        };
+
+        const property: Property = {
+          propertyName: 'Type',
+          searchMode: 'contains',
+          translationKey: 'type'
+        };
+        const propertyIndex = 0;
+
+        (component as any).initialPreselection = true;
+
+        component.preselectElement(event, property, propertyIndex);
+
+        expect((component as any).initialPreselection).toBe(true);
+        expect((component as any).countPreselect).toBe(0);
+      }
+    );
+
+  using
+    .cases(
+      [PropertiesTableComponentMocks.testValuesForEditProperties, 0],
+      [
+        PropertiesTableComponentMocks.testValuesForEditPropertiesWithoutSelectedValue,
+        0
+      ],
+      [PropertiesTableComponentMocks.testValuesForEditProperties, 1]
+    )
+    .it('test preselect element edit mode', (renderedItems, countPreselect) => {
+      const event = {
+        component: {
+          option(prop: string) {
+            if (prop === 'items') {
+              return renderedItems;
+            }
+            return PropertiesTableComponentMocks.testValuesForEditProperties;
+          },
+          scrollTo(index: number) {
+            return;
+          },
+          selectItem(index: number) {
+            return;
+          },
+          scrollToItem(index: number) {
+            return;
+          }
+        }
+      };
+      const property: Property = {
+        propertyName: 'Type',
+        searchMode: 'contains',
+        translationKey: 'type'
+      };
+      const propertyIndex = 0;
+
+      spyOn(
+        (component as any).utilService,
+        'populatePropertySet'
+      ).and.returnValue(
+        PropertiesTableComponentMocks.testValueForSelectableProp
+      );
+      spyOn(component as any, 'selectDeselectElement');
+
+      (component as any).initialPreselection = true;
+      (component as any).countPreselect = countPreselect;
+      component.preselectElement(event, property, propertyIndex);
+
+      expect(
+        (component as any).utilService.populatePropertySet
+      ).toHaveBeenCalledTimes(1);
+      expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(1);
+    });
 
   using
     .cases([undefined, 0], [1, 1])

@@ -80,24 +80,25 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     this.storeSelectableProperties
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(result => {
-        if (result) {
-          const data = _.cloneDeep(result);
+        if (!result) {
+          return;
+        }
+        const data = _.cloneDeep(result);
 
-          this.properties = data.selectablePropertiesHeader;
-          this.selectableProperties = data.selectablePropertiesContent;
-          this.dataLists = data.components;
-          this.resetDataAndTrimbleId();
-          if (this.selectedProductLineId) {
-            data.noContent
-              ? this.handlerService.noDataError()
-              : this.handlerService.noDisplayDataWarning();
-          }
-          this.dataExist = !data.noContent;
-          if (Object.keys(this.selectableProperties).length > 0) {
-            this.storeTrimbleId.dispatch(
-              fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
-            );
-          }
+        this.properties = data.selectablePropertiesHeader;
+        this.selectableProperties = data.selectablePropertiesContent;
+        this.dataLists = data.components;
+        this.resetDataAndTrimbleId();
+        if (this.selectedProductLineId) {
+          data.noContent
+            ? this.handlerService.noDataError()
+            : this.handlerService.noDisplayDataWarning();
+        }
+        this.dataExist = !data.noContent;
+        if (Object.keys(this.selectableProperties).length > 0) {
+          this.storeTrimbleId.dispatch(
+            fromESActions.foundTrimbleId({ trimbleId: util.emptyString })
+          );
         }
       });
 
@@ -150,7 +151,12 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     );
 
     // in the datasource or the renderedItems are not available yet return
-    if (!dataSource || !renderedItems) {
+    if (
+      !dataSource ||
+      !renderedItems ||
+      dataSource.length < 1 ||
+      renderedItems.length < 1
+    ) {
       return;
     }
 
@@ -161,12 +167,16 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const selectableProps: util.SelectableProperties = {};
-    this.utilService.populatePropertySet(
+    let selectableProps: util.SelectableProperties = {};
+    selectableProps = this.utilService.populatePropertySet(
       property,
       this.editElement,
       selectableProps
     );
+
+    if (!selectableProps[property.propertyName]) {
+      return;
+    }
 
     const elementToPreselect = selectableProps[property.propertyName][0];
     this.selectDeselectElement(
@@ -179,6 +189,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       item => item.value === elementToPreselect.value
     );
 
+    // if the item is not rendered yet return
     if (propertyListIndex === -1) {
       return;
     }
@@ -391,17 +402,13 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param propertyIndex number
    */
   private selectDeselectElement(
-    selectedItem: util.SelectableItem,
+    item: util.SelectableItem,
     propertyName: string,
     propertyIndex: number
   ) {
-    if (
-      selectedItem &&
-      selectedItem.value &&
-      selectedItem.value !== util.noPropValue
-    ) {
+    if (item && item.value && item.value !== util.noPropValue) {
       this.selectedItem = {
-        selectedValue: selectedItem,
+        selectedValue: item,
         property: propertyName
       };
       this.clearPreviousFilters();
