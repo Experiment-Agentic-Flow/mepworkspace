@@ -161,8 +161,7 @@ export class ProductHelper {
       image: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readImage,
-        { defaultValue: util.noImage }
+        util.readImage
       ),
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
@@ -271,6 +270,21 @@ export class ProductHelper {
     // For the properties that were unparsed, we can't apply the generic method
     entity.temperatureRange = this.parseTemperatureRange(entity);
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
+
+    // AD: TO BE removed
+    entity.image = this.getParsedProductProperty(
+      dataService,
+      elementQueryResult,
+      util.readImage1,
+      { defaultValue: util.noImage }
+    );
+    // AD TO BE removed
+    entity.trimbimUrl = this.getParsedProductProperty(
+      dataService,
+      elementQueryResult,
+      util.readTrimbimUrl1
+    );
+
     return entity;
   }
 
