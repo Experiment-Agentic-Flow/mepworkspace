@@ -875,7 +875,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'fittingEntryId', event.fittingEntryId);
         this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'catalog', event.catalog);
 
-        if (event.fittingEntryId.startsWith('cust_') && event.catalog == Catalog.Custom) {
+        if (event.catalog == Catalog.Custom) {
           isCustomItem = true;
           this.tickSheetDataGrid.instance.cellValue(ekp.rowIndex, 'customItem', isCustomItem);
         } else {
@@ -1182,7 +1182,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
       options.quantity = 0;
-      if (event.fittingEntryId.startsWith('cust_')) {
+      if (event.Catalog === Catalog.Custom) {
         options.customItem = true;
       } else {
         options.customItem = false;
