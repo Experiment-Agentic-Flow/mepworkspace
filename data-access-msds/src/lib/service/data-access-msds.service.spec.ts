@@ -87,7 +87,7 @@ describe('DataAccessMsdsService', () => {
       (
         manufacturers: string[],
         categories: string[],
-        diameter: number,
+        diameter: string,
         searchedWord: string,
         expectedUrl
       ) => {
@@ -134,7 +134,9 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.stringEmpty
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
 
     expect((service as any).currentPage).toBe(2);
@@ -151,12 +153,14 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
     expect((service as any).currentPage).toBe(1);
   });
@@ -172,11 +176,11 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
-    ).toBeObservable(hot('(a|)', { a: { data: [] } }));
+    ).toBeObservable(hot('(a|)', { a: { data: [], pageToken: false } }));
     expect((service as any).currentPage).toBe(1);
   });
 

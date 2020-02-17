@@ -8,6 +8,7 @@ import { Component, Input } from '@angular/core';
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
   @Input() allowColumnReordering;
+  @Input() visible;
   @Input() allowColumnResizing;
   @Input() rowAlternationEnabled;
   @Input() filterSyncEnabled;
