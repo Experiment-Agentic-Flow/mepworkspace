@@ -104,6 +104,7 @@ export class TakeoffService {
     };
 
     if(this.isUkLicense) {
+      // for UK items, run object is invalid if unitPrice is null or undefined
       auditTrail.unitPrice = null;
     }
 
