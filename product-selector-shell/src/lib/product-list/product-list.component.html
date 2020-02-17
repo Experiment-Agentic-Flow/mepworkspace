@@ -23,7 +23,7 @@
     [remoteOperations]="true"
     [noDataText]="t(isPumpSelector ? 'noPumpsFound' : 'noValvesFound')"
     (onRowClick)="selectItem($event)"
-    (onContentReady)="preselectFirstElementInEditMode($event)"
+    (onContentReady)="preselectElementInEditMode($event)"
   >
     <dxi-column
       dataField="data.image"
