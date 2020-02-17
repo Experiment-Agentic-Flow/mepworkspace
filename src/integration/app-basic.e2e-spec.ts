@@ -246,7 +246,6 @@ describe('Element Selector Basic', async () => {
   });
 
   it('Correct translates', async () => {
-
     expect(await page.getDisciplineLabel()).toBe('Discipline');
     expect(await page.getFittingsLabel()).toBe('Fittings');
 
@@ -256,17 +255,22 @@ describe('Element Selector Basic', async () => {
     expect(await page.getOutgoingLabel()).toEqual('Outgoing Ø');
 
     const placeholderList = page.getPlaceholders();
-    for (let i = 0; i < await placeholderList.count(); i++) {
-      expect(await placeholderList.get(i).getAttribute(dataPlaceholder)).toEqual('Search/select');
+    for (let i = 0; i < (await placeholderList.count()); i++) {
+      expect(
+        await placeholderList.get(i).getAttribute(dataPlaceholder)
+      ).toEqual('Search/select');
     }
 
     const emptyMessages = page.getEmptyMessages();
-    for (let i = 0; i < await emptyMessages.count(); i++) {
-      expect(await emptyMessages.get(i).getText()).toEqual('No product line selected');
+    for (let i = 0; i < (await emptyMessages.count()); i++) {
+      expect(await emptyMessages.get(i).getText()).toEqual(
+        'No product line selected'
+      );
     }
 
     expect(await page.getOkButton().getAttribute(ariaLabel)).toEqual('Place');
-    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual('Cancel');
+    expect(await page.getCancelButton().getAttribute(ariaLabel)).toEqual(
+      'Cancel'
+    );
   });
-
 });
