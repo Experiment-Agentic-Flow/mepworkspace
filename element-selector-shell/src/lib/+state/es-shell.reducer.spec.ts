@@ -130,7 +130,8 @@ describe('ESShell Reducer', () => {
         ],
         [
           ESActions.loadToBeEditedComponentFail({
-            error: newValue
+            error: newValue,
+            errorType: newValue
           }),
           null
         ]
@@ -152,19 +153,30 @@ describe('ESShell Reducer', () => {
         [
           // unknown
           {} as any,
-          initialErrorState.error
+          initialErrorState.error,
+          initialErrorState.warning
         ],
         [
           // display error
           ESActions.displayError({
             newError: newValue
           }),
-          newValue
+          newValue,
+          initialErrorState.warning
+        ],
+        [
+          // display warning
+          ESActions.displayWarning({
+            newWarning: { name: newValue, type: newValue }
+          }),
+          initialErrorState.error,
+          { name: newValue, type: newValue }
         ]
       )
-      .it('actions', (action, expectedError) => {
+      .it('actions', (action, expectedError, expectedWarning) => {
         const result = reducerError(initialErrorState, action);
         expect(result.error).toEqual(expectedError);
+        expect(result.warning).toEqual(expectedWarning);
       });
   });
 

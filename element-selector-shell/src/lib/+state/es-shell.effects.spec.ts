@@ -10,6 +10,7 @@ import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import * as actions from '../+state/es-shell.actions';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
   categories,
   MeasureUnit,
@@ -419,19 +420,18 @@ describe('ESEffects', () => {
 
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-(a|)', {
-        a: actions.loadToBeEditedComponentFail({ error: 'Error' })
+        a: actions.loadToBeEditedComponentFail({
+          error: 'Error',
+          errorType: 'error'
+        })
       })
     );
   });
   using
-    .cases(
-      [
-        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
-        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
-      ],
-      [[], null],
-      [null, null]
-    )
+    .cases([
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
+    ])
     .it('loadEditComponent$', (product, editComponent) => {
       actions$ = hot('-a', {
         a: actions.loadToBeEditedComponent({
@@ -440,7 +440,9 @@ describe('ESEffects', () => {
       });
 
       const service = TestBed.get(DataAccessMsdsService);
+      const utilService = TestBed.get(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
 
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
@@ -451,23 +453,66 @@ describe('ESEffects', () => {
       );
     });
 
-  it('loadEditComponentFail$', () => {
-    actions$ = hot('a', {
-      a: actions.loadToBeEditedComponentFail({ error: 'Error' })
+  using
+    .cases([null], [undefined])
+    .it('loadEditComponentNullOrUndefined$', product => {
+      actions$ = hot('-a', {
+        a: actions.loadToBeEditedComponent({
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        })
+      });
+
+      const service = TestBed.get(DataAccessMsdsService);
+      const utilService = TestBed.get(UtilsService);
+      spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
+
+      expect(esEffects.loadEditComponent$).toBeObservable(
+        hot('-a', {
+          a: actions.loadToBeEditedComponentFail({
+            error: errorUtil.wrongEditComponent,
+            errorType: errorUtil.warningType
+          })
+        })
+      );
     });
 
-    expect(esEffects.loadEditComponentFail$).toBeObservable(
-      hot('a', {
-        a: actions.displayError({
+  using
+    .cases(
+      [
+        actions.loadToBeEditedComponentFail({
+          error: 'Error',
+          errorType: 'error'
+        }),
+        actions.displayError({
           newError: 'Error'
         })
-      })
-    );
-  });
+      ],
+      [
+        actions.loadToBeEditedComponentFail({
+          error: { name: 'Warning', type: 'warning' },
+          errorType: 'warning'
+        }),
+        actions.displayWarning({
+          newWarning: { name: 'Warning', type: 'warning' }
+        })
+      ]
+    )
+    .it('loadEditComponentFailError$', (action, expectedAction) => {
+      actions$ = hot('a', {
+        a: action
+      });
+
+      expect(esEffects.loadEditComponentFail$).toBeObservable(
+        hot('a', {
+          a: expectedAction
+        })
+      );
+    });
   using
     .cases(
       [actions.loadToBeEditedComponentSuccess({ editComponent: null })],
-      [actions.loadToBeEditedComponentFail({ error: {} })]
+      [actions.loadToBeEditedComponentFail({ error: {}, errorType: 'error' })]
     )
     .it('initializeFilters$', action => {
       actions$ = hot('-a', {

@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, EMPTY, forkJoin } from 'rxjs';
 import { map } from 'rxjs/internal/operators/map';
 
 import { SelectableProperties } from './selectable-properties';
@@ -15,6 +15,7 @@ import {
   Property,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 @Injectable()
 export class UtilsService {
@@ -84,6 +85,45 @@ export class UtilsService {
             return { selectableItems, components };
           })
         );
+  }
+
+  getValidEditComponent(editComponent: any): Observable<any> {
+    if (!editComponent) {
+      return EMPTY;
+    }
+    return forkJoin([
+      // we need to check both manufacturer and productline, therefore forkJoin is needed
+      this.service.getManufacturerById(
+        editComponent.attributeSets.item.data.manufacturer
+      ),
+      this.service.getProductLineById(
+        editComponent.attributeSets.item.data.productLine
+      )
+    ]).pipe(
+      map(([manufacturer, productLine]) => {
+        if (!manufacturer || !productLine) {
+          // one or both requests failed, edit component is invalid
+          return null;
+        }
+        let fittingsMap = new Map<string, Property[]>();
+        // getting the right fittings map
+        if (
+          !UserConfig.Category ||
+          UserConfig.Category !== UserConfig.PipesCategory
+        ) {
+          fittingsMap = categories;
+        } else {
+          fittingsMap = pipeCategories;
+        }
+        const fittingsKey = Array.from(fittingsMap.keys());
+        const editCategory = editComponent.attributeSets.item.data.category.toLowerCase();
+        const foundEditCategory = !!fittingsKey.find(
+          fitting => fitting === editCategory
+        );
+        // if category is wrong edit component will be invalid
+        return foundEditCategory ? editComponent : null;
+      })
+    );
   }
 
   /**
