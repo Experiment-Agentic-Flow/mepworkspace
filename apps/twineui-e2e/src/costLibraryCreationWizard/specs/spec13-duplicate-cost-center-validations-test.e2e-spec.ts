@@ -2,18 +2,18 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
-import { LibrariesPage } from "../../libraries/pages/libraries.page";
+import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const librariesPage = new LibrariesPage();
+const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCLCreationData = require('../testData/data.json');
 
 describe("Duplicate cost center validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await librariesPage.clickAddCostLibraryButton();
+    await costLibraryCardsPage.clickAddCostLibraryButton();
     await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
     await costLibraryCreationPage.addNewCC();
   });
@@ -24,7 +24,7 @@ describe("Duplicate cost center validations", () => {
 
   it("Test01 - Make sure that the duplicate cost center name error message is not displayed until the user tabs out of the cost center field", async () => {
     await browser.sleep(5000);
-    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar);
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterTextInputBar);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 

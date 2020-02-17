@@ -94,7 +94,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             sizeId: '2',
             quantity: 56,
             unitPrice: 0.00,
-            discountMultiplier: null,
+            discountMultiplier: 0,
             netPrice: 0.00,
             unitLabor: 0.000,
         },
@@ -194,6 +194,6 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
 
     it('Test07 ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(7).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(4).getCell(9).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(9).value).toEqual(0);
     })
 });

@@ -27,9 +27,10 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
     await addPhysicalDrawings('TestDrawing1','TestDrawing2');
     await ticksheetPage.selectDrawing('TestDrawing1');
     await addTakeoffItem('Carbon Steel, Std Wt, Groove-Chilled Water (Supply)','VIC 10 90 Elbow','3/4', 78);
+    await ticksheetPage.clickCancelTakeoffButton();
     await browser.sleep(1500);
     await ticksheetPage.selectDrawing('TestDrawing2');
-    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)',' Type L Hard Copper Tube PE','1',45);
+    await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)','Type L Hard Copper Tube PE','1',45);
     await ticksheetPage.clickBackToEstimateButton(estimateName);
     await estimatesPage.clickOnEstimate(estimateName);
     done();
@@ -44,13 +45,13 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
     await browser.sleep(2000);
     await ticksheetPage.selectDrawing('TestDrawing1');
     const allCellValues = await ticksheetPage.getAllValuesForATakeoffItem();
-    expect(allCellValues).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '225.00', '0.398', '17,550.00', '31.044'])
+    expect(allCellValues).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '225.00', '1.000','225.00','0.398', '17,550.00', '31.044'])
   })
 
   it('Test02 ensure that uploaded takeoff items are linked to correct physical drawing - TestDrawing2', async () => {   
     await ticksheetPage.selectDrawing('TestDrawing2');
     const allCellValues = await ticksheetPage.getAllValuesForATakeoffItem();
-    expect(allCellValues).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.54', '0.053', '294.30', '2.385' ])
+    expect(allCellValues).toEqual([ '  Copper, Type L, 95/5 Solder', 'Type L Hard Copper Tube PE', '1', '45.00', '6.54', '1.000','6.54','0.053', '294.30', '2.385' ])
   })
 
   it('Test03 ensure that correct takeoff items are linked to correct renamed drawing', async () => { 
@@ -61,7 +62,7 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
     await estimatesPage.clickOnEstimate(estimateName);
     await ticksheetPage.selectDrawing('NewTestDrawing1');
     const allCellValues = await ticksheetPage.getAllValuesForATakeoffItem();
-    expect(allCellValues).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '225.00', '0.398', '17,550.00', '31.044']);
+    expect(allCellValues).toEqual(['  Carbon Steel, Std Wt, Groove', 'VIC 10 90 Elbow', '3/4', '78.00', '225.00', '1.000','225.00','0.398', '17,550.00', '31.044']);
   })
 })
 
