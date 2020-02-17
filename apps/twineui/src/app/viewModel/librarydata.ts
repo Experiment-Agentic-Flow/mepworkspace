@@ -45,7 +45,7 @@ export class LibraryDataVM {
         systemWbses: WbsVM[],
         systemCostTypes: CostTypeVM[],
         units: UnitDto[]): LibraryDataVM {
-        
+
         const vm = new LibraryDataVM();
         vm.units = units;
 
@@ -61,7 +61,7 @@ export class LibraryDataVM {
 
         if ( ! dto.costCenters)
             dto.costCenters = [];
-            
+
         /* Remove test cost centers
         // temp code
         let mockcc = dto.costCenters.length == 0;
@@ -99,7 +99,7 @@ export class LibraryDataVM {
         vm.systemWbses = systemWbses;
         vm.systemCostTypes = systemCostTypes;
 
-        vm.wbsTypes = dto.workBreakdownTypeIds 
+        vm.wbsTypes = dto.workBreakdownTypeIds
             ? vm.systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
             : [];
 

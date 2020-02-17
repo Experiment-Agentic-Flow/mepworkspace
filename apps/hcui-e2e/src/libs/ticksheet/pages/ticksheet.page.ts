@@ -35,7 +35,7 @@ export class TicksheetPage {
   itemSelectCell = element(by.id('addNewTakeoffItemSelect'));
   itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   addTakeoffRow = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));
-  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="dx-selectbox dx-textbox dx-texteditor"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
+  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="grid-takeoff grid-takeoff-size"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));

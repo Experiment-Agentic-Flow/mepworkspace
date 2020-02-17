@@ -13,7 +13,7 @@ import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
 import { WaitingTextLogic } from 'libs/twine-libraries/src/lib/common/WaitingTextLogic';
 import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarService';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
-import { LocalizationManager } from 'libs/twine-libraries/src/lib/common/localization/LocalizationManager';
+import { TranslocoService } from '@ngneat/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
 
 @Component({
@@ -29,7 +29,6 @@ export class EstimatesComponent {
   sortColumn: string = nameof<EstimateDto>('lastModified');
   sortAscending: boolean = false;
   arrowIcon: string;
-  createEstimateText: string;
 
   readonly loadingEstimates: WaitingTextLogic;
 
@@ -37,7 +36,8 @@ export class EstimatesComponent {
     // TODO: Use real svc
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
-    public readonly dateTimeFormats: DateTimeFormats) {
+    private readonly translation: TranslocoService,
+    public readonly dateTimeFormats: DateTimeFormats,) {
     // TODO: Use MEP spinner
     this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
@@ -49,11 +49,10 @@ export class EstimatesComponent {
     // TODO: Use real one
     this.estimates = this.estimateService.get();
 
-    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
 
-    this.createEstimateText = LocalizationManager.getElementText('Create_Estimate');
-    this.menuItems.push(new DropdownItem(LocalizationManager.getElementText('Generic_Delete')));
+    this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
     // TODO: Rename item
   }
 
@@ -70,8 +69,12 @@ export class EstimatesComponent {
   sort(columnName: string) {
     this.sortColumn = columnName;
     this.sortAscending = !this.sortAscending;
-    this.arrowIcon = 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
+  }
+
+  private fmtSortIcon(): string {
+    return 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
   }
 
   private sortByColumn() {
@@ -134,8 +137,8 @@ export class EstimatesComponent {
   }
 
   // Snackbar stuff
-  showSnackbar(messageId: string, messageArgs: string[], actionType: SnackbarEntryActionType, data: any) {
-    this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, LocalizationManager.getElementText(messageId, messageArgs), actionType, data => this.onSnackbarUndo(data), data);
+  showSnackbar(message: string, actionType: SnackbarEntryActionType, data: any) {
+    this.snackbarService.show("hcworkspace-estimates", SnackbarEntryMessageType.Success, message, actionType, data => this.onSnackbarUndo(data), data);
   }
 
   private showRemovePopup() {
@@ -145,16 +148,15 @@ export class EstimatesComponent {
     data.modalClass = "modal-lg";
     data.width = "520px";
 
-    // TODO: Use transloco
-    data.title = LocalizationManager.getElementText('removeEstimate_title');
-    data.paragraphs = [LocalizationManager.getElementText('removeEstimate_para1')];
+    data.title = this.translation.translate('estimates.deleteEstimate.title');
+    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1')];
 
-    data.inputLabel = LocalizationManager.getElementText('removeEstimate_label');
-    data.confirmText = LocalizationManager.getElementText("removeEstimate_remove").toLocaleLowerCase();
+    data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
+    data.okText = this.translation.translate('delete');
+    data.confirmText = data.okText.toLocaleLowerCase();
 
-    data.cancelText = LocalizationManager.getElementText('Generic_Cancel');
-    data.okText = LocalizationManager.getElementText('removeEstimate_remove');
-
+    data.cancelText = this.translation.translate('cancel');
+    
     data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
         return true;
@@ -171,7 +173,7 @@ export class EstimatesComponent {
     console.log("TODO: Server soft-deletes: " + this.idRemoving);
 
     // And do this upon success
-    this.showSnackbar("Estimate_Deleted", [estimate.name], SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+    this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
     this.idRemoving = undefined;
   }
 

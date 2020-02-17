@@ -133,7 +133,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup1);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup1);
     })
 
     it('Test02 ensure that total price summary is correct for group when ungrouped by drawing column - group 2', async () => {
@@ -148,7 +148,7 @@ describe('Spec10 - Grouped Priced Items - Total price summary and project total 
 
         const displayedTotolPriceSummaryForGroup = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotolPriceSummaryForGroup[2]).toEqual(expectedTotalPriceSummaryForGroup2);
+        expect(displayedTotolPriceSummaryForGroup).toContain(expectedTotalPriceSummaryForGroup2);
     })
 
     it('Test03 ensure that project total is correct', async () => {
