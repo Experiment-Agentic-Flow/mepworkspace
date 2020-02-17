@@ -41,7 +41,7 @@ describe('WbsItemsFacade', () => {
       lastModifiedBy: string,
       lastModified: Date,
       isOnline: boolean,
-      wbses: WbsDto,
+      wbses: WbsDto[],
       created: Date,
       createdBy: string,
     ): WbsTypeDto => ({
@@ -85,7 +85,7 @@ describe('WbsItemsFacade', () => {
 
       store = TestBed.get(Store);
       facade = TestBed.get(SystemwbsesFacade);
-    });    
+    });
     it('loadAllSystemWbses should dispatch appropriate action', async done => {
       try {
         const storeStub = TestBed.get(Store);
