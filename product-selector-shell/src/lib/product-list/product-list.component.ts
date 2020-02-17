@@ -185,7 +185,7 @@ export class ProductListComponent implements OnInit {
       } else {
         event.component.getScrollable().scrollToElement(preselectedRow);
       }
-    }, 0);
+    }, 10);
   }
 
   /**
