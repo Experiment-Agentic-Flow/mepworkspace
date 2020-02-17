@@ -13,6 +13,7 @@ export class UserConfig {
   private static accessToken = UserConfig.stringEmpty;
   private static language = UserConfig.stringEmpty;
   private static inputObjectName = UserConfig.stringEmpty;
+  private static e2eEditId = UserConfig.stringEmpty;
   private static resultBoundObjectName: string;
 
   private static readonly pipesCategory = 'flowpath';
@@ -61,6 +62,7 @@ export class UserConfig {
     const languageWPF = 'uILanguage';
     const trimbleIdWPF = 'trimbleID';
     const categoryWPF = 'category';
+    const e2eId = 'e2eId';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -70,6 +72,9 @@ export class UserConfig {
           .get(categoryWPF)
           .toString()
           .toLowerCase()
+      : undefined;
+    this.e2eEditId = params.searchParams.get(e2eId)
+      ? params.searchParams.get(e2eId)
       : undefined;
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]
@@ -99,7 +104,7 @@ export class UserConfig {
       this.region = undefined;
       this.resultBoundObjectName = undefined;
       this.language = undefined;
-      this.trimbleIdForEdit = undefined;
+      this.trimbleIdForEdit = this.e2eEditId ? this.e2eEditId : undefined;
     }
     return this.resultBoundObjectName;
   }
