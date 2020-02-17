@@ -202,7 +202,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     //exists in the new item's array
     this.picklistFacade.autoAssignedSize$
       .pipe(
-        watch('autoAssignSize', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(x => {
@@ -331,7 +330,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   monitorTicksheetCollapse() {
     this.takeoffFacade.isTicksheetCollapsed$
       .pipe(
-        watch('monitorTickSheetCollapse', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(isTicksheetCollapsed => {
@@ -440,7 +438,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   spyCustomItemAvailable() {
     this.picklistFacade.customItem$
       .pipe(
-        watch('Custom Item Available', 500),
         takeWhile(() => this.alive)
       )
       .subscribe(customItem => {
@@ -458,7 +455,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   spySearchPopupVisible() {
     this.contentDataService.searchItemStatus$
       .pipe(
-        watch('Search Item Popup Visible', 500),
         takeWhile(() => this.alive)
       )
       .subscribe(searchPopupVisible => {

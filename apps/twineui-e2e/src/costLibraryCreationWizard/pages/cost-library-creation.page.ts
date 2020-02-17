@@ -405,8 +405,8 @@ export class CostLibraryCreationPage {
   };
 
   public async clearCostCenterEditBar() {
-    await this.costCenterEditBarTextInput.click();
-
+    // await this.costCenterEditBarTextInput.click();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     for (let i = 101; i > 0; i--) {
       await this.costCenterInputText.sendKeys(protractor.Key.BACK_SPACE);
       await this.costCenterInputText.sendKeys(protractor.Key.DELETE);
@@ -414,7 +414,8 @@ export class CostLibraryCreationPage {
   };
 
   public async getCostCenterErrorString(): Promise<string> {
-    await this.costCenterInputText.click();
+    // await this.costCenterInputText.click();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     return await this.costCenterError.getText();
   };
 

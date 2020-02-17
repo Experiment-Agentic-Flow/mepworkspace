@@ -22,7 +22,6 @@ export class MepAuthGuard implements CanActivate {
 
   canActivate(): Observable<boolean |  UrlTree>  {
     return this.appApi.validAuthentication$.pipe(
-      watch('authentication check', 60),
       switchMap( (valid) => {
         if (valid) {
           return of(true);

@@ -28,6 +28,7 @@ export class CustomerFacade {
   customer$ = this.store.select(customerQuery.getCustomer);
   companySettings$ = this.store.select(customerQuery.getCompanySettings);
   isCompanySettingsPending$ = this.store.select(customerQuery.getCompanySettingsPending);
+  region$ = this.store.select(customerQuery.getRegion);
 
   constructor(private store: Store<{ customer: CustomerState }>) {}
 

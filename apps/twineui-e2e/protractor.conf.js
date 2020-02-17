@@ -70,7 +70,7 @@ exports.config = {
         // "./src/**/specs/spec4-newly-created-cl-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec5-cl-online-offline-validations-test.e2e-spec.ts",
         // "./src/**/specs/spec6-cl-delete-cofirmation-modal-test.e2e-spec.ts",
-        //"./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts",
+        // "./src/**/specs/spec7-cl-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts"
         // './src/**/specs/spec1-system-level-table-default-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-new-table-button-test.e2e-spec.ts',
         // './src/**/specs/spec3-system-level-table-expand-collapse-test.e2e-spec.ts',
@@ -86,7 +86,14 @@ exports.config = {
         // './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
         // './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
         // './src/**/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
-        // './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts'
+        // './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts',
+        // './src/**/spec1-sort-estimates-list-test.e2e-spec.ts',
+        // './src/**/spec2-delete-all-estimate-test.e2e-spec.ts',
+        // './src/**/spec3-validate-create-estimate-button-test.e2e-spec.ts',
+        // './src/**/spec4-verify-the-order-of-estimate-test.e2e-spec.ts',
+        // './src/**/spec5-newly-created-estimate-validations-test.e2e-spec.ts',
+        // './src/**/spec6-spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
+        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts'
 
         // './src/**/specs/spec1-validate-cost-types-breadcrumb-test.e2e-spec.ts',
         // './src/**/specs/spec2-validate-cost-type-table-add-button-test.e2e-spec.ts',
