@@ -102,7 +102,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       }));
 
     this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
-      watch('drawing select', 500),
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);

@@ -23,7 +23,6 @@ export class EulaGuardService implements CanActivate {
     const eulaAccepted = this.cookieService.get('MEPEula') === 'yes' ? true : false;
 
     return this.authFacade.validAuthentication$.pipe(
-      watch('authentication check', 60),
       switchMap( (valid) => {
         if (valid) {
           if(!eulaAccepted){

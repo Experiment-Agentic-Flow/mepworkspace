@@ -1,61 +1,66 @@
 <!-- Old style flex is simpler than BS 4's -->
 <div class="flexRowContainer w-100 m-0 p-0">
   <div id="libraries-title" class="flexRowStatic m-0">
-      <combo-title title="Estimates"
-                   i18n-title="Estimates@@EstimatesComponent_Title"
+      <combo-title title="{{'estimates.title' | transloco}}"
                    isSearchIconVisible="true"
                    style="width: 100%">
       </combo-title>
   </div>
   <div class="flexRowFill flexRowContainer m-3" style="background-color: white">
     <div class="flexRowStatic" style="padding: 1em; height: 65px">
-      <primary-button id='add-estimate' style="float: right" height="40px" [text]="createEstimateText | uppercase" (onButton)="navToCreate()"></primary-button>
+      <primary-button id='add-estimate' style="float: right" height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navToCreate()"></primary-button>
     </div>
-    <div class="flexRowFill est-scrollbar">
-      <div class="column-heading-row centerVertical">
-        <div class="column-heading-cell" style="width: 52px">&nbsp;</div>
-        <div class="column-heading-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
-          Name
+    <div class="flexRowFill">
+      <div class="column-header-row centerVertical">
+        <div class="column-header-cell" style="width: 52px">&nbsp;</div>
+        <div id="header1" class="column-header-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0"
+          (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
+          <!-- Use own if diff or hoist up to global -->
+          {{'libraries.systemLevelTables.name' | transloco}}
           <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
-          Owner
+        <div id="header2" class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0"
+          (keyup)="onKeyUpColumnHeader($event, 'lastModifiedBy')" (click)="sort('lastModifiedBy')">
+          {{'owner' | transloco}}
           <i *ngIf="showSortIcon('lastModifiedBy')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow2"></i>
         </div>
-        <div class="column-heading-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
-          Last Modified
+        <div id="header3" class="column-header-cell centerVertical" style="width: 20%; cursor: pointer" tabindex="0" 
+          (keyup)="onKeyUpColumnHeader($event, 'lastModified')" (click)="sort('lastModified')">
+          {{'lastModified' | transloco}}
           <i *ngIf="showSortIcon('lastModified')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0" id="arrow3"></i>
         </div>
-        <div class="column-heading-cell" style="width: 40px">&nbsp;</div>
+        <div class="column-header-cell" style="width: 40px">&nbsp;</div>
       </div>
       <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
-      <ng-container *ngFor="let est of estimates">
-        <div class="est-row centerVertical" *ngIf="!est.isDeleted">
-          <!-- TODO: Use a unique estimate icon-->
-          <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical">
-            <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+      <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;">
+        <ng-container *ngFor="let est of estimates">
+          <div id="estimate-row" class="est-row centerVertical" *ngIf="!est.isDeleted" tabindex="0">
+            <!-- TODO: Use a unique estimate icon-->
+            <div style="width: 52px; text-align: center; font-size:24px" class="centerVertical"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              <i ngClass="ticons ticons-folder_project" style="padding-left: 14px; padding-right: 14px;"></i>
+            </div>
+            <div id="estimate-name" style="width: 60%;" class="useEllipses" [title]="est.name"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              {{est.name}}
+            </div>
+            <div id="estimate-owner" style="width: 20%" class="useEllipses" [title]="est.lastModifiedBy"
+              (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              {{est.lastModifiedBy}}
+            </div>
+            <div id="last-modified-estimate" style="width: 20%" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
+              <!-- Was dateTimeFormats.mediumDate; TODO: EU fmt -->
+              {{est.lastModified | date: 'MMM dd y h:mm a'}}
+            </div>
+            <div style="width: 40px">
+              <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
+            </div>
           </div>
-          <div style="width: 60%; cursor: pointer;" tabindex="0" (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">{{est.name}}</div>
-          <div style="width: 20%">{{est.lastModifiedBy}}</div>
-          <div style="width: 20%">{{est.lastModified | date: dateTimeFormats.mediumDate}}</div>
-          <div style="width: 40px">
-            <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
-          </div>
-        </div>
-      </ng-container>
+        </ng-container>
+      </div>
     </div>
     <waiting-text [waitingTextLogic]="loadingEstimates" [isCssMedium]="true"></waiting-text>
   </div>
 </div>
 
 <bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk()" (cancelClicked)="confirmCancel()" [isBubbleErrorToolTip]="true"></bs-confirm-modal>
-
-<!-- For TypeScript strings -->
-<ng-container>
-  <span hidden id="Create_Estimate" i18n="@@EstimatesComponent_CreateEstimate">Create Estimate</span>
-  <span hidden id="Estimate_Deleted" i18n="Snackbar message for estimate deletion@@EstimatesComponent_EstimateDeleted">Estimate "[[0]]" successfully deleted</span>
-  <span hidden id="removeEstimate_title" i18n="@@EstimatesComponent_RemoveEstimate_Title">Confirm Delete Estimate</span>
-  <span hidden id="removeEstimate_para1" i18n="@@EstimatesComponent_RemoveEstimate_Para1">TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.</span>
-  <span hidden id="removeEstimate_label" i18n="@@EstimatesComponent_RemoveEstimate_Label">Type "delete" to confirm</span>
-  <span hidden id="removeEstimate_remove" i18n="@@EstimatesComponent_RemoveEstimate_Remove">delete</span>
-</ng-container>
