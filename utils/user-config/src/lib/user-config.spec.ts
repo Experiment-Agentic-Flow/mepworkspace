@@ -87,18 +87,22 @@ describe('UserConfig', () => {
       ) => {
         const params = new URL('http://test.com/');
         window[inputObjectName] = inputObject;
-        if (inputObjectName !== 'wrongInputObjectName') {
-          params.searchParams.set('input_object_name', inputObjectName);
-        }
+        params.searchParams.set('input_object_name', inputObjectName);
+
         const resultObjectName = UserConfig.setBoundObject(params);
+
+        expect(UserConfig.InputObjectName).toEqual(inputObjectName);
 
         expect(UserConfig.AccessToken).toBe(accessToken);
         expect(UserConfig.Region).toBe(region);
-        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(UserConfig.Language).toBe(language);
         expect(UserConfig.TrimbleIdForEdit).toBe(trimbleId);
         expect(UserConfig.Category).toBe(category);
+        expect(UserConfig.ResultBoundObjectName).toBe(resultObject);
         expect(resultObjectName).toBe(resultObject);
+
+        expect(UserConfig.StringEmpty).toEqual('');
+        expect(UserConfig.PipesCategory).toEqual('flowpath');
       }
     );
   using
