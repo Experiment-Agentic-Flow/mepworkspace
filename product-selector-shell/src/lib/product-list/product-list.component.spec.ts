@@ -214,7 +214,9 @@ describe('ProductListComponent', () => {
         spyOn((component as any).filtersStore, 'pipe').and.returnValues(
           of(filterStore)
         );
-        UserConfig.trimbleIdEditMode = userConfigTrimbleId;
+        spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(
+          userConfigTrimbleId
+        );
         component.editProduct = editProduct;
 
         component.dataGrid = isDataGridNull ? null : component.dataGrid;

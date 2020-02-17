@@ -131,7 +131,7 @@
         [value]="currentDiameter"
         (onValueChanged)="selectDiameter($event)"
         [grouped]="true"
-        displayExpr="value"
+        displayExpr="displayValue"
         [ngClass]="{ 'red-margins': displayRedBorder(diameter) }"
       ></dx-select-box>
       <div

@@ -9,8 +9,8 @@ import { using } from 'jasmine-test-cases';
 
 import { FiltersService } from './filters.service';
 import {
-  valvesCategories,
-  pumpsCategories
+  valvesSubcategories,
+  pumpsSubcategories
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { FiltersComponentDataMocks } from './filters.component.mocks';
@@ -36,11 +36,11 @@ describe('FiltersService', () => {
 
   using
     .cases(
-      ['pump', pumpsCategories.length],
-      [undefined, valvesCategories.length]
+      ['pump', pumpsSubcategories.length],
+      [undefined, valvesSubcategories.length]
     )
     .it('load categories', (userCategory, expectedCategoriesLength) => {
-      UserConfig.category = userCategory;
+      spyOnProperty(UserConfig, 'Category').and.returnValue(userCategory);
 
       service.loadCategories().subscribe(categories => {
         expect(categories.length).toBe(expectedCategoriesLength);

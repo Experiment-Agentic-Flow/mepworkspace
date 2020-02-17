@@ -7,7 +7,10 @@ import { Store, select } from '@ngrx/store';
 
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
+import {
+  pumpBaseCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 // import { Matrix4, Vector3 } from 'three';
@@ -161,7 +164,7 @@ export class ProductDetailsComponent implements OnInit {
         }
       ]
     ];
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
     this.productsStore
       .pipe(select(fromPSState.getSelectedProduct))
       .subscribe(selectedProduct => {
