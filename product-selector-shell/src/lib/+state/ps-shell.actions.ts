@@ -15,6 +15,11 @@ import { Product } from '@contentselectorworkspacenew/ps/util';
 export const initializeFilters = createAction('[Filters] Init filters');
 
 /**
+ *  Reset filters Action
+ */
+export const resetFilters = createAction('[Filters] Reset filters');
+
+/**
  * Initialize Products action
  */
 export const initializeProducts = createAction('[Products] Init products');
