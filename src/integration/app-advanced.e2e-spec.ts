@@ -130,7 +130,7 @@ describe('Element Selector Advanced', async () => {
 
   // ALERTS
   it('Display noData warning with correct icon', async () => {
-    const fittingsFilter =  page.getFittingsFilter()
+    const fittingsFilter =  page.getFittingsFilter();
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
     await fittingsFilter.click();
@@ -334,37 +334,37 @@ describe('Element Selector Advanced', async () => {
 
      await fittingsFilter.click();
      await browser.driver.sleep(defaultTime);
- 
-    const selectThirdItem = page.getItem(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectThirdItem);
 
-    await selectThirdItem.click();
-    await browser.driver.sleep(defaultTime);
+     const selectThirdItem = page.getItem(2);
+     await browserWaitHelper.waitForElementToBeClickable(selectThirdItem);
 
-    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+     await selectThirdItem.click();
+     await browser.driver.sleep(defaultTime);
 
-    await fittingsFilter.click();
-    await browser.driver.sleep(defaultTime);
+     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-    await browser
+     await fittingsFilter.click();
+     await browser.driver.sleep(defaultTime);
+
+     await browser
       .actions()
       .sendKeys(wrongString)
       .perform();
-    await browser.driver.sleep(defaultTime);
+     await browser.driver.sleep(defaultTime);
 
-    await browser
+     await browser
       .actions()
       .mouseMove(await page.getFittingsFilter(), { x: 500, y: 500 })
       .click()
       .perform();
-    await browser.driver.sleep(defaultTime);
+     await browser.driver.sleep(defaultTime);
 
-    await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
+     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
-    await fittingsFilter.click();
-    await browser.driver.sleep(defaultTime);
+     await fittingsFilter.click();
+     await browser.driver.sleep(defaultTime);
 
-    expect(
+     expect(
       await page
         .getItems()
         .get(2)
@@ -390,7 +390,7 @@ describe('Element Selector Advanced', async () => {
     ).toContain(stateFocused);
   });
 
-  it('Test if there are no results after search in fitting filter', async () => { 
+  it('Test if there are no results after search in fitting filter', async () => {
     const fittingsFilter = page.getFittingsFilter();
     await browserWaitHelper.waitForElementToBeClickable(fittingsFilter);
 
@@ -401,7 +401,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     // can not be tested with EC because the element should not be present
-    expect(await element(by.className(dxItem)).isPresent()).toBe(false); 
+    expect(await element(by.className(dxItem)).isPresent()).toBe(false);
   });
 
   it('Test if searched value matches any item, the first item found must be focused', async () => {
@@ -655,7 +655,7 @@ describe('Element Selector Advanced', async () => {
     for (index = 0; index < 3; index++) {
       const getSearchSelectBoxByID = page.getSearchSelectBoxByID(index);
       await browserWaitHelper.waitForElementToBeClickable(getSearchSelectBoxByID);
-      
+
       await getSearchSelectBoxByID.click();
       await browser.driver.sleep(defaultTime);
 
@@ -685,7 +685,7 @@ describe('Element Selector Advanced', async () => {
 
     const getSearchSelectBoxByID = page.getSearchSelectBoxByID(0);
     await browserWaitHelper.waitForElementToBeClickable(getSearchSelectBoxByID);
-      
+
     await getSearchSelectBoxByID.click();
     await browser.driver.sleep(defaultTime);
 
@@ -743,7 +743,7 @@ describe('Element Selector Advanced', async () => {
   });
 
   it('Test if clear button from list resets the content of the list and deletes the value from list searchBox', async () => {
-    const selectFirstManufacturer = page.getManufacturer(0);     
+    const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
     await selectFirstManufacturer.click();
@@ -762,7 +762,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     const elementName = element.all(by.className(dxListSelect));
-    await browserWaitHelper.waitForElementToBeClickable(elementName.get(1)); 
+    await browserWaitHelper.waitForElementToBeClickable(elementName.get(1));
 
     await elementName.get(1).click();
     await browser.driver.sleep(defaultTime);
@@ -839,7 +839,7 @@ describe('Element Selector Advanced', async () => {
     expect(numberOfProductLine).toBe(2);
   });
 
-  it('There is no child available until the tree is not expand', async () => { 
+  it('There is no child available until the tree is not expand', async () => {
     // can not be tested with EC because the element should not be present
     expect(await element(by.className(treeviewLeaf)).isPresent()).toBe(false);
   });
@@ -852,7 +852,7 @@ describe('Element Selector Advanced', async () => {
     await browser.driver.sleep(defaultTime);
 
     const treeViewLeafPresence = element.all(by.className(treeviewLeaf)).first();
-    await browserWaitHelper.verifyElementPresence(treeViewLeafPresence)
+    await browserWaitHelper.verifyElementPresence(treeViewLeafPresence);
   });
 
   // it('Check if filtering is working properly on tree', async () => {
@@ -963,7 +963,7 @@ describe('Element Selector Advanced', async () => {
     ).toContain(selectedTreeItem);
   });
 
-  it('Check if we select something and the we press clear button the selection will be reset', async () => {  //????
+  it('Check if we select something and the we press clear button the selection will be reset', async () => {  // ????
     const selectFirstManufacturer = page.getManufacturer(0);
     await browserWaitHelper.waitForElementToBeClickable(selectFirstManufacturer);
 
@@ -983,7 +983,7 @@ describe('Element Selector Advanced', async () => {
         .getAttribute(classAttribute)
     ).toContain(selectedTreeItem);
 
-    //const clearButton = await browser.findElements(by.className(dxIcon));
+    // const clearButton = await browser.findElements(by.className(dxIcon));
     const clearButton = element.all(by.className(dxIcon));
     await browserWaitHelper.waitForElementToBeClickable(clearButton.get(2));
 
@@ -1089,7 +1089,7 @@ describe('Element Selector Advanced', async () => {
 
     await searchSelectBoxByID.click();
     await browser.driver.sleep(defaultTime);
-    await page.sendKeyEvent('28'); 
+    await page.sendKeyEvent('28');
     await browser.driver.sleep(defaultTime);
 
     expect(
