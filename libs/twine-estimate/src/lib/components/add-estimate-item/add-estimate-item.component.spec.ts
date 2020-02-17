@@ -18,6 +18,8 @@ import { costLibrariesFacadeStub } from '../../../../../twine-libraries/src/lib/
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from '../../../../../twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { Key } from 'wijmo/wijmo';
+import { ItemDto } from '../../../../../../apps/twineui/src/app/dto/item';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -82,7 +84,33 @@ describe('AddEstimateItemComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it('should create', () => {   
     expect(component).toBeTruthy();
   });
+
+  it('should check keypress', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyupSelectedItems(event, new ItemDto);
+    component.addItemToTakeOff(new ItemDto);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+  })
+
+  it('should check onkeypress', () => {
+    component.onKeyAddAttributes({ keyCode: Key.Enter } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+    
+    component.onKeyAddAttributes({ keyCode: Key.Space } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+  })
+
+
 });
