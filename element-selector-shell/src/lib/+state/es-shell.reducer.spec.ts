@@ -130,7 +130,7 @@ describe('ESShell Reducer', () => {
         ],
         [
           ESActions.loadToBeEditedComponentFail({
-            error: newValue,
+            errorObject: newValue,
             errorType: newValue
           }),
           null

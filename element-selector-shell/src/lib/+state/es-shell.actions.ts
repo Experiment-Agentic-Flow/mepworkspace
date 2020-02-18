@@ -112,5 +112,5 @@ export const loadToBeEditedComponentSuccess = createAction(
 
 export const loadToBeEditedComponentFail = createAction(
   '[EditComponent] Load Edit Component Fail',
-  props<{ error: any; errorType: string }>()
+  props<{ errorObject: any; errorType: string }>()
 );

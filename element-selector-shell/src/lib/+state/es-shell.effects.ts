@@ -226,7 +226,7 @@ export class ESEffects {
                 })
               : // we show a warning, if the component is invalid
                 actions.loadToBeEditedComponentFail({
-                  error: errorUtil.wrongEditComponent,
+                  errorObject: errorUtil.wrongEditComponent,
                   errorType: errorUtil.warningType
                 })
           )
@@ -235,7 +235,7 @@ export class ESEffects {
       catchError(err =>
         of(
           actions.loadToBeEditedComponentFail({
-            error: err,
+            errorObject: err,
             errorType: errorUtil.errorType
           })
         )
@@ -252,8 +252,8 @@ export class ESEffects {
       ofType(actions.loadToBeEditedComponentFail),
       map(action => {
         return action.errorType === errorUtil.warningType
-          ? actions.displayWarning({ newWarning: action.error })
-          : actions.displayError({ newError: action.error });
+          ? actions.displayWarning({ newWarning: action.errorObject })
+          : actions.displayError({ newError: action.errorObject });
       })
     )
   );
