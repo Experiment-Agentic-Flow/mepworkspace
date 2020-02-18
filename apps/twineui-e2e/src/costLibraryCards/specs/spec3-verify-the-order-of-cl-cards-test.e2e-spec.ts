@@ -4,6 +4,7 @@ import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.util";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
+import { browser } from "protractor";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const itemsPage = new ItemsPage();
@@ -15,18 +16,25 @@ describe("Cost library tile - Order of creation", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
-    // create another cost library
+    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await itemsPage.clickBreadCrumb();
   });
 
   afterAll(async () => {
-
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
   });
 
   it("Test01 - Cost library cards has to be displayed in the order of creation", async () => {
+    await browser.sleep(3000);
+    await console.log(CLCreationGlobals.costLibraryName);
     expect(await costLibraryCardsPage.getNewlyCreatedCLNameFromLibrariesLandingPage()).toBe(CLCreationGlobals.costLibraryName);
   });
 
-  // Last modified CL should not top the list of cost library cards
+  it("Test02 - Last modified CL should not top the list of cost library cards", async () => {
+    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await itemsPage.clickBreadCrumb();
+    await costLibraryCardsPage.clickEnableDisableLibrarySharing(1);
+    expect(await costLibraryCardsPage.getNewlyCreatedCLNameFromLibrariesLandingPage()).toBe(CLCreationGlobals.costLibraryName);
+  });
 
 });
