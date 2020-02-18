@@ -11,8 +11,7 @@ describe('EstimateClItemRowComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [EstimateClItemRowComponent]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
