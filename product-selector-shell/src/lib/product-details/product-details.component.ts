@@ -183,6 +183,9 @@ export class ProductDetailsComponent implements OnInit {
             : this.tabs[this.index3D].disabled === true
             ? this.indexImage
             : this.selectedIndex;
+        this.selectedIndex === this.indexImage
+          ? this.viewImage()
+          : this.view3D();
       });
   }
 
@@ -211,5 +214,6 @@ export class ProductDetailsComponent implements OnInit {
     if (this.tabs[this.index3D].disabled === false) {
       this.defaultIndex = this.selectedIndex;
     }
+    this.selectedIndex === this.indexImage ? this.viewImage() : this.view3D();
   }
 }
