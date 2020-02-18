@@ -188,7 +188,7 @@ describe('WbsItemsRowComponent', () => {
     expect(component.wbsItemsDeleteConfirmModal.show).toHaveBeenCalled();
   });
 
-  it('should do something', () => {
+  it('check for duplication', () => {
     component.parentWbses = [component.wbs];
     component.wbs.wbs = new WbsVM();
 
