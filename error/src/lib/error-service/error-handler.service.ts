@@ -25,12 +25,19 @@ export class ErrorHandlerService implements ErrorHandler {
 
   constructor() {}
 
+  /**
+   * Gets current key warning
+   */
   get CurrentKeyWarning(): Observable<{
     warning: { name: string; type: string };
     close: boolean;
   }> {
     return this.currentKeyWarning;
   }
+
+  /**
+   * Gets current key error
+   */
   get CurrentKeyError(): Observable<any> {
     return this.currentKeyError;
   }
@@ -70,6 +77,11 @@ export class ErrorHandlerService implements ErrorHandler {
     }
   }
 
+  /**
+   * Toggles warning
+   * @param warning warning
+   * @param [close] closing warning boolean
+   */
   public toggleWarning(warning: { name: string; type: string }, close = false) {
     // if warning exists, we pass the value to be emitted to the component that closes/shows the warning
     if (!!warning) {
@@ -77,6 +89,10 @@ export class ErrorHandlerService implements ErrorHandler {
     }
   }
 
+  /**
+   * Shows error
+   * @param error error
+   */
   public showError(error: { name: string; type: string }) {
     // if error exists, we pass the value to be emitted to the component that shows the error
     if (!!error) {

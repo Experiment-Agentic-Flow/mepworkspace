@@ -22,16 +22,17 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
 
   constructor(private service: ErrorHandlerService) {}
 
+  /**
+   * on init
+   */
   ngOnInit() {
     this.toRedirectUrl = window.location.href;
 
     this.subWarning = this.service.CurrentKeyWarning.subscribe(warning => {
-      if (!warning) {
+      if (!warning || !warning.warning) {
         return;
       }
-      if (!warning.warning) {
-        return;
-      }
+
       if (this.keyWarning && this.keyWarning[warning.warning.name]) {
         // if warning is already shown, we need to close it, if it's desired
         if (warning.close) {
@@ -51,11 +52,18 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Closes warning
+   * @param key: string
+   */
   closeWarning(key: string) {
     // closes the warning by removing the object key, closed warning is then removed from DOM
     delete this.keyWarning[key];
   }
 
+  /**
+   * Closes web adress not found warning
+   */
   closeWebAdressNotFoundWarning() {
     this.keyError = null;
   }

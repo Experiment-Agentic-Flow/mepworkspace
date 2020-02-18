@@ -97,14 +97,6 @@ describe('ErrorHandlerService', () => {
       expect(spyError).toHaveBeenCalledWith(error);
     });
 
-  // it('make warning disappear', () => {
-  //   const spy = spyOn(service.keyWarning, 'next').and.callThrough();
-
-  //   service.noDisplayDataWarning();
-
-  //   expect(spy).toHaveBeenCalledTimes(1);
-  // });
-
   using
     .cases(
       [UNAUTHORIZED, util.logInNeeded],
