@@ -11,9 +11,9 @@ export class EstimateDto {
     modifiedDate: Date;
 
     isDeleted: boolean = false;
-    // Stores lastModifiedBy for now since TruEst doesn't have it
+    // Stores lastModifiedBy for now since Manta's doesn't have it
     estimatorName: string;
-    // TODO: Ask TruEst to add it?
+    // TODO: Ask them to add it?
     //lastModifiedBy: string;
 
     customPayload: string;
