@@ -8,11 +8,11 @@ let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
-    getPageTimeout: 90000,
+    getPageTimeout: 900000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@poovin.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -84,15 +84,17 @@ exports.config = {
         // './src/**/specs/spec12-wbs-delete-cofirmation-modal-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
         // './src/**/specs/spec14-cant-delete-wbs-which-is-in-use-test.e2e-spec.ts',
-        // './src/**/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
-        // './src/**/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts',
+        // './src/**/specs/spec15-delete-wbs-table-which-is-in-use-test.e2e-spec.ts',
+        // './src/**/specs/spec16-cant-delete-wbs-prompt-test.e2e-spec.ts',
         // './src/**/spec1-sort-estimates-list-test.e2e-spec.ts',
         // './src/**/spec2-delete-all-estimate-test.e2e-spec.ts',
         // './src/**/spec3-validate-create-estimate-button-test.e2e-spec.ts',
         // './src/**/spec4-verify-the-order-of-estimate-test.e2e-spec.ts',
         // './src/**/spec5-newly-created-estimate-validations-test.e2e-spec.ts',
         // './src/**/spec6-spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
-        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts'
+        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
+        './src/**/specs/spec2-select-library-add-estimate-item-dialog-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -102,7 +104,7 @@ exports.config = {
     },
 
     jasmineNodeOpts: {
-        defaultTimeoutInterval: 90000
+        defaultTimeoutInterval: 900000
     },
     onPrepare: () => {
         require('ts-node').register({

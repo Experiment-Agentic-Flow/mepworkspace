@@ -9,10 +9,12 @@ import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util
 import { async } from "q";
 
 const jsonCommon = require('../../common/testData/data.json');
+
 const estimateLandingPage = new EstimateLandingPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
+
 describe("Estimate Confirm Delete modal Button validations", () => {
 
   beforeAll(async () => {
@@ -20,7 +22,6 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   beforeEach(async () => {
