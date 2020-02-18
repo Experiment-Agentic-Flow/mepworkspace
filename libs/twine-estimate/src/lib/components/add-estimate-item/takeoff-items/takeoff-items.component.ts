@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { Key } from 'wijmo/wijmo';
+import { EstimateTakeOffItem } from '../add-estimate-item';
 
 @Component({
   selector: 'hcworkspace-takeoff-items',
@@ -9,18 +9,19 @@ import { Key } from 'wijmo/wijmo';
 })
 export class TakeoffItemsComponent implements OnInit {
 
-  @Input() item: ItemDto;
-  @Output() takeOffItemRemoveEvent = new EventEmitter<ItemDto>();
+  @Input() item: EstimateTakeOffItem;
+  @Output() takeOffItemRemoveEvent = new EventEmitter<EstimateTakeOffItem>();
+
   constructor() { }
 
   ngOnInit() {
   }
 
-  removeTakeOffItem(item: ItemDto) {
+  removeTakeOffItem(item: EstimateTakeOffItem) {
     this.takeOffItemRemoveEvent.emit(item);
   }
 
-  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: ItemDto) {
+  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.removeTakeOffItem(item);
       event.preventDefault();
@@ -28,7 +29,7 @@ export class TakeoffItemsComponent implements OnInit {
     }
   }
 
-  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: ItemDto) {
+  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
     if (event.keyCode === Key.Delete) {
       this.removeTakeOffItem(item);
       event.preventDefault();
