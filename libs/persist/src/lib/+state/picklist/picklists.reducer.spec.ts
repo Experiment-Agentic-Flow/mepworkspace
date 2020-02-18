@@ -1,4 +1,4 @@
-import { PicklistsLoaded, StartSpinnerForGettingPricing } from './picklists.actions';
+import { PicklistsLoaded, StartGettingPricing } from './picklists.actions';
 import { PicklistsState, initialPicklistState, picklistsReducer } from './picklists.reducer';
 
 describe('Picklists Reducer', () => {
@@ -25,12 +25,12 @@ describe('Picklists Reducer', () => {
     });
   });
 
-  it('should set the isGettingPricing on true on StartSpinnerForGettingPricing', () => {
+  it('should set the isGettingPricing on true on StartGettingPricing', () => {
     const previousState: PicklistsState = <any>{
       isGettingPricing: false
     };
 
-    const action = new StartSpinnerForGettingPricing();
+    const action = new StartGettingPricing();
     const result: PicklistsState = picklistsReducer(previousState, action);
 
     expect(result.isGettingPricing).toBe(true);

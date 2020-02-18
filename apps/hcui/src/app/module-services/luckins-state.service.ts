@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService, LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, Catalog } from '@hcworkspace/persist';
 import { SummaryFacade } from '@hcworkspace/summary';
 import { map } from 'rxjs/operators';
+import { PricedItem } from 'libs/summary/src/lib/models/priced-item.model';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsStateService extends StateService {
@@ -15,9 +16,13 @@ export class LuckinsStateService extends StateService {
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
     this.summaryPricedItems$ = summaryFacade.pricedItems$.pipe(
       map(pricedItems => {
+        //map into a new array only items with luckins catalog
+        const result = pricedItems
+          .filter((item: PricedItem) => item.catalog === Catalog.Luckins)
+          .map(item => <any>{ tsiItemCode: item.fittingId, price: item.price });
+
         //map that into a list with distinct values (if the same item was added two times in take-off,
         //summaryFacade.pricedItems keeps them in two objects)
-        const result = pricedItems.map(item => <any>{ tsiItemCode: item.fittingId, price: item.price });
         return result.filter(function(item, index) {
           const duplicateItem = result.find(t => t.tsiItemCode === item.tsiItemCode);
           return result.indexOf(duplicateItem) === index;
