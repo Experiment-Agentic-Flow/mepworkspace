@@ -1,4 +1,4 @@
-<div class="row wbs-row align-items-center" (click)="rowClicked()"
+<div id="estimate-wbs-item-row" class="row wbs-row align-items-center" (click)="rowClicked()"
   (mouseover)="hovered = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)" (focus)="focused = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)" (focusout)="focused = false" (mouseout)="hovered = false"
   [ngClass]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ?'cursor-pointer':''"
   [tabindex]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ? 0 : -1" (keydown)="onKeyupRowClicked($event)">
@@ -20,7 +20,7 @@
           </ng-template>
         </div>
       </div>
-      <div class="col wbs-code-description text-truncate" [title]="wbs?.code + ' - ' + wbs?.name">
+      <div id="estimate-wbs-item-code-description" class="col wbs-code-description text-truncate" [title]="wbs?.code + ' - ' + wbs?.name">
         {{ wbs?.code }} - {{ wbs?.name }}
       </div>
     </div>
