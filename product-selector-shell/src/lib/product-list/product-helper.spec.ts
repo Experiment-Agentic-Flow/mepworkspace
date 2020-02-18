@@ -63,7 +63,7 @@ describe('ProductListHelper', () => {
         ProductListMocks.parsedProduct
       ],
       [undefined, ProductListMocks.manufacturersList, 'pump', null],
-      [null, ProductListMocks.manufacturersList, 'pump', null]
+      [null, ProductListMocks.manufacturersList, 'valve', null]
     )
     .it(
       'parseEditProduct ',

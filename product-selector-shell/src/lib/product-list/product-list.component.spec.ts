@@ -9,7 +9,7 @@ import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
@@ -23,6 +23,7 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { UserConfig } from 'libs/shared/utils/user-config/src/lib/user-config';
+import { ProductHelper } from './product-helper';
 
 const mockedState = {
   Error: {
@@ -162,7 +163,7 @@ describe('ProductListComponent', () => {
       component.manufacturersList = manufacturersList;
       // TODO: view if is necessarry call this function
       component.setEditProduct();
-      expect(component.editProduct).toEqual(editProduct);
+      expect((component as any).editProduct).toEqual(editProduct);
       expect((component as any).getEntities).toHaveBeenCalledTimes(
         callGetEntities
       );
@@ -217,7 +218,7 @@ describe('ProductListComponent', () => {
         spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(
           userConfigTrimbleId
         );
-        component.editProduct = editProduct;
+        (component as any).editProduct = editProduct;
 
         component.dataGrid = isDataGridNull ? null : component.dataGrid;
 
@@ -231,25 +232,62 @@ describe('ProductListComponent', () => {
     );
 
   using
-    .cases(ProductListMocks.componentWithDataNode, { data: [] })
-    .it('setCustomStore', productLists => {
-      const dataService = (component as any).dataService;
-      spyOn(dataService, 'getProductListWithPagination').and.returnValue(
-        of(productLists)
-      );
+    .cases(
+      [{ entitiesResulted: [], isNextPage: false }, undefined, true, 1],
+      [
+        { entitiesResulted: [], isNextPage: false },
+        ProductListMocks.parsedProduct,
+        false,
+        1
+      ],
+      [undefined, ProductListMocks.parsedProduct, true, 1],
+      [
+        { entitiesResulted: [], isNextPage: false },
+        ProductListMocks.parsedProduct,
+        true,
+        1
+      ],
+      [
+        {
+          entitiesResulted: [ProductListMocks.componentResults],
+          isNextPage: false
+        },
+        ProductListMocks.parsedProduct,
+        true,
+        1
+      ]
+    )
+    .it(
+      'setCustomStore',
+      (
+        parsedProducts,
+        editProduct: Product,
+        firstTimeEdit: boolean,
+        callsGetParsedProducts
+      ) => {
+        const dataService = (component as any).dataService;
+        const firstTimeToEditProperty = { firstTimeEdit };
 
-      (component as any).setCustomStore(
-        dataService,
-        ['VALVE'],
-        ['Belimo, Danfoss'],
-        20,
-        '',
-        [{ productLineList: [] }]
-      );
-      component.customStore.load();
-
-      expect(dataService.getProductListWithPagination).toHaveBeenCalledTimes(1);
-    });
+        spyOn(component as any, 'getParsedProducts').and.returnValue(
+          parsedProducts
+        );
+        (component as any).setCustomStore(
+          dataService,
+          ['VALVE'],
+          ['Belimo, Danfoss'],
+          20,
+          '',
+          [{ productLineList: [] }],
+          editProduct,
+          firstTimeToEditProperty,
+          (component as any).getParsedProducts
+        );
+        component.customStore.load();
+        expect((component as any).getParsedProducts).toHaveBeenCalledTimes(
+          callsGetParsedProducts
+        );
+      }
+    );
 
   it('selectItem when rowElement equals selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;
@@ -257,7 +295,7 @@ describe('ProductListComponent', () => {
     const event = {
       rowElement: component.selectedRowItem
     };
-    spyOn((component as any).productsStore, 'dispatch').and.callFake(() => {});
+    spyOn((component as any).productsStore, 'dispatch');
 
     component.selectItem(event);
 
@@ -301,6 +339,89 @@ describe('ProductListComponent', () => {
       event.rowElement.classList
     );
   });
+  using
+    .cases(
+      [undefined, true, true, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, false, true, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, false, true, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, false, false, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, false, -1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, true, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, true, 11, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, true, 16, 1, 1]
+    )
+    .it(
+      'preselect element in Edit mode',
+      (
+        editProduct: Product,
+        firstTimeToEdit: boolean,
+        eventExist: boolean,
+        componentExist: boolean,
+        isPumpSelector: boolean,
+        rowIndex: number,
+        callDispatch: number,
+        callSetTimeOut: number
+      ) => {
+        (component as any).editProduct = editProduct;
+        (component as any).firstTimeEditProperty.firstTimeEdit = firstTimeToEdit;
+        component.isPumpSelector = isPumpSelector;
+
+        spyOn(component as any, 'dispatchSelectedElement');
+        spyOn(window, 'setTimeout').and.callThrough();
+        const event = ProductListMocks.getEvent(
+          eventExist,
+          componentExist,
+          rowIndex
+        );
+
+        component.preselectElementInEditMode(event);
+
+        expect(
+          (component as any).dispatchSelectedElement
+        ).toHaveBeenCalledTimes(callDispatch);
+        expect(window.setTimeout).toHaveBeenCalledTimes(callSetTimeOut);
+      }
+    );
+
+  using
+    .cases(
+      [ProductListMocks.componentWithDataNode, 1, 1],
+      [{ data: [], pageToken: false }, 0, 0]
+    )
+    .it(
+      'get parsed products',
+      async (
+        resultedEntities: any,
+        callParseEntities: number,
+        length: number
+      ) => {
+        spyOn(
+          (component as any).dataService,
+          'getProductListWithPagination'
+        ).and.returnValue(of(resultedEntities));
+
+        spyOn(ProductHelper, 'parseEntities').and.callThrough();
+
+        const parsedResult = await (component as any).getParsedProducts(
+          (component as any).dataService,
+          ['VALVE'],
+          ['Danfoss'],
+          '23',
+          'test',
+          ['Danfoss', 'test'],
+          true
+        );
+        expect(parsedResult.entitiesResulted.length).toBe(length);
+
+        expect(
+          (component as any).dataService.getProductListWithPagination
+        ).toHaveBeenCalledTimes(1);
+        expect(ProductHelper.parseEntities).toHaveBeenCalledTimes(
+          callParseEntities
+        );
+      }
+    );
 
   // TO_DO check if this test is still needed
   // Unable to test results
