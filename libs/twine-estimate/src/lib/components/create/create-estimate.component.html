@@ -14,7 +14,8 @@
       <div style="margin-top: 2em" class="centerVertical">
         <!-- 50% of 690 -->
         <div style="width: 345px; margin-right: 10px">
-          <text-input [id]="'project-size'" [textInput]="size" [includeMagicLabel]="true" [maxLength]="31"
+          <text-input [id]="'project-size'" [textInput]="size" [includeMagicLabel]="true"
+          [title]="toolTipProjectSize" [maxLength]="18"
             label="{{tl('estimates.createEstimate.projectSize')}}"
             placeHolder="{{tl('estimates.createEstimate.projectSize')}}"
             [isBubbleErrorToolTip]="true">
@@ -31,6 +32,7 @@
             [searchProvider]="unitSearchProvider"
             [escapeKeyReverts]="unitEscapeKeyReverts"
             (suggestionSelected)="onSuggestionSelected($event)"
+            [isBubbleErrorToolTip]="true"
             (suggestionEntered)="onSuggestionEntered($event)">
           </auto-complete>
         </div>
