@@ -31,13 +31,13 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event,new ItemDto);
+    component.onKeyupRemoveTakeoffItems(event,new EstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
     event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event,new ItemDto);
+    component.onKeyupRemoveTakeoffItems(event,new EstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
   });
@@ -46,7 +46,7 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupRemoveTakeoffItems(event,new ItemDto);
+    component.onKeyupRemoveTakeoffItems(event,new EstimateTakeOffItem);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
   });
@@ -56,20 +56,20 @@ describe('TakeoffItemsComponent', () => {
     let event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupDeleteTakeoffItems(event,new ItemDto);
+    component.onKeyupDeleteTakeoffItems(event,new EstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
-   
+
   });
 
   it('should check onkeypress3 expand or collapse' , () => {
     let event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupDeleteTakeoffItems(event,new ItemDto);
+    component.onKeyupDeleteTakeoffItems(event,new EstimateTakeOffItem);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();
-   
+
   });
 
 });
