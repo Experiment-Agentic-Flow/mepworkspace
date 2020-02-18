@@ -18,6 +18,12 @@ import { costLibrariesFacadeStub } from '../../../../../twine-libraries/src/lib/
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from '../../../../../twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { Key } from 'wijmo/wijmo';
+import { ItemDto } from '../../../../../../apps/twineui/src/app/dto/item';
+import { EstimateWbsItem } from './add-estimate-item';
+import { ElementRef } from '@angular/core';
+import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
+import { CostLibraryDto } from '@hcworkspace/twine-persist';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -43,6 +49,12 @@ describe('AddEstimateItemComponent', () => {
       selectWbsTypes() {},
       deleteWbsType() {},
       updateWbsType() {}
+    };
+
+    const costLibraryServiceStub = <any>{
+      getLibraryForSpreadsheet(id: string) {
+        return of({ items: undefined });
+      }
     };
 
     TestBed.configureTestingModule({
@@ -71,7 +83,7 @@ describe('AddEstimateItemComponent', () => {
         },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
         { provide: TwinePersistConfigService, useValue: {} },
-        { provide: CostLibraryService }
+        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub }
       ]
     }).compileComponents();
   }));
@@ -84,5 +96,106 @@ describe('AddEstimateItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should check keypress', () => {
+    let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+
+    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
+
+    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    spyOn(event, 'preventDefault');
+    spyOn(event, 'stopPropagation');
+    component.onKeyupSelectedItems(event, new ItemDto());
+    component.addItemToTakeOff(new ItemDto());
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
+  });
+
+  it('should check onkeypress1', () => {
+    component.onKeyAddAttributes({ keyCode: Key.Enter } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+
+    component.onKeyAddAttributes({ keyCode: Key.Space } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+  });
+
+  it('should check onKeypress2', () => {
+    component.onKeyAddAttributes({ keyCode: Key.Up } as KeyboardEvent);
+    component.onAddAttributes();
+    expect(component.onAddAttributes).toBeTruthy();
+    fixture.detectChanges();
+  });
+
+  it('should check additemtotakeoff', () => {
+    component.takeOffList = [];
+    let item = new ItemDto();
+    item.code = 'Item 1';
+    component.divTakeOffList = undefined;
+    component.addItemToTakeOff(item);
+    expect(component.takeOffList.length).toBe(1);
+    expect(component.takeOffList[0].code).toBe('Item 1');
+
+    component.selectedEstimateWbsItem = new EstimateWbsItem();
+    component.selectedEstimateWbsItem.code = 'Wbs 1';
+    let item1 = new ItemDto();
+    item1.code = 'Item 2';
+    component.divTakeOffList = { nativeElement: undefined } as ElementRef;
+    component.addItemToTakeOff(item1);
+    expect(component.takeOffList.length).toBe(2);
+    expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2');
+  });
+
+  it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
+    component.allWbsTypes = [];
+    component.costLibraries = [];
+
+    let systemWbsesFacadeStub = TestBed.get(SystemwbsesFacade);
+    let selectWbsTypes = spyOn(systemWbsesFacadeStub, 'selectWbsTypes');
+    let costLibrary = { id: '1', workBreakdownTypeIds: ['1'] } as CostLibraryDto;
+    component.costLibraries.push(costLibrary);
+
+    let wbsType = new WbsTypeDto();
+    wbsType.id = '1';
+    wbsType.rootWorkBreakDownTypeId = '2';
+    component.allWbsTypes.push(wbsType);
+
+    component.estimateCostLibraryChanged('1');
+    expect(component.selectedWbsTypeId).toBe('1');
+    expect(selectWbsTypes).toHaveBeenCalledWith('2');
+
+    //estimateWbsChanged
+    component.estimateWbsChanged(undefined);
+    expect(component.selectedWbsTypeId).toBe('1');
+    component.clear();
+    component.initialize();
+    // spyOn(document, 'getElementById').and.callFake(arg =>{
+    //   if(arg === 'addEstimateItemCostLibrariesButton'){
+    //     return undefined;
+    //   }
+    // });
+    // component.initialize();
   });
 });
