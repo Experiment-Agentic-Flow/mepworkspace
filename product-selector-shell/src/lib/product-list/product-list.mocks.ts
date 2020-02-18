@@ -326,8 +326,7 @@ export class ProductListMocks {
         portToPortLengthDisplayingValue: 'unknown',
         pressureStage: 'PN 10',
         image:
-          // TODO: AD 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
-          'assets/no-image.png',
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
         maximumPressureDifference: '0 bar',
         minimumMediumTemperature: '0 °C',
         maximumMediumTemperature: '0 °C',
@@ -335,8 +334,7 @@ export class ProductListMocks {
         gtin: '7318793784001',
         articleNumber: '52 720-820',
         trimbimUrl:
-          // TODO: AD 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
-          'unknown',
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
         nominalVolumeFlowRate: 'unknown',
         connectionType: 'unknown',
         motorPower: 'unknown',
@@ -371,8 +369,7 @@ export class ProductListMocks {
         gtin: '7318793623904',
         articleNumber: '52 265-040',
         trimbimUrl:
-          // TODO: AD 'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
-          'unknown',
+          'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim',
         nominalVolumeFlowRate: 'unknown',
         connectionType: 'unknown',
         motorPower: 'unknown',
