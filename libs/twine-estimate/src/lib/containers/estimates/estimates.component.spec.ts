@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
@@ -9,48 +10,24 @@ import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
 
 import { EstimatesComponent } from './estimates.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
-
-class EstimateServiceStub {
-  get(): EstimateDto[] {
-    return this.estimates;
-  }
-
-  add(value: CreateEstimateDto): EstimateDto {
-    const dto = new EstimateDto(value.name, "Me", new Date(Date.now()));
-    this.estimates.push(dto);
-    return dto;
-  }
-
-  delete(id: string): EstimateDto {
-    const dto = this.estimates.find(es => es.id == id);
-    dto.isDeleted = true;
-    return dto;
-  }
-
-  restore(id: string): EstimateDto {
-    const dto = this.estimates.find(es => es.id == id);
-    dto.isDeleted = false;
-    return dto;
-  }
-
-  estimates: EstimateDto[] = [];
-}
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
 
   beforeEach(async(() => {
-    const estimateServiceStub = new EstimateServiceStub();
-
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, MatIconModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      imports: [RouterTestingModule, HttpClientTestingModule, FormsModule, MatIconModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [EstimatesComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: EstimateService, useFactory: () => estimateServiceStub }
+        { provide: TwinePersistConfigService, useValue:
+          {
+            estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate"
+          }
+        }
       ]
     });
   }));
@@ -77,8 +54,7 @@ describe('EstimatesComponent', () => {
 
   it('should handle estimates', () => {
     const helper = new TestHelper(fixture.debugElement);
-    const stub = TestBed.get(EstimateService);
-    stub.add({name: "Estimate 1"} as CreateEstimateDto);
+    component.estimates = [{name: "Estimate 1", lastModifiedBy: "Joe Estimator", lastModified: new Date(2019, 7, 21)} as EstimateDto];
     
     fixture.detectChanges();
     helper.mustHaveIds(['arrow3']);
