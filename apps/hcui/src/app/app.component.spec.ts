@@ -101,14 +101,10 @@ describe('AppComponent', () => {
     }).compileComponents();
   }));
 
-  it('should create the app', async done => {
+  it('should create the app', () => {
     fixture = TestBed.createComponent(AppComponent);
-
-    fixture.whenStable().then(() => {
-      subject = fixture.componentInstance;
-      expect(subject).toBeTruthy();
-      done();
-    });  
+    subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
   });
 
   it('should set hideMenu false when route url is /takeoff', async done => {
