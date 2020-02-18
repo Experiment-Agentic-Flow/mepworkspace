@@ -336,4 +336,26 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.takeOffList.remove(item);
     }
   }
+
+  onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
+    if (event.keyCode === Key.Up) {
+      if (index > 0) {
+        let element = this.takeOffList[index - 1].divTakeOffItem;
+
+        if (element) {
+          element.nativeElement.focus();
+        }
+      }
+    }
+
+    if (event.keyCode === Key.Down) {
+      if (index < this.takeOffList.length) {
+        let element = this.takeOffList[index + 1].divTakeOffItem;
+
+        if (element) {
+          element.nativeElement.focus();
+        }
+      }
+    }
+  }
 }
