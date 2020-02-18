@@ -253,7 +253,7 @@
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
-    "estimateAlreadyExists": "Duplicate Estimate Names not permitted"
+    "estimateAlreadyExists": "Duplicate Estimate names not permitted"
   },
   "costLibrary": {
     "title": "Cost Libraries",
