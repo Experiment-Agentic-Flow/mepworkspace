@@ -32,7 +32,7 @@ describe('LuckinsEffects', () => {
 
   const stateServiceStub: StateService = <any>{
     selectedEstimateId$: of('estimate-Id'),
-    summaryPricedItems$: of([<any>{}])
+    summaryLuckinsPricedItems$: of([<any>{}])
   };
 
   beforeEach(() => {

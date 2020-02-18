@@ -31,11 +31,11 @@ export class LuckinsEffects {
   checkForPriceUpdates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LuckinsActions.checkForPriceUpdates, LuckinsActions.cancelCheckForPriceUpdates),
-      withLatestFrom(this.stateService.summaryPricedItems$),
-      switchMap(([action, summaryPricedItems]) =>
+      withLatestFrom(this.stateService.summaryLuckinsPricedItems$),
+      switchMap(([action, summaryLuckinsPricedItems]) =>
         action.type === LuckinsActions.cancelCheckForPriceUpdates.type
           ? EMPTY
-          : this.luckinsService.checkForPriceUpdate(summaryPricedItems).pipe(
+          : this.luckinsService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
               take(1),
               map(data => {
                 return LuckinsActions.priceUpdatesLoaded({ payload: data });
