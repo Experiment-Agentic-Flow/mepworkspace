@@ -272,19 +272,22 @@ export class ProductHelper {
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
 
     // AD: TO BE removed
-    entity.image = this.getParsedProductProperty(
-      dataService,
-      elementQueryResult,
-      util.readImage1,
-      { defaultValue: util.noImage }
-    );
+    if (entity.image === 'unknown') {
+      entity.image = this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readImage1,
+        { defaultValue: util.noImage }
+      );
+    }
     // AD TO BE removed
-    entity.trimbimUrl = this.getParsedProductProperty(
-      dataService,
-      elementQueryResult,
-      util.readTrimbimUrl1
-    );
-
+    if (entity.trimbimUrl === 'unknown') {
+      entity.trimbimUrl = this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readTrimbimUrl1
+      );
+    }
     return entity;
   }
 
