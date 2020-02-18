@@ -10,6 +10,7 @@ import { MeasureUnit } from './measure-unit';
 
 import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
+import { SelectableItem } from './selectable-item';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -59,9 +60,7 @@ describe('UtilsService', () => {
         mockedCollectionList
       );
 
-      spyOn(utilService, 'populatePropertySet').and.returnValue(
-        expectedResult.selectableItems
-      );
+      spyOn(utilService, 'populatePropertySet').and.callThrough();
 
       const result = utilService.getSelectableProperties(
         input.category,
@@ -101,16 +100,12 @@ describe('UtilsService', () => {
     .cases(
       [
         UtilServiceMocks.itemWithOneComponent,
-        UtilServiceMocks.itemWithDiameter1Description
+        UtilServiceMocks.mockedSelectableProperty
       ],
-      [
-        UtilServiceMocks.itemWithOneComponentWithUndefinedData,
-        UtilServiceMocks.itemWithEmptyDiameter1Description
-      ],
-      [UtilServiceMocks.itemWithUndefinedComponent, {}]
+      [UtilServiceMocks.itemWithUndefinedComponent, new SelectableItem()]
     )
     .it('test if property set is populated', (input, expectedResult) => {
-      const result = (utilService as any).populatePropertySet(
+      const result = utilService.populatePropertySet(
         input.category,
         input.component
       );

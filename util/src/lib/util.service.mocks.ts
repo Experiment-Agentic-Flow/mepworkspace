@@ -10,6 +10,7 @@ import {
 } from './util-data';
 import { SelectableProperties } from './selectable-properties';
 import { MeasureUnit } from './measure-unit';
+import { SelectableItem } from './selectable-item';
 
 export class UtilServiceMocks {
   static get diameter1Description(): SelectableProperties {
@@ -258,6 +259,10 @@ export class UtilServiceMocks {
     };
   }
 
+  static get mockedSelectableProperty() {
+    return UtilServiceMocks.diameter1Description.Diameter1Description[0];
+  }
+
   static get itemWithOneComponentWithUndefinedData() {
     return {
       category: UtilServiceMocks.category,
@@ -274,7 +279,7 @@ export class UtilServiceMocks {
 
   static get itemWithEmptyDiameter1Description() {
     return {
-      Diameter1Description: []
+      Diameter1Description: [new SelectableItem()]
     };
   }
 
