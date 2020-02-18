@@ -103,11 +103,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistPartVisible = false;
   }
 
-  onValueChanged(event) {
+  filterDataSource(event) {
+    // filter datasource based on discriminator
     this.selectedDiscriminator = event.value;
     this.systemsDataSource.filter(['discriminator', '=', this.selectedDiscriminator]);
     this.systemsDataSource.load();
 
+    //enable publish and discard buttons
     this.publishNUD.instance.option('disabled', false);
     this.revertNUD.instance.option('disabled', false);
   }
@@ -121,12 +123,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
     });
   }
 
-  setDataSource(){
+  setDataSource() {
+    const filterExpression = this.selectedDiscriminator ? (['discriminator', '=', this.selectedDiscriminator]) : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
         data: this.systems,
       }),
-      filter : this.selectedDiscriminator ? (['discriminator', '=', this.selectedDiscriminator]) : undefined
+      filter : filterExpression
     });
   }
 
