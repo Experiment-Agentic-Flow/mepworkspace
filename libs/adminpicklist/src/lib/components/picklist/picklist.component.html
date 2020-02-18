@@ -6,7 +6,7 @@
           <div class="card-body">
             <div class="dx-field">
               <div class="dx-field-label">Select discriminator to sort and publish</div>
-              <dx-select-box class="discriminatorSelectBox" [items]="discriminators" (onValueChanged)="onValueChanged($event)">
+              <dx-select-box class="discriminatorSelectBox" [items]="discriminators" (onValueChanged)="filterDataSource($event)">
               </dx-select-box>
             </div>
             <div class="btn-group buttons">
