@@ -44,10 +44,8 @@ export class AppPage {
     return element.all(by.className('dx-dropdowneditor'));
   }
 
-  getSelectedProductRow(all: boolean = false) {
-    return all
-      ? element.all(by.className('dx-row selected-item'))
-      : element(by.className('dx-row selected-item'));
+  getSelectedProductRow() {
+    return element.all(by.className('dx-row selected-item'));
   }
 
   getCurrentDropdown() {
