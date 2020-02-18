@@ -106,5 +106,12 @@ describe('Customer Selectors', () => {
 
       expect(result).toBeFalsy();
     });
+
+    it('getRegion() should return the region from the company setting state', () => {
+      const result = customerQuery.getRegion(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toBe('UK');
+    });
   });
 });
