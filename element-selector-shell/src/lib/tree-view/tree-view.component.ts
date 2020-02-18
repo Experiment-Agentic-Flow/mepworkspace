@@ -27,6 +27,7 @@ import {
   treeViewItem,
   selectedClassName
 } from '@contentselectorworkspacenew/es/util';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 
@@ -99,8 +100,10 @@ export class TreeViewComponent implements OnInit {
           }
         }
         data.noContent
-          ? this.handlerService.noDataError()
-          : this.handlerService.noDisplayDataWarning();
+          ? // show warning
+            this.handlerService.toggleWarning(errorUtil.noDataWarning)
+          : // close warning
+            this.handlerService.toggleWarning(errorUtil.noDataWarning, true);
       });
 
     this.productsStore

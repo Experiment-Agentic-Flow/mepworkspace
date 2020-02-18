@@ -23,6 +23,7 @@ import { SelectableProperties } from '@contentselectorworkspacenew/es/util';
  */
 export interface ErrorState {
   error: any;
+  warning: { name: string; type: string };
 }
 
 /**
@@ -74,7 +75,8 @@ export interface EditComponentState {
  * Initial Error State
  */
 export const initialErrorState: ErrorState = {
-  error: undefined
+  error: undefined,
+  warning: undefined
 };
 
 /**
@@ -243,6 +245,11 @@ export const getError = createSelector(
   (state: ErrorState) => state.error
 );
 
+export const getWarning = createSelector(
+  getErrorState,
+  (state: ErrorState) => state.warning
+);
+
 // TRIMBLEID SECTION
 export const getTrimbleIdState = createFeatureSelector<TrimbleIdState>(
   'TrimbleId'
@@ -275,6 +282,10 @@ const errorReducer = createReducer(
   on(ESActions.displayError, (state, { newError }) => ({
     ...state,
     error: newError
+  })),
+  on(ESActions.displayWarning, (state, { newWarning }) => ({
+    ...state,
+    warning: newWarning
   }))
 );
 

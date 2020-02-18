@@ -10,6 +10,7 @@ import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot, cold } from '@nrwl/nx/testing';
 import * as actions from '../+state/es-shell.actions';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
   categories,
   MeasureUnit,
@@ -115,6 +116,9 @@ describe('ESEffects', () => {
     noContent: false
   };
 
+  const error = 'Error';
+  const warning = 'Warning';
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -197,12 +201,12 @@ describe('ESEffects', () => {
     const service = TestBed.get(DataAccessMsdsService);
 
     spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
-      cold('#', {}, 'Error')
+      cold('#', {}, error)
     );
 
     expect(esEffects.loadManufacturers$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: 'Error' })
+        a: actions.displayError({ newError: error })
       })
     );
   });
@@ -328,11 +332,11 @@ describe('ESEffects', () => {
 
     const service = TestBed.get(UtilsService);
     spyOn(service, 'getSelectableProperties').and.returnValue(
-      cold('#', {}, 'Error')
+      cold('#', {}, error)
     );
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
-      hot('-(a|)', { a: actions.displayError({ newError: 'Error' }) })
+      hot('-(a|)', { a: actions.displayError({ newError: error }) })
     );
   });
 
@@ -370,10 +374,10 @@ describe('ESEffects', () => {
     });
 
     const service = TestBed.get(FiltersService);
-    spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, 'Error'));
+    spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadFittings$).toBeObservable(
-      hot('-(a|)', { a: actions.displayError({ newError: 'Error' }) })
+      hot('-(a|)', { a: actions.displayError({ newError: error }) })
     );
   });
 
@@ -415,23 +419,22 @@ describe('ESEffects', () => {
 
     const service = TestBed.get(DataAccessMsdsService);
 
-    spyOn(service, 'getProductById').and.returnValue(cold('#', {}, 'Error'));
+    spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadEditComponent$).toBeObservable(
       hot('-(a|)', {
-        a: actions.loadToBeEditedComponentFail({ error: 'Error' })
+        a: actions.loadToBeEditedComponentFail({
+          errorObject: error,
+          errorType: errorUtil.errorType
+        })
       })
     );
   });
   using
-    .cases(
-      [
-        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
-        { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
-      ],
-      [[], null],
-      [null, null]
-    )
+    .cases([
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
+    ])
     .it('loadEditComponent$', (product, editComponent) => {
       actions$ = hot('-a', {
         a: actions.loadToBeEditedComponent({
@@ -440,7 +443,9 @@ describe('ESEffects', () => {
       });
 
       const service = TestBed.get(DataAccessMsdsService);
+      const utilService = TestBed.get(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
 
       expect(esEffects.loadEditComponent$).toBeObservable(
         hot('-a', {
@@ -451,23 +456,71 @@ describe('ESEffects', () => {
       );
     });
 
-  it('loadEditComponentFail$', () => {
-    actions$ = hot('a', {
-      a: actions.loadToBeEditedComponentFail({ error: 'Error' })
+  using
+    .cases([null], [undefined])
+    .it('loadEditComponentNullOrUndefined$', product => {
+      actions$ = hot('-a', {
+        a: actions.loadToBeEditedComponent({
+          id: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        })
+      });
+
+      const service = TestBed.get(DataAccessMsdsService);
+      const utilService = TestBed.get(UtilsService);
+      spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
+
+      expect(esEffects.loadEditComponent$).toBeObservable(
+        hot('-a', {
+          a: actions.loadToBeEditedComponentFail({
+            errorObject: errorUtil.wrongEditComponent,
+            errorType: errorUtil.warningType
+          })
+        })
+      );
     });
 
-    expect(esEffects.loadEditComponentFail$).toBeObservable(
-      hot('a', {
-        a: actions.displayError({
-          newError: 'Error'
+  using
+    .cases(
+      [
+        actions.loadToBeEditedComponentFail({
+          errorObject: error,
+          errorType: errorUtil.errorType
+        }),
+        actions.displayError({
+          newError: error
         })
-      })
-    );
-  });
+      ],
+      [
+        actions.loadToBeEditedComponentFail({
+          errorObject: { name: warning, type: errorUtil.warningType },
+          errorType: errorUtil.warningType
+        }),
+        actions.displayWarning({
+          newWarning: { name: warning, type: errorUtil.warningType }
+        })
+      ]
+    )
+    .it('loadEditComponentFailError$', (action, expectedAction) => {
+      actions$ = hot('a', {
+        a: action
+      });
+
+      expect(esEffects.loadEditComponentFail$).toBeObservable(
+        hot('a', {
+          a: expectedAction
+        })
+      );
+    });
   using
     .cases(
       [actions.loadToBeEditedComponentSuccess({ editComponent: null })],
-      [actions.loadToBeEditedComponentFail({ error: {} })]
+      [
+        actions.loadToBeEditedComponentFail({
+          errorObject: {},
+          errorType: errorUtil.errorType
+        })
+      ]
     )
     .it('initializeFilters$', action => {
       actions$ = hot('-a', {

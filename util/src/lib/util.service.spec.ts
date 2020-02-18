@@ -4,13 +4,14 @@
 
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { cold } from '@nrwl/nx/testing';
+import { cold, hot } from '@nrwl/nx/testing';
 import { using } from 'jasmine-test-cases';
 import { MeasureUnit } from './measure-unit';
 
 import { UtilsService } from './utils-service';
 import { UtilServiceMocks } from './util.service.mocks';
 import { SelectableItem } from './selectable-item';
+import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 
 describe('UtilsService', () => {
   let utilService: UtilsService;
@@ -111,5 +112,135 @@ describe('UtilsService', () => {
       );
 
       expect(result).toEqual(expectedResult);
+    });
+
+  using
+    .cases([null], [undefined])
+    .it('getValidComponent pipe editComponent', editComponent => {
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        cold('|')
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent],
+      [UtilServiceMocks.bendComponent, null]
+    )
+    .it('getValidComponent pipe', (editComponent, expectedResult) => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('flowpath');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(b|)', { b: { name: 'Steel' } })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('(a|)', { a: expectedResult })
+      );
+    });
+
+  using
+    .cases([null], [undefined])
+    .it('getValidComponent no editComponent', editComponent => {
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        cold('|')
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.couplingComponent, UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent, null]
+    )
+    .it('getValidComponent fitting', (editComponent, expectedResult) => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(b|)', { b: { name: 'Steel' } })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('(a|)', { a: expectedResult })
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
+    )
+    .it('getValidComponent null ProductLine', editComponent => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(a|)', { a: null })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('(a|)', { a: null })
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
+    )
+    .it('getValidComponent error ProductLine', editComponent => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('(a|)', { a: { name: 'Unspecified' } }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('#')
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('#')
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
+    )
+    .it('getValidComponent null Manufacturer', editComponent => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('(a|)', { a: null }));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(a|)', { a: { name: 'Steel' } })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('(a|)', { a: null })
+      );
+    });
+
+  using
+    .cases(
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
+    )
+    .it('getValidComponent error ProductLine', editComponent => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
+      spyOn(
+        (utilService as any).service,
+        'getManufacturerById'
+      ).and.returnValue(cold('#'));
+      spyOn((utilService as any).service, 'getProductLineById').and.returnValue(
+        cold('(a|)', { a: { name: 'Steel' } })
+      );
+      expect(utilService.getValidEditComponent(editComponent)).toBeObservable(
+        hot('#')
+      );
     });
 });

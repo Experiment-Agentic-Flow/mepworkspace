@@ -517,7 +517,7 @@ export class TreeViewComponentMocks {
     ];
   }
 
-  static get storeData() {
+  static get storeData(): Manufacturer[] {
     return [
       {
         id: '3',
@@ -530,7 +530,9 @@ export class TreeViewComponentMocks {
             tags: 'mock'
           },
           TreeViewComponentMocks.productLine
-        ]
+        ],
+        categories: new Set([]),
+        disabled: false
       },
       {
         id: '2',
@@ -555,12 +557,16 @@ export class TreeViewComponentMocks {
             name: 'anotherMock',
             tags: 'mock'
           }
-        ]
+        ],
+        categories: new Set([]),
+        disabled: false
       },
       {
         id: '4',
         name: 'Copper',
-        productLineList: []
+        productLineList: [],
+        categories: new Set([]),
+        disabled: false
       },
       {
         ...TreeViewComponentMocks.filterItem,
@@ -571,7 +577,9 @@ export class TreeViewComponentMocks {
             name: 'anotherMock',
             tags: 'mock'
           }
-        ]
+        ],
+        categories: new Set([]),
+        disabled: false
       }
     ];
   }

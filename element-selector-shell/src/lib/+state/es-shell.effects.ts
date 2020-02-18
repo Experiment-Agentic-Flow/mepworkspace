@@ -13,7 +13,14 @@ import {
 } from '@contentselectorworkspacenew/es/util';
 import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
+import {
+  switchMap,
+  map,
+  withLatestFrom,
+  catchError,
+  flatMap
+} from 'rxjs/operators';
 
 import { FiltersService } from '../filters/filters.service';
 
@@ -208,18 +215,31 @@ export class ESEffects {
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponent),
       withLatestFrom(this.store$.select(store => store.EditComponent)),
-      switchMap(([action, store]) =>
+      switchMap(([action]) =>
         this.dataService.getProductById(action.id).pipe(
+          // based on edited component properties, we make additional request to validate this component
+          flatMap(result => this.utilService.getValidEditComponent(result)),
           map(editComponentQueryResult =>
-            editComponentQueryResult && editComponentQueryResult.length !== 0
+            editComponentQueryResult
               ? actions.loadToBeEditedComponentSuccess({
                   editComponent: editComponentQueryResult
                 })
-              : actions.loadToBeEditedComponentSuccess({ editComponent: null })
+              : // we show a warning, if the component is invalid
+                actions.loadToBeEditedComponentFail({
+                  errorObject: errorUtil.wrongEditComponent,
+                  errorType: errorUtil.warningType
+                })
           )
         )
       ),
-      catchError(err => of(actions.loadToBeEditedComponentFail({ error: err })))
+      catchError(err =>
+        of(
+          actions.loadToBeEditedComponentFail({
+            errorObject: err,
+            errorType: errorUtil.errorType
+          })
+        )
+      )
     )
   );
 
@@ -227,10 +247,13 @@ export class ESEffects {
    * Load edit component fail effect
    */
   loadEditComponentFail$ = createEffect(() =>
+    // load edit component fail is caused by a http error or an invalidation
     this.actions$.pipe(
       ofType(actions.loadToBeEditedComponentFail),
       map(action => {
-        return actions.displayError({ newError: action.error });
+        return action.errorType === errorUtil.warningType
+          ? actions.displayWarning({ newWarning: action.errorObject })
+          : actions.displayError({ newError: action.errorObject });
       })
     )
   );
