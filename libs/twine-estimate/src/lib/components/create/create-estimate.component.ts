@@ -17,7 +17,7 @@ export class CreateEstimateComponent {
   consts = {
     name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
   };
-
+ 
   name: TextInputLogic = new TextInputLogic();
   // Uncomment when ready
   size: TextInputLogic = new TextInputLogic(/*TextInputLogicMode.FloatingPoint*/);
@@ -80,6 +80,10 @@ export class CreateEstimateComponent {
 
   get toolTipEstimateName() {
     return this.name.hasValue ? this.name.value : "";
+  }
+
+  get toolTipProjectSize() {
+    return this.size.hasValue ? this.size.value : "";
   }
 
   get okDisabled() {
