@@ -291,17 +291,6 @@ export class ProductHelper {
     return entity;
   }
 
-  static getManufacturerNameById(
-    manufacturerList: Manufacturer[],
-    manufactrerId: string
-  ): string {
-    if (manufacturerList && manufacturerList.length > 0) {
-      const manufacturer = manufacturerList.find(e => e.id === manufactrerId);
-      return manufacturer ? manufacturer.name : this.noPropValue;
-    }
-    return this.noPropValue;
-  }
-
   private static parseTemperatureRange(entity: util.Product): string {
     return entity.minimumMediumTemperature !== this.unknown &&
       entity.maximumMediumTemperature !== this.unknown

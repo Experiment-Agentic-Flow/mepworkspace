@@ -40,7 +40,6 @@ export class ProductListComponent implements OnInit {
   manufacturersList = new Array<Manufacturer>();
 
   customStore: CustomStore;
-
   isPumpSelector = false;
   selectedRowItem: any;
 
@@ -48,15 +47,16 @@ export class ProductListComponent implements OnInit {
   selectedManufacturers: string[];
   selectedDiameter: number;
   searchedWord: string;
-  editProduct: Product;
 
   showLoadingScreen = false;
-  firstTimeEdit = true;
-
   properties: {
     propertyName: string;
     productProperty: string;
   }[];
+
+  // it will be transmitted by reference
+  private firstTimeEditProperty = { firstTimeEdit: true };
+  private editProduct: Product;
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
@@ -89,15 +89,7 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getEditProduct))
       .subscribe(product => {
         // This will be romved when the selected product will be at correct position
-        if (product) {
-          this.editProduct = {
-            ...product,
-            manufacturerName: ProductHelper.getManufacturerNameById(
-              this.manufacturersList,
-              product.manufacturerId
-            )
-          };
-        }
+        this.editProduct = product;
 
         if (this.manufacturersList && this.manufacturersList.length > 0) {
           this.getEntities();
@@ -141,20 +133,60 @@ export class ProductListComponent implements OnInit {
   }
 
   /**
-   * Preselect first Element in Edit Mode
+   * Preselect element in UI for Edit Mode
+   * @param event:any
    */
-  preselectFirstElementInEditMode() {
+  preselectElementInEditMode(event: any) {
     if (
-      this.editProduct &&
-      this.firstTimeEdit &&
-      this.dataGrid &&
-      this.dataGrid.instance
+      !this.editProduct ||
+      !this.firstTimeEditProperty.firstTimeEdit ||
+      !event ||
+      !event.component
     ) {
-      this.selectedRowItem = this.dataGrid.instance.getRowElement(0)[0]; // this function return first row from data grid
-      this.selectedRowItem.classList.add(util.selectedItemCss);
-      this.dispatchSelectedElement(this.editProduct);
-      this.firstTimeEdit = false;
+      return;
     }
+
+    // get edit element from data grid
+    const editProductIndex = event.component.getRowIndexByKey(
+      this.editProduct.id
+    );
+    const preselectedRow = event.component.getRowElement(editProductIndex);
+
+    if (!preselectedRow || !preselectedRow[0]) {
+      return;
+    }
+
+    // add selectedItemCss class for preselect row
+    this.selectedRowItem = preselectedRow[0];
+    this.selectedRowItem.classList.add(util.selectedItemCss);
+
+    this.firstTimeEditProperty.firstTimeEdit = false;
+
+    const middleAditionalIndex = Math.floor(
+      (this.isPumpSelector
+        ? this.pumpLoadingElementNumber
+        : this.valveLoadingElementNumber) / 2
+    );
+
+    // dispacth the selected element
+    this.dispatchSelectedElement(this.editProduct);
+
+    if (editProductIndex <= middleAditionalIndex) {
+      return;
+    }
+
+    // TODO: We need to remove setTimeout
+    // the visual scroll is affected by visibility property from dx-data-grid
+    setTimeout(() => {
+      const preselectedRowToScroll = event.component.getRowElement(
+        editProductIndex + middleAditionalIndex
+      );
+      if (preselectedRowToScroll) {
+        event.component.getScrollable().scrollToElement(preselectedRowToScroll);
+      } else {
+        event.component.getScrollable().scrollToElement(preselectedRow);
+      }
+    }, 10);
   }
 
   /**
@@ -174,10 +206,9 @@ export class ProductListComponent implements OnInit {
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
       const enableToLoadProducts =
-        !UserConfig.TrimbleIdForEdit ||
-        !this.firstTimeEdit ||
+        !this.firstTimeEditProperty.firstTimeEdit ||
         !this.editProduct ||
-        (this.firstTimeEdit &&
+        (this.firstTimeEditProperty.firstTimeEdit &&
           this.editProduct &&
           store.selectedDiameter !== undefined);
 
@@ -190,7 +221,8 @@ export class ProductListComponent implements OnInit {
           store.searchedWord,
           this.manufacturersList,
           this.editProduct,
-          this.firstTimeEdit,
+          this.firstTimeEditProperty,
+          this.getParsedProducts,
           true
         );
         if (this.dataGrid && this.dataGrid.instance) {
@@ -210,53 +242,107 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: string,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    editProduct: Product,
-    firstTimeEdit: boolean,
+    editProd: Product,
+    firstTimeEditProperty: any,
+    getParsedProducts: any,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
-      load() {
-        return dataService
-          .getProductListWithPagination(
+      key: 'id',
+      async load() {
+        let entities = new Array<Product>();
+        if (editProd && firstTimeEditProperty.firstTimeEdit) {
+          let index = -1;
+          let isNextPage = true;
+          while (index < 0 && isNextPage) {
+            const result = await getParsedProducts(
+              dataService,
+              selectedCategory,
+              selectedManufacturers,
+              selectedDiameter,
+              searchedWord,
+              manufacturersList,
+              resetPage
+            );
+
+            if (result && result.entitiesResulted.length > 0) {
+              index = result.entitiesResulted.findIndex(
+                (entity: util.Product) => {
+                  return entity.id === editProd.id;
+                }
+              );
+            }
+            isNextPage = !!result.isNextPage;
+            entities = entities.concat(result.entitiesResulted);
+
+            resetPage = false;
+          }
+        } else {
+          const result = await getParsedProducts(
+            dataService,
             selectedCategory,
             selectedManufacturers,
             selectedDiameter,
             searchedWord,
+            manufacturersList,
             resetPage
-          )
-          .toPromise()
-          .then(productsQueryResults => {
-            resetPage = false;
-            let entities = new Array<Product>();
-            if (editProduct && firstTimeEdit) {
-              entities.push(editProduct);
-            }
-            if (
-              productsQueryResults &&
-              productsQueryResults.data &&
-              productsQueryResults.data.length > 0
-            ) {
-              // This will be romved when the selected product will be at correct position
-              entities = entities.concat(
-                ProductHelper.parseEntities(
-                  productsQueryResults.data,
-                  manufacturersList,
-                  dataService
-                )
-              );
-            }
-            store.dispatch(
-              fromPSShellAction.loadProductsSuccess({
-                lastLoadedProducts: entities
-              })
-            );
-            return entities;
+          );
+
+          entities = entities.concat(result.entitiesResulted);
+          resetPage = false;
+        }
+        store.dispatch(
+          fromPSShellAction.loadProductsSuccess({
+            lastLoadedProducts: entities
           })
-          .catch(error => {
-            store.dispatch(fromPSShellAction.displayError({ newError: error }));
-          });
+        );
+        return entities;
       }
     });
+  }
+
+  /**
+   * Get parsed products
+   * @param dataService :DataAccessMsdsService[]
+   * @param selectedCategory: string[]
+   * @param selectedManufacturers: string[]
+   * @param selectedDiameter: number
+   * @param searchedWord: string
+   * @param manufacturersList: Manufacturer[]
+   * @param resetPage: boolean
+   * @returns  Promise<{ entitiesResulted: Array<util.Product>; isNextPage: boolean }>
+   */
+  private async getParsedProducts(
+    dataService: DataAccessMsdsService,
+    selectedCategory: string[],
+    selectedManufacturers: string[],
+    selectedDiameter: string,
+    searchedWord: string,
+    manufacturersList: Manufacturer[],
+    resetPage: boolean
+  ): Promise<{ entitiesResulted: Array<util.Product>; isNextPage: boolean }> {
+    let isNextPage = false;
+    const result = await dataService
+      .getProductListWithPagination(
+        selectedCategory,
+        selectedManufacturers,
+        selectedDiameter,
+        searchedWord,
+        resetPage
+      )
+      .toPromise();
+
+    let entitiesResulted = new Array<util.Product>();
+    if (result && result.data && result.data.length > 0) {
+      entitiesResulted = ProductHelper.parseEntities(
+        result.data,
+        manufacturersList,
+        dataService
+      );
+
+      isNextPage = !!result.pageToken;
+    }
+    return { entitiesResulted, isNextPage };
   }
 }
