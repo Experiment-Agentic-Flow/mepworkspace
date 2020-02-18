@@ -33,8 +33,8 @@ export class EstimateService {
   add(value: CreateEstimateDto): Observable<EstimateDto> {
     const dto = {
       'name': value.name,
+      'estimatorName': value.userName,
       'customPayload': `{'projectSize': '${value.size}', 'unitId': '${value.unitId}}'`
-      // TODO: estimator
     };
     return this.client.post<EstimateDto>(this.apiUri, dto, { headers: this.getHeaders });
   }
@@ -43,5 +43,6 @@ export class EstimateService {
     return this.client.delete<boolean>(this.apiUri + id, { headers: this.getHeaders });
   }
 
+  // TODO: Update
   // TODO: Restore?
 }
