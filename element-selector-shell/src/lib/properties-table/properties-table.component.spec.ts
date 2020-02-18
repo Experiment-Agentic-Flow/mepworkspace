@@ -107,6 +107,12 @@ describe('PropertiesTableComponent', () => {
     editComponent: { id: '2ed9d27e-f4e1-4c5f-b7ed-495bcb45d344' }
   };
 
+  const property: Property = {
+    propertyName: 'Type',
+    searchMode: 'contains',
+    translationKey: 'type'
+  };
+
   const mockedState = {
     Error: {
       error: newValue
@@ -264,12 +270,12 @@ describe('PropertiesTableComponent', () => {
   it('test preselect element edit mode - initial preselection false', () => {
     const event = {};
 
-    const property = new Property();
+    const emptyProperty = new Property();
     const propertyIndex = 0;
 
     (component as any).initialPreselection = false;
 
-    component.preselectElement(event, property, propertyIndex);
+    component.preselectElement(event, emptyProperty, propertyIndex);
 
     expect((component as any).initialPreselection).toBe(false);
     expect((component as any).countPreselect).toBe(0);
@@ -307,11 +313,6 @@ describe('PropertiesTableComponent', () => {
           }
         };
 
-        const property: Property = {
-          propertyName: 'Type',
-          searchMode: 'contains',
-          translationKey: 'type'
-        };
         const propertyIndex = 0;
 
         (component as any).initialPreselection = true;
@@ -352,11 +353,7 @@ describe('PropertiesTableComponent', () => {
           }
         }
       };
-      const property: Property = {
-        propertyName: 'Type',
-        searchMode: 'contains',
-        translationKey: 'type'
-      };
+
       const propertyIndex = 0;
 
       spyOn(
@@ -389,15 +386,14 @@ describe('PropertiesTableComponent', () => {
         const event = {
           itemData: PropertiesTableComponentMocks.itemMock
         };
-        const prop: Property = { propertyName: 'Type' };
         const propertyIndex = 1;
         spyOn(window, 'clearTimeout');
 
-        (component as any).selectDeselectEvent(event, prop, propertyIndex);
+        (component as any).selectDeselectEvent(event, property, propertyIndex);
 
         expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
           event.itemData,
-          prop.propertyName,
+          property.propertyName,
           propertyIndex
         );
         expect(window.clearTimeout).toHaveBeenCalledTimes(
@@ -408,6 +404,7 @@ describe('PropertiesTableComponent', () => {
 
   it('test reset data and Trimble id', () => {
     spyOn((component as any).storeTrimbleId, 'dispatch');
+
     component.resetDataAndTrimbleId();
 
     expect(component.selectedItems).toEqual([]);
@@ -428,7 +425,9 @@ describe('PropertiesTableComponent', () => {
       (selectableProps, propName, expectedResult) => {
         component.selectableProperties = selectableProps;
         spyOn(component, 'noPropertiesContent').and.callThrough();
+
         const result = component.noPropertiesContent(propName);
+
         expect(component.noPropertiesContent).toHaveBeenCalled();
         expect(result).toEqual(expectedResult);
       }
@@ -442,9 +441,8 @@ describe('PropertiesTableComponent', () => {
     )
     .it('test TextBox value changed event', (event, expectedIsDeselection) => {
       component.isDeselection = true;
-      const prop = 'Type';
 
-      component.onTxtBoxChange(event, prop);
+      component.onTxtBoxChange(event);
 
       expect(component.isDeselection).toEqual(expectedIsDeselection);
     });
@@ -512,9 +510,11 @@ describe('PropertiesTableComponent', () => {
         new DxListTestDoubleComponent(),
         new DxListTestDoubleComponent()
       ]);
+
       spyOnProperty(component, 'DxListComponents', 'get').and.returnValue(
         dxListComponentsMock
       );
+
       const result = (component as any).getListComponent(index);
 
       expect(result).toEqual(expectedResult);
@@ -538,12 +538,11 @@ describe('PropertiesTableComponent', () => {
   it('test if selection is removed empty event', () => {
     spyOn(component as any, 'selectDeselectElement');
     spyOn(component as any, 'passFocus');
-    const propName = 'Type';
     const event = {};
 
-    component.onRemove(event, propName, 0);
+    component.onRemove(event, property.propertyName, 0);
 
-    expect(component.searchValuesMap[propName]).toBe(undefined);
+    expect(component.searchValuesMap[property.propertyName]).toBe(undefined);
     expect(component.passFocus).toHaveBeenCalledTimes(0);
   });
 
@@ -557,18 +556,19 @@ describe('PropertiesTableComponent', () => {
       spyOn(component as any, 'passFocus');
       (component as any).selectedItems =
         PropertiesTableComponentMocks.selectedItemInList;
-      const propName = 'Type';
 
-      component.onRemove(event, propName, 0);
+      component.onRemove(event, property.propertyName, 0);
 
       expect((component as any).selectDeselectElement).toHaveBeenCalledWith(
         component.selectedItems.find(
-          selectedItem => selectedItem.property === propName
+          selectedItem => selectedItem.property === property.propertyName
         ).selectedValue,
-        propName,
+        property.propertyName,
         0
       );
-      expect(component.searchValuesMap[propName]).toEqual(event.value);
+      expect(component.searchValuesMap[property.propertyName]).toEqual(
+        event.value
+      );
       expect(component.passFocus).toHaveBeenCalledTimes(
         event.event.type === 'keyup' ? 1 : 0
       );
@@ -720,7 +720,6 @@ describe('PropertiesTableComponent', () => {
       ) => {
         component.selectedItem = undefined;
         component.searchValuesMap = {};
-        const propertyName = 'Type';
         const propertyIndex = 0;
 
         spyOn(component as any, 'clearPreviousFilters');
@@ -731,7 +730,7 @@ describe('PropertiesTableComponent', () => {
 
         (component as any).selectDeselectElement(
           selectedItem,
-          propertyName,
+          property.propertyName,
           propertyIndex
         );
 
@@ -760,8 +759,8 @@ describe('PropertiesTableComponent', () => {
             selectedItemExpectedPropertyName
           );
         }
-        if (expectedSearchValuesMap[propertyName]) {
-          expect(component.searchValuesMap[propertyName]).toBe(
+        if (expectedSearchValuesMap[property.propertyName]) {
+          expect(component.searchValuesMap[property.propertyName]).toBe(
             expectedSearchValuesMap
           );
         }
@@ -968,7 +967,9 @@ describe('PropertiesTableComponent', () => {
       (selectedItems, expectedShouldSearchAppearResult) => {
         component.selectedItems = selectedItems;
 
-        const shouldSearchAppearResult = component.shouldSearchAppear('Type');
+        const shouldSearchAppearResult = component.shouldSearchAppear(
+          property.propertyName
+        );
 
         expect(shouldSearchAppearResult).toBe(expectedShouldSearchAppearResult);
       }
@@ -994,7 +995,9 @@ describe('PropertiesTableComponent', () => {
       (selectedItems, expectedGetSelectedValueResult) => {
         component.selectedItems = selectedItems;
 
-        const getSelectedValueResult = component.getSelectedValue('Type');
+        const getSelectedValueResult = component.getSelectedValue(
+          property.propertyName
+        );
 
         expect(getSelectedValueResult).toBe(expectedGetSelectedValueResult);
       }
