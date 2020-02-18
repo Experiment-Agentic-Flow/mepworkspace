@@ -128,44 +128,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        },
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'BEND',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        },
-        null
-      ]
+      [UtilServiceMocks.pipeComponent, UtilServiceMocks.pipeComponent],
+      [UtilServiceMocks.bendComponent, null]
     )
     .it('getValidComponent pipe', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('flowpath');
@@ -191,44 +155,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        },
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        },
-        null
-      ]
+      [UtilServiceMocks.couplingComponent, UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent, null]
     )
     .it('getValidComponent fitting', (editComponent, expectedResult) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
@@ -246,32 +174,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ]
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
     )
     .it('getValidComponent null ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
@@ -289,32 +193,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ]
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
     )
     .it('getValidComponent error ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
@@ -332,32 +212,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ]
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
     )
     .it('getValidComponent null Manufacturer', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');
@@ -375,32 +231,8 @@ describe('UtilsService', () => {
 
   using
     .cases(
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'COUPLING',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ],
-      [
-        {
-          attributeSets: {
-            item: {
-              data: {
-                category: 'FLOWPATH',
-                manufacturer: 'manufacturerId',
-                productLine: 'productLineId'
-              }
-            }
-          }
-        }
-      ]
+      [UtilServiceMocks.couplingComponent],
+      [UtilServiceMocks.pipeComponent]
     )
     .it('getValidComponent error ProductLine', editComponent => {
       spyOnProperty(UserConfig, 'Category').and.returnValue('coupling');

@@ -67,6 +67,48 @@ export class UtilServiceMocks {
     ];
   }
 
+  static get pipeComponent() {
+    return {
+      attributeSets: {
+        item: {
+          data: {
+            category: 'FLOWPATH',
+            manufacturer: 'manufacturerId',
+            productLine: 'productLineId'
+          }
+        }
+      }
+    };
+  }
+
+  static get bendComponent() {
+    return {
+      attributeSets: {
+        item: {
+          data: {
+            category: 'BEND',
+            manufacturer: 'manufacturerId',
+            productLine: 'productLineId'
+          }
+        }
+      }
+    };
+  }
+
+  static get couplingComponent() {
+    return {
+      attributeSets: {
+        item: {
+          data: {
+            category: 'COUPLING',
+            manufacturer: 'manufacturerId',
+            productLine: 'productLineId'
+          }
+        }
+      }
+    };
+  }
+
   static get components() {
     return [
       {
