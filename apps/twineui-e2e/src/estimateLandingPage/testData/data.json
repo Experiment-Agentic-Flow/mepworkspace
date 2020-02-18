@@ -12,6 +12,10 @@
 
   "snackbarText": {
     "delete": "Estimate successfully deleted"
+  },
+
+  "titles": {
+    "pageTitle": "ESTIMATES" 
   }
 
 }
