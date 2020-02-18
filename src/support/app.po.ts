@@ -168,21 +168,17 @@ export class AppPage {
   }
 
   getGenericProductLine() {
-    return this.getTreeViewItem()
-      .get(0);
+    return this.getTreeViewItem().get(0);
   }
 
   getCopperProductLine() {
-    return this.getTreeViewItem()
-      .get(1);
+    return this.getTreeViewItem().get(1);
   }
 
   async softSelectionFlow(dxListItem: string, wantedItem: number) {
-    await this.getGenericProductLine()
-      .click();      
+    await this.getGenericProductLine().click();
 
-    await this.getCopperProductLine()
-      .click();
+    await this.getCopperProductLine().click();
 
     await this.getSelectablePropertiesById(0)
       .all(by.className(dxListItem))
@@ -195,14 +191,12 @@ export class AppPage {
       .click();
   }
 
-   getManufacturer(selectedNumer: number) {
-    return this.getTreeViewItem()
-      .get(selectedNumer)
+  getManufacturer(selectedNumer: number) {
+    return this.getTreeViewItem().get(selectedNumer);
   }
 
   getItem(selectedNumber: number) {
-    return this.getItems()
-      .get(selectedNumber)
+    return this.getItems().get(selectedNumber);
   }
 
   getItemFromPropertiesTableList(
@@ -212,7 +206,7 @@ export class AppPage {
   ) {
     return this.getSelectablePropertiesById(selectedNumber)
       .all(by.className(dxListItem))
-      .get(wantedItem)
+      .get(wantedItem);
   }
 
   async selectFirstItemOfEveryPickbox() {
