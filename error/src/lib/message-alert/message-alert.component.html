@@ -31,26 +31,27 @@
       &times;
     </button>
   </div>
-
-  <div
-    *ngIf="keyWarning"
-    class="alert alert-dismissible"
-    [ngClass]="warningType"
-    role="alert"
-  >
-    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
-    <div class="text-message">
-      <span>{{ t(warningName + '.message') }}</span>
-    </div>
-    <button
-      id="alertWarningButton"
-      type="button"
-      class="close"
-      aria-label="Close"
-      aria-hidden="true"
-      (click)="closeWarning()"
+  <div class="warning-container">
+    <div
+      *ngFor="let warning of keyWarning | keyvalue"
+      class="alert alert-dismissible"
+      [ngClass]="warning.value.type"
+      role="alert"
     >
-      &times;
-    </button>
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <div class="text-message">
+        <span>{{ t(warning.value.name + '.message') }}</span>
+      </div>
+      <button
+        id="alertWarningButton"
+        type="button"
+        class="close"
+        aria-label="Close"
+        aria-hidden="true"
+        (click)="closeWarning(warning.key)"
+      >
+        &times;
+      </button>
+    </div>
   </div>
 </ng-container>
