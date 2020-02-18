@@ -17,6 +17,8 @@ describe('ErrorHandlerComponent', () => {
   let translateService: TranslocoService;
   let errorService: ErrorHandlerService;
 
+  const noDataWarning = { name: 'noData', type: 'warning' };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, HttpClientTestingModule],
@@ -132,16 +134,16 @@ describe('ErrorHandlerComponent', () => {
     .cases(
       [
         {
-          warning: { name: 'noData', type: 'warning' },
+          warning: noDataWarning,
           close: false
         },
         {},
-        { noData: { name: 'noData', type: 'warning' } },
+        { noData: noDataWarning },
         0
       ],
       [
         {
-          warning: { name: 'noData', type: 'warning' },
+          warning: noDataWarning,
           close: true
         },
         {},
@@ -150,7 +152,7 @@ describe('ErrorHandlerComponent', () => {
       ],
       [
         {
-          warning: { name: 'noData', type: 'warning' },
+          warning: noDataWarning,
           close: true
         },
         undefined,
@@ -159,20 +161,20 @@ describe('ErrorHandlerComponent', () => {
       ],
       [
         {
-          warning: { name: 'noData', type: 'warning' },
+          warning: noDataWarning,
           close: true
         },
-        { noData: { name: 'noData', type: 'warning' } },
+        { noData: noDataWarning },
         {},
         1
       ],
       [
         {
-          warning: { name: 'noData', type: 'warning' },
+          warning: noDataWarning,
           close: false
         },
-        { noData: { name: 'noData', type: 'warning' } },
-        { noData: { name: 'noData', type: 'warning' } },
+        { noData: noDataWarning },
+        { noData: noDataWarning },
         0
       ]
     )
