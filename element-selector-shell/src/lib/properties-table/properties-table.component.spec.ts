@@ -288,33 +288,23 @@ describe('PropertiesTableComponent', () => {
       [undefined, undefined],
       [null, null],
       [[], []],
-      [[PropertiesTableComponentMocks.testValuesForEditProperties[0]], []],
+      [[PropertiesTableComponentMocks.valuesForEditProperties[0]], []],
       [
-        PropertiesTableComponentMocks.testValuesForEditProperties,
-        [PropertiesTableComponentMocks.testValuesForEditProperties[1]]
+        PropertiesTableComponentMocks.valuesForEditProperties,
+        [PropertiesTableComponentMocks.valuesForEditProperties[1]]
       ],
       [
-        PropertiesTableComponentMocks.testValuesForEditProperties,
-        PropertiesTableComponentMocks.testValuesForEditProperties
+        PropertiesTableComponentMocks.valuesForEditProperties,
+        PropertiesTableComponentMocks.valuesForEditProperties
       ]
     )
     .it(
       'test preselect element edit mode - initial preselection no data in component',
       (dataSource, items) => {
-        const event = {
-          component: {
-            option(prop: string) {
-              if (prop === 'items') {
-                return items;
-              }
-              return dataSource;
-            },
-            scrollTo(index: number) {
-              return;
-            }
-          }
-        };
-
+        const event = PropertiesTableComponentMocks.getEventForPreselection(
+          items,
+          dataSource
+        );
         const propertyIndex = 0;
 
         (component as any).initialPreselection = true;
@@ -328,41 +318,25 @@ describe('PropertiesTableComponent', () => {
 
   using
     .cases(
-      [PropertiesTableComponentMocks.testValuesForEditProperties, 0],
+      [PropertiesTableComponentMocks.valuesForEditProperties, 0],
       [
-        PropertiesTableComponentMocks.testValuesForEditPropertiesWithoutSelectedValue,
+        PropertiesTableComponentMocks.valuesForEditPropertiesWithoutSelectedValue,
         0
       ],
-      [PropertiesTableComponentMocks.testValuesForEditProperties, 1]
+      [PropertiesTableComponentMocks.valuesForEditProperties, 1]
     )
     .it('test preselect element edit mode', (renderedItems, countPreselect) => {
-      const event = {
-        component: {
-          option(prop: string) {
-            if (prop === 'items') {
-              return renderedItems;
-            }
-            return PropertiesTableComponentMocks.testValuesForEditProperties;
-          },
-          scrollTo(index: number) {
-            return;
-          },
-          selectItem(index: number) {
-            return;
-          },
-          scrollToItem(index: number) {
-            return;
-          }
-        }
-      };
-
+      const event = PropertiesTableComponentMocks.getEventForPreselection(
+        renderedItems,
+        PropertiesTableComponentMocks.valuesForEditProperties
+      );
       const propertyIndex = 0;
 
       spyOn(
         (component as any).utilService,
         'populatePropertySet'
       ).and.returnValue(
-        PropertiesTableComponentMocks.testValueForSelectableProp[
+        PropertiesTableComponentMocks.valueForSelectableProp[
           property.propertyName
         ]
       );
@@ -370,12 +344,14 @@ describe('PropertiesTableComponent', () => {
 
       (component as any).initialPreselection = true;
       (component as any).countPreselect = countPreselect;
+
       component.preselectElement(event, property, propertyIndex);
 
       expect(
         (component as any).utilService.populatePropertySet
       ).toHaveBeenCalledTimes(1);
       expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(1);
+      expect((component as any).countPreselect).toBe(++countPreselect);
     });
 
   using

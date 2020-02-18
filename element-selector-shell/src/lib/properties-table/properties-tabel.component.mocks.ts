@@ -1362,7 +1362,7 @@ export class PropertiesTableComponentMocks {
   ];
 
   // mocks for edit mode
-  static readonly testValuesForEditProperties = [
+  static readonly valuesForEditProperties = [
     {
       disabled: false,
       displayValue: 'Brass coupling',
@@ -1381,7 +1381,7 @@ export class PropertiesTableComponentMocks {
     }
   ];
 
-  static readonly testValuesForEditPropertiesWithoutSelectedValue = [
+  static readonly valuesForEditPropertiesWithoutSelectedValue = [
     {
       disabled: false,
       displayValue: '3RS-15°',
@@ -1400,7 +1400,7 @@ export class PropertiesTableComponentMocks {
     }
   ];
 
-  static readonly testValueForSelectableProp = {
+  static readonly valueForSelectableProp = {
     Type: [
       {
         disabled: false,
@@ -1412,6 +1412,34 @@ export class PropertiesTableComponentMocks {
       }
     ]
   };
+
+  /**
+   * Gets event for preselection
+   * @param items test items
+   * @param datasource test datasource
+   * @returns event
+   */
+  static getEventForPreselection(items, datasource) {
+    return {
+      component: {
+        option(prop: string) {
+          if (prop === 'items') {
+            return items;
+          }
+          return datasource;
+        },
+        scrollTo(index: number) {
+          return;
+        },
+        selectItem(index: number) {
+          return;
+        },
+        scrollToItem(index: number) {
+          return;
+        }
+      }
+    };
+  }
 
   /**
    * Generates type
