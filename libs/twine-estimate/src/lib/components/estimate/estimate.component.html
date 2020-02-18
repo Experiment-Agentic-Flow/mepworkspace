@@ -1,7 +1,7 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header">
     <div class="row">
-      <div class="col p-4">
+      <div id="estimate-add-item-button" class="col p-4">
         <primary-button text="{{tl('addItems')}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
