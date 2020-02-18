@@ -8,6 +8,7 @@ import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.serv
 import { TranslocoService } from '@ngneat/transloco';
 import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'hcworkspace-create-estimate',
@@ -28,6 +29,7 @@ export class CreateEstimateComponent {
   unitEscapeKeyReverts: boolean = true;
 
   constructor(
+    authFacade: AuthFacade,
     private readonly router: Router,
     private readonly estimateService: EstimateService,
     private readonly unitService: UnitService,
@@ -40,10 +42,13 @@ export class CreateEstimateComponent {
     this.unitEscapeKeyReverts = true;
     this.unitLogic = new TextInputLogic();
     this.unitLogic.showError = false;
+
+    authFacade.userName$.subscribe(data => this.userName = data);
   }
 
   private untitled: string;
   private estimates: EstimateDto[] = [];
+  private userName: string;
 
   ngOnInit() {
     this.untitled = this.translation.translate('estimates.createEstimate.untitled');
@@ -97,7 +102,7 @@ export class CreateEstimateComponent {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
-    const createDto = new CreateEstimateDto(this.name.value, this.size.value, unit);
+    const createDto = new CreateEstimateDto(this.userName, this.name.value, this.size.value, unit);
     this.estimateService.add(createDto).subscribe(
       data => {
         this.router.navigate([`/estimates/${data.id}`]);

@@ -23,7 +23,7 @@ export class EstimatesComponent {
 
   menuItems: DropdownItem[] = [];
   estimates: EstimateDto[] = [];
-  sortColumn: string = nameof<EstimateDto>('lastModified');
+  sortColumn: string = nameof<EstimateDto>('modifiedDate');
   sortAscending: boolean = false;
   arrowIcon: string;
 
@@ -43,12 +43,20 @@ export class EstimatesComponent {
     //this.loadingEstimates.start();
 
     this.estimateService.get().subscribe(
-      data => this.estimates = data,
+      data => {
+        this.estimates = data;
+        this.estimates.forEach(es => {
+          if (es.modifiedDate == null) {
+            // New ones have no modifiedDate, so copy createdDate
+            es.modifiedDate = es.createdDate;
+          }
+        });
+        this.arrowIcon = this.fmtSortIcon();
+        this.sortByColumn();
+        //console.log("ngOnInit: Got estimates", this.estimates)
+      },
       error => console.log("Error getting estimates", error)
     );
-
-    this.arrowIcon = this.fmtSortIcon();
-    this.sortByColumn();
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
     // TODO: Rename item
@@ -84,18 +92,18 @@ export class EstimatesComponent {
           this.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
         }
         break;
-      case nameof<EstimateDto>('lastModifiedBy'):
+      case nameof<EstimateDto>('estimatorName'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => a.estimatorName.localeCompare(b.estimatorName));
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => b.estimatorName.localeCompare(a.estimatorName));
         }
         break;
-      case nameof<EstimateDto>('lastModified'):
+      case nameof<EstimateDto>('modifiedDate'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime()));
         } else {
-          this.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime()));
         }
         break;
     }
