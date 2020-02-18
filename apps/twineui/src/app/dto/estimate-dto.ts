@@ -1,5 +1,3 @@
-import { Guid } from "guid-typescript";
-
 // TODO: Move them to persist/vm?
 // Estimate View/input
 export class EstimateDto {
@@ -13,15 +11,7 @@ export class EstimateDto {
     lastModifiedBy: string;
     created: Date;
 
-    // These are for w/o real client
-    // TODO: Remove when ready
     isDeleted: boolean = false;
-    constructor(name: string, lastModifiedBy: string, lastModified: Date) {
-        this.id = Guid.create().toString();
-        this.name = name;
-        this.lastModifiedBy = lastModifiedBy;
-        this.lastModified = lastModified;
-    }
 }
 
 export class CreateEstimateDto {
