@@ -23,14 +23,16 @@ describe('LuckinsStateService', () => {
     });
   });
 
-  it('should emit a LuckinsItemPriceUpdate list with distinct objects from summaryFacade.pricedItems$', () => {
+  it('should emit a LuckinsItemPriceUpdate list with distinct objects from summaryFacade.pricedItems$ and Luckins catalog', () => {
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
 
     spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(
       of([
-        <any>{ fittingId: '1234', price: 12, size: '2' },
-        <any>{ fittingId: '4321', price: 13, size: '3' },
-        <any>{ fittingId: '1234', price: 12, size: '2' }
+        <any>{ fittingId: '1234', price: 12, size: '2', catalog: 'Luckins' },
+        <any>{ fittingId: '4321', price: 13, size: '3', catalog: 'Luckins'},
+        <any>{ fittingId: '1234', price: 12, size: '2', catalog: 'Luckins' },
+        <any>{ fittingId: '12345', price: 10, size: '2', catalog: 'BuildingsData' },
+        <any>{ fittingId: '1245', price: 2, size: '2', catalog: 'Custom' }
       ])
     );
 
