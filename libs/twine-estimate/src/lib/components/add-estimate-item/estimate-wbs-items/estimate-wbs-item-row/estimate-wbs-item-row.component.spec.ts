@@ -55,12 +55,12 @@ describe('EstimateWbsItemRowComponent', () => {
   });
 
   it('should validate onKeyUp Expand or collapse 1', () => {
-    component.onKeyupRowClicked(({ keycode: Key.Enter } as unknown) as KeyboardEvent);
-    component.rowClicked();
+    component.onKeyupRowClicked({ keyCode: Key.Enter } as KeyboardEvent);
+    // component.rowClicked();
     fixture.detectChanges();
 
-    component.onKeyupRowClicked(({ keycode: Key.Space } as unknown) as KeyboardEvent);
-    component.rowClicked();
+    component.onKeyupRowClicked({ keyCode: Key.Space } as KeyboardEvent);
+    // component.rowClicked();
     fixture.detectChanges();
   });
 
