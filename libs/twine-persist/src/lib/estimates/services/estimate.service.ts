@@ -1,51 +1,47 @@
-import { Injectable } from '@angular/core';
-//import { Observable } from 'rxjs';
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient, HttpHeaders  } from '@angular/common/http';
+import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { Observable } from 'rxjs';
 import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 
 @Injectable({
   providedIn: 'root'
 })
-// TODO: Prefix Twine?
-export class EstimateService /*extends CrudService*/ {
-  constructor() {
-    this.estimates = [
-      /*new EstimateDto("Estimate 2", "Joe Estimator", new Date(2019, 7, 18)),
-      new EstimateDto("Estimate 1", "Joe Estimator", new Date(2019, 7, 21)),
-      new EstimateDto("Sample Estimate", "Trimble Inc", new Date(2019, 7, 3))*/
-    ];
+export class EstimateService {
+  constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
+    // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
+    this.apiUri = env.estimateURI.endsWith('/')? env.estimateURI : env.estimateURI + '/';
+  }
+  
+  get getHeaders(): HttpHeaders {
+    this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));
+    return this.headers;
   }
 
-  get(): EstimateDto[] {
-    return this.estimates;
+  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'TWINE' });
+  private readonly apiUri: string;
+
+  get(): Observable<EstimateDto[]> {
+    return this.client.get<EstimateDto[]>(this.apiUri + 'list', { headers: this.getHeaders });
   }
 
-  getById(id: string): EstimateDto {
-    let estimate = this.estimates.find(es => es.id === id);
-    return estimate;
+  getById(id: string): Observable<EstimateDto> {
+    return this.client.get<EstimateDto>(this.apiUri + id, { headers: this.getHeaders });
   }
 
-  add(value: CreateEstimateDto): EstimateDto/*Observable<EstimateDto>*/ {
-    //return this.postRequest<T>("", value);
-    const dto = new EstimateDto(value.name, "Me", new Date(Date.now()));
-    this.estimates.push(dto);
-    return dto;
+  add(value: CreateEstimateDto): Observable<EstimateDto> {
+    const dto = {
+      'name': value.name,
+      'customPayload': `{'projectSize': '${value.size}', 'unitId': '${value.unitId}}'`
+      // TODO: estimator
+    };
+    return this.client.post<EstimateDto>(this.apiUri, dto, { headers: this.getHeaders });
   }
 
-  delete(id: string): EstimateDto/*Observable<boolean>*/ {
-    //return this.deleteRequest<boolean>(id);  // = Observable<any>
-    const dto = this.estimates.find(es => es.id == id);
-    dto.isDeleted = true;
-    return dto;
+  delete(id: string): Observable<boolean> {
+    return this.client.delete<boolean>(this.apiUri + id, { headers: this.getHeaders });
   }
 
-  // For entities that support soft-delete
-  restore<T>(id: string): EstimateDto/*Observable<T>*/ {
-    //return this.getRequest<T>(`${id}/restore`);
-    const dto = this.estimates.find(es => es.id == id);
-    dto.isDeleted = false;
-    return dto;
-  }
-
-  // These are for w/o real client
-  estimates: EstimateDto[] = [];
+  // TODO: Restore?
 }

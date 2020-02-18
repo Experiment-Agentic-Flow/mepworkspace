@@ -1,12 +1,9 @@
-// TODO: LOC
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 
-
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
@@ -25,7 +22,7 @@ export class EstimatesComponent {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   menuItems: DropdownItem[] = [];
-  estimates: EstimateDto[];
+  estimates: EstimateDto[] = [];
   sortColumn: string = nameof<EstimateDto>('lastModified');
   sortAscending: boolean = false;
   arrowIcon: string;
@@ -33,7 +30,6 @@ export class EstimatesComponent {
   readonly loadingEstimates: WaitingTextLogic;
 
   constructor(private readonly router: Router,
-    // TODO: Use real svc
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
@@ -46,8 +42,10 @@ export class EstimatesComponent {
     // TODO: Uncomment when ready
     //this.loadingEstimates.start();
 
-    // TODO: Use real one
-    this.estimates = this.estimateService.get();
+    this.estimateService.get().subscribe(
+      data => this.estimates = data,
+      error => console.log("Error getting estimates", error)
+    );
 
     this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
@@ -168,18 +166,19 @@ export class EstimatesComponent {
 
   private removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
-    // TODO: Use service's
-    this.estimateService.delete(estimate.id);
-    console.log("TODO: Server soft-deletes: " + this.idRemoving);
-
-    // And do this upon success
-    this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-    this.idRemoving = undefined;
+    this.estimateService.delete(estimate.id).subscribe(
+      () => {
+        estimate.isDeleted = true;
+        // And do this upon success
+        //this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+        this.idRemoving = undefined;
+      },
+      error => console.log("Error deleting estimate", error)
+    );
   }
 
   private onSnackbarUndo(data: any) {
     console.log("TODO: Server restores: " + data.item.name)
-    this.estimateService.restore(data.item.id);
     this.onEstimateRestored(data.item);
   }
 
