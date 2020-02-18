@@ -54,7 +54,7 @@ describe('EstimatesComponent', () => {
 
   it('should handle estimates', () => {
     const helper = new TestHelper(fixture.debugElement);
-    component.estimates = [{name: "Estimate 1", lastModifiedBy: "Joe Estimator", lastModified: new Date(2019, 7, 21)} as EstimateDto];
+    component.estimates = [{name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21)} as EstimateDto];
     
     fixture.detectChanges();
     helper.mustHaveIds(['arrow3']);
