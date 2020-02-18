@@ -251,4 +251,8 @@ export class AppPage {
   getDiametersFilter() {
     return element(by.id('diameter'));
   }
+
+  getResetFiltersButton() {
+    return element(by.className('reset-filters-button'));
+  }
 }
