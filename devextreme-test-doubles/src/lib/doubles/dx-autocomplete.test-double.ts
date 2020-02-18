@@ -8,4 +8,5 @@ import { Component, Input } from '@angular/core';
 export class DxAutocompleteTestDoubleComponent {
   @Input() placeholder;
   @Input() dataSource;
+  @Input() value;
 }
