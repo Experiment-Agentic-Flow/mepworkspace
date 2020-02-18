@@ -363,7 +363,9 @@ describe('PropertiesTableComponent', () => {
         (component as any).utilService,
         'populatePropertySet'
       ).and.returnValue(
-        PropertiesTableComponentMocks.testValueForSelectableProp
+        PropertiesTableComponentMocks.testValueForSelectableProp[
+          property.propertyName
+        ]
       );
       spyOn(component as any, 'selectDeselectElement');
 

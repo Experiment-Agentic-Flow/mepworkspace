@@ -15,6 +15,7 @@ import {
   Property,
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { SelectedItem } from './selected-item';
 
 @Injectable()
 export class UtilsService {
@@ -50,7 +51,7 @@ export class UtilsService {
       ? categories.get(fitting)
       : categories[0];
     let components = [];
-    let selectableItems: SelectableProperties = {};
+    const selectableItems: SelectableProperties = {};
 
     return !productLine || !fitting
       ? of({ components, selectableItems: {} })
@@ -66,10 +67,13 @@ export class UtilsService {
             ) {
               components.forEach((component: any) => {
                 properties.forEach(property => {
-                  selectableItems = this.populatePropertySet(
-                    property,
-                    component,
-                    selectableItems
+                  if (!selectableItems[property.propertyName]) {
+                    selectableItems[property.propertyName] = new Array<
+                      SelectableItem
+                    >();
+                  }
+                  selectableItems[property.propertyName].addSelectableItem(
+                    this.populatePropertySet(property, component)
                   );
                 });
               });
@@ -94,17 +98,12 @@ export class UtilsService {
    */
   populatePropertySet(
     selectableProperty: Property,
-    collection: any,
-    currentSelectableProperties: SelectableProperties
-  ): SelectableProperties {
-    const selectableProperties = currentSelectableProperties;
+    collection: any
+  ): SelectableItem {
+    const propertySet = new SelectableItem();
+
     if (!selectableProperty || !collection) {
-      return selectableProperties;
-    }
-    if (!selectableProperties[selectableProperty.propertyName]) {
-      selectableProperties[selectableProperty.propertyName] = new Array<
-        SelectableItem
-      >();
+      return propertySet;
     }
 
     const catalogArticle = collection.attributeSets.catalogArticle.data;
@@ -132,17 +131,17 @@ export class UtilsService {
       const measureUnitToAdd = this.determineMeasureUnit(valueToAdd);
       let displayValue = valueToAdd.replace(/DN/im, 'DN ');
       displayValue = displayValue.replace(/''/im, ' in');
-      selectableProperties[selectableProperty.propertyName].addSelectableItem({
+      return {
         value: valueToAdd,
         displayValue,
         measureUnit: measureUnitToAdd,
         sortingValue: sortingValueToAdd,
         disabled: false,
         softSelected: false
-      });
+      };
     }
 
-    return selectableProperties;
+    return propertySet;
   }
 
   /**

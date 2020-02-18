@@ -112,8 +112,7 @@ describe('UtilsService', () => {
     .it('test if property set is populated', (input, expectedResult) => {
       const result = (utilService as any).populatePropertySet(
         input.category,
-        input.component,
-        {}
+        input.component
       );
 
       expect(result).toEqual(expectedResult);
