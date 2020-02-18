@@ -31,6 +31,7 @@ export class EstimateWbsItem {
 
 export class EstimateTakeOffItem extends ItemDto {
   divCLItem: ElementRef;
+  divTakeOffItem: ElementRef;
   item: ItemDto;
 
   static fromDto(item: ItemDto): EstimateTakeOffItem {
