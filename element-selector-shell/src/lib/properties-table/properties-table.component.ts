@@ -23,10 +23,6 @@ import {
   DataAccessMsdsService
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
-import {
-  SelectableItem,
-  SelectableProperties
-} from '@contentselectorworkspacenew/es/util';
 
 @Component({
   selector: 'app-properties-table',
@@ -171,8 +167,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       return;
     }
 
-    const selectableProps: SelectableProperties = {};
-    selectableProps[property.propertyName] = new Array<SelectableItem>();
+    const selectableProps: util.SelectableProperties = {};
+    selectableProps[property.propertyName] = new Array<util.SelectableItem>();
     selectableProps[property.propertyName].addSelectableItem(
       this.utilService.populatePropertySet(property, this.editElement)
     );
@@ -300,7 +296,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * @param event any
    * @param prop string
    */
-  onTxtBoxChange(event: any, prop: string) {
+  onTxtBoxChange(event: any) {
     if (
       event.event.keyCode !== util.keyCodes.BackSpace &&
       event.event.keyCode !== util.keyCodes.Delete
