@@ -101,7 +101,8 @@ describe('ElementSelectorShellComponent', () => {
 
   const mockedState = {
     Error: {
-      error: newValue
+      error: newValue,
+      warning: { name: newValue, type: newValue }
     },
     TreeView: {
       manufacturers: testManufacturers,
@@ -313,7 +314,7 @@ describe('ElementSelectorShellComponent', () => {
     .it('setError', (mockedError, expectedCurrentError) => {
       store.setState({
         ...mockedState,
-        Error: { error: mockedError }
+        Error: { error: mockedError, warning: undefined }
       });
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
