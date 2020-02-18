@@ -1,5 +1,5 @@
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ParentnavComponent } from './parentnav.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -51,6 +51,7 @@ describe('ParentnavComponent', () => {
     router.navigate(['/takeoff']).then(() => {
       expect(subject.hideEstimates).toBe(false);
     });
+    tick();
   }));
 
   it('should hide back button on estimates', fakeAsync(() => {
@@ -59,5 +60,6 @@ describe('ParentnavComponent', () => {
     router.navigate(['/estimates']).then(() => {
       expect(subject.hideEstimates).toBe(true);
     });
+    tick();
   }));
 });

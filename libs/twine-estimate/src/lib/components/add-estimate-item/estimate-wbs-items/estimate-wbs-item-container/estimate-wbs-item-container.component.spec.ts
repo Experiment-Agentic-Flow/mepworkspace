@@ -9,10 +9,8 @@ describe('EstimateWbsItemContainerComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [EstimateWbsItemContainerComponent,
-        EstimateWbsItemRowComponent]
-    })
-      .compileComponents();
+      declarations: [EstimateWbsItemContainerComponent, EstimateWbsItemRowComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
