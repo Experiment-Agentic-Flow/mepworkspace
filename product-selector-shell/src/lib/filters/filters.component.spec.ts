@@ -718,4 +718,21 @@ describe('FiltersComponent', () => {
 
       expect(result).toEqual(expectedResult);
     });
+
+  it('test reset filters', () => {
+    spyOn((component as any).filtersStore, 'dispatch').and.callFake(() => {});
+
+    component.currentCategory = 'test';
+    component.currentManufacturers = ['test1', 'test2'];
+    component.searchInput = 'test';
+    component.currentDiameter = testDiameters[0];
+
+    component.resetFilters();
+
+    expect((component as any).filtersStore.dispatch).toHaveBeenCalledTimes(1);
+    expect(component.currentCategory).toEqual(null);
+    expect(component.currentManufacturers).toEqual([]);
+    expect(component.searchInput).toEqual(null);
+    expect(component.currentDiameter).toEqual(null);
+  });
 });
