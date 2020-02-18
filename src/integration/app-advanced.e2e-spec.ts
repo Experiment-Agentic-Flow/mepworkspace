@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, by, protractor } from 'protractor';
+import { browser, by, protractor, element } from 'protractor';
 
 const sleepTime = 500;
 const numberOfRepeats = 5;
@@ -762,6 +762,48 @@ describe('Product Selector Advanced - valve category', async () => {
       .setSize(width, height);
     await browser.driver.sleep(sleepTime);
     expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
+  });
+
+  it('Test if reset filters button is displayed', async () => {
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isDisplayed()).toBe(true);
+  });
+
+  it('Test if reset filters button is disabled on first page load', async () => {
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isEnabled()).toBeFalsy();
+  });
+
+  it('Test if reset filters button is enabled when we select something from filters', async () => {
+    await page
+      .getSelectBoxes()
+      .get(2)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isEnabled()).toBeTruthy();
+  });
+
+  it('Test if filters reset after clicking in reset filters button', async () => {
+    // the index for clickListItem doens't start from 0 for every filter
+    await page.clickInput(1);
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    await page.clickInput(3);
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(8);
+
+    const index = await page.getTexteditorInputs().count();
+    for (let i = 0; i < index; i++) {
+      expect(
+        await page
+          .getTexteditorInputs()
+          .get(i)
+          .getText()
+      ).toEqual(page.stringEmpty);
+    }
   });
 });
 
