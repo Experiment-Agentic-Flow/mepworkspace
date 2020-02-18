@@ -287,18 +287,46 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Get model by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  private getModelById(modelUrl: string, id: string): Observable<any> {
+    // unique method to simply fetch models from api endpoints
+    if (!modelUrl || !id) {
+      return EMPTY;
+    }
+    const url = `${this.baseUrl}${modelUrl}/${id}`;
+    return this.httpClient.get(url, {
+      headers: this.getHttpHeadersWithBearer()
+    });
+  }
+
+  /**
    * Get product by id
    * @param id :string
    * @returns  Observable<any>
    */
   getProductById(id: string): Observable<any> {
-    if (!id) {
-      return EMPTY;
-    }
-    const url = `${this.baseUrl}Components/${id}`;
-    return this.httpClient.get(url, {
-      headers: this.getHttpHeadersWithBearer()
-    });
+    return this.getModelById('Components', id);
+  }
+
+  /**
+   * Get productLine by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  getProductLineById(id: string): Observable<any> {
+    return this.getModelById('ProductLines', id);
+  }
+
+  /**
+   * Get manufacturer by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  getManufacturerById(id: string): Observable<any> {
+    return this.getModelById('Manufacturers', id);
   }
 
   /**

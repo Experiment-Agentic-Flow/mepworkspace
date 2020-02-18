@@ -1,12 +1,15 @@
 @import '../../../../../shared/styles/colors.scss';
-.alert {
+.warning-container {
   position: absolute;
   bottom: 15px;
   right: 15px;
+}
+.alert {
   width: 409px;
   height: 60px;
   opacity: 1;
   color: $col_trimble_gray;
+  margin-top: 4px;
   margin-bottom: 0px;
   padding: 0px;
   border-radius: 0px;

@@ -7,12 +7,17 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ErrorHandlerService } from '../error-service/error-handler.service';
 import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
+import { using } from 'jasmine-test-cases';
+import { cold } from '@nrwl/nx/testing';
+import { of } from 'rxjs/internal/observable/of';
 
 describe('ErrorHandlerComponent', () => {
   let component: MessageAlertComponent;
   let fixture: ComponentFixture<MessageAlertComponent>;
   let translateService: TranslocoService;
   let errorService: ErrorHandlerService;
+
+  const noDataWarning = { name: 'noData', type: 'warning' };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -38,17 +43,6 @@ describe('ErrorHandlerComponent', () => {
     expect((component as any).service).toBeTruthy();
   });
 
-  it('closeWarning', () => {
-    component.keyWarning = { name: 'noData', type: 'error' };
-    fixture.detectChanges();
-    spyOn(component, 'closeWarning').and.callThrough();
-
-    component.closeWarning();
-
-    expect(component.closeWarning).toHaveBeenCalled();
-    expect(component.keyWarning).toEqual(null);
-  });
-
   it('closeWebAddressNotFoundWarning', () => {
     component.keyError = { name: 'Web Address Not Found', type: 'warning' };
     fixture.detectChanges();
@@ -58,13 +52,6 @@ describe('ErrorHandlerComponent', () => {
 
     expect(component.closeWebAdressNotFoundWarning).toHaveBeenCalled();
     expect(component.keyError).toEqual(null);
-  });
-
-  it('Sending warning', () => {
-    ((component as any).service as ErrorHandlerService).noDataError();
-
-    expect(component.warningName).toEqual(util.noData.name);
-    expect(component.warningType).toEqual(util.noData.type);
   });
 
   it('Sending errors', () => {
@@ -94,4 +81,123 @@ describe('ErrorHandlerComponent', () => {
     expect(component.subError).toBeNull();
     expect(component.subWarning).toBeNull();
   });
+
+  using
+    .cases(
+      [{ keyToDelete: 'Value', anotherKey: 'Value' }, { anotherKey: 'Value' }],
+      [{ anotherKey: 'Value' }, { anotherKey: 'Value' }]
+    )
+    .it('closeWarning', (keyWarning, expectedKeyWarning) => {
+      component.keyWarning = keyWarning;
+
+      component.closeWarning('keyToDelete');
+
+      expect(component.keyWarning).toEqual(expectedKeyWarning);
+    });
+
+  using
+    .cases(
+      [null],
+      [undefined],
+      [
+        {
+          warning: undefined,
+          close: false
+        }
+      ],
+      [
+        {
+          warning: null,
+          close: false
+        }
+      ]
+    )
+    .it('showWarning - invalid warning', warning => {
+      spyOn(component, 'closeWarning');
+      spyOnProperty(
+        (component as any).service,
+        'CurrentKeyWarning',
+        'get'
+      ).and.returnValue(of(warning));
+      spyOnProperty(
+        (component as any).service,
+        'CurrentKeyError'
+      ).and.returnValue(cold('|'));
+      component.keyWarning = {};
+
+      component.ngOnInit();
+      expect(component.keyWarning).toEqual({});
+      expect(component.closeWarning).toHaveBeenCalledTimes(0);
+    });
+
+  using
+    .cases(
+      [
+        {
+          warning: noDataWarning,
+          close: false
+        },
+        {},
+        { noData: noDataWarning },
+        0
+      ],
+      [
+        {
+          warning: noDataWarning,
+          close: true
+        },
+        {},
+        {},
+        0
+      ],
+      [
+        {
+          warning: noDataWarning,
+          close: true
+        },
+        undefined,
+        undefined,
+        0
+      ],
+      [
+        {
+          warning: noDataWarning,
+          close: true
+        },
+        { noData: noDataWarning },
+        {},
+        1
+      ],
+      [
+        {
+          warning: noDataWarning,
+          close: false
+        },
+        { noData: noDataWarning },
+        { noData: noDataWarning },
+        0
+      ]
+    )
+    .it(
+      'showWarning - valid warning',
+      (warning, keyWarning, expectedKeyWarning, closeWarningCalledTimes) => {
+        spyOn(component, 'closeWarning').and.callThrough();
+        spyOnProperty(
+          (component as any).service,
+          'CurrentKeyWarning',
+          'get'
+        ).and.returnValue(of(warning));
+        spyOnProperty(
+          (component as any).service,
+          'CurrentKeyError'
+        ).and.returnValue(cold('|'));
+        component.keyWarning = keyWarning;
+
+        component.ngOnInit();
+        expect(component.keyWarning).toEqual(expectedKeyWarning);
+        expect(component.closeWarning).toHaveBeenCalledTimes(
+          closeWarningCalledTimes
+        );
+      }
+    );
 });
