@@ -19,8 +19,7 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from '../../../../../twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { Key } from 'wijmo/wijmo';
-import { ItemDto } from '../../../../../../apps/twineui/src/app/dto/item';
-import { EstimateWbsItem } from './add-estimate-item';
+import { EstimateWbsItem, EstimateTakeOffItem } from './add-estimate-item';
 import { ElementRef } from '@angular/core';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
@@ -100,10 +99,11 @@ describe('AddEstimateItemComponent', () => {
 
   it('should check keypress', () => {
     let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    let index: number;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto());
-    component.addItemToTakeOff(new ItemDto());
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
+    component.addItemToTakeOff(new EstimateTakeOffItem());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).toHaveBeenCalled();
@@ -112,8 +112,8 @@ describe('AddEstimateItemComponent', () => {
     event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto());
-    component.addItemToTakeOff(new ItemDto());
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
+    component.addItemToTakeOff(new EstimateTakeOffItem());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).toHaveBeenCalled();
@@ -122,8 +122,8 @@ describe('AddEstimateItemComponent', () => {
     event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
-    component.onKeyupSelectedItems(event, new ItemDto());
-    component.addItemToTakeOff(new ItemDto());
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
+    component.addItemToTakeOff(new EstimateTakeOffItem());
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
     expect(event.preventDefault).not.toHaveBeenCalled();
@@ -151,7 +151,7 @@ describe('AddEstimateItemComponent', () => {
 
   it('should check additemtotakeoff', () => {
     component.takeOffList = [];
-    let item = new ItemDto();
+    let item = new EstimateTakeOffItem();
     item.code = 'Item 1';
     component.divTakeOffList = undefined;
     component.addItemToTakeOff(item);
@@ -160,7 +160,7 @@ describe('AddEstimateItemComponent', () => {
 
     component.selectedEstimateWbsItem = new EstimateWbsItem();
     component.selectedEstimateWbsItem.code = 'Wbs 1';
-    let item1 = new ItemDto();
+    let item1 = new EstimateTakeOffItem();
     item1.code = 'Item 2';
     component.divTakeOffList = { nativeElement: undefined } as ElementRef;
     component.addItemToTakeOff(item1);
