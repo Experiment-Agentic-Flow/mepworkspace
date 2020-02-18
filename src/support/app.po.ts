@@ -44,6 +44,12 @@ export class AppPage {
     return element.all(by.className('dx-dropdowneditor'));
   }
 
+  getSelectedProductRow(all: boolean = false) {
+    return all
+      ? element.all(by.className('dx-row selected-item'))
+      : element(by.className('dx-row selected-item'));
+  }
+
   getCurrentDropdown() {
     return element
       .all(
@@ -166,9 +172,7 @@ export class AppPage {
   }
 
   get3DTab() {
-    return element
-      .all(by.className('dx-tab'))
-      .get(1);
+    return element.all(by.className('dx-tab')).get(1);
   }
 
   getImageFromDetailArea() {
@@ -270,5 +274,9 @@ export class AppPage {
 
   getDiametersFilter() {
     return element(by.id('diameter'));
+  }
+
+  getAlertPopUp() {
+    return element(by.className('alert alert-dismissible'));
   }
 }
