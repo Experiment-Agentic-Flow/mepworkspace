@@ -272,7 +272,7 @@ export class ProductHelper {
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
 
     // AD: TO BE removed
-    if (entity.image === 'unknown') {
+    if (entity.image === this.unknown) {
       entity.image = this.getParsedProductProperty(
         dataService,
         elementQueryResult,
@@ -281,7 +281,7 @@ export class ProductHelper {
       );
     }
     // AD TO BE removed
-    if (entity.trimbimUrl === 'unknown') {
+    if (entity.trimbimUrl === this.unknown) {
       entity.trimbimUrl = this.getParsedProductProperty(
         dataService,
         elementQueryResult,
