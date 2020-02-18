@@ -168,6 +168,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
     this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
       if (allCostLibraryItems.items.length > 0) {
+        this.costLibraryItems = []
         allCostLibraryItems.items.forEach(item => {
           this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
         });
