@@ -1,6 +1,5 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LibraryDataVM } from '../../../../../../../../apps/twineui/src/app/viewModel/librarydata';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+import { EstimateTakeOffItem } from '../../add-estimate-item';
 import { Key } from 'wijmo/wijmo';
 
 @Component({
@@ -9,7 +8,13 @@ import { Key } from 'wijmo/wijmo';
   styleUrls: ['./estimate-cl-item-row.component.scss']
 })
 export class EstimateClItemRowComponent implements OnInit {
-  @Input() item: ItemDto;
+
+  @Input() item: EstimateTakeOffItem;
+
+  @ViewChild('estimateCLItem', { static: false })
+  set setCLItem(value: ElementRef) {
+    this.item.divCLItem = value;
+  }
 
   constructor() { }
 
