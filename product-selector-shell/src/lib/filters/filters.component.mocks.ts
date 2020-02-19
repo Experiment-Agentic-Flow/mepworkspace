@@ -276,16 +276,17 @@ export class FiltersComponentDataMocks {
 
   static readonly diametersWithoutNullValues: Array<Value> = [
     {
-      type: 'DN',
+      unit: 'DN',
       value: 'DN15',
       sortingValue: 12,
       dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
-
+      displayValue: 'DN',
       disabled: false
     },
     {
-      type: 'Milimeters',
+      unit: 'Milimeters',
       value: '40',
+      displayValue: 'Milimeters',
       sortingValue: 40,
       dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
       disabled: true
