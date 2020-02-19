@@ -69,7 +69,7 @@ export class FiltersComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.category === util.pumpCategory;
+    this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
     this.filtersStore.dispatch(fromPSShellAction.initializeFilters());
     this.subscribeCategories();
     this.subscribeManufacturers();
@@ -224,8 +224,8 @@ export class FiltersComponent implements OnInit {
    * Select current diameter
    */
   private selectCurrentDiameter(diameter: Value) {
-    const newDiameter: number =
-      diameter && diameter.sortingValue ? diameter.sortingValue : undefined;
+    const newDiameter: string =
+      diameter && diameter.value ? diameter.value : undefined;
 
     this.currentDiameter = diameter;
     this.filtersStore.dispatch(
@@ -250,7 +250,7 @@ export class FiltersComponent implements OnInit {
           if (product) {
             const diameter = this.diametersList.find(
               diameterElement =>
-                diameterElement.value === product.diameter1DisplayingValue
+                diameterElement.value === product.diameter1Description
             );
             this.selectCurrentDiameter(diameter);
           }
@@ -336,7 +336,6 @@ export class FiltersComponent implements OnInit {
       });
   }
 
-  // TODO: see if is tested
   /**
    * Groups diameters
    * @param diameters from state
@@ -345,20 +344,25 @@ export class FiltersComponent implements OnInit {
     if (diameters && diameters.length > 0) {
       diameters.forEach(element => {
         if (
-          element.value &&
-          element.value.toUpperCase().includes(util.dnType)
+          element.displayValue &&
+          element.displayValue.toUpperCase().includes(util.dnUnit)
         ) {
-          element.type = util.dnType;
-          element.value = util.displayDnDiameters(element.value);
+          element.unit = util.dnUnit;
+          element.displayValue = util.displayDnDiameters(element.displayValue);
         } else if (
-          element.value &&
-          element.value.includes(util.inchesDataBaseExtension)
+          element.displayValue &&
+          element.displayValue.includes(util.inchesDataBaseExtension)
         ) {
-          element.type = util.inchType;
-          element.value = util.displayInchesDiameters(element.value);
-        } else if (element.value && element.value !== util.noPropValue) {
-          element.type = util.mmType;
-          element.value += util.mmExtension;
+          element.unit = util.inchUnit;
+          element.displayValue = util.displayInchesDiameters(
+            element.displayValue
+          );
+        } else if (
+          element.displayValue &&
+          element.displayValue !== util.noPropValue
+        ) {
+          element.unit = util.mmUnit;
+          element.displayValue += util.mmExtension;
         }
       });
     }
@@ -368,7 +372,7 @@ export class FiltersComponent implements OnInit {
         data: diameters,
         key: 'value'
       }),
-      group: [{ getter: 'type', desc: true }]
+      group: [{ getter: 'unit', desc: true }]
     });
   }
 

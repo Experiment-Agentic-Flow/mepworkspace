@@ -50,11 +50,11 @@ export class ProductHelper {
     );
 
     const elementHasCorrectCategory =
-      UserConfig.category === util.pumpCategory
-        ? util.pumpsCategories.includes(
+      UserConfig.Category === util.pumpBaseCategory
+        ? util.pumpsSubcategories.includes(
             parsedEditProduct.category.toUpperCase()
           )
-        : util.valvesCategories.includes(
+        : util.valvesSubcategories.includes(
             parsedEditProduct.category.toUpperCase()
           );
     if (
@@ -161,8 +161,7 @@ export class ProductHelper {
       image: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readImage,
-        { defaultValue: util.noImage }
+        util.readImage
       ),
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
@@ -271,18 +270,25 @@ export class ProductHelper {
     // For the properties that were unparsed, we can't apply the generic method
     entity.temperatureRange = this.parseTemperatureRange(entity);
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
-    return entity;
-  }
 
-  static getManufacturerNameById(
-    manufacturerList: Manufacturer[],
-    manufactrerId: string
-  ): string {
-    if (manufacturerList && manufacturerList.length > 0) {
-      const manufacturer = manufacturerList.find(e => e.id === manufactrerId);
-      return manufacturer ? manufacturer.name : this.noPropValue;
+    // AD: TO BE removed
+    if (entity.image === this.unknown) {
+      entity.image = this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readImage1,
+        { defaultValue: util.noImage }
+      );
     }
-    return this.noPropValue;
+    // AD TO BE removed
+    if (entity.trimbimUrl === this.unknown) {
+      entity.trimbimUrl = this.getParsedProductProperty(
+        dataService,
+        elementQueryResult,
+        util.readTrimbimUrl1
+      );
+    }
+    return entity;
   }
 
   private static parseTemperatureRange(entity: util.Product): string {
@@ -376,7 +382,7 @@ export class ProductHelper {
       return util.displayInchesDiameters(diameterDescription);
     }
 
-    if (diameterDescription.toUpperCase().includes(util.dnType)) {
+    if (diameterDescription.toUpperCase().includes(util.dnUnit)) {
       return util.displayDnDiameters(diameterDescription);
     }
     return diameterDescription + util.mmExtension;

@@ -96,14 +96,14 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [{ value: 'DN12', sortingValue: 132 }, 132],
+      [{ value: 'DN12', sortingValue: 132 }, 'DN12'],
       [undefined, undefined],
       [null, undefined],
-      [{ value: '120 mm', sortingValue: null }, undefined]
+      [{ value: undefined, sortingValue: null }, undefined]
     )
     .it(
       'Select current diameter ',
-      (diameter: Value, expectDiameterValue: number) => {
+      (diameter: Value, expectDiameterValue: string) => {
         spyOn((component as any).filtersStore, 'dispatch');
 
         (component as any).selectCurrentDiameter(diameter);

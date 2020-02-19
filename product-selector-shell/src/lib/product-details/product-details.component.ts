@@ -7,7 +7,10 @@ import { Store, select } from '@ngrx/store';
 
 import * as fromPSState from '../+state/ps-shell.reducer';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
-import { pumpCategory, Product } from '@contentselectorworkspacenew/ps/util';
+import {
+  pumpBaseCategory,
+  Product
+} from '@contentselectorworkspacenew/ps/util';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 
 // import { Matrix4, Vector3 } from 'three';
@@ -17,7 +20,12 @@ import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
   styleUrls: ['./product-details.component.scss']
 })
 export class ProductDetailsComponent implements OnInit {
-  tabs = [{ name: 'image' }]; //  name: '3D' - removed image tab,
+  tabs = [{ name: 'image', disabled: false }, { name: '3D', disabled: false }];
+  readonly index3D = 1;
+  readonly indexImage = 0;
+  // selectedIndex is index3D because we want on first startup to be 3D used.
+  selectedIndex = this.index3D;
+  defaultIndex = this.index3D;
   showImage = true;
   entity: Product;
   isPumpSelector = false;
@@ -156,11 +164,28 @@ export class ProductDetailsComponent implements OnInit {
         }
       ]
     ];
-    this.isPumpSelector = UserConfig.category === pumpCategory;
+    this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
     this.productsStore
       .pipe(select(fromPSState.getSelectedProduct))
       .subscribe(selectedProduct => {
         this.entity = selectedProduct;
+        // if the product doesn't have a 3DPreview (trimbimUrl is unknown), we disabled the 3D tab
+        this.tabs[this.index3D].disabled =
+          this.entity !== null && this.entity.trimbimUrl === this.unknown
+            ? true
+            : false;
+        this.tabs[this.index3D].disabled === true
+          ? this.viewImage()
+          : this.view3D();
+        this.selectedIndex =
+          this.entity === null
+            ? this.defaultIndex
+            : this.tabs[this.index3D].disabled === true
+            ? this.indexImage
+            : this.selectedIndex;
+        this.selectedIndex === this.indexImage
+          ? this.viewImage()
+          : this.view3D();
       });
   }
 
@@ -176,9 +201,19 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   /**
-   * View3s d
+   * Views 3D
    */
   view3D(): void {
     this.showImage = false;
+  }
+
+  /**
+   * Selection change on tab panel
+   */
+  tabPanelSectionChanged(): void {
+    if (this.tabs[this.index3D].disabled === false) {
+      this.defaultIndex = this.selectedIndex;
+    }
+    this.selectedIndex === this.indexImage ? this.viewImage() : this.view3D();
   }
 }

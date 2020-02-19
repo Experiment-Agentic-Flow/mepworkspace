@@ -6,10 +6,11 @@
     #tabPanel
     class="tab-panel"
     [dataSource]="tabs"
-    [selectedIndex]="0"
+    [(selectedIndex)]="selectedIndex"
     [loop]="false"
     [animationEnabled]="false"
     [swipeEnabled]="false"
+    (onSelectionChanged)="tabPanelSectionChanged()"
   >
     <div *dxTemplate="let tab of 'title'" id="tab-title">
       <span>{{ t(tab.name) }}</span>
@@ -37,14 +38,11 @@
                   </div>
                 </td>
               </tr>
-
               <tr [hidden]="showImage" role="tabpanel">
                 <td>
-                  <div
-                    id="webgl-viewer-comp"
-                    class="component-view w-100"
-                    #viewerParent
-                  ></div>
+                  <div class="no-selection-container no-3D-preview">
+                    <span class="no-select-text">{{ t('3DPreview') }}</span>
+                  </div>
                 </td>
               </tr>
             </table>

@@ -132,51 +132,58 @@ export class FiltersComponentDataMocks {
   static readonly diametersList: Value[] = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
+      unit: 'Inches',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
+      unit: 'Inches',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     },
     {
       sortingValue: 35,
-      type: 'Milimeter',
+      unit: 'Milimeter',
       value: '35',
+      displayValue: '35',
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 35,
-      type: 'Milimeter',
+      unit: 'Milimeter',
       value: '-',
+      displayValue: '-',
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: null,
-      type: null,
+      unit: null,
       value: null,
+      displayValue: undefined,
       disabled: null,
       dictionary: null
     }
   ];
   static readonly currentDimaeter = {
     sortingValue: 139.7,
-    type: 'DN',
-    value: 'DN 125',
+    unit: 'DN',
+    value: 'DN125',
+    displayValue: 'DN 125',
     disabled: true,
     dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
   };
@@ -186,15 +193,17 @@ export class FiltersComponentDataMocks {
       data: [
         {
           sortingValue: 26.9,
-          type: 'Inch',
-          value: '3/4 in',
+          unit: 'Inch',
+          value: `3/4''`,
+          displayValue: `3/4 in`,
           disabled: false,
           dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
         },
         {
           sortingValue: 139.7,
-          type: 'DN',
-          value: 'DN 125',
+          unit: 'DN',
+          value: 'DN125',
+          displayValue: 'DN 125',
           disabled: false,
           dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
         }
@@ -208,15 +217,17 @@ export class FiltersComponentDataMocks {
     return [
       {
         sortingValue: 26.9,
-        type: 'Inches',
-        value: '3/4\'\'',
+        unit: 'Inches',
+        value: `3/4''`,
+        displayValue: `3/4''`,
         disabled: false,
         dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
       },
       {
         sortingValue: 139.7,
-        type: 'DN',
+        unit: 'DN',
         value: 'DN125',
+        displayValue: 'DN125',
         disabled: false,
         dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
       }
@@ -226,15 +237,17 @@ export class FiltersComponentDataMocks {
   static readonly disabledDiameters = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
+      unit: 'Inches',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: true,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
@@ -243,15 +256,17 @@ export class FiltersComponentDataMocks {
   static readonly activeDiameterWithValveCategory = [
     {
       sortingValue: 26.9,
-      type: 'Inches',
-      value: '3/4\'\'',
+      unit: 'Inches',
+      value: `3/4''`,
+      displayValue: `3/4''`,
       disabled: false,
       dictionary: [{ category: 'VALVE', manufacturer: 'Belimo' }]
     },
     {
       sortingValue: 139.7,
-      type: 'DN',
+      unit: 'DN',
       value: 'DN125',
+      displayValue: 'DN125',
       disabled: true,
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
