@@ -1,6 +1,5 @@
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
-import { browser } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 
@@ -24,5 +23,21 @@ export class CreateNewLibraryUtil {
         };
       }
     });
+  };
+
+  public async createNewLibraryWithACostCenterAndWBS() {
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.enterCostLibraryname();
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
+    await costLibraryCreationPage.addNewCC();
+    await costLibraryCreationPage.clickCostLibraryCreateButton();
+  };
+
+  public async createNewLibraryWithAWBS() {
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.enterCostLibraryname();
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.clickCostLibraryCreateButton();
   };
 }

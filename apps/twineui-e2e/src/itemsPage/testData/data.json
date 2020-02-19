@@ -1,18 +1,29 @@
 {
   "colorCodeRgb": {
     "addItemButtonFocused": "rgb(23,125,182)",
-    "listItemOnHoverState": "rgb(226,226,231)"
+    "listItemOnHoverState": "rgb(226,226,231)",
+    "chipSelected": "rgb(0, 154, 217)",
+    "chipUnselected": "rgb(234, 234, 239)",
+    "blackBorderBottom": "rgb(54, 53, 69)",
+    "disabledField": "rgb(157, 157, 166)"
   },
 
   "colorCodeRgba": {
     "addItemButtonFocused": "rgb(23, 125, 182, 1)",
-    "listItemOnHoverState": "rgba(226, 226, 231, 1)"
+    "listItemOnHoverState": "rgba(226, 226, 231, 1)",
+    "chipSelected": "rgba(0, 154, 217, 1)",
+    "chipUnselected": "rgba(234, 234, 239, 1)",
+    "blackBorderBottom": "rgba(54, 53, 69, 1)",
+    "disabledField": "rgb(157, 157, 166, 1)"
   },
 
   "expectedText": {
     "addItemButtonText": "ADD ITEM",
     "addSnackBarText": "Item successfully added",
-    "deleteSnackBarText": "Item successfully deleted"
+    "deleteSnackBarText": "successfully deleted",
+    "duplicateSnackbarText": "Item successfully duplicated",
+    "costCategoryPlaceholderText" : "Select one or more categories...",
+    "unitsPlaceholderText" : "Select a unit..."
   },
 
   "dropDownMenu": {
@@ -26,12 +37,16 @@
 },
 
   "errorString": {
-    "duplicateItemCode": "Duplicate Item Codes are not permitted"
+    "duplicateItemCode": "Duplicate Item Codes are not permitted",
+    "invalidUnitName": "No matches found"
   },
 
   "inputText": {
     "itemDescription": "Sample data",
+    "itemDescription2": "Sample data2",
     "itemCode1": "1111",
-    "itemCode2": "2222"
+    "itemCode2": "2222",
+    "unitsValidInput": "sq",
+    "unitsInValidInput": "xxx"
   }
 }
