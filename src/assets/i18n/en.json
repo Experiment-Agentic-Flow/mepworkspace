@@ -59,6 +59,11 @@
     "message": "The content you’re trying to access is no longer available.",
     "linkMessage": " "
   },
+  "wrongEditComponent": {
+    "title": "Properties could not be selected",
+    "message": "The properties you're trying to modify could not be selected.",
+    "linkMessage": " "
+  },
   "generalError": {
     "title": "General error",
     "message": "An unknown error has occurred.",
