@@ -3,10 +3,7 @@
  */
 
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
-import {
-  Value,
-  FilterItem
-} from '@contentselectorworkspacenew/shared/data-access-msds';
+import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class FiltersComponentDataMocks {
   static get divElement() {
