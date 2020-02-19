@@ -1,7 +1,10 @@
 import { element, by, browser } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { async } from "q";
+import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 
+const jsonEstimateGridData = require('../testData/data.json');
+const dragAndDrop = require('html-dnd').code;
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -17,16 +20,23 @@ export class EstimateGridPage {
   takeoffItemsTitleAddEstDialog = element(by.id("takeoff-items-title"));
   wbsItemCodeDesLeftPane = element.all(by.id("estimate-wbs-item-code-description"));
   wbsItemRowLeftPane = element.all(by.id("estimate-wbs-item-row"));
+  wbsNodeLeftPaneBgColor = element.all(by.className("row h-100 align-items-center"));
+  clItemRowMiddlePane = element.all(by.className("row cl-item-row cursor-pointer align-items-center"));
+  clItemCodeDesUnitMiddlePane = element.all(by.id("estimate-item-row-code-desc-unit"));
+  clItemDescMiddlePane = element.all(by.id("estimate-item-row-description"));
   clDropdownAddEstItemDialog = element(by.id("addEstimateItemCostLibraries"));
   clDropdownListAddEstItemDialog = element(by.id("addEstimateItemCostLibrariesList"));
   clDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemCostLibrariesList'] li a"));
   wbsDropdownAddEstItemDialog = element(by.id("addEstimateItemWbsHierarchies"));
   wbsDropdownListAddEstItemDialog = element(by.id("addEstimateItemWbsHierarchiesList"));
-  wbsDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemWbsHierarchiesList'] li a"))
+  wbsDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemWbsHierarchiesList'] li a"));
+  takeoffItemsPane = element(by.id("estimate-takeoff-items-card"));
+  takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
+    await browser.sleep(5000);
   };
 
   public async getSelectedCLNameAddEstItemDialog(): Promise<string> {
@@ -85,6 +95,17 @@ export class EstimateGridPage {
     return await arr;
   };
 
+  public async getCLItemDesFromMiddlePane() {
+    const arr = await [];
+    await this.clItemDescMiddlePane.each(async (item) => {
+      await browser.actions().mouseMove(item);
+      const description = await item.getText();
+      await arr.push(description);
+    });
+    await console.log(arr)
+    return await arr;
+  };
+
   public async clickCLDropdownAddEstItemDialog() {
     await this.clDropdownAddEstItemDialog.click();
   };
@@ -122,5 +143,68 @@ export class EstimateGridPage {
       return await onlineWBS === wbsName;
     }).click();
     await browser.sleep(2000);
+  };
+
+  public async clickExpandCollapseIconWBSPane(indexNumber: number) {
+    await this.expandCollapseIconWBSTree.get(indexNumber).click();
+  };
+
+  public async isWBSNodeExpanded(indexNumber: number): Promise<boolean> {
+    let result = await this.expandCollapseIconWBSTree.get(indexNumber).getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await result.join(" ");
+    await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
+  };
+
+  public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    EstimateGridGlobals.droppedCLItem = await result.join(" ");
+    await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
+    // await browser.driver.actions().mouseMove(this.clItemRowMiddlePane.get(indexNumber)).perform();
+    // await browser.driver.actions().dragAndDrop(this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane).mouseUp().perform();
+    // await browser.driver.actions().mouseDown(this.clItemRowMiddlePane.get(indexNumber)).mouseMove(this.takeoffItemsPane).mouseUp().perform();
+  };
+
+  public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    return await result.join(" ");
+  }
+
+  public async getSelectedMinorCodeFromLeftPane(): Promise<string> {
+    await this.wbsNodeLeftPaneBgColor.each(async (node) => {
+      const bgColor = await node.getCssValue('background-color');
+      if((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
+        const text = await node.getText();
+        const result = await text.split("-");
+        EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
+      };
+    });
+    await console.log(EstimateGridGlobals.selectedWBSMinorCode);
+    return await EstimateGridGlobals.selectedWBSMinorCode;
+  };
+
+  public async getTakeoffPaneItemCodeDesc(indexNumber: number): Promise<string> {
+    let text = await this.takeoffItemsCodeDesc.get(indexNumber).getText();
+    return await text.replace(/\n/g, " ");
   };
 }

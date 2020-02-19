@@ -94,7 +94,9 @@ exports.config = {
         // './src/**/spec6-spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
         // './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
-        './src/**/specs/spec2-select-library-add-estimate-item-dialog-test.e2e-spec.ts'
+        // './src/**/specs/spec2-select-library-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts'
     ],
 
     suites: {

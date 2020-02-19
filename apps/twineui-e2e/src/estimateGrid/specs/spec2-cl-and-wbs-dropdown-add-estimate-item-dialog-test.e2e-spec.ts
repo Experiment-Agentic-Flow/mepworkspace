@@ -73,11 +73,11 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.wbses[0]);
   });
 
-  it("Test06 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree", async () => {
+  it("Test06 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(UniFormat)", async () => {
     expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(jsonEstimateGridData.wbsTreeInCollapsedState.uniFormat);
   });
 
-  it("Test07 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree in the collpased state", async () => {
+  it("Test07 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(UniFormat) in the collpased state", async () => {
     expect(await estimateGridPage.isWBSTreeInTheLeftPaneCollapsed()).toBe(true);
   });
 
@@ -86,11 +86,11 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     expect(await estimateGridPage.getSelectedWBSNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.wbses[1]);
   });
 
-  it("Test09 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree", async () => {
+  it("Test09 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(MasterFormat)", async () => {
     expect(await estimateGridPage.getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane()).toEqual(jsonEstimateGridData.wbsTreeInCollapsedState.masterFormat);
   });
 
-  it("Test10 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree in the collpased state", async () => {
+  it("Test10 - Based on the WBS selection made the left pane should be populated with the appropriate WBS tree(MasterFormat) in the collpased state", async () => {
     expect(await estimateGridPage.isWBSTreeInTheLeftPaneCollapsed()).toBe(true);
   });
 
