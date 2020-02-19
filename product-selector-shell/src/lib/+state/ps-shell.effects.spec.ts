@@ -31,6 +31,7 @@ describe('PSEffects', () => {
     Error: ErrorState;
     Products: ProductsState;
   }>;
+  let service: DataAccessMsdsService;
 
   const mockedState = {
     Filters: {
@@ -90,6 +91,7 @@ describe('PSEffects', () => {
         Products: ProductsState;
       }>
     >(Store);
+    service = TestBed.get(DataAccessMsdsService);
   });
 
   afterEach(() => {
@@ -140,7 +142,6 @@ describe('PSEffects', () => {
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
-      const service = TestBed.get(DataAccessMsdsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(ProductHelper, 'parseEditProduct').and.returnValue(of(product));
 
@@ -161,8 +162,6 @@ describe('PSEffects', () => {
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
-
-      const service = TestBed.get(DataAccessMsdsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(ProductHelper, 'parseEditProduct').and.returnValue(of(product));
 
@@ -180,8 +179,6 @@ describe('PSEffects', () => {
     actions$ = hot('-a', {
       a: actions.setTrimbleIdEditMode({ trimbleId: 'test' })
     });
-
-    const service = TestBed.get(DataAccessMsdsService);
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 

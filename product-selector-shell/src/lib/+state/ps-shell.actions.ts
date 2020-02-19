@@ -91,6 +91,9 @@ export const loadProductSuccess = createAction(
   props<{ product: any }>()
 );
 
+/**
+ * Load Product Fail action
+ */
 export const loadProductFail = createAction(
   '[EditComponent] Load Product Fail',
   props<{ errorObject: any; errorType: string }>()
