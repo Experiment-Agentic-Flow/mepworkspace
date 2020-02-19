@@ -716,4 +716,35 @@ describe('FiltersComponent', () => {
     expect(component.searchInput).toEqual(null);
     expect(component.currentDiameter).toEqual(null);
   });
+
+  using
+    .cases(
+      [null, null, null, null, true],
+      [undefined, {}, undefined, undefined, true],
+      [
+        FiltersComponentDataMocks.categories[0].name,
+        undefined,
+        FiltersComponentDataMocks.searchInputs[0],
+        null,
+        false
+      ],
+      [
+        null,
+        FiltersComponentDataMocks.manufacturers,
+        null,
+        FiltersComponentDataMocks.diametersWithoutNullValues[0].value,
+        false
+      ]
+    )
+    .it(
+      'test reset filter button is disabled',
+      (category, manufacturers, searchInput, diameter, expectedResult) => {
+        component.currentCategory = category;
+        component.currentManufacturers = manufacturers;
+        component.searchInput = searchInput;
+        component.currentDiameter = diameter;
+
+        expect(component.disableResetButton()).toBe(expectedResult);
+      }
+    );
 });
