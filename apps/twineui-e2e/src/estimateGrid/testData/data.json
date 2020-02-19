@@ -27,5 +27,28 @@
       "260000 - Electrical",
       "270000 - Communications"
     ]
+  },
+
+  "middlePaneCLItems": {
+    "G1010SiteClearing": [
+      "Caulking at Expansion Joints"
+    ],
+    "G2050Landscaping": [
+      "Slab on Grade Rebar #5 Grade 60",
+      "Steel Trowel Finish",
+      "Resin Based Curing Compound",
+      "Brick Veneer - Standard Size Face Brick",
+      "Nails - Framing"
+    ]
+  },
+
+  "colorCodeRgb": {
+    "selectedWBSNodeLeftPane": "rgb(207, 225, 238)",
+    "deselectedWBSNodeLeftPane": "rgb(232, 232, 232)"
+  },
+
+  "colorCodeRgba": {
+    "selectedWBSNodeLeftPane": "rgba(207, 225, 238, 1)",
+    "deselectedWBSNodeLeftPane": "rgba(232, 232, 232, 1)"
   }
 }

@@ -23,7 +23,7 @@ export class LeftNavigationPage {
 
   public async selectEstimatesFromLeftNav() {
     await this.estimateLink.click();
-    await waitForTextToBePresentInElement(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
+    await browserWaitUntilVisibilityOf(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
   };
 
 };
