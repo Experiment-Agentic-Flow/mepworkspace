@@ -45,7 +45,7 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
 
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   })
 
   it("Test01 - Clicking on the CL dropdown shows up the list of online cost libraries for selection", async () => {

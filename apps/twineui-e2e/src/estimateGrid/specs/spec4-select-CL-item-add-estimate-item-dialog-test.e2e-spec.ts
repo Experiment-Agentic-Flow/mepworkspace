@@ -20,19 +20,18 @@ describe("Selecting a CL item from the middle pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
-    await browser.sleep(5000);
   });
 
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Upon selecting an item from the middle pane by double clicking on it should populate the respective item in the Takeoff Items pane", async () => {
