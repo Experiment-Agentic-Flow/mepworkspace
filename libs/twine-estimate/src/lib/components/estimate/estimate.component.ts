@@ -24,8 +24,14 @@ export class EstimateComponent {
 
   ngOnInit() {
     let estimateId = this.router.url.split('/')[2];
-    this.estimate = this.estimateService.getById(estimateId);
-    this.appconfigFacade.setNavMenuExpand(false);
+    this.estimateService.getById(estimateId).subscribe(
+      data => {
+        // TODO: Restore props from customPayload
+        this.estimate = data;
+        this.appconfigFacade.setNavMenuExpand(false);
+      },
+      error => console.log("Error getting estimate", error)
+    );
   }
 
   showEstimateAddItemPopup() {

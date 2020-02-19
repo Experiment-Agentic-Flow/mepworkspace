@@ -1,5 +1,3 @@
-import { Guid } from "guid-typescript";
-
 // TODO: Move them to persist/vm?
 // Estimate View/input
 export class EstimateDto {
@@ -9,25 +7,28 @@ export class EstimateDto {
 
     id: string;
     name: string;
-    lastModified: Date;
-    lastModifiedBy: string;
-    created: Date;
+    createdDate: Date;
+    modifiedDate: Date;
 
-    // These are for w/o real client
-    // TODO: Remove when ready
     isDeleted: boolean = false;
-    constructor(name: string, lastModifiedBy: string, lastModified: Date) {
-        this.id = Guid.create().toString();
-        this.name = name;
-        this.lastModifiedBy = lastModifiedBy;
-        this.lastModified = lastModified;
-    }
+    // Stores lastModifiedBy for now since Manta's doesn't have it
+    estimatorName: string;
+    // TODO: Ask them to add it?
+    //lastModifiedBy: string;
+
+    customPayload: string;
 }
 
 export class CreateEstimateDto {
-    constructor(public name: string, 
-        // TODO: number when TIL is ready to parse float
-        public size: string,
+    customPayload: string;
+
+    constructor(
+        public estimatorName: string,
+        public name: string, 
+        // TODO: Use number when TIL is ready to parse float
+        size: string,
         // TODO: Rename to unit since it's DTO's unit, not id
-        public unitId: string) {}
+        unitId: string) {
+            this.customPayload = `{'projectSize': '${size}', 'unitId': '${unitId}}'`
+        }
 }
