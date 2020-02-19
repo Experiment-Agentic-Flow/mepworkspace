@@ -20,11 +20,15 @@ export class EstimateDto {
 }
 
 export class CreateEstimateDto {
+    customPayload: string;
+
     constructor(
-        public userName: string,
+        public estimatorName: string,
         public name: string, 
-        // TODO: number when TIL is ready to parse float
-        public size: string,
+        // TODO: Use number when TIL is ready to parse float
+        size: string,
         // TODO: Rename to unit since it's DTO's unit, not id
-        public unitId: string) {}
+        unitId: string) {
+            this.customPayload = `{'projectSize': '${size}', 'unitId': '${unitId}}'`
+        }
 }
