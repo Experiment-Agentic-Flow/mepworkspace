@@ -38,6 +38,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbses: EstimateWbsItem[] = [];
   leafWbsHierarchyId: string;
   selectedEstimateWbsItem: EstimateWbsItem;
+  selectedParentEstimateWbsItems: EstimateWbsItem[] = [];
   private unsubscribe = new Subject<void>();
 
   takeOffList: EstimateTakeOffItem[] = [];
@@ -60,8 +61,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.allWbsTypes = result2;
         const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
         if (selectedCostLibrary != null) {
-          this.selectedCostLibraryId = selectedCostLibrary.id;
-          this.estimateCostLibraryChanged(this.selectedCostLibraryId);
+          this.estimateCostLibraryChanged(selectedCostLibrary.id);
         }
       }
     });
@@ -103,6 +103,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       if (this.selectedEstimateWbsItem) {
         this.selectedEstimateWbsItem.isSelected = false;
       }
+
+      this.selectedParentEstimateWbsItems.forEach(spw => spw.isSelected = false);
+      if (estimateWbsItem.parentWorkBreakDownId) { this.parentWbsItemSelection(estimateWbsItem.parentWorkBreakDownId); }
 
       estimateWbsItem.isSelected = true;
       this.selectedEstimateWbsItem = estimateWbsItem;
@@ -156,10 +159,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.draggedData = undefined;
   }
 
+  parentWbsItemSelection(parentId: string) {
+    let parentEstWbsItem = this.flatWbses.find(fw => fw.id === parentId);
+    if (parentEstWbsItem) {
+      this.selectedParentEstimateWbsItems.push(parentEstWbsItem);
+      parentEstWbsItem.isSelected = true;
+      if (parentEstWbsItem.parentWorkBreakDownId) {
+        this.parentWbsItemSelection(parentEstWbsItem.parentWorkBreakDownId)
+      }
+    }
+  }
+
   estimateCostLibraryChanged(costLibraryId: string) {
     this.selectedCostLibraryId = costLibraryId;
     this.selectedCostLibraryItems = [];
-    const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
+        const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
     if (costLibrary.workBreakdownTypeIds.length > 0) {
       this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
       if (this.wbsTypes.length > 0) {
@@ -177,6 +191,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   estimateWbsChanged(wbsId: string) {
+    if (this.selectedWbsTypeId === wbsId) { return }
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
@@ -190,12 +205,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .forEach(wbs => {
-        let wbsRow = ({
-          ...wbs,
-          levelNo: 1
-        }) as EstimateWbsItem;
-        result.push(wbsRow);
-        this.formWbes(wbses, wbsRow);
+        wbs.levelNo = 1;
+        result.push(wbs);
+        this.formWbes(wbses, wbs);
       });
 
     return result;
@@ -205,12 +217,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.id)
       .forEach(wbs => {
-        let wbsRow = ({
-          ...wbs,
-          levelNo: parentWbs.levelNo + 1
-        }) as EstimateWbsItem;
-        parentWbs.children.push(wbsRow);
-        this.formWbes(wbses, wbsRow);
+        wbs.levelNo = parentWbs.levelNo + 1;
+        parentWbs.children.push(wbs);
+        this.formWbes(wbses, wbs);
       });
   }
 
@@ -357,6 +366,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           element.nativeElement.focus();
         }
       }
+    }
+  }
+
+  get addButtonDisabled() {
+    if (this.takeOffList.length < 1) {
+        return true;
     }
   }
 }

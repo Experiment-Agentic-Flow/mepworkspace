@@ -18,6 +18,8 @@ import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 export const WbsCreationComponentConsts = {
   maxLengths: {
@@ -62,6 +64,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   public focusHelper = new FocusHelper();
   public allowFlat = false;
   public createHierarchyOfWbsTypes = true;
+  private unsubscribe = new Subject<void>();
 
   allWbsHierarchyNames: string[];
   consts = WbsCreationComponentConsts;
@@ -121,7 +124,7 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
       this.createDefaultWbsHierarchyName();
     });
 
-    this.systemWbsesFacade.getSelectedWbsTypes$.subscribe(selectedWbsTypes => {
+    this.systemWbsesFacade.getSelectedWbsTypes$.pipe(takeUntil(this.unsubscribe)).subscribe(selectedWbsTypes => {
       if (selectedWbsTypes != null && selectedWbsTypes.length > 0) {
         let parentWbsType = selectedWbsTypes.find(swt => swt.parentWorkBreakDownTypeId == null);
 
@@ -159,6 +162,11 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
     if (this.router.url.match(this.wbsCreateURL)) {
       this.router.navigate(['/libraries']);
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   public onKeyUp(event: KeyboardEvent) {
