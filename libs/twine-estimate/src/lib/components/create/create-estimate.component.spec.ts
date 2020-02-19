@@ -14,12 +14,18 @@ import { CreateEstimateComponent } from './create-estimate.component';
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { AuthFacade } from '@hcworkspace/persist';
 
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
   let fixture: ComponentFixture<CreateEstimateComponent>;
 
   beforeEach(async(() => {
+    const authFacadeStub = {
+      get userName$() { return of(null); }
+    };
+
     const unitServiceStub = <any>{
       get() { 
         const sqft = new UnitDto();
@@ -33,7 +39,13 @@ describe('CreateEstimateComponent', () => {
       declarations: [CreateEstimateComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: UnitService, useFactory: () => unitServiceStub }
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: UnitService, useFactory: () => unitServiceStub },
+        { provide: TwinePersistConfigService, useValue:
+          {
+            estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate"
+          }
+        }
       ]
     });
   }));
