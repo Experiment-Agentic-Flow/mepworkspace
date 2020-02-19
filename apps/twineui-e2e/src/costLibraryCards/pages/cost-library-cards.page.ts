@@ -4,9 +4,11 @@ import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/c
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { CLCardsGlobals } from "../../globals/cost-library-cards-global";
 import { ProfileIconPage } from "../../profile-icon/pages/profile-icon.page";
+import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const profilePage = new ProfileIconPage();
+const itemsPage = new ItemsPage();
 
 const jsonCLCreationData = require('../../costLibraryCreationWizard/testData/data.json');
 const jsonCostLibraryCardsData = require('../testData/data.json');
@@ -18,6 +20,7 @@ export class CostLibraryCardsPage {
   costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
   addCostLibraryButton = element(by.id("new-library-button"));
   costLibraryCards = element.all(by.id("cost-library-tile-view-card"));
+  newlyCreatedCostLibrary = element.all(by.id("cost-library-card-default-image")).last();
   costLibraryCardNames = element.all(by.id("cost-library-card-name"));
   costLibraryMoreButton = element.all(by.id("cost-library-more-menuButton"));
   costLibrarySnackbar = element(by.css("tr td[class='snacktext']"));
@@ -39,7 +42,6 @@ export class CostLibraryCardsPage {
   defaultCLOwnerName = element.all(by.id("new-cost-libraries-card-owner-info"));
 
   costLibraryDeleteConfModal = element(by.id("dialog-costLibraryDeleteConfirmModal"));
-  costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div"));
   modalDeleteButton = element(by.id("ok-costLibraryDeleteConfirmModalButton"));
 
 
@@ -54,7 +56,7 @@ export class CostLibraryCardsPage {
   public async clickAddCostLibraryButton(): Promise<void> {
     await browserWaitUntilVisibilityOf(this.addCostLibraryButton, CostLibraryCardsPage.timeout);
     await this.addCostLibraryButton.click();
-    await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCostLibraryCreationData.titles.pageTitle);
+    await waitForTextToBePresentInElement(costLibraryCreationPage.wizardTitle, jsonCLCreationData.titles.pageTitle);
     await browser.sleep(2000);
   };
 
@@ -100,6 +102,11 @@ export class CostLibraryCardsPage {
 
     }
     await browser.sleep(3000);
+  };
+
+  public async clickNewlyCreatedClTile(): Promise<void> {
+    await this.newlyCreatedCostLibrary.last().click();
+    await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 30000);
   };
 
   public async clickModalDeleteButton(): Promise<void> {

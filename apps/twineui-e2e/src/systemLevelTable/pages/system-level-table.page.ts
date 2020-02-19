@@ -47,6 +47,9 @@ export class SystemLevelTablePage {
   wbsStatusText = element.all(by.className("ticons ticons status-text"));
   wbsStatusIndicator = element.all(by.css("div[id='status-indicator'][class*='line-indicator']"));
   wbsTableRows = element.all(by.xpath("//div[@class='row system-table-row']"));
+  systemLevelTableMenus = element.all(by.id("name + x.type"));
+  costTypeTable = element(by.id("table-name-cost"));
+  bcrumb1 = element(by.id("bcrumb1"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
   public async clickNewTableButton(): Promise<void> {
@@ -63,6 +66,7 @@ export class SystemLevelTablePage {
   };
 
   public async expandCostTypes(): Promise<void> {
+    await browser.actions().mouseMove(this.expandCollapseIcon);
     await this.expandCollapseIcon.first().click();
     await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
@@ -241,7 +245,7 @@ export class SystemLevelTablePage {
     await browser.sleep(5000);
   }
 
-  public async retrieveListOfOnlineWBSTables(): Promise<any> {
+  public async retrieveListOfOnlineWBSTables(): Promise<any[]> {
     await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
       await onlineWBSTable.getText().then(async (text) => {
         await SLTGlobals.onlineWBSTables.push(text.toLocaleUpperCase());

@@ -201,8 +201,9 @@ export class CostLibraryCreationPage {
     }).click();
   }
 
-  public async selectDeselectAWBSChip(indexNumber: number): Promise<void> {
+  public async selectDeselectAWBSChip(indexNumber: number): Promise<string> {
     await this.wbschips.get(indexNumber).click();
+    return CLCreationGlobals.wbsChipText = await this.wbschips.get(indexNumber).getText();
   };
 
   public async isSelectedWBSChipBlueInColor(indexNumber: number): Promise<boolean> {
@@ -270,7 +271,6 @@ export class CostLibraryCreationPage {
     return results;
   };
 
-  //Method to select all the available WBS chips by clicking on each one of those
   public async eachAndEveryWBSChipShouldBeSelectable(): Promise<any> {
     let results
     await this.wbschips.each(async (chip) => {
@@ -385,15 +385,6 @@ export class CostLibraryCreationPage {
     }, () => {
       return false;
     });
-  };
-
-  public async clearCostCenterName(): Promise<void> {
-    await this.costCenterInputText.click();
-
-    for (let i = 101; i > 0; i--) {
-      await this.costCenterInputText.sendKeys(protractor.Key.BACK_SPACE);
-      await this.costCenterInputText.sendKeys(protractor.Key.DELETE);
-    };
   };
 
   public async clearCostCenterEditBar(): Promise<void> {

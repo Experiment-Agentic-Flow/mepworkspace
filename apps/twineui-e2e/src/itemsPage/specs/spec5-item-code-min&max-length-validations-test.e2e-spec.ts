@@ -1,11 +1,11 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
-import { CreateNewCLUtil } from "../../costLibraryCreationWizard/utils/create-cost-library-helper.util";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { ItemsPage } from "../pages/items-page.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 
-const createNewCLUtil = new CreateNewCLUtil();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 
 const jsonItems = require('../../itemsPage/testData/data.json');
@@ -15,7 +15,7 @@ describe("Item code max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewCLUtil.createNewCL();
+    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
     await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
     await itemsPage.clickAddItemButton();
   });
@@ -35,19 +35,18 @@ describe("Item code max length validations", () => {
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test03 - Item code field must be no more than 30 characters long", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input31Characters);
+  it("Test03 - Item code field must accept no more than 30 characters long", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input200Characters, protractor.Key.TAB);
     expect(await itemsPage.isItemCodeFieldBorderBottomRed(0)).toBe(true);
   });
 
   it("Test04 - Verify the max length error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await itemsPage.getItemCodeErrorString()).toBe(jsonCommon.errorString.maxLength30char);
   });
 
   it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    expect(await itemsPage.doesKeystrokeStopOnReachingMaxLengthPlusOneCharInItemCode()).toBe(true);
+    expect(await itemsPage.isKeystrokeStopOnReachingMaxLengthPlusOneCharInItemCode()).toBe(true);
   });
 
   it("Test06 - On clearing the 31st character max length error message has to disappear ", async () => {
