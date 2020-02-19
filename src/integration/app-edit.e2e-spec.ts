@@ -74,7 +74,7 @@ describe('Product Selector Edit - valve category', () => {
     expect((await page.getSelectedProductRow()).length).toBe(0);
     expect((await page.getSelectedItems()).length).toBe(0);
 
-    await browserWaitHelper.verifyElementPresence(await page.getAlertPopUp());
-    expect(await page.getAlertPopUp().isDisplayed()).toBe(true);
+    await browserWaitHelper.verifyElementPresence(await page.getAlert());
+    expect(await page.getAlert().isDisplayed()).toBe(true);
   });
 });

@@ -274,7 +274,7 @@ export class AppPage {
     return element(by.id('diameter'));
   }
 
-  getAlertPopUp() {
-    return element(by.className('alert alert-dismissible'));
+  getAlert() {
+    return element(by.className('alert'));
   }
 }
