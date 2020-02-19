@@ -17,7 +17,8 @@ import { AuthFacade } from '@hcworkspace/persist';
 })
 export class CreateEstimateComponent {
   consts = {
-    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
+    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength },
+    projectSize: { maxLength: EstimateDto.constraints.size.maxLength }
   };
  
   name: TextInputLogic = new TextInputLogic();
@@ -161,9 +162,9 @@ export class CreateEstimateComponent {
         this.size.errorCode = "fieldMustBeNumeric";
         return false;
       }
-      if (this.size.value.length > this.size.maxNumberLength) {
+      if (this.size.value.length > this.consts.projectSize.maxLength) {
         this.size.errorCode = "fieldMustBeFewerChars";
-        this.size.errorArgs = { maxLength: this.size.maxNumberLength };
+        this.size.errorArgs = { maxLength: this.consts.projectSize.maxLength };
         return false;
       }
     }

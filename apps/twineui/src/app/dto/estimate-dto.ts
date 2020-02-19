@@ -2,7 +2,8 @@
 // Estimate View/input
 export class EstimateDto {
     static constraints = {
-        name: { minLength: 1, maxLength: 256 }
+        name: { minLength: 1, maxLength: 256 },
+        size: { maxLength: 18 }
     };
 
     id: string;
