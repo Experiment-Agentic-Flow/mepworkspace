@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, throwError } from 'rxjs';
+import { catchError } from "rxjs/operators";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
@@ -56,7 +57,14 @@ export class CreateEstimateComponent {
     this.name.value = `${this.untitled} 1`;
     this.unitLogic.value = 'sqft';
 
-    forkJoin([this.estimateService.get(), this.unitService.get<UnitDto[]>()]).subscribe(
+    forkJoin([this.estimateService.get(), this.unitService.get<UnitDto[]>()])
+    .pipe(
+      catchError(error => {
+        console.log("Error getting estimates and units", error);
+        return throwError(error);
+      })
+    )
+    .subscribe(
       ([estimates, units]) => {
         this.estimates = estimates;
 
@@ -82,8 +90,7 @@ export class CreateEstimateComponent {
         if (elem) {
           elem.focus();
         }
-      },
-      error => console.log("Error getting estimates and units", error)
+      }
     );
   }
 
@@ -104,14 +111,17 @@ export class CreateEstimateComponent {
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
     const createDto = new CreateEstimateDto(this.userName, this.name.value, this.size.value, unit);
-    this.estimateService.add(createDto).subscribe(
+    this.estimateService.add(createDto)
+    .subscribe(
       data => {
-        this.router.navigate([`/estimates/${data.id}`]);
+        if (data) {
+          this.router.navigate([`/estimates/${data.id}`]);
+        } else {
+          // Back-end returns null for duplicate
+          this.name.errorCode = 'estimateAlreadyExists';
+        }
       },
-      error => {
-        // TODO: Handle duplicate from server
-        console.log("Error adding estimate", error);
-      }
+      error => console.log("Error adding estimate", error)
     );
   }
 
