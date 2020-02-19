@@ -24,7 +24,7 @@ import { IssueController } from '../../controllers/issue-controller';
 export class IssueOverviewComponent implements OnInit {
   issues: DisplayIssue[];
   issuePage = 0;
-  typeHeaderFilters = [{ text: 'Error', value: 1 }, { text: 'Warning', value: 2 }, { text: 'Information', value: 3 }];
+  typeHeaderFilters = [];
 
   @ViewChild(DxDataGridComponent, { static: false }) dataGrid: DxDataGridComponent;
   store: ArrayStore;
@@ -69,7 +69,10 @@ export class IssueOverviewComponent implements OnInit {
   loadTranslations() {
     const translationPromises = [
       this.translateService.get('Filter_SelectAll').toPromise(),
-      this.translateService.get('Filter_Loading').toPromise()
+      this.translateService.get('Filter_Loading').toPromise(),
+      this.translateService.get('IssueType_Error').toPromise(),
+      this.translateService.get('IssueType_Warning').toPromise(),
+      this.translateService.get('IssueType_Information').toPromise(),
     ];
 
     Promise.all(translationPromises).then((translations) => {
@@ -80,6 +83,11 @@ export class IssueOverviewComponent implements OnInit {
             'dxList-pageLoadingText': translations[1],
           }
         });
+
+      this.typeHeaderFilters.push({ text: translations[2], value: 1 });
+      this.typeHeaderFilters.push({ text: translations[3], value: 2 });
+      this.typeHeaderFilters.push({ text: translations[4], value: 3 });
+
     });
   }
 

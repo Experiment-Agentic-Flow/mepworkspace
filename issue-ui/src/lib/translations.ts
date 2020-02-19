@@ -27,7 +27,10 @@ export const TRANSLATIONS = {
     Group_UngroupAll: 'Gesamte Gruppierung aufheben',
     Sorting_AscendingText: 'Aufsteigend sortieren',
     Sorting_DescendingText: 'Absteigend sortieren',
-    Sorting_ClearText: 'Sortierung aufheben'
+    Sorting_ClearText: 'Sortierung aufheben',
+    IssueType_Error: 'Fehler',
+    IssueType_Warning: 'Warnung',
+    IssueType_Information: 'Information',
   },
   en: {
     Grid_NoDataText: 'No data',
@@ -53,7 +56,10 @@ export const TRANSLATIONS = {
     Group_UngroupAll: 'Ungroup All',
     Sorting_AscendingText: 'Sort Ascending',
     Sorting_DescendingText: 'Sort Descending',
-    Sorting_ClearText: 'Clear Sorting'
+    Sorting_ClearText: 'Clear Sorting',
+    IssueType_Error: 'Error',
+    IssueType_Warning: 'Warning',
+    IssueType_Information: 'Information',
   },
   fr: {
     Grid_NoDataText: '',
@@ -79,7 +85,10 @@ export const TRANSLATIONS = {
     Group_UngroupAll: '',
     Sorting_AscendingText: '',
     Sorting_DescendingText: '',
-    Sorting_ClearText: ''
+    Sorting_ClearText: '',
+    IssueType_Error: '',
+    IssueType_Warning: '',
+    IssueType_Information: '',
   },
   nl: {
     Grid_NoDataText: 'Geen data',
@@ -105,7 +114,10 @@ export const TRANSLATIONS = {
     Group_UngroupAll: 'Degroepeer alles',
     Sorting_AscendingText: 'Sorteer oplopend',
     Sorting_DescendingText: 'Sorteer aflopend',
-    Sorting_ClearText: 'Verwijder sortering'
+    Sorting_ClearText: 'Verwijder sortering',
+    IssueType_Error: 'Fout',
+    IssueType_Warning: 'Waarschuwing',
+    IssueType_Information: 'Informatie',
   },
   ro: {
     Grid_NoDataText: 'Nu există informații',
@@ -131,6 +143,9 @@ export const TRANSLATIONS = {
     Group_UngroupAll: 'Degrupare totală',
     Sorting_AscendingText: 'Sortare ascendentă',
     Sorting_DescendingText: 'Sortare descendentă',
-    Sorting_ClearText: 'Elimină sortarea'
+    Sorting_ClearText: 'Elimină sortarea',
+    IssueType_Error: 'Eroare',
+    IssueType_Warning: 'Avertizare',
+    IssueType_Information: 'Informație',
   }
 };
