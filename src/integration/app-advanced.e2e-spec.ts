@@ -773,7 +773,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test if reset filters button is disabled on first page load', async () => {
     await browser.driver.sleep(sleepTime);
-    expect(await page.getResetFiltersButton().isEnabled()).toBeFalsy();
+    expect(await page.getResetFiltersButton().isEnabled()).toBe(false);
   });
 
   it('Test if reset filters button is enabled when we select something from filters', async () => {
@@ -784,7 +784,7 @@ describe('Product Selector Advanced - valve category', async () => {
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
-    expect(await page.getResetFiltersButton().isEnabled()).toBeTruthy();
+    expect(await page.getResetFiltersButton().isEnabled()).toBe(true);
   });
 
   it('Test if filters reset after clicking in reset filters button', async () => {
