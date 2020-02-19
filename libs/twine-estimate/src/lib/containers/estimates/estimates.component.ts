@@ -12,6 +12,7 @@ import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/Sn
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TranslocoService } from '@ngneat/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -178,7 +179,7 @@ export class EstimatesComponent {
       () => {
         estimate.isDeleted = true;
         // And do this upon success
-        //this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+        this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
         this.idRemoving = undefined;
       },
       error => console.log("Error deleting estimate", error)
@@ -186,11 +187,12 @@ export class EstimatesComponent {
   }
 
   private onSnackbarUndo(data: any) {
-    console.log("TODO: Server restores: " + data.item.name)
-    this.onEstimateRestored(data.item);
-  }
-
-  private onEstimateRestored(estimate: EstimateDto) {
+    const estimate = data.item;
+    estimate.isDeleted = false;
+    this.estimateService.update(estimate).subscribe(
+      data => estimate.modifiedDate = data.modifiedDate,
+      error => console.log("Error updating estimate", error)
+    );
   }
 
   private confirmWhat: ModalOps;
