@@ -68,12 +68,14 @@ export class AppPage {
     return element(by.className('selected-label'));
   }
 
-  getTabTitle() {
-    return element(by.id('tab-title'));
+  getTabTitle(i: number) {
+    return element.all(by.id('tab-title')).get(i);
   }
 
-  getTabTitleText() {
-    return element(by.id('tab-title'))
+  getTabTitleText(i: number) {
+    return element
+      .all(by.id('tab-title'))
+      .get(i)
       .element(by.tagName('span'))
       .getText();
   }
@@ -166,9 +168,7 @@ export class AppPage {
   }
 
   get3DTab() {
-    return element
-      .all(by.className('dx-tab'))
-      .get(1);
+    return element.all(by.className('dx-tab')).get(1);
   }
 
   getImageFromDetailArea() {
