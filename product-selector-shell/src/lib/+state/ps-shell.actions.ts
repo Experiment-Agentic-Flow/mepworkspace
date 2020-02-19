@@ -27,6 +27,12 @@ export const displayError = createAction(
   props<{ newError: any }>()
 );
 
+/** Display warning Action */
+export const displayWarning = createAction(
+  '[General] Warning',
+  props<{ newWarning: { name: string; type: string } }>()
+);
+
 /**
  * Load Categories Success action
  */
@@ -83,6 +89,11 @@ export const loadProductsSuccess = createAction(
 export const loadProductSuccess = createAction(
   '[Products] Load product Success',
   props<{ product: any }>()
+);
+
+export const loadProductFail = createAction(
+  '[EditComponent] Load Product Fail',
+  props<{ errorObject: any; errorType: string }>()
 );
 
 /**

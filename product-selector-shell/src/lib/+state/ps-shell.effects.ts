@@ -4,10 +4,17 @@
 
 import { Injectable } from '@angular/core';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
-import { switchMap, map, withLatestFrom, catchError } from 'rxjs/operators';
+import {
+  switchMap,
+  map,
+  withLatestFrom,
+  catchError,
+  flatMap
+} from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
 import { of } from 'rxjs/internal/observable/of';
@@ -184,23 +191,49 @@ export class PSEffects {
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService.getProductById(action.trimbleId).pipe(
-          map(productQueryResult =>
-            productQueryResult && productQueryResult.length !== 0
+          flatMap(result =>
+            // we validate the component
+            ProductHelper.parseEditProduct(
+              result,
+              store.manufacturerList,
+              this.dataService
+            )
+          ),
+          map(validProduct =>
+            validProduct
               ? actions.loadProductSuccess({
-                  product: ProductHelper.parseEditProduct(
-                    productQueryResult,
-                    store.manufacturerList,
-                    this.dataService
-                  )
+                  product: validProduct
                 })
-              : actions.loadProductSuccess({
-                  product: null
+              : // we show a warning, if the component is invalid
+                actions.loadProductFail({
+                  errorObject: errorUtil.wrongEditComponent,
+                  errorType: errorUtil.warningType
                 })
           )
         )
       ),
-      catchError(error => {
-        return of(actions.displayError({ newError: error }));
+      catchError(err =>
+        of(
+          actions.loadProductFail({
+            errorObject: err,
+            errorType: errorUtil.errorType
+          })
+        )
+      )
+    )
+  );
+
+  /**
+   * Load product fail effect
+   */
+  loadProductFail$ = createEffect(() =>
+    // load product fail is caused by a http error or an invalidation
+    this.actions$.pipe(
+      ofType(actions.loadProductFail),
+      map(action => {
+        return action.errorType === errorUtil.warningType
+          ? actions.displayWarning({ newWarning: action.errorObject })
+          : actions.displayError({ newError: action.errorObject });
       })
     )
   );

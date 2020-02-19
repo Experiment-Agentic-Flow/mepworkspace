@@ -12,7 +12,8 @@ export class FiltersComponentDataMocks {
 
   static readonly mockedState = {
     Error: {
-      error: null
+      error: null,
+      warning: null
     },
     Filters: {
       categories: [],
