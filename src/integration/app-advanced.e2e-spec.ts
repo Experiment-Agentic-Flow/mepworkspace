@@ -809,6 +809,21 @@ describe('Product Selector Advanced - valve category', async () => {
       ).toEqual(page.stringEmpty);
     }
   });
+
+  // 3D TAB
+  it('Test if we see a message if the 3D preview is not awailable', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    expect(await page.getNoSelectText()).toEqual('Preview will be added soon!');
+  });
+
+  it('Test if on startup 3D tab is selected', async () => {
+    expect(await page.get3DTab().getAttribute(classAttribute)).toContain(
+      'dx-tab-selected'
+    );
+  });
 });
 
 describe('Product Selector Advanced - pump category', async () => {
@@ -1158,5 +1173,19 @@ describe('Product Selector Advanced - pump category', async () => {
     for (let i = 0; i < expectedProperties.length; i++) {
       expect(properties[i]).toBe(expectedProperties[i]);
     }
+  });
+
+  it('Test if we see a message if the 3D preview is not awailable', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    expect(await page.getNoSelectText()).toEqual('Preview will be added soon!');
+  });
+
+  it('Test if on startup 3D tab is selected', async () => {
+    expect(await page.get3DTab().getAttribute(classAttribute)).toContain(
+      'dx-tab-selected'
+    );
   });
 });

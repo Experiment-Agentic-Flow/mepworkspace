@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, protractor, element, by } from 'protractor';
+import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 
 describe('Product Selector - valve category', () => {
@@ -171,12 +171,20 @@ describe('Product Selector - valve category', () => {
     );
   });
 
-  it('Test should check if tab title is displayed', async () => {
-    expect(await page.getTabTitle().isDisplayed()).toBe(true);
+  it('Test should check if image tab title is displayed', async () => {
+    expect(await page.getTabTitle(0).isDisplayed()).toBe(true);
   });
 
-  it('Test should check if translate for tab title is correct', async () => {
-    expect(await page.getTabTitleText()).toEqual('Image');
+  it('Test should check if 3D tab title is displayed', async () => {
+    expect(await page.getTabTitle(1).isDisplayed()).toBe(true);
+  });
+
+  it('Test should check if translate for image tab title is correct', async () => {
+    expect(await page.getTabTitleText(0)).toEqual('Image');
+  });
+
+  it('Test should check if translate for 3D tab title is correct', async () => {
+    expect(await page.getTabTitleText(1)).toEqual('3D');
   });
 
   it('Test should check if detail container is displayed', async () => {
@@ -200,7 +208,11 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test if image tab shows up in the detail area', async () => {
-    expect(await page.getImageTab()).toBe('Image');
+    expect(await page.getImageTabText()).toBe('Image');
+  });
+
+  it('Test if 3D tab shows up in the detail area', async () => {
+    expect(await page.get3DTabText()).toBe('3D');
   });
 
   it('Test should check if reset icon appears when type', async () => {

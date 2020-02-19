@@ -1,12 +1,16 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 import { browser, element, by } from 'protractor';
 
 export class AppPage {
   readonly stringEmpty = '';
-  navigateTo() {
-    return browser.get(browser.baseUrl) as Promise<any>;
+
+  navigateTo(category?: string, trimbleId?: string) {
+    let url = browser.baseUrl + '?';
+    url += category ? 'category=' + category + '&' : this.stringEmpty;
+    url += trimbleId ? 'e2etrimbleid=' + trimbleId : this.stringEmpty;
+    return browser.get(url) as Promise<any>;
   }
 
   async sendKeyEvent(key: string) {
@@ -64,12 +68,14 @@ export class AppPage {
     return element(by.className('selected-label'));
   }
 
-  getTabTitle() {
-    return element(by.id('tab-title'));
+  getTabTitle(i: number) {
+    return element.all(by.id('tab-title')).get(i);
   }
 
-  getTabTitleText() {
-    return element(by.id('tab-title'))
+  getTabTitleText(i: number) {
+    return element
+      .all(by.id('tab-title'))
+      .get(i)
       .element(by.tagName('span'))
       .getText();
   }
@@ -145,10 +151,24 @@ export class AppPage {
     );
   }
 
-  getImageTab() {
-    return element(by.className('product-details'))
-      .element(by.className('dx-tabpanel-tabs'))
+  getImageTabText() {
+    return element
+      .all(by.className('dx-tab-content'))
+      .get(0)
+      .element(by.tagName('span'))
       .getText();
+  }
+
+  get3DTabText() {
+    return element
+      .all(by.className('dx-tab-content'))
+      .get(1)
+      .element(by.tagName('span'))
+      .getText();
+  }
+
+  get3DTab() {
+    return element.all(by.className('dx-tab')).get(1);
   }
 
   getImageFromDetailArea() {
