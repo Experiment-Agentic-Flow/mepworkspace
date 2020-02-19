@@ -10,17 +10,37 @@ import {
   NOT_FOUND,
   FORBIDDEN
 } from 'http-status-codes';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import * as util from '@contentselectorworkspacenew/shared/utils/error-config';
 
 @Injectable()
 export class ErrorHandlerService implements ErrorHandler {
   keyError = new BehaviorSubject(null);
-  keyWarning = new BehaviorSubject(null);
+  keyWarning = new BehaviorSubject<{
+    warning: { name: string; type: string };
+    close: boolean;
+  }>(null);
   currentKeyError = this.keyError.asObservable();
   currentKeyWarning = this.keyWarning.asObservable();
 
   constructor() {}
+
+  /**
+   * Gets current key warning
+   */
+  get CurrentKeyWarning(): Observable<{
+    warning: { name: string; type: string };
+    close: boolean;
+  }> {
+    return this.currentKeyWarning;
+  }
+
+  /**
+   * Gets current key error
+   */
+  get CurrentKeyError(): Observable<any> {
+    return this.currentKeyError;
+  }
 
   /**
    * Handles error
@@ -42,7 +62,10 @@ export class ErrorHandlerService implements ErrorHandler {
             break;
           case error.status >= NOT_FOUND &&
             error.status <= util.MAX_NOT_FOUND_STATUS:
-            this.keyError.next(util.webAddressNotFound);
+            this.keyWarning.next({
+              warning: util.webAddressNotFound,
+              close: false
+            });
             break;
           default:
             this.keyError.next(util.generalError);
@@ -54,15 +77,26 @@ export class ErrorHandlerService implements ErrorHandler {
     }
   }
 
-  public noDataError() {
-    this.keyWarning.next(util.noData);
-  }
-  public noData() {
-    this.keyError.next(util.noDataError);
+  /**
+   * Toggles warning
+   * @param warning warning
+   * @param [close] closing warning boolean
+   */
+  public toggleWarning(warning: { name: string; type: string }, close = false) {
+    // if warning exists, we pass the value to be emitted to the component that closes/shows the warning
+    if (!!warning) {
+      this.keyWarning.next({ warning, close });
+    }
   }
 
-  public noDisplayDataWarning() {
-    this.keyWarning.next(null);
+  /**
+   * Shows error
+   * @param error error
+   */
+  public showError(error: { name: string; type: string }) {
+    // if error exists, we pass the value to be emitted to the component that shows the error
+    if (!!error) {
+      this.keyError.next(error);
+    }
   }
-
 }

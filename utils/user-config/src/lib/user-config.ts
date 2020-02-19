@@ -1,4 +1,4 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
@@ -6,25 +6,51 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class UserConfig {
-  static stringEmpty = '';
-  static trimbleIdEditMode = UserConfig.stringEmpty;
-  static region = UserConfig.stringEmpty;
-  static category = UserConfig.stringEmpty;
-  static accessToken = UserConfig.stringEmpty;
-  static language = UserConfig.stringEmpty;
-  static inputObjectName = UserConfig.stringEmpty;
-  static resultBoundObjectName: string;
+  private static stringEmpty = '';
+  private static category = UserConfig.stringEmpty;
+  private static editTrimbleId = UserConfig.stringEmpty;
+  private static protractorTrimbleId = UserConfig.stringEmpty;
+  private static accessToken = UserConfig.stringEmpty;
+  private static inputObjectName = UserConfig.stringEmpty;
+  private static resultBoundObjectName: string;
 
-  static readonly pipesCategory = 'flowpath';
+  private static readonly pipesCategory = 'flowpath';
+
+  static get StringEmpty(): string {
+    return UserConfig.stringEmpty;
+  }
+
+  static get TrimbleIdForEdit(): string {
+    return UserConfig.editTrimbleId;
+  }
+
+  static get Category(): string {
+    return UserConfig.category;
+  }
+
+  static get AccessToken(): string {
+    return UserConfig.accessToken;
+  }
+
+  static get InputObjectName(): string {
+    return UserConfig.inputObjectName;
+  }
+
+  static get ResultBoundObjectName(): string {
+    return UserConfig.resultBoundObjectName;
+  }
+
+  static get PipesCategory(): string {
+    return UserConfig.pipesCategory;
+  }
 
   static setBoundObject(params: URL): string {
     const inputObjectParameter = 'input_object_name';
     const accessTokenWPF = 'accessToken';
-    const regionWPF = 'region';
     const resultBoundObjectNameWPF = 'resultBoundObjectName';
-    const languageWPF = 'uILanguage';
-    const trimbleIdWPF = 'trimbleID';
     const categoryWPF = 'category';
+    const wpfTrimbleId = 'trimbleID';
+    const e2eTrimbleId = 'e2etrimbleid';
 
     this.inputObjectName = params.searchParams.get(inputObjectParameter)
       ? params.searchParams.get(inputObjectParameter)
@@ -35,23 +61,20 @@ export class UserConfig {
           .toString()
           .toLowerCase()
       : undefined;
+    this.protractorTrimbleId = params.searchParams.get(e2eTrimbleId)
+      ? params.searchParams.get(e2eTrimbleId)
+      : undefined;
     if (window[this.inputObjectName]) {
       this.accessToken = window[this.inputObjectName][accessTokenWPF]
         ? window[this.inputObjectName][accessTokenWPF]
-        : undefined;
-      this.region = window[this.inputObjectName][regionWPF]
-        ? window[this.inputObjectName][regionWPF]
         : undefined;
       this.resultBoundObjectName = window[this.inputObjectName][
         resultBoundObjectNameWPF
       ]
         ? window[this.inputObjectName][resultBoundObjectNameWPF]
         : undefined;
-      this.language = window[this.inputObjectName][languageWPF]
-        ? window[this.inputObjectName][languageWPF]
-        : undefined;
-      this.trimbleIdEditMode = window[this.inputObjectName][trimbleIdWPF]
-        ? window[this.inputObjectName][trimbleIdWPF]
+      this.editTrimbleId = window[this.inputObjectName][wpfTrimbleId]
+        ? window[this.inputObjectName][wpfTrimbleId]
         : undefined;
       this.category =
         window[this.inputObjectName][categoryWPF] &&
@@ -60,10 +83,10 @@ export class UserConfig {
           : undefined;
     } else {
       this.accessToken = undefined;
-      this.region = undefined;
       this.resultBoundObjectName = undefined;
-      this.language = undefined;
-      this.trimbleIdEditMode = undefined;
+      this.editTrimbleId = this.protractorTrimbleId
+        ? this.protractorTrimbleId
+        : undefined;
     }
     return this.resultBoundObjectName;
   }

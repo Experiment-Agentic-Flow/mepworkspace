@@ -87,7 +87,7 @@ describe('DataAccessMsdsService', () => {
       (
         manufacturers: string[],
         categories: string[],
-        diameter: number,
+        diameter: string,
         searchedWord: string,
         expectedUrl
       ) => {
@@ -134,7 +134,9 @@ describe('DataAccessMsdsService', () => {
         DataAccessMSDSServiceMocks.stringEmpty
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
 
     expect((service as any).currentPage).toBe(2);
@@ -151,12 +153,14 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
     ).toBeObservable(
-      hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
+      hot('(a|)', {
+        a: DataAccessMSDSServiceMocks.resultGetProductListWithPagination
+      })
     );
     expect((service as any).currentPage).toBe(1);
   });
@@ -172,11 +176,11 @@ describe('DataAccessMsdsService', () => {
       service.getProductListWithPagination(
         ['bend'],
         ['generic'],
-        12,
+        '12',
         DataAccessMSDSServiceMocks.stringEmpty,
         true
       )
-    ).toBeObservable(hot('(a|)', { a: { data: [] } }));
+    ).toBeObservable(hot('(a|)', { a: { data: [], pageToken: false } }));
     expect((service as any).currentPage).toBe(1);
   });
 
@@ -323,13 +327,14 @@ describe('DataAccessMsdsService', () => {
       expect(service.getCollectionList(fitting, pls)).toBeObservable(hot('|'));
     });
 
-  it('getProductById', () => {
+  it('getModelById', () => {
     spyOn((service as any).httpClient, 'get').and.returnValue(
       cold('a', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
     );
 
     expect(
-      service.getProductById(
+      (service as any).getModelById(
+        DataAccessMSDSServiceMocks.productUrl,
         DataAccessMSDSServiceMocks.componentResultsWithData.data.id
       )
     ).toBeObservable(
@@ -338,12 +343,60 @@ describe('DataAccessMsdsService', () => {
   });
 
   using
-    .cases([undefined], [null], [DataAccessMSDSServiceMocks.stringEmpty])
-    .it('getProductById', (trimbleId: string) => {
+    .cases(
+      [DataAccessMSDSServiceMocks.productUrl, undefined],
+      [DataAccessMSDSServiceMocks.productUrl, null],
+      [
+        DataAccessMSDSServiceMocks.productUrl,
+        DataAccessMSDSServiceMocks.stringEmpty
+      ],
+      [undefined, DataAccessMSDSServiceMocks.trimbleId],
+      [null, DataAccessMSDSServiceMocks.trimbleId],
+      [
+        DataAccessMSDSServiceMocks.stringEmpty,
+        DataAccessMSDSServiceMocks.trimbleId
+      ]
+    )
+    .it('getModelById', (modelUrl, trimbleId: string) => {
       spyOn((service as any).httpClient, 'get');
 
-      expect(service.getProductById(trimbleId)).toBeObservable(hot('|'));
+      expect((service as any).getModelById(modelUrl, trimbleId)).toBeObservable(
+        hot('|')
+      );
     });
+
+  it('getProductById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getProductById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'Components',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
+
+  it('getProductLineById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getProductLineById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'ProductLines',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
+
+  it('getManufacturerById', () => {
+    spyOn(service as any, 'getModelById');
+
+    service.getManufacturerById(DataAccessMSDSServiceMocks.trimbleId);
+
+    expect((service as any).getModelById).toHaveBeenCalledWith(
+      'Manufacturers',
+      DataAccessMSDSServiceMocks.trimbleId
+    );
+  });
 
   using
     .cases(
@@ -432,27 +485,28 @@ describe('DataAccessMsdsService', () => {
   });
 
   it('getHttpHeadersWithBearer', () => {
-    UserConfig.accessToken = 'accessTokenTest';
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue('accessTokenTest');
     const userConfigAccesToken = new HttpHeaders();
     userConfigAccesToken.set(
       'Authorization',
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
 
     const resultHeaders = (service as any).getHttpHeadersWithBearer();
 
     expect(resultHeaders.lazyUpdate[0].name).toEqual('Authorization');
     expect(resultHeaders.lazyUpdate[0].value).toEqual(
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
   });
 
   it('getHttpHeadersWithBearerUndefined', () => {
-    UserConfig.accessToken = undefined;
+    spyOnProperty(UserConfig, 'AccessToken').and.returnValue(undefined);
+
     const userConfigAccesToken = new HttpHeaders();
     userConfigAccesToken.set(
       'Authorization',
-      `Bearer ${UserConfig.accessToken}`
+      `Bearer ${UserConfig.AccessToken}`
     );
 
     const resultHeaders = (service as any).getHttpHeadersWithBearer();

@@ -120,6 +120,7 @@ export class DataAccessMsdsService {
         const element: Value = {
           sortingValue: d1SortingValue,
           value: d1Value,
+          displayValue: d1Value,
           disabled: false,
           dictionary: [
             {
@@ -286,18 +287,46 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Get model by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  private getModelById(modelUrl: string, id: string): Observable<any> {
+    // unique method to simply fetch models from api endpoints
+    if (!modelUrl || !id) {
+      return EMPTY;
+    }
+    const url = `${this.baseUrl}${modelUrl}/${id}`;
+    return this.httpClient.get(url, {
+      headers: this.getHttpHeadersWithBearer()
+    });
+  }
+
+  /**
    * Get product by id
    * @param id :string
    * @returns  Observable<any>
    */
   getProductById(id: string): Observable<any> {
-    if (!id) {
-      return EMPTY;
-    }
-    const url = `${this.baseUrl}Components/${id}`;
-    return this.httpClient.get(url, {
-      headers: this.getHttpHeadersWithBearer()
-    });
+    return this.getModelById('Components', id);
+  }
+
+  /**
+   * Get productLine by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  getProductLineById(id: string): Observable<any> {
+    return this.getModelById('ProductLines', id);
+  }
+
+  /**
+   * Get manufacturer by id
+   * @param id :string
+   * @returns  Observable<any>
+   */
+  getManufacturerById(id: string): Observable<any> {
+    return this.getModelById('Manufacturers', id);
   }
 
   /**
@@ -330,7 +359,7 @@ export class DataAccessMsdsService {
   productsUrl = (
     manufacturers: string[],
     categories: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     currentPage = this.firstPage,
     itemsOnPage = 11
@@ -338,7 +367,7 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `attributeSets.catalogArticle.data.Diameter1=${diameter}&&`;
+      filters += `${this.d1Description}="${diameter}"&&`;
     }
 
     // set manufacturer filter
@@ -392,7 +421,7 @@ export class DataAccessMsdsService {
   getProductListWithPagination(
     categories: string[],
     manufacturers: string[],
-    diameter: number,
+    diameter: string,
     searchedWord: string,
     resetPage: boolean = false
   ): Observable<any> {
@@ -409,7 +438,9 @@ export class DataAccessMsdsService {
       headers: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
-        data: batch && batch.data ? batch.data : []
+        data: batch && batch.data ? batch.data : [],
+        pageToken:
+          batch && batch.nextParams ? batch.nextParams.pageToken : false
       }))
     );
     return products$;
@@ -585,10 +616,10 @@ export class DataAccessMsdsService {
    */
   private getHttpHeadersWithBearer(): HttpHeaders {
     let headers = new HttpHeaders();
-    if (UserConfig.accessToken) {
+    if (UserConfig.AccessToken) {
       headers = headers.set(
         'Authorization',
-        `Bearer ${UserConfig.accessToken}`
+        `Bearer ${UserConfig.AccessToken}`
       );
     }
     return headers;
