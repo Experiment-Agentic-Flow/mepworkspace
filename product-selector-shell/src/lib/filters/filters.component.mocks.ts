@@ -3,7 +3,10 @@
  */
 
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
-import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
+import {
+  Value,
+  FilterItem
+} from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class FiltersComponentDataMocks {
   static get divElement() {
@@ -253,4 +256,26 @@ export class FiltersComponentDataMocks {
       dictionary: [{ category: 'BALANCINGVALVE', manufacturer: 'Spirax' }]
     }
   ];
+
+  static readonly manufacturerNames = ['manufacturer_1', 'manufacturer_2'];
+
+  static readonly diametersWithoutNullValues: Array<Value> = [
+    {
+      type: 'DN',
+      value: 'DN15',
+      sortingValue: 12,
+      dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
+
+      disabled: false
+    },
+    {
+      type: 'Milimeters',
+      value: '40',
+      sortingValue: 40,
+      dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
+      disabled: true
+    }
+  ];
+
+  static readonly fieldMock = { click: () => {} };
 }

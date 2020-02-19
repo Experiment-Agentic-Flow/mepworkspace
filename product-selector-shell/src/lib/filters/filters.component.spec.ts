@@ -14,7 +14,6 @@ import { FiltersComponent } from './filters.component';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 
 import {
-  FilterItem,
   Value,
   Manufacturer
 } from '@contentselectorworkspacenew/shared/data-access-msds';
@@ -29,7 +28,6 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
-import { ProductHelper } from '../product-list/product-helper';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -41,36 +39,6 @@ describe('FiltersComponent', () => {
     Filters: FiltersState;
     TrimbleId: TrimbleIdState;
   }>;
-
-  const testCategories: FilterItem[] = [
-    { id: 'id_butterfly_valve', name: 'test_butterfly_valve' },
-    { id: 'id_ball_valve', name: 'test_ball_valve' }
-  ];
-
-  const testManufacturers: FilterItem[] = [
-    { id: 'id_manufacturer_1', name: 'manufacturer_1' },
-    { id: 'id_manufacturer_2', name: 'manufacturer_2' }
-  ];
-
-  const testDiameters: Array<Value> = [
-    {
-      type: 'DN',
-      value: 'DN15',
-      sortingValue: 12,
-      dictionary: [{ category: 'PUMP', manufacturer: 'Wilo' }],
-
-      disabled: false
-    },
-    {
-      type: 'Milimeters',
-      value: '40',
-      sortingValue: 40,
-      dictionary: [{ category: 'DOUBLEPUMP', manufacturer: 'Grundfos' }],
-      disabled: true
-    }
-  ];
-
-  const fieldMock = { click: () => {} };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -415,12 +383,12 @@ describe('FiltersComponent', () => {
 
   using
     .cases(
-      [testCategories[0].name, 0],
+      [FiltersComponentDataMocks.categories[0].name, 0],
       ['testCategories', 2],
-      [testCategories[0].name, 0],
-      [testManufacturers[0].name, 2],
+      [FiltersComponentDataMocks.categories[0].name, 0],
+      [FiltersComponentDataMocks.manufacturerNames[0], 2],
       ['testManufacturer', 2],
-      [testManufacturers[0].name, 2]
+      [FiltersComponentDataMocks.manufacturerNames[0], 2]
     )
     .it(
       'inputValueChangeforCategoriesAndManufacturers',
@@ -447,7 +415,10 @@ describe('FiltersComponent', () => {
           return inputElement;
         });
 
-        component.inputValueChangeForDropdowns(event, testCategories);
+        component.inputValueChangeForDropdowns(
+          event,
+          FiltersComponentDataMocks.categories
+        );
 
         const expectedLength = initialClassListLength + adjustEventClassList;
         expect(component.currentElement.classList.length).toEqual(
@@ -480,7 +451,8 @@ describe('FiltersComponent', () => {
         }
       };
 
-      component.diametersList = testDiameters;
+      component.diametersList =
+        FiltersComponentDataMocks.diametersWithoutNullValues;
 
       spyOn(document, 'querySelector').and.callFake(() => {
         return inputElement;
@@ -513,21 +485,30 @@ describe('FiltersComponent', () => {
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: false, field: () => fieldMock }
+          component: {
+            opened: false,
+            field: () => FiltersComponentDataMocks.fieldMock
+          }
         },
         1
       ],
       [
         {
           event: { keyCode: keyCodes.Tab },
-          component: { opened: true, field: () => fieldMock }
+          component: {
+            opened: true,
+            field: () => FiltersComponentDataMocks.fieldMock
+          }
         },
         0
       ],
       [
         {
           event: { keyCode: 12 },
-          component: { opened: false, field: () => fieldMock }
+          component: {
+            opened: false,
+            field: () => FiltersComponentDataMocks.fieldMock
+          }
         },
         0
       ]
@@ -725,7 +706,7 @@ describe('FiltersComponent', () => {
     component.currentCategory = 'test';
     component.currentManufacturers = ['test1', 'test2'];
     component.searchInput = 'test';
-    component.currentDiameter = testDiameters[0];
+    component.currentDiameter = FiltersComponentDataMocks.diametersList[0];
 
     component.resetFilters();
 
