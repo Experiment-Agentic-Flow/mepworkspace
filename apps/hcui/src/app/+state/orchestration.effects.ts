@@ -27,10 +27,11 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   navigateToEstimateSetup$ = this.actions$.pipe(
-    combineLatest(this.licenseFacade.featureScheduleItems$),
-    filter(([action, _]) => action.type === EstimatesActionTypes.EstimateCreated ||
+
+    filter((action) => action.type === EstimatesActionTypes.EstimateCreated ||
     action.type === EstimatesActionTypes.EstimateDuplicated),
-    tap(([action, scheduleItemsFeatureFlag]) => {
+    switchMapTo(this.licenseFacade.featureScheduleItems$),    
+    tap((scheduleItemsFeatureFlag) => {
       if (scheduleItemsFeatureFlag){
         this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } })
       }
