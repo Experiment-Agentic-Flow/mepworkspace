@@ -430,6 +430,7 @@ describe('ESEffects', () => {
       })
     );
   });
+
   using
     .cases([
       { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
@@ -512,6 +513,7 @@ describe('ESEffects', () => {
         })
       );
     });
+
   using
     .cases(
       [actions.loadToBeEditedComponentSuccess({ editComponent: null })],
