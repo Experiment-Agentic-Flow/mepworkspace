@@ -173,7 +173,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   estimateCostLibraryChanged(costLibraryId: string) {
     this.selectedCostLibraryId = costLibraryId;
     this.selectedCostLibraryItems = [];
-    const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
+        const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
     if (costLibrary.workBreakdownTypeIds.length > 0) {
       this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
       if (this.wbsTypes.length > 0) {
@@ -366,6 +366,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           element.nativeElement.focus();
         }
       }
+    }
+  }
+
+  get addButtonDisabled() {
+    if (this.takeOffList.length < 1) {
+        return true;
     }
   }
 }
