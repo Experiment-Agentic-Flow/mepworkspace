@@ -1,0 +1,16 @@
+[0219/091351.107:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/091351.110:ERROR:exception_snapshot_win.cc(98)] thread ID 14260 not found in process
+[0219/164225.443:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/164225.447:ERROR:exception_snapshot_win.cc(98)] thread ID 51896 not found in process
+[0219/164923.120:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/164923.121:ERROR:exception_snapshot_win.cc(98)] thread ID 58960 not found in process
+[0219/170129.642:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/170129.643:ERROR:exception_snapshot_win.cc(98)] thread ID 59424 not found in process
+[0219/170154.969:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/170154.970:ERROR:exception_snapshot_win.cc(98)] thread ID 47540 not found in process
+[0219/171919.470:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/171919.471:ERROR:exception_snapshot_win.cc(98)] thread ID 59872 not found in process
+[0219/171958.974:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/171958.975:ERROR:exception_snapshot_win.cc(98)] thread ID 61784 not found in process
+[0219/172020.236:ERROR:process_reader_win.cc(123)] NtOpenThread: {Access Denied} A process has requested access to an object, but has not been granted those access rights. (0xc0000022)
+[0219/172020.237:ERROR:exception_snapshot_win.cc(98)] thread ID 52776 not found in process

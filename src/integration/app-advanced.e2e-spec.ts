@@ -110,7 +110,7 @@ describe('Element Selector Advanced', async () => {
     );
   });
 
-  it(' Test if tab working from place buttons', async () => {
+  it('Test if tab working from place buttons', async () => {
     const numberOfSelectableProperties = await page
       .getSelectableProperties()
       .count();
