@@ -111,7 +111,7 @@ export const changeManufacturers = createAction(
  */
 export const changeDiameter = createAction(
   '[Filters] ChangeDiameter',
-  props<{ newDiameter: number }>()
+  props<{ newDiameter: string }>()
 );
 
 /**

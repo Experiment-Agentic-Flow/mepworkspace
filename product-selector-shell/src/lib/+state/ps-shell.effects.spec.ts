@@ -39,7 +39,7 @@ describe('PSEffects', () => {
       suggestions: [],
       selectedCategory: 'VALVE',
       selectedManufacturers: [],
-      selectedDiameter: 0,
+      selectedDiameter: '0',
       searchedWord: undefined,
       showCategoriesLoadingScreen: false,
       showManufacturersLoadingScreen: false,
@@ -159,7 +159,7 @@ describe('PSEffects', () => {
   using
     .cases(
       [actions.changeCategory({ newCategory: 'newCategory' })],
-      [actions.changeDiameter({ newDiameter: 12 })],
+      [actions.changeDiameter({ newDiameter: '12' })],
       [actions.changeManufacturers({ newManufacturers: ['Belimo'] })],
       [actions.changeTextSearch({ newSearchedWord: 'Bel' })]
     )
@@ -362,7 +362,7 @@ describe('PSEffects', () => {
     .cases(
       [actions.initializeFilters()],
       [actions.changeCategory({ newCategory: 'newCategory' })],
-      [actions.changeDiameter({ newDiameter: 12 })],
+      [actions.changeDiameter({ newDiameter: '12' })],
       [actions.changeManufacturers({ newManufacturers: ['Belimo'] })],
       [actions.changeTextSearch({ newSearchedWord: 'Bel' })]
     )

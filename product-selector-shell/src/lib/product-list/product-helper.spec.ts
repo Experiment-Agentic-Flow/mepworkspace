@@ -63,12 +63,12 @@ describe('ProductListHelper', () => {
         ProductListMocks.parsedProduct
       ],
       [undefined, ProductListMocks.manufacturersList, 'pump', null],
-      [null, ProductListMocks.manufacturersList, 'pump', null]
+      [null, ProductListMocks.manufacturersList, 'valve', null]
     )
     .it(
       'parseEditProduct ',
       (queryResult, manufacturerList, category, expectedResult) => {
-        UserConfig.category = category;
+        spyOnProperty(UserConfig, 'Category').and.returnValue(category);
         const result = ProductHelper.parseEditProduct(
           queryResult,
           manufacturerList,
@@ -79,6 +79,7 @@ describe('ProductListHelper', () => {
       }
     );
 
+  // AD: Work around for trimbimUrl
   it('parseEntities with manufacturer list', () => {
     const result = ProductHelper.parseEntities(
       ProductListMocks.manufacturerQueryResult,
