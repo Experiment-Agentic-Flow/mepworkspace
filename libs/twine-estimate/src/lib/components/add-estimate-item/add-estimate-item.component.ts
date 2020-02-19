@@ -61,8 +61,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.allWbsTypes = result2;
         const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
         if (selectedCostLibrary != null) {
-          this.selectedCostLibraryId = selectedCostLibrary.id;
-          this.estimateCostLibraryChanged(this.selectedCostLibraryId);
+          this.estimateCostLibraryChanged(selectedCostLibrary.id);
         }
       }
     });
@@ -192,6 +191,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   estimateWbsChanged(wbsId: string) {
+    if (this.selectedWbsTypeId === wbsId) { return }
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
