@@ -351,7 +351,6 @@ describe('PropertiesTableComponent', () => {
         (component as any).utilService.populatePropertySet
       ).toHaveBeenCalledTimes(1);
       expect((component as any).selectDeselectElement).toHaveBeenCalledTimes(1);
-      expect((component as any).countPreselect).toBe(++countPreselect);
     });
 
   using
