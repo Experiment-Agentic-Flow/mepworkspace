@@ -39,9 +39,9 @@
             <div *ngIf="selectedCostLibraryItems.length > 0" id="estimate-cl-item-card"
               class="card h-100 mw-100 scroll-box rounded-0 card-border">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
-                (dblclick)="addItemToTakeOff(item)" (click)="setRow(item)" draggable="true"
-                [ngClass]="{'highlight': true }" (dragstart)="onDrag(item)" [item]="item"
-                (keydown)="onKeyupSelectedItems($event, item, i)">
+                (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
+                 [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
+                (keydown)="onKeyupSelectedItems($event, item, i)">             
               </hcworkspace-estimate-cl-item-row>
             </div>
             <div *ngIf="selectedCostLibraryItems.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">

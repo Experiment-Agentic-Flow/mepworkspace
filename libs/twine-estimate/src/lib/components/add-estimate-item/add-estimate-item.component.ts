@@ -48,7 +48,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   //-----------for Multiselect-----------
   selectedIndexes: EstimateTakeOffItem[] = [];
-
+  previouslySelected: EstimateTakeOffItem;
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
 
   ngOnInit() {
@@ -225,7 +225,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       });
   }
 
-  //Don't delete it useful of responsive design
+  //Don't delete it useful for responsive design
   // get addEstimateItemTitleHeight(): number {
 
   //   if (this.addEstimateItemTitle && this.dropDownFilter) {
@@ -271,13 +271,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.onAddAttributes();
     }
   }
-
-  addItemToTakeOff(item: EstimateTakeOffItem) {
-    let addItem = { ...item };
-    if (this.selectedEstimateWbsItem) {
-      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
-    }
-    this.takeOffList.push(addItem);
+  addItemToTakeOff(items: EstimateTakeOffItem[]) {
+    this.takeOffList.push(...items.map(item => {
+      return {
+        ...item,
+        code: `${this.selectedEstimateWbsItem.code}:${item.code}`
+      }
+    }));
 
     setTimeout(() => {
       if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
@@ -289,7 +289,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.addItemToTakeOff(item);
+      this.addItemToTakeOffOnDoubleClick(item);
       event.preventDefault();
       event.stopPropagation();
     }
@@ -316,15 +316,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //---------for Drag and Drop---------
-  onDrag(item) {
-    this.draggedData = item;
+  onDrag(event,item) {
+    //event.dataTransfer.addElement(item.length);
+    event.dataTransfer.dropEffect = "copy";
+    if (this.selectedIndexes.indexOf(item) === -1) {
+      this.selectedIndexes = [];
+      this.selectedIndexes.push(item);
+    }
   }
 
   drop(ev) {
     ev.preventDefault();
-    if (this.draggedData != null) {
-      this.addItemToTakeOff(this.draggedData);
-      this.draggedData = null;
+    if (this.selectedIndexes.length > 0) {
+      this.addItemToTakeOff(this.selectedIndexes);
+      this.selectedIndexes = [];
     }
   }
 
@@ -333,14 +338,44 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //-----------for Multiselect------------
-  public setRow(item) {
-    if (this.selectedIndexes.indexOf(item) === -1) {
-      this.selectedIndexes.push(item);
+  onRowSelection(item, event) {
+    if (event.shiftKey) {
+      if (this.selectedIndexes.length > 0) {
+        let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected);
+        let lastIndex = this.selectedCostLibraryItems.indexOf(item);
+        this.selectedIndexes = [];
+        this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
+      }
+    }
+    else if (event.ctrlKey) {
+      if (this.selectedIndexes.indexOf(item) === -1) {
+        this.selectedIndexes.push(item);
+        this.previouslySelected = item;
+      }
+      else {
+        this.selectedIndexes.remove(item);
+      }
     }
     else {
-      let index = this.selectedIndexes.indexOf(item);
-      this.selectedIndexes.splice(index, 1);
+      this.selectedIndexes = [];
+      this.selectedIndexes.push(item);
+      this.previouslySelected = item;
     }
+  }
+
+  addItemToTakeOffOnDoubleClick(item:EstimateTakeOffItem){
+  //--Double Click--------------
+    let addItem = { ...item };
+    if (this.selectedEstimateWbsItem) {
+      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
+    }
+    this.takeOffList.push(addItem);
+    setTimeout(() => {
+      if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
+        let element = (this.divTakeOffList.nativeElement as HTMLElement);
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 0)
   }
 
   getRemovedTakeOffItem(item: EstimateTakeOffItem) {
