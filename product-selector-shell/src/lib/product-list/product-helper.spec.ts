@@ -16,6 +16,8 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { of } from 'rxjs/internal/observable/of';
+import { cold } from 'jasmine-marbles';
 
 describe('ProductListHelper', () => {
   let dataService: DataAccessMsdsService;
@@ -54,28 +56,61 @@ describe('ProductListHelper', () => {
         ProductListMocks.componentResults,
         ProductListMocks.manufacturersList,
         'pump',
+        null,
         null
       ],
       [
         ProductListMocks.componentResultsWithValidCategory,
         ProductListMocks.manufacturersList,
         'pump',
+        'manufacturer',
         ProductListMocks.parsedProduct
       ],
-      [undefined, ProductListMocks.manufacturersList, 'pump', null],
-      [null, ProductListMocks.manufacturersList, 'valve', null]
+      [
+        ProductListMocks.componentResultsWithValidCategory,
+        ProductListMocks.manufacturersList,
+        'valve',
+        'manufacturer',
+        null
+      ],
+      [
+        ProductListMocks.componentResultsWithValidCategory,
+        ProductListMocks.manufacturersList,
+        'pump',
+        null,
+        null
+      ],
+      [
+        ProductListMocks.componentResultWithNullManufacturerId,
+        ProductListMocks.manufacturersList,
+        'pump',
+        null,
+        null
+      ],
+      [undefined, ProductListMocks.manufacturersList, 'pump', null, null],
+      [null, ProductListMocks.manufacturersList, 'valve', null, null]
     )
     .it(
       'parseEditProduct ',
-      (queryResult, manufacturerList, category, expectedResult) => {
+      (
+        queryResult,
+        manufacturerList,
+        category,
+        returnedManufacturer,
+        expectedResult
+      ) => {
         spyOnProperty(UserConfig, 'Category').and.returnValue(category);
+        spyOn(dataService, 'getManufacturerById').and.returnValue(
+          of(returnedManufacturer)
+        );
+
         const result = ProductHelper.parseEditProduct(
           queryResult,
           manufacturerList,
           dataService
         );
 
-        expect(result).toEqual(expectedResult);
+        expect(result).toBeObservable(cold('(a|)', { a: expectedResult }));
       }
     );
 
@@ -109,7 +144,7 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ['12\'\'', '12 in'],
+      ["12''", '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],
@@ -135,7 +170,7 @@ describe('ProductListHelper', () => {
       [2, 'Wheel', { enumTypeOf: ControlType }, undefined],
       ['2', 'Wheel', { enumTypeOf: ControlType }, undefined],
       ['2', '2 mm', { diameterType: true }, undefined],
-      ['2\'\'', '2 in', { diameterType: true }, undefined],
+      ["2''", '2 in', { diameterType: true }, undefined],
       [100, '100', undefined, undefined],
       ['100', '100', undefined, undefined],
       [

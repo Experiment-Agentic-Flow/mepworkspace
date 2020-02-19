@@ -14,9 +14,12 @@ import {
   ConnectionType,
   ControlType,
   PropertyDataOptions,
-  AdditionalString
+  AdditionalString,
+  Product
 } from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 export class ProductHelper {
   private static controlTypeEnum: typeof ControlType = ControlType;
@@ -42,7 +45,10 @@ export class ProductHelper {
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
     dataService: DataAccessMsdsService
-  ) {
+  ): Observable<Product> {
+    if (!elementQueryResult) {
+      return of(null);
+    }
     const parsedEditProduct = this.parseEntity(
       elementQueryResult,
       manufacturersList,
@@ -61,10 +67,14 @@ export class ProductHelper {
       !parsedEditProduct ||
       (parsedEditProduct && !elementHasCorrectCategory)
     ) {
-      return null;
+      return of(null);
     }
-
-    return parsedEditProduct;
+    if (parsedEditProduct.manufacturerId !== this.unknown) {
+      return dataService
+        .getManufacturerById(parsedEditProduct.manufacturerId)
+        .pipe(map(result => (result ? parsedEditProduct : null)));
+    }
+    return of(null);
   }
 
   static parseEntity(
