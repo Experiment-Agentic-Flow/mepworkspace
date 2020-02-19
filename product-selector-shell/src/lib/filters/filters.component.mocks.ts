@@ -277,5 +277,10 @@ export class FiltersComponentDataMocks {
     }
   ];
 
+  static readonly searchInputs: Array<string> = [
+    'test_search_input_1',
+    'test_search_input_2'
+  ];
+
   static readonly fieldMock = { click: () => {} };
 }
