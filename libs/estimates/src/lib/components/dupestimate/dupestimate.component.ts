@@ -37,7 +37,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
-  
+
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
 
@@ -45,7 +45,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       takeWhile(() => this.alive)).subscribe(mcaaDetail => {
         if (mcaaDetail) {
           if (mcaaDetail.mcaaToken) {
-            this.isMCaaAuthenticated = mcaaDetail.mcaaToken.length > 0;
+            this.isMCaaAuthenticated = !mcaaDetail.mcaaTokenExpired;
           }
         }
       })
