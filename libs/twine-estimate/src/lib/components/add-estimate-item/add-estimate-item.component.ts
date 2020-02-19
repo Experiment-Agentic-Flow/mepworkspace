@@ -177,6 +177,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   estimateWbsChanged(wbsId: string) {
+    if (this.selectedWbsTypeId === wbsId) { return }
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
