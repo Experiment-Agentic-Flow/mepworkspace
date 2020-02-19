@@ -14,7 +14,7 @@
     .secondary-button:focus {
         color: #005F9E;
         background-color: #E2E2E7;
-        opacity: 0.5;
+        /* opacity: 0.5; */
         outline-width: 0;
     }
 
