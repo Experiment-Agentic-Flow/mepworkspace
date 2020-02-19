@@ -15,7 +15,7 @@ export class UnitsTablePage {
     return await this.bcrumbUnitsTableName.getText();
   };
 
-  public async clickBreadcrumb(): Promise<void> {
+  public async clickBreadcrumb() {
     await browser.sleep(3000);
     await this.breadcrumb.click();
   };

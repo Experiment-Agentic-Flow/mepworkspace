@@ -39,7 +39,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         filter(loaded => loaded),
         withLatestFrom(this.estimatesFacade.allEstimates$),
-        watch('launch thumbnails', 100)
       ).subscribe( ([loaded, allEstimates]) => {
         const estimateIdList = allEstimates.map(a => a.id);
         this.estimatesFacade.fetchThumbNails(estimateIdList);

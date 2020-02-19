@@ -1,6 +1,5 @@
 /* Main style for text-input-div */
 .text-input-div, .text-input-div-medium {
-    width: 100%;
     background-color: white;
     /* Horizontal children */
     display: flex;
@@ -98,4 +97,9 @@
     width: 24px;
     height: 32px;
     vertical-align: middle;
+}
+
+.bubble-error {
+  cursor: pointer;
+  padding-top: 4px;
 }

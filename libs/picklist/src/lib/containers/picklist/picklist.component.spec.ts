@@ -165,32 +165,63 @@ describe('PicklistComponent', () => {
 
   })
 
-  describe('Begin Takeoff Button', ()=> {
-    it('should be enabled if there are no unassigned schedule items', () => {
+  describe('Begin Takeoff Button', () => {
+    it('should be enabled if the estimate has systems, is not saving/deleting, and has no unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([]); // no unassigned schedule items
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}]; // has system
+      fixture.componentInstance.canAddNewSystem$ = of(true); // saving/deleting done
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeFalsy();
+    });
+
+    it('should be disabled if the estimate has unassigned schedule items', () => {
+      const fixture = TestBed.createComponent(PicklistComponent);
+      const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
+      schedItemsFacade.unassignedScheduleItems$ = of([{}]); // HAS unassigned schedule items
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
+      fixture.componentInstance.canAddNewSystem$ = of(true);
+      fixture.detectChanges();
+
+      // Assert
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
+    });
+
+    it('should be disabled if the estimate has no system(s)', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
       schedItemsFacade.unassignedScheduleItems$ = of([]);
-      
-      // Act
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = []; // has NO system(s)
+      fixture.componentInstance.canAddNewSystem$ = of(true);
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
-      expect(addSystemButton.disabled).toBeFalsy();
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
     });
 
-    it('should be disabled if there are unassigned schedule items', () => {
+    it('should be disabled if the estimate is saving/deleting', () => {
       const fixture = TestBed.createComponent(PicklistComponent);
       const schedItemsFacade = TestBed.get(ScheduleItemsFacade);
-
-      // Act
-      schedItemsFacade.unassignedScheduleItems$ = of([{}]);
+      schedItemsFacade.unassignedScheduleItems$ = of([]);
+      fixture.detectChanges();
+      fixture.componentInstance.systemSetupViewModelsForEstimateCopy = [<SystemSetupViewModel>{}];
+      fixture.componentInstance.canAddNewSystem$ = of(false); // saving/deleting NOT done
       fixture.detectChanges();
 
       // Assert
-      const addSystemButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
-      expect(addSystemButton.disabled).toBeTruthy();
+      const nextButton = fixture.debugElement.query(By.css("#btnBeginTakeoff")).injector.get(DxButtonTestDoubleComponent);
+      expect(nextButton.disabled).toBeTruthy();
     });
+
   })
 
   describe('Add New System Button', ()=> {

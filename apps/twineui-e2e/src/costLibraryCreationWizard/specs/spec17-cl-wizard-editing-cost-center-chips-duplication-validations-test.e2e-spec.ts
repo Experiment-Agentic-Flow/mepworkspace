@@ -1,6 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
-import { browser } from "protractor";
+import { browser, ProtractorBrowser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { CLCreationGlobals } from "../../globals/cost-library-creation-global";

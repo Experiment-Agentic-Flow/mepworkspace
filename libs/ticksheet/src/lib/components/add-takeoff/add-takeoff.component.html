@@ -29,7 +29,6 @@
       </div>
       <div class="row add-takeoff-row">
         <div class="grid-takeoff grid-takeoff-picklist nopad">
-          <!-- <button class="btn btn-default" (click)="lockSystem = !lockSystem"><i class="fas fa-lock"></i></button> -->
           <dx-select-box
             #addNewTakeoffSystemSelect
             class="grid-takeoff grid-takeoff-picklist"
@@ -167,7 +166,6 @@
               newRun?.secondaryPayload?.quantity
                 | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
             }}
-            <!-- <button class="btn btn-default" (click)="manualEdit = true">change</button> -->
           </label>
         </div>
         <div class="float-btn">

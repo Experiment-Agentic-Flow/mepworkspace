@@ -5,7 +5,6 @@ import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
 import { IconButtonComponent } from "./IconButtonComponent"
 import { BaseButton } from "./BaseButton";
 import { Key } from "wijmo/wijmo";
-import { TextButton } from "./TextButton";
 
 describe(IconButtonComponent.name, () => {
   let component: IconButtonComponent;

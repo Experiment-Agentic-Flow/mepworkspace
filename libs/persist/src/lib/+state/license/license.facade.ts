@@ -7,7 +7,7 @@ import { licenseQuery } from './license.selectors';
 import { LoadLicense, LicenseSelected, LoadSingleLicense, CheckoutLicense, ValidateLicense, RequestTrial, RequestFeatureFlags, FeatureFlagSuccess } from './license.actions';
 import { map } from 'rxjs/operators';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from '../../models/featureToggle-model';
+import { FeatureToggleData, initialFeatureData } from '../../models/featureToggle-model';
 
 @Injectable({
   providedIn: 'root'
@@ -30,11 +30,11 @@ export class LicenseFacade {
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
 
-  constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) { 
+  constructor(private store: Store<{ license: LicenseState }>, mepFeatureService: MepFeatureService) {
 
     mepFeatureService.mepFeatureFlags$.pipe().subscribe(data => {
       if (data) {
-        const featureData = new FeatureToggleData();
+        const featureData: FeatureToggleData = initialFeatureData;
         data.forEach(function (item) {
           featureData[item] = true;
         });
