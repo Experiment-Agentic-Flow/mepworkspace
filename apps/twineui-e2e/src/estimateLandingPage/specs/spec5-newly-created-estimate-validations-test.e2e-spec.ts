@@ -3,7 +3,7 @@ import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToEstimateUtil } from "../utils/navigation-helper.util";
+import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
 import { UserProfilePage } from "../../userProfile/pages/user-profile.page";
 import { UserProfileGlobals } from "../../globals/user-profile-global";
 
@@ -14,7 +14,7 @@ const userProfilePage = new UserProfilePage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
-const navigateToEstimateUtil = new NavigateToEstimateUtil();
+const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 
 describe("Newly created Estimate Validations", () => {
 
@@ -23,7 +23,6 @@ describe("Newly created Estimate Validations", () => {
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createNewEstimate();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
   });
 
   beforeEach(async () => {
@@ -46,7 +45,7 @@ describe("Newly created Estimate Validations", () => {
   });
 
   it("Test03 - Clicking on an estimate should take the user to respective estimate grid", async () => {
-    await navigateToEstimateUtil.navigateToAnEstimate(0);
+    await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     // expect(await itemsPage.getBreadCrumbCLNameText()).toBe(CLCreationGlobals.costLibraryName);
   });
 

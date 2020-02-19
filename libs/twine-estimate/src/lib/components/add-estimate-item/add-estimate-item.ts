@@ -37,6 +37,7 @@ export class EstimateTakeOffItem extends ItemDto {
   static fromDto(item: ItemDto): EstimateTakeOffItem {
     let estimateTakeOffItem = new EstimateTakeOffItem();
     estimateTakeOffItem.item = item;
+    estimateTakeOffItem.code = item.code;
     return estimateTakeOffItem
   }
 }
