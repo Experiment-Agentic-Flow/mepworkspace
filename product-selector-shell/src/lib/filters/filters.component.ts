@@ -207,6 +207,19 @@ export class FiltersComponent implements OnInit {
       this.removeMarginDropdown();
     }
   }
+
+  /**
+   * Disable reset button
+   */
+  disableResetButton() {
+    const areFilters =
+      this.currentCategory ||
+      this.currentDiameter ||
+      this.searchInput ||
+      (this.currentManufacturers && this.currentManufacturers.length > 0);
+    return !areFilters;
+  }
+
   /**
    * Select current diameter
    */

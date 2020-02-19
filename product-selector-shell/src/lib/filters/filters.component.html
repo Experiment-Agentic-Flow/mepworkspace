@@ -150,12 +150,7 @@
   <button
     class="reset-filters-button"
     (click)="resetFilters()"
-    [disabled]="
-      currentCategory == null &&
-      currentDiameter == null &&
-      searchInput == null &&
-      currentManufacturers.length == 0
-    "
+    [disabled]="disableResetButton()"
   >
     Reset filters
   </button>
