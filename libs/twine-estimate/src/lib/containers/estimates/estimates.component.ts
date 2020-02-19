@@ -155,7 +155,7 @@ export class EstimatesComponent {
     data.width = "520px";
 
     data.title = this.translation.translate('estimates.deleteEstimate.title');
-    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1')];
+    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1', {'estimateName': this.estimates.mustFind(es => es.id == this.idRemoving).name})];
 
     data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
     data.okText = this.translation.translate('delete');
