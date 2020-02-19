@@ -18,6 +18,7 @@ export interface CostLibrary {
   id: string; //uniqueid
   name: string;
   isOnline: boolean;
+  WorkBreakDownTypeIds?: string[];
 }
 
 /* tslint:disable:no-empty-interface */

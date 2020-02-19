@@ -19,7 +19,6 @@ export class TicksheetService {
   showTakeoffInstructions$(): Observable<boolean> {
     return this.takeoffFacade.loaded$.pipe(
       combineLatest(this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.allTakeoff$),
-      watch('show takeoff instructions'),
       switchMap(([hasLoaded, activeDrawingScale, allTakeoff]) => {
         if (hasLoaded && activeDrawingScale && allTakeoff.length === 0) {
           return of(true);
@@ -34,7 +33,6 @@ export class TicksheetService {
   showScaleInstructions$(enableOST: boolean): Observable<boolean> {
     return this.drawingsFacade.isDigitalDrawing$.pipe(
       combineLatest(this.drawingsFacade.activeDrawingScale$, this.takeoffFacade.isTicksheetCollapsed$),
-      watch('show scale instructions'),
       switchMap(([isDigitalDrawing, activeDrawingScale, isTicksheetCollapsed]) => {
         return of(isDigitalDrawing && !activeDrawingScale && (enableOST && !isTicksheetCollapsed));
       })

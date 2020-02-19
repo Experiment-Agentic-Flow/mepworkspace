@@ -11,7 +11,7 @@ describe("WBS chips validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandWBSMenu();
+    await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.retrieveListOfOnlineWBSTables();
     await costLibraryCardsPage.clickAddCostLibraryButton();
   });

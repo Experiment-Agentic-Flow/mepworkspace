@@ -59,6 +59,9 @@ import { UnitsystemsFacade } from './+state/unitsystems/unitsystems.facade';
 import * as fromFeature from './+state/feature/feature.reducer';
 import { FeatureEffects } from './+state/feature/feature.effects';
 import { FeatureFacade } from './+state/feature/feature.facade';
+import * as fromAppconfig from './+state/appconfig/appconfig.reducer';
+import { AppconfigEffects } from './+state/appconfig/appconfig.effects';
+import { AppconfigFacade } from './+state/appconfig/appconfig.facade';
 
 @NgModule({
   imports: [
@@ -85,7 +88,9 @@ import { FeatureFacade } from './+state/feature/feature.facade';
     EffectsModule.forFeature([UnitsystemsEffects]),
     EffectsModule.forFeature([UnitsystemsEffects]),
     StoreModule.forFeature(fromFeature.FEATURE_FEATURE_KEY, fromFeature.featureReducer),
-    EffectsModule.forFeature([FeatureEffects])
+    EffectsModule.forFeature([FeatureEffects]),
+    StoreModule.forFeature(fromAppconfig.APPCONFIG_FEATURE_KEY, fromAppconfig.reducer),
+    EffectsModule.forFeature([AppconfigEffects])
   ],
   providers: [
     CostLibrariesFacade,
@@ -95,7 +100,8 @@ import { FeatureFacade } from './+state/feature/feature.facade';
     UnitsFacade,
     UnittypesFacade,
     UnitsystemsFacade,
-    FeatureFacade
+    FeatureFacade,
+    AppconfigFacade
   ]
 })
 export class TwinePersistModule {

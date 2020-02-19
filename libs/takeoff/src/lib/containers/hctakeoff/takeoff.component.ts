@@ -242,7 +242,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   private streamCanvas() {
     this.takeoffFacade.canvasMetrics$
       .pipe(
-        watch('takeoffSmartContainerCanvasMetrics', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
@@ -254,7 +253,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   private streamAuditTrial() {
     this.takeoffFacade.auditTrail$
       .pipe(
-        watch('takeoffSmartContainerAuditTrail', 5000),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
@@ -317,8 +315,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearNotificationMessage();
           break;
         case 'delete':
-          //notify('Object deleted event.', 'success', 1000);
-          //this.clearNotificationMessage();
           // deleteId is the id of the first item taken off
 
           // this is redundant -- takeoff tickshee is firing the delete -- in redux we get
@@ -361,7 +357,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     objectToSave.secondaryPayload.drawingName = this.activeDrawing.name;
 
     this.takeoffFacade.saveTakeoff(objectToSave, null);
-    // this.takeoffFacade.runEnded(true);
   }
 
   setPrimaryPayload(itemId) {
@@ -432,8 +427,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         if (!event.data.external) {
           this.takeoffFacade.runCancelled();
         }
-
-        //notify('Run cancelled', 'info', 2000);
         break;
       case CANVAS_CALLBACK.endRunCallBack:
         this.clearNotificationMessage();
@@ -465,7 +458,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.updateRun(null, rawShapes);
         break;
       default:
-        // console.log('No handler for canvas notify callback: ' + event.name);
         break;
     }
   }
@@ -598,12 +590,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.setActiveCommand(command, request.message);
         break;
       default:
-        //  console.log('No handler for ticksheet canvas event' + request.command);
         break;
     }
-
-    // if (command)
-    //  this.setActiveCommand(command, request.message);
   }
 
   setActiveCommand(command: CanvasCommand, message) {
@@ -714,7 +702,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       this.selectedObject = null;
       this.selectedObjectPosition.left = data.clickPoint.x - 10 + 'px';
       this.selectedObjectPosition.top = data.clickPoint.y - 20 + 'px';
-      // this.displaySelectedObjectBar = true;  disabled per HON-1793
       this.selectedObject = data;
     }
   }

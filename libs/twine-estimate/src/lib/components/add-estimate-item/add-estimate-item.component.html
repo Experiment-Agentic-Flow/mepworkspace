@@ -1,0 +1,120 @@
+<!--TODO: Here and there style changes needed. Time being i am leaving as it is-->
+<div class="row h-100">
+  <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
+    <div class="row h-100 row-of-icons">
+      <div class="col-8 p-4  h-100">
+        <div class="row">
+          <div id="add-estimate-items-title" class="col title add-estimate-items-title">
+            {{tl('addItemToEstimate')}}
+          </div>
+        </div>
+        <!-- CL & WBS DropDown Row -->
+        <div class="row pb-3">
+          <div class="col"></div>
+          <div class="col-auto dropdown pr-2">
+            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
+              [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
+              (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="auto"
+              menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'"
+              iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
+            </bs-combo-box>
+          </div>
+          <div class="col-auto dropdown">
+            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true" [itemsSource]="wbsTypes"
+              [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
+              menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
+              iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
+            </bs-combo-box>
+          </div>
+        </div>
+        <!-- CL & WBS Column -->
+        <div class="row" [style.height]="'calc(100% - 60px)'">
+          <div class="col-6  h-100 pr-2 scroll-bar-wrap">
+            <div id="estimate-wbs-item-card" class="card h-100 mw-100 scroll-box rounded-0 card-border">
+              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
+              </hcworkspace-estimate-wbs-item-container>
+            </div>
+          </div>
+          <div class="col-6 h-100 pl-2 scroll-bar-wrap">
+            <div *ngIf="selectedCostLibraryItems.length > 0" id="estimate-cl-item-card"
+              class="card h-100 mw-100 scroll-box rounded-0 card-border">
+              <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
+                (dblclick)="addItemToTakeOff(item)" (click)="setRow(item)" draggable="true"
+                [ngClass]="{'highlight': true }" (dragstart)="onDrag(item)" [item]="item"
+                (keydown)="onKeyupSelectedItems($event, item, i)">
+              </hcworkspace-estimate-cl-item-row>
+            </div>
+            <div *ngIf="selectedCostLibraryItems.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
+              <div class="row h-100" style="margin: 75px; align-items: center;">
+                <div class="col-auto" id="no-items-selected-icon">
+                  <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
+                    inline="true"></mat-icon>
+                </div>
+                <div id="no-items-selected-text" class="col m-2">
+                  <div class="row">
+                    <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsSelected')}}</div>
+                  </div>
+                  <div class="row">
+                    <div class="nocl-item-text" style="font-size: 14px">{{tl('itemsSelectGuide')}}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4 h-100 p-4 takeOff">
+        <!-- TakeOff Items Column -->
+        <div class="row h-50">
+          <div class="col h-100">
+            <div class="row pb-3">
+              <div id="takeoff-items-title" class="col title takeoff-items-title">
+                {{tl('takeOffItems', {count: takeOffList?.length})}}
+              </div>
+            </div>
+            <div class="row" [style.height]="'calc(100% - 32px)'">
+              <div class="col h-100 scroll-bar-wrap">
+                <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
+                  class="card h-100 mw-100 scroll-box rounded-0 border-0" #divTakeOffList>
+                  <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
+                    (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
+                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)">
+                  </hcworkspace-takeoff-items>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Attributes & Buttons -->
+        <div class="row h-50">
+          <div class="col h-100 pt-3">
+            <div class="row pb-3">
+              <div class="col title attributes-title">
+                {{tl('attributes', {count: 0})}}
+              </div>
+              <div class="col-auto title add-attributes-title">
+                <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)">+
+                  {{tl('addAttribute')}}</a>
+              </div>
+            </div>
+            <div class="row" [style.height]="'calc(100% - 68px)'">
+              <div class="col h-100">
+                <!-- TODO: Attributes -->
+              </div>
+            </div>
+            <div class="row">
+              <div class="col d-flex justify-content-end align-items-center">
+                <secondary-button id="estimate-add-item-cancel-button" [text]="'cancel' | transloco"
+                  [title]="'cancel' | transloco" height="2em" (onButton)="cancelClicked.emit()"
+                  style="margin-right: 8px"></secondary-button>
+                <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
+                  [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="okClicked.emit()">
+                </primary-button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

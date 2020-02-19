@@ -52,14 +52,14 @@ export class SystemLevelTablePage {
   bcrumb1 = element(by.id("bcrumb1"));
   onlineWBSTableNames = element.all(by.xpath("//div[@class='col-auto d-flex status']/child::div[@class='online-indicator']/ancestor::div[@class='col-auto d-flex status']//parent::div[@class='row']/child::div[1]"));
 
-  public async clickNewTableButton(): Promise<void> {
+  public async clickNewTableButton() {
     await browserWaitUntilVisibilityOf(this.newTablebutton, SystemLevelTablePage.timeout);
     await browser.actions().mouseMove(this.newTablebutton);
     await this.newTablebutton.click();
     await browserWaitUntilVisibilityOf(this.newTableList, SystemLevelTablePage.timeout);
   };
 
-  public async selectWBSFromNewTable(): Promise<void> {
+  public async selectWBSFromNewTable() {
     await this.newTableDropDownListItems.first().click();
     await browserWaitUntilVisibilityOf(wbsCreationPage.createButton, SystemLevelTablePage.timeout);
     await browser.sleep(3000);
@@ -71,27 +71,27 @@ export class SystemLevelTablePage {
     await browserWaitUntilVisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
-  public async collapseCostTypes(): Promise<void> {
+  public async collapseCostTypes() {
     await this.expandCollapseIcon.first().click();
     await browserWaitUntilInvisibilityOf(this.costTypeTableSubmenu, SystemLevelTablePage.timeout);
   };
 
-  public async expandWBS(): Promise<void> {
+  public async expandWBS() {
     await this.expandCollapseIcon.get(1).click();
     await browserWaitUntilVisibilityOf(this.wbsTableNames.first(), SystemLevelTablePage.timeout);
   };
 
-  public async collapseWBS(): Promise<void> {
+  public async collapseWBS() {
     await this.expandCollapseIcon.get(1).click();
     await browserWaitUntilInvisibilityOf(this.wbsTableNames.first(), SystemLevelTablePage.timeout);
   };
 
-  public async expandUnits(): Promise<void> {
+  public async expandUnits() {
     await this.expandCollapseIcon.get(2).click();
     await browserWaitUntilVisibilityOf(this.unitsTableSubmenu, SystemLevelTablePage.timeout);
   };
 
-  public async collapseUnits(): Promise<void> {
+  public async collapseUnits() {
     await this.expandCollapseIcon.get(2).click();
     await browserWaitUntilInvisibilityOf(this.unitsTableSubmenu, SystemLevelTablePage.timeout);
   };
@@ -113,7 +113,7 @@ export class SystemLevelTablePage {
     return await this.sectionHeader.getText();
   }
 
-  public async clickSectionHeader(): Promise<void> {
+  public async clickSectionHeader() {
     await this.sectionHeader.click();
   };
 
@@ -180,11 +180,11 @@ export class SystemLevelTablePage {
     });
   };
 
-  public async clickCostTypeTable(): Promise<void> {
+  public async clickCostTypeTable() {
     await this.costTypeTableSubmenu.click();
   };
 
-  public async clickAWBSTable(wbsName: string): Promise<void> {
+  public async clickAWBSTable(wbsName: string) {
     await this.wbsTableNames.filter(async (wbs) => {
       const wbsTableName = await wbs.getText();
       return wbsTableName === wbsName;
@@ -192,32 +192,32 @@ export class SystemLevelTablePage {
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSItemsPage.timeout);
   };
 
-  public async clickUnitsTable(): Promise<void> {
+  public async clickUnitsTable() {
     await this.unitsTableSubmenu.click();
   };
 
-  public async clickWBSMoreButton(indexNumber: number): Promise<void> {
+  public async clickWBSMoreButton(indexNumber: number) {
     await this.wbsMoreButton.get(indexNumber).click();
   };
 
-  public async getWBSMoreMenuListItems(indexNumber: number): Promise<any> {
+  public async getWBSMoreMenuListItems(indexNumber: number): Promise<string> {
     let wbsMoreMenuListItems = element.all(by.id("wbs-more-menuList")).get(indexNumber).all(by.css("li a"));
     return await wbsMoreMenuListItems.getText();
   };
 
-  public async clickWBSMoreDeleteOption(indexNumber: number): Promise<void> {
+  public async clickWBSMoreDeleteOption(indexNumber: number) {
     await this.clickWBSMoreButton(indexNumber);
     await this.wbsMoreDeleteOption.get(indexNumber).click();
   };
 
-  public async deleteAWBSTable(indexNumber: number): Promise<void> {
+  public async deleteAWBSTable(indexNumber: number) {
     await this.pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber);
     await browser.sleep(2000);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await this.clickWBSDeleteConfModalOkButton();
   };
 
-  public async pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber: number): Promise<void> {
+  public async pressEnterKeyWhenWBSMoreDeleteHasTabFocus(indexNumber: number) {
     await this.clickWBSMoreButton(indexNumber);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_DOWN, protractor.Key.ARROW_DOWN, protractor.Key.ENTER);
   };
@@ -226,26 +226,26 @@ export class SystemLevelTablePage {
     return await this.wbsStatusText.get(indexNumber).getText();
   };
 
-  public async clickEnableDisableWBSTableSharing(indexNumber: number): Promise<void> {
+  public async clickEnableDisableWBSTableSharing(indexNumber: number) {
     await this.clickWBSMoreButton(indexNumber);
     await this.wbsTableSharingOption.get(indexNumber).click();
     await browser.sleep(4000);
   }
 
-  public async clickWBSDeleteConfModalOkButton(): Promise<void> {
+  public async clickWBSDeleteConfModalOkButton() {
     await this.wbsDeleteConfModalOkButton.click();
     await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
     await browser.sleep(5000);
   };
 
-  public async deleteWBSByPressingEnterKeyAfterTypingInDeleteText(): Promise<void> {
+  public async deleteWBSByPressingEnterKeyAfterTypingInDeleteText() {
     await this.wbsTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     await waitForTextToBePresentInElement(this.snackbar, jsonSystemLevelTableData.snackbar.wbsTableDelete);
     await browser.sleep(5000);
-  }
+  };
 
-  public async retrieveListOfOnlineWBSTables(): Promise<any[]> {
+  public async retrieveListOfOnlineWBSTables(): Promise<string[]> {
     await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
       await onlineWBSTable.getText().then(async (text) => {
         await SLTGlobals.onlineWBSTables.push(text.toLocaleUpperCase());
@@ -279,7 +279,7 @@ export class SystemLevelTablePage {
     }
   };
 
-  public async enableWBSTableSharingIfTheWBSIsNotYetShared(indexNumber: number): Promise<void> {
+  public async enableWBSTableSharingIfTheWBSIsNotYetShared(indexNumber: number) {
     let statusText = await this.wbsStatusText.get(indexNumber).getText();
     let statusIndicatorColor = await this.wbsStatusIndicator.get(indexNumber).getCssValue("background-color");
 
@@ -297,7 +297,7 @@ export class SystemLevelTablePage {
     });
   }
 
-  public async clickOkButtonOnCantTakeWBSOfflineModal(): Promise<void> {
+  public async clickOkButtonOnCantTakeWBSOfflineModal() {
 
     try {
 
@@ -384,7 +384,7 @@ export class SystemLevelTablePage {
     return await this.wbsTypeDeleteTextInput.getAttribute("title");
   };
 
-  public async clickCancelButtonConfirmDeleteWBSHierarchyModal(): Promise<void> {
+  public async clickCancelButtonConfirmDeleteWBSHierarchyModal() {
 
     try {
 
@@ -399,7 +399,7 @@ export class SystemLevelTablePage {
     }
   };
 
-  public async getListOfWBSesUnderSystemTables(): Promise<any> {
+  public async getListOfWBSesUnderSystemTables(): Promise<string[]> {
     SLTGlobals.listOfWBSesUnderSLT = await new Array();
     await this.wbsTableNames.each(async (wbs) => {
       await wbs.getText().then(async (text) => {
@@ -418,7 +418,7 @@ export class SystemLevelTablePage {
     });
   };
 
-  public async clickOkButtonOnCantDeleteWBSModal(): Promise<void> {
+  public async clickOkButtonOnCantDeleteWBSModal() {
 
     await browser.sleep(3000);
 

@@ -24,7 +24,7 @@ describe("Duplicate cost center validations", () => {
 
   it("Test01 - Make sure that the duplicate cost center name error message is not displayed until the user tabs out of the cost center field", async () => {
     await browser.sleep(5000);
-    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar);
+    await browser.driver.switchTo().activeElement().sendKeys(CLCreationGlobals.costCenterTextInputBar);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 

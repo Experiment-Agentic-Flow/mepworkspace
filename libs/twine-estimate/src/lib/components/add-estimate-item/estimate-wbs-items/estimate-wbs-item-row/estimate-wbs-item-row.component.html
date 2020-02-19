@@ -1,0 +1,28 @@
+<div id="estimate-wbs-item-row" class="row wbs-row align-items-center" (click)="rowClicked()"
+  (mouseover)="hovered = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)" (focus)="focused = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)" (focusout)="focused = false" (mouseout)="hovered = false"
+  [ngClass]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ?'cursor-pointer':''"
+  [tabindex]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ? 0 : -1" (keydown)="onKeyupRowClicked($event)">
+  <div class="col h-100">
+    <div class="row h-100 align-items-center"
+      [ngStyle]="{ 'padding-left': getPaddingBasedOnLevels(wbs?.levelNo) + 'px', 'background-color': ((wbs?.isSelected || hovered || focused) ? '#cfe1ee' : backgroundColor) }">
+      <div class="col-auto pl-2 pr-3">
+        <div class="row align-items-end">
+          <div *ngIf="wbs?.children?.length > 0; else noExpandIcon;" tabindex="0" class="col-auto text-center "
+            id="ExpandCollapseIcon"
+            [ngClass]="{ 'div-circle': (wbs?.children?.length > 0), 'div-circle-disable': isDisabled  }"
+            (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
+            (keypress)="onKeyPressWbsRowControl($event)">
+            <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"
+              style="font-size: 24px; color: #6A6976; cursor: pointer;"></i>
+          </div>
+          <ng-template #noExpandIcon>
+            <div style="width: 32px;" id="ExpandCollapseIcon"></div>
+          </ng-template>
+        </div>
+      </div>
+      <div id="estimate-wbs-item-code-description" class="col wbs-code-description text-truncate" [title]="wbs?.code + ' - ' + wbs?.name">
+        {{ wbs?.code }} - {{ wbs?.name }}
+      </div>
+    </div>
+  </div>
+</div>
