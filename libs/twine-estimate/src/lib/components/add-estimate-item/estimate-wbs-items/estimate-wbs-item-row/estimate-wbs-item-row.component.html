@@ -1,7 +1,7 @@
-<div id="estimate-wbs-item-row" class="row wbs-row align-items-center" (click)="rowClicked()"
+<div id="estimate-wbs-item-row" class="row wbs-row align-items-center cursor-pointer" (click)="rowClicked()"
   (mouseover)="hovered = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)"
   (focus)="focused = (wbs?.workBreakDownTypeId === leafWbsHierarchyId)" (focusout)="focused = false"
-  (mouseout)="hovered = false" [ngClass]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ?'cursor-pointer':''"
+  (mouseout)="hovered = false"
   [tabindex]="(wbs?.workBreakDownTypeId === leafWbsHierarchyId) ? 0 : -1" (keydown)="onKeyupRowClicked($event)">
   <div class="col h-100">
     <div class="row h-100 align-items-center" (click)="onExpandOrCollapseClick()"       
