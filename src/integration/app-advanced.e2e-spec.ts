@@ -764,6 +764,8 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
   });
 
+  // RESET
+  // it is only tested for valve category; for pumps it would be the same tests
   it('Test if reset filters button is displayed', async () => {
     await browser.driver.sleep(sleepTime);
     expect(await page.getResetFiltersButton().isDisplayed()).toBe(true);
@@ -786,13 +788,15 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if filters reset after clicking in reset filters button', async () => {
-    // the index for clickListItem doens't start from 0 for every filter
     await page.clickInput(1);
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     await page.clickInput(3);
     await browser.driver.sleep(sleepTime);
+
+    // the index for clickListItem doesn't start from 0 because a list of items are randered
+    // from previous dropdown
     await page.clickListItem(8);
 
     const index = await page.getTexteditorInputs().count();
