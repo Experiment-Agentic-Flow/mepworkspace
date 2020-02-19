@@ -15,7 +15,7 @@ export class DeleteAllLibrariesUtil {
         for (let i = cardsCount; i > 1; i--) {
           await costLibraryCardsPage.clickCLMoreButton(0);
           await costLibraryCardsPage.clickCLMoreDeleteOption(0);
-          await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+          await costLibraryCardsPage.clTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
           await costLibraryCardsPage.clickCLDeleteConfModalDeleteButton();
         };
       }

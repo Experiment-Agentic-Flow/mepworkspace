@@ -21,7 +21,7 @@ describe("Add Estimate Item dialog left pane validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
@@ -30,7 +30,7 @@ describe("Add Estimate Item dialog left pane validations", () => {
 
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Clicking the expand/collapse icon in the WBS tree should expand the respective node", async () => {

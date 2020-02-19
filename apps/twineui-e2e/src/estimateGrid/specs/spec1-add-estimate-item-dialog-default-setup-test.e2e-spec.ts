@@ -14,7 +14,7 @@ const estimateGridPage = new EstimateGridPage();
 const jsonEstimateGridData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Verify the deafult setup of Add Estimate Item dialog", () => {
+describe("Verify the default setup of Add Estimate Item dialog", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -26,7 +26,7 @@ describe("Verify the deafult setup of Add Estimate Item dialog", () => {
 
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
-    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Sample Cost Library should be the default library", async () => {
