@@ -13,6 +13,7 @@
     <div class="flexRowFill">
       <div class="column-header-row centerVertical">
         <div class="column-header-cell" style="width: 52px">&nbsp;</div>
+        <!-- TODO: May use sorting-column-header from old TWINE -->
         <div id="header1" class="column-header-cell centerVertical" style="width: 60%; cursor: pointer" tabindex="0"
           (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
           <!-- Use own if diff or hoist up to global -->
