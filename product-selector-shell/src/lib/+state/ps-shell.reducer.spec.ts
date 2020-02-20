@@ -120,6 +120,21 @@ describe('PSShell reducer', () => {
           }
         ],
         [
+          // null selectedProduct
+          PSActions.loadProductFail({
+            errorObject: null,
+            errorType: null
+          }),
+          {
+            lastLoadedProducts:
+              PsShellReducer.initialProductsState.lastLoadedProducts,
+            selectedProduct: null,
+            editProduct: PsShellReducer.initialProductsState.editProduct,
+            showProductListLoadingScreen:
+              PsShellReducer.initialProductsState.showProductListLoadingScreen
+          }
+        ],
+        [
           // loadProductSuccess with undefined product
           PSActions.loadProductSuccess({
             product: undefined
@@ -188,15 +203,26 @@ describe('PSShell reducer', () => {
 
   describe('Error', () => {
     using
-      .cases([
-        // displayError - the only action, was put in cases like all the other feature states have
-        PSActions.displayError({
-          newError: StateMocks.errorValue
-        }),
-        {
-          error: StateMocks.errorValue
-        }
-      ])
+      .cases(
+        [
+          PSActions.displayError({
+            newError: StateMocks.errorValue
+          }),
+          {
+            error: StateMocks.errorValue,
+            warning: PsShellReducer.initialErrorState.warning
+          }
+        ],
+        [
+          PSActions.displayWarning({
+            newWarning: StateMocks.warningValue
+          }),
+          {
+            error: PsShellReducer.initialErrorState.error,
+            warning: StateMocks.warningValue
+          }
+        ]
+      )
       .it('actions', (errorsAction, expectedErrors) => {
         const result = PsShellReducer.reducerErrors(
           PsShellReducer.initialErrorState,

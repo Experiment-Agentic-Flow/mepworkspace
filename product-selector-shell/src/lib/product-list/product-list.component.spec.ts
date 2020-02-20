@@ -27,7 +27,8 @@ import { ProductHelper } from './product-helper';
 
 const mockedState = {
   Error: {
-    error: null
+    error: null,
+    warning: null
   },
   Filters: {
     categories: [],

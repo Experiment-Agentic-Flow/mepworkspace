@@ -14,6 +14,7 @@ import { using } from 'jasmine-test-cases';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
+import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
@@ -30,6 +31,7 @@ describe('PSEffects', () => {
     Error: ErrorState;
     Products: ProductsState;
   }>;
+  let service: DataAccessMsdsService;
 
   const mockedState = {
     Filters: {
@@ -47,7 +49,8 @@ describe('PSEffects', () => {
       error: null
     },
     Error: {
-      error: null
+      error: null,
+      warning: null
     },
     Products: {
       showProductListLoadingScreen: false,
@@ -57,6 +60,9 @@ describe('PSEffects', () => {
       error: null
     }
   };
+
+  const error = 'Error';
+  const warning = 'Warning';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -85,6 +91,7 @@ describe('PSEffects', () => {
         Products: ProductsState;
       }>
     >(Store);
+    service = TestBed.get(DataAccessMsdsService);
   });
 
   afterEach(() => {
@@ -123,38 +130,100 @@ describe('PSEffects', () => {
       })
     );
   });
+
   using
-    .cases([StateMocks.productQueryResult, StateMocks.product], [null, null])
-    .it('loadProduct', (queryResult, expectedProduct) => {
+    .cases([
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} },
+      { id: '46365c0c-9c48-49c4-a3d2-6db6165399a9', catalogArticle: {} }
+    ])
+    .it('loadProduct$', (product, editComponent) => {
       actions$ = hot('-a', {
-        a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+        a: actions.setTrimbleIdEditMode({
+          trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        })
       });
-      spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
-        cold('a', { a: queryResult })
-      );
-      spyOn(ProductHelper, 'parseEditProduct').and.returnValue(expectedProduct);
+      spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(ProductHelper, 'parseEditProduct').and.returnValue(of(product));
+
       expect(psEffects.loadProduct$).toBeObservable(
         hot('-a', {
           a: actions.loadProductSuccess({
-            product: expectedProduct
+            product: editComponent
           })
         })
       );
     });
 
-  it('loadProduct - throw error', () => {
-    actions$ = hot('-a', {
-      a: actions.setTrimbleIdEditMode({ trimbleId: '123' })
+  using
+    .cases([null], [undefined])
+    .it('loadEditComponentNullOrUndefined$', product => {
+      actions$ = hot('-a', {
+        a: actions.setTrimbleIdEditMode({
+          trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
+        })
+      });
+      spyOn(service, 'getProductById').and.returnValue(of(product));
+      spyOn(ProductHelper, 'parseEditProduct').and.returnValue(of(product));
+
+      expect(psEffects.loadProduct$).toBeObservable(
+        hot('-a', {
+          a: actions.loadProductFail({
+            errorObject: errorUtil.wrongEditComponent,
+            errorType: errorUtil.warningType
+          })
+        })
+      );
     });
-    spyOn((psEffects as any).dataService, 'getProductById').and.returnValue(
-      cold('#', {}, { message: 'Error', stack: {} })
-    );
+
+  it('loadEditComponent$ - throw error', () => {
+    actions$ = hot('-a', {
+      a: actions.setTrimbleIdEditMode({ trimbleId: 'test' })
+    });
+
+    spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
+
     expect(psEffects.loadProduct$).toBeObservable(
       hot('-(a|)', {
-        a: actions.displayError({ newError: { message: 'Error', stack: {} } })
+        a: actions.loadProductFail({
+          errorObject: error,
+          errorType: errorUtil.errorType
+        })
       })
     );
   });
+
+  using
+    .cases(
+      [
+        actions.loadProductFail({
+          errorObject: error,
+          errorType: errorUtil.errorType
+        }),
+        actions.displayError({
+          newError: error
+        })
+      ],
+      [
+        actions.loadProductFail({
+          errorObject: { name: warning, type: errorUtil.warningType },
+          errorType: errorUtil.warningType
+        }),
+        actions.displayWarning({
+          newWarning: { name: warning, type: errorUtil.warningType }
+        })
+      ]
+    )
+    .it('loadEditComponentFailError$', (action, expectedAction) => {
+      actions$ = hot('a', {
+        a: action
+      });
+
+      expect(psEffects.loadProductFail$).toBeObservable(
+        hot('a', {
+          a: expectedAction
+        })
+      );
+    });
 
   using
     .cases(
