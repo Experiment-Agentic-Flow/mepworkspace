@@ -89,6 +89,7 @@ describe('Element Selector Edit - fittings category', () => {
       stateDisabled
     );
   });
+
   using
     .cases(
       [fittingCategory, wrongTrimbleId],
