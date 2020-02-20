@@ -66,32 +66,36 @@ export class CreateEstimateComponent {
     )
     .subscribe(
       ([estimates, units]) => {
-        this.estimates = estimates;
-
-        this.unitSearchProvider.setItems(units);
-        this.unitSearchProvider.reloadSuggestions();
-
-        const sqft = units.firstOrDefault(u => u.unit == "sqft");
-        if (sqft) {
-          this.unitLogic.value = sqft.unit;
-        }
-
-        // Find untitled name
-        let temp: string;
-        for (let i = 1; ; i++) {
-          temp = `${this.untitled} ${i}`;
-          if (!this.estimates.any(est => est.name === temp)) {
-            break;
-          }
-        }
-        this.name.value = temp;
-
-        const elem = document.getElementById("estimate-name");
-        if (elem) {
-          elem.focus();
-        }
+        this.init(this.untitled, estimates, units);
       }
     );
+  }
+
+  init(untitled: string, estimates: EstimateDto[], units: UnitDto[]) {
+    this.estimates = estimates;
+
+    this.unitSearchProvider.setItems(units);
+    this.unitSearchProvider.reloadSuggestions();
+
+    const sqft = units.firstOrDefault(u => u.unit == "sqft");
+    if (sqft) {
+      this.unitLogic.value = sqft.unit;
+    }
+
+    // Find untitled name
+    let temp: string;
+    for (let i = 1; ; i++) {
+      temp = `${untitled} ${i}`;
+      if (!this.estimates.any(est => est.name === temp)) {
+        break;
+      }
+    }
+    this.name.value = temp;
+
+    const elem = document.getElementById("estimate-name");
+    if (elem) {
+      elem.focus();
+    }
   }
 
   get toolTipEstimateName() {
@@ -106,6 +110,10 @@ export class CreateEstimateComponent {
     return !this.name.hasValue || this.name.hasError || this.size.hasError || this.unitLogic.hasError;
   }
 
+  // For suppressing below during unit test
+  // Error: Cannot match any routes. URL Segment: 'estimates/12345'
+  testing = false;
+
   onOk() {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
@@ -115,7 +123,9 @@ export class CreateEstimateComponent {
     .subscribe(
       data => {
         if (data) {
-          this.router.navigate([`/estimates/${data.id}`]);
+          if (!this.testing) {
+            this.router.navigate([`/estimates/${data.id}`]);
+          }
         } else {
           // Back-end returns null for duplicate
           this.name.errorCode = 'estimateAlreadyExists';
