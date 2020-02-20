@@ -193,4 +193,12 @@ export class EstimateLandingPage {
     await sortTableUtil.getDefaultOrder(this.estLastModified);
   };
 
+  public async isCreateEstimateButtonDisplayed(): Promise<boolean> {
+    return await this.createEstimateButton.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
 };
