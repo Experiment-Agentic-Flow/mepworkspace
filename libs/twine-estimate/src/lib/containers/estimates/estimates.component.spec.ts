@@ -3,16 +3,17 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { of, Observable } from 'rxjs';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
+import { Key } from 'wijmo/wijmo';
+
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
-
-import { EstimatesComponent } from './estimates.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { EstimatesComponent } from './estimates.component';
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 
 describe('EstimatesComponent', () => {
@@ -21,14 +22,9 @@ describe('EstimatesComponent', () => {
 
   beforeEach(async(() => {
     const estimateServiceStub = <any>{
-      get() { 
-        return of([]); 
-      },
+      get() { return of([]); },
       delete(id: string) { return of(true); },
-      update(dto: EstimateDto): Observable<EstimateDto> { 
-        console.log("fake isDeleted", dto.isDeleted)
-        return of(dto); 
-      }
+      update(dto: EstimateDto) { return of(dto); }
     }
 
     TestBed.configureTestingModule({
@@ -81,14 +77,14 @@ describe('EstimatesComponent', () => {
 
     // Sort by name twice
     component.sort('name');
-    component.sort('name');
+    component.onKeyUpColumnHeader({keyCode: Key.Space} as KeyboardEvent, 'name');
     fixture.detectChanges();
 
     expect(component.showSortIcon('name')).toBeTruthy();
     helper.mustHaveIds(['arrow1']);
 
     component.sort('estimatorName');
-    component.sort('estimatorName');
+    component.onKeyUpColumnHeader({keyCode: Key.Enter} as KeyboardEvent, 'estimatorName');
     fixture.detectChanges();
 
     expect(component.showSortIcon('estimatorName')).toBeTruthy();
