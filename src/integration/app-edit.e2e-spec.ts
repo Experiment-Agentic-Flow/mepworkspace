@@ -89,7 +89,7 @@ describe('Product Selector Edit - error handling', () => {
       [pumpCategory, fittingTrimbleId],
       [pumpCategory, pipeTrimbleId],
       [valveCategory, wrongTrimbleId],
-      [valveCategory, valveTrimbleId],
+      [valveCategory, pumpTrimbleId],
       [valveCategory, fittingTrimbleId],
       [valveCategory, pipeTrimbleId]
     )
