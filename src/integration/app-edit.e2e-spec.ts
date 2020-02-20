@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { browser, by, By } from 'protractor';
+import { browser, by } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 import { using } from 'jasmine-test-cases';
@@ -60,7 +60,7 @@ describe('Element Selector Edit - fittings category', () => {
         (await page
           .getSearchSelectBox()
           .get(index)
-          .all(By.className(textEditorInput))
+          .all(by.className(textEditorInput))
           .first()
           .getAttribute('value')).length
       ).toBeGreaterThan(0);
@@ -88,56 +88,6 @@ describe('Element Selector Edit - fittings category', () => {
     expect(await page.getOkButton().getAttribute(classAttribute)).not.toContain(
       stateDisabled
     );
-  });
-
-  using
-    .cases(
-      [fittingCategory, wrongTrimbleId],
-      [fittingCategory, pipeCategory],
-      [fittingCategory, valveTrimbleId],
-      [fittingCategory, pumpTrimbleId]
-    )
-    .it(
-      'No property is selected and a warning is shown when given a wrong id',
-      async (category, trimbleId) => {
-        await page.navigateTo(category, trimbleId);
-        await browser.driver.sleep(defaultTime);
-
-        await browserWaitHelper.verifyElementPresence(await page.getAllert());
-        expect(await page.getAllert().isDisplayed()).toBe(true);
-
-        const numberOfSelectableProperties = await page
-          .getSelectableProperties()
-          .count();
-
-        for (let index = 0; index < numberOfSelectableProperties; index++) {
-          const selectablePropertiesById = page
-            .getSelectablePropertiesById(index)
-            .all(by.className(selectedItemClass));
-
-          expect((await selectablePropertiesById).length).toBe(0);
-        }
-      }
-    );
-
-  it('No property is selected and a warning is shown when given a pipe id', async () => {
-    await page.navigateTo(undefined, pipeTrimbleId);
-    await browser.driver.sleep(defaultTime);
-
-    await browserWaitHelper.verifyElementPresence(await page.getAllert());
-    expect(await page.getAllert().isDisplayed()).toBe(true);
-
-    const numberOfSelectableProperties = await page
-      .getSelectableProperties()
-      .count();
-
-    for (let index = 0; index < numberOfSelectableProperties; index++) {
-      const selectablePropertiesById = page
-        .getSelectablePropertiesById(index)
-        .all(by.className(selectedItemClass));
-
-      expect((await selectablePropertiesById).length).toBe(0);
-    }
   });
 
   it('Switching fitting type should reset the properties', async () => {
@@ -172,7 +122,7 @@ describe('Element Selector Edit - fittings category', () => {
           (await page
             .getSearchSelectBox()
             .get(index)
-            .all(By.className(textEditorInput))
+            .all(by.className(textEditorInput))
             .first()
             .getAttribute('value')).length
         ).toBe(0);
@@ -238,7 +188,7 @@ describe('Element Selector Edit - pipes category', () => {
         (await page
           .getSearchSelectBox()
           .get(index)
-          .all(By.className(textEditorInput))
+          .all(by.className(textEditorInput))
           .first()
           .getAttribute('value')).length
       ).toBeGreaterThan(0);
@@ -268,36 +218,6 @@ describe('Element Selector Edit - pipes category', () => {
     );
   });
 
-  using
-    .cases(
-      [pipeCategory, wrongTrimbleId],
-      [pipeCategory, fittingTrimbleId],
-      [pipeCategory, valveTrimbleId],
-      [pipeCategory, pumpTrimbleId]
-    )
-    .it(
-      'No property is selected and a warning is shown when given a wrong id',
-      async (category, trimbleId) => {
-        await page.navigateTo(category, trimbleId);
-        await browser.driver.sleep(defaultTime);
-
-        await browserWaitHelper.verifyElementPresence(await page.getAllert());
-        expect(await page.getAllert().isDisplayed()).toBe(true);
-
-        const numberOfSelectableProperties = await page
-          .getSelectableProperties()
-          .count();
-
-        for (let index = 0; index < numberOfSelectableProperties; index++) {
-          const selectablePropertiesById = page
-            .getSelectablePropertiesById(index)
-            .all(by.className(selectedItemClass));
-
-          expect((await selectablePropertiesById).length).toBe(0);
-        }
-      }
-    );
-
   it('Check that properties reset when changing the productline', async () => {
     const productLine = page.getManufacturer(1);
     await browserWaitHelper.waitForElementToBeClickable(productLine);
@@ -317,4 +237,48 @@ describe('Element Selector Edit - pipes category', () => {
       expect((await selectablePropertiesById).length).toBe(0);
     }
   });
+});
+
+describe('Element Selector Edit - error handler', () => {
+  beforeAll(async () => {
+    page = new AppPage();
+    await browser.driver
+      .manage()
+      .window()
+      .maximize();
+  });
+
+  using
+    .cases(
+      [fittingCategory, wrongTrimbleId],
+      [fittingCategory, pipeTrimbleId],
+      [fittingCategory, valveTrimbleId],
+      [fittingCategory, pumpTrimbleId],
+      [pipeCategory, wrongTrimbleId],
+      [pipeCategory, fittingTrimbleId],
+      [pipeCategory, valveTrimbleId],
+      [pipeCategory, pumpTrimbleId]
+    )
+    .it(
+      'No property is selected and a warning is shown when given a wrong id',
+      async (category, trimbleId) => {
+        await page.navigateTo(category, trimbleId);
+        await browser.waitForAngular();
+        await browser.driver.sleep(defaultTime);
+
+        await browserWaitHelper.verifyElementVisibility(await page.getAllert());
+
+        const numberOfSelectableProperties = await page
+          .getSelectableProperties()
+          .count();
+
+        for (let index = 0; index < numberOfSelectableProperties; index++) {
+          const selectablePropertiesById = page
+            .getSelectablePropertiesById(index)
+            .all(by.className(selectedItemClass));
+
+          expect((await selectablePropertiesById).length).toBe(0);
+        }
+      }
+    );
 });
