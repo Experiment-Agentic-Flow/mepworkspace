@@ -370,10 +370,4 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     }
   }
-
-  get addButtonDisabled() {
-    if (this.takeOffList.length < 1) {
-      return true;
-    }
-  }
 }
