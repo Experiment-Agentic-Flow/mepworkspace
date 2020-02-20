@@ -122,7 +122,7 @@
   background-color: #FFFBE3;
 }
 
-::ng-deep #assign-schedule-pane dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
+:host ::ng-deep #assign-schedule-pane dx-check-box.dx-checkbox-checked .dx-checkbox-icon {
   background-color: #07599B;
   color: white;
 }

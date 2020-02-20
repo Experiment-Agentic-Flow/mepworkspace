@@ -1,6 +1,6 @@
 @import "../../../../../../apps/hcui/src/styles/colors";
 
-::ng-deep .numberAlign input {
+:host ::ng-deep .numberAlign input {
     text-align: right;
   }
 
