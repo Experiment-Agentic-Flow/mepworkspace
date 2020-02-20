@@ -8,7 +8,7 @@ const sortTableUtil = new SortTableUtil();
 export class EstimateLandingPage {
   static timeout = 30000;
 
-  estimateTitle = element.all(by.id("libraries-title"));
+  pageTitle = element(by.css("div[id='title-header-text'] span"));
   createEstimateButton = element(by.id("add-estimateButton"));
   columnHeaders = element.all(by.className("column-header-cell centerVertical"));
   estimateList = element.all(by.id("estimate-row"));

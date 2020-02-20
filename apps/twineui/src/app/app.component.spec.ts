@@ -25,6 +25,7 @@ import { Key } from 'wijmo/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { AppconfigFacade } from '@hcworkspace/twine-persist';
 
 const featureToggleData: any = {
   Twine_Estimate: true
@@ -39,6 +40,12 @@ const featureMenuItems: any = [
 const featureFacadeStub = {
   get featureFlagData$() {
     return of(featureToggleData);
+  }
+};
+
+const appConfigFacadeStub = {
+  get navMenuExpand$() {
+    return of();
   }
 };
 
@@ -90,7 +97,8 @@ describe('AppComponent', () => {
         { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},
         { provide: MepAuthConfigService, useValue: {}},
         { provide: LoggerConfigService, useValue: {}},
-        { provide: FeatureFacade, useFactory: () => featureFacadeStub }
+        { provide: FeatureFacade, useFactory: () => featureFacadeStub },
+        { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub }
       ]
     }).compileComponents();
   }));

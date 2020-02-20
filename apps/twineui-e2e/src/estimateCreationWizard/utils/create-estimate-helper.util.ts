@@ -13,6 +13,7 @@ export class CreateEstimateUtil {
     await estimateLandingPage.clickCreateEstimateButton();
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
   };
 
   public async createNewEstimateIfThereIsNotOne() {
