@@ -18,7 +18,7 @@ const pumpTrimbleId = '0b3c3ecf-6d08-4dc2-8101-c9fa707be429';
 const wrongTrimbleId = 'wrong_id';
 const sleepTime = 500;
 
-describe('Product Selector Edit - valve category', () => {
+describe('Product Selector Edit', () => {
   beforeAll(async () => {
     page = new AppPage();
     await browser.driver
@@ -36,7 +36,6 @@ describe('Product Selector Edit - valve category', () => {
   it('Should check that the selected item is visible', async () => {
     const selectedRowItem = page.getSelectedProductRow().get(0);
     await browserWaitHelper.verifyElementVisibility(selectedRowItem);
-    expect(await selectedRowItem.isDisplayed()).toBe(true);
   });
 
   it('Should check that the diameters value is preselected', async () => {
@@ -47,7 +46,6 @@ describe('Product Selector Edit - valve category', () => {
     await page.clickInput(3);
 
     await browserWaitHelper.verifyElementPresence(selectedDiameter);
-    expect(await selectedDiameter.isDisplayed()).toBe(true);
   });
 
   it('Should check that the edit button is disabled untill selection has changed', async () => {
@@ -73,26 +71,9 @@ describe('Product Selector Edit - valve category', () => {
       )
     ).toBe(false);
   });
-
-  // TODO: Add the other cases when error handling is fixed
-  using
-    .cases([wrongTrimbleId])
-    .it(
-      'Should check that no element is selected and a warning is shown when given a wrong trimble id',
-      async trimbleId => {
-        await page.navigateTo(valveCategory, trimbleId);
-        await browser.sleep(sleepTime);
-
-        expect((await page.getSelectedProductRow()).length).toBe(0);
-        expect((await page.getSelectedItems()).length).toBe(0);
-
-        await browserWaitHelper.verifyElementPresence(await page.getAlert());
-        expect(await page.getAlert().isDisplayed()).toBe(true);
-      }
-    );
 });
 
-describe('Product Selector Edit - pump category', () => {
+describe('Product Selector Edit - error handling', () => {
   beforeAll(async () => {
     page = new AppPage();
     await browser.driver
@@ -101,26 +82,28 @@ describe('Product Selector Edit - pump category', () => {
       .maximize();
   });
 
-  beforeEach(async () => {
-    await page.navigateTo(undefined, valveTrimbleId);
-    await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
-  });
-
-  // TODO: Add the other cases when error handling is fixed
   using
-    .cases([wrongTrimbleId])
+    .cases(
+      [pumpCategory, wrongTrimbleId],
+      [pumpCategory, valveTrimbleId],
+      [pumpCategory, fittingTrimbleId],
+      [pumpCategory, pipeTrimbleId],
+      [valveCategory, wrongTrimbleId],
+      [valveCategory, valveTrimbleId],
+      [valveCategory, fittingTrimbleId],
+      [valveCategory, pipeTrimbleId]
+    )
     .it(
       'Should check that no element is selected and a warning is shown when given a wrong trimble id',
-      async trimbleId => {
-        await page.navigateTo(pumpCategory, trimbleId);
-        await browser.sleep(sleepTime);
+      async (category, trimbleId) => {
+        await page.navigateTo(category, trimbleId);
+        await browser.waitForAngular();
+        await browser.driver.sleep(sleepTime);
 
         expect((await page.getSelectedProductRow()).length).toBe(0);
         expect((await page.getSelectedItems()).length).toBe(0);
 
-        await browserWaitHelper.verifyElementPresence(await page.getAlert());
-        expect(await page.getAlert().isDisplayed()).toBe(true);
+        await browserWaitHelper.verifyElementVisibility(await page.getAlert());
       }
     );
 });
