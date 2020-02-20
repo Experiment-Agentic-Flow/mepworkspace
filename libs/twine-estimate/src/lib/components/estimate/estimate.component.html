@@ -1,0 +1,23 @@
+<div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
+  <div class="col row-header">
+    <div class="row">
+      <div id="estimate-add-item-button" class="col p-4">
+        <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
+          (onButton)="showEstimateAddItemPopup()"></primary-button>
+      </div>
+    </div>
+
+    <div class="row estimate-tab-row">
+      <div class="col-2 estimate-tab rounded-top"
+        style="background-color: white; height: 30px; border-top-right-radius: .5rem!important;">
+        <div class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
+      </div>
+    </div>
+
+    <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
+      #estimateAddItemPopup>
+      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()"
+        (cancelClicked)="hideEstimateAddItemPopup()" #estimateAddItem></hcworkspace-add-estimate-item>
+    </hcworkspace-bs-component-modal>
+  </div>
+</div>

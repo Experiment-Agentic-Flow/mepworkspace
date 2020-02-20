@@ -116,7 +116,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   loadMoreMenu() {
     this.moreMenuItems.clear();
-
     let moreMenuItems = new DropdownItem(this.translation.translate('delete'));
     moreMenuItems.key = MoreKeys.Delete;
     this.moreMenuItems.push(moreMenuItems);
@@ -232,17 +231,17 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
 
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
-
     if (this.moreMenuItems != null && this.moreMenuItems.length > 0) {
       const canDuplicate = !(this.costType.pendingDelete || this.costType.isNewCostType || this.costType.costTypeHasError);
-
       if (canDuplicate) {
         const duplicateEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Duplicate);
         available.push(duplicateEntry);
       }
-
+      let data = this.allCostTypes.filter(d=>d.costType.isDeleted != true)
+      if(data.length > 1) {
       const deleteEntry = this.moreMenuItems.firstOrDefault(mmi => mmi.key === MoreKeys.Delete);
       available.push(deleteEntry);
+      }
     }
 
     return available;

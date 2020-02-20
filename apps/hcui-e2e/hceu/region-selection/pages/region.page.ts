@@ -38,5 +38,15 @@ export class RegionPage {
 
   async getRegionPlaceHolderText(): Promise<string> {
     return await this.regionPlaceholder.getAttribute('data-dx_placeholder');
-}
+  }
+
+  async navigateToRegion(): Promise<void> {
+    await browser.get(browser.baseUrl + '/region');
+  }
+
+  async clearAllStorageAndCookies(): Promise<void> {
+    await browser.executeScript('window.sessionStorage.clear();');
+    await browser.executeScript('window.localStorage.clear();');
+    await browser.driver.manage().deleteAllCookies(); 
+  }
 }
