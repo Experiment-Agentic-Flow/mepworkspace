@@ -3,7 +3,7 @@
  */
 
 import { AppPage } from '../support/app.po';
-import { browser, by, protractor } from 'protractor';
+import { browser, by, protractor, element } from 'protractor';
 
 const sleepTime = 500;
 const numberOfRepeats = 5;
@@ -764,6 +764,53 @@ describe('Product Selector Advanced - valve category', async () => {
     expect(await page.getScrollFromDetailArea().isDisplayed()).toBe(true);
   });
 
+  // RESET
+  // it is only tested for valve category; for pumps it would be the same tests
+  it('Test if reset filters button is displayed', async () => {
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isDisplayed()).toBe(true);
+  });
+
+  it('Test if reset filters button is disabled on first page load', async () => {
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isEnabled()).toBe(false);
+  });
+
+  it('Test if reset filters button is enabled when we select something from filters', async () => {
+    await page
+      .getSelectBoxes()
+      .get(2)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    expect(await page.getResetFiltersButton().isEnabled()).toBe(true);
+  });
+
+  it('Test if filters reset after clicking in reset filters button', async () => {
+    await page.clickInput(1);
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    await page.clickInput(3);
+    await browser.driver.sleep(sleepTime);
+
+    // the index for clickListItem doesn't start from 0 because a list of items are randered
+    // from previous dropdown
+    await page.clickListItem(8);
+
+    const index = await page.getTexteditorInputs().count();
+    for (let i = 0; i < index; i++) {
+      expect(
+        await page
+          .getTexteditorInputs()
+          .get(i)
+          .getText()
+      ).toEqual(page.stringEmpty);
+    }
+  });
+
+  // 3D TAB
   it('Test if we see a message if the 3D preview is not awailable', async () => {
     await page
       .getElementFromGridContainer()

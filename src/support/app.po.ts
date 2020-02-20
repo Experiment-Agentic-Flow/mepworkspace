@@ -72,12 +72,14 @@ export class AppPage {
     return element(by.className('selected-label'));
   }
 
-  getTabTitle() {
-    return element(by.id('tab-title'));
+  getTabTitle(i: number) {
+    return element.all(by.id('tab-title')).get(i);
   }
 
-  getTabTitleText() {
-    return element(by.id('tab-title'))
+  getTabTitleText(i: number) {
+    return element
+      .all(by.id('tab-title'))
+      .get(i)
       .element(by.tagName('span'))
       .getText();
   }
@@ -276,5 +278,9 @@ export class AppPage {
 
   getAlert() {
     return element(by.className('alert'));
+  }
+
+  getResetFiltersButton() {
+    return element(by.className('reset-filters-button'));
   }
 }
