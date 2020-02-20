@@ -10,12 +10,14 @@ import { of } from 'rxjs';
 
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper"
 import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { CreateEstimateComponent } from './create-estimate.component';
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { AuthFacade } from '@hcworkspace/persist';
+import { UnitSearchType, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
 
 describe('CreateEstimateComponent', () => {
   let component: CreateEstimateComponent;
@@ -34,6 +36,13 @@ describe('CreateEstimateComponent', () => {
       }
     }
 
+    const estimateServiceStub = <any>{
+      get() { 
+        return of([]); 
+      },
+      add(dto: any) { return of(null);}
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, FormsModule, MatIconModule, HttpClientTestingModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [CreateEstimateComponent],
@@ -41,6 +50,7 @@ describe('CreateEstimateComponent', () => {
       providers: [
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: TwinePersistConfigService, useValue:
           {
             estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate"
@@ -53,6 +63,7 @@ describe('CreateEstimateComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CreateEstimateComponent);
     component = fixture.componentInstance;
+    component.testing = true;
     fixture.detectChanges();
   });
 
@@ -89,6 +100,13 @@ describe('CreateEstimateComponent', () => {
     expect(component.name.errorCode).toBeTruthy();
   });
 
+  it('should reject duplicate name', () => {
+    component.init("Estimate", [{name: "Estimate 1"} as EstimateDto], []);
+    component.name.value = 'Estimate 1';
+    component.validateNameBlur();
+    expect(component.name.errorCode).toBeTruthy();
+  });
+
   it("should create estimate with any alphanumeric chars", () => {
     const alphaNumeric = "abcdefghijklmnopqrstuvwxyz0123456789~!@#$%^&*()_+|}{:?><"
     component.name.value = alphaNumeric;
@@ -108,5 +126,34 @@ describe('CreateEstimateComponent', () => {
     component.name.value = maxLength;
     component.validateNameKey();
     expect(component.name.errorCode).toBeFalsy();
+  });
+
+  it('should handle unit', () => {
+    const selected = new SuggestionSelection();
+    const v = new UnitDto();
+    v.unit = 'sqft';
+    selected.suggestion = new UnitSearchType(v, v.unit);
+    component.onSuggestionSelected(selected);
+
+    fixture.detectChanges();
+    expect(component.unitLogic.value).toBe('sqft');
+
+    component.unitLogic.value = 'sqftt';
+    component.onSuggestionEntered(undefined);
+    fixture.detectChanges();
+    expect(component.unitLogic.hasError).toBeTruthy();
+  });
+
+  it('can create estimate', () => {
+    const stub = TestBed.get(EstimateService);
+    const svc = spyOn(stub, 'add').and.returnValue(of({id: "12345"}));
+    
+    component.init("Estimate", [{name: "Estimate 1"} as EstimateDto], []);
+
+    component.onOk();
+    fixture.detectChanges();
+    expect(svc).toHaveBeenCalled();
+    expect(component.name.hasError).toBeFalsy();
+    expect(component.name.value).toBe("Estimate 2");
   });
 });
