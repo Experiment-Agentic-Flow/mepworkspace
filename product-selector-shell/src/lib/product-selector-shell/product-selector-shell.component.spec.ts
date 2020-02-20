@@ -28,7 +28,8 @@ import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 const mockedState = {
   Error: {
-    error: null
+    error: null,
+    warning: null
   },
   Filters: {
     categories: [],
@@ -173,7 +174,7 @@ describe('ProductSelectorShellComponent', () => {
     .it('setError', (mockedError, expectedCurrentError) => {
       store.setState({
         ...mockedState,
-        Error: { error: mockedError }
+        Error: { error: mockedError, warning: null }
       });
       component.boundObjectName = 'bndObjName';
       window[component.boundObjectName] = {
@@ -197,5 +198,22 @@ describe('ProductSelectorShellComponent', () => {
       expect(
         (component as any).handlerService.handleError
       ).toHaveBeenCalledTimes(1);
+    });
+
+  using
+    .cases([null, 0], [{ name: 'warningName', type: 'warning' }, 1])
+    .it('setError - warning', (mockedWarning, toggleWarningCalledTimes) => {
+      store.setState({
+        ...mockedState,
+        Error: { error: null, warning: mockedWarning }
+      });
+
+      spyOn((component as any).handlerService, 'toggleWarning');
+
+      component.setError();
+
+      expect(
+        (component as any).handlerService.toggleWarning
+      ).toHaveBeenCalledTimes(toggleWarningCalledTimes);
     });
 });

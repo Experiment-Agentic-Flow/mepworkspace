@@ -22,9 +22,28 @@ export class ProductListMocks {
     return {
       ...this.ballancingValve,
       attributeSets: {
+        ...this.ballancingValve.attributeSets,
         item: {
+          ...this.ballancingValve.attributeSets.item,
           data: {
+            ...this.ballancingValve.attributeSets.item.data,
             category: 'PUMP'
+          }
+        }
+      }
+    };
+  }
+  static get componentResultWithNullManufacturerId() {
+    return {
+      ...this.ballancingValve,
+      attributeSets: {
+        ...this.ballancingValve.attributeSets,
+        item: {
+          ...this.ballancingValve.attributeSets.item,
+          data: {
+            ...this.ballancingValve.attributeSets.item.data,
+            category: 'PUMP',
+            manufacturer: null
           }
         }
       }
@@ -73,8 +92,8 @@ export class ProductListMocks {
   static get parsedProduct() {
     return {
       category: 'PUMP',
-      type: 'unknown',
-      manufacturerId: 'unknown',
+      type: 'Pressure regulator, Inside thread 20-80 kPa',
+      manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
       productLineId: '',
       id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
       name: '',
@@ -84,8 +103,8 @@ export class ProductListMocks {
       minimumMediumTemperature: 'unknown',
       maximumMediumTemperature: 'unknown',
       temperatureRange: 'unknown',
-      articleNumber: 'unknown',
-      gtin: 'unknown',
+      articleNumber: '124002A12',
+      gtin: '4021343326127',
       trimbimUrl: 'unknown',
       specification: 'unknown',
       etim: 'unknown',
@@ -97,9 +116,9 @@ export class ProductListMocks {
       motorPower: 'unknown',
       dischargeHead: 'unknown',
       manufacturerName: '-',
-      diameter1Description: 'unknown',
-      diameter1DisplayingValue: 'unknown',
-      diameter1: 'unknown',
+      diameter1Description: '12',
+      diameter1DisplayingValue: '12 mm',
+      diameter1: '12',
       valveAngle: 'unknown',
       pressureStage: 'unknown',
       image: 'assets/no-image.png',

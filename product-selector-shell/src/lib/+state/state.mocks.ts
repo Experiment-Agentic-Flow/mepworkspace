@@ -181,6 +181,10 @@ export class StateMocks {
     return 'error';
   }
 
+  static get warningValue() {
+    return { name: 'warning', type: 'warning' };
+  }
+
   static get storeState() {
     return {
       Error: {

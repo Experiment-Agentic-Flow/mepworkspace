@@ -483,13 +483,15 @@ export const getErrorState = createFeatureSelector<ErrorState>('Error');
  */
 export interface ErrorState {
   error: any;
+  warning: { name: string; type: string };
 }
 
 /**
  * initial error state
  */
 export const initialErrorState: ErrorState = {
-  error: undefined
+  error: undefined,
+  warning: undefined
 };
 
 /**
@@ -503,7 +505,11 @@ const errorsReducer = createReducer(
       ...state,
       error: newError
     })
-  )
+  ),
+  on(PSActions.displayWarning, (state, { newWarning }) => ({
+    ...state,
+    warning: newWarning
+  }))
 );
 
 /**
@@ -524,4 +530,12 @@ export function reducerErrors(
 export const getError = createSelector(
   getErrorState,
   (state: ErrorState) => state.error
+);
+
+/**
+ * warning selector
+ */
+export const getWarning = createSelector(
+  getErrorState,
+  (state: ErrorState) => state.warning
 );
