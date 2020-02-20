@@ -292,6 +292,7 @@ describe('TakeoffTicksheetComponent', () => {
     createNewJobItem(item) {},
     startGettingPricing() {},
     selectedItemSizeLoaded() {},
+    resetSelectedSize() {},
     loadedPicklistParts$: of([]),
     selectedTakeoffItem$: of()
   };
@@ -1328,18 +1329,18 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyCancelRun).toHaveBeenCalled();
     });
 
-    it('should end takeoff if endNewTakeoff is executed', () => {
+    it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.activeDrawing = {id:'mockymockmock'}
       subject.ngOnInit();
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
+      const spyResetSize = spyOn(subject.picklistFacade, 'resetSelectedSize');
 
       subject.endNewTakeoff({drawingId: ''});
+      expect(spyResetSize).toHaveBeenCalled();
       expect(spyEndRun).toHaveBeenCalled();
     });
-
-
   });
 
   it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK license', () => {

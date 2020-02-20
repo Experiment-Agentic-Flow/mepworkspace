@@ -74,7 +74,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     type: '',
     customItem: false,
     sizeId: '',
-    unitPrice: 0,
+    unitPrice: null,
     unitLabor: 0,
     itemName: '',
     materialName: '',
@@ -232,7 +232,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.type = '';
     this.newTakeoff.customItem = false;
     this.newTakeoff.sizeId = '';
-    this.newTakeoff.unitPrice = 0;
+    this.newTakeoff.unitPrice = null;
     this.newTakeoff.unitLabor = 0;
     this.newTakeoff.itemName = '';
     this.newTakeoff.materialName = '';

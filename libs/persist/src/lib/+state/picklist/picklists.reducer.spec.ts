@@ -1,4 +1,4 @@
-import { PicklistsLoaded, StartGettingPricing } from './picklists.actions';
+import { PicklistsLoaded, StartGettingPricing, ResetSelectedSize } from './picklists.actions';
 import { PicklistsState, initialPicklistState, picklistsReducer } from './picklists.reducer';
 
 describe('Picklists Reducer', () => {
@@ -34,6 +34,19 @@ describe('Picklists Reducer', () => {
     const result: PicklistsState = picklistsReducer(previousState, action);
 
     expect(result.isGettingPricing).toBe(true);
+  });
+
+  it('should set selectedItemSizes and selectedItemSize to null on ResetSelectedSize', () => {
+    const previousState: PicklistsState = <any>{
+      selectedItemSizes: ['1/2'],
+      selectedItemSize: '1/2'
+    };
+
+    const action = new ResetSelectedSize();
+    const result: PicklistsState = picklistsReducer(previousState, action);
+
+    expect(result.selectedItemSizes).toEqual([]);
+    expect(result.selectedItemSize).toBeNull();
   });
 
   describe('unknown action', () => {
