@@ -1277,6 +1277,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
   endNewTakeoff(event) {
     event.drawingId = this.activeDrawing.id;
+    this.picklistFacade.resetSelectedSize();
     this.takeoffFacade.endNewRun(true, event);
   }
 
