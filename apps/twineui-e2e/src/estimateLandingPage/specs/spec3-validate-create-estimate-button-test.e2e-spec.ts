@@ -9,6 +9,7 @@ const estimateLandingPage = new EstimateLandingPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const estimateCreationPage = new EstimateCreationPage();
+
 const jsonEstimateCreationData = require('../../estimateCreationWizard/testData/data.json');
 
 describe("Create Estimate Button Validation", () => {
