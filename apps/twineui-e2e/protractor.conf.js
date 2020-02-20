@@ -98,7 +98,7 @@ exports.config = {
         './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
         './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
         './src/**/specs/spec5-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts'
+        './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
         './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
