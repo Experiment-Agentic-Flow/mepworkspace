@@ -3,26 +3,36 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
+import { Key } from 'wijmo/wijmo';
+
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
-
-import { EstimatesComponent } from './estimates.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
+import { EstimatesComponent } from './estimates.component';
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
   let fixture: ComponentFixture<EstimatesComponent>;
 
   beforeEach(async(() => {
+    const estimateServiceStub = <any>{
+      get() { return of([]); },
+      delete(id: string) { return of(true); },
+      update(dto: EstimateDto) { return of(dto); }
+    }
+
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, HttpClientTestingModule, FormsModule, MatIconModule, TwineCommonModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [EstimatesComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
+        { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: TwinePersistConfigService, useValue:
           {
             estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate"
@@ -54,15 +64,59 @@ describe('EstimatesComponent', () => {
 
   it('should handle estimates', () => {
     const helper = new TestHelper(fixture.debugElement);
-    component.estimates = [{name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21)} as EstimateDto];
+    component.init([{name: "Estimate 1", estimatorName: "Joe Estimator", createdDate: new Date(2019, 7, 21)} as EstimateDto]);
     
     fixture.detectChanges();
     helper.mustHaveIds(['arrow3']);
+    expect(component.sortAscending).toBeFalsy();
 
+    // Sort again, to be ascending
+    component.sort('modifiedDate');
+    fixture.detectChanges();
+    expect(component.sortAscending).toBeTruthy();
+
+    // Sort by name twice
     component.sort('name');
+    component.onKeyUpColumnHeader({keyCode: Key.Space} as KeyboardEvent, 'name');
     fixture.detectChanges();
 
     expect(component.showSortIcon('name')).toBeTruthy();
     helper.mustHaveIds(['arrow1']);
+
+    component.sort('estimatorName');
+    component.onKeyUpColumnHeader({keyCode: Key.Enter} as KeyboardEvent, 'estimatorName');
+    fixture.detectChanges();
+
+    expect(component.showSortIcon('estimatorName')).toBeTruthy();
+    helper.mustHaveIds(['arrow2']);
   })
+
+  it('can delete', () => {
+    const helper = new TestHelper(fixture.debugElement);
+    component.estimates = [{id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false} as EstimateDto];
+    
+    // Click Delete
+    component.moreClicked(component.estimates[0].id);
+    fixture.detectChanges();
+    helper.mustHaveIds(['dialog-bs-confirm']);
+
+    const stub = TestBed.get(EstimateService);
+    let svc = spyOn(stub, 'delete').and.returnValue(of(true));
+
+    // OK delete
+    component.confirmOk();
+    fixture.detectChanges();
+
+    expect(svc).toHaveBeenCalled();
+    expect(component.estimates[0].isDeleted).toBeTruthy();
+
+    // Undo delete
+    svc = spyOn(stub, 'update').and.returnValue(of(component.estimates[0]));
+    component.onSnackbarUndo({ action: "removeEstimate", item: component.estimates[0] });
+    fixture.detectChanges();
+    expect(svc).toHaveBeenCalled();
+    expect(component.estimates[0].isDeleted).toBeFalsy();
+
+    component.confirmCancel();
+  });
 });
