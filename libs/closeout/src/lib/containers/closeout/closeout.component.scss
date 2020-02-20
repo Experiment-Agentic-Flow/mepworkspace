@@ -31,11 +31,11 @@
     margin-bottom: 96px;
 }
 
-::ng-deep .numberAlign input {
+:host ::ng-deep .numberAlign input {
     text-align: right;
 }
 
-::ng-deep dx-number-box.dx-texteditor.dx-editor-outlined {
+:host ::ng-deep dx-number-box.dx-texteditor.dx-editor-outlined {
     height: 34px;
     width: 98px;
     border-radius: 0;
