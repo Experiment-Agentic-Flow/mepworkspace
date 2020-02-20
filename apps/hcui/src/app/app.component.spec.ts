@@ -1,80 +1,150 @@
-// import { TestBed, async } from '@angular/core/testing';
-// import { AppComponent } from './app.component';
-// import { Component, Input, Directive } from '@angular/core';
-// import { RouterTestingModule } from '@angular/router/testing';
-// import { Store, StoreModule } from '@ngrx/store';
-// import { of, empty, ReplaySubject, BehaviorSubject, pipe, Subject } from 'rxjs';
-// import { By } from '@angular/platform-browser';
-// import { getTestScheduler, hot, cold } from 'jasmine-marbles';
-// import { Router, NavigationStart, NavigationEnd } from '@angular/router';
-// import * as operators from 'rxjs/operators';
-// import { TestScheduler } from 'rxjs/testing';
-// import { LoggerModule } from '@hcworkspace/logger';
-// import { EffectsModule } from '@ngrx/effects';
-// import { OrchestrationEffects } from './+state/orchestration.effects';
-// import { PersistConfigService } from '@hcworkspace/persist';
-// import { HttpClientTestingModule } from '@angular/common/http/testing';
-// import { DataPersistence } from '@nrwl/nx';
-// import { LoggerConfigService } from '@hcworkspace/logger';
+import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
+import { NavigationService } from './services/navigation.service';
+import { TestBed, async, ComponentFixture } from '@angular/core/testing';
+import { AppComponent } from './app.component';
+import { Component, Input, Directive } from '@angular/core';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { Router, Routes} from '@angular/router';
+import { LoggerConfigService } from '@hcworkspace/logger';
+import { AuthFacade } from '@hcworkspace/persist';
+import { DataPersistence } from '@nrwl/nx';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HttpClientModule } from '@angular/common/http';
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'dx-popover', template: '' })
-// class DxPopoverStubComponent {
-//   @Input() visible;
-//   @Input() closeOnOutsideClick;
-// }
+@Component({ selector: 'mep-parentnav', template: '' })
+class MepParentNavStubComponent {
+  @Input() menuData$;
+  @Input() showTopNav;
+}
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'mep-active-user', template: '' })
-// class MepActiveUserStubComponent { }
+@Component({ selector: 'mep-settings-menu', template: '' })
+class SettingsMenuStubComponent {}
 
-// // tslint:disable-next-line:component-selector
-// @Component({ selector: 'mep-parentnav', template: '' })
-// class MepParentNavStubComponent {
-//   @Input() menuData;
-// }
+@Directive({ selector: '[mepBusy]' })
+class BusyStubDirective {
+  @Input() mepBusy;
+  @Input() mepBusySize;
+}
 
-// // tslint:disable-next-line:directive-selector
-// @Directive({ selector: '[dxTemplateOf]' })
-// class DxTemplateStubDirective {
-//   @Input() dxTemplateOf;
-// }
+@Component({ selector: 'hotkeys-cheatsheet', template: '' })
+class CheatSheetStubComponent {}
 
-// @Directive({ selector: '[mepBusy]' })
-// class BusyStubDirective {
-//   @Input() mepBusy;
-//   @Input() mepBusySize;
-// }
+@Component({ template: '' })
+class StubComponent {}
 
-// xdescribe('AppComponent', () => {
-//   beforeEach(async(() => {
-//     let subject = new Subject();
-//     let events = subject.asObservable();
-//     const routerStub = {
-//        events : events
-//     }
+describe('AppComponent', () => {
+  let subject: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+  let routes: Routes;
 
-//     TestBed.configureTestingModule({
-//       imports: [HttpClientTestingModule, RouterTestingModule, LoggerModule, StoreModule.forRoot({}), EffectsModule.forRoot([OrchestrationEffects])],
-//       declarations: [AppComponent, DxPopoverStubComponent, MepActiveUserStubComponent,
-//         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective],
-//       providers: [
-//         DataPersistence,
-//         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => of() }) },
-//         { provide: Router, useFactory: () => routerStub },
-//         { provide: PersistConfigService, useValue: {}},
-//         { provide: LoggerConfigService, useValue: {}}
-//       ]
-//     }).compileComponents();
-//   }));
+  beforeEach(async(() => {
+  // let subject = new Subject();
+  // let events = subject.asObservable();
+  // const routerStub = {
+  //    events : events
+  // }
+    routes = [
+      { path: 'takeoff', component: StubComponent },
+      { path: 'ticksheet', component: StubComponent },
+      { path: 'eula', component: StubComponent },
+      { path: 'region', component: StubComponent }
+    ];
 
-//   it('should create the app', async(() => {
+    const storeStub = {
+      select: () => of(),
+      dispatch: () => {},
+      pipe: () => of()
+    };
+    const navigationServiceStub: NavigationService = <any>{
+      get menuItems$() {
+        return;
+      }
+    };
+    const authFacadeStub: AuthFacade = <any>{
+      get sessionToken$() {
+        return of('token123');
+      },
+      get isLogRocketEnabled$() {
+        return of(true);
+      }
+    };
 
-//     const fixture = TestBed.createComponent(AppComponent);
-//     const subject = fixture.debugElement.componentInstance;
+    TestBed.configureTestingModule({
+      imports: [
+        RouterTestingModule.withRoutes(routes),
+        RouterTestingModule,
+        HttpClientModule,
+        FeatureToggleModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init()
+      ],
+      declarations: [
+        AppComponent,
+        MepParentNavStubComponent,
+        BusyStubDirective,
+        SettingsMenuStubComponent,
+        CheatSheetStubComponent,
+        StubComponent
+      ],
+      providers: [
+        DataPersistence,
+        { provide: Store, useFactory: () => storeStub },
+        { provide: NavigationService, useFactory: () => navigationServiceStub },       
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthConfigService, useValue: {} },
+        { provide: LoggerConfigService, useValue: {} }
+      ]
+    }).compileComponents();
+  }));
 
-//     expect(subject).toBeTruthy();
-//   }));
+  it('should create the app', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
+  });
+
+  it('should set hideMenu false when route url is /takeoff', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/takeoff']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.hideMenu).toBe(false);
+      done();
+    });
+  });
+
+  it('should set hideMenu false when route url is /ticksheet', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/ticksheet']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.hideMenu).toBe(false);
+      done();
+    });
+  });
+
+  it('should set hideMenu true when route url is not /ticksheet or /takeoff', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/region']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.hideMenu).toBe(true);
+      done();
+    });
+  });
 
 //   it('should toggle a busy indicator when app navigation is taking longer than the specified duration', () => {
 
@@ -140,4 +210,4 @@
 
 //     expect(mainContent.styles['margin-top']).toBe('100px');
 //   });
-// });
+});

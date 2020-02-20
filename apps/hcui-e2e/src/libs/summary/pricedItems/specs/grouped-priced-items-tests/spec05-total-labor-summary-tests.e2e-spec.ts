@@ -21,64 +21,64 @@ describe('Spec05 - Grouped Priced Items - Total labor summary Tests', () => {
     const dataArray = [
         {
             id: '0',
-            fittingEntryId: '1',
+            fittingEntryId: '101033',
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 34.00,
-            unitPrice: 2999.99,
+            unitPrice: 17.80,
             discountMultiplier: 1,
-            unitLabor: 1.027,
+            unitLabor: 1.185,
             drawingName: 'E1.1 - Trimble WCO'
         },
         {
             id: '1',
-            fittingEntryId: '1',
+            fittingEntryId: '101033',
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'WeldBend',
             itemType: 'Elbow',
-            itemName: 'CS 90 3D-LR Elbow STD',
+            itemName: 'CS 90 LR Elbow STD',
             sizeId: '1',
             quantity: 129.00,
-            unitPrice: 2999.99,
-            unitLabor: 1.027,
+            unitPrice: 17.80,
+            unitLabor: 1.185,
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO'
         },
         {
             id: '2',
-            fittingEntryId: "14",
+            fittingEntryId: "3139",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            sizeId: '3/4',
+            sizeId: '1/4',
             quantity: 82.00,
-            unitPrice: 8.6,
-            unitLabor: 0.052,
+            unitPrice: 25.94,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
-            netPrice: 8.6,
+            netPrice: 25.94,
         },
         {
             id: '3',
-            fittingEntryId: "14",
+            fittingEntryId: "3139",
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: 'Generic Pipes',
             itemType: 'Pipe',
             itemName: 'A53 CW Sch 40 Blk T&C',
-            sizeId: '3/4',
+            sizeId: '1/4',
             quantity: 926.00,
-            unitPrice: 8.6,
-            unitLabor: 0.052,
+            unitPrice: 25.94,
+            unitLabor: 0.053,
             discountMultiplier: 1.000,
-            netPrice: 8.6,
-        }
+            netPrice: 25.94,
+        },
     ]
 
     beforeAll(async (done) => {
@@ -107,7 +107,7 @@ describe('Spec05 - Grouped Priced Items - Total labor summary Tests', () => {
 
         const displayedTotalLaborSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Chilled Water (Return)');
 
-        expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow1);
+        expect(displayedTotalLaborSummary).toContain(expectedTotalLaborSummaryForGroupRow1);
     })
 
     it('Test 2 ensure that total labor summary is correct for second group - "Heating Hot Water (Return)"', async () => {
@@ -116,7 +116,7 @@ describe('Spec05 - Grouped Priced Items - Total labor summary Tests', () => {
         expectedTotalLaborSummaryForGroupRow2 = totalLaborForRow0;
         const displayedTotalLaborSummary = await pricedItemsPage.getCellValuesForGroupHeaderRow('Heating Hot Water (Return)');
 
-        expect(displayedTotalLaborSummary[3]).toEqual(expectedTotalLaborSummaryForGroupRow2);
+        expect(displayedTotalLaborSummary).toContain(expectedTotalLaborSummaryForGroupRow2);
     })
 
     it('Test 3 ensure that labor total is correct when items are grouped', async () => {

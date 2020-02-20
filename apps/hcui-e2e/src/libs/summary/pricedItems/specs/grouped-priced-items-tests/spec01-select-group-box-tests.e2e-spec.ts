@@ -30,8 +30,8 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 2 ensure that correct number and names of group by columns are displayed in the group select drop down list - first and default group select box and drop down list', async () => {
         await groupingDropDownList.clickGroupSelectBox(0);
-        expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(6);
-        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Vendor']);
+        expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(7);
+        expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'System', 'Material', 'Item Type', 'Manufacturer', 'Vendor','Quote']);
         await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
     })
 
@@ -82,6 +82,6 @@ describe('Spec01 - Grouped Priced Items - Select group box Tests', () => {
 
     it('Test 9 ensure that select group box is not displayed or enabled when grouped by all columns', async () => {
         await groupingDropDownList.groupByColumn(PricedItemsGridColumns.Vendor, 5);
-        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeFalsy();
+        await expect(groupingDropDownList.isGroupSelectBoxDisplayed(6)).toBeTruthy();
     });
 })

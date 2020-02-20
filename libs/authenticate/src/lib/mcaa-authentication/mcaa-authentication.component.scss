@@ -1,5 +1,7 @@
+@import '../../../../../trimbleStyles/font.scss';
+
 #mcaaAuthenticationCard {
-  font-family: 'Open Sans', sans-serif;
+  font-family: $primary-font;
 }
 
 #authenticationFailedInfoDiv {
@@ -29,7 +31,7 @@
 
 ::ng-deep .cancel-continue-btn .dx-button-content {
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   font-weight: 600;
   line-height: 19px;
@@ -95,7 +97,7 @@
 .create-item-buttons dx-button {
   width: 187px;
   height: 40px;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 14px;
   font-weight: 600;
   line-height: 19px;
@@ -170,7 +172,7 @@
   height: 35.01px;
   width: 389px;
   color: #3e3d4c;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 22px;
   font-weight: 600;
   line-height: 30px;
@@ -191,7 +193,7 @@
   height: 60px;
   width: 267px;
   color: #3e3d4c;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 22px;
   font-weight: 600;
   line-height: 30px;
@@ -208,7 +210,7 @@
   height: 30px;
   width: 267px;
   color: #c81922;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 22px;
   font-weight: 600;
   line-height: 30px;
@@ -220,7 +222,7 @@
   height: 36px;
   width: 265px;
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 12px;
   line-height: 18px;
   text-align: left;

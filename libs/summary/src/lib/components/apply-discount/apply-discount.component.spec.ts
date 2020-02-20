@@ -4,9 +4,10 @@ import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { cold } from 'jasmine-marbles';
-import { Directive, Input, HostListener } from '@angular/core';
+import { Directive, Input, HostListener, Component } from '@angular/core';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { PricedItem } from '../../models/priced-item.model';
 
 
 @Directive({
@@ -28,15 +29,23 @@ class RouterLinkTestDoubleDirective {
 
 describe('ApplyDiscountComponent', () => {
 
+  @Component({ template: '', selector: 'mep-apply-discount' })
+  class FinallaborcalculatorMockComponent {
+   
+    @Input() selectedPricedItemsList: PricedItem[];
+  }
+
   beforeEach(async(() => {
     const summaryFacade = <any>{
       get selectedPricedItemIds$() { return of([]); },
       bulkUpdatePricedItemDiscountMultiplier(discountValue) { },
-      updateSelectedPricedItems([]) { }
+      updateSelectedPricedItems([]) { },
+      updatePricedItemDiscountMultiplier() { },
+      saveSummary() { }
     };
 
     TestBed.configureTestingModule({
-      declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective],
+      declarations: [ApplyDiscountComponent, RouterLinkTestDoubleDirective, FinallaborcalculatorMockComponent],
       imports: [DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
         ApplyDiscountComponent,
@@ -156,6 +165,10 @@ describe('ApplyDiscountComponent', () => {
     it('should hide the dialog when a discount multiplier is applied', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
+      const pricedItemSingle = new PricedItem();
+      pricedItemSingle.id = "123";
+      subject.selectedPricedItemsList = new Array<PricedItem>();
+      subject.selectedPricedItemsList.push(pricedItemSingle);
       subject.discountValue = 0.5;
       subject.discountValidator = {
         instance: {
@@ -173,6 +186,10 @@ describe('ApplyDiscountComponent', () => {
     it('should call the facade to apply a discount multiplier', () => {
 
       const subject = TestBed.get(ApplyDiscountComponent);
+      const pricedItemSingle = new PricedItem();
+      pricedItemSingle.id = "123";
+      subject.selectedPricedItemsList = new Array<PricedItem>();
+      subject.selectedPricedItemsList.push(pricedItemSingle);
       subject.discountValue = '0.5';
       subject.discountValidator = {
         instance: {

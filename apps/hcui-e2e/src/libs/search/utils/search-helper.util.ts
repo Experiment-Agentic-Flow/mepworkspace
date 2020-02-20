@@ -12,7 +12,7 @@ const takeoffPage = new TakeoffPage();
 const ticksheetPage = new TicksheetPage();
 const searchPage = new SearchPage();
 
-// This method is when we continue without drawing
+// This method is to Open Search Window after selecting Picklist
 export async function openSearchWindow(): Promise<void> {
   await takeoffPage.hasPageLoaded();
   await ticksheetPage.clickStartTakeoffButton();
@@ -20,9 +20,8 @@ export async function openSearchWindow(): Promise<void> {
   await searchPage.hasPageLoaded();
 }
 
-// This method is when we continue without drawing
+// This method is to select mentioned System and navigate to Takeoff
 export async function addSystemAndNavigateToTakeOff(): Promise<void> {
-  await drawingsPage.clickSelectSystemButton();
   await addSystems([searchData.searchInputData.system]);
   await systemsPage.clickBeginTakeoffButton();
   await takeoffPage.hasPageLoaded();

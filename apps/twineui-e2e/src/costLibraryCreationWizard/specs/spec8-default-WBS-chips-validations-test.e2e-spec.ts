@@ -14,8 +14,8 @@ describe("WBS chip - Default validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandWBSMenu();
-    await systemLevelTablePage.retrieveListOfOnlineWBSTables();
+    await systemLevelTablePage.expandWBS();
+    await systemLevelTablePage.getListOfOnlineWBSTables();
     await costLibraryCardsPage.clickAddCostLibraryButton();
   });
 

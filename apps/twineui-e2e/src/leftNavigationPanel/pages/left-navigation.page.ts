@@ -1,17 +1,29 @@
 import { element, by } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-landing-page.page";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
+const estimateLandingPage = new EstimateLandingPage();
+
+const jsonEstimateLandingPageData = require('../../estimateLandingPage/testData/data.json');
 
 export class LeftNavigationPage {
-  static timeout = 60000;
+  static timeout = 30000;
 
-  costLibrariesLink = element(by.className("menu-item-selected"));
+  costLibrariesLink = element(by.id("left-nav-menu-item-cost-library"));
+  estimateLink = element(by.id("left-nav-menu-item-estimate"));
 
-  public async selectCostLibrariesFromLeftNav(): Promise<void> {
+  public async selectCostLibrariesFromLeftNav() {
     await this.costLibrariesLink.click();
     await browserWaitUntilVisibilityOf(costLibraryCardsPage.addCostLibraryButton, LeftNavigationPage.timeout);
+  };
+
+  public async selectEstimatesFromLeftNav() {
+    await this.estimateLink.click();
+    await browserWaitUntilVisibilityOf(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
   };
 
 };
