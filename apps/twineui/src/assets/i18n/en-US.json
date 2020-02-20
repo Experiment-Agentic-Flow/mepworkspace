@@ -393,7 +393,7 @@
     "createButton": "+ CREATE ESTIMATE",
     "deleteEstimate": {
       "title": "Confirm Delete Estimate",
-      "para1": "Deleting {{estimateName}} will remove it permanently. This operation cannot be undone.",
+      "para1": "Deleting {{estimateName}} will remove it permanently.",
       "label": "Type \"delete\" to confirm",
       "success": "Estimate successfully deleted"
     },
