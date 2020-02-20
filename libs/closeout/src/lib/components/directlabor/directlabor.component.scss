@@ -34,7 +34,7 @@
   padding-top: 8px;
 }
 
-::ng-deep ng-select#rateTypeSelect.ng-select.ng-select-single.ng-select-searchable {
+:host ::ng-deep ng-select#rateTypeSelect.ng-select.ng-select-single.ng-select-searchable {
   height: 32px;
 
   &.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
