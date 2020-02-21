@@ -1,6 +1,6 @@
 @import '../../../../../../apps/hcui/src/styles/colors';
 
-::ng-deep .system-select-holder input {
+:host ::ng-deep .system-select-holder input {
   color: #363545;
 }
 .disp-block {

@@ -8,6 +8,15 @@
   color: #363545;
   font-weight: 600;
   font-size: 14px;
+  height: 100%;
+}
+.column-header-cell:not(:first-child):not(:last-child):focus {
+  background-color: #e2e2e7;
+  text-decoration: none;
+  outline-width: 0;
+}
+.column-header-cell:not(:first-child):not(:last-child):hover {
+  background-color: #e2e2e7;
 }
 
 .sort-arrow {

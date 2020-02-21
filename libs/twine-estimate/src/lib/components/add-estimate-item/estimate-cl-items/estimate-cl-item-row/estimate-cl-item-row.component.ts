@@ -8,6 +8,8 @@ import { Key } from 'wijmo/wijmo';
   styleUrls: ['./estimate-cl-item-row.component.scss']
 })
 export class EstimateClItemRowComponent implements OnInit {
+  @Input() isSelected: boolean;
+  @Output() selectedItem = new EventEmitter<any>();
 
   @Input() item: EstimateTakeOffItem;
 
