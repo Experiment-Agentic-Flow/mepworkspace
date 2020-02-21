@@ -2,7 +2,7 @@
   <div class="col row-header">
     <div class="row">
       <div id="estimate-add-item-button" class="col p-4">
-        <primary-button text="{{tl('addItems')}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
+        <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
     </div>
@@ -12,6 +12,10 @@
         style="background-color: white; height: 30px; border-top-right-radius: .5rem!important;">
         <div class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
       </div>
+    </div>
+
+    <div class="row">
+      <twine-spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
     </div>
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"

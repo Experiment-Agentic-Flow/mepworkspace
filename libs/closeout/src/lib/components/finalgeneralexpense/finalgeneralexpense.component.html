@@ -17,9 +17,12 @@
   <div class="col-3 grey-border-right">
     <div class="final-pricing-adjustment">
       <div>{{ t('finalPricingTab.adjustment') }}</div>
-      <dx-number-box id="adjustment" [(value)]="generalExpensePricingModel.adjustment" format="#0.##%"
+      <!-- <dx-number-box id="adjustment" [(value)]="generalExpensePricingModel.adjustment" format="#0.##%"
         (onValueChanged)="onDataChange($event)" valueChangeEvent="change" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
-      </dx-number-box>
+      </dx-number-box> -->
+      <dx-number-box id="adjustment" [(value)]="generalExpensePricingModel.adjustment" format="#0.##%"
+      (change)="onDataChange($event)" [step]="0" (onFocusIn)="onFocusInAction($event)" class="numberAlign">
+    </dx-number-box>
     </div>
   </div>
 

@@ -4,6 +4,7 @@ import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 
 const jsonEstimateGridData = require('../testData/data.json');
+const dragAndDrop = require('html-dnd').code;
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -174,8 +175,7 @@ export class EstimateGridPage {
     const result = await textAfterRemovingNewLine.split(" ");
     await result.pop();
     EstimateGridGlobals.droppedCLItem = await result.join(" ");
-    await browser.driver.actions().dragAndDrop(this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane).mouseUp().perform();
-    // await browser.driver.actions().mouseDown(this.clItemRowMiddlePane.get(indexNumber)).mouseMove(this.takeoffItemsPane).mouseUp().perform();
+    await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
   };
 
   public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {

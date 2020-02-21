@@ -11,7 +11,7 @@ export class CreateEstimateUtil {
 
   public async createNewEstimate() {
     await estimateLandingPage.clickCreateEstimateButton();
-    await estimateCreationPage.enterEstimatename();
+    await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
   };
@@ -21,7 +21,7 @@ export class CreateEstimateUtil {
       if (estimatesCount <= 0) {
         for (let i = estimatesCount; i < 1; i++) {
           await estimateLandingPage.clickCreateEstimateButton();
-          await estimateCreationPage.enterEstimatename();
+          await estimateCreationPage.enterEstimateName();
           await estimateCreationPage.clickCreateButton();
           await leftNavigationPage.selectEstimatesFromLeftNav();
         };
