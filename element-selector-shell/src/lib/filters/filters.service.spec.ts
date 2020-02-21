@@ -2,9 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FiltersService } from './filters.service';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 
 import {
@@ -20,7 +20,16 @@ describe('FiltersService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule]
+      imports: [TranslocoTestingModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
     });
 
     service = TestBed.get(FiltersService);

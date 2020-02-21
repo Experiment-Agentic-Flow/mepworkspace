@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { using } from 'jasmine-test-cases';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import * as util from '@contentselectorworkspacenew/es/util';
 import { FiltersComponent } from './filters.component';
@@ -144,7 +144,17 @@ describe('FiltersComponent', () => {
         TranslocoTestingModule
       ],
       declarations: [FiltersComponent],
-      providers: [provideMockStore({ initialState: mockedState }), UtilsService]
+      providers: [
+        provideMockStore({ initialState: mockedState }),
+        UtilsService,
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
     }).compileComponents();
     store = TestBed.get<
       Store<{

@@ -3,7 +3,7 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { using } from 'jasmine-test-cases';
 
@@ -153,6 +153,13 @@ describe('ElementSelectorShellComponent', () => {
         {
           provide: 'msdsApiUrl',
           useValue: ''
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
         }
       ]
     }).compileComponents();

@@ -20,7 +20,7 @@ import {
 import { provideMockStore } from '@ngrx/store/testing';
 import { using } from 'jasmine-test-cases';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FiltersService } from '../filters/filters.service';
 
 describe('ESEffects', () => {
@@ -135,6 +135,13 @@ describe('ESEffects', () => {
         {
           provide: 'msdsApiUrl',
           useValue: ''
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
         }
       ]
     });
