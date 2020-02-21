@@ -731,9 +731,10 @@ describe('TakeoffTicksheetComponent', () => {
 
       const event = { tag: false, value: 10 };
       const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
+      pick.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.BuildingData });
+
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(spya).toHaveBeenCalled();
-     // expect(spy).toHaveBeenCalled(); no longer fires loading spinner
     });
 
     it('should execute item size changed without event.value', () => {
@@ -756,12 +757,13 @@ describe('TakeoffTicksheetComponent', () => {
 
       const event = '4';
       const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false, fittingEntryId: '123' }, value: '1/2' };
+      pick.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.BuildingData });
+
       component.itemSizeChanged(event, ekp, mkc.dummy);
 
       expect(ekp.data.isValid).toBeTruthy();
       expect(component.currentSizeOnEdit).toEqual(event);
       expect(component.currentRowIndexOnEdit).toEqual(ekp.row.rowIndex);
-    //  expect(spy).toHaveBeenCalled(); no longer fires loading spinner
       expect(selectItemSpy).toHaveBeenCalled();
     });
 
