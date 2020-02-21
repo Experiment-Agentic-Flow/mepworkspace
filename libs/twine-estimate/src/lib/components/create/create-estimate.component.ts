@@ -175,7 +175,7 @@ export class CreateEstimateComponent {
 
   //Assumption of project size field validation because its pretty similar to the project fields
   validateProjectSizeKey(): boolean {
-    if (this.size.hasChanges && this.size.value.length > 0) {
+    if (this.size && this.size.hasChanges && this.size.value && this.size.value.length > 0) {
       // Allow digits, commas, periods only
       // TODO: LOC , and . for EU
       if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
