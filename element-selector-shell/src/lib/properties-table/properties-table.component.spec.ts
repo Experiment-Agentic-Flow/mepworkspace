@@ -7,7 +7,11 @@ import { PropertiesTableComponent } from './properties-table.component';
 import { of } from 'rxjs';
 import * as fromESActions from '../+state/es-shell.actions';
 import { Store } from '@ngrx/store';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import {
+  TranslocoTestingModule,
+  TranslocoService,
+  TRANSLOCO_CONFIG
+} from '@ngneat/transloco';
 import {
   SharedDevextremeTestDoublesModule,
   DxListTestDoubleComponent
@@ -169,7 +173,14 @@ describe('PropertiesTableComponent', () => {
           useValue: ''
         },
         UtilsService,
-        ErrorHandlerService
+        ErrorHandlerService,
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
     store = TestBed.get<

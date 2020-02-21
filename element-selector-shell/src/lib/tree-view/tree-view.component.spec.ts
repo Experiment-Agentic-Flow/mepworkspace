@@ -8,7 +8,11 @@ import {
   fakeAsync,
   tick
 } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import {
+  TranslocoTestingModule,
+  TranslocoService,
+  TRANSLOCO_CONFIG
+} from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { TreeViewComponent } from './tree-view.component';
 import {
@@ -146,7 +150,14 @@ describe('TreeViewComponent', () => {
       providers: [
         provideMockStore({ initialState: mockedState }),
         UtilsService,
-        ErrorHandlerService
+        ErrorHandlerService,
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
     store = TestBed.get<
