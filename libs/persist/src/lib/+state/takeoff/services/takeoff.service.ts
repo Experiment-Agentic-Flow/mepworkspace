@@ -18,9 +18,9 @@ export class TakeoffService {
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
 
   //devnote: retired from ticksheet use in favor of getAllTakeoffRecordsByDrawingId but still called elsewhere
-  getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
-    return this.httpClient.get<TakeoffDataModel[]>(this.env.takeoffURI + '/takeoff/' + drawingId);
-  }
+  // getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
+  //   return this.httpClient.get<TakeoffDataModel[]>(this.env.takeoffURI + '/takeoff/' + drawingId);
+  // }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
     if (this.useV2) {
