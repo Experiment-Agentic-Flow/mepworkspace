@@ -1,4 +1,4 @@
-import { MeasurementSystem, Estimate, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { RestEstimateService } from '../../../+state/estimates/estimatesservices/rest-estimate.service';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -22,7 +22,8 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Currency, draft } from './models/estimate';
+import { MeasurementSystem, Estimate, draft, Currency } from '@hcworkspace/data-models/estimate-models';
+
 
 
 interface TestSchema {

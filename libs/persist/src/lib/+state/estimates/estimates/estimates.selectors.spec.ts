@@ -1,5 +1,5 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
+import { MeasurementSystem, PhysicalDrawing, Estimate, Currency, draft } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
