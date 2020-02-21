@@ -21,6 +21,8 @@ import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-se
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
 import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
   { path: 'create', component: CreateEstimateComponent, canActivate: [AuthguardService] },
@@ -35,7 +37,8 @@ export const estimatingRoutes: Route[] = [
     MatIconModule,
     TwineCommonModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    WjGridModule
   ],
   declarations: [
     EstimatesComponent,
