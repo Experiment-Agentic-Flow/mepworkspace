@@ -33,7 +33,8 @@ export class LuckinsEffects {
       ofType(LuckinsActions.checkForPriceUpdates, LuckinsActions.cancelCheckForPriceUpdates),
       withLatestFrom(this.stateService.summaryLuckinsPricedItems$),
       switchMap(([action, summaryLuckinsPricedItems]) =>
-        action.type === LuckinsActions.cancelCheckForPriceUpdates.type
+        action.type === LuckinsActions.cancelCheckForPriceUpdates.type ||
+        (summaryLuckinsPricedItems == null || summaryLuckinsPricedItems.length === 0)
           ? EMPTY
           : this.luckinsService.checkForPriceUpdate(summaryLuckinsPricedItems).pipe(
               take(1),
