@@ -13,7 +13,7 @@ import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import {
   TrimbleIdState,
@@ -84,7 +84,14 @@ describe('ProductListComponent', () => {
           provide: 'msdsApiUrl',
           useValue: ''
         },
-        provideMockStore({ initialState: mockedState })
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
     store = TestBed.get<
