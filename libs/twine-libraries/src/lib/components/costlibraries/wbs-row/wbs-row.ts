@@ -456,7 +456,7 @@ export class WbsRowComponent {
             if (removing) {
                 // Also clear it
                 // Rich: Please double check
-                this.item.wbses = {};
+                this.wbses.forEach(wbs => delete(this.item.wbses[wbs.wbsType.code]));
             }
         },
         error => {
