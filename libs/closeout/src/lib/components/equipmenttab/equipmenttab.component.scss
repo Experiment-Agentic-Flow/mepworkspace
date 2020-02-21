@@ -1,8 +1,8 @@
-::ng-deep tr.dx-header-row>td.dx-datagrid-action {
+:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
     text-align: left !important;
 }
 
-::ng-deep .dx-revert-button {
+:host ::ng-deep .dx-revert-button {
   display: none !important;
 }
 
@@ -13,7 +13,7 @@
   display: inline-block;
 }
 
-::ng-deep #btnAddEquipment {
+:host ::ng-deep #btnAddEquipment {
   border-radius: 8px;
   border: 1px dashed #D0D0D7;
   padding: 20px;
@@ -89,6 +89,6 @@
   color: #8C8B96;
 }
 
-::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
+:host ::ng-deep  #gridRentalEquipment .dx-datagrid-rowsview .dx-data-row .dx-cell-modified .dx-highlight-outline::after {  
   border-color: transparent;  
 }

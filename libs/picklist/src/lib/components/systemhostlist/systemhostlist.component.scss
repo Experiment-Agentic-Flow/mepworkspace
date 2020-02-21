@@ -2,23 +2,23 @@
     cursor: default;
   }
   
-  ::ng-deep .dx-item.dx-list-item:first-child {
+:host ::ng-deep .dx-item.dx-list-item:first-child {
     border: none !important;
     margin-bottom: 0 !important;
     border-top: none !important;
   }
 
-  ::ng-deep .dx-item.dx-list-item {
+:host ::ng-deep .dx-item.dx-list-item {
     border: none !important;
     margin-bottom: 0 !important;
     border-top: 1px solid #e2e2e7 !important;
   }
 
-  ::ng-deep .dx-item.dx-list-item:last-child {
+:host ::ng-deep .dx-item.dx-list-item:last-child {
     border-bottom: 1px solid #e2e2e7 !important;
   }
   
-::ng-deep .dx-scrollview-content {
+:host ::ng-deep .dx-scrollview-content {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
 }
@@ -41,6 +41,6 @@
   background: #F5F5F5 !important;
 }
 
-::ng-deep .dx-list-item-content{
+:host ::ng-deep .dx-list-item-content{
   padding: 0px;
 }
