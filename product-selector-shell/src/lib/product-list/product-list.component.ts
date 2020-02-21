@@ -79,8 +79,7 @@ export class ProductListComponent implements OnInit {
         productProperty: nameof<Product>('articleNumber')
       }
     ];
-
-    this.setManufacturersList();
+    this.setEditProduct();
     this.setShowLoadingScreen();
   }
 
@@ -90,10 +89,7 @@ export class ProductListComponent implements OnInit {
       .subscribe(product => {
         // This will be romved when the selected product will be at correct position
         this.editProduct = product;
-
-        if (this.manufacturersList && this.manufacturersList.length > 0) {
-          this.getEntities();
-        }
+        this.setManufacturersList();
       });
   }
 
@@ -102,7 +98,9 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
-        this.setEditProduct();
+        if (this.manufacturersList && this.manufacturersList.length > 0) {
+          this.getEntities();
+        }
       });
   }
 

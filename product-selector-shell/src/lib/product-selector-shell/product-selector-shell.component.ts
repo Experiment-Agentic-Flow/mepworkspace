@@ -36,6 +36,7 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>,
     private readonly productStore: Store<fromPSState.ErrorState>,
+    private readonly filterStore: Store<fromPSState.ErrorState>,
     private readonly identifyService: IdentifyService
   ) {}
 
@@ -46,13 +47,7 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
-
-    this.productStore.dispatch(
-      fromPSShellAction.setTrimbleIdEditMode({
-        trimbleId: UserConfig.TrimbleIdForEdit
-      })
-    );
-
+    this.dispatchIntialAction();
     // Default user
     const userFields: GainsightUser = {
       // Required for logged in app users
@@ -128,6 +123,20 @@ export class ProductSelectorShellComponent implements OnInit {
       this.primaryButtonTextName = 'edit';
     } else {
       this.primaryButtonTextName = 'place';
+    }
+  }
+  /**
+   * Dispacth get edit component action
+   */
+  private dispatchIntialAction() {
+    if (UserConfig.TrimbleIdForEdit) {
+      this.productStore.dispatch(
+        fromPSShellAction.loadEditProduct({
+          trimbleId: UserConfig.TrimbleIdForEdit
+        })
+      );
+    } else {
+      this.filterStore.dispatch(fromPSShellAction.initializeFilters());
     }
   }
 }
