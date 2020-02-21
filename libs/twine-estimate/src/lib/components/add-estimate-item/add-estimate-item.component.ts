@@ -100,6 +100,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     });
 
     AddEstimateItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe(estimateWbsItem => {
+      this.selectedIndexes = [];
+      this.previouslySelected = undefined;
+
       if (this.selectedEstimateWbsItem) {
         this.selectedEstimateWbsItem.isSelected = false;
       }
@@ -114,11 +117,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         Object.keys(clItem.item.workBreakDownIds).forEach(key => {
           let wbsId = clItem.item.workBreakDownIds[key];
           workBreakDownIds.push(wbsId)
-        }
-        )
+        })
         return workBreakDownIds.indexOf(this.selectedEstimateWbsItem.id) > -1;
-      }
-      );
+      });
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
@@ -191,12 +192,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  estimateWbsChanged(wbsId: string, refresh:boolean = false) {
+  estimateWbsChanged(wbsId: string, refresh: boolean = false) {
     if (this.selectedWbsTypeId === wbsId && !refresh) { return }
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
       this.selectedCostLibraryItems = [];
+      this.selectedIndexes = [];
+      this.previouslySelected = undefined;
       this.wbses = [];
       this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
     }
@@ -316,7 +319,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //---------for Drag and Drop---------
-  onDrag(event,item) {
+  onDrag(event, item) {
     //event.dataTransfer.addElement(item.length);
     event.dataTransfer.dropEffect = "copy";
     if (this.selectedIndexes.indexOf(item) === -1) {
@@ -346,6 +349,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.selectedIndexes = [];
         this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
       }
+      else {
+        this.selectedIndexes.push(item);
+        this.previouslySelected = item;
+      }
     }
     else if (event.ctrlKey) {
       if (this.selectedIndexes.indexOf(item) === -1) {
@@ -354,6 +361,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
       else {
         this.selectedIndexes.remove(item);
+        this.selectedIndexes = [...this.selectedIndexes];
       }
     }
     else {
@@ -363,8 +371,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  addItemToTakeOffOnDoubleClick(item:EstimateTakeOffItem){
-  //--Double Click--------------
+  addItemToTakeOffOnDoubleClick(item: EstimateTakeOffItem) {
+    //--Double Click--------------
     let addItem = { ...item };
     if (this.selectedEstimateWbsItem) {
       addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
