@@ -18,7 +18,6 @@ import { TranslocoService } from '@ngneat/transloco';
     ]
 })
 export class WbsRowComponent {
-
     //@Input() library: LibraryDataVM;
     @Input() wbsType: WbsTypeVM;
     @Input() item: ItemVM;
