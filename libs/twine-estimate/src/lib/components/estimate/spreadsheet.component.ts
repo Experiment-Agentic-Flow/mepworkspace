@@ -5,7 +5,7 @@ import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs } from "wijmo/wijmo.grid";
 
 // = Old TWINE's SpreadsheetComponent
-// TODO: Keep going:)
+// TODO: Happy copying + UT
 @Component({
   selector: "twine-spreadsheet",
   templateUrl: "./spreadsheet.component.html",
@@ -37,12 +37,13 @@ export class SpreadsheetComponent {
         (grid: FlexGrid, args: CellRangeEventArgs) => {
             let columns = args.panel.columns;
             this.viewState.columnsResized(columns)
-        });
+        });*/
 
     this._gridWrapper = new FlexGridUpdatableWrapper(
-        flexGrid,
-        this._selectionManager,
-        this._multiUserManager);*/
+        flexGrid
+        /*, this._selectionManager,
+        this._multiUserManager*/
+        );
 
     this._viewState.initialize(this._gridWrapper);
 
