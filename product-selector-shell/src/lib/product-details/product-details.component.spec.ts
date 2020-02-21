@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductDetailsComponent } from './product-details.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import {
@@ -106,7 +106,16 @@ describe('ProductDetailsComponent', () => {
         SharedDevextremeTestDoublesModule,
         TranslocoTestingModule
       ],
-      providers: [provideMockStore({ initialState: mockedState })]
+      providers: [
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
     }).compileComponents();
     store = TestBed.get<
       Store<{

@@ -6,7 +6,7 @@ import { Observable, of } from 'rxjs';
 import { hot, cold } from '@nrwl/nx/testing';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -80,6 +80,13 @@ describe('PSEffects', () => {
         {
           provide: 'msdsApiUrl',
           useValue: stringEmpty
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
         }
       ]
     });
