@@ -1496,6 +1496,37 @@
           "styleext": "scss"
         }
       }
+    },
+    "estimate-models": {
+      "projectType": "library",
+      "root": "libs/data-models/estimate-models",
+      "sourceRoot": "libs/data-models/estimate-models/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/data-models/estimate-models/tsconfig.lib.json",
+              "libs/data-models/estimate-models/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/data-models/estimate-models/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/data-models/estimate-models/src/test.ts",
+            "tsConfig": "libs/data-models/estimate-models/tsconfig.spec.json",
+            "karmaConfig": "libs/data-models/estimate-models/karma.conf.js"
+    }
+        }
+  },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "styleext": "scss"
+        }
+      }
     }
   },
   "cli": {
