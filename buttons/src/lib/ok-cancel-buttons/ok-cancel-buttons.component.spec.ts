@@ -4,7 +4,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OkCancelButtonsComponent } from './ok-cancel-buttons.component';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('OkCancelButtonsComponent', () => {
   let component: OkCancelButtonsComponent;
@@ -13,9 +13,15 @@ describe('OkCancelButtonsComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [OkCancelButtonsComponent],
-      imports: [
-        SharedDevextremeTestDoublesModule,
-        TranslocoTestingModule
+      imports: [SharedDevextremeTestDoublesModule, TranslocoTestingModule],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
   });
@@ -56,7 +62,7 @@ describe('OkCancelButtonsComponent', () => {
     component.boundMethodNameSecondaryButton = 'boundMethodNameSecondaryButton';
 
     window[component.boundObjectName] = {
-      boundMethodNameSecondaryButton() { }
+      boundMethodNameSecondaryButton() {}
     };
     spyOn(window[component.boundObjectName], 'boundMethodNameSecondaryButton');
     component.secondaryBoundMethod();
