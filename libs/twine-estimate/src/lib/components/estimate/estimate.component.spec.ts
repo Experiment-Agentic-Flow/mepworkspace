@@ -19,7 +19,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { EstimateService } from '../../../../../twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateDto } from 'apps/twineui/src/app/dto/estimate-dto';
-
+import { SpreadsheetComponent } from './spreadsheet.component';
 
 xdescribe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -38,7 +38,8 @@ xdescribe('EstimateComponent', () => {
         StoreModule.forRoot({}),
         TranslocoLocaleModule.init()
       ],
-      declarations: [EstimateComponent,AddEstimateItemComponent,TakeoffItemsComponent,EstimateClItemRowComponent,EstimateWbsItemRowComponent,EstimateWbsItemContainerComponent],
+      declarations: [EstimateComponent,AddEstimateItemComponent,TakeoffItemsComponent,EstimateClItemRowComponent,EstimateWbsItemRowComponent,
+        EstimateWbsItemContainerComponent, SpreadsheetComponent],
       providers: [
         { provide: Store },
         {
