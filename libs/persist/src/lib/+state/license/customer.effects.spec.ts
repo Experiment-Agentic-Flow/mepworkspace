@@ -135,7 +135,8 @@ describe('CustomerEffects', () => {
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsLoaded and CompanySettingsLoadedSuccess actions', () => {
       const ukSettings: UKSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
+        isLinkedToJasper: true
       };
       const settings: CompanySettings = {
         region: 'UK',
@@ -171,7 +172,8 @@ describe('CustomerEffects', () => {
   describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
       const ukSettings: UKSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
+        isLinkedToJasper: true
       };
       const companySettings: CompanySettings = {
         region: 'UK',

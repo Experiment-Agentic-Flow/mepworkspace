@@ -1,7 +1,7 @@
 import { Region } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
 import { Injectable } from '@angular/core';
-import { filter, map, switchMap } from 'rxjs/operators';
+import { filter, map, switchMap, take } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
@@ -20,14 +20,14 @@ export class RegionalSettingsService {
         ).pipe(
           filter(([customer]) => customer != null),
           switchMap(([customer]) => {
-            return this.persistStateService.createLuckinsCustomer(customer.accountName).pipe(
-              map((identifier: string) => {
-                const ukSettings: UKSettings = {
-                  luckinsIdentifier: identifier
-                };
-                return ukSettings;
-              })
-            )
+           return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createJasperDatabase()]).
+           pipe(map(([identifier, isLinked]) => {
+            const ukSettings: UKSettings = {
+              luckinsIdentifier: identifier,
+              isLinkedToJasper: isLinked
+            };
+            return ukSettings;
+           }))
           })
         );
       }

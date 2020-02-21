@@ -8,7 +8,8 @@ import { of } from 'rxjs';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 
 let stateServiceStub: StateService = <any>{
-  createLuckinsCustomer: () => {}
+  createLuckinsCustomer: () => {},
+  createJasperDatabase: () => {}
 };
 
 let customerFacadeStub: CustomerFacade = <any>{
@@ -35,7 +36,9 @@ describe('RegionalSettingsService', () => {
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
+    const isLinkedToJasper = true
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createJasperDatabase').and.returnValue(of(isLinkedToJasper));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
@@ -43,6 +46,7 @@ describe('RegionalSettingsService', () => {
     });
     expect(ukSettings).not.toBeNull();
     expect(ukSettings[0].luckinsIdentifier).toEqual(identifier);
+    expect(ukSettings[0].isLinkedToJasper).toEqual(isLinkedToJasper);
   });
 
   it('should return USSettings typeof object for "US" region', () => {
