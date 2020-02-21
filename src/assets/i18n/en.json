@@ -6,6 +6,7 @@
   "selectedSolution": "Selected connection",
   "loading": "Loading ...",
   "availableSolutions": "Available connections",
+  "directConnection": "Direct connection",
   "noDataToDisplay": "No data to display",
   "serverError": {
     "title": "Server error",
