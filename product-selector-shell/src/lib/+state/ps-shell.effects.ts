@@ -29,6 +29,12 @@ export class PSEffects {
     private readonly filtersService: FiltersService
   ) {}
 
+  initializeFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadProductFail, actions.loadProductSuccess),
+      map(action => actions.initializeFilters())
+    )
+  );
   /**
    * Load categories$ of pseffects
    */
@@ -187,7 +193,7 @@ export class PSEffects {
    */
   loadProduct$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.setTrimbleIdEditMode),
+      ofType(actions.loadEditProduct),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService.getProductById(action.trimbleId).pipe(

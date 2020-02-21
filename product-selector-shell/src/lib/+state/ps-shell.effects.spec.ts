@@ -138,7 +138,7 @@ describe('PSEffects', () => {
     ])
     .it('loadProduct$', (product, editComponent) => {
       actions$ = hot('-a', {
-        a: actions.setTrimbleIdEditMode({
+        a: actions.loadEditProduct({
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
@@ -158,7 +158,7 @@ describe('PSEffects', () => {
     .cases([null], [undefined])
     .it('loadEditComponentNullOrUndefined$', product => {
       actions$ = hot('-a', {
-        a: actions.setTrimbleIdEditMode({
+        a: actions.loadEditProduct({
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
@@ -177,7 +177,7 @@ describe('PSEffects', () => {
 
   it('loadEditComponent$ - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.setTrimbleIdEditMode({ trimbleId: 'test' })
+      a: actions.loadEditProduct({ trimbleId: 'test' })
     });
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
