@@ -1,6 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { Estimate } from './models/estimate';
 import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
+import { Estimate } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Interface for the 'Estimates' data used in

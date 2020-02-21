@@ -14,7 +14,7 @@ import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildCompanySett
 import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
-import { CompanySettings, UKSettings } from '../../license/models/company-settings.model';
+import { CompanySettings, UKSettings } from '../../../../../data-models/estimate-models/src/lib/models/company-settings.model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';

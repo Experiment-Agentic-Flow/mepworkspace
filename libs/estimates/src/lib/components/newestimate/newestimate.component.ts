@@ -1,5 +1,5 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, Region } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthState, AuthFacade, LicenseFacade,  CustomerFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -10,6 +10,7 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService } from '@hcworkspace/utils-common';
 import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 import moment = require('moment');
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, Currency, draft } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-newestimate',

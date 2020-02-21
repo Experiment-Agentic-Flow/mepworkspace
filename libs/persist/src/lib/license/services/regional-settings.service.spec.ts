@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { RegionalSettingsService } from './regional-settings.service';
-import { USSettings, CASettings } from '../models/company-settings.model';
+import { USSettings, CASettings } from '../../../../../data-models/estimate-models/src/lib/models/company-settings.model';
 import { Region } from '../../+state/license/customer.reducer';
 import { StoreModule } from '@ngrx/store';
 import { StateService } from '../../application-services/state.service';

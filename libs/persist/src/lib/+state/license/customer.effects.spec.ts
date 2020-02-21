@@ -1,4 +1,4 @@
-import { UKSettings } from './../../license/models/company-settings.model';
+import { UKSettings } from '../../../../../data-models/estimate-models/src/lib/models/company-settings.model';
 import { CompanySettingsService } from './../../license/services/company-settings.service';
 import { Customer } from './customer.reducer';
 import { TestBed } from '@angular/core/testing';
@@ -24,7 +24,7 @@ import {
   BuildCompanySettings
 } from './customer.actions';
 import { RestLicenseService } from '@hcworkspace/meplicense';
-import { CompanySettings } from '../../license/models/company-settings.model';
+import { CompanySettings } from '../../../../../data-models/estimate-models/src/lib/models/company-settings.model';
 import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
