@@ -19,6 +19,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
 import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
+import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
@@ -44,7 +45,8 @@ export const estimatingRoutes: Route[] = [
     EstimateWbsItemRowComponent,
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
-    TakeoffItemsComponent
+    TakeoffItemsComponent,
+    SpreadsheetComponent
   ]
 })
 export class TwineEstimateModule {
