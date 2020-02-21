@@ -1,4 +1,4 @@
-import { Region } from "../../../license/customer.reducer";
+import { Region } from "./settings-models/company-settings.model";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",

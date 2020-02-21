@@ -4,8 +4,7 @@ import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
 import { FlatSystemsView } from '../../ticksheet/models/flatSystem.model';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 import { PricingViewModel } from '../../item/models/pricingview-model';
-import { MeasurementSystem } from '../estimates/estimates/models/estimate';
-
+import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 
