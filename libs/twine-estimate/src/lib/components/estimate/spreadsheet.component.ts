@@ -19,6 +19,9 @@ export class SpreadsheetComponent {
 
   private _gridWrapper: FlexGridUpdatableWrapper;
 
+  // TODO: Remove when done
+  showGrid = false;
+  
   constructor(private _viewState: ViewState) {
   }
 

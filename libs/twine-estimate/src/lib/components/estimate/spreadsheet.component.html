@@ -1,22 +1,19 @@
 <!-- class="flexColumnContainer" -->
 <div #root>
+  twine-spreadsheet
   <div>
-    TODO: Put Context menu here
     <!-- Context menu
-    [itemsSource]="menuItems" (itemClicked)="menuItemClicked(ctxMenu)" (initialized)="menuInit(ctxMenu)"
+    [itemsSource]="menuItems" (itemClicked)="menuItemClicked(ctxMenu)" (initialized)="menuInit(ctxMenu)"-->
     <wj-menu #ctxMenu [hidden]="true" [displayMemberPath]="'header'">
-    </wj-menu> -->
-  </div>
-  <div>
-    TODO: Put wj-flex-grid here
+    </wj-menu>
     <!--
       (draggedColumn)="draggedColumn(flex, $event)"
       (draggingColumn)="draggingColumn(flex, $event)"
       (draggedRow)="draggedRow(flex, $event)"
       (draggingRow)="draggingRow(flex, $event)"
       (droppingRowColumn)="droppingRowOrColumn(flex, $event)"
-      size-to-parent
-    <wj-flex-grid #flex
+      size-to-parent-->
+    <wj-flex-grid #flex *ngIf="showGrid"
       style="z-index: 1"
       [wjContextMenu]="ctxMenu"
       [autoGenerateColumns]="false"
@@ -24,6 +21,6 @@
       [showSort]="false"
       (initialized)="initialize(flex)"
       >
-    </wj-flex-grid>-->
+    </wj-flex-grid>
   </div>
 </div>
