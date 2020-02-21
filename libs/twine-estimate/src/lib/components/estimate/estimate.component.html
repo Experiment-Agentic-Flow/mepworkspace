@@ -13,6 +13,21 @@
         <div class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
       </div>
     </div>
+    <div class="row">
+      <div class="col">
+        <wj-flex-grid #flex class="grid" [allowResizing]="'Both'" [itemsSource]="data" [allowMerging]="'All'"
+          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()">
+          <wj-flex-grid-column [header]="'EstimateItems'" [visible]="false" [width]="'*'" [isReadOnly]="true" [allowDragging]="false"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'ItemDescription'" [header]="'Item Description'" [isReadOnly]="true" [width]="'20*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'TakeoffQuantity'" [header]="'Takeoff Quantity'" [width]="'10*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'Unit'" [header]="'Unit'" [isReadOnly]="true" [width]="'10*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'LaborHours'" [header]="'Labor Hours'" [width]="'15*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'LaborTotal'" [header]="'Labor Total'" [width]="'15*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'MaterialPrice'" [header]="'Material Price'" [width]="'15*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'MaterialTotal'" [header]="'Material Total'" [width]="'15*'"></wj-flex-grid-column>
+        </wj-flex-grid>
+      </div>
+    </div>
 
     <div class="row">
       <twine-spreadsheet>Loading Spreadsheet...</twine-spreadsheet>
@@ -20,8 +35,8 @@
 
     <hcworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
       #estimateAddItemPopup>
-      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup()"
-        (cancelClicked)="hideEstimateAddItemPopup()" #estimateAddItem></hcworkspace-add-estimate-item>
+      <hcworkspace-add-estimate-item [id]="'add-item-estimate'" (okClicked)="hideEstimateAddItemPopup($event, 'ok')"
+        (cancelClicked)="hideEstimateAddItemPopup($event, 'cancel')" #estimateAddItem></hcworkspace-add-estimate-item>
     </hcworkspace-bs-component-modal>
   </div>
 </div>
