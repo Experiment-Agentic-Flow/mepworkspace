@@ -4,7 +4,6 @@ import { SystemSetupViewModel, ItemService, ContextSetting} from '@hcworkspace/p
 import { System } from '@hcworkspace/persist';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
-import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService } from '@ngneat/transloco';

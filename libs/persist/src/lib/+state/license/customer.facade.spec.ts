@@ -11,13 +11,13 @@ import { CustomerEffects } from './customer.effects';
 import { CustomerFacade } from './customer.facade';
 
 import { CustomerLoaded, CustomerSelected, LoadCompanySettings, BuildCompanySettings } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
+import { initialStateCust, customerReducer } from './customer.reducer';
 import { RestLicenseService } from '@hcworkspace/meplicense';
 import { customerQuery } from './customer.selectors';
-import { CompanySettings, UKSettings } from '../../../../../data-models/estimate-models/src/lib/models/company-settings.model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
+import { CustomerState, Customer, CompanySettings, UKSettings } from '@hcworkspace/data-models/estimate-models';
 
 interface TestSchema {
   customer: CustomerState;
