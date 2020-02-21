@@ -1,7 +1,7 @@
 import { UpdatableGrid } from './UpdatableGrid'
 import { CellRangeEventArgs, Column, FlexGrid, Row } from 'wijmo/wijmo.grid'
 
-// TODO: Happy copying from Old TWINE
+// TODO: Happy copying from Old TWINE + UT
 export class FlexGridUpdatableWrapper implements UpdatableGrid {
 
   private _columns: Array<Column>;

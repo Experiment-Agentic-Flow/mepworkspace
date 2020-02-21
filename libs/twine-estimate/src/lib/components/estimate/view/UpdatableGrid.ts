@@ -1,7 +1,7 @@
 // TODO: Should replace these with grid-agnostic classes.
 import { Column, Row } from 'wijmo/wijmo.grid'
 
-// TODO: Happy copying from Old TWINE
+// TODO: Happy copying from Old TWINE + UT
 // NOTE: (ED - 110917) I added this interface so that I could test out another grid (not flexgid)
 // but keep the other logic in place.  This got left after the testing was done and has kind of 
 // been high-jacked for other purposes.   It should probably either be removed or we should do

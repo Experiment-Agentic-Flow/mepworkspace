@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { FlexGridUpdatableWrapper } from "./FlexGridUpdatableWrapper";
 
-// TODO: Happy copying from Old TWINE
+// TODO: Happy copying from Old TWINE + UT
 // way to link a grid, viewInfo, and ViewTable
 @Injectable({ providedIn: "root" })
 export class ViewState {
