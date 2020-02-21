@@ -14,40 +14,22 @@ describe('ItemManager Selectors', () => {
     });
     storeState = {
       itemManager: {
-        list: [createItemManager('PRODUCT-AAA'), createItemManager('PRODUCT-BBB'), createItemManager('PRODUCT-CCC')],
-        selectedId: 'PRODUCT-BBB',
-        error: ERROR_MSG,
-        loaded: true
+        managedItems: [createItemManager('PRODUCT-AAA'), createItemManager('PRODUCT-BBB'), createItemManager('PRODUCT-CCC')],
+        managedItemsLoaded: true
       }
     };
   });
 
-  describe('ItemManager Selectors', () => {
-    it('getAllItemManager() should return the list of ItemManager', () => {
-      const results = itemManagerQuery.getAllItemManager(storeState);
-      const selId = getItemManagerId(results[1]);
-
+  describe('Item Manager Selectors', () => {
+    it('getManagedItems() should return the list of managed items', () => {
+      const results = itemManagerQuery.getManagedItems(storeState);
       expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
-    });
-
-    it('getSelectedItemManager() should return the selected Entity', () => {
-      const result = itemManagerQuery.getSelectedItemManager(storeState);
-      const selId = getItemManagerId(result);
-
-      expect(selId).toBe('PRODUCT-BBB');
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = itemManagerQuery.getLoaded(storeState);
-
       expect(result).toBe(true);
     });
 
-    it("getError() should return the current 'error' storeState", () => {
-      const result = itemManagerQuery.getError(storeState);
-
-      expect(result).toBe(ERROR_MSG);
-    });
   });
 });

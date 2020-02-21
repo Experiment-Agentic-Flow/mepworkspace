@@ -12,16 +12,17 @@ describe('Item Manager Reducer', () => {
     });
   });
 
-  describe('Managed Items ', () => {
+  describe('Managed Items', () => {
 
     describe('managedItemsLoadSuccess', () => {
-      it('should update the managed items to be a new list containing the managed items in the payload', () => {
+      it('should update the managed items to be a new list using the payload as the source', () => {
         const initialState: ItemManagerState = <any>{};
-        const payload = [createManagedItems('PRODUCT-AAA'), createManagedItems('PRODUCT-zzz')];
+        const payload = [{id: "abc-123", name: "name-abc-123"}];
         const action = ItemManagerActions.managedItemsLoadSuccess(payload);
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
         expect(newState.managedItems).not.toBe(payload);
+        expect(newState.managedItems).toEqual([{id: "abc-123", name: "name-abc-123"}]);
         expect(newState.managedItemsLoaded).toBe(true);
       });
     })

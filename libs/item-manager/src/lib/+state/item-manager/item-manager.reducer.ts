@@ -23,7 +23,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case managedItemsLoadSuccess.type: {
       state = {
         ...state,
-        managedItems: action.payload,
+        managedItems: [...action.payload],
         managedItemsLoaded: true
       };
       break;
