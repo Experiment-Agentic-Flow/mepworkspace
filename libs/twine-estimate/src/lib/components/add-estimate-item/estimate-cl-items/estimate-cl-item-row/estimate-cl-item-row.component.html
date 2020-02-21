@@ -1,7 +1,8 @@
 <div id="estimate-item-row" class="row cl-item-row cursor-pointer align-items-center" style="height: 40px" tabindex="0"
-  #estimateCLItem>
+#estimateCLItem [ngClass]="{highlight: isSelected}">
   <div id="estimate-item-row-haticon" class="col-auto pl-4 pr-3" style="height: 15px;">
     <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
+  
   </div>
   <div class="col" style="width: calc(100% - 32px);">
     <div id="estimate-item-row-code-desc-unit" class="row cl-item-text">
