@@ -41,7 +41,8 @@ describe('Customer Reducer', () => {
 
   it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
     const ukSettings: UKSettings = {
-      luckinsIdentifier: "123444444"
+      luckinsIdentifier: "123444444",
+      isLinkedToJasper: true
     }
     const settings: CompanySettings = <any>{
       region: 'UK',

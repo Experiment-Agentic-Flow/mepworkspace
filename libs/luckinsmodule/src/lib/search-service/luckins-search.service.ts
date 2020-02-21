@@ -82,6 +82,12 @@ export class LuckinsSearchService {
       .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
   }
 
+  createDatabase(): Observable<boolean> {
+    return this.httpClient
+    .post<string>('http://test.mep-jasper.com/jasper/legacy/estimating/api/createdatabase', null)
+    .pipe(catchError(error => this.handleError('get Jasper createdatabase', error)));
+  }
+
   private handleError(operation, error): Observable<any> {
     this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
     return throwError(error);

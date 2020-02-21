@@ -37,7 +37,8 @@ describe('CustomerFacade', () => {
     region: 'US',
     tenant: 'accountID',
     regionSettings: <UKSettings> {
-      luckinsIdentifier: "1234"
+      luckinsIdentifier: "1234",
+      isLinkedToJasper: true
     }
   };
 
