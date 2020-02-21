@@ -15,6 +15,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { EstimatesComponent } from './estimates.component';
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
+import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -71,23 +72,26 @@ describe('EstimatesComponent', () => {
     expect(component.sortAscending).toBeFalsy();
 
     // Sort again, to be ascending
-    component.sort('modifiedDate');
+    let sortBy = nameof<EstimateDto>('modifiedDate');
+    component.sort(sortBy);
     fixture.detectChanges();
     expect(component.sortAscending).toBeTruthy();
 
     // Sort by name twice
-    component.sort('name');
-    component.onKeyUpColumnHeader({keyCode: Key.Space} as KeyboardEvent, 'name');
+    sortBy = nameof<EstimateDto>('name');
+    component.sort(sortBy);
+    component.onKeyUpColumnHeader({keyCode: Key.Space} as KeyboardEvent, sortBy);
     fixture.detectChanges();
 
-    expect(component.showSortIcon('name')).toBeTruthy();
+    expect(component.showSortIcon(sortBy)).toBeTruthy();
     helper.mustHaveIds(['arrow1']);
 
-    component.sort('estimatorName');
-    component.onKeyUpColumnHeader({keyCode: Key.Enter} as KeyboardEvent, 'estimatorName');
+    sortBy = nameof<EstimateDto>('estimatorName');
+    component.sort(sortBy);
+    component.onKeyUpColumnHeader({keyCode: Key.Enter} as KeyboardEvent, sortBy);
     fixture.detectChanges();
 
-    expect(component.showSortIcon('estimatorName')).toBeTruthy();
+    expect(component.showSortIcon(sortBy)).toBeTruthy();
     helper.mustHaveIds(['arrow2']);
   })
 
