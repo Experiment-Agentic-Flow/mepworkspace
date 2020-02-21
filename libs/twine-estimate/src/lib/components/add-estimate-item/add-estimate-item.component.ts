@@ -82,7 +82,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           .forEach(t => {
             let t_wbses = t.wbses;
 
-            if (parentWbsIds.length > 0) {
+            if (parentWbsIds && parentWbsIds.length > 0) {
               t_wbses = t_wbses.filter(wbs => parentWbsIds.indexOf(wbs.id) > -1);
               parentWbsIds = [];
             }
@@ -175,14 +175,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.selectedCostLibraryId !== costLibraryId) {
       this.selectedCostLibraryId = costLibraryId;
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
-      if (costLibrary.workBreakdownTypeIds.length > 0) {
+      if (costLibrary && costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
         this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
-        if (this.wbsTypes.length > 0) {
+        if (this.wbsTypes && this.wbsTypes.length > 0) {
           this.estimateWbsChanged(this.wbsTypes[0].id, true);
         }
       }
       this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
-        if (allCostLibraryItems.items.length > 0) {
+        if (allCostLibraryItems && allCostLibraryItems.items && allCostLibraryItems.items.length > 0) {
           this.costLibraryItems = []
           allCostLibraryItems.items.forEach(item => {
             this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
@@ -308,7 +308,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (index < this.selectedCostLibraryItems.length) {
+      if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let element = this.selectedCostLibraryItems[index + 1].divCLItem;
 
         if (element) {
@@ -330,7 +330,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   drop(ev) {
     ev.preventDefault();
-    if (this.selectedIndexes.length > 0) {
+    if (this.selectedIndexes && this.selectedIndexes.length > 0) {
       this.addItemToTakeOff(this.selectedIndexes);
       this.selectedIndexes = [];
     }
@@ -343,7 +343,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //-----------for Multiselect------------
   onRowSelection(item, event) {
     if (event.shiftKey) {
-      if (this.selectedIndexes.length > 0) {
+      if (this.selectedIndexes && this.selectedIndexes.length > 0) {
         let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected);
         let lastIndex = this.selectedCostLibraryItems.indexOf(item);
         this.selectedIndexes = [];
@@ -404,7 +404,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (index < this.takeOffList.length) {
+      if (this.takeOffList && index < this.takeOffList.length) {
         let element = this.takeOffList[index + 1].divTakeOffItem;
 
         if (element) {
