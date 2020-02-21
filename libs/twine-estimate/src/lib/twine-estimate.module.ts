@@ -22,6 +22,7 @@ import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-it
 import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from "wijmo/wijmo.angular2.input";
 
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
@@ -38,7 +39,8 @@ export const estimatingRoutes: Route[] = [
     TwineCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    WjGridModule
+    WjGridModule,
+    WjInputModule
   ],
   declarations: [
     EstimatesComponent,
