@@ -1,11 +1,10 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
+import { TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
 import { AuditTrailRecord, RunIncludes } from '../interfaces/takeoffObjects';
-import { CanvasObject } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
 
 @Injectable({
@@ -13,14 +12,8 @@ import { Guid } from 'guid-typescript';
 })
 export class TakeoffService {
   private useV2: boolean = this.env.useTakeoffV2;
-  //private useV2 = false;
 
   constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
-
-  //devnote: retired from ticksheet use in favor of getAllTakeoffRecordsByDrawingId but still called elsewhere
-  // getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
-  //   return this.httpClient.get<TakeoffDataModel[]>(this.env.takeoffURI + '/takeoff/' + drawingId);
-  // }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
     if (this.useV2) {
