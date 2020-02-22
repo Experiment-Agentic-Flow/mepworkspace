@@ -12,8 +12,8 @@
       (draggedRow)="draggedRow(flex, $event)"
       (draggingRow)="draggingRow(flex, $event)"
       (droppingRowColumn)="droppingRowOrColumn(flex, $event)"
-      size-to-parent-->
-    <wj-flex-grid #flex *ngIf="showGrid"
+      size-to-parent
+    <wj-flex-grid #flex
       style="z-index: 1"
       [wjContextMenu]="ctxMenu"
       [autoGenerateColumns]="false"
@@ -21,6 +21,6 @@
       [showSort]="false"
       (initialized)="initialize(flex)"
       >
-    </wj-flex-grid>
+    </wj-flex-grid>-->
   </div>
 </div>

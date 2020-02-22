@@ -18,9 +18,6 @@ export class SpreadsheetComponent {
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
   private _gridWrapper: FlexGridUpdatableWrapper;
-
-  // TODO: Remove when done
-  showGrid = false;
   
   constructor(private _viewState: ViewState) {
   }
