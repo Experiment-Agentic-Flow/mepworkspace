@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
-import {  CustomSizeData } from '../../item/models/picklist.model';
-import { PricingViewModel } from '../../item/models/pricingview-model';
+import { PricingViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 

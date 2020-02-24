@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
-import { PickListViewModel, ManufacturerViewModel, SystemViewModel, ItemService, Hardware } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
+import { PickListViewModel, ManufacturerViewModel, SystemViewModel, Hardware} from '@hcworkspace/data-models/estimate-models';
 import { AddPartModel } from '../../model/addPart.model';
 import { DxFormComponent } from 'devextreme-angular';
 import { DomSanitizer } from '@angular/platform-browser';

@@ -1,4 +1,4 @@
-import { ContextSetting }  from './../../item/models/picklist.model';
+import { ContextSetting }  from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
