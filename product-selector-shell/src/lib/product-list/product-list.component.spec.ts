@@ -126,18 +126,24 @@ describe('ProductListComponent', () => {
   });
 
   using
-    .cases([of(ProductListMocks.manufacturersList)], [of([])])
-    .it('setManufacturersList', manufacturersList => {
-      spyOn(component as any, 'setEditProduct');
+    .cases(
+      [ProductListMocks.manufacturersList, 1],
+      [[], 0],
+      [undefined, 0],
+      [null, 0]
+    )
+    .it('setManufacturersList', (manufacturersList, getEntitiesCalls) => {
+      spyOn(component as any, 'getEntities');
 
       store.setState({
         ...mockedState,
         Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
       });
-      // when manufacturer list is changed in state, the subscribe from setManufacturerList will be triggerd
 
       expect(component.manufacturersList).toBe(manufacturersList);
-      expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
+      expect((component as any).getEntities).toHaveBeenCalledTimes(
+        getEntitiesCalls
+      );
     });
 
   using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
@@ -153,13 +159,9 @@ describe('ProductListComponent', () => {
   });
 
   using
-    .cases(
-      [ProductListMocks.parsedValve, ProductListMocks.manufacturersList, 1],
-      [undefined, undefined, 0],
-      [undefined, ProductListMocks.manufacturersList, 1]
-    )
-    .it('setEditProduct', (editProduct, manufacturersList, callGetEntities) => {
-      spyOn(component as any, 'getEntities');
+    .cases([ProductListMocks.parsedValve], [undefined])
+    .it('setEditProduct', editProduct => {
+      spyOn(component as any, 'setManufacturersList');
 
       store.setState({
         ...mockedState,
@@ -168,13 +170,9 @@ describe('ProductListComponent', () => {
           editProduct
         }
       });
-      component.manufacturersList = manufacturersList;
-      // TODO: view if is necessarry call this function
-      component.setEditProduct();
+
       expect((component as any).editProduct).toEqual(editProduct);
-      expect((component as any).getEntities).toHaveBeenCalledTimes(
-        callGetEntities
-      );
+      expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
     });
 
   using
