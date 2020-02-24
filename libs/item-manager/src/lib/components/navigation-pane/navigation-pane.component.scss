@@ -1,0 +1,102 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
+.item-manager-navigation-pane {
+  padding: 16px;
+}
+
+.group-title {
+  margin:16px 0px 0px 8px;
+  height: 16px;
+  width: 57px;
+  color: #363545;
+  font-family: $primary-font;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.list-items {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  width: 100%;
+  height: 100%;
+}
+
+.folder {
+  width: 288px;
+  height: 64px;
+  display: flex;
+  flex-basis: 21%;
+  justify-content: flex-start;
+  align-items: center;
+  border: 1px solid #D0D0D7;
+  border-radius: 4px;
+  margin: 8px;
+
+  & span {
+    display: flex;
+  }
+
+  & i {
+    font-size: 24px;
+    padding: 24px 16px;
+  }
+
+  & .folder-text {
+    font-family: $primary-font;
+    color: #363545;	
+    font-size: 16px;
+    font-weight: 600;	
+    line-height: 22px;
+    display: inline;
+    align-self: center;
+  }
+}
+
+//This will change as part of HON-2795
+.list {
+  width: 288px;
+  height: 64px;
+  display: flex;
+  flex-basis: 21%;
+  justify-content: flex-start;
+  align-items: center;
+  border: 1px solid #D0D0D7;
+  border-radius: 4px;
+  margin: 8px;
+
+  & span {
+    display: flex;
+  }
+
+  & i {
+    font-size: 24px;
+    padding: 24px 16px;
+  }
+
+  & .list-text {
+    font-family: $primary-font;
+    color: #363545;	
+    font-size: 16px;
+    font-weight: 600;	
+    line-height: 22px;
+    display: inline;
+    align-self: center;
+  }
+}
+
+//Change this to use .folder .active once clicking functionality is added
+.folder:hover /*.folder .active*/ {
+  border: 1px solid #FFBE00;
+  border-radius: 4px;
+  background-color: #FFFAEB;
+  cursor: pointer;
+}
+
+//Change this to use .list .active once clicking functionality is added
+.list:hover /*.list .active*/ {
+  border: 1px solid #FFBE00;
+  border-radius: 4px;
+  background-color: #FFFAEB;
+  cursor: pointer;
+}

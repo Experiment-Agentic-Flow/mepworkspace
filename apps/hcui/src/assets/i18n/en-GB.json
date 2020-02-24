@@ -477,6 +477,15 @@
   },
   "itemManager": {
     "loadError": "Managed items could not be loaded",
-    "saveError": "Managed item could not be saved" 
+    "saveError": "Managed item could not be saved",
+    "addNew": "Add New",
+    "folders": "Folders",
+    "lists": "Lists",
+    "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager"
+  },
+  "sidebar": {
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library"
   }
 }
