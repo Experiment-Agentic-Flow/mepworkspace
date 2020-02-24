@@ -150,6 +150,10 @@ export class ProductListComponent implements OnInit {
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
 
+    // get selected row data
+    event.component.selectRowsByIndexes([editProductIndex]);
+    const preselectRowData = event.component.getSelectedRowsData()[0];
+
     if (!preselectedRow || !preselectedRow[0]) {
       return;
     }
@@ -167,7 +171,7 @@ export class ProductListComponent implements OnInit {
     );
 
     // dispacth the selected element
-    this.dispatchSelectedElement(this.editProduct);
+    this.dispatchSelectedElement(preselectRowData);
 
     if (editProductIndex <= middleAditionalIndex) {
       return;
