@@ -124,6 +124,9 @@
     },
     "estimate-models": {
       "tags": []
+    },
+    "item-manager": {
+      "tags": []
     }
   }
 }
