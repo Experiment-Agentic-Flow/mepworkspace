@@ -1,15 +1,14 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header">
-    <div class="row h-100 align-items-center">
-      <div class="col-auto dropdown ml-4" style="width:216px;">
-
-        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="costTypes"
-          height="48px" width="100%" menuWidth="100%" menuHeight="187px" fontIcon="true"
-          fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemRightFontIcon="true" iconSize="24px"
+    <div class="row h-100 align-items-center" style="border: 0.5px solid #E2E2E7;">
+      <div class="col-auto dropdown ml-4" style="width:200px;">
+        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" [selectedValue]="selctedEstimateView"
+          height="43px" width="100%" menuWidth="100%" menuHeight="auto" fontIcon="true"
+          fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
           isCssNoBorder="true">
         </hcworkspace-bscomponent-combobox>
       </div>
-      <div id="estimate-add-item-button" class="col-auto p-4 h-100">
+      <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
         <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
