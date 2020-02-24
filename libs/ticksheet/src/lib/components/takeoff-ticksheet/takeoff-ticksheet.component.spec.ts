@@ -34,9 +34,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-model';
+
 import { assert } from 'wijmo/wijmo';
 import { componentFactoryName } from '@angular/compiler';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
