@@ -1,1 +1,36 @@
-<p>item-manager works!</p>
+<div class="item-manager">
+
+  <div class="item-manager-navigation-bar">
+    <span class="return-container">
+      <div class="return-button">
+        <i  class="ticons ticons-home"></i>
+        <div class="return-text">
+          {{itemManager.backToEstimates}}
+        </div>
+      </div>
+      <div class="transition-shadow"></div>
+    </span>
+    <div class="item-manager-title">
+      <img class="header-logo title-element" src="../assets/images/blueMidBkg_logoOnly.svg">
+      <div class="title-element">
+        {{itemManager.itemManager}}
+      </div>
+    </div>
+    <mep-settings-menu class="account-menu"></mep-settings-menu>
+  </div>
+
+  <div class="item-manager-action-bar">
+    <button class="btn btn-primary add-new-button"> {{itemManager.addNew}} </button>
+    <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
+  </div>
+
+  <div class="item-manager-content">
+    <div class="nav-sidebar">
+      <mep-navigation-sidebar></mep-navigation-sidebar>
+    </div>
+    <div class="nav-pane">
+      <itemmanager-navigation-pane></itemmanager-navigation-pane>
+    </div>
+  </div>
+  
+</div>
