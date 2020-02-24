@@ -105,6 +105,23 @@ describe('PSEffects', () => {
     TestBed.resetTestingModule();
   });
 
+  using
+    .cases(
+      [actions.loadProductFail({ errorObject: {}, errorType: '' })],
+      [actions.loadProductSuccess({ product: StateMocks.product })]
+    )
+    .it('initializeFilters', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
+
+      expect(psEffects.initializeFilters$).toBeObservable(
+        hot('-a', {
+          a: actions.initializeFilters()
+        })
+      );
+    });
+
   it('loadCategories', () => {
     actions$ = hot('-a', {
       a: actions.initializeFilters()

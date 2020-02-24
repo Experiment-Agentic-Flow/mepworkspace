@@ -29,12 +29,16 @@ export class PSEffects {
     private readonly filtersService: FiltersService
   ) {}
 
+  /**
+   * Initialize filters
+   */
   initializeFilters$ = createEffect(() =>
     this.actions$.pipe(
       ofType(actions.loadProductFail, actions.loadProductSuccess),
       map(action => actions.initializeFilters())
     )
   );
+
   /**
    * Load categories$ of pseffects
    */
