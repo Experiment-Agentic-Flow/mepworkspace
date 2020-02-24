@@ -15,7 +15,7 @@ export class EstimateClItemRowComponent implements OnInit {
 
   @ViewChild('estimateCLItem', { static: false })
   set setCLItem(value: ElementRef) {
-    this.item.divCLItem = value;
+    this.item.divElement = value;
   }
 
   constructor() { }

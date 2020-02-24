@@ -20,6 +20,7 @@ import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/ser
 import { EstimateService } from '../../../../../twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateDto } from 'apps/twineui/src/app/dto/estimate-dto';
 import { SpreadsheetComponent } from './spreadsheet.component';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 
 xdescribe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -36,7 +37,8 @@ xdescribe('EstimateComponent', () => {
         TwineCommonModule,
         TranslocoModule,
         StoreModule.forRoot({}),
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        WjGridModule
       ],
       declarations: [EstimateComponent,AddEstimateItemComponent,TakeoffItemsComponent,EstimateClItemRowComponent,EstimateWbsItemRowComponent,
         EstimateWbsItemContainerComponent, SpreadsheetComponent],
@@ -46,10 +48,10 @@ xdescribe('EstimateComponent', () => {
           provide: SystemwbsesFacade,
           useFactory: {}
         },
-        { provide: CostLibrariesFacade, useFactory: {}},
+        { provide: CostLibrariesFacade, useFactory: {} },
         { provide: TwinePersistConfigService, useValue: {} },
         { provide: CostLibraryService },
-        {provide: EstimateService}
+        { provide: EstimateService }
       ]
     }).compileComponents();
   }));
@@ -72,9 +74,9 @@ xdescribe('EstimateComponent', () => {
     expect(component.estimateAddItemPopup.show).toBeTruthy();
   });
 
-  it('should hide popup',()=> {
+  it('should hide popup', () => {
     const data = new BsComponentModalComponent();
-    component.hideEstimateAddItemPopup();
+    component.hideEstimateAddItemPopup(undefined, 'cancel');
     expect(component.estimateAddItemPopup.hide).toBeTruthy();
   })
 });
