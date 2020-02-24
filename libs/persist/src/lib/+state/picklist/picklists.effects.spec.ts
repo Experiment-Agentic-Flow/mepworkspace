@@ -16,9 +16,9 @@ import {
 } from './picklists.actions';
 import { ItemService } from '../../item/services/item.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
+import { CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistsEffects', () => {
   let actions$: Observable<any>;
