@@ -1,0 +1,35 @@
+::ng-deep #edit-status {
+  .dx-field:first-of-type {
+    display: inline-flex !important;
+  }
+  .status-label {
+    font-size: 12px;
+    color: #363545;
+    font-family: 'Open Sans';
+    width: 23% !important;
+    padding-right: 0px !important;
+  }
+  .status-value {
+    margin-left: -10px !important;
+    &.dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
+      width: 70% !important;
+    }
+  }
+  #statusSelectBox {
+    border: none !important;
+    .dx-texteditor-input {
+      color: #363545;
+      font-weight: bold;
+      padding-left: 0px !important;
+      padding-bottom: 10px !important;
+    }
+  }
+}
+::ng-deep .dx-item.dx-list-item {
+  .custom-status {
+    height: 19px;
+    color: #0b0a12;
+    font-family: 'Open Sans';
+    font-size: 14px;
+  }
+}
