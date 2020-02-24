@@ -1,0 +1,28 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.nav-list {
+  list-style-type: none;
+  padding:0;
+  margin:0;
+}
+
+.nav-link {	
+  height: 40px;	
+  width: 170px;	
+  color: $col_trimble_gray;	
+  font-family: $primary-font;	
+  font-size: 14px;	
+  line-height: 19px;
+
+  & span {
+    height:19px;
+  }
+}
+
+.nav-link:hover {
+  background-color: $col_blue_pale_2;
+  color: $col_blue_dark;		
+  font-weight: bold;
+  cursor: pointer;
+}

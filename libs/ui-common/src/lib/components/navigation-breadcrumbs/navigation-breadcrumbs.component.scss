@@ -1,0 +1,19 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+
+.navigation-breadcrumbs {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  padding: 14px;
+}
+
+.breadcrumb-active {
+  height: 19px;
+  width: 87px;
+  color: $col_gray_dark_2;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-weight: bold;
+  line-height: 19px;
+}

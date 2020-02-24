@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-item-manager',
@@ -7,7 +8,11 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ItemManagerComponent implements OnInit {
 
-  constructor() { }
+  itemManager: any;
+
+  constructor(private translocoService: TranslocoService) {
+    this.itemManager = translocoService.translateObject('itemManager');
+   }
 
   ngOnInit() {
   }
