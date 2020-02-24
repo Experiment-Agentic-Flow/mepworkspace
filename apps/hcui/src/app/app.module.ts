@@ -72,6 +72,7 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { ItemManagerModule } from '@hcworkspace/item-manager';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -108,6 +109,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
+    ItemManagerModule,
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
