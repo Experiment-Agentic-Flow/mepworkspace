@@ -75,7 +75,7 @@ export class BaseDropdown {
   @Input() itemTextAlign: string;
   @Input() itemFontSize = '14px';
   @Input() itemFontIcon = false;
-  @Input() itemRightFontIcon = false;
+  @Input() isCreateView = false;
   @Input() alignMenuRight = true;
   // Width of dropdown; use 100% to match width of the box
   @Input() menuWidth: string;
