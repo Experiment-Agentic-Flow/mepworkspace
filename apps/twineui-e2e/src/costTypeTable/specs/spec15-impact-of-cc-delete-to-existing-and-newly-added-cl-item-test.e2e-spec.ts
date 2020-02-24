@@ -13,7 +13,7 @@ const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const navigateToCLUtil = new NavigateToCLUtil();
 
-describe("Spec 2", () => {
+describe("Impact of cc delete to existing and newly added cl item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -22,7 +22,8 @@ describe("Spec 2", () => {
     await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
     await systemLevelTablePage.expandCostTypes();
     await systemLevelTablePage.clickCostTypeTable();
-    await costTypeTablePage.deleteCostCategoryWhichIsAssociatedToCLItems();
+    await costTypeTablePage.deleteNewlyAddedCostCategory();
+    await costTypeTablePage.getCostCategoryNameList();
     await costTypeTablePage.clickBreadcrumb();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
   });
@@ -37,7 +38,8 @@ describe("Spec 2", () => {
   });
 
   it("Test02 - Ensure that deleting a CC which is associated to a CL item has no impact on the existing CL item's CC dropdown to which it is associated", async () => {
-    await costTypeTablePage.verifyTheCostCategoryIsAvailableInTheDropdown();
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.getCostCategoryDropdownListItemTexts();
     expect(await ItemsGlobals.costCategoryDropdownListItem).toContain(CostTypeTableGlobals.costCategoryName);
   });
 
@@ -47,13 +49,15 @@ describe("Spec 2", () => {
   });
 
   it("Test04 - The CC associated to a CL item should be available in the duplicated item row's CC dropdown even if the CC no longer exists", async () => {
-    await costTypeTablePage.verifyTheCostCategoryIsAvailableInTheDropdown();
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.getCostCategoryDropdownListItemTexts();
     expect(await ItemsGlobals.costCategoryDropdownListItem).toContain(CostTypeTableGlobals.costCategoryName);
   });
 
   it("Test05 - Newly added CL item should not contain the deleted CC in the CC dropdown list", async () => {
     await costTypeTablePage.methodToCreateItem();
-    await costTypeTablePage.verifyTheCostCategoryIsAvailableInTheDropdown();
+    await itemsPage.clickCostCategoryCombobox(0);
+    await itemsPage.getCostCategoryDropdownListItemTexts();
     expect(await ItemsGlobals.costCategoryDropdownListItem).not.toContain(CostTypeTableGlobals.costCategoryName);
   });
 

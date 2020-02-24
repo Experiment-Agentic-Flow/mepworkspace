@@ -13,12 +13,13 @@ const navigateToCLUtil = new NavigateToCLUtil();
 const itemsPage = new ItemsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
-describe("Spec 3", () => {
+describe("Validate ct change after remove and deleting cl item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandCostTypes();
     await systemLevelTablePage.clickCostTypeTable();
+    await costTypeTablePage.deleteAllExistingCostCategory();
     await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
     await navigateToCLUtil.navigateToNewlyCreatedCostLibrary();
     await costTypeTablePage.removeTheSelectedCCFromDropdown();
@@ -38,21 +39,21 @@ describe("Spec 3", () => {
   it("Test01 - The user should be allowed to change the type of the cost category after deselecting the cost category from the CL item to which the respective cost category is associated", async () => {
     await itemsPage.clickBreadCrumb();
     await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
-    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+    expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
   it("Test02 - The user should be allowed to change the type of the cost category after deleting a CL item to which the respective cost category is associated", async () => {
     await itemsPage.clickMoreDelete(0);
     await itemsPage.clickBreadCrumb();
     await costTypeTablePage.navigateToCTTAndEditTheCT("Other");
-    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+    expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
   it("Test03 - The user should be allowed to change the type of the cost category after deleting a CL which is referencing the respective cost category", async () => {
     await itemsPage.clickBreadCrumb();
     await deleteAllLibrariesUtil.deleteNewlyCreatedCL();
     await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
-    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+    expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
 

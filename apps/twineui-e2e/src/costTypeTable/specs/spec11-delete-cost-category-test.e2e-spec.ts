@@ -45,9 +45,10 @@ describe("Cost category More-Delete", () => {
     expect(await costTypeTablePage.getCostCategoryNameList()).toContain(CostTypeTableGlobals.costCategoryName);
   });
 
-  xit('Test05 - Verify that the user is able to delete all the existing cost categories except one', async () => {
+  it('Test05 - Verify that the user is able to delete all the existing cost categories except one', async () => {
     await costTypeTablePage.deleteAllExistingCostCategory();
-    expect(await costTypeTablePage.getCostTypeTableRowCount()).toEqual(1);
+    await costTypeTablePage.clickExistingRowMoreButton(0);
+    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.deleteText);
   });
 
 

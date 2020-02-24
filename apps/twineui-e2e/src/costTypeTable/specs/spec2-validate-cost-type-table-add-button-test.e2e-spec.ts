@@ -25,7 +25,7 @@ describe("Validate cost type table add button", () => {
   });
 
   it("Test02 - Default cursor focus should be in the cost category text input field", async () => {
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - ADD button should be in the disabled state until the user defines the newly added cost category", async () => {
@@ -33,15 +33,15 @@ describe("Validate cost type table add button", () => {
   });
 
   it("Test04 - All the existing cost category fields should be in the disabled state until the user defines the newly added cost category", async () => {
-    expect(await costTypeTablePage.isExistingCostCategoryFieldsEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
   it("Test05 - All the existing cost type dropdowns should be in the disabled state until the user defines the newly added cost category", async () => {
-    expect(await costTypeTablePage.isExistingCostTypeComboBoxesEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
   it("Test06 - All the existing more buttons should be in the disabled state until the user defines the newly added cost category", async () => {
-    expect(await costTypeTablePage.isExistingMoreButtonsEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingMoreButtonsEnabled()).toBe(false);
   });
 
 })

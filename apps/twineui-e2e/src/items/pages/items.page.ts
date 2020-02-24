@@ -8,7 +8,7 @@ const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../items/testData/data.json');
 
 export class ItemsPage {
-  static timeout = 30000;
+  static timeout = 150000;
 
   gearIcon = element(by.id("settingsButton"));
   breadcrumb = element(by.id("bcrumb0"));

@@ -15,8 +15,9 @@ describe("Cost type dropdown validations", () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await systemLevelTablePage.expandCostTypes();
     await systemLevelTablePage.clickCostTypeTable();
+    await costTypeTablePage.deleteAllExistingCostCategory();
     await costTypeTablePage.clickAddButton();
-    await costTypeTablePage.enterCostCategoryName();
+    await costTypeTablePage.enterCostCategoryNameForNewRow();
   });
 
   afterAll(async () => {
@@ -26,11 +27,11 @@ describe("Cost type dropdown validations", () => {
 
   it("Test01 - Pressing the tab key from cost category name should shift the tab focus to cost type dropdown", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostTypeFieldBorderBottomBlue()).toBe(true);
+    expect(await costTypeTablePage.isNewlyAddedCostTypeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - Ensure that cost type list is displayed on clicking the cost type dropdown", async () => {
-    await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
+    await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
     expect(await costTypeTablePage.isNewlyAddedCostTypeDropdownListDisplayed()).toBe(true);
   });
 
@@ -39,8 +40,8 @@ describe("Cost type dropdown validations", () => {
   });
 
   it("Test04 - User should be able to select a cost type", async () => {
-    await costTypeTablePage.selectDesiredCostType("Equipment");
-    expect(await costTypeTablePage.getCostTypeNameLast()).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
+    await costTypeTablePage.selectDesiredCostType("Equipment", 1);
+    expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
   it("Test05 - Ensure snackbar is displayed after selecting the cost type from the cost type dropdown", async () => {
@@ -52,8 +53,8 @@ describe("Cost type dropdown validations", () => {
   });
 
   it("Test07 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
-    await costTypeTablePage.editCostType("Labor");
-    expect(await costTypeTablePage.isCostTypeChangePopUpDisplayed()).toBe(false);
+    await costTypeTablePage.editExistingCostType("Labor");
+    expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
 
