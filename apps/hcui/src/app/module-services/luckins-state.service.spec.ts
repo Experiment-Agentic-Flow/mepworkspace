@@ -39,7 +39,7 @@ describe('LuckinsStateService', () => {
     const subject = TestBed.get(LuckinsStateService);
 
     const emit = [];
-    subject.summaryPricedItems$.subscribe(result => emit.push(result));
+    subject.summaryLuckinsPricedItems$.subscribe(result => emit.push(result));
 
     expect(emit[0]).toEqual([<any>{ tsiItemCode: '1234', price: 12 }, <any>{ tsiItemCode: '4321', price: 13 }]);
   });

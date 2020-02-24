@@ -76,7 +76,7 @@ export class TakeoffService {
       type: null,
       customItem: false,
       sizeId: null,
-      unitPrice: 0,
+      unitPrice: null,
       unitLabor: 0,
       itemName: null,
       materialName: null,
@@ -137,7 +137,7 @@ export class TakeoffService {
       manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
       //size
       sizeId: includes && includes.size ? lastRun.sizeId : null,
-      unitPrice: includes && includes.size ? lastRun.unitPrice : 0,
+      unitPrice: includes && includes.size ? lastRun.unitPrice : null,
       unitLabor: includes && includes.size ? lastRun.unitLabor : 0,
 
       drawingName: lastRun.drawingName,

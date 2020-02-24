@@ -10,7 +10,7 @@ import { NxModule } from '@nrwl/nx';
 import { PicklistsEffects } from './picklists.effects';
 import { PicklistsFacade } from './picklists.facade';
 
-import { PicklistsLoaded, SelectedItemPriceLoaded, StartGettingPricing } from './picklists.actions';
+import { PicklistsLoaded, SelectedItemPriceLoaded, StartGettingPricing, ResetSelectedSize } from './picklists.actions';
 import { PicklistsState, initialPicklistState, picklistsReducer, SystemSetupViewModel } from './picklists.reducer';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../../config/services/persist-config.service';
@@ -146,6 +146,15 @@ describe('PicklistsFacade', () => {
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(StartGettingPricing));
+    });
+
+    it('resetSelectedsize should dispatch a ResetSelectedsize action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.resetSelectedSize();
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(ResetSelectedSize));
     });
   });
 });

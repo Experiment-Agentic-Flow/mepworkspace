@@ -292,6 +292,7 @@ describe('TakeoffTicksheetComponent', () => {
     createNewJobItem(item) {},
     startGettingPricing() {},
     selectedItemSizeLoaded() {},
+    resetSelectedSize() {},
     loadedPicklistParts$: of([]),
     selectedTakeoffItem$: of()
   };
@@ -730,9 +731,10 @@ describe('TakeoffTicksheetComponent', () => {
 
       const event = { tag: false, value: 10 };
       const ekp = { data: { quantity: 0 }, row: { rowIndex: {} } };
+      pick.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.BuildingData });
+
       component.itemSizeChanged(event, ekp, mkc.dummy);
       expect(spya).toHaveBeenCalled();
-     // expect(spy).toHaveBeenCalled(); no longer fires loading spinner
     });
 
     it('should execute item size changed without event.value', () => {
@@ -755,12 +757,13 @@ describe('TakeoffTicksheetComponent', () => {
 
       const event = '4';
       const ekp = { row: { rowIndex: 3 }, data: { quantity: 0, isValid: false, fittingEntryId: '123' }, value: '1/2' };
+      pick.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.BuildingData });
+
       component.itemSizeChanged(event, ekp, mkc.dummy);
 
       expect(ekp.data.isValid).toBeTruthy();
       expect(component.currentSizeOnEdit).toEqual(event);
       expect(component.currentRowIndexOnEdit).toEqual(ekp.row.rowIndex);
-    //  expect(spy).toHaveBeenCalled(); no longer fires loading spinner
       expect(selectItemSpy).toHaveBeenCalled();
     });
 
@@ -1328,18 +1331,18 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyCancelRun).toHaveBeenCalled();
     });
 
-    it('should end takeoff if endNewTakeoff is executed', () => {
+    it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.activeDrawing = {id:'mockymockmock'}
       subject.ngOnInit();
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
+      const spyResetSize = spyOn(subject.picklistFacade, 'resetSelectedSize');
 
       subject.endNewTakeoff({drawingId: ''});
+      expect(spyResetSize).toHaveBeenCalled();
       expect(spyEndRun).toHaveBeenCalled();
     });
-
-
   });
 
   it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK license', () => {

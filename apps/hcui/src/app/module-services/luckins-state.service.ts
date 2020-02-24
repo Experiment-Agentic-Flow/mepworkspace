@@ -9,12 +9,12 @@ import { PricedItem } from 'libs/summary/src/lib/models/priced-item.model';
 @Injectable({ providedIn: 'root' })
 export class LuckinsStateService extends StateService {
   selectedEstimateId$: Observable<string>;
-  summaryPricedItems$: Observable<LuckinsItemPriceUpdate[]>;
+  summaryLuckinsPricedItems$: Observable<LuckinsItemPriceUpdate[]>;
 
   constructor(estimatesFacade: EstimatesFacade, summaryFacade: SummaryFacade) {
     super();
     this.selectedEstimateId$ = estimatesFacade.selectedEstimateId$;
-    this.summaryPricedItems$ = summaryFacade.pricedItems$.pipe(
+    this.summaryLuckinsPricedItems$ = summaryFacade.pricedItems$.pipe(
       map(pricedItems => {
         //map into a new array only items with luckins catalog
         const result = pricedItems
