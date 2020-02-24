@@ -1,0 +1,11 @@
+/* Column header */
+.headerText {
+	font-family: "Open Sans";
+	font-size: 12px;
+	font-weight: 600;
+    /* Adjust when font changes and height increases */
+    height: 36px;
+    text-align: center; 
+    white-space: normal;
+    word-wrap: break-word;
+}
