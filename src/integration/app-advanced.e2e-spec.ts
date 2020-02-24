@@ -367,9 +367,6 @@ describe('Element Selector Advanced', async () => {
     await fittingsFilter.click();
     await browser.driver.sleep(defaultTime);
 
-    await fittingsFilter.click();
-    await browser.driver.sleep(defaultTime);
-
     const selectThirdItem = page.getItem(2);
     await browserWaitHelper.waitForElementToBeClickable(selectThirdItem);
 
