@@ -40,8 +40,8 @@ export class DrawingsStateService extends StateService {
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
-    return this.takeoffService.getAllTakeoffByDrawingId(id).pipe(
-      map(takeoff => takeoff.length < 1)
+    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(
+      map(takeoff => takeoff.auditList.length < 1)
     );
   }
 
