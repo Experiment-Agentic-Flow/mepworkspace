@@ -23,7 +23,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
-  @Output() okClicked = new EventEmitter();
+  @Output() okClicked = new EventEmitter<EstimateTakeOffItem[]>();
 
   loaded = false;
   costLibraryItems: EstimateTakeOffItem[] = [];
@@ -114,8 +114,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.selectedEstimateWbsItem = estimateWbsItem;
       this.selectedCostLibraryItems = this.costLibraryItems.filter(clItem => {
         let workBreakDownIds = [];
-        Object.keys(clItem.item.workBreakDownIds).forEach(key => {
-          let wbsId = clItem.item.workBreakDownIds[key];
+        Object.keys(clItem.workBreakDownIds).forEach(key => {
+          let wbsId = clItem.workBreakDownIds[key];
           workBreakDownIds.push(wbsId)
         })
         return workBreakDownIds.indexOf(this.selectedEstimateWbsItem.id) > -1;
@@ -290,16 +290,25 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }, 0)
   }
 
+  onKeypressPreventDefault(event: KeyboardEvent){
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
+    event.preventDefault();
+    event.stopPropagation();
+
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addItemToTakeOffOnDoubleClick(item);
-      event.preventDefault();
-      event.stopPropagation();
     }
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
-        let element = this.selectedCostLibraryItems[index - 1].divCLItem;
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
+        let element = selectedCostLibraryItem.divElement;
+        this.selectedIndexes = [selectedCostLibraryItem];
+        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -309,7 +318,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (event.keyCode === Key.Down) {
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
-        let element = this.selectedCostLibraryItems[index + 1].divCLItem;
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+        let element = selectedCostLibraryItem.divElement;
+        this.selectedIndexes = [selectedCostLibraryItem];
+        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -395,7 +407,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
     if (event.keyCode === Key.Up) {
       if (index > 0) {
-        let element = this.takeOffList[index - 1].divTakeOffItem;
+        let element = this.takeOffList[index - 1].divElement;
 
         if (element) {
           element.nativeElement.focus();
@@ -405,12 +417,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (event.keyCode === Key.Down) {
       if (this.takeOffList && index < this.takeOffList.length) {
-        let element = this.takeOffList[index + 1].divTakeOffItem;
+        let element = this.takeOffList[index + 1].divElement;
 
         if (element) {
           element.nativeElement.focus();
         }
       }
+    }
+  }
+
+  onAddTakeOffItems(event){
+    if(this.takeOffList && this.takeOffList.length > 0){
+      this.okClicked.emit(this.takeOffList);
     }
   }
 }
