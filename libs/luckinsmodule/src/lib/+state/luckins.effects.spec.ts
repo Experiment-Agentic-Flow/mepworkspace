@@ -14,25 +14,24 @@ import { LuckinsFacade } from './luckins.facade';
 
 describe('LuckinsEffects', () => {
   let actions$: Observable<any>;
-  let luckinsEffects: LuckinsEffects;
 
   const luckinsServiceStub: LuckinsSearchService = <any>{
-    checkForPriceUpdate() {
-      return of();
-    },
-    applyPriceUpdate() {
-      return of();
-    },
+    checkForPriceUpdate() {},
+    applyPriceUpdate() {},
     setError: () => {}
   };
 
   const luckinsFacadeStub: LuckinsFacade = <any>{
-    priceUpdatesResults$: of([<any>{}])
+    priceUpdatesResults$: of()
   };
 
   const stateServiceStub: StateService = <any>{
-    selectedEstimateId$: of('estimate-Id'),
-    summaryPricedItems$: of([<any>{}])
+    get selectedEstimateId$() {
+      return of('estimate-Id');
+    },
+    get summaryLuckinsPricedItems$() {
+      return;
+    }
   };
 
   beforeEach(() => {
@@ -46,17 +45,19 @@ describe('LuckinsEffects', () => {
         provideMockActions(() => actions$)
       ]
     });
-
-    luckinsEffects = TestBed.get(LuckinsEffects);
   });
 
   describe('checkForPriceUpdates$', () => {
-    it('should return a priceUpdatesLoaded action with payload', () => {
+    it('should return a priceUpdatesLoaded action with payload when summaryLuckinsPricedItems has values', () => {
       actions$ = hot('a', { a: LuckinsActions.checkForPriceUpdates() });
+
+      const stateService: StateService = TestBed.get(StateService);
+      spyOnProperty(stateService, 'summaryLuckinsPricedItems$').and.returnValue(of([<any>{}]));
 
       const luckinsService = TestBed.get(LuckinsSearchService);
       spyOn(luckinsService, 'checkForPriceUpdate').and.returnValue(of([<any>{ price: 12 }]));
 
+      const luckinsEffects = TestBed.get(LuckinsEffects);
       expect(luckinsEffects.checkForPriceUpdates$).toBeObservable(
         hot('a', { a: LuckinsActions.priceUpdatesLoaded({ payload: [<any>{ price: 12 }] }) })
       );
@@ -65,12 +66,77 @@ describe('LuckinsEffects', () => {
     it('should emit a luckinsLoadError when an error occurs', () => {
       actions$ = hot('a', { a: LuckinsActions.checkForPriceUpdates() });
 
+      const stateService: StateService = TestBed.get(StateService);
+      spyOnProperty(stateService, 'summaryLuckinsPricedItems$').and.returnValue(of([<any>{}]));
+
       const luckinsService = TestBed.get(LuckinsSearchService);
       spyOn(luckinsService, 'checkForPriceUpdate').and.returnValue(cold('#', {}, 'error!'));
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
 
       expect(luckinsEffects.checkForPriceUpdates$).toBeObservable(
         hot('a', { a: LuckinsActions.luckinsLoadError({ payload: 'error!' }) })
       );
+    });
+
+    it('should return an EMPTY observable and not call checkForPriceUpdate when summaryLuckinsPricedItems is null', () => {
+      actions$ = of(LuckinsActions.checkForPriceUpdates());
+
+      const stateService: StateService = TestBed.get(StateService);
+      spyOnProperty(stateService, 'summaryLuckinsPricedItems$').and.returnValue(of(null));
+
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const luckinsServiceSpy = spyOn(luckinsService, 'checkForPriceUpdate');
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
+
+      let result = [];
+      luckinsEffects.checkForPriceUpdates$.subscribe(res => {
+        result.push(res);
+      });
+
+      expect(result.length).toEqual(0);
+      expect(luckinsServiceSpy).not.toHaveBeenCalled();
+    });
+
+    it('should return an EMPTY observable and not call checkForPriceUpdate when summaryLuckinsPricedItems is empty', () => {
+      actions$ = of(LuckinsActions.checkForPriceUpdates());
+
+      const stateService: StateService = TestBed.get(StateService);
+      spyOnProperty(stateService, 'summaryLuckinsPricedItems$').and.returnValue(of([]));
+
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const luckinsServiceSpy = spyOn(luckinsService, 'checkForPriceUpdate');
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
+
+      let result = [];
+      luckinsEffects.checkForPriceUpdates$.subscribe(res => {
+        result.push(res);
+      });
+
+      expect(result.length).toEqual(0);
+      expect(luckinsServiceSpy).not.toHaveBeenCalled();
+    });
+
+    it('should return an EMPTY observable and not call checkForPriceUpdate on cancelCheckForPriceUpdates', () => {
+      actions$ = of(LuckinsActions.cancelCheckForPriceUpdates());
+
+      const stateService: StateService = TestBed.get(StateService);
+      spyOnProperty(stateService, 'summaryLuckinsPricedItems$').and.returnValue(of([<any>{}]));
+
+      const luckinsService = TestBed.get(LuckinsSearchService);
+      const luckinsServiceSpy = spyOn(luckinsService, 'checkForPriceUpdate');
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
+
+      let result = [];
+      luckinsEffects.checkForPriceUpdates$.subscribe(res => {
+        result.push(res);
+      });
+
+      expect(result.length).toEqual(0);
+      expect(luckinsServiceSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -84,6 +150,8 @@ describe('LuckinsEffects', () => {
       const luckinsFacadeStub = TestBed.get(LuckinsFacade);
       luckinsFacadeStub.priceUpdatesResults$ = of([<any>{}]);
 
+      const luckinsEffects = TestBed.get(LuckinsEffects);
+
       expect(luckinsEffects.applyPriceUpdate$).toBeObservable(
         hot('a', { a: LuckinsActions.applyPriceUpdateSuccess() })
       );
@@ -94,6 +162,11 @@ describe('LuckinsEffects', () => {
 
       const luckinsServiceStub = TestBed.get(LuckinsSearchService);
       spyOn(luckinsServiceStub, 'applyPriceUpdate').and.returnValue(cold('#', {}, 'error!'));
+
+      const luckinsFacadeStub = TestBed.get(LuckinsFacade);
+      luckinsFacadeStub.priceUpdatesResults$ = of([<any>{}]);
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
 
       expect(luckinsEffects.applyPriceUpdate$).toBeObservable(
         hot('(ab)', {
@@ -111,6 +184,8 @@ describe('LuckinsEffects', () => {
 
       const luckinsServiceStub = TestBed.get(LuckinsSearchService);
       const spyOnSetError = spyOn(luckinsServiceStub, 'setError');
+
+      const luckinsEffects = TestBed.get(LuckinsEffects);
 
       luckinsEffects.loadError$.subscribe();
 
