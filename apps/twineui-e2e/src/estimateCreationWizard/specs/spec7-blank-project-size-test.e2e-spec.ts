@@ -28,7 +28,7 @@ describe("Blank project size validations", () => {
   });
 
   it("Test01 - Project Size should be empty by default", async () => {
-    await browser.sleep(2000);
+    await browser.sleep(1000);
     expect(await estimateCreationPage.getProjectSize()).toBe("");
   });
 

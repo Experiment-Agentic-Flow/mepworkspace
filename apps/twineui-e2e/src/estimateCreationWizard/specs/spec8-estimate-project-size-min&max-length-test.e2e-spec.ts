@@ -28,7 +28,7 @@ describe("Min & Max length validations", () => {
   });
 
   it("Test01 - Make sure that Estimate project size field has no min length restrictions", async () => {
-    await browser.sleep(2000);
+    await browser.sleep(1000);
     await estimateCreationPage.enterProjectSize(jsonCommon.textInput.singleNumeric);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomRed()).toBe(false);
