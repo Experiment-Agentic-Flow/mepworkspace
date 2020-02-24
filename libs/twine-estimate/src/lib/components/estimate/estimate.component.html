@@ -17,7 +17,7 @@
       <div class="col">
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [allowResizing]="'Both'" [itemsSource]="data" [allowMerging]="'All'"
-          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()">
+          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initialize(flex)">
           <wj-flex-grid-column [header]="'EstimateItems'" [visible]="false" [width]="'*'" [isReadOnly]="true" [allowDragging]="false"></wj-flex-grid-column>
           <wj-flex-grid-column [binding]="'ItemDescription'" [header]="'Item Description'" [isReadOnly]="true" [width]="'20*'"></wj-flex-grid-column>
           <wj-flex-grid-column [binding]="'TakeoffQuantity'" [header]="'Takeoff Quantity'" [width]="'10*'"></wj-flex-grid-column>
