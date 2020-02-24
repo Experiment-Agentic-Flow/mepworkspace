@@ -14,6 +14,7 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
+    './performanceTests/spec02-upload-drawing-performance-tests.e2e-spec.ts'
      ],
 
   capabilities: {
