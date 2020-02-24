@@ -22,7 +22,7 @@ export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
 export * from './lib/ticksheet/services/ticksheet.service';
-export * from './lib/ticksheet/models/flatConfigMaterial.model';
+
 export * from './lib/config/services/persist-config.service'
 export * from './lib/config/services/persist-config.service';
 
@@ -33,9 +33,7 @@ export * from './lib/+state/authenticate/reducers/auth.reducer';
 export * from './lib/+state/authenticate/actions/actions';
 export * from './lib/+state/authenticate/auth.facade';
 export * from './lib/authenticate/services/httpintercept.service';
-export * from './lib/ticksheet/models/takeoffPart.model';
-export * from './lib/ticksheet/models/newitem-model';
-export * from './lib/ticksheet/models/catalog';
+
 
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';
@@ -69,7 +67,6 @@ export * from './lib/+state/picklist/picklists.actions';
 export * from './lib/+state/picklist/picklists.effects';
 
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
-export * from './lib/ticksheet/models/flatSystem.model';
 
 export * from './lib/authenticate/services/credential.service';
 export * from './lib/authenticate/model/sessionToken.model';

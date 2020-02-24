@@ -6,8 +6,7 @@ import {
   CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartSpinnerForGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
-import { CustomSizeData, PricingViewModel } from '@hcworkspace/data-models/estimate-models';
+import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class PicklistsFacade {
