@@ -25,7 +25,7 @@ describe("Mandatory field validations", () => {
 
   it("Test01 - User should not be allowed to tab out of the cost category name field by leaving it blank", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(true);
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test02 - Verify the error string thrown for cost category name field", async () => {
@@ -35,7 +35,7 @@ describe("Mandatory field validations", () => {
 
   it("Test03 - User should not be allowed to tab away from the cost type dropdown by leaving it blank", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.SHIFT, protractor.Key.TAB);
-    expect(await costTypeTablePage.isCostTypeFieldBorderBottomRed()).toBe(true);
+    expect(await costTypeTablePage.isNewlyAddedCostTypeFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test04 - Verify the error string thrown for cost type field", async () => {
@@ -43,8 +43,8 @@ describe("Mandatory field validations", () => {
   });
 
   it("Test05 - Defining either of the mandatory field with a valid entry should rectify the respective field error - CC", async () => {
-    await costTypeTablePage.enterCostCategoryName();
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(false);
+    await costTypeTablePage.enterCostCategoryNameForNewRow();
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test06 - Make sure that the mandatory field error message thrown for cost type field is still retained", async () => {
@@ -57,22 +57,22 @@ describe("Mandatory field validations", () => {
   });
 
   it("Test08 - Make sure that the existing cost category fields are not enabled upon defining any one of the mandatory fields", async () => {
-    expect(await costTypeTablePage.isExistingCostCategoryFieldsEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
   it("Test09 - Make sure that the existing cost type dropdowns are not enabled upon defining any one of the mandatory fields", async () => {
-    expect(await costTypeTablePage.isExistingCostTypeComboBoxesEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
   it("Test10 - Defining either of the mandatory field with a valid entry should rectify the respective field error - CT", async () => {
-    await costTypeTablePage.clearTheCostCategoryName();
-    await costTypeTablePage.clickNewlyAddedCostTypeDropDown();
-    await costTypeTablePage.clickNewlyAddedDropdownListItem(1);
-    expect(await costTypeTablePage.isCostTypeFieldBorderBottomBlue()).toBe(true);
+    await costTypeTablePage.clearTheNewlyAddedCostCategoryInputField();
+    await costTypeTablePage.clickNewlyAddedRowCostTypeDropDown();
+    await costTypeTablePage.clickNewlyAddedRowCostTypeDropDownListItem(1);
+    expect(await costTypeTablePage.isNewlyAddedCostTypeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test11 - Make sure that the mandatory field error message is displayed for cost category field", async () => {
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomRed()).toBe(true);
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
   it("Test12 - Add button should not be enabled upon defining any one of the mandatory fields", async () => {
@@ -80,11 +80,11 @@ describe("Mandatory field validations", () => {
   });
 
   it("Test13 - Make sure that the existing cost category fields are not enabled upon defining any one of the mandatory fields", async () => {
-    expect(await costTypeTablePage.isExistingCostCategoryFieldsEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
   it("Test14 - Make sure that the existing cost type dropdowns are not enabled upon defining any one of the mandatory fields", async () => {
-    expect(await costTypeTablePage.isExistingCostTypeComboBoxesEnabled()).toBe(false);
+    expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
 });

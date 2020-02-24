@@ -8,7 +8,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 
-describe("Spec 4", () => {
+describe("User can delete cc referenced by cl item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -17,21 +17,17 @@ describe("Spec 4", () => {
     await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
     await systemLevelTablePage.expandCostTypes();
     await systemLevelTablePage.clickCostTypeTable();
-    await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
   });
 
   afterAll(async () => {
-    await costTypeTablePage.clickOKButtonCostCategoryChangePopUp();
     await costTypeTablePage.clickBreadcrumb();
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - The user should not be allowed to replace the existing cost category name(which is associated to a cost library item) with the name of the previously deleted cost category which is currently being referenced by a cost library item", async () => {
-    await costTypeTablePage.deleteCostCategoryWhichIsAssociatedToCLItems();
-    await costTypeTablePage.editExistingCostCategoryName(CostTypeTableGlobals.costCategoryName);
-    expect(await costTypeTablePage.isCostCategoryChangePopUpDisplayed()).toBe(true);
+  it("Test01 - Verify that cost category can be deleted even if it's in use by CL items", async () => {
+    await costTypeTablePage.deleteNewlyAddedCostCategory();
+    await costTypeTablePage.getCostCategoryNameList();
+    expect(await CostTypeTableGlobals.costCategoryNameList).not.toContain(CostTypeTableGlobals.costCategoryName);
   });
 
 

@@ -7,7 +7,7 @@ const jsonCostLibraryCardsData = require('../testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
 export class CostLibraryCardsPage {
-  static timeout = 30000;
+  static timeout = 50000;
 
   costLibrarynames = element.all(by.css("div[class='cost-library-name useEllipses'] span"));
   addCostLibraryButton = element(by.id("new-library-button"));

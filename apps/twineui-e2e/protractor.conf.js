@@ -8,7 +8,7 @@ let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
-    getPageTimeout: 90000,
+    getPageTimeout: 220000,
     directConnect: true,
     params: {
         username: 'twine@bharath.mxdev.pro',
@@ -101,20 +101,18 @@ exports.config = {
         // './src/**/specs/spec4-add-new-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec5-cost-category-name-field-min-length-test.e2e-spec.ts',
         // './src/**/specs/spec6-cost-category-name-max-length-test.e2e-spec.ts',
-        //  './src/**/specs/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
-        //  './src/**/specs/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
-        //  './src/**/specs/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
-        // './src/**/specs/spec10-cost-category-date-modified-validations-test.e2e-spec.ts',
-        // './src/**/specs/spec11-cost-category-more-menu-test.e2e-spec.ts',
-        // './src/**/specs/spec12-delete-cost-category-test.e2e-spec.ts',
-        // './src/**/specs/spec13-duplicate-cost-category-test.e2e-spec.ts',
-        // './src/**/specs/spec14-duplicated-item-associated-to-cost-type-test.e2e-spec.ts',
-        // './src/**/specs/spec15-user-cant-change-ct-referenced-by-cl-item-test.e2e-spec.ts',
-        // './src/**/specs/spec16-user-cant-delete-cc-referenced-by-cl-item-test.e2e-spec.ts',
-        // './src/**/specs/spec17-impact-of-cc-delete-to-existing-and-newly-added-cl-item-test.e2e-spec.ts',
-        // './src/**/specs/spec18-validate-ct-change-after-remove-and-deleting-cl-item-test.e2e-spec.ts',
-        // './src/**/specs/spec19-validate-cc-name-by-giving-previously-deleted-cc-name-test.e2e-spec.ts',
-         './src/**/specs/spec20-user-not-allowed-to-replace-existing-cc-name-test.e2e-spec.ts'
+        // './src/**/specs/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
+        // './src/**/specs/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
+        // './src/**/specs/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
+        // './src/**/specs/spec10-cost-category-more-menu-test.e2e-spec.ts', /////
+        // './src/**/specs/spec11-delete-cost-category-test.e2e-spec.ts',
+        // './src/**/specs/spec12-duplicate-cost-category-test.e2e-spec.ts',
+        //  './src/**/specs/spec13-user-cant-change-ct-referenced-by-cl-item-test.e2e-spec.ts',
+        //  './src/**/specs/spec14-user-can-delete-cc-referenced-by-cl-item-test.e2e-spec.ts',
+        //  './src/**/specs/spec15-impact-of-cc-delete-to-existing-and-newly-added-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec16-validate-ct-change-after-remove-and-deleting-cl-item-test.e2e-spec.ts',
+        // './src/**/specs/spec17-validate-cc-name-by-giving-previously-deleted-cc-name-test.e2e-spec.ts',
+        // './src/**/specs/spec18-user-not-allowed-to-replace-existing-cc-name-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -124,7 +122,7 @@ exports.config = {
     },
 
     jasmineNodeOpts: {
-        defaultTimeoutInterval: 90000
+        defaultTimeoutInterval: 230000
     },
     onPrepare: () => {
         require('ts-node').register({

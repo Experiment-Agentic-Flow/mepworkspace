@@ -23,20 +23,20 @@ describe("Allowed characters check", () => {
   });
 
   it("Test01 - Leading and trailing spaces should be trimmed from the cost category name field", async () => {
-    await costTypeTablePage.editCostCategoryName(jsonCommon.textInput.leadingTrailingSpace);
+    await costTypeTablePage.editCostCategoryNameNewRow(jsonCommon.textInput.leadingTrailingSpace);
     expect(await CostTypeTableGlobals.costCategoryName).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
   it("Test02 - Cost category name field should accept alphanumeric characters", async () => {
     await costTypeTablePage.clearTheNewlyAddedCostCategoryInputField();
-    await costTypeTablePage.enterCostCategoryName(jsonCommon.textInput.inputAlphanumeric);
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
+    await costTypeTablePage.enterCostCategoryNameForNewRow(jsonCommon.textInput.inputAlphanumeric);
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - Cost category name field should accept all the special characters", async () => {
     await costTypeTablePage.clearTheNewlyAddedCostCategoryInputField();
-    await costTypeTablePage.enterCostCategoryName(jsonCommon.textInput.specialCharacters);
-    expect(await costTypeTablePage.isCostCategoryFieldBorderBottomBlue()).toBe(true);
+    await costTypeTablePage.enterCostCategoryNameForNewRow(jsonCommon.textInput.specialCharacters);
+    expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
 });
