@@ -47,7 +47,7 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
-    this.dispatchIntialAction();
+    this.tryDispatchEditTrimbleId();
     // Default user
     const userFields: GainsightUser = {
       // Required for logged in app users
@@ -126,9 +126,9 @@ export class ProductSelectorShellComponent implements OnInit {
     }
   }
   /**
-   * Dispacth get edit component action
+   * Dispacth edit id if this exist, else initialize action
    */
-  private dispatchIntialAction() {
+  private tryDispatchEditTrimbleId() {
     if (UserConfig.TrimbleIdForEdit) {
       this.productStore.dispatch(
         fromPSShellAction.loadEditProduct({
