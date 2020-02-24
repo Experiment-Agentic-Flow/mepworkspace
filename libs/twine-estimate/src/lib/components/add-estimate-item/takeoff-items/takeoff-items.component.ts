@@ -11,11 +11,13 @@ export class TakeoffItemsComponent implements OnInit {
 
   @ViewChild('estimateTakeOffItem', { static: false })
   set setTakeOffItem(value: ElementRef) {
-    this.item.divTakeOffItem = value;
+    this.item.divElement = value;
   }
 
   @Input() item: EstimateTakeOffItem;
   @Output() takeOffItemRemoveEvent = new EventEmitter<EstimateTakeOffItem>();
+
+  focused = false;
 
   constructor() { }
 

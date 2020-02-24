@@ -73,6 +73,7 @@ import { ScheduleItemsStateService } from './module-services/schedule-items-stat
 import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerModule } from '@hcworkspace/item-manager';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -109,6 +110,7 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
+    ItemManagerModule,
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
