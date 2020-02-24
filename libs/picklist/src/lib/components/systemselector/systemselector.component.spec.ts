@@ -1,4 +1,4 @@
-import { ContextSetting, PersistConfigService, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService, ItemService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -14,6 +14,7 @@ import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
