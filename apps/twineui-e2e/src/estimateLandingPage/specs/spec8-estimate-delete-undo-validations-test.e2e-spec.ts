@@ -1,0 +1,39 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
+import { browser } from "protractor";
+import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
+import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
+
+const jsonCommon = require('../../common/testData/data.json');
+const jsonEstimateItemsData = require('../testData/data.json');
+
+const estimateLandingPage = new EstimateLandingPage();
+const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
+const leftNavigationPage = new LeftNavigationPage();
+const createEstimateUtil = new CreateEstimateUtil();
+
+describe("Estimate Confirm Delete modal Button validations", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await leftNavigationPage.selectEstimatesFromLeftNav();
+    await deleteAllEstimatesUtil.deleteAllExistingEstimates();
+    await createEstimateUtil.createNewEstimate();
+    await estimateLandingPage.clickEstimateMoreButton(0);
+    await estimateLandingPage.clickEstimateMoreDeleteOption(0);
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await estimateLandingPage.clickEstimateDeleteConfModalDeleteButton();
+  });
+
+  it("Test01 - Snackbar should be displayed upon deleting an existing Estimate", async () => {
+    expect(await estimateLandingPage.getSnackBarText()).toBe(jsonEstimateItemsData.snackbarText.delete);
+  });
+
+  it("Test02 - Clicking Undo from the snackbar should restore the deleted Estimate", async () => {
+    await estimateLandingPage.clickUndo();
+    expect(await estimateLandingPage.getListOfEstimates()).toContain(EstimateCreationGlobals.estimateName);
+  });
+
+});
