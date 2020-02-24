@@ -1,20 +1,20 @@
-::ng-deep .dx-dropdownlist-popup-wrapper .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
+:host ::ng-deep .dx-dropdownlist-popup-wrapper .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
   padding-left: 7px;
   padding-right: 7px;
 }
-::ng-deep .custom-item {
+:host ::ng-deep .custom-item {
   position: relative;
   min-height: 20px;
   padding: 5px;
 }
-::ng-deep .custom-item .product-name  {
+:host ::ng-deep .custom-item .product-name  {
   display: inline-block;
   padding-left: 5px;
   text-indent: 0;
   line-height: 20px;
   font-size: 16px;
 }
-::ng-deep .custom-item .product-name-active  {
+:host ::ng-deep .custom-item .product-name-active  {
   display: inline-block;
   padding-left: 5px;
   text-indent: 0;
@@ -22,7 +22,7 @@
   font-size: 16px;
   font-weight: bold;
 }
-::ng-deep .custom-item > img {
+:host ::ng-deep .custom-item > img {
   left: 1px;
   position: absolute;
   top: 50%;
@@ -31,13 +31,13 @@
 /* ::ng-deep .custom-item .dx-texteditor-buttons-container {
   display: none;
 } */
-::ng-deep .current-value {
+:host ::ng-deep .current-value {
   padding: 10px 0;
 }
-::ng-deep .current-value > span {
+:host ::ng-deep .current-value > span {
   font-weight: bold;
 }
 
-::ng-deep .dx-list-item-selected {
+:host ::ng-deep .dx-list-item-selected {
   font-weight: bold;
 }

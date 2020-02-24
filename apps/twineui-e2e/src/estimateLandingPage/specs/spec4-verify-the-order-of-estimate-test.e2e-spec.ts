@@ -4,14 +4,11 @@ import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
-import { browser } from "protractor";
-import { NavigateToEstimateUtil } from "../utils/navigation-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
-const navigateToEstimateUtil = new NavigateToEstimateUtil();
 
 describe("Estimate - Order of creation", () => {
 

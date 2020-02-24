@@ -12,7 +12,7 @@ a {
   font-size: 14px;
 }
 
-::ng-deep .group-select-container ng-select.ng-select.ng-select-single.ng-select-searchable {
+:host ::ng-deep .group-select-container ng-select.ng-select.ng-select-single.ng-select-searchable {
   height: 36px;
   width: 130px;
 
