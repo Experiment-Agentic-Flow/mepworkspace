@@ -1,10 +1,16 @@
-import { Component, ViewChild } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
-import { Router } from "@angular/router";
-import { AppconfigFacade } from "@hcworkspace/twine-persist";
+import { Router, ActivatedRoute, ParamMap } from "@angular/router";
+import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
+import { switchMap, takeUntil } from "rxjs/operators";
+import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
+import { Subject } from "rxjs";
+import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
+import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -14,24 +20,43 @@ import { AppconfigFacade } from "@hcworkspace/twine-persist";
     "./estimate.component.css"
   ]
 })
-export class EstimateComponent {
+export class EstimateComponent implements OnInit, OnDestroy {
   estimate: EstimateDto;
+  //_itemCount: number = 500;
+  data: EstimateItem[] = [];
+  private unsubscribe = new Subject<void>();
+  costTypes: EstimateCostType[] = [];
 
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
-  constructor(private readonly estimateService: EstimateService, private router: Router, private appconfigFacade: AppconfigFacade) { }
+  constructor(private readonly estimateService: EstimateService,
+    private route: ActivatedRoute,
+    private appconfigFacade: AppconfigFacade,
+    private costtypefacade: CosttypesFacade) { }
 
   ngOnInit() {
-    let estimateId = this.router.url.split('/')[2];
-    this.estimateService.getById(estimateId).subscribe(
-      data => {
+    this.route.paramMap.pipe(switchMap((params: ParamMap) =>
+      this.estimateService.getById(params.get('estimateId'))))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(data => {
         // TODO: Restore props from customPayload
         this.estimate = data;
         this.appconfigFacade.setNavMenuExpand(false);
       },
-      error => console.log("Error getting estimate", error)
-    );
+        error => console.log("Error getting estimate", error)
+      );
+
+    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
+      this.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
+    });
+
+    this.costtypefacade.loadAllCostTypes();
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
   }
 
   showEstimateAddItemPopup() {
@@ -42,11 +67,88 @@ export class EstimateComponent {
     }
   }
 
-  hideEstimateAddItemPopup() {
+  hideEstimateAddItemPopup(event: any, type: string) {
+    if (type === 'ok') {
+      let items: EstimateTakeOffItem[] = event as EstimateTakeOffItem[];
+
+      if (items && items.length > 0) {
+        let gridData = items.map(item => {
+          let estimateItem = new EstimateItem();
+          estimateItem.ItemDescription = item.description;
+          estimateItem.Unit = item.takeOffUnit;
+          estimateItem.TakeoffQuantity = 1;
+          //TODO(VJ): Below needs to be change. For initial push i am doing like this. Appropriate calculation needed.
+          //TODO(VJ): Need to consider CostCenter for calculation. Now i am summing up all costtype unitcost.
+          if (item.costs && this.costTypes && this.costTypes.length > 0) {
+            Object.keys(item.costs).forEach(cost => {
+              let costType = this.costTypes.find(ct => ct.id === item.costs[cost].costTypeId);
+              if (costType && costType.costTypeTemplate) {
+                switch (costType.costTypeTemplate.id) {
+                  case '1':
+                    estimateItem.LaborHours += item.costs[cost].unitCost;
+                    break;
+                  case '3':
+                    estimateItem.MaterialPrice += item.costs[cost].unitCost;
+                    break;
+                }
+              }
+            });
+          }
+
+          return estimateItem;
+        });
+
+        this.data = [...this.data, ...gridData];
+      }
+    }
+
     if (this.estimateAddItemPopup) {
       this.estimateAddItemPopup.hide();
       //Dont remove commented below. Need for future use.
       //this.estimateAddItem.clear();
     }
   }
+
+  itemsSourceChangedHandler() {
+
+  }
+}
+
+export class EstimateItem {
+  ItemDescription: string;
+  TakeoffQuantity: number = 0;
+  Unit: string;
+  LaborHours: number = 0;
+  get LaborTotal(): number {
+    return this.LaborHours * this.TakeoffQuantity
+  }
+  MaterialPrice: number = 0;
+  get MaterialTotal(): number {
+    return this.MaterialPrice * this.TakeoffQuantity
+  }
+
+  // static randomData(index: number = 1): EstimateItem {
+  //   let item = new EstimateItem();
+  //   item.ItemDescription = 'item ' + index;
+  //   item.TakeoffQuantity = Math.floor(Math.random() * 99) + 1;
+  //   item.Unit = 'sqft';
+  //   item.LaborHours = Math.floor(Math.random() * 49) + 1;
+  //   item.MaterialPrice = Math.floor(Math.random() * 9000) + 1000;
+  //   return item;
+  // }
+}
+
+export class EstimateCostType extends CostTypeDto {
+  static fromDto(costType: CostTypeDto) {
+    let estimateCostType = new EstimateCostType();
+    estimateCostType =
+    {
+      ...costType,
+      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+    }
+
+    return estimateCostType;
+  }
+
+  costTypeTemplate: CostTypeTemplate;
 }

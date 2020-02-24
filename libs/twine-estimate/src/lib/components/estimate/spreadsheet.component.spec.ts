@@ -2,6 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from "wijmo/wijmo.angular2.input";
 
 describe('EstimateComponent', () => {
   let component: SpreadsheetComponent;
@@ -11,7 +13,9 @@ describe('EstimateComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         TranslocoModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        WjGridModule,
+        WjInputModule
       ],
       declarations: [SpreadsheetComponent]
     }).compileComponents();
