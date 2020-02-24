@@ -7,8 +7,7 @@ import {
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { CreateJobItemModel } from '../../ticksheet/models/newitem-model'
-import { CustomSizeData } from '../../item/models/picklist.model';
-import { PricingViewModel } from '../../item/models/pricingview-model';
+import { CustomSizeData, PricingViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class PicklistsFacade {

@@ -1,5 +1,5 @@
-import { Fitting } from '@hcworkspace/persist';
-import { FittingDetail } from '@hcworkspace/persist';
+import { Fitting } from "../item/scheduleFittings-model";
+import { FittingDetail } from "../item/fittingDetail-model";
 
 export interface ConfigureItemView {
     id: string;

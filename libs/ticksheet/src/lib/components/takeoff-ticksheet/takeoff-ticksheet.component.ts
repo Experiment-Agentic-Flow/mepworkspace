@@ -22,7 +22,6 @@ import {
   FlatSystemsView,
   AuditTrailRecord,
   CreateJobItemModel,
-  CustomSizeData,
   TakeoffFacade,
   LicenseFacade,
   Catalog
@@ -38,9 +37,8 @@ import { watch } from 'rxjs-watcher';
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
-import { Guid } from 'guid-typescript';
-import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
+import { PricingViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',

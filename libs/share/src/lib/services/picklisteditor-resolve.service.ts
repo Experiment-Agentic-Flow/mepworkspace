@@ -1,7 +1,8 @@
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { ItemService, SystemViewModel } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
+import { SystemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
