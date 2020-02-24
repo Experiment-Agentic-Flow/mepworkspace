@@ -9,6 +9,7 @@ const estimateLandingPage = new EstimateLandingPage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const estimateCreationPage = new EstimateCreationPage();
+
 const jsonEstimateCreationData = require('../../estimateCreationWizard/testData/data.json');
 
 describe("Create Estimate Button Validation", () => {
@@ -27,7 +28,7 @@ describe("Create Estimate Button Validation", () => {
 
   it("Test01 - Clicking the Create Estimate Button should take the user to the Estimate Creation Wizard", async () => {
     await estimateLandingPage.clickCreateEstimateButton();
-    expect(await estimateCreationPage.getWizardTitle()).toBe(jsonEstimateCreationData.titles.pageTitle);
+    expect(await estimateCreationPage.getWizardTitle()).toBe(jsonEstimateCreationData.expectedText.WizardTitle);
   });
 
 });
