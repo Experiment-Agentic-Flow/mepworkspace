@@ -23,7 +23,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   @ViewChild('divTakeOffList', { static: false }) divTakeOffList: ElementRef;
 
   @Output() cancelClicked = new EventEmitter();
-  @Output() okClicked = new EventEmitter();
+  @Output() okClicked = new EventEmitter<EstimateTakeOffItem[]>();
 
   loaded = false;
   costLibraryItems: EstimateTakeOffItem[] = [];
@@ -38,6 +38,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   wbses: EstimateWbsItem[] = [];
   leafWbsHierarchyId: string;
   selectedEstimateWbsItem: EstimateWbsItem;
+  selectedParentEstimateWbsItems: EstimateWbsItem[] = [];
   private unsubscribe = new Subject<void>();
 
   takeOffList: EstimateTakeOffItem[] = [];
@@ -47,7 +48,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   //-----------for Multiselect-----------
   selectedIndexes: EstimateTakeOffItem[] = [];
-
+  previouslySelected: EstimateTakeOffItem;
   constructor(private systemWbsesFacade: SystemwbsesFacade, private costLibraryFacade: CostLibrariesFacade, private costLibraryService: CostLibraryService) { }
 
   ngOnInit() {
@@ -60,8 +61,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         this.allWbsTypes = result2;
         const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
         if (selectedCostLibrary != null) {
-          this.selectedCostLibraryId = selectedCostLibrary.id;
-          this.estimateCostLibraryChanged(this.selectedCostLibraryId);
+          this.estimateCostLibraryChanged(selectedCostLibrary.id);
         }
       }
     });
@@ -82,7 +82,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
           .forEach(t => {
             let t_wbses = t.wbses;
 
-            if (parentWbsIds.length > 0) {
+            if (parentWbsIds && parentWbsIds.length > 0) {
               t_wbses = t_wbses.filter(wbs => parentWbsIds.indexOf(wbs.id) > -1);
               parentWbsIds = [];
             }
@@ -100,22 +100,26 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     });
 
     AddEstimateItem.wbsItem.pipe(takeUntil(this.unsubscribe)).subscribe(estimateWbsItem => {
+      this.selectedIndexes = [];
+      this.previouslySelected = undefined;
+
       if (this.selectedEstimateWbsItem) {
         this.selectedEstimateWbsItem.isSelected = false;
       }
+
+      this.selectedParentEstimateWbsItems.forEach(spw => spw.isSelected = false);
+      if (estimateWbsItem.parentWorkBreakDownId) { this.parentWbsItemSelection(estimateWbsItem.parentWorkBreakDownId); }
 
       estimateWbsItem.isSelected = true;
       this.selectedEstimateWbsItem = estimateWbsItem;
       this.selectedCostLibraryItems = this.costLibraryItems.filter(clItem => {
         let workBreakDownIds = [];
-        Object.keys(clItem.item.workBreakDownIds).forEach(key => {
-          let wbsId = clItem.item.workBreakDownIds[key];
+        Object.keys(clItem.workBreakDownIds).forEach(key => {
+          let wbsId = clItem.workBreakDownIds[key];
           workBreakDownIds.push(wbsId)
-        }
-        )
+        })
         return workBreakDownIds.indexOf(this.selectedEstimateWbsItem.id) > -1;
-      }
-      );
+      });
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
@@ -156,31 +160,47 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     this.draggedData = undefined;
   }
 
-  estimateCostLibraryChanged(costLibraryId: string) {
-    this.selectedCostLibraryId = costLibraryId;
-    this.selectedCostLibraryItems = [];
-    const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
-    if (costLibrary.workBreakdownTypeIds.length > 0) {
-      this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
-      if (this.wbsTypes.length > 0) {
-        this.estimateWbsChanged(this.wbsTypes[0].id);
+  parentWbsItemSelection(parentId: string) {
+    let parentEstWbsItem = this.flatWbses.find(fw => fw.id === parentId);
+    if (parentEstWbsItem) {
+      this.selectedParentEstimateWbsItems.push(parentEstWbsItem);
+      parentEstWbsItem.isSelected = true;
+      if (parentEstWbsItem.parentWorkBreakDownId) {
+        this.parentWbsItemSelection(parentEstWbsItem.parentWorkBreakDownId)
       }
     }
-    this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
-      if (allCostLibraryItems.items.length > 0) {
-        this.costLibraryItems = []
-        allCostLibraryItems.items.forEach(item => {
-          this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
-        });
-      }
-    });
   }
 
-  estimateWbsChanged(wbsId: string) {
+  estimateCostLibraryChanged(costLibraryId: string) {
+    if (this.selectedCostLibraryId !== costLibraryId) {
+      this.selectedCostLibraryId = costLibraryId;
+      const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
+      if (costLibrary && costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
+        this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+        if (this.wbsTypes && this.wbsTypes.length > 0) {
+          this.estimateWbsChanged(this.wbsTypes[0].id, true);
+        }
+      }
+      this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
+        if (allCostLibraryItems && allCostLibraryItems.items && allCostLibraryItems.items.length > 0) {
+          this.costLibraryItems = []
+          allCostLibraryItems.items.forEach(item => {
+            this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
+          });
+        }
+      });
+    }
+  }
+
+  estimateWbsChanged(wbsId: string, refresh: boolean = false) {
+    if (this.selectedWbsTypeId === wbsId && !refresh) { return }
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
       this.selectedWbsTypeId = wbsId;
       this.selectedCostLibraryItems = [];
+      this.selectedIndexes = [];
+      this.previouslySelected = undefined;
+      this.wbses = [];
       this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
     }
   }
@@ -190,12 +210,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId == null)
       .forEach(wbs => {
-        let wbsRow = ({
-          ...wbs,
-          levelNo: 1
-        }) as EstimateWbsItem;
-        result.push(wbsRow);
-        this.formWbes(wbses, wbsRow);
+        wbs.levelNo = 1;
+        result.push(wbs);
+        this.formWbes(wbses, wbs);
       });
 
     return result;
@@ -205,16 +222,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     wbses
       .filter(wbs => wbs.parentWorkBreakDownId === parentWbs.id)
       .forEach(wbs => {
-        let wbsRow = ({
-          ...wbs,
-          levelNo: parentWbs.levelNo + 1
-        }) as EstimateWbsItem;
-        parentWbs.children.push(wbsRow);
-        this.formWbes(wbses, wbsRow);
+        wbs.levelNo = parentWbs.levelNo + 1;
+        parentWbs.children.push(wbs);
+        this.formWbes(wbses, wbs);
       });
   }
 
-  //Don't delete it useful of responsive design
+  //Don't delete it useful for responsive design
   // get addEstimateItemTitleHeight(): number {
 
   //   if (this.addEstimateItemTitle && this.dropDownFilter) {
@@ -260,13 +274,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.onAddAttributes();
     }
   }
-
-  addItemToTakeOff(item: EstimateTakeOffItem) {
-    let addItem = { ...item };
-    if (this.selectedEstimateWbsItem) {
-      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
-    }
-    this.takeOffList.push(addItem);
+  addItemToTakeOff(items: EstimateTakeOffItem[]) {
+    this.takeOffList.push(...items.map(item => {
+      return {
+        ...item,
+        code: `${this.selectedEstimateWbsItem.code}:${item.code}`
+      }
+    }));
 
     setTimeout(() => {
       if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
@@ -276,16 +290,25 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }, 0)
   }
 
+  onKeypressPreventDefault(event: KeyboardEvent){
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
+    event.preventDefault();
+    event.stopPropagation();
+
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.addItemToTakeOff(item);
-      event.preventDefault();
-      event.stopPropagation();
+      this.addItemToTakeOffOnDoubleClick(item);
     }
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
-        let element = this.selectedCostLibraryItems[index - 1].divCLItem;
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
+        let element = selectedCostLibraryItem.divElement;
+        this.selectedIndexes = [selectedCostLibraryItem];
+        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -294,8 +317,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (index < this.selectedCostLibraryItems.length) {
-        let element = this.selectedCostLibraryItems[index + 1].divCLItem;
+      if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+        let element = selectedCostLibraryItem.divElement;
+        this.selectedIndexes = [selectedCostLibraryItem];
+        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -305,15 +331,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //---------for Drag and Drop---------
-  onDrag(item) {
-    this.draggedData = item;
+  onDrag(event, item) {
+    //event.dataTransfer.addElement(item.length);
+    event.dataTransfer.dropEffect = "copy";
+    if (this.selectedIndexes.indexOf(item) === -1) {
+      this.selectedIndexes = [];
+      this.selectedIndexes.push(item);
+    }
   }
 
   drop(ev) {
     ev.preventDefault();
-    if (this.draggedData != null) {
-      this.addItemToTakeOff(this.draggedData);
-      this.draggedData = null;
+    if (this.selectedIndexes && this.selectedIndexes.length > 0) {
+      this.addItemToTakeOff(this.selectedIndexes);
+      this.selectedIndexes = [];
     }
   }
 
@@ -322,14 +353,49 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   //-----------for Multiselect------------
-  public setRow(item) {
-    if (this.selectedIndexes.indexOf(item) === -1) {
-      this.selectedIndexes.push(item);
+  onRowSelection(item, event) {
+    if (event.shiftKey) {
+      if (this.selectedIndexes && this.selectedIndexes.length > 0) {
+        let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected);
+        let lastIndex = this.selectedCostLibraryItems.indexOf(item);
+        this.selectedIndexes = [];
+        this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
+      }
+      else {
+        this.selectedIndexes.push(item);
+        this.previouslySelected = item;
+      }
+    }
+    else if (event.ctrlKey) {
+      if (this.selectedIndexes.indexOf(item) === -1) {
+        this.selectedIndexes.push(item);
+        this.previouslySelected = item;
+      }
+      else {
+        this.selectedIndexes.remove(item);
+        this.selectedIndexes = [...this.selectedIndexes];
+      }
     }
     else {
-      let index = this.selectedIndexes.indexOf(item);
-      this.selectedIndexes.splice(index, 1);
+      this.selectedIndexes = [];
+      this.selectedIndexes.push(item);
+      this.previouslySelected = item;
     }
+  }
+
+  addItemToTakeOffOnDoubleClick(item: EstimateTakeOffItem) {
+    //--Double Click--------------
+    let addItem = { ...item };
+    if (this.selectedEstimateWbsItem) {
+      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
+    }
+    this.takeOffList.push(addItem);
+    setTimeout(() => {
+      if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
+        let element = (this.divTakeOffList.nativeElement as HTMLElement);
+        element.scrollTop = element.scrollHeight;
+      }
+    }, 0)
   }
 
   getRemovedTakeOffItem(item: EstimateTakeOffItem) {
@@ -341,7 +407,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   onKeyDownSelectedTakeOffItems(event: KeyboardEvent, index: number) {
     if (event.keyCode === Key.Up) {
       if (index > 0) {
-        let element = this.takeOffList[index - 1].divTakeOffItem;
+        let element = this.takeOffList[index - 1].divElement;
 
         if (element) {
           element.nativeElement.focus();
@@ -350,13 +416,19 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (index < this.takeOffList.length) {
-        let element = this.takeOffList[index + 1].divTakeOffItem;
+      if (this.takeOffList && index < this.takeOffList.length) {
+        let element = this.takeOffList[index + 1].divElement;
 
         if (element) {
           element.nativeElement.focus();
         }
       }
+    }
+  }
+
+  onAddTakeOffItems(event){
+    if(this.takeOffList && this.takeOffList.length > 0){
+      this.okClicked.emit(this.takeOffList);
     }
   }
 }

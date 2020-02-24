@@ -29,7 +29,7 @@
   display: inline-block;
 }
 
-::ng-deep .cancel-continue-btn .dx-button-content {
+:host ::ng-deep .cancel-continue-btn .dx-button-content {
   color: #363545;
   font-family: $primary-font;
   font-size: 14px;
@@ -164,7 +164,7 @@
   padding: 0;
 }
 
-::ng-deep .dx-popup-content {
+:host ::ng-deep .dx-popup-content {
   padding: 0px 24px 0px 24px;
 }
 
