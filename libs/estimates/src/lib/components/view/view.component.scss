@@ -180,6 +180,7 @@
 
 .estimate-name {
     word-break: break-word;
+    float: left;
 }
 
 .estimate-item-footer {
@@ -251,4 +252,11 @@ i.clickable {
     & .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-vertical.dx-scrollbar-hoverable {
         right: -20px;
     }
+}
+
+::ng-deep #estimate-card{
+    .dropdown{
+        position: absolute;
+        right: 12px;
+    }    
 }

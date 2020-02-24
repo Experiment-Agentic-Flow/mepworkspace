@@ -1,0 +1,20 @@
+<div id="edit-status">
+  <div class="dx-field">
+    <div class="dx-field-label status-label">Status:</div>
+    <div class="dx-field-value status-value">
+      <dx-select-box
+        id="statusSelectBox"
+        [dataSource]="statusList"
+        [value]="statusList[0].localisedStatus"
+        displayExpr="localisedStatus"
+        valueExpr="status" 
+      >
+        <div *dxTemplate="let data of 'item'">
+          <div class="custom-status">            
+              {{ data.localisedStatus }}            
+          </div>
+        </div>
+      </dx-select-box>
+    </div>
+  </div>
+</div>
