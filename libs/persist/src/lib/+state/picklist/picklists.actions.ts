@@ -1,8 +1,6 @@
 import { Action } from '@ngrx/store';
 import { SystemSetupViewModel, PickListSetupViewModel } from './picklists.reducer';
-import { PricingViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffPartView } from '../../ticksheet/models/takeoffPart.model';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
+import { PricingViewModel, CustomSizeData, TakeoffPartView, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 
 export enum PicklistsActionTypes {
   LoadPicklists = '[Picklists] Load Picklists',

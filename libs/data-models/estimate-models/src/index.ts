@@ -21,4 +21,9 @@ export * from './lib/models/item/manufacturer.model';
 export * from './lib/models/item/picklist.model';
 export * from './lib/models/item/pricingview-model';
 
-
+export * from './lib/models/ticksheet/takeoffPart.model';
+export * from './lib/models/ticksheet/newitem-model';
+export * from './lib/models/ticksheet/catalog';
+export * from './lib/models/ticksheet/flatConfigMaterial.model';
+export * from './lib/models/ticksheet/flatSystem.model';
+export * from './lib/models/ticksheet/custombditem-model';

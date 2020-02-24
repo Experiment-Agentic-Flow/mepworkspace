@@ -17,18 +17,13 @@ import { takeWhile, map, withLatestFrom, switchMap } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 import {
   EstimatesFacade,
-  TakeoffPartView,
   PicklistsFacade,
-  FlatSystemsView,
   AuditTrailRecord,
-  CreateJobItemModel,
   TakeoffFacade,
-  LicenseFacade,
-  Catalog
+  LicenseFacade
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
-import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -38,7 +33,8 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
-import { PricingViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
+import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, 
+  CustomSizeViewModel, CreateJobItemModel, Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff-ticksheet',
