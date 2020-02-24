@@ -145,6 +145,7 @@ describe('ProductSelectorShellComponent', () => {
     spyOn(component as any, 'setPrimaryButtonText');
     spyOn(component as any, 'setTrimbleId');
     spyOn(component as any, 'setError');
+    spyOn(component as any, 'tryDispatchEditTrimbleId');
     spyOn((component as any).productStore, 'dispatch');
 
     component.ngOnInit();
@@ -153,7 +154,9 @@ describe('ProductSelectorShellComponent', () => {
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).tryDispatchEditTrimbleId).toHaveBeenCalledTimes(
+      1
+    );
   });
 
   using
