@@ -25,7 +25,7 @@ h4 {
     font-size: 14px;
 }
 
-::ng-deep .dx-user-name-cell {
+:host ::ng-deep .dx-user-name-cell {
     text-overflow: ellipsis;
     overflow: hidden;
   }

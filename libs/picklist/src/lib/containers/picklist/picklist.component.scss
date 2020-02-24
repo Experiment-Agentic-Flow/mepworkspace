@@ -152,6 +152,6 @@
   }
 }
 
-::ng-deep #systemsList mep-system-update .click-drag-area div.items-list-item {
+:host ::ng-deep #systemsList mep-system-update .click-drag-area div.items-list-item {
   display: none;
 }

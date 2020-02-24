@@ -1,6 +1,6 @@
 @import "../../../../../../apps/hcui/src/styles/colors";
 
-::ng-deep #btnAddSubContractorGroup {
+:host ::ng-deep #btnAddSubContractorGroup {
   border-radius: 8px;
   border: 1px dashed #D0D0D7;
   padding: 20px;

@@ -246,7 +246,7 @@ export class SystemLevelTablePage {
     await browser.sleep(5000);
   };
 
-  public async retrieveListOfOnlineWBSTables(): Promise<string[]> {
+  public async getListOfOnlineWBSTables(): Promise<string[]> {
     await this.onlineWBSTableNames.each(async (onlineWBSTable) => {
       await onlineWBSTable.getText().then(async (text) => {
         await SLTGlobals.onlineWBSTables.push(text.toLocaleUpperCase());

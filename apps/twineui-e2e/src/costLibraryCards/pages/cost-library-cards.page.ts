@@ -28,6 +28,7 @@ export class CostLibraryCardsPage {
   clDeleteConfModalCancelButton = element(by.id("cancel-costLibraryDeleteConfirmModalButton"));
   costLibraryStatusIndicator = element.all(by.css("div[id='toggleTile'] div[id='status-indicator']"));
   ownerNameOnCLCards = element.all(by.id("new-cost-libraries-card-owner-info"));
+  onlineCostLibraries = element.all(by.xpath("//div[@class='triangle-topright-green']/parent::div/parent::div/following-sibling::div[@id='cost-library-container-info']/child::div/child::div[@id='cost-library-card-name']"))
 
   public async getCLCardsCount(): Promise<number> {
     return await this.costLibraryCards.count();
@@ -73,7 +74,7 @@ export class CostLibraryCardsPage {
     } catch (error) {
 
     }
-    await browser.sleep(3000);
+    await browser.sleep(2000);
   };
 
   public async clickCLMoreDeleteOption(indexNumber: number) {
@@ -89,7 +90,7 @@ export class CostLibraryCardsPage {
     } catch (error) {
 
     }
-    await browser.sleep(3000);
+    await browser.sleep(2000);
   };
 
   public async clickCLMoreDelete(): Promise<void> {
@@ -264,4 +265,14 @@ export class CostLibraryCardsPage {
       }
     });
   };
+
+  public async getListOfOnlineLibraries(): Promise<string[]> {
+    await this.onlineCostLibraries.each(async (onlineLibrary) => {
+      await onlineLibrary.getText().then(async (text) => {
+        await CLCardsGlobals.onlineLibraries.push(text.toLocaleUpperCase());
+      });
+    });
+    await CLCardsGlobals.onlineLibraries.sort();
+    return await CLCardsGlobals.onlineLibraries;
+  }
 }
