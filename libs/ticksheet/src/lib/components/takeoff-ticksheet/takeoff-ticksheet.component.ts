@@ -60,6 +60,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() calculatedScale: Scale;
   @Input() showTakeoffInstructions: boolean;
   @Input() showScaleInstructions: boolean;
+  @Input() selectedEstimateId: string;
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
@@ -1131,8 +1132,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       // items and sizes need to be cleared
       this.picklistFacade.resetSelectedPicklist();
     }
-    options.drawingName = this.activeDrawing.name;
-    this.takeoffFacade.startRun(this.activeDrawing.id, this.activeDrawing.estimateId, options);
+    let drawingInfo = {name: "No Drawing", id: this.selectedEstimateId, estimateId: this.selectedEstimateId};
+    if(this.activeDrawing)
+    {
+      drawingInfo = this.activeDrawing;
+    }
+
+    options.drawingName = drawingInfo.name;
+    this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, options);
   }
 
   addNewTakeoffSystemChanged(event) {
@@ -1258,7 +1265,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   endNewTakeoff(event) {
-    event.drawingId = this.activeDrawing.id;
+    event.drawingId = this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId;
     this.takeoffFacade.endNewRun(true, event);
   }
 
