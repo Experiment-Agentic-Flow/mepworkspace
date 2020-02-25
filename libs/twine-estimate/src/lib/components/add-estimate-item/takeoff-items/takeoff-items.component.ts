@@ -67,7 +67,7 @@ export class TakeoffItemsComponent implements OnInit {
     return true;
   }
 
-  onItemRowFocus(event: FocusEvent) {
+  onItemRowFocus() {
     this.item.isRowSelected = true;
 
     setTimeout(() => {
