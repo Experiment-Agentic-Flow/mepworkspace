@@ -78,6 +78,7 @@ import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
 import { TakeoffTicksheetfStateService } from './module-services/takeoff-ticksheet-state.service';
 import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ticksheet';
+import { ItemManagerModule } from '@hcworkspace/item-manager';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -117,6 +118,7 @@ import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ti
     TakeoffModule,
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
+    ItemManagerModule,
     TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
