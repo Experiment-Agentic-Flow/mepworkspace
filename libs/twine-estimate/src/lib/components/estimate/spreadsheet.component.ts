@@ -1,8 +1,9 @@
-import { Component, ElementRef, ViewChild } from "@angular/core";
+import { Component, ElementRef, Input, ViewChild } from "@angular/core";
 import { ViewState } from "./view/ViewState";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs } from "wijmo/wijmo.grid";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
+import { EstimateItem } from "./estimate.component";
 
 // = Old TWINE's SpreadsheetComponent
 // TODO: Happy copying + UT
@@ -18,6 +19,33 @@ export class SpreadsheetComponent {
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
   private _gridWrapper: FlexGridUpdatableWrapper;
+
+  private flexGrid: FlexGrid;
+  columns: any[] = [];
+  @Input() set data(value: EstimateItem[]) {
+    if (value && this.flexGrid) {
+      // From FlexGridUpdatableWrapper
+      this.flexGrid.rows.beginUpdate();
+      this.flexGrid.rows.clear();
+
+      value.forEach(val => {
+        const row = new Row();
+        row.dataItem = val;
+        this.flexGrid.rows.push(row);
+      });
+      this.flexGrid.rows.endUpdate();
+
+      this.flexGrid.columnFooters.rows.beginUpdate();
+      this.flexGrid.columnFooters.rows.clear();
+
+      const item = new EstimateItem();
+      item.ItemDescription = "Total";
+      const row = new Row(item);
+      this.flexGrid.columnFooters.rows.push(row);
+
+      this.flexGrid.columnFooters.rows.endUpdate();
+    }
+  }
   
   constructor(private _viewState: ViewState) {
   }
@@ -30,6 +58,7 @@ export class SpreadsheetComponent {
   }
 
   initialize(flexGrid: FlexGrid) {
+    this.flexGrid = flexGrid;
     flexGrid.columnFooters.rows.defaultSize = 30;
 
     // TODO: this should probably be in the FlexGridUpdatableWrapper
@@ -47,6 +76,47 @@ export class SpreadsheetComponent {
 
     this._viewState.initialize(this._gridWrapper);
 
+    this.columns = [
+      {header: "Item Description", binding: "ItemDescription", hovering: false},
+      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false},
+      {header: "Unit", binding: "Unit", hovering: false},
+      {header: "Labor Hours", binding: "LaborHours", hovering: false},
+      {header: "Labor Total", binding: "LaborTotal", hovering: false},
+      {header: "Material Price", binding: "MaterialPrice", hovering: false},
+      {header: "Material Total", binding: "MaterialTotal", hovering: false}
+    ];
+
     // TODO: Copy more
+  }
+
+  // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
+  // we are using angular.  So from that perspective, the binding couild be anything, actually.  "1", "2", "3", "4" if you wanted.
+  // It is up to the ViewRec to resolve it to actual data in getFieldValue().  Not our business how it does that.
+  // For EstimatingEntities, getFieldValue expects dotted propety notation.
+  bindingResolver(item: any, binding: string) {
+    let fieldName = binding;
+
+    if (item == null)// || item.getFieldValue == null
+        return undefined;
+
+    let value = item[fieldName]
+    //item.getFieldValue(fieldName)
+    ;
+    return value;
+  }
+
+  onMouseEnterColumnHeader(fieldName: string) {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    col.hovering = true;
+  }
+
+  onMouseLeaveColumnHeader(fieldName: string) {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    col.hovering = false;
+  }
+
+  isHovering(fieldName: string): boolean {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    return col.hovering;
   }
 }
