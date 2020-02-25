@@ -1320,10 +1320,7 @@
             "polyfills": "apps/prodesign/src/polyfills.ts",
             "tsConfig": "apps/prodesign/tsconfig.app.json",
             "aot": false,
-            "assets": [
-              "apps/prodesign/src/favicon.ico",
-              "apps/prodesign/src/assets"
-            ],
+            "assets": ["apps/prodesign/src/favicon.ico", "apps/prodesign/src/assets"],
             "styles": [
               "apps/prodesign/src/styles.scss",
               "./node_modules/@trimbleinc/modus-framework/dist/modus.min.css"
@@ -1411,14 +1408,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/prodesign/tsconfig.app.json",
-              "apps/prodesign/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/prodesign/**"
-            ]
+            "tsConfig": ["apps/prodesign/tsconfig.app.json", "apps/prodesign/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/prodesign/**"]
           }
         },
         "test": {
@@ -1455,10 +1446,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/prodesign-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/prodesign-e2e/**"
-            ]
+            "exclude": ["**/node_modules/**", "!apps/prodesign-e2e/**"]
           }
         }
       }
@@ -1476,10 +1464,7 @@
               "libs/designsuite-libraries/tsconfig.lib.json",
               "libs/designsuite-libraries/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/designsuite-libraries/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/designsuite-libraries/**"]
           }
         },
         "test": {
@@ -1496,6 +1481,30 @@
           "styleext": "scss"
         }
       }
+    },
+    "item-manager": {
+      "projectType": "library",
+      "root": "libs/item-manager",
+      "sourceRoot": "libs/item-manager/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/item-manager/tsconfig.lib.json", "libs/item-manager/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/item-manager/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/item-manager/src/test.ts",
+            "tsConfig": "libs/item-manager/tsconfig.spec.json",
+            "karmaConfig": "libs/item-manager/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {}
     }
   },
   "cli": {

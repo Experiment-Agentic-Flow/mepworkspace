@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/persist';
+import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';
@@ -11,6 +11,7 @@ import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
