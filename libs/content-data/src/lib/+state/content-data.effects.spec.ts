@@ -41,7 +41,8 @@ describe('ContentDataEffects', () => {
     getGridColumns: function() {},
     getItemDetails(id): any {},
     getDataSourceItems: () => {},
-    fetchDataPrice: () => {}
+    fetchDataPrice: () => {},
+    checkForPriceUpdate: () => {}
   };
 
   beforeEach(() => {
@@ -164,7 +165,7 @@ describe('ContentDataEffects', () => {
       const serviceSpy = spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(of(initialPrice));
 
       let resultPrice: any[] = [];
-      subject.fetchPriceForLuckinsItems$.subscribe(result => (resultPrice.push(result)));
+      subject.fetchPriceForLuckinsItems$.subscribe(result => resultPrice.push(result));
 
       expect(resultPrice[0]).toEqual(new PriceForLuckinsItemsLoaded(initialPrice));
       expect(resultPrice.length).toEqual(1);
