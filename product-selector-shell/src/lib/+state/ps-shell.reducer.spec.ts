@@ -830,6 +830,31 @@ describe('PSShell reducer', () => {
         expect(result).toEqual(expectedProducts);
       });
 
+    it('reset filter action', () => {
+      const stateWithSettedFilters = {
+        ...PsShellReducer.initialFiltersState,
+        selectedCategory: 'testCategory',
+        selectedDiameter: 'testDiam',
+        selectedManufacturers: ['testManufacturer1', 'testManufacturer2'],
+        searchedWord: 'test'
+      };
+
+      const expectedResult = {
+        ...PsShellReducer.initialFiltersState,
+        selectedCategory: null,
+        selectedDiameter: null,
+        selectedManufacturers: [],
+        searchedWord: null
+      };
+
+      const result = PsShellReducer.reducerFilters(
+        stateWithSettedFilters,
+        PSActions.resetFilters()
+      );
+
+      expect(result).toEqual(expectedResult);
+    });
+
     it('getTrimbleId()', () => {
       const result = PsShellReducer.getTrimbleId(StateMocks.storeState);
       expect(result).toEqual(StateMocks.storeState.TrimbleId.trimbleId);
