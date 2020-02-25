@@ -2,10 +2,11 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { JobItemComponent } from './job-item.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
-import { PicklistsFacade, PersistConfigService, NewJobItemViewModel } from '@hcworkspace/persist';
+import { PicklistsFacade, PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { NewJobItemViewModel } from '@hcworkspace/data-models/estimate-models';
 
 
 describe('JobItemComponent', () => {
