@@ -27,6 +27,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
   data: EstimateItem[] = [];
   private unsubscribe = new Subject<void>();
   costTypes: EstimateCostType[] = [];
+  estimateviews : string[] = ["All Details View"];
+  selctedEstimateView: string;
 
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
@@ -53,6 +55,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     this.costtypefacade.loadAllCostTypes();
+    this.selctedEstimateView = this.estimateviews[0];
   }
 
   ngOnDestroy() {

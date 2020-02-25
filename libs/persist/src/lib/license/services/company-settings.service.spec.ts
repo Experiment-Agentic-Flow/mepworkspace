@@ -6,7 +6,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { CompanySettings } from '../models/company-settings.model';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 const config: PersistConfig = <any>{};
 

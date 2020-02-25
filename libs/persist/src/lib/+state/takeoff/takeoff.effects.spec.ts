@@ -92,7 +92,7 @@ describe('TakeoffEffects', () => {
 
     it('should work', () => {
       mockToolsService.buildCommand.and.returnValue(of(mockAddRunCommand));
-      actions = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics()) });
+      actions = hot('-a-|', { a: new NewRunUpdated(getMockAuditTrailRecord(), getMockCanvasMetrics(), false) });
       expect(effects.runStarted$).toBeObservable(
         hot('-a-|', { a: new AddTakeoffCanvasCommand(mockAddRunCommand)})
       );
