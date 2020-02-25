@@ -1,5 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
-import { MeasurementSystem, Estimate, PhysicalDrawing, Currency, draft } from './models/estimate';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft } from './models/estimate';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -27,7 +28,7 @@ describe('Estimates Selectors', () => {
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
           currency: Currency.USD,
-          mcaaLaborChosen: false,         
+          mcaaLaborChosen: false,
           region: 'US',
           status: draft
         });
