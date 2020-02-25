@@ -7,7 +7,7 @@
   <div class="col-auto" style="width: calc(100% - 63px);">
     <div name="takeoff-item-row-code-desc" class="row ml-4 align-items-center">
       <div name="takeoff-item-row-code" class="col-3 takeoff-item-text text-truncate">{{item?.code}}</div>
-      <div class="col-9 pl-2" (focus)="onItemRowFocus($event)" tabindex="-1">
+      <div class="col-9 pl-2" (focus)="onItemRowFocus()" tabindex="-1" style="cursor: text;">
         <text-input *ngIf="item?.isRowSelected; else nonSelectedTakeOffRow" [id]="'item-' + item?.id + index"
           [textInput]="item?.descriptionLogic" placeHolder="{{tl('placeHolder')}}" [isCssMedium]="true"
           (focusout)="saveChanges()" [title]="item?.descriptionLogic?.value" [isBubbleErrorToolTip]="true"
