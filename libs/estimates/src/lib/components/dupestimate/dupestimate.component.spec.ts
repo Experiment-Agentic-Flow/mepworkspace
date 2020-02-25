@@ -7,8 +7,8 @@ import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { Currency } from '@hcworkspace/utils-common';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
