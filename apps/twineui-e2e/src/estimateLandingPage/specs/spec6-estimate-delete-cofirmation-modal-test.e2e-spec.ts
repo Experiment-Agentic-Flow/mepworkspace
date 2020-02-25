@@ -3,16 +3,16 @@ import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
-import { UserProfilePage } from "../../userProfile/pages/user-profile.page";
-import { UserProfileGlobals } from "../../globals/user-profile-global";
-const jsonEstimateItemsData = require('../testData/data.json')
+const jsonEstimateItemsData = require('../testData/data.json');
+import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
+import { browser } from "protractor";
+import { EstimateGridPage } from "../../estimateGrid/pages/estimate-grid.page";
 
 const estimateLandingPage = new EstimateLandingPage();
-const userProfilePage = new UserProfilePage();
 const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
+const estimateGridPage = new EstimateGridPage();
 
 describe("Estimate Confirm Delete modal validations", () => {
 
@@ -29,6 +29,7 @@ describe("Estimate Confirm Delete modal validations", () => {
   });
 
   it("Test01 - Clicking the more-delete option should display the confirmation modal", async () => {
+    await browser.sleep(2000);
     await estimateLandingPage.clickEstimateMoreButton(0);
     await estimateLandingPage.clickEstimateMoreDeleteOption(0);
     expect(await estimateLandingPage.isEstimateDeleteConfModalDisplayed()).toBe(true);
@@ -39,7 +40,7 @@ describe("Estimate Confirm Delete modal validations", () => {
   });
 
   it("Test03 - Verify the description of Confirm Delete Estimate dialog box", async () => {
-    expect(await estimateLandingPage.getConfirmDeleteESTDialogDescription()).toBe(jsonEstimateItemsData.confirmDeleteCL.description);
+    expect(await estimateLandingPage.getConfirmDeleteESTDialogDescription()).toBe(jsonEstimateItemsData.confirmDeleteCL.description1 + EstimateCreationGlobals.estimateName + jsonEstimateItemsData.confirmDeleteCL.description2 );
   });
 
   it("Test04 - Verify the type delete text input label on the Confirm Delete Estimate dialog box", async () => {

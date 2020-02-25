@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { PicklistsPartialState, SystemSetupViewModel } from './picklists.reducer';
 import {
   LoadPicklists, CreateSystem, DeleteSystem, LoadFlatSystems, TakeoffPicklistSelected, LoadPickListParts, TakeoffItemSelected,
-  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, InitializeSize, StartSpinnerForGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
+  CreateNewBDItem, ResetSelectedPicklist, UnloadPricing, ItemSizeSelected, ItemCustomSize, LoadPicklistsForTenant, CreateNewJobItem, ResetSelectedSize as ResetSelectedSize, StartGettingPricing, SelectedItemPriceLoaded, SetItemSizeList
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
@@ -94,8 +94,8 @@ export class PicklistsFacade {
     this.store.dispatch(new ItemSizeSelected(size, key));
   }
 
-  intializeSize(size: string){
-    this.store.dispatch(new InitializeSize(size))
+  resetSelectedSize(){
+    this.store.dispatch(new ResetSelectedSize())
   }
 
   addCustomSize(size: CustomSizeData) {
@@ -110,7 +110,7 @@ export class PicklistsFacade {
     this.store.dispatch(new SetItemSizeList(id) ) ;
   }
 
-  startSpinnerForGettingPricing() {
-    this.store.dispatch(new StartSpinnerForGettingPricing());
+  startGettingPricing() {
+    this.store.dispatch(new StartGettingPricing());
   }
 }
