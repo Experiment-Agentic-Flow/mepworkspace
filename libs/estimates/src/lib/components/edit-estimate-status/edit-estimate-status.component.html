@@ -5,13 +5,15 @@
       <dx-select-box
         id="statusSelectBox"
         [dataSource]="statusList"
-        [value]="statusList[0].localisedStatus"
+        [value]="currentStatus"
+        (onValueChanged)="onStatusChanged($event)"
         displayExpr="localisedStatus"
-        valueExpr="status" 
+        valueExpr="status"
+
       >
         <div *dxTemplate="let data of 'item'">
-          <div class="custom-status">            
-              {{ data.localisedStatus }}            
+          <div class="custom-status">
+              {{ data.localisedStatus }}
           </div>
         </div>
       </dx-select-box>
