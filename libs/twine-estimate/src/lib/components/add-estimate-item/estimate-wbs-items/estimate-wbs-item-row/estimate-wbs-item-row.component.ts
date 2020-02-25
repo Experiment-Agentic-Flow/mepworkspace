@@ -57,7 +57,7 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   getRowBackroundColor() {
-    if(this.wbs.isSelected) {
+    if(this.wbs && this.wbs.isSelected) {
       return '#cfe1ee';  
     }
     else if(this.hovered || this.focused) {
