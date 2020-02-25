@@ -630,12 +630,18 @@ export class DataAccessMsdsService {
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  getOnePage({ url, http, pageToken, pageNumber, headers }): Observable<any> {
+  getOnePage({
+    url,
+    http,
+    pageToken,
+    pageNumber,
+    httpHeaders
+  }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
 
-    return http.get(url, { headers }).pipe(
+    return http.get(url, { headers: httpHeaders }).pipe(
       map((data: any) => {
         const result = {
           data: data.data,
