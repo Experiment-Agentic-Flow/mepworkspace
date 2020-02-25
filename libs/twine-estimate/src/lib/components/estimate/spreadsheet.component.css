@@ -1,0 +1,39 @@
+/* Column header */
+.headerText {
+	font-family: "Open Sans";
+	font-size: 12px;
+	font-weight: 600;
+    /* Adjust when font changes and height increases */
+    height: 36px;
+    text-align: center; 
+    white-space: normal;
+    word-wrap: break-word;
+}
+
+/* TODO: Use BaseDropdown.css */
+.more-button {
+    border: none;
+    background-color: inherit;
+}
+
+.more-icon, .more-icon-disabled {
+    width: 24px;
+    height: 24px;
+}
+
+.more-icon {
+    color: #6A6976;
+}
+
+.more-icon-disabled {
+    color: #C5C5C5;
+}
+
+/* TODO: Roll back when icons fixed */
+::ng-deep .more-icon svg g use {
+    fill: currentColor;
+}
+
+::ng-deep .more-icon-disabled svg g use {
+    fill: currentColor;
+}
