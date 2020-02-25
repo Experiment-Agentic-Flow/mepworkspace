@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatIconModule } from "@angular/material/icon";
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -12,6 +13,7 @@ describe('EstimateComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [
+        MatIconModule,
         TranslocoModule,
         TranslocoLocaleModule.init(),
         WjGridModule,
