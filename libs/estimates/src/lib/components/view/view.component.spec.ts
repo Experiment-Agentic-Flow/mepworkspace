@@ -1,6 +1,5 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -15,8 +14,9 @@ import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, Currency, draft } from '@hcworkspace/data-models/estimate-models';
+import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
 
 
 @Component({ selector: 'mep-newestimate', template: '' })

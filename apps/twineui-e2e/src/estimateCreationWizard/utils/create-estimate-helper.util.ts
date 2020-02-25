@@ -2,10 +2,12 @@ import { EstimateCreationPage } from "../pages/estimate-creation.page";
 import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-landing-page.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
+import { EstimateGridPage } from "../../estimateGrid/pages/estimate-grid.page";
 
 const estimateCreationPage = new EstimateCreationPage();
 const estimateLandingPage = new EstimateLandingPage();
 const leftNavigationPage = new LeftNavigationPage();
+const estimateGridPage = new EstimateGridPage();
 
 export class CreateEstimateUtil {
 
@@ -13,6 +15,7 @@ export class CreateEstimateUtil {
     await estimateLandingPage.clickCreateEstimateButton();
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
+    await estimateGridPage.clickWijimoLicenseCloseButton();
     await leftNavigationPage.selectEstimatesFromLeftNav();
   };
 

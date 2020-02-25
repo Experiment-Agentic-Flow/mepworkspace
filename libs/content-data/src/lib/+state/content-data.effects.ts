@@ -20,7 +20,6 @@ import {
 import { map, switchMap, catchError, take } from 'rxjs/operators';
 import { ContentDataService } from '../services/content-data.service';
 import { of } from 'rxjs';
-import { Store } from '@ngrx/store';
 @Injectable()
 export class ContentDataEffects {
   @Effect()
@@ -96,6 +95,7 @@ export class ContentDataEffects {
         this.contentDataService.fetchDataPrice(action.payload).pipe(
           take(1),
           map(data => {
+            console.log('Luckins price fetched');
             return new PriceForLuckinsItemsLoaded(data);
           }),
           catchError(error => of(new ContentDataLoadError(error)))
@@ -103,9 +103,5 @@ export class ContentDataEffects {
       )
     )
   );
-
-  constructor(
-    private actions$: Actions,
-    private contentDataService: ContentDataService
-  ) {}
+  constructor(private actions$: Actions, private contentDataService: ContentDataService) {}
 }
