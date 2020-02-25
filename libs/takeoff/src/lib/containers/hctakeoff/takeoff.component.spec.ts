@@ -1,4 +1,4 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -40,6 +40,8 @@ import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '@hcworkspace/takeoff';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -81,6 +83,7 @@ describe('TakeoffComponent', () => {
   let contentDataServiceStub: ContentDataService;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
+  let takeoffStateServiceStub: StateService;
 
 
   const mockCommand: CanvasCommand = {
@@ -312,7 +315,11 @@ describe('TakeoffComponent', () => {
     },
     getActiveLang() {},
     langChanges$: of()
-  }
+  };
+
+  takeoffStateServiceStub = <any>{
+    isUkLicense$: of(false)
+  };
 
   beforeEach(async(() => {
 
@@ -379,7 +386,8 @@ describe('TakeoffComponent', () => {
         { provide: TicksheetService, useFactory: () => ticksheetStub},
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     }).compileComponents();
   // store = TestBed.get(Store);
