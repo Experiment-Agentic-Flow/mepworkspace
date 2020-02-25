@@ -2,9 +2,12 @@ import { Component, ElementRef, Input, ViewChild } from "@angular/core";
 import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
 import { Menu } from "wijmo/wijmo.input";
 
+import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
+import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
 import { ViewState } from "./view/ViewState";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 import { EstimateItem } from "./estimate.component";
+import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 
 // = Old TWINE's SpreadsheetComponent
 // TODO: Happy copying + UT
@@ -20,6 +23,8 @@ export class SpreadsheetComponent {
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
   private _gridWrapper: FlexGridUpdatableWrapper;
+  private menu: TwineContextMenu;
+  //public commandExecuter: SpreadsheetCommandExecuter;
 
   private flexGrid: FlexGrid;
   columns: any[] = [];
@@ -48,14 +53,24 @@ export class SpreadsheetComponent {
     }
   }
   
-  constructor(private _viewState: ViewState) {
+  constructor(private _viewState: ViewState,
+    private _commandRouter: CommandRouter,
+    private _commandInfo: CommandInfo) {
+
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    // TODO: Call this or equivalent to set menu labels
+    //this._commandInfo.createEntries();
   }
 
   ngAfterViewInit(): void {
     /*if (this.insertColumnMenu == null)
         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
-    this.insertColumnMenu.spreadsheetComponent = this;
-    this.menu.createItems();*/
+    this.insertColumnMenu.spreadsheetComponent = this;*/
+    this.menu.createItems();
+  }
+
+  get menuItems(): Array<ContextMenuCommand> {
+    return this.menu.items;
   }
 
   initialize(flexGrid: FlexGrid) {
@@ -88,6 +103,12 @@ export class SpreadsheetComponent {
     ];
 
     // TODO: Copy more
+
+    /*if (this._commandRouter) {
+      this._commandRouter.addCommandExecuter(this.commandExecuter);
+    }*/
+            
+    this.menu.setupGrid(this._gridWrapper);
   }
 
   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
@@ -123,6 +144,10 @@ export class SpreadsheetComponent {
 
   // Context menu
   menuInit(sender: Menu) {
-    //this.menu.initialize(sender);
+    this.menu.initialize(sender);
+  }
+
+  menuItemClicked(sender: Menu) {
+    this.menu.itemClicked(sender);
   }
 }
