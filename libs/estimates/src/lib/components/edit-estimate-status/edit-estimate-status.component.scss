@@ -18,22 +18,34 @@
   }
   #statusSelectBox {
     border: none !important;
-    .dx-texteditor-container{
+    .dx-texteditor-container {
       width: 55% !important;
+      .dx-texteditor-input {
+        color: #363545;
+        font-weight: bold;
+        padding-left: 0px !important;
+        padding-bottom: 10px !important;
+      }
     }
-    .dx-texteditor-input {
-      color: #363545;
-      font-weight: bold;
-      padding-left: 0px !important;
-      padding-bottom: 10px !important;
-    }
+  }
+  .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
+  .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
+    background-color: transparent !important;
+    border-color: transparent;
+  }
+  .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon,
+  .dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon {
+    background-color: transparent;
   }
 }
 ::ng-deep .dx-item.dx-list-item {
   .custom-status {
-    height: 19px;
+    height: 18px;
     color: #0b0a12;
     font-family: 'Open Sans';
     font-size: 14px;
   }
+}
+::ng-deep .custom-status-dropdown {
+  padding: 6px 9px 6px 9px;
 }

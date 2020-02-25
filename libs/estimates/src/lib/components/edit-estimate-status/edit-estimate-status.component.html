@@ -9,7 +9,7 @@
         displayExpr="localisedStatus"
         valueExpr="status" 
       >
-        <div *dxTemplate="let data of 'item'">
+        <div *dxTemplate="let data of 'item'" class="custom-status-dropdown"> 
           <div class="custom-status">            
               {{ data.localisedStatus }}            
           </div>
