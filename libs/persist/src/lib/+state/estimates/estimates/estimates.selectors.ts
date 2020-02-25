@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
-import { MeasurementSystem, Estimate } from './models/estimate';
+import { MeasurementSystem, Estimate } from '@hcworkspace/data-models/estimate-models';
 
 // Lookup the 'Estimates' feature state managed by NgRx
 const getEstimatesState = createFeatureSelector<EstimatesState>('estimates');

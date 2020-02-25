@@ -1,10 +1,12 @@
-import { Region } from '../../+state/license/customer.reducer';
 
 export class CompanySettings {
   region: Region;
   tenant: string;
   regionSettings: RegionalSettings;
 }
+
+export type Region = 'UK' | 'US' | 'CA';
+export type RegionRecord =  Record<Region, string>;
 
 export class RegionalSettings {}
 

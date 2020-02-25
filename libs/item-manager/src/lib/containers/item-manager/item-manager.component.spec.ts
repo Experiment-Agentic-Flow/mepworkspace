@@ -1,5 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { NavigationPaneComponent } from '../.././components/navigation-pane/navigation-pane.component';
+import { ItemListComponent } from '../.././components/item-list/item-list.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ItemManagerComponent } from './item-manager.component';
 
 describe('ItemManagerComponent', () => {
@@ -8,7 +11,11 @@ describe('ItemManagerComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ItemManagerComponent ]
+      imports:[TranslocoTestingModule, UiCommonModule],
+      declarations: [ ItemManagerComponent,
+        NavigationPaneComponent,
+        ItemListComponent
+      ]
     })
     .compileComponents();
   }));

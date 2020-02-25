@@ -15,6 +15,7 @@ import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-detached-ticksheet',
@@ -35,6 +36,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
   currency: string;
+  isUkLicense: boolean;
 
   showTakeoffInstructions$ = this.ticksheetService.showTakeoffInstructions$();
   showScaleInstructions$ = this.ticksheetService.showScaleInstructions$(false);
@@ -54,7 +56,8 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private router: Router,
     private ticksheetService: TicksheetService,
-    private picklistFacade: PicklistsFacade
+    private picklistFacade: PicklistsFacade,
+    private takeoffStateService: StateService
   ) {
     this.activeDrawing$ = combineLatest([
       this.drawingsFacade.selectedDrawing$,
@@ -85,6 +88,10 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
 
     this.streamDrawingSelected();
     this.streamAuditTrail();
+
+    this.takeoffStateService.isUkLicense$.pipe(
+      take(1)
+    ).subscribe(result => this.isUkLicense = result);
   }
 
   private streamDrawingSelected() {
@@ -160,7 +167,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {

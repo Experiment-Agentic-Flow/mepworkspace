@@ -1,9 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepCustomerComponent } from './mep-customer.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import {  Customer } from './../models/customer-model';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
 import { of } from 'rxjs';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 describe('MepCustomerComponent', () => {
   let component: MepCustomerComponent;

@@ -1,8 +1,8 @@
 import { MepLicenseApi } from './../publicapi/MepLicenseApi'
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Customer } from './../models/customer-model'
 import { takeWhile, filter, first } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-mep-customer',
