@@ -7,10 +7,9 @@ import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
 import moment = require('moment');
-import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft } from '@hcworkspace/data-models/estimate-models';
-import { AuthState, EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-newestimate',

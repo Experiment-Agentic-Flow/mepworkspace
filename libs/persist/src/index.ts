@@ -64,6 +64,4 @@ export * from './lib/+state/picklist/picklists.effects';
 export * from './lib/+state/takeoff/services/takeoff-resolver.service';
 
 export * from './lib/authenticate/services/credential.service';
-export * from './lib/authenticate/model/sessionToken.model';
-
 
