@@ -15,7 +15,7 @@
         [disabled]="isDisabled" [isBubbleErrorToolTip]="true">
       </text-input>
     </div>
-    <div class="col-4" style="width: 360px; max-width: 380px;">
+    <div class="col-4" style="width: 360px; ">
       <div id="cost-types" style="cursor: pointer; padding: 1px; padding-right:20px"
         [ngClass]="isDisabled?'disabledExistingRows':'enabledExistingDiv'">
         <bs-combo-box #bsComboBoxCostType [id]="'costtype-' + costType?.costType?.id" [itemsSource]="costTypesTemplates"
