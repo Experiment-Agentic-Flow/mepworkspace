@@ -1,9 +1,22 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
   <div class="col row-header">
-    <div class="row">
-      <div id="estimate-add-item-button" class="col p-4">
+    <div class="row h-100 align-items-center" style="border: 0.5px solid #E2E2E7;">
+      <div class="col-auto dropdown ml-4" style="width:200px;">
+        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" [selectedValue]="selctedEstimateView"
+          height="43px" width="100%" menuWidth="100%" menuHeight="auto" fontIcon="true"
+          fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
+          isCssNoBorder="true">
+        </hcworkspace-bscomponent-combobox>
+      </div>
+      <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
         <primary-button text="+ {{tl('addItems') | uppercase}}" [rightIcon]="false" isButtonMedium="true" height="2.5em"
           (onButton)="showEstimateAddItemPopup()"></primary-button>
+      </div>
+      <div class="col-auto pl-4 pr-3" style="font-size:24px">
+        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;"></i>
+      </div>
+      <div class="col-auto" style="font-size:24px">
+        <i ngClass="ticons ticons-filter" style="line-height: inherit !important; color: #6A6976;"></i>
       </div>
     </div>
 
@@ -17,15 +30,21 @@
       <div class="col">
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [allowResizing]="'Both'" [itemsSource]="data" [allowMerging]="'All'"
-          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initialize(flex)">
-          <wj-flex-grid-column [header]="'EstimateItems'" [visible]="false" [width]="'*'" [isReadOnly]="true" [allowDragging]="false"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'ItemDescription'" [header]="'Item Description'" [isReadOnly]="true" [width]="'20*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'TakeoffQuantity'" [header]="'Takeoff Quantity'" [width]="'10*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'Unit'" [header]="'Unit'" [isReadOnly]="true" [width]="'10*'"></wj-flex-grid-column>
+          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()">
+          <wj-flex-grid-column [header]="'EstimateItems'" [visible]="false" [width]="'*'" [isReadOnly]="true"
+            [allowDragging]="false"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'ItemDescription'" [header]="'Item Description'" [isReadOnly]="true"
+            [width]="'20*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'TakeoffQuantity'" [header]="'Takeoff Quantity'" [width]="'10*'">
+          </wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'Unit'" [header]="'Unit'" [isReadOnly]="true" [width]="'10*'">
+          </wj-flex-grid-column>
           <wj-flex-grid-column [binding]="'LaborHours'" [header]="'Labor Hours'" [width]="'15*'"></wj-flex-grid-column>
           <wj-flex-grid-column [binding]="'LaborTotal'" [header]="'Labor Total'" [width]="'15*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'MaterialPrice'" [header]="'Material Price'" [width]="'15*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'MaterialTotal'" [header]="'Material Total'" [width]="'15*'"></wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'MaterialPrice'" [header]="'Material Price'" [width]="'15*'">
+          </wj-flex-grid-column>
+          <wj-flex-grid-column [binding]="'MaterialTotal'" [header]="'Material Total'" [width]="'15*'">
+          </wj-flex-grid-column>
         </wj-flex-grid>
       </div>
     </div>
