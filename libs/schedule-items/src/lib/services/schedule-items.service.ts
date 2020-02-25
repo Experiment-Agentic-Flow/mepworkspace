@@ -30,11 +30,7 @@ export class ScheduleItemsService {
   }
 
   saveScheduleItem(scheduleItem: ScheduleItem): Observable<ScheduleItem> {
-    const updatedScheduleItem = { ...scheduleItem };
-    if (updatedScheduleItem.id.indexOf('cust_') === -1) {
-      updatedScheduleItem.id = 'cust_' + scheduleItem.id;
-    }
-    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', updatedScheduleItem);
+    return this.httpClient.put<ScheduleItem>(this.config.scheduleItemsURI + '/editscheduleitem', scheduleItem);
   }
 
   saveScheduleItemType(scheduleItemType: ScheduleItemType): Observable<ScheduleItemType> {
@@ -42,9 +38,6 @@ export class ScheduleItemsService {
   }
 
   deleteScheduleItem(scheduleItemId: string): Observable<boolean> {
-    if (scheduleItemId.indexOf('cust_') === -1) {
-      scheduleItemId = 'cust_' + scheduleItemId;
-    }
     return this.httpClient.delete<boolean>(this.config.scheduleItemsURI + '/deletescheduleitem/' + scheduleItemId);
   }
 }

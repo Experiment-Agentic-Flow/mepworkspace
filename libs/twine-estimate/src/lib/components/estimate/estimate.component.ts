@@ -11,6 +11,7 @@ import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
 import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
+import { FlexGrid, Row } from "wijmo/wijmo.grid";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -57,6 +58,16 @@ export class EstimateComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+  }
+
+  // It's mainly for demo since Dan is "resurrecting" old TWINE spreadsheet code...
+  initialize(flexGrid: FlexGrid) {
+    const item = new EstimateItem();
+    item.ItemDescription = "Total";
+    const row = new Row(item);
+    // It accepts EstimateItem only and freezes footer row on bottom
+    // TODO: Other data type or customize cells to display
+    flexGrid.columnFooters.rows.push(row);
   }
 
   showEstimateAddItemPopup() {
