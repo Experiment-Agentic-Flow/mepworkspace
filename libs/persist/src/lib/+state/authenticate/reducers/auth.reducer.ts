@@ -1,32 +1,8 @@
 import * as AuthActions from '../actions/actions';
-import { SessionToken, McaaAuthDetails } from '@hcworkspace/mepauthenticate';
-
-export const AUTH_FEATURE_KEY = 'auth';
-
-export interface AuthState {
-  token: SessionToken | null;
-  accessToken: string;
-  accessTokenExpiration: Date | null;
-  authenticated: boolean;
-  sessionAcquired: boolean;
-  mcaaAuthDetails: McaaAuthDetails | null;
-}
-
-export const initialState: AuthState = {
-  accessToken: null,
-  accessTokenExpiration: null,
-  token: null,
-  authenticated: false,
-  sessionAcquired: false,
-  mcaaAuthDetails: {
-    mcaaToken: undefined,
-    mcaaLinkDate: undefined,
-    mcaaTokenExpired: undefined
-  }
-};
+import { AuthState, authInitialState } from '@hcworkspace/data-models/estimate-models';
 
 export function authreducer(
-  state = initialState,
+  state = authInitialState,
   action: AuthActions.AuthActionsUnion
 ): AuthState {
   switch (action.type) {
@@ -44,7 +20,7 @@ export function authreducer(
     };
 
     case AuthActions.AuthActionTypes.CLEAR_TOKEN: {
-      return initialState;
+      return authInitialState;
     };
 
     case AuthActions.AuthActionTypes.SessionAcquired: {
