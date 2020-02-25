@@ -11,6 +11,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { using } from 'jasmine-test-cases';
+import { Store } from '@ngrx/store';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
@@ -18,7 +19,6 @@ import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-conf
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
-import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
 import { ProductHelper } from '../product-list/product-helper';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';

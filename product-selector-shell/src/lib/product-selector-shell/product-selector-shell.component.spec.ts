@@ -25,6 +25,7 @@ import {
   ErrorState
 } from '../+state/ps-shell.reducer';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 
 const mockedState = {
   Error: {
@@ -164,9 +165,9 @@ describe('ProductSelectorShellComponent', () => {
         ...mockedState,
         TrimbleId: { trimbleId: returnedTrimbleId }
       });
-      component.currentError = undefined;
+      (component as any).currentError = undefined;
 
-      component.setTrimbleId();
+      (component as any).setTrimbleId();
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
@@ -197,9 +198,9 @@ describe('ProductSelectorShellComponent', () => {
         () => {}
       );
 
-      component.setError();
+      (component as any).setError();
 
-      expect(component.currentError).toEqual(expectedCurrentError);
+      expect((component as any).currentError).toEqual(expectedCurrentError);
       expect(
         window[component.boundObjectName].setErrorCode
       ).toHaveBeenCalledTimes(1);
@@ -218,10 +219,34 @@ describe('ProductSelectorShellComponent', () => {
 
       spyOn((component as any).handlerService, 'toggleWarning');
 
-      component.setError();
+      (component as any).setError();
 
       expect(
         (component as any).handlerService.toggleWarning
       ).toHaveBeenCalledTimes(toggleWarningCalledTimes);
+    });
+
+  using
+    .cases(
+      [null, fromPSShellAction.initializeFilters()],
+      [undefined, fromPSShellAction.initializeFilters()],
+      [
+        'correct_id',
+        fromPSShellAction.loadEditProduct({ trimbleId: 'correct_id' })
+      ]
+    )
+    .it('tryLoadEditProduct', (trimbleIdEditMode, dispatchParameter) => {
+      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(
+        trimbleIdEditMode
+      );
+
+      // this make spyOn on all store
+      spyOn((component as any).productStore, 'dispatch');
+
+      (component as any).tryLoadEditProduct();
+
+      expect((component as any).filterStore.dispatch).toHaveBeenCalledWith(
+        dispatchParameter
+      );
     });
 });
