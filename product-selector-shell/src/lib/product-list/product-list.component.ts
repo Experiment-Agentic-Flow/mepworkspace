@@ -149,10 +149,13 @@ export class ProductListComponent implements OnInit {
       this.editProduct.id
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
+    let preselectRowData = null;
 
-    // get selected row data
-    event.component.selectRowsByIndexes([editProductIndex]);
-    const preselectRowData = event.component.getSelectedRowsData()[0];
+    const items = event.component.getDataSource().items();
+
+    if (items.length > editProductIndex) {
+      preselectRowData = items[editProductIndex];
+    }
 
     if (!preselectedRow || !preselectedRow[0]) {
       return;
