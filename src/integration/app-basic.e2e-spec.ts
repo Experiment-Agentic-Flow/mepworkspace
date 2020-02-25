@@ -17,7 +17,6 @@ describe('Element Selector Basic', async () => {
   const dxStateFocused = 'dx-state-focused';
   const sleepTime = 500;
   const dataPlaceholder = 'data-dx_placeholder';
-  const ariaLabel = 'aria-label';
   const browserWaitHelper = new BrowserWaitHelper();
 
   beforeAll(async () => {
