@@ -3,13 +3,18 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
-import { addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../pages/schedule-items.page";
+import { addMultipleItems } from "../utils/add-edit-delete-schedule-item.util";
+import { AssignSchedulePanePage } from "../../../systems/pages/assign-schedule-items-pane.page";
+import { SystemsPage } from "../../../systems/pages/systems.page";
+import { addSystem } from "../../../systems/utils/add-system-helper.util";
 
-describe('Spec02 - Add new item type tests', () => {
+describe('Spec02 - Item type tests', () => {
   const estimateName = generateUniqueName('ItemTypeTests')
   const estimateSetupPage = new EstimateSetupPage();
   const scheduleItemsPage = new ScheduleItemsPage();
+  const assignSchedulePanePage = new AssignSchedulePanePage();
+  const systemsPage = new SystemsPage();
 
   beforeAll(async (done) => {
     await login();
@@ -51,5 +56,30 @@ describe('Spec02 - Add new item type tests', () => {
     await scheduleItemsPage.selectItemTypeFromDropDownList(4, 'Vertical Inline');
     await scheduleItemsPage.tabToNextCell(4, ScheduleItemsGridColumns.ItemType);
     expect(await scheduleItemsPage.getValueInGridCell(4, ScheduleItemsGridColumns.ItemType)).toEqual('Vertical Inline');
+  })
+
+  it('Test04 ensure that item type is not deleted when an item is deleted', async () => {
+    await scheduleItemsPage.clickDeleteButton(1);
+    expect(await scheduleItemsPage.getNumberOfItemsInItemTypeDropDownList(3)).toEqual(3);
+    expect(await scheduleItemsPage.getAllItemTypes(3)).toEqual([
+      'Vertical Inline',
+      'Inline',
+      'End Suction'
+    ]);
+  })
+
+  it('Test05 ensure that item type is not available for selection in assign schedules pane if there is no item with the item type', async () => {
+    await estimateSetupPage.clickSystemsLink();
+    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline', 'End Suction']);
+    await addSystem('Chilled Water (Return)');
+  })
+
+  it('Test06 ensure that item type stays assigned to a system when the only item with that item type is deleted', async () => {
+    await assignSchedulePanePage.selectScheduleItem('End Suction');
+    await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
+    await estimateSetupPage.clickScheduleItemsLink();
+    await scheduleItemsPage.clickDeleteButton(1);
+    await estimateSetupPage.clickSystemsLink();
+    expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('End Suction');
   })
 })

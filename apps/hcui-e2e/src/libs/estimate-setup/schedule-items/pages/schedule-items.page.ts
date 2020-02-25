@@ -181,4 +181,12 @@ export class ScheduleItemsPage {
   async clickDeleteButton(rowNumber: number): Promise<void> {
     await this.getDeleteButtonForRow(rowNumber).click();
   }
+
+  async isDeleteButtonEnabled(rowNumber: number): Promise<boolean> {
+    return this.getDeleteButtonForRow(rowNumber).isEnabled().then(()=>{
+      return true;
+    },()=>{
+      return false;
+    })
+  }
 }

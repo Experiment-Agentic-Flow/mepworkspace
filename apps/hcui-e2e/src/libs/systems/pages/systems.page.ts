@@ -1,5 +1,6 @@
 import { browser, by, ElementFinder } from "protractor";
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
+import { AssignSchedulePanePage } from "./assign-schedule-items-pane.page";
 
 export enum ItemLists {
     CopperTypeL955Solder = "Copper, Type L, 95/5 Solder",
@@ -35,6 +36,9 @@ export class SystemsPage {
     inputBoxOfSelectedSystem = this.selectedSystem.element(by.tagName('dx-text-box')).element(by.tagName('input'));
     allItemListsInSelectedSystem = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit'));
 
+    allSystemsListToAssignScheduleItem = browser.element(by.id('systemsList')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
+    allSystemsToAssignScheduleItem = this.allSystemsListToAssignScheduleItem.all(by.css('div[class^="dx-item dx-list-item"]'));
+
     newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
     itemListDropDownBox = this.newItemListBox.element(by.id('materialSelector'));
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
@@ -59,6 +63,19 @@ export class SystemsPage {
         }
 
         return itemListsDescriptions;
+    }
+
+    async clickSystemToAddScheduleItem(systemName: string, allItemsSelected: boolean = false): Promise<void> {
+        const assignScheduleItemsPanePage = new AssignSchedulePanePage();
+        
+        await this.allSystemsToAssignScheduleItem.filter(async (systems)=>{
+            const system = await systems.getText();
+            return system.includes(systemName);
+        }).first().element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="click-drag-area"]')).click();
+
+        if(allItemsSelected === true){
+            await browserWaitUntilInvisibilityOf(assignScheduleItemsPanePage.assignSchedulePane, 120000);
+        }
     }
 
     async getItemListDescriptionInEditMode(itemListNumber: number): Promise<string> {
