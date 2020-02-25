@@ -1,6 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
 import { ScheduleItemsListComponent } from './schedule-items-list.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of, ReplaySubject } from 'rxjs';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
@@ -8,7 +8,7 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { StateService } from '../../application-services/state.service';
 import { QuantityType } from '../../models/schedule-item.model';
 
-describe('ScheduleItemsListComponent', () => {
+fdescribe('ScheduleItemsListComponent', () => {
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
@@ -44,6 +44,7 @@ describe('ScheduleItemsListComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ScheduleItemsListComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub },
