@@ -402,6 +402,9 @@
       "estimateName": "Estimate Name",
       "projectSize": "Project Size",
       "untitled": "Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "Provide a brief description..."
     }
   }
 }
