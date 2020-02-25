@@ -18,6 +18,9 @@ describe('EstimateWbsItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
+    component.wbs = new EstimateWbsItem();
+    component.wbs.code = "2000";
+    component.wbs.name = "Concrete Materials";
     fixture.detectChanges();
     component.setWbs = new EstimateWbsItem();
   });

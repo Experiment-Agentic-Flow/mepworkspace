@@ -11,6 +11,8 @@
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
+  "settings": "Instellingen",
+  "filterIcon": "Filter",
   "add": "NL - ADD",
   "app": {
     "signOut": "Afmelden",
@@ -258,8 +260,6 @@
   "costLibrary": {
     "title": "Kostenbibliotheken",
     "addButton": "ITEM TOEVOEGEN",
-    "settings": "Instellingen",
-    "filter": "Filter",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "addButtonTitleWbs": "+ WBS toevoegen",
