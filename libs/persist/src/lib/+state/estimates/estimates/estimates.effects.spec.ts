@@ -14,7 +14,8 @@ import { hot, cold } from '@nrwl/nx/testing';
 import { EstimatesEffects } from './estimates.effects';
 import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService, Estimate } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
+import { Estimate } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
