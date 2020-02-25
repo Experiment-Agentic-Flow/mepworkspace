@@ -19,6 +19,8 @@ import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
   ]
 })
 export class SpreadsheetComponent {
+  // public for test
+  @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   // This is the host within the template.
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
@@ -26,7 +28,6 @@ export class SpreadsheetComponent {
   private menu: TwineContextMenu;
   //public commandExecuter: SpreadsheetCommandExecuter;
 
-  private flexGrid: FlexGrid;
   columns: any[] = [];
   @Input() set data(value: EstimateItem[]) {
     if (value && this.flexGrid) {
@@ -45,6 +46,7 @@ export class SpreadsheetComponent {
       this.flexGrid.columnFooters.rows.clear();
 
       const item = new EstimateItem();
+      // TODO: LOC
       item.ItemDescription = "Total";
       const row = new Row(item);
       this.flexGrid.columnFooters.rows.push(row);
@@ -74,7 +76,6 @@ export class SpreadsheetComponent {
   }
 
   initialize(flexGrid: FlexGrid) {
-    this.flexGrid = flexGrid;
     flexGrid.columnFooters.rows.defaultSize = 30;
 
     // TODO: this should probably be in the FlexGridUpdatableWrapper
