@@ -56,6 +56,15 @@ export class EstimateWbsItemRowComponent implements OnInit {
     }
   }
 
+  getRowBackroundColor() {
+    if(this.wbs.isSelected) {
+      return '#cfe1ee';  
+    }
+    else if(this.hovered || this.focused) {
+      return '#C6E2FF';
+    }
+  }
+
   getPaddingBasedOnLevels(levelNo: number): number {
     let indexLevelNo = levelNo - 1;
     return indexLevelNo * 5;
