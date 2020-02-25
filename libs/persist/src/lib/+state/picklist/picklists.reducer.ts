@@ -241,10 +241,11 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       };
       break;
     }
-    case PicklistsActionTypes.InitializeSize: {
+    case PicklistsActionTypes.ResetSelectedSize: {
         state = {
           ...state,
-          selectedItemSize: action.size
+          selectedItemSize: null,
+          selectedItemSizes: []
       }
       break;
     };
@@ -283,7 +284,7 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       break;
     }
 
-    case PicklistsActionTypes.StartSpinnerForGettingPricing: {
+    case PicklistsActionTypes.StartGettingPricing: {
       state = {
         ...state,
         isGettingPricing: true
