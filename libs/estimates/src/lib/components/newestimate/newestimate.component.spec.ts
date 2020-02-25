@@ -1,5 +1,4 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { EstimatesFacade, PersistConfigService, EstimateViewModel, Estimate, AuthFacade, LicenseFacade, LaborUnits, MeasurementSystem, CustomerFacade, draft } from '@hcworkspace/persist';
 import { async, TestBed } from '@angular/core/testing';
 import { NewestimateComponent } from './newestimate.component';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -10,6 +9,9 @@ import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
+
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {

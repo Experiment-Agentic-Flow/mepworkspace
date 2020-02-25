@@ -41,6 +41,7 @@ import { ManageDrawingsComponent } from './components/manage-drawings/manage-dra
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
@@ -70,7 +71,8 @@ export const drawingRoutes: Route[] = [
     DxDataGridModule,
     StoreModule.forFeature('drawings', drawingsReducer, { initialState: drawingsInitialState }),
     EffectsModule.forFeature([DrawingsEffects]),
-    TranslocoModule
+    TranslocoModule,
+    EstimateModelsModule
   ],
   providers : [
     DrawingsFacade,
