@@ -5,7 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { GeneralExpensePricingModel } from '@hcworkspace/persist';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 class MockRouter {
@@ -24,7 +24,10 @@ describe('FinalgeneralexpenseComponent', () => {
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalgeneralexpenseComponent ],
-      providers: [{provide: Router, useValue: mockRouter }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        {provide: Router, useValue: mockRouter }
+      ]
     })
     .compileComponents();
   }));

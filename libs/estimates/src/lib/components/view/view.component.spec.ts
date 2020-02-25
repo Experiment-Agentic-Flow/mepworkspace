@@ -14,7 +14,7 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Component({ selector: 'mep-newestimate', template: '' })
@@ -97,6 +97,7 @@ describe('ViewComponent', () => {
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},

@@ -4,7 +4,7 @@ import { SubaddquoteComponent } from './subaddquote.component';
 import { CloseoutFacade, SubContractorGroup, SubContractor } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
@@ -32,6 +32,7 @@ describe('SubaddquoteComponent', () => {
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
       declarations: [ SubaddquoteComponent ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]

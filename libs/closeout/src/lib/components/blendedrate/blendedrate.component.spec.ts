@@ -6,7 +6,7 @@ import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade, LaborPayloadModel, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 
@@ -53,6 +53,7 @@ describe('BlendedrateComponent', () => {
         MockComponent(SwitchRateComponent)
        ],
        providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
          { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
          { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
        ],

@@ -8,7 +8,7 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { StateService } from '../../application-services/state.service';
 import { QuantityType } from '../../models/schedule-item.model';
 
-fdescribe('ScheduleItemsListComponent', () => {
+describe('ScheduleItemsListComponent', () => {
 
   beforeEach(async(() => {
     const scheduleItemsFacadeStub = <any>{
