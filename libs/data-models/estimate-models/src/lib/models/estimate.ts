@@ -1,4 +1,5 @@
-import { Region } from "../../../license/customer.reducer";
+import { Region } from "./settings-models/company-settings.model";
+import { PhysicalDrawing } from "./physical-drawing.model";
 import { Currency } from "@hcworkspace/utils-common";
 
 export enum MeasurementSystem {
@@ -15,12 +16,6 @@ export enum LaborUnits {
 export type estimateStatus = 'Draft' | 'Pending' | 'Won' | 'Lost';
 export type statusRecord = Record<estimateStatus,string>;
 export const draft: estimateStatus = 'Draft';
-
-export interface PhysicalDrawing {
-  id: string;
-  name: string;
-  code?: string;
-}
 
 export interface Estimate {
   id: string; //uniqueid

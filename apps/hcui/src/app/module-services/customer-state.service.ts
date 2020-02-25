@@ -1,7 +1,8 @@
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { Customer, CompanySettings, CustomerFacade } from "@hcworkspace/persist";
+import { CustomerFacade } from "@hcworkspace/persist";
 import { StateService } from "@hcworkspace/authenticate";
+import { Customer, CompanySettings } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({ providedIn: 'root' })
 export class CustomerStateService extends StateService {

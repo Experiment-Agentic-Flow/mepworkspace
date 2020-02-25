@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DupestimateComponent } from './dupestimate.component';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
-import { DuplicateEstimateViewModel, EstimatesFacade, PersistConfigService, Estimate, AuthFacade, LaborUnits, LicenseFacade, draft } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
@@ -9,6 +8,9 @@ import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
+
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
