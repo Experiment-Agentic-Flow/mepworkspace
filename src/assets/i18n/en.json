@@ -61,7 +61,7 @@
   },
   "wrongEditComponent": {
     "title": "Properties could not be selected",
-    "message": "The properties you're trying to modify could not be selected.",
+    "message": "The object you’re editing is no longer available. Please try a different selection.",
     "linkMessage": " "
   },
   "generalError": {
