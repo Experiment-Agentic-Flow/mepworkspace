@@ -22,7 +22,7 @@
         </div>
 
         <div class="card-body p-0" id="estimate-card">
-          <div class="estimate-item-footer">           
+          <div class="estimate-item-footer">
               <div class="estimate-name flex-fill" data-test="estimate-name">{{estimate.name}}</div>
               <div class="dropdown">
                 <i class="fas fa-fw fa-ellipsis-v clickable" data-test="estimate-menu" role="button" id="dropdownMenuLink"
@@ -37,7 +37,7 @@
                     {{ t('edit') }}</a>
                 </div>
               </div>
-              <mep-edit-estimate-status></mep-edit-estimate-status>                  
+              <mep-edit-estimate-status [estimateViewModel]="estimate" (estimateStatus)="onStatusChanged($event)"></mep-edit-estimate-status>
           </div>
         </div>
       </div>
