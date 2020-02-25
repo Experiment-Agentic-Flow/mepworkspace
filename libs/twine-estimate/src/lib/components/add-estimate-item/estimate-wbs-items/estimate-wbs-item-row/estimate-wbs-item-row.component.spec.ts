@@ -19,8 +19,10 @@ describe('EstimateWbsItemRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
     component.wbs = new EstimateWbsItem();
+    component.wbs.code = "2000";
+    component.wbs.name = "Concrete Materials";
+    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -87,5 +89,13 @@ describe('EstimateWbsItemRowComponent', () => {
     wbs.levelNo = 7;
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#FBFAFA');
+  });
+
+  it('codeNameSeperator', () => {
+    let wbs = new EstimateWbsItem();
+    wbs.code = '1000';
+    wbs.name = 'Test'
+    component.codeNameSeperator();
+    expect(component.codeNameSeperator).withContext('-');   
   });
 });
