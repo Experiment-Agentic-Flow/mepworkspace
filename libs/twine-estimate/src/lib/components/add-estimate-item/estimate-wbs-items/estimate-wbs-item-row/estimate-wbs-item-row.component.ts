@@ -61,14 +61,6 @@ export class EstimateWbsItemRowComponent implements OnInit {
     return indexLevelNo * 5;
   }
 
-  codeNameSeperator(): string {
-    let indexLevelNo = " - ";
-    if(this.wbs.code.length > 0 && this.wbs.name.length > 0 ){
-    return indexLevelNo;}
-    else{
-      return '';
-    }
-  }
   getBackgroundColor(levelNo: number): string {
     switch (levelNo) {
       case 1:
