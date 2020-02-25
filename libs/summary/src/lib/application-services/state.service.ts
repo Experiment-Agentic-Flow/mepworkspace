@@ -1,10 +1,23 @@
-import { Observable } from "rxjs";
-import { SessionToken } from "@hcworkspace/mepauthenticate";
+import { Observable } from 'rxjs';
+import { Currency } from '@hcworkspace/utils-common';
+import { SessionToken } from '@hcworkspace/mepauthenticate';
 
 export abstract class StateService {
-    userId$: Observable<string>;
-    sessionToken$: Observable<SessionToken>;
-    selectedEstimateId$: Observable<string>;
-    isPriceUpdateAvailable$: Observable<Boolean>;
-    datePriceUpdateAvailable$: Observable<Date>;
+  userId$: Observable<string>;
+  sessionToken$: Observable<SessionToken>;
+  selectedEstimateId$: Observable<string>;
+  isPriceUpdateAvailable$: Observable<Boolean>;
+  datePriceUpdateAvailable$: Observable<Date>;
+  currency$: Observable<Currency>;
+  isUKLicense$: Observable<boolean>;
+  luckinsDatePriceUpdateAvailable$: Observable<Date>;
+  isLuckinsPriceUpdateAvailable$: Observable<boolean>;
+  isLuckinsPriceUpdateSuccess$: Observable<boolean>;
+  isLuckinsPriceUpdateFailed$: Observable<boolean>;
+  isLuckinsPriceUpdatePending$: Observable<boolean>;
+  isLuckinsPriceUpdateUndefined$: Observable<boolean>;
+
+  abstract luckinsCheckForPriceUpdate();
+  abstract luckinsCancelCheckForPriceUpdate();
+  abstract applyPriceUpdateForLuckinsItems();
 }

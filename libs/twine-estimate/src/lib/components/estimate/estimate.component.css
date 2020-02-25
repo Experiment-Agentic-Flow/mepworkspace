@@ -18,3 +18,7 @@
 .estimate-tab {
   padding: 7px;
 }
+
+.dropdown {
+  max-width: 250px;
+}
