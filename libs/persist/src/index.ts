@@ -7,7 +7,6 @@ export * from './lib/+state/estimates/estimates/estimates.reducer'
 export * from './lib/+state/estimates/estimates/estimates.selectors';
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/+state/estimates/estimates/estimates.effects';
-export * from './lib/+state/estimates/estimates/models/estimate';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/config/models/PersistConfig';
@@ -63,7 +62,6 @@ export * from './lib/+state/license/license.effects';
 export * from './lib/+state/license/license.facade';
 export * from './lib/+state/license/license.reducer';
 export * from './lib/+state/license/license.selectors';
-export * from './lib/license/models/company-settings.model';
 
 export * from './lib/+state/closeout/closeout.actions';
 export * from './lib/+state/closeout/closeout.effects';

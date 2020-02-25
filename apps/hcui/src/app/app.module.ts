@@ -65,6 +65,8 @@ import { EstimateSetupComponent } from './estimate-setup/estimate-setup.componen
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './gainsight/gainsightConfig';
 import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
+import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
+import { LuckinsStateService } from './module-services/luckins-state.service';
 import { ShareStateService } from './module-services/share-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
 import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
@@ -72,6 +74,11 @@ import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { CustomerStateService } from './module-services/customer-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffStateService } from './module-services/takeoff-state.service';
+import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
+import { TakeoffTicksheetfStateService } from './module-services/takeoff-ticksheet-state.service';
+import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ticksheet';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
 
 @NgModule({
@@ -82,9 +89,12 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
     { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
+    { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
+    { provide: TakeoffTicksheetServiceInterface, useExisting: TakeoffTicksheetfStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
@@ -134,6 +144,7 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
+    EstimateModelsModule,
     // !env.production ? StoreDevtoolsModule.instrument() : [],
     StoreDevtoolsModule.instrument(), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     // we'll have to revisit prior to release
