@@ -45,22 +45,26 @@ export class EstimatesComponent {
 
     this.estimateService.get().subscribe(
       data => {
-        this.estimates = data;
-        this.estimates.forEach(es => {
-          if (es.modifiedDate == null) {
-            // New ones have no modifiedDate, so copy createdDate
-            es.modifiedDate = es.createdDate;
-          }
-        });
-        this.arrowIcon = this.fmtSortIcon();
-        this.sortByColumn();
-        //console.log("ngOnInit: Got estimates", this.estimates)
+        this.init(data);
       },
       error => console.log("Error getting estimates", error)
     );
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
     // TODO: Rename item
+  }
+
+  init(estimates: EstimateDto[]) {
+    this.estimates = estimates;
+    this.estimates.forEach(es => {
+      if (es.modifiedDate == null) {
+        // New ones have no modifiedDate, so copy createdDate
+        es.modifiedDate = es.createdDate;
+      }
+    });
+    this.arrowIcon = this.fmtSortIcon();
+    this.sortByColumn();
+    //console.log("init: Got estimates", this.estimates)
   }
 
   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
@@ -186,7 +190,7 @@ export class EstimatesComponent {
     );
   }
 
-  private onSnackbarUndo(data: any) {
+  onSnackbarUndo(data: any) {
     const estimate = data.item;
     estimate.isDeleted = false;
     this.estimateService.update(estimate).subscribe(

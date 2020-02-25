@@ -121,6 +121,9 @@
     },
     "designsuite-libraries": {
       "tags": []
+    },
+    "item-manager": {
+      "tags": []
     }
   }
 }

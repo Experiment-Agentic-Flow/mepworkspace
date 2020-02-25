@@ -1,7 +1,8 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
-import { MeasurementSystem, Estimate, Currency, draft } from './models/estimate';
+import { MeasurementSystem, Estimate, draft } from './models/estimate';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
