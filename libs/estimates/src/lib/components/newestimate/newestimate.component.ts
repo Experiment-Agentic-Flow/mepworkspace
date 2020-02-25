@@ -235,6 +235,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       //eliminate leading/trailing spaces
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
+        // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
+        if ( this.estimateViewModel.estimateid === "" ) { this.estimateViewModel.estimateid = null; }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
