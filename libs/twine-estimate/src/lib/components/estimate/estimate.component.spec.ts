@@ -21,6 +21,7 @@ import { EstimateService } from '../../../../../twine-persist/src/lib/estimates/
 import { EstimateDto } from 'apps/twineui/src/app/dto/estimate-dto';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { BscomponentComboboxComponent } from 'libs/twine-libraries/src/lib/common/bscomponent-combobox/bscomponent-combobox.component';
 
 xdescribe('EstimateComponent', () => {
   let component: EstimateComponent;
@@ -41,7 +42,7 @@ xdescribe('EstimateComponent', () => {
         WjGridModule
       ],
       declarations: [EstimateComponent,AddEstimateItemComponent,TakeoffItemsComponent,EstimateClItemRowComponent,EstimateWbsItemRowComponent,
-        EstimateWbsItemContainerComponent, SpreadsheetComponent],
+        EstimateWbsItemContainerComponent, SpreadsheetComponent, BscomponentComboboxComponent],
       providers: [
         { provide: Store },
         {
