@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NavigationPaneComponent } from './navigation-pane.component';
 
 describe('NavigationPaneComponent', () => {
@@ -8,6 +8,7 @@ describe('NavigationPaneComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports:[TranslocoTestingModule],
       declarations: [ NavigationPaneComponent ]
     })
     .compileComponents();

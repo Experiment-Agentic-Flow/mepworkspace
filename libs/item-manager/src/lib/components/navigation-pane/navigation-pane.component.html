@@ -1,8 +1,8 @@
-<div class="item-manager-navigation-pane">
+<div class="item-manager-navigation-pane" *transloco="let t; read: 'itemManager'">
   
   <div class="group-container"><!-- ngIf folders -->
     <div class="group-title">
-      {{itemManager.folders}}
+      {{ t('folders') }}
     </div>
     <div class="list-items">
       <div class="folder list-item" title="Folder Name">
@@ -70,7 +70,7 @@
 
   <div class="group-container"><!-- ngIf lists -->
     <div class="group-title">
-      {{itemManager.lists}}
+      {{ t('lists') }}
     </div>
     <div class="list-items">
       <div class="list list-item" title="Folder Name">
