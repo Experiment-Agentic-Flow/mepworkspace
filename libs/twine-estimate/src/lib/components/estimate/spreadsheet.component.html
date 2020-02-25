@@ -2,9 +2,9 @@
 <div #root>
   twine-spreadsheet
   <div>
-    <!-- Context menu
-    [itemsSource]="menuItems" (itemClicked)="menuItemClicked(ctxMenu)"-->
-    <wj-menu #ctxMenu [hidden]="true" [displayMemberPath]="'header'" (initialized)="menuInit(ctxMenu)">
+    <!-- Context menu -->
+    <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" 
+      (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
     </wj-menu>
     <!--
       (draggedColumn)="draggedColumn(flex, $event)"
