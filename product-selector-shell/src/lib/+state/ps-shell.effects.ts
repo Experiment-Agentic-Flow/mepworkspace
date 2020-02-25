@@ -12,12 +12,12 @@ import {
   flatMap
 } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
+import { of } from 'rxjs/internal/observable/of';
 
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
-import { of } from 'rxjs/internal/observable/of';
 import { ProductHelper } from '../product-list/product-helper';
 
 @Injectable()
