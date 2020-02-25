@@ -4,7 +4,6 @@ import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/est
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
-
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
   let createEstimates;
