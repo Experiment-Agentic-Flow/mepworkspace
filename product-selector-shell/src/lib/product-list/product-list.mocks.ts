@@ -451,9 +451,12 @@ export class ProductListMocks {
         getScrollable() {
           return { scrollToElement(element: any) {} };
         },
-        selectRowsByIndexes(indexes: number[]) {},
-        getSelectedRowsData() {
-          return [{}];
+        getDataSource() {
+          return {
+            items() {
+              return [];
+            }
+          };
         }
       }
     };
