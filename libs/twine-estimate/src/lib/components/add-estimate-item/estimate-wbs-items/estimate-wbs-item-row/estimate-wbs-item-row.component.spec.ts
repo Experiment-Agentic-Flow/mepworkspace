@@ -90,12 +90,4 @@ describe('EstimateWbsItemRowComponent', () => {
     component.setWbs = wbs;
     expect(component.backgroundColor).toBe('#FBFAFA');
   });
-
-  it('codeNameSeperator', () => {
-    let wbs = new EstimateWbsItem();
-    wbs.code = '1000';
-    wbs.name = 'Test'
-    component.codeNameSeperator();
-    expect(component.codeNameSeperator).withContext('-');   
-  });
 });

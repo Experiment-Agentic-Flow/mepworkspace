@@ -20,11 +20,8 @@
           </ng-template>
         </div>
       </div>
-      <div id="estimate-wbs-item-code-description" class="col wbs-code-description text-truncate"
-        [title]="wbs?.code + codeNameSeperator() + wbs?.name">
-        <span>{{ wbs?.code }}</span>
-        <span *ngIf=" wbs?.code.length > 0 && wbs?.name.length > 0 "> - </span>
-        <span> {{ wbs?.name }}</span>
+      <div id="estimate-wbs-item-code-description" class="col wbs-code-description text-truncate" [title]="wbs?.title">
+        {{ wbs?.title }}
       </div>
     </div>
   </div>

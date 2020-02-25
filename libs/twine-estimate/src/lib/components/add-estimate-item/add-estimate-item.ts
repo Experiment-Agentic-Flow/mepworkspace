@@ -18,6 +18,24 @@ export class EstimateWbsItem {
   levelNo: number;
   children: EstimateWbsItem[] = [];
 
+  get title():string{
+    let title: string;
+
+    if(this.code && this.code.trim().length > 0){
+      title = this.code.trim();
+    }
+
+    if(this.name && this.name.trim().length > 0){
+      if(title && title.trim().length > 0){
+        title += '-';
+      }
+
+      title += this.name.trim();
+    }
+
+    return title.trim();
+  }
+
   static fromDto(wbs: WbsDto): EstimateWbsItem {
     let estimateWbsItem = new EstimateWbsItem();
     estimateWbsItem.id = wbs.id;
