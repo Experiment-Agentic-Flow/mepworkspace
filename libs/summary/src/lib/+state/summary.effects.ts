@@ -3,7 +3,7 @@ import { Effect, Actions } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 
 import { SummaryPartialState } from './summary.reducer';
-import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SaveSummary, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess, RequestVendorQuoteSent, RequestVendorQuote, RequestVendorQuoteError } from './summary.actions';
+import { SummaryActionTypes, LoadSummary, SummaryLoaded, SummaryLoadError, SummarySaveError, SummarySaved, ApplyPricingUpdateError, ApplyPricingUpdate, ApplyPricingUpdateSuccess, RequestVendorQuoteSent, RequestVendorQuote, RequestVendorQuoteError } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, mapTo, concatMap, take, mergeMap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -41,26 +41,18 @@ export class SummaryEffects {
 
   @Effect()
   saveSummary$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveSummary, {
-    run: (action: SaveSummary, state: any) => {
-      //devnote: ation dispatched on logout from summary page
-      //thus authenticated check to avoid toast
-     let takeoffSummary: TakeoffSummaryModel  = new TakeoffSummaryModel();
-     takeoffSummary.id = state.summary.summary.id;
-     takeoffSummary.pricedItems = state.summary.summary.pricedItems;
-      if (state.auth.authenticated) {
-        return this.summaryService.putSummary(takeoffSummary).pipe(
-          map(data => {
-            if (data) {
-              return new SummarySaved(data)
-            }
-            else {
-              console.log("update summary failed for estimate id: " + takeoffSummary.id);
-            }
-          })
-        );
-      }
-    },
-    undoAction: (action: SaveSummary, error) => {
+    run: (_action, state: any) => this.saveSummary(state),
+    undoAction: (_action, error) => {
+      this.toastService.error('Unable to save summary information');
+      return of(new SummarySaveError(error));
+    }
+  });
+
+  //unable to handle two effects with optimisticUpdate so setup a new effect for SaveAndRefreshPage action
+  @Effect()
+  saveSummaryAndRefresh$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
+    run: (_action, state: any) => this.saveSummary(state),
+    undoAction: (_action, error) => {
       this.toastService.error('Unable to save summary information');
       return of(new SummarySaveError(error));
     }
@@ -107,4 +99,25 @@ export class SummaryEffects {
       return of(new RequestVendorQuoteError(error));
     }
   });
+
+  //used by both saveSummary$ and saveSummaryAndRefresh$
+  saveSummary(state: any) {
+    //devnote: ation dispatched on logout from summary page
+    //thus authenticated check to avoid toast
+    const takeoffSummary: TakeoffSummaryModel = new TakeoffSummaryModel();
+    takeoffSummary.id = state.summary.summary.id;
+    takeoffSummary.pricedItems = state.summary.summary.pricedItems;
+    if (state.auth.authenticated) {
+      return this.summaryService.putSummary(takeoffSummary).pipe(
+        take(1),
+        map(data => {
+          if (data) {
+            return new SummarySaved(data);
+          } else {
+            console.log('update summary failed for estimate id: ' + takeoffSummary.id);
+          }
+        })
+      );
+    }
+  }
 }
