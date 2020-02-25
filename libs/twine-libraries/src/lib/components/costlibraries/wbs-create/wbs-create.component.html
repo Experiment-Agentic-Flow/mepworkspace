@@ -170,7 +170,7 @@
       </div>
       <div *ngIf="showingCreateButton" class="flex-fill"></div>
       <div *ngIf="showingCreateButton" id="create-button" style="margin-left: 330px;margin-top: 30px;">
-        <primary-button width="180px" height="44px" id="create" text="{{tl('createButtonWbs')}}" title="Create"
+        <primary-button width="180px" height="44px" id="create" text="{{tl('createButtonWbs')}}" title="{{tl('createButtonWbs')}}"
           i18n-title="Create page aria label for arrow@@WbsCreateComponent_CreateArrowAriaLabel"
           [disabled]="createButtonDisabled" (onButton)="createWbs()">
         </primary-button>
