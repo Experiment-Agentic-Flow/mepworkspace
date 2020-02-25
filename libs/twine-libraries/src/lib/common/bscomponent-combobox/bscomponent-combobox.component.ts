@@ -110,10 +110,7 @@ export class BscomponentComboboxComponent extends BaseDropdown {
     }
   }
 
-  ngAfterContentChecked() {
-    //this.setBorderBottom();
-    //this.changeDetectionRef.detectChanges();
-  }
+  ngAfterContentChecked() { }
 
   itemClicked(item: BsBaseItem) {
     this._selectedItem = item;
@@ -133,19 +130,6 @@ export class BscomponentComboboxComponent extends BaseDropdown {
       this.dropDownErrorArgs = undefined;
     }
   }
-
-  /*
-    setBorderBottom(): void {
-        if (!(this.cssBorderBottom && !this.focused)) {
-            this.cssBorderBottom = this.borderBottom;
-        } else {
-            this.cssBorderBottom = 'white';
-        }
-    }
-    get getBorderBottom(): string {
-        return this.cssBorderBottom;
-    }
-    */
 
   onClick() {
   }
