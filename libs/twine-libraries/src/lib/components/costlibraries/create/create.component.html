@@ -226,7 +226,7 @@
       </div>
       <div id="create-button">
         <!-- 2-Screen: Move *ngIf="currentStepIsLast" to PB -->
-        <primary-button width="180px" height="44px" id="create" text="{{tl('createButton')}}" title="Create"
+        <primary-button width="180px" height="44px" id="create" text="{{tl('createButton')}}" title="{{tl('createButton')}}"
           [svgIcon]="'wizard:rightarrow'" [disabled]="createButtonDisabled" (onButton)="createCostLibrary()">
           <!-- 2-Screen: Put next back to onButton -->
         </primary-button>

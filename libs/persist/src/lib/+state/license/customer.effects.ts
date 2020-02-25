@@ -1,9 +1,7 @@
 import { mergeMap, tap } from 'rxjs/operators';
-import { CompanySettings } from './../../license/models/company-settings.model';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { CustomerState, Region } from './customer.reducer';
 import { map, switchMap } from 'rxjs/operators';
 
 import {
@@ -25,6 +23,7 @@ import { CompanySettingsService } from '../../license/services/company-settings.
 import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
+import { CustomerState, Region, CompanySettings } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {

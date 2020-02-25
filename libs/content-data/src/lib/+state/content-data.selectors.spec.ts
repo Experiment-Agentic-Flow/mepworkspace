@@ -1,14 +1,16 @@
-import { LuckinsItemPriceViewModel } from './../models/luckins-item-price-view.model';
-import { LuckinsSearchResultsViewModel } from './../models/luckins-search-view.model';
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { LuckinsFittingViewModel } from '../models/luckins-fitting-view.model';
+import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
+import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.model';
+import { LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
 
 describe('ContentData Selectors', () => {
   const ERROR_MSG = 'No Error Available';
 
   let storeState;
   let storeStateNotLoaded;
+  let createItemPriceUpdates;
 
   beforeEach(() => {
     const createContentData = (fittingEntryID: number): SearchResultsViewModel =>
@@ -23,6 +25,11 @@ describe('ContentData Selectors', () => {
       <any>{
         price: price
       };
+    createItemPriceUpdates = (price: number, priceEffectiveDate: Date): LuckinsItemPriceUpdate =>
+    <any>{
+      price: price,
+      priceEffectiveDate: priceEffectiveDate
+    };
 
     storeState = {
       contentData: {
@@ -32,7 +39,9 @@ describe('ContentData Selectors', () => {
         loaded: true,
         itemDetailsLoaded: true,
         itemDetails: createItemDetails('123'),
-        price: createItemPrice('10.3')
+        price: createItemPrice('10.3'),
+        priceUpdates: [createItemPriceUpdates(12, <any>{})],
+        priceUpdatesLoaded: true
       }
     };
 

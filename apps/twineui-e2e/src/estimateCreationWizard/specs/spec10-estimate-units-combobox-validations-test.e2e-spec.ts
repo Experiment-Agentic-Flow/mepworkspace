@@ -57,7 +57,7 @@ describe("Units dropdown validations", () => {
   // });
 
   it("Test04 - No matches found error string has to be displayed when the user enters invalid data", async () => {
-    await browser.sleep(2000);
+    await browser.sleep(1000);
     await estimateCreationPage.clearTheUnitsField();
     await browser.driver.switchTo().activeElement().sendKeys(jsonEstimateCreationData.textInput.unitsInValidEntry);
     expect(await estimateCreationPage.getUnitsFieldErrorString()).toBe(jsonEstimateCreationData.errorString.unitsInvalidInput);

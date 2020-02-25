@@ -1,8 +1,9 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
+import { Menu } from "wijmo/wijmo.input";
+
 import { ViewState } from "./view/ViewState";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
-
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
 import { EstimateItem } from "./estimate.component";
 
 // = Old TWINE's SpreadsheetComponent
@@ -118,5 +119,10 @@ export class SpreadsheetComponent {
   isHovering(fieldName: string): boolean {
     const col = this.columns.mustFind(c => c.binding === fieldName);
     return col.hovering;
+  }
+
+  // Context menu
+  menuInit(sender: Menu) {
+    //this.menu.initialize(sender);
   }
 }

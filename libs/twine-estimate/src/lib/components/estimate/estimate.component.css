@@ -1,5 +1,5 @@
 .grid{ 
-  height: 300px;
+  height: 600px;
 }
 
 .row-header{
@@ -17,4 +17,8 @@
 
 .estimate-tab {
   padding: 7px;
+}
+
+.dropdown {
+  max-width: 250px;
 }

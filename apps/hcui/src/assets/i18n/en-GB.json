@@ -65,6 +65,7 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
+    "itemManager": "Item Manager",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -235,7 +236,7 @@
       "factoredHours": "Factored Hours",
       "review": "Review",
       "useToAverageCrewRate": "Use this table to enter your average crew rate per man hour.",
-      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. TruEst will calculate your average rate per man hour based on this crew mix.",
+      "useToCalculatedCrewRate": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. This shall be used to calculate your average rate per man hour based on this crew mix.",
       "rateTable": "Rate table",
       "averageCrewRate": "Average crew rate",
       "calculatedCrewRate": "Calculated crew rate",
@@ -477,6 +478,15 @@
   },
   "itemManager": {
     "loadError": "Managed items could not be loaded",
-    "saveError": "Managed item could not be saved" 
+    "saveError": "Managed item could not be saved",
+    "addNew": "Add New",
+    "folders": "Folders",
+    "lists": "Lists",
+    "backToEstimates": "Back to Estimates",
+    "itemManager": "Item Manager"
+  },
+  "sidebar": {
+    "itemLibrary": "Item Library",
+    "assemblyLibrary": "Assembly Library"
   }
 }

@@ -1,7 +1,6 @@
-import { EstimateViewModel, DuplicateEstimateViewModel, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { Estimate } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -11,6 +10,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { takeWhile } from 'rxjs/operators';
+import { Estimate, EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-view',

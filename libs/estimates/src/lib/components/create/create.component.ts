@@ -1,7 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { EstimateViewModel, EstimatesFacade } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
+import { EstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-create',
