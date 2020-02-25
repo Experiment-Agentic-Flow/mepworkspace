@@ -8,7 +8,6 @@ import { EstimateWbsItem } from '../../add-estimate-item';
 describe('EstimateWbsItemRowComponent', () => {
   let component: EstimateWbsItemRowComponent;
   let fixture: ComponentFixture<EstimateWbsItemRowComponent>;
-  let wbs = new EstimateWbsItem();
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -20,7 +19,7 @@ describe('EstimateWbsItemRowComponent', () => {
     fixture = TestBed.createComponent(EstimateWbsItemRowComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.wbs = new EstimateWbsItem();
+    component.setWbs = new EstimateWbsItem();
   });
 
   it('should create', () => {
