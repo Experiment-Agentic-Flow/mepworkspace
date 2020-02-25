@@ -2,11 +2,10 @@
 @import '../../../../../../trimbleStyles/colors.scss';
 
 .item-manager-navigation-pane {
-  padding: 16px;
+  padding: 32px;
 }
 
 .group-title {
-  margin:16px 0px 0px 8px;
   height: 16px;
   width: 57px;
   color: $col_trimble_gray;
@@ -27,8 +26,6 @@
   width: 288px;
   height: 64px;
   display: flex;
-  flex-basis: 21%;
-  justify-content: flex-start;
   align-items: center;
   border: 1px solid $col_gray_2;
   border-radius: 4px;
@@ -41,6 +38,7 @@
   & i {
     font-size: 24px;
     padding: 24px 16px;
+    margin: 20px 0px;
   }
 
   & .folder-text {
@@ -52,6 +50,22 @@
     display: inline;
     align-self: center;
   }
+
+  &:nth-child(4n+1) { // all on the left of 4-across row
+    margin-left: 0;
+  }
+
+  &:nth-child(4n+0) { // all on the right of 4-across row
+    margin-right: 0;
+  }
+}
+
+.group-container {
+  width: 1200px;
+
+  &:nth-child(2) {
+    margin-top: 16px;
+  }
 }
 
 //This will change as part of HON-2795
@@ -59,8 +73,6 @@
   width: 288px;
   height: 64px;
   display: flex;
-  flex-basis: 21%;
-  justify-content: flex-start;
   align-items: center;
   border: 1px solid $col_gray_2;
   border-radius: 4px;
@@ -73,6 +85,7 @@
   & i {
     font-size: 24px;
     padding: 24px 16px;
+    margin: 20px 0px;
   }
 
   & .list-text {
@@ -83,6 +96,14 @@
     line-height: 22px;
     display: inline;
     align-self: center;
+  }
+
+  &:nth-child(4n+1) { // all on the left of 4-across row
+    margin-left: 0;
+  }
+
+  &:nth-child(4n+0) { // all on the right of 4-across row
+    margin-right: 0;
   }
 }
 
