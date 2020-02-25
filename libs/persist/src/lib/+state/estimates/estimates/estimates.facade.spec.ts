@@ -22,7 +22,8 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Currency, draft } from './models/estimate';
+import { draft } from './models/estimate';
+import { Currency } from '@hcworkspace/utils-common';
 
 
 interface TestSchema {

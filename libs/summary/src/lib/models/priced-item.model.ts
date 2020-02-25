@@ -27,6 +27,7 @@ export class PricedItem {
   isMultipleVendorQuote: boolean;
   originId: string;
   vendorQuotes: VendorQuoteView[];
+  catalog: any; // import { Catalog } from "@hcworkspace/persist";
 }
 
 export interface VendorQuoteView
