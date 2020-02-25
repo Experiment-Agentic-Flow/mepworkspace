@@ -171,7 +171,8 @@ export class ProductHelper {
       image: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readImage
+        util.readImage,
+        { defaultValue: util.noImage }
       ),
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
@@ -281,23 +282,6 @@ export class ProductHelper {
     entity.temperatureRange = this.parseTemperatureRange(entity);
     entity.portToPortLengthDisplayingValue = this.parsePortToPortLength(entity);
 
-    // AD: TO BE removed
-    if (entity.image === this.unknown) {
-      entity.image = this.getParsedProductProperty(
-        dataService,
-        elementQueryResult,
-        util.readImage1,
-        { defaultValue: util.noImage }
-      );
-    }
-    // AD TO BE removed
-    if (entity.trimbimUrl === this.unknown) {
-      entity.trimbimUrl = this.getParsedProductProperty(
-        dataService,
-        elementQueryResult,
-        util.readTrimbimUrl1
-      );
-    }
     return entity;
   }
 
