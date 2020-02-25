@@ -650,7 +650,7 @@ export class DataAccessMsdsService {
             http,
             pageToken: data.moreItems,
             pageNumber: ++pageNumber,
-			httpHeaders
+            httpHeaders
           }
         };
         return result;
