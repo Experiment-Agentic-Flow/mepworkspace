@@ -4,7 +4,7 @@ import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject } from 'rxjs';
 import { CloseoutFacade, RateType, LicenseFacade } from '@hcworkspace/persist';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('EquipmenttabComponent', () => {
@@ -32,6 +32,7 @@ describe('EquipmenttabComponent', () => {
       declarations: [EquipmenttabComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }

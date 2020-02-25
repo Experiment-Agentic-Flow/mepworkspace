@@ -25,7 +25,7 @@ import { TakeoffService } from './services/takeoff.service';
 import { AuditTrailRecord } from './interfaces/takeoffObjects';
 import { LogsFacade } from '@hcworkspace/logger';
 import { CANVAS_OBJECT_TYPE, CanvasObject, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 
@@ -75,6 +75,7 @@ describe('TakeoffFacade', () => {
           EffectsModule.forFeature([TakeoffEffects])
         ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
           TakeoffFacade,
           { provide: LogsFacade, useFactory: () => logsFacade},
           { provide: PersistConfigService, useValue: {} },

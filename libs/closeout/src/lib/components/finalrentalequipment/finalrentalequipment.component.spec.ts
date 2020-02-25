@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 class MockRouter {
   navigate() {}
@@ -27,7 +27,8 @@ describe('FinalrentalequipmentComponent', () => {
       imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalrentalequipmentComponent ],
       providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub},
         { provide: Router, useValue: mockRouter }
       ]
     })

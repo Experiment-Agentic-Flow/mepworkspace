@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
 
@@ -23,6 +23,7 @@ describe('EstimatesComponent', () => {
       declarations: [EstimatesComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: TwinePersistConfigService, useValue:
           {
             estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate"

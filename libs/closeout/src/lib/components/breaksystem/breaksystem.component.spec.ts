@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { BreaksystemComponent } from './breaksystem.component';
 import { CloseoutFacade, BreakdownPayloadModel, Breakdown } from '@hcworkspace/persist';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('BreaksystemComponent', () => {
@@ -19,6 +19,7 @@ describe('BreaksystemComponent', () => {
       declarations: [ BreaksystemComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
