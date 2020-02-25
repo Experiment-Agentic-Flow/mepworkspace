@@ -50,7 +50,7 @@ export class EstimateWbsItem {
 
 export class EstimateTakeOffItem extends ItemDto {
   divElement: ElementRef;
-  descriptionLogic: TextInputLogic;
+  descriptionLogic: TextInputLogic = new TextInputLogic();
   isRowSelected: boolean = false;
 
   static fromDto(item: ItemDto): EstimateTakeOffItem {
@@ -58,7 +58,7 @@ export class EstimateTakeOffItem extends ItemDto {
     estimateTakeOffItem = {
       ...item,
       divElement: undefined,
-      descriptionLogic: undefined,
+      descriptionLogic: new TextInputLogic(),
       isRowSelected: false
     };
     return estimateTakeOffItem;
