@@ -52,12 +52,7 @@ export * from './lib/+state/closeout/closeout.effects';
 export * from './lib/+state/closeout/closeout.facade';
 export * from './lib/+state/closeout/closeout.selectors';
 export * from './lib/+state/closeout/closeout.reducer';
-export * from './lib/+state/closeout/models/equipment';
-export * from './lib/+state/closeout/models/generalExpense';
-export * from './lib/+state/closeout/models/labor';
-export * from './lib/+state/closeout/models/subContractors';
-export * from './lib/+state/closeout/models/finalPricing';
-export * from './lib/+state/closeout/models/breakdown';
+
 export * from './lib/+state/closeout/services/closeout.service'
 
 export * from './lib/+state/picklist/picklists.facade';
