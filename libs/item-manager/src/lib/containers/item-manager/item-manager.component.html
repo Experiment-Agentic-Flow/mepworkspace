@@ -1,7 +1,7 @@
 <div class="item-manager">
 
-  <div class="item-manager-action-bar">
-    <button class="btn btn-primary add-new-button"> {{itemManager.addNew}} </button>
+  <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
+    <button class="btn btn-primary add-new-button"> {{ t('addNew') }} </button>
     <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
   </div>
 

@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'itemmanager-navigation-pane',
@@ -10,10 +9,8 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class NavigationPaneComponent implements OnInit {
 
-  itemManager: any;
 
-  constructor(private translocoService: TranslocoService) { 
-    this.itemManager = translocoService.translateObject('itemManager');
+  constructor() { 
   }
 
   ngOnInit() {
