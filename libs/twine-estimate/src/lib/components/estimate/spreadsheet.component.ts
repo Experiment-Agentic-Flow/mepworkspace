@@ -24,6 +24,7 @@ export class SpreadsheetComponent {
   columns: any[] = [];
   @Input() set data(value: EstimateItem[]) {
     if (value && this.flexGrid) {
+      // From FlexGridUpdatableWrapper
       this.flexGrid.rows.beginUpdate();
       this.flexGrid.rows.clear();
 
@@ -76,13 +77,13 @@ export class SpreadsheetComponent {
     this._viewState.initialize(this._gridWrapper);
 
     this.columns = [
-      {header: "Item Description", binding: "ItemDescription"},
-      {header: "Takeoff Quantity", binding: "TakeoffQuantity"},
-      {header: "Unit", binding: "Unit"},
-      {header: "Labor Hours", binding: "LaborHours"},
-      {header: "Labor Total", binding: "LaborTotal"},
-      {header: "Material Price", binding: "MaterialPrice"},
-      {header: "Material Total", binding: "MaterialTotal"}
+      {header: "Item Description", binding: "ItemDescription", hovering: false},
+      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false},
+      {header: "Unit", binding: "Unit", hovering: false},
+      {header: "Labor Hours", binding: "LaborHours", hovering: false},
+      {header: "Labor Total", binding: "LaborTotal", hovering: false},
+      {header: "Material Price", binding: "MaterialPrice", hovering: false},
+      {header: "Material Total", binding: "MaterialTotal", hovering: false}
     ];
 
     // TODO: Copy more
@@ -102,5 +103,20 @@ export class SpreadsheetComponent {
     //item.getFieldValue(fieldName)
     ;
     return value;
+  }
+
+  onMouseEnterColumnHeader(fieldName: string) {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    col.hovering = true;
+  }
+
+  onMouseLeaveColumnHeader(fieldName: string) {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    col.hovering = false;
+  }
+
+  isHovering(fieldName: string): boolean {
+    const col = this.columns.mustFind(c => c.binding === fieldName);
+    return col.hovering;
   }
 }
