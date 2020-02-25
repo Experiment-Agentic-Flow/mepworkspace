@@ -26,6 +26,7 @@ import {
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff',
@@ -125,6 +126,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   runActive$ = this.takeoffFacade.runActive$;
   runValid$ = this.takeoffFacade.runValid$;
   collapseVisible = true;
+  isUkLicense: boolean;
 
   constructor(
     private settingsService: SettingsService,
@@ -135,7 +137,8 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private ticksheetService: TicksheetService,
     private picklistFacade: PicklistsFacade,
     private estimatesFacade: EstimatesFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private takeoffStateService: StateService
   ) {}
 
   ngOnInit() {
@@ -162,6 +165,10 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         return getCurrencySymbol(data.toString(),"narrow")
       }
     ));
+
+    this.takeoffStateService.isUkLicense$.pipe(
+      take(1)
+    ).subscribe(result => this.isUkLicense = result);
   }
 
   private streamActiveScale() {
@@ -453,9 +460,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
         const count = this.countRun(event.data.currentRun);
-        this.takeoffFacade.updateNewRunQuantity(count);
+        this.takeoffFacade.updateNewRunQuantity(count, this.isUkLicense);
         const rawShapes = this.extractRawShape(this.activeRun);
-        this.takeoffFacade.updateRun(null, rawShapes);
+        this.takeoffFacade.updateRun(null, rawShapes, this.isUkLicense);
         break;
       default:
         break;
@@ -572,7 +579,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         this.takeoffFacade.startRun(request.commandArgs, null);
         break;
       case COMMAND.updateRun:
-        this.takeoffFacade.updateRun(request.commandArgs, null);
+        this.takeoffFacade.updateRun(request.commandArgs, null, this.isUkLicense);
         break;
       case COMMAND.endRun:
         this.takeoffFacade.endNewRun(true, {
