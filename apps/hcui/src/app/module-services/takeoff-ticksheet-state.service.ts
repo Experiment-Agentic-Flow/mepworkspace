@@ -2,7 +2,7 @@ import { Injectable } from "@angular/core";
 import { StateService } from "@hcworkspace/ticksheet";
 import { Observable } from "rxjs";
 import { LicenseFacade } from "@hcworkspace/persist";
-import { FeatureToggleData } from "libs/persist/src/lib/models/featureToggle-model";
+import { FeatureToggleData } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffTicksheetfStateService extends StateService {
