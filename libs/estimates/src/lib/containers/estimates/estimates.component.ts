@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade, AuthFacade, Estimate } from '@hcworkspace/persist';
-import { map, filter, switchMapTo, takeWhile, withLatestFrom, combineLatest } from 'rxjs/operators';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
+import { map, filter, switchMapTo, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Observable} from 'rxjs';
-import { watch } from 'rxjs-watcher';
+import { Estimate } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-estimates',
@@ -39,7 +39,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         takeWhile(() => this.alive),
         filter(loaded => loaded),
         withLatestFrom(this.estimatesFacade.allEstimates$),
-      ).subscribe( ([loaded, allEstimates]) => {
+      ).subscribe( ([, allEstimates]) => {
         const estimateIdList = allEstimates.map(a => a.id);
         this.estimatesFacade.fetchThumbNails(estimateIdList);
       });

@@ -1,4 +1,4 @@
-import { SystemViewModel, Hardware, ItemService, ContextSetting, MeasurementSystem, SystemOrder } from '@hcworkspace/persist';
+import { SystemViewModel, Hardware, ItemService, ContextSetting, SystemOrder } from '@hcworkspace/persist';
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { PickListViewModel, PickListViewModelClass } from '@hcworkspace/persist';
@@ -6,6 +6,7 @@ import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
+import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 
 // class PicklistData implements PickListViewModel {
 //   id: string;

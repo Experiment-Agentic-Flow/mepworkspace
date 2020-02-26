@@ -1,12 +1,13 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, MeasurementSystem, ContextSetting, SystemOrder, TicksheetService, ItemService } from '@hcworkspace/persist';
+import { PersistConfigService, ContextSetting, SystemOrder, TicksheetService, ItemService } from '@hcworkspace/persist';
 import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from  '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 
 describe('SearchItemComponent', () => {
   let subject: SearchItemComponent;
