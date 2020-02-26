@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { statusRecord, EstimateViewModel } from '@hcworkspace/persist';
+import { EstimateViewModel, statusRecord } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
