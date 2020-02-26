@@ -190,6 +190,7 @@ export class ProductListComponent implements OnInit {
         event.component.getScrollable().scrollToElement(preselectedRowToScroll);
       } else {
         event.component.getScrollable().scrollToElement(preselectedRow);
+        // event.component.getScrollable().scrollTo((editProductIndex + 3) * 80);
       }
     }, 10);
   }
@@ -218,6 +219,12 @@ export class ProductListComponent implements OnInit {
           store.selectedDiameter !== undefined);
 
       if (enableToLoadProducts) {
+        const middleAditionalIndex = Math.floor(
+          (this.isPumpSelector
+            ? this.pumpLoadingElementNumber
+            : this.valveLoadingElementNumber) / 2
+        );
+
         this.setCustomStore(
           this.dataService,
           store.selectedCategory ? [store.selectedCategory] : store.categories,
@@ -228,7 +235,8 @@ export class ProductListComponent implements OnInit {
           this.editProduct,
           this.firstTimeEditProperty,
           this.getParsedProducts,
-          true
+          true,
+          middleAditionalIndex
         );
         if (this.dataGrid && this.dataGrid.instance) {
           this.dataGrid.instance.getScrollable().scrollTo(0);
@@ -251,6 +259,7 @@ export class ProductListComponent implements OnInit {
     firstTimeEditProperty: any,
     getParsedProducts: any,
     resetPage: boolean = false,
+    midlleIndex: number,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
@@ -278,9 +287,24 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            isNextPage = !!result.isNextPage;
+            isNextPage = result ? result.isNextPage : false;
             entities = entities.concat(result.entitiesResulted);
-
+            if (
+              isNextPage &&
+              index >= result.entitiesResulted.length - midlleIndex
+            ) {
+              const result2 = await getParsedProducts(
+                dataService,
+                selectedCategory,
+                selectedManufacturers,
+                selectedDiameter,
+                searchedWord,
+                manufacturersList,
+                resetPage
+              );
+              entities = entities.concat(result2.entitiesResulted);
+              isNextPage = result ? result.isNextPage : false;
+            }
             resetPage = false;
           }
         } else {
@@ -346,7 +370,7 @@ export class ProductListComponent implements OnInit {
         dataService
       );
 
-      isNextPage = !!result.pageToken;
+      isNextPage = result ? result.pageToken : false;
     }
     return { entitiesResulted, isNextPage };
   }
