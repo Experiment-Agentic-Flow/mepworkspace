@@ -73,7 +73,7 @@ export class SpreadsheetComponent {
     // TODO: Remove when done
     // Add row w/o using dialog
     if (!this.data || this.data.length == 0) {
-      this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft"} as EstimateItem];
+      this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft", LaborHours: 5.95, MaterialPrice: 1.45} as EstimateItem];
     }
   }
 
