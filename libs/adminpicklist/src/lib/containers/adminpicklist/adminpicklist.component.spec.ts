@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService, SystemViewModel, ContextSetting, MeasurementSystem, ItemService, PickListViewModel, SeedSystemPayload, FittingDetail } from '@hcworkspace/persist';
+import { PersistConfigService, SystemViewModel, ContextSetting, ItemService, PickListViewModel, SeedSystemPayload, FittingDetail } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
@@ -12,6 +12,7 @@ import { PicklistComponent } from '../../components/picklist/picklist.component'
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
+import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 
 describe('AdminpicklistComponent', () => {
 

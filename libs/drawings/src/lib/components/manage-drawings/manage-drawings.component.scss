@@ -42,7 +42,7 @@
   }
 }
 
-::ng-deep #btnAddDrawing {
+:host ::ng-deep #btnAddDrawing {
   border-radius: 8px;
   border: 1px dashed #d0d0d7;
   padding: 12px 0 24px 0;
@@ -66,7 +66,7 @@
   }
 }
 
-::ng-deep tr.dx-header-row td {
+:host ::ng-deep tr.dx-header-row td {
   height: 32px;
 
   & div.dx-datagrid-text-content {
@@ -74,36 +74,36 @@
   }
 }
 
-::ng-deep .dx-popup-title.dx-toolbar {
+:host ::ng-deep .dx-popup-title.dx-toolbar {
   padding: 0px 20px;
 }
 
-::ng-deep .dx-popup-content {
+:host ::ng-deep .dx-popup-content {
   padding: 10px 24px 0px 24px;
 }
 
-::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
+:host ::ng-deep .dx-toolbar.dx-widget.dx-visibility-change-handler.dx-collection.dx-popup-title .dx-toolbar-before {
   margin: 0 auto;
   text-align: center;
   position: relative;
 }
 
-::ng-deep .dx-popup-normal {
+:host ::ng-deep .dx-popup-normal {
   padding: 24px 0;
 }
 
-::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {
+:host ::ng-deep #physicalDrawingsGrid .dx-datagrid-rowsview .dx-row > td {
   white-space: pre;
 }
 
-::ng-deep .dx-popup-inherit-height {
+:host ::ng-deep .dx-popup-inherit-height {
   padding: 0px;
 }
 
-::ng-deep .dx-revert-button {
+:host ::ng-deep .dx-revert-button {
   height: 33px;
 }
 
-::ng-deep .dx-error-row .dx-closebutton {
+:host ::ng-deep .dx-error-row .dx-closebutton {
   visibility: hidden;
 }

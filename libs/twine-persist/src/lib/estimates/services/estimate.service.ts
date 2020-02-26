@@ -30,14 +30,10 @@ export class EstimateService {
     return this.client.delete<boolean>(this.apiUri + id, { headers: this.getHeaders });
   }
 
-  // Seems estimate controller doesn't have update/put, hence no restore
-  /*update(dto: EstimateDto): Observable<EstimateDto> {
-    return this.client.put<EstimateDto>(this.apiUri + dto.id, dto);
+  // EstimateProcessor uses add for update!
+  update(value: EstimateDto): Observable<EstimateDto> {
+    return this.client.post<EstimateDto>(this.apiUri, value, { headers: this.getHeaders });
   }
-
-  saveEstimates(estimates: EstimateDto[]): Observable<EstimateDto[]> {
-    return this.client.put<EstimateDto[]>(this.apiUri, estimates);
-  }*/
 
   private get getHeaders(): HttpHeaders {
     this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));

@@ -19,10 +19,12 @@ import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persi
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from '../../../../../twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { Key } from 'wijmo/wijmo';
-import { EstimateWbsItem, EstimateTakeOffItem } from './add-estimate-item';
+import { EstimateWbsItem, EstimateTakeOffItem, AddEstimateItem } from './add-estimate-item';
 import { ElementRef } from '@angular/core';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
+import { WbsDto } from '../../../../../../apps/twineui/src/app/dto/wbs';
+import { ItemDto } from 'apps/twineui/src/app/dto/item';
 
 describe('AddEstimateItemComponent', () => {
   let component: AddEstimateItemComponent;
@@ -42,12 +44,12 @@ describe('AddEstimateItemComponent', () => {
       get getSelectedWbsTypes$() {
         return of(undefined);
       },
-      clearSelectedWbsTypes() {},
-      clearDeletedWbsType() {},
-      loadAllSystemWbses() {},
-      selectWbsTypes() {},
-      deleteWbsType() {},
-      updateWbsType() {}
+      clearSelectedWbsTypes() { },
+      clearDeletedWbsType() { },
+      loadAllSystemWbses() { },
+      selectWbsTypes() { },
+      deleteWbsType() { },
+      updateWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -102,32 +104,28 @@ describe('AddEstimateItemComponent', () => {
     let index: number;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
+    component.selectedEstimateWbsItem = new EstimateWbsItem();
+    component.selectedEstimateWbsItem.code = 'Wbs 1';
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
-    component.addItemToTakeOff(new EstimateTakeOffItem());
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
-    component.addItemToTakeOff(new EstimateTakeOffItem());
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
-    component.addItemToTakeOff(new EstimateTakeOffItem());
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(event.stopPropagation).not.toHaveBeenCalled();
   });
 
   it('should check onkeypress1', () => {
@@ -142,6 +140,8 @@ describe('AddEstimateItemComponent', () => {
     fixture.detectChanges();
   });
 
+  // Build server gives: An error was thrown in afterAll
+  // build	21-Feb-2020 03:10:47	  Uncaught TypeError: Cannot read property 'length' of undefined thrown
   it('should check onKeypress2', () => {
     component.onKeyAddAttributes({ keyCode: Key.Up } as KeyboardEvent);
     component.onAddAttributes();
@@ -150,20 +150,21 @@ describe('AddEstimateItemComponent', () => {
   });
 
   it('should check additemtotakeoff', () => {
+    component.selectedEstimateWbsItem = new EstimateWbsItem();
+    component.selectedEstimateWbsItem.code = 'Wbs 1';
+
     component.takeOffList = [];
     let item = new EstimateTakeOffItem();
     item.code = 'Item 1';
     component.divTakeOffList = undefined;
-    component.addItemToTakeOff(item);
+    component.addItemToTakeOff([item]);
     expect(component.takeOffList.length).toBe(1);
-    expect(component.takeOffList[0].code).toBe('Item 1');
+    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
 
-    component.selectedEstimateWbsItem = new EstimateWbsItem();
-    component.selectedEstimateWbsItem.code = 'Wbs 1';
     let item1 = new EstimateTakeOffItem();
     item1.code = 'Item 2';
     component.divTakeOffList = { nativeElement: undefined } as ElementRef;
-    component.addItemToTakeOff(item1);
+    component.addItemToTakeOff([item1]);
     expect(component.takeOffList.length).toBe(2);
     expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2');
   });
@@ -197,5 +198,111 @@ describe('AddEstimateItemComponent', () => {
     //   }
     // });
     // component.initialize();
+  });
+
+  it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
+    let costLibraryFacade = TestBed.get(CostLibrariesFacade);
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let costLibraries = [
+      { id: '1', isOnline: true, name: 'CL 2', isDefault: true, workBreakdownTypeIds: ['1', '2'] } as CostLibraryDto,
+      { id: '2', isOnline: true, name: 'CL 1', workBreakdownTypeIds: [] } as CostLibraryDto
+    ];
+    let wbses = [];
+    let wbs = new WbsTypeDto();
+    wbs.id = '1';
+    wbses.push(wbs);
+    let wbs1 = new WbsTypeDto();
+    wbs1.id = '2';
+    wbses.push(wbs1);
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
+    spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
+    component.ngOnInit();
+    expect(component.costLibraries.length).toBe(2);
+    expect(component.allWbsTypes.length).toBe(2);
+    expect(component.selectedCostLibraryId).toBe('1');
+    expect(component.selectedWbsTypeId).toBe('1');
+    component.estimateCostLibraryChanged(costLibraries[1].id);
+  });
+
+  it('should check ngOnInit - GetSelectedWbsTypes', () => {
+    let systemWbsesFacade = TestBed.get(SystemwbsesFacade);
+    let wbses = [];
+    let wbs = new WbsTypeDto();
+    wbs.id = '1';
+    wbs.parentWorkBreakDownTypeId = '1';
+    wbs.order = 1;
+    wbs.wbses = [new WbsDto()];
+    wbs.wbses[0].id = '1';
+    wbses.push(wbs);
+    let wbs1 = new WbsTypeDto();
+    wbs1.id = '2';
+    wbs1.order = 2;
+    wbs1.parentWorkBreakDownTypeId = '2';
+    wbs1.wbses = [new WbsDto()];
+    wbs1.wbses[0].id = '2';
+    wbs1.wbses[0].parentWorkBreakDownId = '1';
+    wbses.push(wbs1);
+    let wbs2 = new WbsTypeDto();
+    wbs2.id = '3';
+    wbs2.order = 3;
+    wbs2.parentWorkBreakDownTypeId = '3';
+    wbs2.wbses = [new WbsDto()];
+    wbs2.wbses[0].id = '3';
+    wbs2.wbses[0].parentWorkBreakDownId = '2';
+    wbses.push(wbs2);
+    spyOnProperty(systemWbsesFacade, 'getSelectedWbsTypes$', 'get').and.returnValue(of(wbses));
+    component.ngOnInit();
+    expect(component.flatWbses.length).toBe(3);
+    expect(component.wbses.length).toBe(1);
+    expect(component.wbses[0].id).toBe('1');
+    expect(component.wbses[0].children.length).toBe(1);
+    expect(component.wbses[0].children[0].id).toBe('2');
+    expect(component.wbses[0].children[0].children.length).toBe(1);
+    expect(component.wbses[0].children[0].children[0].id).toBe('3');
+  });
+
+  it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
+    let wbsItem = new EstimateWbsItem();
+    wbsItem.id = '1';
+    component.costLibraryItems = [new EstimateTakeOffItem(), new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.costLibraryItems[0].id = '1';
+    component.costLibraryItems[0].workBreakDownIds = { '1': '1' };
+    component.costLibraryItems[1].id = '2';
+    component.costLibraryItems[1].workBreakDownIds = { '2': '2' };
+    component.costLibraryItems[2].id = '3';
+    component.costLibraryItems[2].workBreakDownIds = { '1': '1', '2': '2' };
+    AddEstimateItem.wbsItem.next(wbsItem);
+    // fixture.detectChanges();
+    // expect(component.selectedCostLibraryItems.length).toBe(2);
+    // expect(component.selectedCostLibraryItems[0].item.id).toBe('1');
+    // expect(component.selectedCostLibraryItems[1].item.id).toBe('3');
+    let wbsItem1 = new EstimateWbsItem();
+    wbsItem1.id = '2';
+    AddEstimateItem.wbsItem.next(wbsItem1);
+    // fixture.detectChanges();
+    // expect(component.selectedCostLibraryItems.length).toBe(2);
+    // expect(component.selectedCostLibraryItems[0].item.id).toBe('2');
+    // expect(component.selectedCostLibraryItems[1].item.id).toBe('3');
+  });
+  it('should Add Item to takeoff on cost library Double click', () => {
+    component.selectedEstimateWbsItem = new EstimateWbsItem();
+    component.selectedEstimateWbsItem.code = 'Wbs 1';
+
+    component.takeOffList = [];
+    let item = new EstimateTakeOffItem();
+    item.code = 'Item 1';
+    component.divTakeOffList = undefined;
+    component.addItemToTakeOffOnDoubleClick(item);
+    expect(component.takeOffList.length).toBe(1);
+    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
+  });
+  it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
+    let item = new EstimateTakeOffItem();
+    item.code = 'Item 1';
+    component.onDrag({ dataTransfer: {} } as DragEvent, item);
+    component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
+    component.allowDrop({ dataTransfer: {},preventDefault: () => { } } as DragEvent);
+    expect(component.takeOffList.length).toBe(1);
+    expect(component.takeOffList[0].code).toBe('Item 1');
   });
 });

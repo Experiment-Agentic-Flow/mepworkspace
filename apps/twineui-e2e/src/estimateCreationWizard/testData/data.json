@@ -1,5 +1,19 @@
 {
-  "titles": {
-    "pageTitle": "CREATE NEW ESTIMATE"
+  "expectedText": {
+    "WizardTitle": "CREATE NEW ESTIMATE",
+    "defaultEstName": "Estimate ",
+    "defaultUnit" : "sqft"
+  },
+
+  "errorString": {
+    "duplicateEstimateName": "Duplicate Estimate names not permitted",
+    "maxLengthProjectSize": "This field must be no more than 18 characters long",
+    "unitsInvalidInput": "No matches found"
+  },
+
+  "textInput": {   
+    "unitsValidEntry" : "sq",
+    "unitsInValidEntry" : "AAA"
   }
+
 }

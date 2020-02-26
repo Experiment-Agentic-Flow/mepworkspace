@@ -24,7 +24,8 @@ import { TextInputLogic } from "../../common/textinput/TextInputLogic";
 import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
 import { ChipPanelService } from "../../components/costlibraries/chip-panel/chip-panel-service"
 import { ItemsContainerComponent } from "../../components/costlibraries/ItemsContainer/ItemsContainerComponent";
-import { forkJoin } from 'rxjs';
+import { forkJoin, throwError } from 'rxjs';
+import { catchError } from "rxjs/operators";
 import * as fc from "../../common/filters/filter-conditions"
 import { FilterSource } from "../../common/filters/filter-source"
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
@@ -101,7 +102,14 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
         this.wbsService.get<WbsDto[]>(), // Should this get from store?  Maybe since WbsTypes are pretty global.
         this.costTypeService.getAllCostTypes(),
         this.unitService.get<UnitDto[]>()
-      ]).subscribe(
+      ])
+      .pipe(
+        catchError(error => {
+          console.log("Error getting library", error);
+          return throwError(error);
+        })
+      )
+      .subscribe(
         ([libraryDto, systemWbsTypeDtos, systemWbsDtos, systemCostTypes, units]) => {
           const systemWbsTypes = systemWbsTypeDtos.map(wbsTypeDto => WbsTypeVM.fromDto(wbsTypeDto));
           WbsTypeVM.buildHierarchy(systemWbsTypes);
@@ -115,8 +123,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
           this.itemsContainerComponent.libraryLoaded(instance.library);
           this.selectedChipWbsTypes = instance.library.wbsTypes.filter(wt => !wt.isJobCostCategory);
           instance.setBreadcrumbs(instance.library.name);
-        }),
-        err => console.log(err) // TODO: Handle error correctly.
+        })
     });
   }
 

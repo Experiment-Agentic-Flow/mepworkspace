@@ -9,7 +9,7 @@
     right: 0;   
 }
 
-::ng-deep #priced-items-container {
+:host ::ng-deep #priced-items-container {
     height: 100%;
     padding: 24px;
     background-color: white;
@@ -47,20 +47,20 @@
     font-weight: bold;
 }
 
-::ng-deep .dx-freespace-row td  {
+:host ::ng-deep .dx-freespace-row td  {
     border-color: transparent!important;
 }
 
-::ng-deep #priced-items-grid-export-button {
+:host ::ng-deep #priced-items-grid-export-button {
     height: 36px;
     width: 230px;
 }
 
-::ng-deep select.form-control {
+:host ::ng-deep select.form-control {
     height: 36px;
 }
 
-::ng-deep #priced-items-grid .dx-command-select {
+:host ::ng-deep #priced-items-grid .dx-command-select {
     width: 40px;
     max-width: 40px;
     min-width: 40px;
@@ -68,11 +68,11 @@
 
 // These are copying editable-cell styles using vendor-column literally to only stop the stupid DevExtreme revert
 // popover from showing up for that row specifically
-::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.vendor-column:not(.dx-focused) {
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.vendor-column:not(.dx-focused) {
     background-color: $col_yellow_pale_2;
 }
   
-::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row td.vendor-column{
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row td.vendor-column{
     background-color: white;
     cursor: pointer;
     &  > div{
@@ -81,7 +81,7 @@
     }
 }
   
-::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.vendor-column{
+:host ::ng-deep #priced-items-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row:hover td.vendor-column{
     background-color: $col_yellow_pale_2;
     cursor: pointer;
     &  > div{
@@ -90,12 +90,12 @@
     }
 }
 
-::ng-deep #priced-items-grid .vendor-column .dx-datagrid-revert-tooltip,
-::ng-deep #priced-items-grid .vendor-column div.dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content {
+:host ::ng-deep #priced-items-grid .vendor-column .dx-datagrid-revert-tooltip,
+:host ::ng-deep #priced-items-grid .vendor-column div.dx-datagrid-summary-item.dx-datagrid-text-content.dx-datagrid-group-text-content {
     display: none;
 }
 
-::ng-deep #priced-items-grid .item-description-column {
+:host ::ng-deep #priced-items-grid .item-description-column {
     position: relative;
     overflow: visible !important;
     & .multiquote-cell {
@@ -125,7 +125,7 @@
     }
 }
 
-::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip-popup {
+:host ::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip-popup {
     display: none;
     position: absolute;
     top: 32px;
@@ -137,7 +137,7 @@
     border-radius: 3px;
 }
 
-::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip:hover .multiquote-tooltip-popup {
+:host ::ng-deep #priced-items-grid .item-description-column .multiquote-tooltip:hover .multiquote-tooltip-popup {
     display: block;
     z-index: 1;
 }

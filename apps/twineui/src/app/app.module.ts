@@ -50,6 +50,8 @@ import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig, TranslocoService, g
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
 
@@ -96,7 +98,8 @@ const env = browserWindow['__environment'] || {}
     MepauthenticateModule.forRoot(<MepAuthConfig>{}),
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    WjGridModule
   ],
   bootstrap: [AppComponent]
 })

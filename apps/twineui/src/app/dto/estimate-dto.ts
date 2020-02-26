@@ -2,7 +2,8 @@
 // Estimate View/input
 export class EstimateDto {
     static constraints = {
-        name: { minLength: 1, maxLength: 256 }
+        name: { minLength: 1, maxLength: 256 },
+        size: { maxLength: 18 }
     };
 
     id: string;
@@ -17,6 +18,7 @@ export class EstimateDto {
     //lastModifiedBy: string;
 
     customPayload: string;
+    // TODO: Project size and unit for above?
 }
 
 export class CreateEstimateDto {
@@ -29,6 +31,6 @@ export class CreateEstimateDto {
         size: string,
         // TODO: Rename to unit since it's DTO's unit, not id
         unitId: string) {
-            this.customPayload = `{'projectSize': '${size}', 'unitId': '${unitId}}'`
+            this.customPayload = JSON.stringify({projectSize: size, unitId: unitId});
         }
 }

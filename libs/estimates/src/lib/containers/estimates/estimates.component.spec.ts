@@ -1,6 +1,6 @@
 import { ViewComponent } from './../../components/view/view.component';
 import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { EstimatesFacade, AuthFacade, Estimate } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
 import { RouterTestingModule} from '@angular/router/testing';
@@ -11,6 +11,7 @@ import { By } from '@angular/platform-browser';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Estimate } from '@hcworkspace/data-models/estimate-models';
 
 
 class MockRouter { public navigate() {}; }

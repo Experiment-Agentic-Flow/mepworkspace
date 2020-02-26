@@ -139,7 +139,7 @@ export class UpdateNewRun implements Action {
 
 export class NewRunUpdated implements Action {
   readonly type = TakeoffActionTypes.NewRunUpdated;
-  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[] ) {}
+  constructor( public options: AuditTrailRecord, public canvasMetrics: CanvasObject[], public isUkLicense: boolean ) {}
 }
 
 export class EndNewRun implements Action {
@@ -164,7 +164,7 @@ export class NewRunCancelled implements Action {
 
 export class UpdateNewRunQuantity implements Action {
   readonly type = TakeoffActionTypes.UpdateNewRunQuantity;
-  constructor( public quantity: number ) {}
+  constructor( public quantity: number, public isUkLicense: boolean ) {}
 }
 
 export type TakeoffAction = ApiErrorTakeoff |

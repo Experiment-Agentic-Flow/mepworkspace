@@ -1,14 +1,34 @@
-<div id="takeoff-item-row" class="row takeoff-item-row cursor-pointer" tabindex="0"
-  (keyup)="onKeyupDeleteTakeoffItems($event, item)" style="height:40px; align-items: center;" #estimateTakeOffItem>
-  <div class="col-auto" style="width: calc(100% - 35px);">
-    <div id="takeoff-item-row-code-desc" class="row ml-4">
-      <div id="takeoff-item-row-code" class="col-2 pl-4 takeoff-item-text text-truncate">{{item?.item?.code}}</div>
-      <div id="takeoff-item-row-description" class="col pl-2 takeoff-item-text text-truncate">
-        {{item?.item?.description}} </div>
+<div *transloco="let tl; read:'estimates.takeOffItem'" id="takeoff-item-row" class="row takeoff-item-row cursor-pointer"
+  tabindex="0" (keyup)="onKeyupDeleteTakeoffItems($event, item)" style="height:40px; align-items: center;"
+  #estimateTakeOffItem>
+  <div id="takeoff-item-row-haticon" class="col-auto pl-3 pr-3" style="height: 17px;">
+    <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
+  </div>
+  <div class="col-auto" style="width: calc(100% - 70px);">
+    <div id="takeoff-item-row-code-desc" class="row align-items-center">
+      <div id="takeoff-item-row-code" class="col-auto pr-2 takeoff-item-text text-truncate" title="{{item?.code}}"
+        style="width: 75px;">{{item?.code}}</div>
+      <div id="takeoff-item-row-description" class="col-auto pl-2 pr-5" style="width: calc(100% - 75px); outline: none;"
+        title="{{item?.description}}" (focus)="onItemRowFocus($event)" tabindex="0">
+        <text-input *ngIf="item?.isRowSelected; else nonSelectedTakeOffRow" [id]="'item-' + item?.id + index"
+          [textInput]="item?.descriptionLogic" placeHolder="{{tl('placeHolder')}}" [isCssMedium]="true"
+          (focusout)="saveChanges()" [title]="item?.descriptionLogic?.value" [isBubbleErrorToolTip]="true"
+          [maxLength]="consts.maxLengths.description + 1" [restoreFocusOnError]="false"
+          [simulateNextInputControlOnEnter]="false" #descriptionInput>
+        </text-input>
+        <ng-template #nonSelectedTakeOffRow>
+          <div class="row">
+            <div class="col pl-2 takeoff-item-text text-truncate">
+              <span name="takeoff-item-row-description" [title]="item?.descriptionLogic?.value">
+                {{ item?.descriptionLogic?.value }} </span>
+            </div>
+          </div>
+        </ng-template>
+      </div>
     </div>
   </div>
-  <div id="takeoff-item-cancel-icon" class="col-auto pr-4" style="height: 16px;">
+  <div id="takeoff-item-cancel-icon" class="col-auto pr-3" style="height: 15px;">
     <i class="ticons ticons-cancel" (click)="removeTakeOffItem(item)" tabindex="0"
-      (keydown)="onKeyupRemoveTakeoffItems($event, item)" style="font-size: 17px; color: #6A6976;cursor:pointer;"></i>
+      (keydown)="onKeyupRemoveTakeoffItems($event, item)" style="font-size: 16px; color: #6A6976;cursor:pointer;"></i>
   </div>
 </div>

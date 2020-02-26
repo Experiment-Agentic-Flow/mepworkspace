@@ -6,8 +6,8 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
-import { Estimate, DuplicateEstimateViewModel } from '../estimates/models/estimate';
 import { DrawingView } from '../estimates/models/thumbnail-model';
+import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
