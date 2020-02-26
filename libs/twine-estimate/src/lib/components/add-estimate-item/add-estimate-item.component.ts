@@ -274,11 +274,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
   addItemToTakeOff(items: EstimateTakeOffItem[]) {
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+      code = this.selectedEstimateWbsItem.code.trim() + ':'
+    }
     this.takeOffList.push(...items.map(item => {
       let result: EstimateTakeOffItem = {
         ...item,
         descriptionLogic: new TextInputLogic(),
-        code: `${this.selectedEstimateWbsItem.code}:${item.code}`
+        code: `${code}${item.code}`.trim()
       }
       result.descriptionLogic.setInitialValue(result.description);
       return result;
@@ -304,14 +308,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
         if (event.shiftKey || event.ctrlKey) {
           this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
         }
-        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
-
         if (element) {
           element.nativeElement.focus();
         }
@@ -319,14 +324,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (event.shiftKey || event.ctrlKey) {
-        this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
-      }
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+
+        if (event.shiftKey || event.ctrlKey) {
+          this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
+        }
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -345,8 +353,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  drop(ev) {
-    ev.preventDefault();
+  drop(event) {
+    event.preventDefault();
     if (this.selectedIndexes && this.selectedIndexes.length > 0) {
       this.addItemToTakeOff(this.selectedIndexes);
       this.selectedIndexes = [];
@@ -426,5 +434,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       return this.takeOffList.any(t => t.descriptionLogic.hasError);;
     }
     return true;
+  }
+
+  clearSelection() {
+    this.selectedIndexes = [];
   }
 }
