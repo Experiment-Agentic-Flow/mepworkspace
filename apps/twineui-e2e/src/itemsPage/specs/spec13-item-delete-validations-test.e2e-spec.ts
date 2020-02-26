@@ -1,32 +1,34 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf} from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { ItemsPageGlobals } from "../../globals/items-page-global";
 import { browser } from "protractor";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
-const jsonItems = require('../../itemsPage/testData/data.json');
 const itemsPage = new ItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
 
 describe("Item Delete validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
-    await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
-    await itemsPage.addItem(0);
+    await itemsPage.clickAddItemButton();
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - User should be able to delete a cost category item", async () => {
+  it("Test01 - Make sure that the user is able to delete a CL item row which is not yet saved", async () => {
     await itemsPage.clickMoreDelete(0);
-    await waitForTextToBePresentInElement(this.snackbar, jsonItems.expectedText.addSnackBarText);
-    await browser.sleep(3000);
+    expect(await itemsPage.getItemRowCount()).toEqual(0);
+  });
+
+  it("Test02 - User should be able to delete a saved cost library item row", async () => {
+    await itemsPage.addItem(0);
+    await itemsPage.clickMoreDelete(0);
     expect(await itemsPage.getListOfItemCodes()).not.toContain(ItemsPageGlobals.itemCode);
   });
 

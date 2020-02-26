@@ -24,7 +24,8 @@
     "maxLength100char": "This field must be no more than 100 characters long",
     "minLength3Char": "This field must be at least 3 characters long",
     "maxLength300char": "This field must be no more than 300 characters long",
-    "requiredField": "This field is required"
+    "requiredField": "This field is required",
+    "noMatchesFound": "No matches found"
   },
   "borderBottomRgb": {
     "blueBorderBottom": "rgb(0, 154, 217)",

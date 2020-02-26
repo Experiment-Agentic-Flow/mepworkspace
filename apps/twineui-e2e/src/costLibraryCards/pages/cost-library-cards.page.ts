@@ -2,11 +2,10 @@ import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { CLCardsGlobals } from "../../globals/cost-library-cards-global";
-import { ProfileIconPage } from "../../profile-icon/pages/profile-icon.page";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
+import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
-const profilePage = new ProfileIconPage();
 const itemsPage = new ItemsPage();
 
 const jsonCLCreationData = require('../../costLibraryCreationWizard/testData/data.json');

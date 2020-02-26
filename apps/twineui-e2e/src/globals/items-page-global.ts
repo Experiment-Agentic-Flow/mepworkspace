@@ -4,12 +4,12 @@ export class ItemsPageGlobals {
   static itemCode = "";
   static itemDescription = "";
   static costTypeTabLabel = "";
-  static wbsLabel = "";
+  static wbsTabFieldLabeltexts = new Array();
   static wbsChipText = "";
   static costCategoryComboboxValue = new Array();
   static unitsComboboxValue = "";
-  static moreMenuOptions = new Array();
   static costCategoryDropdownListItems = new Array();
   static unitsDropdownListItems = new Array();
+  static unitsDropdownFilteredListItems = new Array();
   static costsTabFieldLabelTexts = new Array();
 }
