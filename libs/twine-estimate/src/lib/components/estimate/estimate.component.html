@@ -1,6 +1,6 @@
 <div class="row h-100" [style.backgroundColor]="'white'" *transloco="let tl; read:'estimates.estimate'">
-  <div class="col row-header">
-    <div class="row h-100 align-items-center" style="border: 0.5px solid #E2E2E7;">
+  <div class="col row-header h-100">
+    <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <div class="col-auto dropdown ml-4" style="width:200px;">
         <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" [selectedValue]="selctedEstimateView"
           height="43px" width="100%" menuWidth="100%" menuHeight="auto" fontIcon="true"
@@ -26,25 +26,45 @@
         <div class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
       </div>
     </div>
-    <div class="row">
-      <div class="col">
+    <div class="row" style="height: calc(100% - 106px);">
+      <div class="col h-100">
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [allowResizing]="'Both'" [itemsSource]="data" [allowMerging]="'All'"
-          [stickyHeaders]="true" (itemsSourceChanged)="itemsSourceChangedHandler()">
-          <wj-flex-grid-column [header]="'EstimateItems'" [visible]="false" [width]="'*'" [isReadOnly]="true"
-            [allowDragging]="false"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'ItemDescription'" [header]="'Item Description'" [isReadOnly]="true"
-            [width]="'20*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'TakeoffQuantity'" [header]="'Takeoff Quantity'" [width]="'10*'">
+        <wj-flex-grid #flex class="grid" [itemsSource]="data" (itemsSourceChanged)="itemsSourceChangedHandler()"
+          (initialized)="initialize(flex)">
+          <wj-flex-grid-column *ngFor="let column of estimateColumns" [binding]="column?.binding"
+            [header]="column.headerName" [width]="((column.width > 0) ? (column.width + '*') : '*')">
+            <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
+              <div class="row">
+                <div [ngClass]="['col', 'headerText', 'centerVertical']"
+                  [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign}">
+                  {{ column?.headerName }}
+                </div>
+              </div>
+            </ng-template>
+            <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
+              <div class="row">
+                <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
+                  [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
+                  {{ item ? item[column?.binding] : '' }}
+                </div>
+              </div>
+            </ng-template>
           </wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'Unit'" [header]="'Unit'" [isReadOnly]="true" [width]="'10*'">
-          </wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'LaborHours'" [header]="'Labor Hours'" [width]="'15*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'LaborTotal'" [header]="'Labor Total'" [width]="'15*'"></wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'MaterialPrice'" [header]="'Material Price'" [width]="'15*'">
-          </wj-flex-grid-column>
-          <wj-flex-grid-column [binding]="'MaterialTotal'" [header]="'Material Total'" [width]="'15*'">
-          </wj-flex-grid-column>
+          <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
+            <div class="row h-50">
+              <div class="col">
+                <i class="ticons ticons-arrow_drop_up" style="font-size: 21px;"></i>
+              </div>
+            </div>
+            <div class="row h-50">
+              <div class="col">
+                <i class="ticons ticons-arrow_drop_down" style="font-size: 21px;"></i>
+              </div>
+            </div>
+          </ng-template>
+          <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'">
+            <div style="background: white;"></div>
+          </ng-template>
         </wj-flex-grid>
       </div>
     </div>

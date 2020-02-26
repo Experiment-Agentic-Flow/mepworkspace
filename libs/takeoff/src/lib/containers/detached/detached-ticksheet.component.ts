@@ -45,6 +45,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
+  selectedEstimateId = "";
   currency$ = this.estimatesFacade.currency$;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
@@ -111,6 +112,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
           this.takeoffFacade.loadAll(selectedDrawing.id);
         } else {
           //Choose No drawing
+          this.selectedEstimateId = selectedEstimateId;
           this.activeDrawing = {
             id: selectedEstimateId,
             name: 'No Drawing'

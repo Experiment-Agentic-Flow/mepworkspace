@@ -1,13 +1,14 @@
 import * as dialog from 'devextreme/ui/dialog';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemUpdateComponent } from './system-update.component';
-import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
