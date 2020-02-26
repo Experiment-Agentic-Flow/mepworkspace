@@ -27,6 +27,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   data: EstimateItem[] = [];
   private unsubscribe = new Subject<void>();
   costTypes: EstimateCostType[] = [];
+  estimateColumns: EstimateItemColumn[] = [];
   estimateviews : string[] = ["All Details View"];
   selctedEstimateView: string;
 
@@ -55,6 +56,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     });
 
     this.costtypefacade.loadAllCostTypes();
+    this.estimateColumns = this.getEstimateColumns();
     this.selctedEstimateView = this.estimateviews[0];
   }
 
@@ -65,12 +67,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   // It's mainly for demo since Dan is "resurrecting" old TWINE spreadsheet code...
   initialize(flexGrid: FlexGrid) {
-    const item = new EstimateItem();
-    item.ItemDescription = "Total";
-    const row = new Row(item);
-    // It accepts EstimateItem only and freezes footer row on bottom
-    // TODO: Other data type or customize cells to display
-    flexGrid.columnFooters.rows.push(row);
+    // const item = new EstimateItem();
+    // item.ItemDescription = "Total";
+    // const row = new Row(item);
+    // // It accepts EstimateItem only and freezes footer row on bottom
+    // // TODO: Other data type or customize cells to display
+    // flexGrid.columnFooters.rows.push(row);
   }
 
   showEstimateAddItemPopup() {
@@ -112,7 +114,12 @@ export class EstimateComponent implements OnInit, OnDestroy {
           return estimateItem;
         });
 
-        this.data = [...this.data, ...gridData];
+        if (this.data && this.data.length > 0) {
+          this.data = [...this.data, ...gridData].map((item, index) => this.getSerialNo(item, index));
+        }
+        else {
+          this.data = [...gridData].map((item, index) => this.getSerialNo(item, index));
+        }
       }
     }
 
@@ -126,9 +133,75 @@ export class EstimateComponent implements OnInit, OnDestroy {
   itemsSourceChangedHandler() {
 
   }
+
+  getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
+    estimateItem.SerialNo = index + 1;
+    return estimateItem;
+  }
+
+  getEstimateColumns(): EstimateItemColumn[] {
+    let columns: EstimateItemColumn[] = [];
+
+    let column = new EstimateItemColumn();
+    column.binding = 'SerialNo';
+    column.headerName = '';
+    column.width = 2;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'ItemDescription';
+    column.headerName = 'Item Description';
+    column.width = 18;
+    column.headerTextAlign = 'left';
+    column.cellTextAlign = 'left';
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'TakeoffQuantity';
+    column.headerName = 'Takeoff Quantity';
+    column.width = 10;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'Unit';
+    column.headerName = 'Unit';
+    column.width = 10;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'LaborHours';
+    column.headerName = 'Labor Hours';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'LaborTotal';
+    column.headerName = 'Labor Total';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'MaterialPrice';
+    column.headerName = 'Material Price';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'MaterialTotal';
+    column.headerName = 'Material Total';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    return columns
+  }
 }
 
 export class EstimateItem {
+  SerialNo: number;
   ItemDescription: string;
   TakeoffQuantity: number = 0;
   Unit: string;
@@ -165,4 +238,17 @@ export class EstimateCostType extends CostTypeDto {
   }
 
   costTypeTemplate: CostTypeTemplate;
+}
+
+export class EstimateItemColumn {
+  headerName: string;
+  binding: string;
+  width: number;
+  headerTextAlign: string;
+  cellTextAlign: string;
+
+  constructor() {
+    this.headerTextAlign = 'center';
+    this.cellTextAlign = 'center';
+  }
 }

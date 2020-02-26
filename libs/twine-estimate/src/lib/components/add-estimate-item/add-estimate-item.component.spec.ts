@@ -44,12 +44,12 @@ describe('AddEstimateItemComponent', () => {
       get getSelectedWbsTypes$() {
         return of(undefined);
       },
-      clearSelectedWbsTypes() {},
-      clearDeletedWbsType() {},
-      loadAllSystemWbses() {},
-      selectWbsTypes() {},
-      deleteWbsType() {},
-      updateWbsType() {}
+      clearSelectedWbsTypes() { },
+      clearDeletedWbsType() { },
+      loadAllSystemWbses() { },
+      selectWbsTypes() { },
+      deleteWbsType() { },
+      updateWbsType() { }
     };
 
     const costLibraryServiceStub = <any>{
@@ -110,28 +110,22 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
-    event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
+    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should check onkeypress1', () => {
@@ -289,5 +283,26 @@ describe('AddEstimateItemComponent', () => {
     // expect(component.selectedCostLibraryItems.length).toBe(2);
     // expect(component.selectedCostLibraryItems[0].item.id).toBe('2');
     // expect(component.selectedCostLibraryItems[1].item.id).toBe('3');
+  });
+  it('should Add Item to takeoff on cost library Double click', () => {
+    component.selectedEstimateWbsItem = new EstimateWbsItem();
+    component.selectedEstimateWbsItem.code = 'Wbs 1';
+
+    component.takeOffList = [];
+    let item = new EstimateTakeOffItem();
+    item.code = 'Item 1';
+    component.divTakeOffList = undefined;
+    component.addItemToTakeOffOnDoubleClick(item);
+    expect(component.takeOffList.length).toBe(1);
+    expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
+  });
+  it('should Add Item to Takeoff list on drag and dropping an item from cost library pane', () => {
+    let item = new EstimateTakeOffItem();
+    item.code = 'Item 1';
+    component.onDrag({ dataTransfer: {} } as DragEvent, item);
+    component.drop({ isTrusted: true, dataTransfer: { dropEffect: "none", effectAllowed: "all" }, type: "drop", defaultPrevented: false, preventDefault: () => { } } as DragEvent);
+    component.allowDrop({ dataTransfer: {},preventDefault: () => { } } as DragEvent);
+    expect(component.takeOffList.length).toBe(1);
+    expect(component.takeOffList[0].code).toBe('Item 1');
   });
 });
