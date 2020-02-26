@@ -79,13 +79,13 @@ export class LuckinsSearchService {
     };
     return this.httpClient
       .post<string>(this.luckinsConfig.luckinsURI + '/luckins/customer', JSON.stringify(customerName), headers)
-      .pipe(catchError(error => this.handleError('get Luckins createCustomer', error)));
+      .pipe(catchError(error => this.handleError('Luckins createCustomer', error)));
   }
 
-  createDatabase(): Observable<boolean> {
+  createContractManagementDb(): Observable<boolean> {
     return this.httpClient
-    .post<string>('http://test.mep-jasper.com/jasper/legacy/estimating/api/createdatabase', null)
-    .pipe(catchError(error => this.handleError('get Jasper createdatabase', error)));
+    .post<string>(this.luckinsConfig.contractManagementURI + '/createdatabase', null)
+    .pipe(catchError(error => this.handleError('create Contract Management database', error)));
   }
 
   private handleError(operation, error): Observable<any> {

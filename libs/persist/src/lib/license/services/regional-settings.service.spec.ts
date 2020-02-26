@@ -9,7 +9,7 @@ import { CustomerFacade } from '../../+state/license/customer.facade';
 
 let stateServiceStub: StateService = <any>{
   createLuckinsCustomer: () => {},
-  createJasperDatabase: () => {}
+  createContractManagementDb: () => {}
 };
 
 let customerFacadeStub: CustomerFacade = <any>{
@@ -36,9 +36,9 @@ describe('RegionalSettingsService', () => {
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
-    const isLinkedToJasper = true
+    const contractManagementEnabled = true
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
-    spyOn(stateServiceStub, 'createJasperDatabase').and.returnValue(of(isLinkedToJasper));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
@@ -46,7 +46,7 @@ describe('RegionalSettingsService', () => {
     });
     expect(ukSettings).not.toBeNull();
     expect(ukSettings[0].luckinsIdentifier).toEqual(identifier);
-    expect(ukSettings[0].isLinkedToJasper).toEqual(isLinkedToJasper);
+    expect(ukSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
   });
 
   it('should return USSettings typeof object for "US" region', () => {

@@ -63,5 +63,6 @@ export const environment = {
     ipServiceURI: "https://api.ipify.org?format=json",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: true,
-    companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
+    companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
+    contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api"
 };

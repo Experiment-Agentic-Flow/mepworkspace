@@ -10,7 +10,7 @@ export class RegionalSettings {}
 
 export class UKSettings extends RegionalSettings {
   luckinsIdentifier: string;
-  isLinkedToJasper: boolean;
+  contractManagementEnabled: boolean;
 }
 
 export class USSettings extends RegionalSettings {}

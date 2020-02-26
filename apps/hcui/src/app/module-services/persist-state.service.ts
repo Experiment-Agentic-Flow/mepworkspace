@@ -14,7 +14,7 @@ export class PersistStateService extends StateService {
     return this.luckinsService.createCustomer(name);
   }
 
-  createJasperDatabase(): Observable<boolean> {
-    return this.luckinsService.createDatabase();
+  createContractManagementDb(): Observable<boolean> {
+    return this.luckinsService.createContractManagementDb();
   }
 }
