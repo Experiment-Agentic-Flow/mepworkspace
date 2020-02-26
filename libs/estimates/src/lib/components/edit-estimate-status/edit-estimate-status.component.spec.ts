@@ -3,7 +3,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditEstimateStatusComponent } from './edit-estimate-status.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { estimateStatus } from '@hcworkspace/persist';
+import { estimateStatus } from '@hcworkspace/data-models/estimate-models';
 
 describe('EditEstimateStatusComponent', () => {
   let component: EditEstimateStatusComponent;
