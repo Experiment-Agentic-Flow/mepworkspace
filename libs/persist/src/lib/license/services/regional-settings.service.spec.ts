@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { RegionalSettingsService } from './regional-settings.service';
-import { USSettings, CASettings } from '../models/company-settings.model';
-import { Region } from '../../+state/license/customer.reducer';
 import { StoreModule } from '@ngrx/store';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { CustomerFacade } from '../../+state/license/customer.facade';
+import { USSettings, CASettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 let stateServiceStub: StateService = <any>{
   createLuckinsCustomer: () => {},

@@ -1,6 +1,6 @@
 import { CustomerLoaded, CompanySettingsLoaded, LoadCompanySettings, CustomerLoadError } from './customer.actions';
-import { CustomerState, Customer, initialStateCust, customerReducer } from './customer.reducer';
-import { CompanySettings, UKSettings } from '../../license/models/company-settings.model';
+import { initialStateCust, customerReducer } from './customer.reducer';
+import { CompanySettings, UKSettings, Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
 
 describe('Customer Reducer', () => {
   const getCustomerId = it => it['accountId'];

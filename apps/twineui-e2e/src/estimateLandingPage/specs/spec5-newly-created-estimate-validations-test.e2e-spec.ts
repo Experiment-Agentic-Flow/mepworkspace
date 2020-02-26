@@ -3,9 +3,9 @@ import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
 import { UserProfilePage } from "../../userProfile/pages/user-profile.page";
 import { UserProfileGlobals } from "../../globals/user-profile-global";
+import { NavigateToAnEstimateUtil } from "../utils/navigation-helper.util";
 
 const jsonEstimatesLandingPageData = require('../testData/data.json');
 
