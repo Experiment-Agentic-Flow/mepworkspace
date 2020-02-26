@@ -11,6 +11,8 @@
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
+  "settings": "Instellingen",
+  "filterIcon": "Filter",
   "add": "NL - ADD",
   "app": {
     "signOut": "Afmelden",
@@ -253,13 +255,11 @@
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
-    "estimateAlreadyExists": "nl - Duplicate Estimate Names not permitted"
+    "estimateAlreadyExists": "nl - Duplicate Estimate names not permitted"
   },
   "costLibrary": {
     "title": "Kostenbibliotheken",
     "addButton": "ITEM TOEVOEGEN",
-    "settings": "Instellingen",
-    "filter": "Filter",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "addButtonTitleWbs": "+ WBS toevoegen",
@@ -393,7 +393,7 @@
     "createButton": "nl - + CREATE ESTIMATE",
     "deleteEstimate": {
       "title": "nl - Confirm Delete Estimate",
-      "para1": "nl - TODO: Deleting the selected estimate will result in blah blah blah. This operation cannot be undone.",
+      "para1": "nl - Deleting {{estimateName}} will remove it permanently.",
       "label": "nl - Type \"nl - delete\" to confirm",
       "success": "nl - Estimate successfully deleted"
     },
@@ -402,6 +402,9 @@
       "estimateName": "nl - Estimate Name",
       "projectSize": "nl - Project Size",
       "untitled": "nl - Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "nl - Provide a brief description..."
     }
   }
 }

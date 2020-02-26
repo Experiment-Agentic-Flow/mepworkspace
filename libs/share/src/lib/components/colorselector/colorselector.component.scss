@@ -37,13 +37,13 @@
     border: 1px solid #ddd;
 }
 
-::ng-deep .dx-popup-normal{
+:host ::ng-deep .dx-popup-normal{
     padding: 0px;
     border-radius: 0px !important;
     box-shadow: 0px 0px 6px rgba(0, 0, 0, .3) !important;
 }
 
-::ng-deep .dx-popup-content{
+:host ::ng-deep .dx-popup-content{
     padding: 24px 24px 24px 28px;
 }
 

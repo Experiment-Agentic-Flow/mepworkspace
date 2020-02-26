@@ -72,7 +72,7 @@
     </div>
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
-    <div class="row align-items-center"
+    <div class="row align-items-center" style="flex-wrap: nowrap;"
       [ngClass]="((showSettingsPanel  || wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)"
       (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" (click)="addChildLevels()"
@@ -80,7 +80,7 @@
       <div class="col-auto" style="padding-top:6px;">
         <i class="ticons ticons-add_circle"></i>
       </div>
-      <div class="col pl-2">
+      <div class="col-auto pl-2">
         <span style="color: #176aaf;"> {{tl('level')}}
           {{ wbs?.levelNo + 1 }}</span>
       </div>

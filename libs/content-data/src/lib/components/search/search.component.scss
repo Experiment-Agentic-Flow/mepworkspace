@@ -2,7 +2,7 @@
   width: 1000px;
 }
 
-::ng-deep #searchForm span.dx-field-item-label-text {
+:host ::ng-deep #searchForm span.dx-field-item-label-text {
   font-size: 10px;
   color: #8C8B96;
 }
@@ -31,11 +31,11 @@ dx-button {
   //padding-left: 20px;
 }
 
-::ng-deep .dx-first-row.dx-flex-layout.add-padding-left {
+:host ::ng-deep .dx-first-row.dx-flex-layout.add-padding-left {
   padding-left: 200px;
 }
 
-::ng-deep #searchForm .dx-field-item-content{
+:host ::ng-deep #searchForm .dx-field-item-content{
   height:32px;
   outline: none;
 

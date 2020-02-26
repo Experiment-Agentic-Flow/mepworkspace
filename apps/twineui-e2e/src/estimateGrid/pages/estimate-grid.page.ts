@@ -1,0 +1,255 @@
+import { element, by, browser } from "protractor";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { async } from "q";
+import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
+
+const jsonEstimateGridData = require('../testData/data.json');
+const dragAndDrop = require('html-dnd').code;
+
+export class EstimateGridPage {
+  static timeout = 30000;
+
+  addItems = element(by.xpath("//span[contains(text(),'Add Items')]"));
+  addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
+  addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
+  addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
+  selectedCLAddEstDialog = element(by.id("addEstimateItemCostLibrariesSel"));
+  selectedWBSAddEstDialog = element(by.id("addEstimateItemWbsHierarchiesSel"));
+  expandCollapseIconWBSTree = element.all(by.css("div[id='ExpandCollapseIcon'] i"));
+  noItemsSelectedYetAddEstDialog = element(by.id("no-cl-items-selected"));
+  takeoffItemsTitleAddEstDialog = element(by.id("takeoff-items-title"));
+  wbsItemCodeDesLeftPane = element.all(by.id("estimate-wbs-item-code-description"));
+  wbsItemRowLeftPane = element.all(by.id("estimate-wbs-item-row"));
+  wbsNodeLeftPaneBgColor = element.all(by.className("row h-100 align-items-center"));
+  clItemRowMiddlePane = element.all(by.id("estimate-item-row"));
+  clItemCodeDesUnitMiddlePane = element.all(by.id("estimate-item-row-code-desc-unit"));
+  clItemDescMiddlePane = element.all(by.id("estimate-item-row-description"));
+  clDropdownAddEstItemDialog = element(by.id("addEstimateItemCostLibraries"));
+  clDropdownListAddEstItemDialog = element(by.id("addEstimateItemCostLibrariesList"));
+  clDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemCostLibrariesList'] li a"));
+  wbsDropdownAddEstItemDialog = element(by.id("addEstimateItemWbsHierarchies"));
+  wbsDropdownListAddEstItemDialog = element(by.id("addEstimateItemWbsHierarchiesList"));
+  wbsDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemWbsHierarchiesList'] li a"));
+  takeoffItemsPane = element(by.id("estimate-takeoff-items-card"));
+  takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
+  takeoffItemsXIcon = element.all(by.id("takeoff-item-cancel-icon"));
+  wijimoLicenseCloseButton = element(by.xpath("/html/body/div[2]/div/div[2]/button"));
+
+  public async clickAddItemsButton() {
+    await this.addItems.click();
+    await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
+    await browser.sleep(5000);
+  };
+
+  public async getSelectedCLNameAddEstItemDialog(): Promise<string> {
+    return await this.selectedCLAddEstDialog.getText();
+  };
+
+  public async getSelectedWBSNameAddEstItemDialog(): Promise<string> {
+    return await this.selectedWBSAddEstDialog.getText();
+  };
+
+  public async isWBSTreeInTheLeftPaneCollapsed(): Promise<boolean> {
+    const results: boolean[] = await [];
+    await this.expandCollapseIconWBSTree.each(async (icon) => {
+      const result = await icon.getAttribute("class");
+      await results.push(result === "ticons ticons-chevron_right");
+    });
+    return await results.every(result => (result === true));
+  };
+
+  public async isMiddlePaneBlank(): Promise<boolean> {
+    return await this.noItemsSelectedYetAddEstDialog.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async isLeftPaneBlank(): Promise<boolean> {
+    const count = await this.wbsItemCodeDesLeftPane.count();
+    if (count === 0) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  }
+
+  public async getTakeoffItemsCountFromHeader(): Promise<number> {
+    const text = await this.takeoffItemsTitleAddEstDialog.getText();
+    return await Number.parseInt(text.charAt(15));
+  };
+
+  public async clickAddEstDialogCancelButton() {
+    await this.addEstimateItemDialogCancelButton.click();
+  };
+
+  public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
+    const arr = await [];
+    await this.wbsItemCodeDesLeftPane.each(async (item) => {
+      await browser.actions().mouseMove(item);
+      const codeDes = await item.getAttribute("title");
+      await arr.push(codeDes);
+    });
+    return await arr;
+  };
+
+  public async getCLItemDesFromMiddlePane() {
+    const arr = await [];
+    await this.clItemDescMiddlePane.each(async (item) => {
+      await browser.actions().mouseMove(item);
+      const description = await item.getText();
+      await arr.push(description);
+    });
+    return await arr;
+  };
+
+  public async clickCLDropdownAddEstItemDialog() {
+    await this.clDropdownAddEstItemDialog.click();
+  };
+
+  public async clickWBSDropdownAddEstItemDialog() {
+    await this.wbsDropdownAddEstItemDialog.click();
+  };
+
+  public async getCLDropdownListItemsAddEstItemDialog(): Promise<any> {
+    const arr = await [];
+    await this.clDropdownListItemsAddEstItemDialog.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text.toLocaleUpperCase());
+    });
+    return await arr;
+  };
+
+  public async getWBSDropdownListItemsAddEstItemDialog(): Promise<any> {
+    return await this.wbsDropdownListAddEstItemDialog.getText();
+  };
+
+  public async selectACLFromCLDropDownListAddEstItemDialog(libraryName) {
+    await this.clickCLDropdownAddEstItemDialog();
+    await this.clDropdownListItemsAddEstItemDialog.filter(async (library) => {
+      const onlineLibraryName = await library.getText();
+      return await onlineLibraryName === libraryName;
+    }).click();
+    await browser.sleep(5000);
+  };
+
+  public async selectAWBSFromWBSDropDownListAddEstItemDialog(wbsName) {
+    await this.clickWBSDropdownAddEstItemDialog();
+    await this.wbsDropdownListItemsAddEstItemDialog.filter(async (wbs) => {
+      const onlineWBS = await wbs.getText();
+      return await onlineWBS === wbsName;
+    }).click();
+    await browser.sleep(5000);
+  };
+
+  public async clickExpandCollapseIconWBSPane(indexNumber: number) {
+    await this.expandCollapseIconWBSTree.get(indexNumber).click();
+  };
+
+  public async isWBSNodeExpanded(indexNumber: number): Promise<boolean> {
+    let result = await this.expandCollapseIconWBSTree.get(indexNumber).getAttribute("class");
+
+    if (result === "ticons ticons-chevron_down") {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await result.join(" ");
+    await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
+  };
+
+  public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    EstimateGridGlobals.droppedCLItem = await result.join(" ");
+    await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
+  };
+
+  public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {
+    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
+    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+    const result = await textAfterRemovingNewLine.split(" ");
+    await result.pop();
+    return await result.join(" ");
+  }
+
+  public async getSelectedMinorCodeFromLeftPane(): Promise<string> {
+    await this.wbsNodeLeftPaneBgColor.each(async (node) => {
+      const bgColor = await node.getCssValue('background-color');
+      if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
+        const text = await node.getText();
+        EstimateGridGlobals.selectedWBSMinor = text;
+        const result = await text.split("-");
+        EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
+      };
+    });
+    return await EstimateGridGlobals.selectedWBSMinorCode;
+  };
+
+  public async getTakeoffPaneItemCodeDesc(indexNumber: number): Promise<string> {
+    const text = await this.takeoffItemsCodeDesc.get(indexNumber).getText();
+    return await text.replace(/\n/g, " ");
+  };
+
+  public async getListOfTakeOffItems(): Promise<string[]> {
+    const arr = await [];
+    await this.takeoffItemsCodeDesc.each(async (item) => {
+      const text = await item.getText();
+      const result = await text.replace(/\n/g, " ");
+      await arr.push(result)
+    });
+    return arr;
+  };
+
+  public async isXIconDisplayedForEveryTakeoffItem(): Promise<boolean> {
+    const results: boolean[] = await [];
+    await this.takeoffItemsXIcon.each(async (icon) => {
+      const result = await icon.isDisplayed();
+      await results.push(result);
+    });
+    return await results.every(result => (result === true));
+  };
+
+  public async clickTakeoffItemsPaneHeader() {
+    await this.takeoffItemsTitleAddEstDialog.click();
+  };
+
+  public async removeAllItemsFromTheTakeoffPane() {
+    await this.takeoffItemsXIcon.each(async (icon) => {
+      await icon.click();
+    });
+  };
+
+  public async isAWBSMinorDisplaysItsSelectedState(wbsMinorCodeDes: string): Promise<boolean> {
+    const title = await wbsMinorCodeDes
+    const wbsMinor = await element(by.xpath("//div[@title='" + title + "']/parent::div"));
+    const bgColor = await wbsMinor.getCssValue('background-color');
+
+    if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async clickWijimoLicenseCloseButton(): Promise<void> {
+    await this.wijimoLicenseCloseButton.click();
+  };
+
+}

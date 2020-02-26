@@ -16,6 +16,7 @@ import { watch } from 'rxjs-watcher';
 })
 export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
+  itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
@@ -32,11 +33,12 @@ export class AppComponent implements OnInit, OnDestroy {
   ) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.showVerticalMenu = false;
-      });
+      .subscribe(() => { 
+        this.showVerticalMenu = false; 
+      }); 
 
     this.menuItems$ = navigationService.menuItems$;   
+    this.hideMenu = this.isMenuHidden(this.router.url);
   }
 
   ngOnInit() {
@@ -90,7 +92,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu = !(route === '/takeoff' || route === '/ticksheet');
+    this.hideMenu =  this.isMenuHidden(route);
+    this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
@@ -105,5 +108,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  isMenuHidden(route: string){
+    //show menu only on takeoff and ticksheet pages
+    return !(route === '/takeoff' || route === '/ticksheet');
   }
 }

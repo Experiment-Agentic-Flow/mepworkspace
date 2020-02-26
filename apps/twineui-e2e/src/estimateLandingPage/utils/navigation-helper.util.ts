@@ -2,7 +2,7 @@ import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-la
 
 const estimateLandingPage = new EstimateLandingPage();
 
-export class NavigateToEstimateUtil {
+export class NavigateToAnEstimateUtil {
   static timeout = 60000;
 
   public async navigateToAnEstimate(indexNumber: number) {

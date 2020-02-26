@@ -14,6 +14,7 @@ import { ManagePicklistComponent } from './components/manage-picklist/manage-pic
 import { ManagePartsComponent } from './components/manage-parts/manage-parts.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
  
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [MepAuthGuard] }
@@ -23,7 +24,7 @@ export const adminpicklistRoutes: Route[] = [
   imports: [CommonModule, UtilsCommonModule,
     RouterModule,
     DxFormModule, DxButtonModule, DxPopupModule, DxValidationSummaryModule, DxListModule, DxDataGridModule,
-    NgSelectModule, FormsModule, ShareModule
+    NgSelectModule, FormsModule, ShareModule,EstimateModelsModule
   ],
   declarations: [AdminpicklistComponent, PicklistComponent, PicklistUpdateComponent, PicklistPartComponent, ManagePicklistComponent, ManagePartsComponent, SearchItemComponent]
 })

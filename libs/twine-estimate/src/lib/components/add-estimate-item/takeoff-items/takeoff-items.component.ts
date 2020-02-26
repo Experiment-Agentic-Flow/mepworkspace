@@ -1,6 +1,13 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
+import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { Key } from 'wijmo/wijmo';
+import { EstimateTakeOffItem } from '../add-estimate-item';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+
+export const TakeOffItemsComponentConsts = {
+  maxLengths: {
+    description: 300,
+  }
+};
 
 @Component({
   selector: 'hcworkspace-takeoff-items',
@@ -9,18 +16,25 @@ import { Key } from 'wijmo/wijmo';
 })
 export class TakeoffItemsComponent implements OnInit {
 
-  @Input() item: ItemDto;
-  @Output() takeOffItemRemoveEvent = new EventEmitter<ItemDto>();
+  @ViewChild('descriptionInput', { static: false }) descriptionInput: TextInputComponent;
+  @Input() item: EstimateTakeOffItem;
+  @Input() index: number;
+  @Output() takeOffItemRemoveEvent = new EventEmitter<EstimateTakeOffItem>();
+
+  focused = false;
+  consts = TakeOffItemsComponentConsts;
+
   constructor() { }
 
   ngOnInit() {
+    this.item.descriptionLogic.validateKey = () => this.validateItemKey();
   }
 
-  removeTakeOffItem(item: ItemDto) {
+  removeTakeOffItem(item: EstimateTakeOffItem) {
     this.takeOffItemRemoveEvent.emit(item);
   }
 
-  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: ItemDto) {
+  onKeyupRemoveTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.removeTakeOffItem(item);
       event.preventDefault();
@@ -28,11 +42,38 @@ export class TakeoffItemsComponent implements OnInit {
     }
   }
 
-  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: ItemDto) {
+  onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
     if (event.keyCode === Key.Delete) {
       this.removeTakeOffItem(item);
       event.preventDefault();
       event.stopPropagation();
     }
+  }
+
+  saveChanges() {
+    if (!this.item.descriptionLogic.hasError) {
+      this.item.isRowSelected = false;
+      this.item.description = this.item.descriptionLogic.value;
+    }
+  }
+
+  validateItemKey(): boolean {
+    if (this.item.descriptionLogic.value.length > this.consts.maxLengths.description) {
+      this.item.descriptionLogic.errorCode = 'fieldMustBeFewerChars';
+      this.item.descriptionLogic.errorArgs = { maxLength: this.consts.maxLengths.description };
+      return false;
+    }
+    this.item.descriptionLogic.errorCode = '';
+    return true;
+  }
+
+  onItemRowFocus() {
+    this.item.isRowSelected = true;
+
+    setTimeout(() => {
+      if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
+        this.descriptionInput.input.nativeElement.focus();
+      }
+    }, 0);
   }
 }
