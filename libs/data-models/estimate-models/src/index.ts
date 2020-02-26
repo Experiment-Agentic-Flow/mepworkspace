@@ -46,3 +46,5 @@ export * from './lib/models/takeoff/takeoff-delete';
 export * from './lib/models/takeoff/takeoff-model';
 export * from './lib/models/takeoff/takeoffObjects';
 export * from './lib/models/takeoff/takeoff-state.model';
+
+export * from './lib/models/discriminator.model';
