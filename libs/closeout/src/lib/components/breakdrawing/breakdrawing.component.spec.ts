@@ -2,7 +2,8 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
-import { CloseoutFacade, Breakdown, BreakdownPayloadModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { Breakdown, BreakdownPayloadModel } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
