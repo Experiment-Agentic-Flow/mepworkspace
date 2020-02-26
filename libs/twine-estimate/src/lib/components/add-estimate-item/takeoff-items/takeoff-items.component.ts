@@ -17,6 +17,12 @@ export const TakeOffItemsComponentConsts = {
 export class TakeoffItemsComponent implements OnInit {
 
   @ViewChild('descriptionInput', { static: false }) descriptionInput: TextInputComponent;
+
+  @ViewChild('estimateTakeOffItem', { static: false })
+  set setTakeOffItem(value: ElementRef) {
+    this.item.divElement = value;
+  }
+
   @Input() item: EstimateTakeOffItem;
   @Input() index: number;
   @Output() takeOffItemRemoveEvent = new EventEmitter<EstimateTakeOffItem>();

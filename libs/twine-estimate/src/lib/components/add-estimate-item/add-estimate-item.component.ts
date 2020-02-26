@@ -94,7 +94,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
               }
             });
           });
-        this.wbses = this.formWbses(this.flatWbses);
+        if (this.flatWbses.length > 0) {
+          this.wbses = this.formWbses(this.flatWbses);
+        } else {
+          this.selectedCostLibraryItems = this.costLibraryItems;
+        }
       }
     });
 
@@ -174,18 +178,28 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.selectedCostLibraryId !== costLibraryId) {
       this.selectedCostLibraryId = costLibraryId;
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
-      if (costLibrary && costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
-        this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
-        if (this.wbsTypes && this.wbsTypes.length > 0) {
-          this.estimateWbsChanged(this.wbsTypes[0].id, true);
+      if (costLibrary) {
+        if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
+          this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          if (this.wbsTypes && this.wbsTypes.length > 0) {
+            this.estimateWbsChanged(this.wbsTypes[0].id, true);
+          }
+        }
+        else {
+          this.wbsTypes = [];
+          this.estimateWbsChanged(undefined, true);
         }
       }
+
+      this.costLibraryItems = []
       this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
         if (allCostLibraryItems && allCostLibraryItems.items && allCostLibraryItems.items.length > 0) {
-          this.costLibraryItems = []
           allCostLibraryItems.items.forEach(item => {
             this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
           });
+          if (this.wbsTypes || this.wbsTypes.length === 0) {
+            this.selectedCostLibraryItems = this.costLibraryItems;
+          }
         }
       });
     }
@@ -193,14 +207,20 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   estimateWbsChanged(wbsId: string, refresh: boolean = false) {
     if (this.selectedWbsTypeId === wbsId && !refresh) { return }
+
+    this.selectedWbsTypeId = wbsId;
+    this.selectedCostLibraryItems = [];
+    this.selectedIndexes = [];
+    this.previouslySelected = undefined;
+    this.wbses = [];
+    this.flatWbses = [];
+
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
-      this.selectedWbsTypeId = wbsId;
-      this.selectedCostLibraryItems = [];
-      this.selectedIndexes = [];
-      this.previouslySelected = undefined;
-      this.wbses = [];
-      this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+
+      if (wbsType) {
+        this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+      }
     }
   }
 
@@ -282,7 +302,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       let result: EstimateTakeOffItem = {
         ...item,
         descriptionLogic: new TextInputLogic(),
-        code: `${code}${item.code}`.trim()
+        code: `${code}${item.code}`.trim(),
+        divElement: undefined
       }
       result.descriptionLogic.setInitialValue(result.description);
       return result;

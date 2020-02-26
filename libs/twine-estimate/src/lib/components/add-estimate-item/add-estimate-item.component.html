@@ -9,7 +9,7 @@
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
-        <div class="row pb-3" (click)="clearSelection()">
+        <div class="row pb-3 align-items-center">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
@@ -20,11 +20,19 @@
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
-            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true" [itemsSource]="wbsTypes"
-              [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
-              menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
-              iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
+            <bs-combo-box *ngIf="wbsTypes?.length > 0 else noWbs" [id]="'addEstimateItemWbsHierarchies'"
+              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId"
+              (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
+              fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
+              iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
+            <ng-template #noWbs>
+              <div class="row">
+                <div class="col pt-1">
+                  <span>No WBS available</span>
+                </div>
+              </div>
+            </ng-template>
           </div>
         </div>
         <!-- CL & WBS Column -->
