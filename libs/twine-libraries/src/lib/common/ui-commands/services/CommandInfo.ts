@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core'
 
 @Injectable({ providedIn: "root" })
 export class CommandInfo {
-    entries: CommandInfoEntry[];
+    entries: CommandInfoEntry[] = [];
 
     private findEntry(commandName: string): CommandInfoEntry | undefined {
         return this.entries.find((v) => v.commandName === commandName);
