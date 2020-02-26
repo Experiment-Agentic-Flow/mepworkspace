@@ -1,0 +1,19 @@
+.takeoff-item-row {
+  line-height: 19px;
+  flex-wrap: nowrap;
+
+  &:hover, &:focus {
+    background-color: #cfe1ee;
+  }
+}
+
+.row-focused {
+  background-color: #cfe1ee;
+}
+
+.takeoff-item-text {
+  color: #363545;
+  font-family: 'Open Sans';
+  font-size: 14px;
+  line-height: 19px;
+}

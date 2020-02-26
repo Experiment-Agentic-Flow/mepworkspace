@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CustomerState } from './customer.reducer';
+import { CompanySettings } from '../../license/models/company-settings.model';
 
 // Lookup the 'Customer' feature state managed by NgRx
 const getCustomerState = createFeatureSelector<CustomerState>('customer');
@@ -42,7 +43,7 @@ const getSingleCustomer = createSelector(
   getCustomerState,
   (state: CustomerState) => {
     return state.list[0];
-  } 
+  }
 );
 
 const customerSelected = createSelector(
@@ -71,15 +72,20 @@ const getCustomer = createSelector(
   (state: CustomerState) => state.customer
 );
 
-const getCustomerRegion = createSelector(
+const getCompanySettings = createSelector(
   customerSelected,
   getCustomerState,
-  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.region: null
+  (isCustomerSelected: boolean, state: CustomerState) => isCustomerSelected ? state.companySettings : null
 )
 
 const getCompanySettingsPending = createSelector(
   getCustomerState,
   (state: CustomerState) => state.isCompanySettingsPending
+)
+
+const getRegion = createSelector(
+  getCompanySettings,
+  (companySettings: CompanySettings) => companySettings ? companySettings.region : null
 )
 
 export const customerQuery = {
@@ -92,6 +98,7 @@ export const customerQuery = {
   customerSelected,
   selectedOrSingle,
   getCustomer,
-  getCustomerRegion,
-  getCompanySettingsPending
+  getCompanySettings,
+  getCompanySettingsPending,
+  getRegion
 };

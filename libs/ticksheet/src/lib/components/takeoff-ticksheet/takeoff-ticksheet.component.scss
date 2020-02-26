@@ -1,8 +1,8 @@
-::ng-deep #ticksheetGridView .dx-datagrid-header-panel {
+:host ::ng-deep #ticksheetGridView .dx-datagrid-header-panel {
   height: 50px !important;
 }
 
-::ng-deep #ticksheetGridView dx-text-box {
+:host ::ng-deep #ticksheetGridView dx-text-box {
   height: 40px;
 
   & div.dx-texteditor-container {
@@ -14,7 +14,7 @@
   }
 }
 
-::ng-deep #ticksheetGridView dx-select-box {
+:host ::ng-deep #ticksheetGridView dx-select-box {
   height: 40px;
 
   & div.dx-dropdowneditor-input-wrapper.dx-selectbox-container {
@@ -30,7 +30,7 @@
   }
 }
 
-::ng-deep #ticksheetGridView ng-select {
+:host ::ng-deep #ticksheetGridView ng-select {
   height: 40px;
 
   &.ticksheetItemSelect.ng-select-disabled span.ng-arrow-wrapper{
@@ -43,11 +43,11 @@
   }
 }
 
-::ng-deep .customColor {
+:host ::ng-deep .customColor {
   background-color: lightgreen;
 }
 
-::ng-deep tr.dx-header-row > td.dx-datagrid-action {
+:host ::ng-deep tr.dx-header-row > td.dx-datagrid-action {
   text-align: left !important;
 }
 
@@ -105,14 +105,14 @@
   background: white;
 }
 
-.searchAuditTextBox {
+:host ::ng-deep .searchAuditTextBox {
   width: 463px;
   display: flex;
   //margin-top: 5px;
   padding-left: 10px;
   border-radius: 0px;
 
-  & ::ng-deep input {
+  & input {
     border-radius: 0px;
     background-color: transparent;
   }
@@ -147,11 +147,11 @@
   padding: 0px;
 }
 
-.noOstAddTakeoff {
+:host ::ng-deep .noOstAddTakeoff {
   width: 448px;
   padding: 24px 0px 8px;
 
-  & ::ng-deep .add-btn-container {
+  & .add-btn-container {
     padding:0px;
   }
 }
@@ -183,7 +183,7 @@
   padding: 0 5px;
 }
 
-.noOstTicksheet ::ng-deep #ticksheetGridView #groupedSystemsSelectBox {
+:host ::ng-deep .noOstTicksheet #ticksheetGridView #groupedSystemsSelectBox {
   width: 100% !important;
 
   & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
@@ -207,11 +207,11 @@
   }
 }
 
-.ostTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+:host ::ng-deep .ostTicksheet #ticksheetGridView .picklist-dropdown-arrow {
   display: none;
 }
 
-.noOstTicksheet ::ng-deep #ticksheetGridView .picklist-dropdown-arrow {
+:host ::ng-deep .noOstTicksheet #ticksheetGridView .picklist-dropdown-arrow {
   position: absolute;
   right: 8px;
   top: 14px;
@@ -264,12 +264,12 @@
   overflow: hidden;
 }
 
-::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview.dx-empty {
+:host ::ng-deep .hide-scroll-helper .dx-gridbase-container > .dx-datagrid-rowsview.dx-empty {
   height: 1px;
 }
 
 // non-hover styles to show/hide the delete/save icon
-::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
+:host ::ng-deep .ostTicksheet #ticksheetGridView tr td[aria-colindex='4'] {
   width:50px;
   background-color: white;
   overflow:visible;
@@ -304,15 +304,15 @@ label.quantity-label {
   cursor: pointer;
 }
 
-::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
+:host ::ng-deep #ticksheetGridView tr:hover td[aria-colindex='4']{
   background-color: rgb(255, 250, 227);
 }
 
-::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
+:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
   border-top: none;
 }
 
-::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell {
+:host ::ng-deep .ostTicksheet #ticksheetGridView tr:not(.dx-row-inserted):hover td[aria-colindex='4'] .quantity-delete-cell {
 
 }
 
@@ -397,7 +397,7 @@ label.quantity-label {
 //   display:flex;
 // }
 
-::ng-deep .quantity-save-cell dx-text-box{
+:host ::ng-deep .quantity-save-cell dx-text-box{
   padding: 0px;
   & div.dx-texteditor-container {
     width:48px;
@@ -409,7 +409,7 @@ label.quantity-label {
   }
 }
 
-::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
+:host ::ng-deep .ostTicksheet .quantity-save-cell dx-number-box {
 
   & div.dx-texteditor-input-container {
     width: 48px;
@@ -421,7 +421,7 @@ label.quantity-label {
   }
 }
 
-::ng-deep .noOstTicksheet .quantity-save-cell dx-number-box {
+:host ::ng-deep .noOstTicksheet .quantity-save-cell dx-number-box {
   min-width: 100%;
   & div.dx-texteditor-input-container input {
     min-width: 100%;
@@ -429,18 +429,18 @@ label.quantity-label {
   }
 }
 
-::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
-::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+:host ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
+:host ::ng-deep div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
   overflow:visible;
 }
 
 // fullscreen ticksheet allow horizontal scrolling in datagrid
-::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
-::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+:host ::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
+:host ::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
   overflow-x: auto;
 }
 
-::ng-deep div.grid-collapsed > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
+:host ::ng-deep div.grid-collapsed > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
   overflow: hidden;
 }
 
@@ -456,7 +456,7 @@ label.quantity-label {
   font-weight: bold;
 }
 
-::ng-deep #ticksheetGridView dx-select-box#groupedSystemsSelectBox{
+:host ::ng-deep #ticksheetGridView dx-select-box#groupedSystemsSelectBox{
   background-color: transparent;
 
   & div.dx-texteditor-buttons-container {
@@ -474,7 +474,7 @@ label.quantity-label {
   padding: 8px;
 }
 
-::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid-rowsview table.dx-datagrid-table-fixed {
+:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid-rowsview table.dx-datagrid-table-fixed {
   width: auto; // Required weird thing for Edge browser
 }
 

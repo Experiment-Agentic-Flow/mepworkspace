@@ -1,24 +1,26 @@
-::ng-deep .large-text {
+@import '../../../../../../trimbleStyles/font.scss';
+
+:host ::ng-deep .large-text {
     font-size: 24px;
     //color: #ff6a50;
     color: #0c0201;
 }
 
-::ng-deep .opacity {
+:host ::ng-deep .opacity {
     opacity: 0.5;
 }
 
-::ng-deep .images {
+:host ::ng-deep .images {
     font-size: 0;
 }
 
-::ng-deep .images > div {
+:host ::ng-deep .images > div {
     display: inline-block;
     width: 33.3%;
     vertical-align: top;
 }
 
-::ng-deep .images .item-content {
+:host ::ng-deep .images .item-content {
     position: relative;
     margin: 5px;
     //color: #fff;
@@ -27,25 +29,25 @@
 }
 
 
-::ng-deep .images .item-buttons {
+:host ::ng-deep .images .item-buttons {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1500;
 }
 
-::ng-deep .hoverButtons {
+:host ::ng-deep .hoverButtons {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1500;
 }
 
-::ng-deep .images .item-content > img {
+:host ::ng-deep .images .item-content > img {
     width: 100%;
 }
 
-::ng-deep .item-content .item-options {
+:host ::ng-deep .item-content .item-options {
     position: absolute;
     top: 0;
     left: 0;
@@ -53,12 +55,12 @@
     width: 100%;
 }
 
-::ng-deep .images .item-content:hover > .item-options {
+:host ::ng-deep .images .item-content:hover > .item-options {
    // box-shadow: inset 0 0 0 2px #f05b41;
    box-shadow: inset 0 0 0 2px #0c0201;
 }
 
-::ng-deep .item-content .item-options > div {
+:host ::ng-deep .item-content .item-options > div {
     position: absolute;
     bottom: 0;
     width: 100%;
@@ -73,7 +75,7 @@
     border-right: 2px solid transparent;
 }
 
-::ng-deep .images .item-content:hover > .item-options > div {
+:host ::ng-deep .images .item-content:hover > .item-options > div {
     // border-bottom: 2px solid #f05b41;
     // border-left: 2px solid #f05b41;
     // border-right: 2px solid #f05b41;
@@ -82,17 +84,17 @@
        border-right: 2px solid #0c0201;
 }
 
-::ng-deep .item-content .item-options .address,
-::ng-deep .item-content .item-options .price {
+:host ::ng-deep .item-content .item-options .address,
+:host ::ng-deep .item-content .item-options .price {
     max-width: 70%;
     padding-left: 8px;
 }
 
-::ng-deep .item-content .item-options .address {
+:host ::ng-deep .item-content .item-options .address {
     font-size: 14px;
 }
 
-::ng-deep .item-content .item-options .agent {
+:host ::ng-deep .item-content .item-options .agent {
     font-size: 12px;
     width: 60px;
     position: absolute;
@@ -104,48 +106,48 @@
     line-height: 13px;
 }
 
-::ng-deep .item-content .item-options .agent > div:hover {
+:host ::ng-deep .item-content .item-options .agent > div:hover {
     //color: #f05b41;
     color: #415bf0;
 }
 
-::ng-deep .item-content .item-options .agent img {
+:host ::ng-deep .item-content .item-options .agent img {
     display: block;
     width: 13px;
     height: 16px;
     margin: 8px auto 2px;
 }
 
-::ng-deep .agent-details > img, .agent-details > div {
+:host ::ng-deep .agent-details > img, .agent-details > div {
     display: inline-block;
     vertical-align: top;
     line-height: 26px;
 }
 
-::ng-deep .agent-details > img {
+:host ::ng-deep .agent-details > img {
     width: 40px;
     margin-right: 10px;
 }
 
-::ng-deep .agent-details .phone {
+:host ::ng-deep .agent-details .phone {
     font-size: 18px;
 }
 
-::ng-deep .popup-property-details {
+:host ::ng-deep .popup-property-details {
     overflow: hidden;
     position: relative;
 }
 
-::ng-deep .popup-property-details .images {
+:host ::ng-deep .popup-property-details .images {
     width: 700px;
 }
 
-::ng-deep .popup-property-details img {
+:host ::ng-deep .popup-property-details img {
     height: 205px;
     margin: 10px 10px 10px 0;
 }
 
-::ng-deep .dx-button.favorites {
+:host ::ng-deep .dx-button.favorites {
     //background-color: #f05b41;
     //color: #fff;
     position: absolute;
@@ -153,7 +155,7 @@
     right: 0;
 }
 
-::ng-deep .dx-button.favorites .dx-icon {
+:host ::ng-deep .dx-button.favorites .dx-icon {
    // color: #fff;
    color: rgb(17, 2, 2);
 }
@@ -181,7 +183,7 @@
 }
 
 .estimate-item-footer {
-    font-family: 'Open Sans', sans-serif;
+    font-family: $primary-font;
     font-weight: 600;
     font-size: 16px;
     color: #363545;
@@ -240,9 +242,9 @@ i.clickable {
     line-height: unset;
 }
 
-::ng-deep #createEstimateContent ,
-::ng-deep #editEstimateContent ,
-::ng-deep #dupeEstimateContent {
+:host ::ng-deep #createEstimateContent ,
+:host ::ng-deep #editEstimateContent ,
+:host ::ng-deep #dupeEstimateContent {
     height: calc(100% + 24px);
     padding-bottom: 8px;
 

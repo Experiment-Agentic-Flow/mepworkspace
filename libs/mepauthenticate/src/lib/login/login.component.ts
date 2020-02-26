@@ -24,23 +24,24 @@ export class LoginComponent implements OnInit, OnDestroy {
     const clientId = this.credentialService.consumerKey;
     const productId = this.credentialService.productId;
 
-    this.appApi.validAuthentication$.pipe(
-      takeWhile( () => this.alive )
-    ).subscribe( res => {
-      console.log('valid auth is ' + res);
-      if (res) {
+    // confirm the auth token is valid
+
+    this.credentialService.isSessionValid('').pipe(
+      takeWhile(() => this.alive)
+    ).subscribe(response => {
+      if (response) {
         this.router.navigate(['']);
       }
       else {
         const code = this.route.snapshot.queryParams.code;
-        console.info(`tpass code: [${code}]` );
+        console.info(`tpass code: [${code}]`);
         if (code === undefined) {
           window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
         }
         else {
           console.log('login via tpass');
           this.credentialService.loginAuthViaTpass(code, productId).pipe(
-            takeWhile( () => this.alive)
+            takeWhile(() => this.alive)
           ).subscribe(res => {
             console.log('all good');
             this.appApi.setToken(res);

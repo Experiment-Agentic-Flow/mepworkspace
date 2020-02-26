@@ -1,3 +1,5 @@
+@import '../../../../../../trimbleStyles/font.scss';
+
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
   width: 300px !important;
@@ -90,8 +92,6 @@
   background-color: #fff !important;
 }
 
-
-
 :host ::ng-deep .ng-select .ng-select-container {
   border: 1px solid #e2e2e7;
   background-color: #fffae4;
@@ -102,39 +102,39 @@
   font-size: 12px;
 }
 
-::ng-deep .dx-list-group-header {
+:host ::ng-deep .dx-list-group-header {
   border: none;
 }
 
-::ng-deep .dx-popup-normal {
+:host ::ng-deep .dx-popup-normal {
   padding-top: 0;
 }
 
-::ng-deep .ng-option-label{
+:host ::ng-deep .ng-option-label{
   color: #363545;
-font-family: "Open Sans",Arial,sans-serif;
+font-family: $primary-font;
 font-size: 10px;
 font-weight: bold;
 
 }
 
-::ng-deep .ng-option {
+:host ::ng-deep .ng-option {
   font-size: 12px;
-  font-family: "Open Sans",Arial,sans-serif;
+  font-family: $primary-font;
 }
 
-::ng-deep .dx-state-disabled.dx-widget, .dx-state-disabled .dx-widget {
+:host ::ng-deep .dx-state-disabled.dx-widget, .dx-state-disabled .dx-widget {
   opacity: 1;
 }
 
-::ng-deep .ng-select-focused > .ng-select-container {
+:host ::ng-deep .ng-select-focused > .ng-select-container {
   background-color: #fff !important;
   border: 2px solid #FFD200 !important;
 }
 
 .systemHeader {
   color: #363545;
-  font-family: 'Open Sans';
+  font-family: $primary-font;
   font-size: 10px;
   font-weight: bold;
 }
@@ -170,6 +170,7 @@ font-weight: bold;
   line-height: 22px;
 }
 
+// adding :host to these .float-btn selections caused some layout problems
 ::ng-deep .noOstTicksheet .add-takeoff-row .float-btn {
   position: absolute;
   left: 462px;
@@ -204,6 +205,7 @@ font-weight: bold;
   border: none;
 }
 
+// adding :host here caused some layout problems
 ::ng-deep .ostTicksheet {
   & .grid-takeoff {
     border-right-width: 0px;
@@ -222,7 +224,7 @@ font-weight: bold;
   }
 
   & .grid-takeoff-item {
-    & ::ng-deep .ng-select-container {
+    & .ng-select-container {
       border-right-width: 0px !important;
     }
   }
@@ -232,12 +234,13 @@ font-weight: bold;
     border-left: 1px solid rgb(221, 221, 221);
     margin-bottom: -2px;
 
-    & ::ng-deep .dx-texteditor {
+    & .dx-texteditor {
       border: none;
     }
   }
 }
 
+// adding :host here caused some layout problems
 ::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
   & .grid-takeoff-picklist {
     width: 141px;
@@ -249,7 +252,7 @@ font-weight: bold;
   & .grid-takeoff-item {
     width: 150px;
     
-    & ::ng-deep .ng-value-container {
+    & .ng-value-container {
       padding-left: 8px !important;
     }
   }
@@ -261,7 +264,7 @@ font-weight: bold;
   & .grid-takeoff-quantity {
     width: 67px;
 
-    & ::ng-deep .dx-texteditor-input {
+    & .dx-texteditor-input {
       text-align: center;
     }
   }

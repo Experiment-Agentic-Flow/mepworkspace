@@ -1,0 +1,20 @@
+.cl-item-row {
+  line-height: 19px;
+  flex-wrap: nowrap;
+  outline: none;
+
+  &:hover,
+  &:focus {
+    background-color: #cfe1ee;
+  }
+}
+
+.cl-item-text {
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 14px;
+}
+
+.highlight {
+    background-color: #cfe1ee !important;
+}

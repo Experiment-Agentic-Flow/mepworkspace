@@ -14,21 +14,21 @@ export class RegionGuardService implements CanActivate {
   canActivate(): Observable<boolean> {
     return combineLatest(
       this.customerFacade.selectedCustomer$,
-      this.customerFacade.region$,
+      this.customerFacade.companySettings$,
       this.customerFacade.isCompanySettingsPending$
     ).pipe(
-      filter(([customer, _]) => customer != null && customer.accountId != null),
-      switchMap(([customer, region, isCompanySettingsPending]) => {
-        if (region && region.length > 0) {
+      filter(([customer, settings, _]) => customer != null && settings != null && customer.accountId != null),
+      switchMap(([customer, companySettings, isCompanySettingsPending]) => {
+        if (companySettings.region && companySettings.region.length > 0) {
           return of(true);
         } else {
           if (!isCompanySettingsPending) {
             this.customerFacade.loadCompanySettings(customer.accountId);
           }
-          return this.customerFacade.region$.pipe(
-            filter(region => region != null),
-            map(region => {
-              if (region && region.length > 0) {
+          return this.customerFacade.companySettings$.pipe(
+            filter(companySettings => companySettings.region != null),
+            map(companySettings => {
+              if (companySettings.region && companySettings.region.length > 0) {
                 return true;
               }
               this.router.navigate(['region']);

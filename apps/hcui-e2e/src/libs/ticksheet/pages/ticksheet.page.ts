@@ -27,7 +27,7 @@ export class TicksheetPage {
 
   //uploading takeoff item
   startTakeoffButton = browser.element(by.id('btnAddNewTakeoff'));
-  cancelEditButton = browser.element(by.id('btnCancelEdit'));
+  cancelEditTakeoffButton = browser.element(by.id('btnCancelNewTakeoff'));
   endTakeoffButton = browser.element(by.id('btnSaveData'));
   cancelTakeoffButton = browser.element(by.id('btnCancelNewTakeoff'));
 
@@ -35,7 +35,7 @@ export class TicksheetPage {
   itemSelectCell = element(by.id('addNewTakeoffItemSelect'));
   itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   addTakeoffRow = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));
-  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="dx-selectbox dx-textbox dx-texteditor"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
+  sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="grid-takeoff grid-takeoff-size"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
 
   nextSummaryButton = browser.element(by.id('btnNavigateSummary'));
   backToEstimateButton = browser.element(by.css('div[class="vertical-menu-estimates"]')).element(by.css('a[href="/"]'));
@@ -59,7 +59,7 @@ export class TicksheetPage {
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
   itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
-  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDiv'));
+  itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
   sizeDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')).element(by.css('[class="dx-scrollview-content"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
@@ -268,8 +268,8 @@ export class TicksheetPage {
   }
 
   async clickCancelEditTakeoffButton(): Promise<void> {
-    await browserWaitUntilElementIsClickable(this.cancelEditButton, 120000);
-    await this.cancelEditButton.click();
+    await browserWaitUntilElementIsClickable(this.cancelEditTakeoffButton, 120000);
+    await this.cancelEditTakeoffButton.click();
   }
 
   async clickEndTakeoffButton(): Promise<void> {

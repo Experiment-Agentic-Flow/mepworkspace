@@ -47,7 +47,6 @@ export class DrawingsFacade {
 
   allScales$ = this.stateService.isSelectedEstimateImperial$.pipe(
     combineLatest(this.selectedId$),
-    watch('show scales', 500),
     switchMap(([isImperial, selectedId]) => this.store.select(drawingsQuery.getAllScales).pipe(
       map(scales => {
         return scales.filter(scales => scales.drawingUoM.isMetric !== isImperial  && !scales.drawingId || scales.drawingUoM.isMetric !== isImperial && 

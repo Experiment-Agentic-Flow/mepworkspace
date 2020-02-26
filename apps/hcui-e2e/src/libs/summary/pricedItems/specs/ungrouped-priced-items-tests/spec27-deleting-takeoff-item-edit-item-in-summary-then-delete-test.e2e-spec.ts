@@ -48,7 +48,7 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
         await drawingsPage.uploadSingleFile(drawingName);
         await drawingsPage.clickSelectSystemButton();
-        await addSystems(['Chilled Water (Return)', 'Heating Hot Water (Return)']);
+        await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await setDrawingScale([drawingName]);
         await navigateToTicksheetPage();
@@ -74,6 +74,8 @@ describe('Spec27 - Ungrouped Priced Items - Deleting items from takeoff and summ
         await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1', 555);
 
         await navigateToSummaryPage();
+
+        await browser.sleep(1500);
 
         const displayedCellValuesForRow = await pricedItemsPage.getAllCellValuesForRow(0);
 

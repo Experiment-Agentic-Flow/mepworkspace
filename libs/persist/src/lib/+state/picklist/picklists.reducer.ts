@@ -175,6 +175,15 @@ export function picklistsReducer(state: PicklistsState = initialPicklistState, a
       }
       break;
     }
+    case PicklistsActionTypes.SetItemSizeList: {
+      const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
+      state = {
+        ...state,
+        selectedTakeoffItemId: action.payload,
+        selectedItemSizes: target.sizes
+      };
+      break;
+    }
     case PicklistsActionTypes.TakeoffItemSelected: {
       const target = state.listTakeoffParts.find(x => x.fittingEntryId === action.payload);
       state = {
