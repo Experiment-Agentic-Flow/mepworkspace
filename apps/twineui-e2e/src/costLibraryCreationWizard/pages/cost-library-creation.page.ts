@@ -400,9 +400,6 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clearCostCenterEditBar() {
-    // await this.costCenterEditBarTextInput.click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
   public async clearCostCenterEditBar(): Promise<void> {
     await this.costCenterEditBarTextInput.click();
 

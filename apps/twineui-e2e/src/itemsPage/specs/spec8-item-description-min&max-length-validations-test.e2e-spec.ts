@@ -2,25 +2,24 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { browser, protractor, Browser } from "protractor";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
-import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
 const jsonCommon = require('../../common/testData/data.json');
-const jsonItems = require('../../itemsPage/testData/data.json');
+const leftNavigationPage = new LeftNavigationPage();
 
 describe("Description max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
-    await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
-    await itemsPage.addItem(0, jsonItems.inputText.itemCode1);
+    await itemsPage.addItem(0);
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Make sure that description field has no min length restrictions", async () => {
@@ -29,18 +28,17 @@ describe("Description max length validations", () => {
   });
 
   it("Test02 - Description field should accept only 300 characters ", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    await itemsPage.enterNewDescription(0, jsonCommon.textInput.input300Characters);
+    await itemsPage.editDescription(0, jsonCommon.textInput.input300Characters);
     expect(await itemsPage.isItemDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 
   it("Test03 - Description field must accept no more than 300 characters long", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input400Characters, protractor.Key.TAB);
+    await itemsPage.editDescription(0, jsonCommon.textInput.input400Characters);
+    // await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isItemDescriptionFieldBorderBottomRed(0)).toBe(true);
   }); 
 
   it("Test04 - Verify the max length error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
     expect(await itemsPage.getItemDescriptionErrorString()).toBe(jsonCommon.errorString.maxLength300char);
   });
 

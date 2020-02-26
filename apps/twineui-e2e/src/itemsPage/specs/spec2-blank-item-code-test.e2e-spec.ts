@@ -2,13 +2,13 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { ItemsPage } from "../pages/items-page.page";
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonCommon = require('../../common/testData/data.json');
-const jsonItems = require('../../itemsPage/testData/data.json');
 
 describe("Blank item code validation", () => {
 
@@ -19,7 +19,7 @@ describe("Blank item code validation", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - The user should not be allowed to tab out from the Item code field by leaving it blank", async () => {
@@ -54,13 +54,8 @@ describe("Blank item code validation", () => {
   }); 
 
   it("Test08 - Make sure that the user is able to access other components in the page when there is an error in the item code field", async () => {
-    await itemsPage.isChipInSelectedState(0);
-    await itemsPage.selectUnselectCcChip(0);
-    expect(await itemsPage.isChipInUnSelectedState(0)).toBe(true);
+    await itemsPage.selectDeselectCcChip(0);
+    expect(await itemsPage.isCostCenterChipSelected(0)).toBe(false);
   });
 
-  it("Test09 - Make sure user is able to delete a row before saving", async () => {
-    await itemsPage.clickMoreDelete(0);
-    expect(await browserWaitUntilInvisibilityOf(itemsPage.snackbar, 20000));
-  });
 })

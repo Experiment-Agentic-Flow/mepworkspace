@@ -2,36 +2,34 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
 
-const jsonItems = require('../../itemsPage/testData/data.json');
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Item code max length validations", () => {
+describe("Item code min&max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
-    await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
     await itemsPage.clickAddItemButton();
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Make sure that snackbar gets displayed once the new item is saved", async () => {
+  it("Test01 - Make sure that item code field has no min length restrictions", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar, protractor.Key.TAB);
-    expect(await itemsPage.getSnackbarText()).toBe(jsonItems.expectedText.addSnackBarText);
+    expect(await itemsPage.isSnackBarDisplayed()).toBe(true);
   });
 
   it("Test02 - Item code field should accept only 30 characters ", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    await itemsPage.enterNewItemCode(0, jsonCommon.textInput.input30Characters);
+    await itemsPage.editItemCode(0, jsonCommon.textInput.input30Characters);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
 
@@ -50,7 +48,7 @@ describe("Item code max length validations", () => {
   });
 
   it("Test06 - On clearing the 31st character max length error message has to disappear ", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ARROW_RIGHT, protractor.Key.BACK_SPACE);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
 });

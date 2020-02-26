@@ -2,11 +2,11 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { ItemsPage } from "../pages/items-page.page";
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
-const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonItems = require('../../itemsPage/testData/data.json');
 
@@ -18,11 +18,11 @@ describe("Add new item validations", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Verify the Add item button text", async () => {
-    expect(await itemsPage.getAddItemButtonText()).toBe(jsonItems.expectedText.addItemButtonText);
+    expect(await itemsPage.getAddItemButtonText()).toBe(jsonItems.buttonText.addItem);
   });
 
   it("Test02 - By default, Add item button should be in focused state", async () => {

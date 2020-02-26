@@ -2,30 +2,30 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { browser, protractor } from "protractor";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { ItemsPage } from "../pages/items-page.page";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { ItemsPageGlobals } from "../../globals/items-page-global";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const itemsPage = new ItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonItems = require('../../itemsPage/testData/data.json');
-const jsonCommon = require('../../common/testData/data.json');
 
 describe("Duplicate item code validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
-    await browserWaitUntilVisibilityOf(itemsPage.bcrumbCLName, 70000);
-    await itemsPage.addItem(0, jsonCommon.textInput.leadingTrailingSpace);
+    await itemsPage.addItem(0);
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Make sure that the duplicate Item Code error message is not displayed until the user tabs out of the item code field", async () => {
     await itemsPage.clickAddItemButton();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.expectedText.leadingTrailingSpace);
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.itemCode);
     expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
   });
 
@@ -39,8 +39,12 @@ describe("Duplicate item code validations", () => {
     expect(await itemsPage.getItemCodeErrorString()).toBe(jsonItems.errorString.duplicateItemCode);
   });
 
-  it("Test04 - Duplicate error message should disappear once the user rectifies the error", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonItems.inputText.itemCode1);
-    expect(await itemsPage.isItemCodeFieldBorderBottomBlue(0)).toBe(true);
+  it("Test04 - Item code should be case sensitive", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(ItemsPageGlobals.itemCode.toLocaleLowerCase(), protractor.Key.ENTER);
+    expect(await itemsPage.getSnackbarText()).toBe(jsonItems.snackbar.add);
+  });
+
+  it("Test05 - Duplicate error message should disappear once the user rectifies the error", async () => {
+    expect(await itemsPage.isItemCodeFieldBorderBottomRed(0)).toBe(false);
   });
 });
