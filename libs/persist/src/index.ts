@@ -21,14 +21,7 @@ export * from './lib/+state/takeoff/services/takeoff.service';
 export * from './lib/+state/takeoff/models/takeoff-model';
 export * from './lib/config/services/persist-config.service';
 
-export * from './lib/material/models/completematerial.model';
-export * from './lib/material/models/joint.model';
-export * from './lib/material/models/material.model';
-export * from './lib/material/models/materialjoint.model';
-export * from './lib/material/models/system.model';
-export * from './lib/material/models/configureitem.model';
 
-export * from './lib/material/models/materialinstall.model';
 export * from './lib/ticksheet/services/ticksheet.service';
 export * from './lib/ticksheet/models/flatConfigMaterial.model';
 export * from './lib/config/services/persist-config.service'
