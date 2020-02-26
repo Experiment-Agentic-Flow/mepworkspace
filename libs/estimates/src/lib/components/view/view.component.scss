@@ -256,7 +256,13 @@ i.clickable {
 
 ::ng-deep #estimate-card{
     .dropdown{
-        position: absolute;
-        right: 12px;
+        position: relative;
+        float: right;
+        right: -5px;
     }    
+}
+::ng-deep .name-row{
+    width: 100%;
+    float: left;
+    position: relative;
 }
