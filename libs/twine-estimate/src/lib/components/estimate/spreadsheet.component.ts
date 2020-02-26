@@ -94,13 +94,13 @@ export class SpreadsheetComponent {
     this._viewState.initialize(this._gridWrapper);
 
     this.columns = [
-      {header: "Item Description", binding: "ItemDescription", hovering: false},
-      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false},
-      {header: "Unit", binding: "Unit", hovering: false},
-      {header: "Labor Hours", binding: "LaborHours", hovering: false},
-      {header: "Labor Total", binding: "LaborTotal", hovering: false},
-      {header: "Material Price", binding: "MaterialPrice", hovering: false},
-      {header: "Material Total", binding: "MaterialTotal", hovering: false}
+      {header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*"},
+      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*"},
+      {header: "Unit", binding: "Unit", hovering: false, width: "10*"},
+      {header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*"},
+      {header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*"},
+      {header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*"},
+      {header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*"}
     ];
 
     // TODO: Copy more
@@ -149,6 +149,19 @@ export class SpreadsheetComponent {
   }
 
   menuItemClicked(sender: Menu) {
+    console.log("menuItemClicked", sender.selectedItem.name)
     this.menu.itemClicked(sender);
+  }
+
+  onMoreClicked(event: MouseEvent) {
+    this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: false,
+      view: window,
+      button: 2,
+      buttons: 0,
+      clientX: event.x,
+      clientY: event.y
+    }));
   }
 }
