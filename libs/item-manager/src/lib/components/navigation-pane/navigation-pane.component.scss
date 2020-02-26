@@ -87,6 +87,7 @@
   & span {
     display: flex;
     width: 224px;
+    align-self: baseline;
   }
 
   & .list-text {
@@ -109,7 +110,7 @@
     height: 160px;
     background-color: rgb(245, 245, 245);
     flex: 1;
-    border-radius: 4px;
+    border-radius: 4px 4px 0px 0px;
 
     & .list-image-container {
       width: 180px;
