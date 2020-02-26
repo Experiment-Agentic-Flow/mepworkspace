@@ -7,6 +7,7 @@ import { LogsFacade, LoggerConfig } from '@hcworkspace/logger';
 import { GridColumn, LuckinsSearchResultsViewModel, LuckinsDataFilter } from '@hcworkspace/content-data';
 import { LuckinsConfig } from '../config/luckins.config';
 import { take } from 'rxjs/operators';
+import { HttpResponse } from '@angular/common/http';
 
 const config: LuckinsConfig = <any>{};
 const loggerConfig: LoggerConfig = <any>{};
@@ -419,7 +420,70 @@ describe('LuckinsSearchService', () => {
       expect(errors.length).toBe(1);
 
       const expectedError = `Http failure response for ${customerUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`get Luckins createCustomer failed: ${expectedError}`, 'error');
+      expect(handleErrorSpy).toHaveBeenCalledWith(`Luckins createCustomer failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('createContractManagementDb()', () => {
+    it('should call createContractManagementDb() and httpClient post with correct URL.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.contractManagementURI = 'https://dev-contractManagementTest';
+
+      const isContractEnabled = service.createContractManagementDb();
+      expect(isContractEnabled).toBeTruthy();
+
+      isContractEnabled.subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/createdatabase', null);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.contractManagementURI + '/createdatabase', null);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.contractManagementURI = 'https://dev-contractManagementTest';
+
+      let isContractEnabled: boolean;
+
+      service.createContractManagementDb().subscribe(isEnabled => (isContractEnabled = isEnabled));
+
+      const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/createdatabase', null);
+
+      testRequest.flush(new HttpResponse<boolean>({ body: true }));
+      expect(isContractEnabled).toBeTruthy();
+    });
+
+    it('should catchError when the httpClient POST throws an error for createContractManagementDb', () => {
+      const service: LuckinsSearchService = TestBed.get(LuckinsSearchService);
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      config.contractManagementURI = 'https://dev-luckinsserviceTest';
+      const createDBUri = config.contractManagementURI + '/createdatabase';
+
+      let errors = [];
+      service.createContractManagementDb().subscribe({ error: result => errors.push(result) });
+
+      const testRequest = httpTestingController.expectOne(createDBUri, null);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(createDBUri);
+      expect(errors.length).toBe(1);
+
+      const expectedError = `Http failure response for ${createDBUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(
+        `create Contract Management database failed: ${expectedError}`,
+        'error'
+      );
     });
   });
 });

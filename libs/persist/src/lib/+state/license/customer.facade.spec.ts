@@ -38,7 +38,7 @@ describe('CustomerFacade', () => {
     tenant: 'accountID',
     regionSettings: <UKSettings> {
       luckinsIdentifier: "1234",
-      isLinkedToJasper: true
+      contractManagementEnabled: true
     }
   };
 

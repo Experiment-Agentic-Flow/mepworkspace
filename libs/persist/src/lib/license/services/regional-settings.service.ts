@@ -1,7 +1,7 @@
 import { Region } from '../../+state/license/customer.reducer';
 import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
 import { Injectable } from '@angular/core';
-import { filter, map, switchMap, take } from 'rxjs/operators';
+import { filter, map, switchMap } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
@@ -20,11 +20,12 @@ export class RegionalSettingsService {
         ).pipe(
           filter(([customer]) => customer != null),
           switchMap(([customer]) => {
-           return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createJasperDatabase()]).
+           return combineLatest([this.persistStateService.createLuckinsCustomer(customer.accountName),this.persistStateService.createContractManagementDb()]).
            pipe(map(([identifier, isLinked]) => {
+            this.validateSettings(identifier, isLinked);
             const ukSettings: UKSettings = {
               luckinsIdentifier: identifier,
-              isLinkedToJasper: isLinked
+              contractManagementEnabled: isLinked
             };
             return ukSettings;
            }))
@@ -40,6 +41,15 @@ export class RegionalSettingsService {
       default: {
         return of(new USSettings());
       }
+    }
+  }
+
+  private validateSettings(identifier: string, isLinked: boolean) {
+    if (identifier == null) {
+      throw new Error("Luckins identifier is invalid!");
+    }
+    if (isLinked == null) {
+      throw new Error("Contract management database creation failed!");
     }
   }
 }
