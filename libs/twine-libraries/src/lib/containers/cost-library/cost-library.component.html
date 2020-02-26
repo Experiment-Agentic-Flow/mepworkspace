@@ -30,7 +30,7 @@
                 <icon-button
                   id="settings"
                   fontIcon="true" shouldShowCircle="false" icon="settings" class="library-icon"
-                  title="{{tl('settings')}}"
+                  title="{{'settings' | transloco}}"
                   (onButton)="settingsPanel.show()">
                 </icon-button>
                 <!-- TODO: Uncomment when needed
@@ -45,7 +45,7 @@
                 <icon-button
                   id="filter" #filter
                   fontIcon="true" shouldShowCircle="false" icon="filter" class="library-icon" pressedColor="#009AD9"
-                  title="{{tl('filter')}}"
+                  title="{{'filterIcon' | transloco}}"
                   (onButton)="toggleFilter()">
                 </icon-button>
                 <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;"
