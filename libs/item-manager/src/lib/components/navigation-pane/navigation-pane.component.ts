@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
 
@@ -9,8 +9,11 @@ import { Observable } from 'rxjs';
 })
 export class NavigationPaneComponent implements OnInit {
 
+  @Input() itemLists: object[];
+  @Input() folders: object[];
 
   constructor() { 
+
   }
 
   ngOnInit() {
