@@ -81,6 +81,7 @@ describe('WbsItemsFacade', () => {
     /**
      * The initially generated facade::loadAll() returns empty array
      */
+    // Build server complains: TypeError: Cannot read property 'length' of null
     // BP team: Please fix it
     xit('loadAll() should return empty list with loaded == true', async done => {
       try {
