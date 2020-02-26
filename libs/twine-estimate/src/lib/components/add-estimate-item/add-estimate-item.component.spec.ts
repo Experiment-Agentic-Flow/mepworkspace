@@ -110,8 +110,6 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
     event = { keyCode: Key.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
@@ -120,8 +118,6 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
 
     event = { keyCode: Key.Up, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     spyOn(event, 'preventDefault');
@@ -130,8 +126,6 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).toHaveBeenCalled();
-    expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should check onkeypress1', () => {

@@ -1,12 +1,11 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities } from '@hcworkspace/twine-persist';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem } from './add-estimate-item';
 import { Key } from 'wijmo/wijmo';
+import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -276,10 +275,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
   addItemToTakeOff(items: EstimateTakeOffItem[]) {
     this.takeOffList.push(...items.map(item => {
-      return {
+      let result: EstimateTakeOffItem = {
         ...item,
+        descriptionLogic: new TextInputLogic(),
         code: `${this.selectedEstimateWbsItem.code}:${item.code}`
       }
+      result.descriptionLogic.setInitialValue(result.description);
+      return result;
     }));
 
     setTimeout(() => {
@@ -290,15 +292,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }, 0)
   }
 
-  onKeypressPreventDefault(event: KeyboardEvent){
+  onKeypressPreventDefault(event: KeyboardEvent) {
     event.preventDefault();
     event.stopPropagation();
   }
 
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
-    event.preventDefault();
-    event.stopPropagation();
-
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
       this.addItemToTakeOff(this.selectedIndexes);
     }
@@ -384,18 +383,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   addItemToTakeOffOnDoubleClick(item: EstimateTakeOffItem) {
-    //--Double Click--------------
-    let addItem = { ...item };
-    if (this.selectedEstimateWbsItem) {
-      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
-    }
-    this.takeOffList.push(addItem);
-    setTimeout(() => {
-      if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
-        let element = (this.divTakeOffList.nativeElement as HTMLElement);
-        element.scrollTop = element.scrollHeight;
-      }
-    }, 0)
+    this.addItemToTakeOff([item]);
   }
 
   getRemovedTakeOffItem(item: EstimateTakeOffItem) {
@@ -426,9 +414,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeOffItems(event){
-    if(this.takeOffList && this.takeOffList.length > 0){
+  onAddTakeOffItems(event) {
+    if (this.takeOffList && this.takeOffList.length > 0) {
       this.okClicked.emit(this.takeOffList);
+      this.takeOffList = [];
     }
+  }
+
+  get addButtonDisabled() {
+    if (this.takeOffList && this.takeOffList.length > 0) {
+      return this.takeOffList.any(t => t.descriptionLogic.hasError);;
+    }
+    return true;
   }
 }
