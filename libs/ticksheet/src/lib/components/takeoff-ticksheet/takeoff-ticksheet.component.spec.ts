@@ -581,6 +581,7 @@ describe('TakeoffTicksheetComponent', () => {
 
       const emissions = [];
       subject.isStartTakeoffAllowed$.subscribe(v => emissions.push(v));
+      getTestScheduler().flush();
       expect(emissions).toEqual([false]);
     });
   });
