@@ -56,6 +56,7 @@ export class ProductListComponent implements OnInit {
 
   // it will be transmitted by reference
   private firstTimeEditProperty = { firstTimeEdit: true };
+  private nextProperty = { isNextPage: true };
   private editProduct: Product;
 
   ngOnInit() {
@@ -234,9 +235,10 @@ export class ProductListComponent implements OnInit {
           this.manufacturersList,
           this.editProduct,
           this.firstTimeEditProperty,
+          this.nextProperty,
           this.getParsedProducts,
-          true,
-          middleAditionalIndex
+          middleAditionalIndex,
+          true
         );
         if (this.dataGrid && this.dataGrid.instance) {
           this.dataGrid.instance.getScrollable().scrollTo(0);
@@ -257,9 +259,10 @@ export class ProductListComponent implements OnInit {
     manufacturersList: Manufacturer[],
     editProd: Product,
     firstTimeEditProperty: any,
+    nextProperty: any,
     getParsedProducts: any,
-    resetPage: boolean = false,
     midlleIndex: number,
+    resetPage: boolean = false,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
@@ -268,8 +271,7 @@ export class ProductListComponent implements OnInit {
         let entities = new Array<Product>();
         if (editProd && firstTimeEditProperty.firstTimeEdit) {
           let index = -1;
-          let isNextPage = true;
-          while (index < 0 && isNextPage) {
+          while (index < 0 && nextProperty.isNextPage) {
             const result = await getParsedProducts(
               dataService,
               selectedCategory,
@@ -287,10 +289,10 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            isNextPage = result ? result.isNextPage : false;
+            nextProperty.isNextPage = result ? result.isNextPage : false;
             entities = entities.concat(result.entitiesResulted);
             if (
-              isNextPage &&
+              nextProperty.isNextPage &&
               index >= result.entitiesResulted.length - midlleIndex
             ) {
               const result2 = await getParsedProducts(
@@ -303,11 +305,11 @@ export class ProductListComponent implements OnInit {
                 resetPage
               );
               entities = entities.concat(result2.entitiesResulted);
-              isNextPage = result ? result.isNextPage : false;
+              nextProperty.isNextPage = result ? result.isNextPage : false;
             }
             resetPage = false;
           }
-        } else {
+        } else if (nextProperty.isNextPage) {
           const result = await getParsedProducts(
             dataService,
             selectedCategory,
@@ -319,6 +321,7 @@ export class ProductListComponent implements OnInit {
           );
 
           entities = entities.concat(result.entitiesResulted);
+          nextProperty.isNextPage = result.isNextPage;
           resetPage = false;
         }
         store.dispatch(
