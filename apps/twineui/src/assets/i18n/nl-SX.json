@@ -402,6 +402,9 @@
       "estimateName": "nl - Estimate Name",
       "projectSize": "nl - Project Size",
       "untitled": "nl - Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "nl - Provide a brief description..."
     }
   }
 }
