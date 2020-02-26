@@ -45,10 +45,10 @@ export class ViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute, 
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
     private translocoService: TranslocoService, private licenseFacade: LicenseFacade) {
     this.translationEstimates = translocoService.translateObject('estimates');
-    this.licenseFacade.featureScheduleItems$.pipe( 
+    this.licenseFacade.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
@@ -135,8 +135,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     if (estimate.duplicate) {
       this.editedEstimateId = estimate.originalId;
       this.estimatesFacade.setEstimateDuplicateSpinnerVisibleStatus(true);
-      this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;  
-      
+      this.isDuplicateEstimateSpinnerVisible$ = this.estimatesFacade.estimateDuplicateSpinnerVisibleStatus$;
+
       this.estimatesFacade.duplicateEstimate(estimate);
     }
     this.estimatesFacade.setEstimateDuplicatePopupVisibleStatus(false);
@@ -152,6 +152,11 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   onHidden() {
     this.isPopupCreated = false;
+  }
+
+  onStatusChanged(estimate: EstimateViewModel) {
+    this.estimateViewModel = estimate;
+    this.estimatesFacade.editEstimate(this.estimateViewModel);
   }
 
   ngOnDestroy() {

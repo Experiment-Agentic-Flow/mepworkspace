@@ -5,9 +5,11 @@
       <dx-select-box
         id="statusSelectBox"
         [dataSource]="statusList"
-        [value]="statusList[0].localisedStatus"
+        [value]="currentStatus"
+        (onValueChanged)="onStatusChanged($event)"
         displayExpr="localisedStatus"
-        valueExpr="status" 
+        valueExpr="status"
+
       >
         <div *dxTemplate="let data of 'item'" class="custom-status-dropdown"> 
           <div class="custom-status">            
