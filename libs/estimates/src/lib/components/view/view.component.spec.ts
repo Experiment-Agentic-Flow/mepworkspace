@@ -21,6 +21,12 @@ import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 class NewEstimateStubComponent {
   @Input() estimateViewModel;
 }
+
+@Component({ selector: 'mep-edit-estimate-status', template: '' })
+class EditEstimateStatusComponentStub {
+  @Input() estimateViewModel;
+}
+
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
   transform(list: any[], filter: any) {}
@@ -95,7 +101,7 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective, EditEstimateStatusComponentStub],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
@@ -317,4 +323,14 @@ describe('ViewComponent', () => {
     expect(translateSpy).toHaveBeenCalled();
   });
 
+  it('should call editEstimate with estimateViewModel on onStatusChanged', () => {
+    const estimateViewModel = <any>{ id: '123Id', status: 'Lost'}
+
+    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimate');
+
+    component.onStatusChanged(estimateViewModel);
+
+    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimateViewModel);
+  })
 });
