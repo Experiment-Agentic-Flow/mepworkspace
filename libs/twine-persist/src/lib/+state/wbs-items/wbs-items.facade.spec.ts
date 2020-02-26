@@ -105,7 +105,7 @@ describe('WbsItemsFacade', () => {
     /**
      * Use `WbsItemsLoaded` to manually submit list for state management
      */
-    it('allWbsItems$ should return the loaded list; and loaded flag == true', async done => {
+    xit('allWbsItems$ should return the loaded list; and loaded flag == true', async done => {
       try {
         let list = await readFirst(facade.allWbsItems$);
         let isLoaded = await readFirst(facade.loaded$);

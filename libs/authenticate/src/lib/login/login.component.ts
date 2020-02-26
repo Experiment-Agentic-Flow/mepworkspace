@@ -53,6 +53,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
       // devnote: this variable is returned from tpass
       const code = this.route.snapshot.queryParams.code;
+      console.info(`tpass code: [${code}]` );
       if (code === undefined) {
         window.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
       }

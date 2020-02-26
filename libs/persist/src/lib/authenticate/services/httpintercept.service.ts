@@ -42,7 +42,7 @@ export class HttpinterceptService implements HttpInterceptor {
             finalRequest = request.clone({
                 setHeaders: {
                     'Authorization': this.token,
-                    'x-licenseid': this.license.id
+                     'x-licenseid': this.license.id
                 },
             });
 
