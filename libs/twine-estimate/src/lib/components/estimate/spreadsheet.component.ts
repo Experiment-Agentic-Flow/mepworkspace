@@ -1,9 +1,13 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
+import { Menu } from "wijmo/wijmo.input";
+
+import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
+import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
 import { ViewState } from "./view/ViewState";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
-
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
 import { EstimateItem } from "./estimate.component";
+import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
 
 // = Old TWINE's SpreadsheetComponent
 // TODO: Happy copying + UT
@@ -15,12 +19,15 @@ import { EstimateItem } from "./estimate.component";
   ]
 })
 export class SpreadsheetComponent {
+  // public for test
+  @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   // This is the host within the template.
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
   private _gridWrapper: FlexGridUpdatableWrapper;
+  private menu: TwineContextMenu;
+  //public commandExecuter: SpreadsheetCommandExecuter;
 
-  private flexGrid: FlexGrid;
   columns: any[] = [];
   @Input() set data(value: EstimateItem[]) {
     if (value && this.flexGrid) {
@@ -39,6 +46,7 @@ export class SpreadsheetComponent {
       this.flexGrid.columnFooters.rows.clear();
 
       const item = new EstimateItem();
+      // TODO: LOC
       item.ItemDescription = "Total";
       const row = new Row(item);
       this.flexGrid.columnFooters.rows.push(row);
@@ -47,18 +55,27 @@ export class SpreadsheetComponent {
     }
   }
   
-  constructor(private _viewState: ViewState) {
+  constructor(private _viewState: ViewState,
+    private _commandRouter: CommandRouter,
+    private _commandInfo: CommandInfo) {
+
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    // TODO: Call this or equivalent to set menu labels
+    //this._commandInfo.createEntries();
   }
 
   ngAfterViewInit(): void {
     /*if (this.insertColumnMenu == null)
         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
-    this.insertColumnMenu.spreadsheetComponent = this;
-    this.menu.createItems();*/
+    this.insertColumnMenu.spreadsheetComponent = this;*/
+    this.menu.createItems();
+  }
+
+  get menuItems(): Array<ContextMenuCommand> {
+    return this.menu.items;
   }
 
   initialize(flexGrid: FlexGrid) {
-    this.flexGrid = flexGrid;
     flexGrid.columnFooters.rows.defaultSize = 30;
 
     // TODO: this should probably be in the FlexGridUpdatableWrapper
@@ -87,6 +104,12 @@ export class SpreadsheetComponent {
     ];
 
     // TODO: Copy more
+
+    /*if (this._commandRouter) {
+      this._commandRouter.addCommandExecuter(this.commandExecuter);
+    }*/
+            
+    this.menu.setupGrid(this._gridWrapper);
   }
 
   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
@@ -118,5 +141,14 @@ export class SpreadsheetComponent {
   isHovering(fieldName: string): boolean {
     const col = this.columns.mustFind(c => c.binding === fieldName);
     return col.hovering;
+  }
+
+  // Context menu
+  menuInit(sender: Menu) {
+    this.menu.initialize(sender);
+  }
+
+  menuItemClicked(sender: Menu) {
+    this.menu.itemClicked(sender);
   }
 }
