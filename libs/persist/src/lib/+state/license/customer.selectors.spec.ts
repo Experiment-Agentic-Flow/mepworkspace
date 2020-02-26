@@ -1,6 +1,5 @@
-import { Customer } from './customer.reducer';
+import { Customer , UKSettings} from '@hcworkspace/data-models/estimate-models';
 import { customerQuery } from './customer.selectors';
-import { UKSettings } from '../../license/models/company-settings.model';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';

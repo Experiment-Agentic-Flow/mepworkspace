@@ -3,13 +3,13 @@
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
     <div class="row h-100 row-of-icons">
       <div class="col-8 p-4  h-100">
-        <div class="row">
+        <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
             {{tl('addItemToEstimate')}}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
-        <div class="row pb-3">
+        <div class="row pb-3" (click)="clearSelection()">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
@@ -29,22 +29,22 @@
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
-          <div class="col-6  h-100 pr-2 scroll-bar-wrap">
-            <div id="estimate-wbs-item-card" class="card h-100 mw-100 scroll-box rounded-0 card-border">
+          <div class="col-6 h-100 wbs-item-row" (click)="clearSelection()">
+            <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
               </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
-          <div class="col-6 h-100 pl-2 scroll-bar-wrap">
-            <div *ngIf="selectedCostLibraryItems.length > 0" id="estimate-cl-item-card"
-              class="card h-100 mw-100 scroll-box rounded-0 card-border">
+          <div class="col-6 h-100 pl-3">
+            <div *ngIf="selectedCostLibraryItems?.length > 0" id="estimate-cl-item-card"
+              class="card h-100 mw-100 rounded-0 card-border wbs-item-row">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
-                (dblclick)="addItemToTakeOff(item)" (click)="setRow(item)" draggable="true"
-                [ngClass]="{'highlight': true }" (dragstart)="onDrag(item)" [item]="item"
-                (keydown)="onKeyupSelectedItems($event, item, i)">
+                (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
+                [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
+                (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">
               </hcworkspace-estimate-cl-item-row>
             </div>
-            <div *ngIf="selectedCostLibraryItems.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
+            <div *ngIf="selectedCostLibraryItems?.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
               <div class="row h-100" style="margin: 75px; align-items: center;">
                 <div class="col-auto" id="no-items-selected-icon">
                   <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
@@ -63,7 +63,7 @@
           </div>
         </div>
       </div>
-      <div class="col-4 h-100 p-4 takeOff">
+      <div class="col-4 h-100 p-4 takeOff" (click)="clearSelection()">
         <!-- TakeOff Items Column -->
         <div class="row h-50">
           <div class="col h-100">
@@ -73,12 +73,12 @@
               </div>
             </div>
             <div class="row" [style.height]="'calc(100% - 32px)'">
-              <div class="col h-100 scroll-bar-wrap">
+              <div class="col h-100">
                 <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
-                  class="card h-100 mw-100 scroll-box rounded-0 border-0" #divTakeOffList>
+                  class="card h-100 mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
                     (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
-                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)">
+                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
                   </hcworkspace-takeoff-items>
                 </div>
               </div>
@@ -104,11 +104,12 @@
             </div>
             <div class="row">
               <div class="col d-flex justify-content-end align-items-center">
-                <secondary-button id="estimate-add-item-cancel-button" [text]="'cancel' | transloco"
-                  [title]="'cancel' | transloco" height="2em" (onButton)="cancelClicked.emit()"
-                  style="margin-right: 8px"></secondary-button>
+                <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
+                  [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
+                  (onButton)="cancelClicked.emit()" style="margin-right: 8px"></secondary-button>
                 <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
-                  [rightIcon]="false" isButtonMedium="true" height="2.5em" (onButton)="okClicked.emit()">
+                  [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
+                  (onButton)="onAddTakeOffItems($event)">
                 </primary-button>
               </div>
             </div>

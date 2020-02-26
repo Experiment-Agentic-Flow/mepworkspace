@@ -6,7 +6,7 @@ import { StateService } from "../../application-services/state.service";
 import { of, ReplaySubject } from "rxjs";
 import { By } from "@angular/platform-browser";
 import { take } from "rxjs/operators";
-import { PhysicalDrawing } from '@hcworkspace/persist';
+import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 
 describe('ManageDrawingComponent', () => {
 

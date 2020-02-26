@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin } from 'rxjs';
+import { forkJoin, throwError } from 'rxjs';
+import { catchError } from "rxjs/operators";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
@@ -17,7 +18,8 @@ import { AuthFacade } from '@hcworkspace/persist';
 })
 export class CreateEstimateComponent {
   consts = {
-    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength }
+    name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength },
+    projectSize: { maxLength: EstimateDto.constraints.size.maxLength }
   };
  
   name: TextInputLogic = new TextInputLogic();
@@ -55,35 +57,45 @@ export class CreateEstimateComponent {
     this.name.value = `${this.untitled} 1`;
     this.unitLogic.value = 'sqft';
 
-    forkJoin([this.estimateService.get(), this.unitService.get<UnitDto[]>()]).subscribe(
+    forkJoin([this.estimateService.get(), this.unitService.get<UnitDto[]>()])
+    .pipe(
+      catchError(error => {
+        console.log("Error getting estimates and units", error);
+        return throwError(error);
+      })
+    )
+    .subscribe(
       ([estimates, units]) => {
-        this.estimates = estimates;
-
-        this.unitSearchProvider.setItems(units);
-        this.unitSearchProvider.reloadSuggestions();
-
-        const sqft = units.firstOrDefault(u => u.unit == "sqft");
-        if (sqft) {
-          this.unitLogic.value = sqft.unit;
-        }
-
-        // Find untitled name
-        let temp: string;
-        for (let i = 1; ; i++) {
-          temp = `${this.untitled} ${i}`;
-          if (!this.estimates.any(est => est.name === temp)) {
-            break;
-          }
-        }
-        this.name.value = temp;
-
-        const elem = document.getElementById("estimate-name");
-        if (elem) {
-          elem.focus();
-        }
-      },
-      error => console.log("Error getting estimates and units", error)
+        this.init(this.untitled, estimates, units);
+      }
     );
+  }
+
+  init(untitled: string, estimates: EstimateDto[], units: UnitDto[]) {
+    this.estimates = estimates;
+
+    this.unitSearchProvider.setItems(units);
+    this.unitSearchProvider.reloadSuggestions();
+
+    const sqft = units.firstOrDefault(u => u.unit == "sqft");
+    if (sqft) {
+      this.unitLogic.value = sqft.unit;
+    }
+
+    // Find untitled name
+    let temp: string;
+    for (let i = 1; ; i++) {
+      temp = `${untitled} ${i}`;
+      if (!this.estimates.any(est => est.name === temp)) {
+        break;
+      }
+    }
+    this.name.value = temp;
+
+    const elem = document.getElementById("estimate-name");
+    if (elem) {
+      elem.focus();
+    }
   }
 
   get toolTipEstimateName() {
@@ -98,19 +110,28 @@ export class CreateEstimateComponent {
     return !this.name.hasValue || this.name.hasError || this.size.hasError || this.unitLogic.hasError;
   }
 
+  // For suppressing below during unit test
+  // Error: Cannot match any routes. URL Segment: 'estimates/12345'
+  testing = false;
+
   onOk() {
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
     const createDto = new CreateEstimateDto(this.userName, this.name.value, this.size.value, unit);
-    this.estimateService.add(createDto).subscribe(
+    this.estimateService.add(createDto)
+    .subscribe(
       data => {
-        this.router.navigate([`/estimates/${data.id}`]);
+        if (data) {
+          if (!this.testing) {
+            this.router.navigate([`/estimates/${data.id}`]);
+          }
+        } else {
+          // Back-end returns null for duplicate
+          this.name.errorCode = 'estimateAlreadyExists';
+        }
       },
-      error => {
-        // TODO: Handle duplicate from server
-        console.log("Error adding estimate", error);
-      }
+      error => console.log("Error adding estimate", error)
     );
   }
 
@@ -154,16 +175,16 @@ export class CreateEstimateComponent {
 
   //Assumption of project size field validation because its pretty similar to the project fields
   validateProjectSizeKey(): boolean {
-    if (this.size.hasChanges && this.size.value.length > 0) {
+    if (this.size && this.size.hasChanges && this.size.value && this.size.value.length > 0) {
       // Allow digits, commas, periods only
       // TODO: LOC , and . for EU
       if (this.size.value.match(/^[,0-9]*\.?[0-9]+$/) === null) {
         this.size.errorCode = "fieldMustBeNumeric";
         return false;
       }
-      if (this.size.value.length > this.size.maxNumberLength) {
+      if (this.size.value.length > this.consts.projectSize.maxLength) {
         this.size.errorCode = "fieldMustBeFewerChars";
-        this.size.errorArgs = { maxLength: this.size.maxNumberLength };
+        this.size.errorArgs = { maxLength: this.consts.projectSize.maxLength };
         return false;
       }
     }

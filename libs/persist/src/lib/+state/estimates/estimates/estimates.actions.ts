@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 import { DrawingView } from './models/thumbnail-model';
+import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',

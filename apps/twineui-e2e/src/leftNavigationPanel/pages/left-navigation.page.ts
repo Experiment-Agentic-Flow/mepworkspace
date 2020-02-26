@@ -2,13 +2,16 @@ import { element, by } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-landing-page.page";
+import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const estimateLandingPage = new EstimateLandingPage();
 
+const jsonEstimateLandingPageData = require('../../estimateLandingPage/testData/data.json');
+
 export class LeftNavigationPage {
-  static timeout = 60000;
+  static timeout = 30000;
 
   costLibrariesLink = element(by.id("left-nav-menu-item-cost-library"));
   estimateLink = element(by.id("left-nav-menu-item-estimate"));

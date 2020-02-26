@@ -5,11 +5,14 @@ import { CommonModule } from '@angular/common';
 import { MepLicenseConfigService } from './config/MepLicenseConfigService';
 import { MepLicenseConfig } from '..';
 import { DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 @NgModule({
   declarations: [MepCustomerComponent, LicenseErrorsComponent],
   imports: [CommonModule,
     DxSelectBoxModule, DxValidatorModule, DxPopupModule, DxButtonModule,
+    EstimateModelsModule
+    
   ],
   exports: [MepCustomerComponent, LicenseErrorsComponent]
 })

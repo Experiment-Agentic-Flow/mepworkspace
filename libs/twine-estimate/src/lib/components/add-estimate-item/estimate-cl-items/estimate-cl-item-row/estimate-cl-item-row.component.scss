@@ -3,9 +3,11 @@
   flex-wrap: nowrap;
   outline: none;
 
-  &:hover,
+  &:hover{
+    background-color: #E2EDF5;
+  }
   &:focus {
-    background-color: #cfe1ee;
+    background-color: #CFE1EE;
   }
 }
 
@@ -13,4 +15,8 @@
   color: #363545;
   font-family: "Open Sans";
   font-size: 14px;
+}
+
+.highlight {
+    background-color: #BCD5E7 !important;
 }

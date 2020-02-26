@@ -1,25 +1,23 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { PersistConfig } from '../../../config/models/PersistConfig';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
+import { TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
 import { AuditTrailRecord, RunIncludes } from '../interfaces/takeoffObjects';
-import { CanvasObject } from '@hcworkspace/canvas';
 import { Guid } from 'guid-typescript';
+import { LicenseFacade } from '../../license/license.facade';
+import { take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TakeoffService {
   private useV2: boolean = this.env.useTakeoffV2;
-  //private useV2 = false;
+  private isUkLicense: boolean;
 
-  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient) {}
-
-  //devnote: retired from ticksheet use in favor of getAllTakeoffRecordsByDrawingId but still called elsewhere
-  getAllTakeoffByDrawingId(drawingId): Observable<TakeoffDataModel[]> {
-    return this.httpClient.get<TakeoffDataModel[]>(this.env.takeoffURI + '/takeoff/' + drawingId);
+  constructor(@Inject(PersistConfigService) public env: PersistConfig, private httpClient: HttpClient, licenseFacade: LicenseFacade) {
+    licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
   }
 
   getAllTakeoffRecordsByDrawingId(drawingId): Observable<TakeoffView> {
@@ -78,7 +76,7 @@ export class TakeoffService {
       type: null,
       customItem: false,
       sizeId: null,
-      unitPrice: 0,
+      unitPrice: null,
       unitLabor: 0,
       itemName: null,
       materialName: null,
@@ -95,8 +93,14 @@ export class TakeoffService {
       netPrice: 0,
       discountMultiplierManuallyChanged: false,
       unitLaborManuallyChanged: false,
-      netPriceManuallyChanged: false
+      netPriceManuallyChanged: false,
+      catalog: null
     };
+
+    if(this.isUkLicense) {
+      // for UK items, run object is invalid if unitPrice is null or undefined
+      auditTrail.unitPrice = null;
+    }
 
     if (options) {
       auditTrail = { ...auditTrail, ...options };
@@ -133,11 +137,12 @@ export class TakeoffService {
       manufacturerName: includes && includes.item ? lastRun.manufacturerName : null,
       //size
       sizeId: includes && includes.size ? lastRun.sizeId : null,
-      unitPrice: includes && includes.size ? lastRun.unitPrice : 0,
+      unitPrice: includes && includes.size ? lastRun.unitPrice : null,
       unitLabor: includes && includes.size ? lastRun.unitLabor : 0,
 
       drawingName: lastRun.drawingName,
-      estimateId: lastRun.estimateId
+      estimateId: lastRun.estimateId,
+      catalog: lastRun.catalog
     };
 
     return this.createNewRun(includes.drawingId, lastRun.estimateId, options);
