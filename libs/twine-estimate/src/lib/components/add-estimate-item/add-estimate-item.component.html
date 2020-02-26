@@ -3,13 +3,13 @@
   <div class="col h-100" *transloco="let tl; read:'estimates.estimate.addEstimateItem'">
     <div class="row h-100 row-of-icons">
       <div class="col-8 p-4  h-100">
-        <div class="row">
+        <div class="row" (click)="clearSelection()">
           <div id="add-estimate-items-title" class="col title add-estimate-items-title">
             {{tl('addItemToEstimate')}}
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
-        <div class="row pb-3">
+        <div class="row pb-3" (click)="clearSelection()">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
@@ -29,7 +29,7 @@
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
-          <div class="col-6 wbs-item-row h-100">
+          <div class="col-6 h-100 wbs-item-row" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
               </hcworkspace-estimate-wbs-item-container>
@@ -63,7 +63,7 @@
           </div>
         </div>
       </div>
-      <div class="col-4 h-100 p-4 takeOff">
+      <div class="col-4 h-100 p-4 takeOff" (click)="clearSelection()">
         <!-- TakeOff Items Column -->
         <div class="row h-50">
           <div class="col h-100">
