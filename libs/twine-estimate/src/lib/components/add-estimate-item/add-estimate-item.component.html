@@ -40,8 +40,8 @@
               class="card h-100 mw-100 rounded-0 card-border wbs-item-row">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
                 (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
-                 [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
-                (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">             
+                [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
+                (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">
               </hcworkspace-estimate-cl-item-row>
             </div>
             <div *ngIf="selectedCostLibraryItems?.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
@@ -78,7 +78,7 @@
                   class="card h-100 mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
                     (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
-                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)">
+                    (keydown)="onKeyDownSelectedTakeOffItems($event, i)" [index]="i">
                   </hcworkspace-takeoff-items>
                 </div>
               </div>
@@ -105,10 +105,11 @@
             <div class="row">
               <div class="col d-flex justify-content-end align-items-center">
                 <secondary-button id="estimate-add-item-cancel-button" [text]="('cancel' | transloco) | uppercase"
-                  [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true" (onButton)="cancelClicked.emit()"
-                  style="margin-right: 8px"></secondary-button>
+                  [title]="('cancel' | transloco) | uppercase" height="2.5em" isButtonMedium="true"
+                  (onButton)="cancelClicked.emit()" style="margin-right: 8px"></secondary-button>
                 <primary-button id="estimate-add-item-add-button" [text]="'add' | transloco" [title]="'add' | transloco"
-                  [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="takeOffList?.length === 0" (onButton)="onAddTakeOffItems($event)">
+                  [rightIcon]="false" isButtonMedium="true" height="2.5em" [disabled]="addButtonDisabled"
+                  (onButton)="onAddTakeOffItems($event)">
                 </primary-button>
               </div>
             </div>
