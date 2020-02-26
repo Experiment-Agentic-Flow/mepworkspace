@@ -16,6 +16,7 @@ import { watch } from 'rxjs-watcher';
 })
 export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
+  itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
   clickedInside = false;
@@ -92,6 +93,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCurrentRouteChanged(route) {
     this.hideMenu =  this.isMenuHidden(route);
+    this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
   }
