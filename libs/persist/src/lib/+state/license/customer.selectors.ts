@@ -1,6 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { CustomerState } from './customer.reducer';
-import { CompanySettings } from '../../license/models/company-settings.model';
+import { CustomerState, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+
 
 // Lookup the 'Customer' feature state managed by NgRx
 const getCustomerState = createFeatureSelector<CustomerState>('customer');

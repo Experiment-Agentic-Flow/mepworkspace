@@ -5,9 +5,9 @@ import { HttpClient } from '@angular/common/http';
 import { Entitlement } from '../models/entitlement-model';
 import { MepLicenseConfigService } from '../config/MepLicenseConfigService';
 import { MepLicenseConfig } from '../config/MepLicenseConfig';
-import { Customer } from './../models/customer-model'
 import { License } from './../models/license-model'
 import { TrimbleLicense} from './../models/trimbleLicense-model'
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
