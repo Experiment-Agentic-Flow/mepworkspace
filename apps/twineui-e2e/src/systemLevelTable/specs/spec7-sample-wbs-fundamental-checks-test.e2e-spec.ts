@@ -5,6 +5,7 @@ import { async } from "q";
 const systemLevelTablePage = new SystemLevelTablePage();
 
 const jsonSystemLevelTableData = require('../testData/data.json');
+const jsonCommon = require('../../common/testData/data.json');
 
 describe("Sample WBS fundamental checks", () => {
 
@@ -23,11 +24,11 @@ describe("Sample WBS fundamental checks", () => {
   });
 
   it("Test01 - Make sure that the status of the UniFormat WBS is marked online", async () => {
-    expect(await systemLevelTablePage.isStatusOfAWBSOnline(jsonSystemLevelTableData.sampleData.wbses[0])).toBe(true);
+    expect(await systemLevelTablePage.isStatusOfAWBSOnline(jsonCommon.sampleCLAndWBSes.wbses[0])).toBe(true);
   });
 
   it("Test02 - Make sure that the status of the Masterformat WBS is marked online", async () => {
-    expect(await systemLevelTablePage.isStatusOfAWBSOnline(jsonSystemLevelTableData.sampleData.wbses[1])).toBe(true);
+    expect(await systemLevelTablePage.isStatusOfAWBSOnline(jsonCommon.sampleCLAndWBSes.wbses[1])).toBe(true);
   });
 
   it("Test03 - Verify the more menu content of UniFormat WBS", async () => {

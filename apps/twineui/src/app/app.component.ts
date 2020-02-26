@@ -9,7 +9,7 @@ import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import { environment } from '../environments/environment';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
-import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
@@ -41,8 +41,10 @@ export class AppComponent implements OnInit {
 
   clickMenuExpandCollapse() {
     //toggle menu width
-    this.isMenuExpanded = !this.isMenuExpanded;
+    this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
+  }
 
+  navMenuWidth() {
     if (this.isMenuExpanded)
       this.menuWidth = this.menuWidths[0];
     else
@@ -58,7 +60,8 @@ export class AppComponent implements OnInit {
     private featureFacade: FeatureFacade,
     @Inject(TwinePersistConfigService) public env: TwinePersistConfig,
     private translation: TranslocoService,
-    private readonly modalUrlService: ModalUrlService
+    private readonly modalUrlService: ModalUrlService,
+    private appConfigFacade: AppconfigFacade
   ) {
 
     this.router.events
@@ -147,6 +150,13 @@ export class AppComponent implements OnInit {
     //     this.addEstimateToFeatureMenu();
     //   }
     // });
+
+    this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
+      if (isMenuExpand != null) {
+        this.isMenuExpanded = isMenuExpand;
+        this.navMenuWidth();
+      }
+    });
   }
 
   ngOnDestroy() {

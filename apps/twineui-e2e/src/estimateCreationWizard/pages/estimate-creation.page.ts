@@ -2,15 +2,28 @@ import { element, by, protractor, promise, browser } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
+import { ItemsPageGlobals } from "../../globals/items-page-global";
+
+const jsonCommon = require('../../common/testData/data.json');
 
 export class EstimateCreationPage {
 
-  wizardTitle = element(by.id("wizard-title"));
-  escButton = element(by.id("close-button"));
-  createButton = element(by.id("okButton"));
-  name = element(by.id("estimate-name"));
-
   static timeout = 60000;
+
+  wizardTitle = element(by.id("wizard-title"));
+  escButton = element(by.id("esc-text"));
+  createButton = element(by.id("okButton"));
+  estimateName = element(by.id("estimate-name"));
+  estimateNameBar = element(by.id("estimate-nameBar"));
+  nameError = element(by.id("estimate-nameError"));
+  projectSize = element(by.id("project-size"));
+  projectSizeBar = element(by.id("project-sizeBar"));
+  projectSizeError = element(by.id("project-sizeError"));
+  unitsDropDownArrow = element(by.className("ticons ticons-arrow_drop_down"));
+  unitsError = element(by.id("units-comboError"));
+  unitsComboBox = element(by.id("units-comboInput"));
+  unitsComboboxList = element(by.id("units-comboDropDown"));
+  unitsComboboxListItems = element.all(by.css("ul[id*='units-comboDropDown'] li"));
 
   public async getWizardTitle(): Promise<string> {
     return await this.wizardTitle.getText();
@@ -21,27 +34,196 @@ export class EstimateCreationPage {
     await this.escButton.click();
   };
 
+  public async getEscButtonText() {
+    return await this.escButton.getText();
+  };
+
   public async clickCreateButton() {
     await browserWaitUntilVisibilityOf(this.escButton, EstimateCreationPage.timeout);
     await this.createButton.click();
   };
 
   public async clearEstimateName() {
-    await this.name.click();
+    await this.estimateName.click();
 
-    for (let i = 256; i > 0; i--) {
-      await this.name.sendKeys(protractor.Key.BACK_SPACE);
+    for (let i = 257; i > 0; i--) {
+      await this.estimateName.sendKeys(protractor.Key.BACK_SPACE);
+      await this.estimateName.sendKeys(protractor.Key.DELETE);
+    };
+  };
+
+  public async clearProjectSize() {
+    await this.projectSize.click();
+
+    for (let i = 20; i > 0; i--) {
+      await this.projectSize.sendKeys(protractor.Key.BACK_SPACE);
+      await this.projectSize.sendKeys(protractor.Key.DELETE);
     };
   };
 
   public async getEstimateName(): Promise<string> {
-    return EstimateCreationGlobals.estimateName = await this.name.getAttribute('title');
+    return EstimateCreationGlobals.estimateName = await this.estimateName.getAttribute('title');
   };
 
-  public async enterEstimatename(name: string = generateUniqueName()) {
-    await this.clearEstimateName();
-    await this.name.sendKeys(name);
+  public async doesKeystrokeStopsOnReachingMaxLengthPlusOneName(): Promise<boolean> {
     await this.getEstimateName();
+    if (EstimateCreationGlobals.estimateName.length === 257) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getProjectSize(): Promise<string> {
+    return EstimateCreationGlobals.projectSize = await this.projectSize.getAttribute('title');
+  };
+
+  public async doesKeystrokeStopsOnReachingMaxLengthPlusOneProjectSize(): Promise<boolean> {
+    await this.getProjectSize();
+    if (EstimateCreationGlobals.projectSize.length === 19) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async enterEstimateName(name: string = generateUniqueName()) {
+    await this.clearEstimateName();
+    await this.estimateName.sendKeys(name);
+    await this.getEstimateName();
+  };
+
+  public async enterProjectSize(name: string = generateUniqueName()) {
+    await this.clearProjectSize();
+    await this.projectSize.sendKeys(name);
+    await this.getProjectSize();
+  };
+
+  public async isNameFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.estimateNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isNameFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.estimateNameBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async isCreateButtonEnabled(): Promise<boolean> {
+    return await this.createButton.isEnabled();
+  };
+
+  public async getNameErrorString(): Promise<string> {
+    return await this.nameError.getText();
+  };
+
+  public async isProjectSizeFieldBorderBottomBlue(): Promise<boolean> {
+    let result = await this.projectSizeBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isProjectSizeFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.projectSizeBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async getProjectSizeErrorString(): Promise<string> {
+    return await this.projectSizeError.getText();
+  };
+
+  public async getUnitsDropdownValue(): Promise<any> {
+   return await this.unitsComboBox.getAttribute('title');
+  };
+
+  public async clickUnitsCombobox() {
+    await this.unitsComboBox.click();
+  };
+
+  public async isUnitsComboboxListDisplayed(): Promise<boolean> {
+    return await this.unitsComboboxList.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getUnitsDropdownListItems(): Promise<any> {
+    EstimateCreationGlobals.unitsDropdownListItems = await new Array();
+    await this.unitsComboboxListItems.each(async (item) => {
+      await browser.actions().mouseMove(item).perform();
+      let unit = await item.getText();
+      await EstimateCreationGlobals.unitsDropdownListItems.push(unit.toLocaleLowerCase());
+    });
+    return EstimateCreationGlobals.unitsDropdownListItems.sort();
+  };
+
+  public async assignAnUnit(unitToBeSelected) {
+    await this.unitsComboboxListItems.filter(async (unit) => {
+      const unitName = await unit.getText();
+      return unitName.trim() === unitToBeSelected;
+    }).click();
+  };
+
+  public async clearTheUnitsField() {
+    await this.clickUnitsCombobox();
+    // await browser.sleep(2000);
+
+    for (let i = 16; i > 0; i--) {
+      await this.unitsComboBox.sendKeys(protractor.Key.BACK_SPACE);
+      await this.unitsComboBox.sendKeys(protractor.Key.DELETE);
+    }
+  };
+
+  public async getUnitsFieldErrorString(): Promise<string> {
+    return await this.unitsError.getText();
   };
 
 };

@@ -18,15 +18,15 @@
     padding-top: 20px;
 }
 
-::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-first-col {
+:host ::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-first-col {
     padding-right: 0px;
 }
 
-::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
+:host ::ng-deep form #newSizeForm .dx-item .dx-item-content .dx-item .dx-item-content .form-row {
     margin-bottom: 0px;
 }
 
-::ng-deep #newSizeForm .dx-field-item-content{
+:host ::ng-deep #newSizeForm .dx-field-item-content{
     & .dx-numberbox.dx-texteditor {
         border-radius:0px;
         height: 32px;

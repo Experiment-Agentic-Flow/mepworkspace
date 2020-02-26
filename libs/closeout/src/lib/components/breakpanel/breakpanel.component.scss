@@ -76,7 +76,7 @@
   //display: none; // use this if you want to hide element
 }
 
-::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
+:host ::ng-deep dx-select-box.dx-texteditor.dx-editor-outlined {
   border-radius: 0px;
 
   & input.dx-texteditor-input{

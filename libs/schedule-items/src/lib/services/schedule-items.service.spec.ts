@@ -93,7 +93,7 @@ describe('ScheduleItemsService', () => {
       subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' }).subscribe();
   
       const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/editscheduleitem');
-      expect(req.request.body).toEqual({ id: 'cust_scheduleitem-id' });
+      expect(req.request.body).toEqual({ id: 'scheduleitem-id' });
       expect(req.request.method).toEqual('PUT');
     });
   });
@@ -124,7 +124,7 @@ describe('ScheduleItemsService', () => {
   
       subject.deleteScheduleItem('scheduleitem-id').subscribe();
   
-      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/cust_scheduleitem-id');
+      const req = httpTestingController.expectOne('http://scheduleitem.service/scheduleitem/deletescheduleitem/scheduleitem-id');
       expect(req.request.method).toEqual('DELETE');
     });
   });

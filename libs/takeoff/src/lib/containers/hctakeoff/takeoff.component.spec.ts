@@ -1,4 +1,4 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -40,6 +40,7 @@ import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
 
 @Component({ template: '' })

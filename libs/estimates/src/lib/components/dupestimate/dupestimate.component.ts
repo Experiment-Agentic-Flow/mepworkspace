@@ -1,10 +1,11 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
-import { DuplicateEstimateViewModel, EstimatesFacade, Estimate, AuthFacade, LicenseFacade, LaborUnits } from '@hcworkspace/persist';
+import { EstimatesFacade, AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { Estimate, DuplicateEstimateViewModel, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -37,7 +38,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
-  
+
     licenseFacade.isUkLicenseFlag$.pipe(
       take(1)).subscribe((isUkLicense) => this.isUkLicense = isUkLicense);
 
@@ -45,7 +46,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
       takeWhile(() => this.alive)).subscribe(mcaaDetail => {
         if (mcaaDetail) {
           if (mcaaDetail.mcaaToken) {
-            this.isMCaaAuthenticated = mcaaDetail.mcaaToken.length > 0;
+            this.isMCaaAuthenticated = !mcaaDetail.mcaaTokenExpired;
           }
         }
       })

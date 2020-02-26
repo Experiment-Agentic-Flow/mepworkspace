@@ -1,12 +1,9 @@
-// TODO: LOC
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Key } from 'wijmo/wijmo';
 
-
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
@@ -15,6 +12,7 @@ import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/Sn
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TranslocoService } from '@ngneat/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
+import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
 
 @Component({
   selector: 'hcworkspace-estimates',
@@ -25,15 +23,14 @@ export class EstimatesComponent {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   menuItems: DropdownItem[] = [];
-  estimates: EstimateDto[];
-  sortColumn: string = nameof<EstimateDto>('lastModified');
+  estimates: EstimateDto[] = [];
+  sortColumn: string = nameof<EstimateDto>('modifiedDate');
   sortAscending: boolean = false;
   arrowIcon: string;
 
   readonly loadingEstimates: WaitingTextLogic;
 
   constructor(private readonly router: Router,
-    // TODO: Use real svc
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
@@ -46,14 +43,28 @@ export class EstimatesComponent {
     // TODO: Uncomment when ready
     //this.loadingEstimates.start();
 
-    // TODO: Use real one
-    this.estimates = this.estimateService.get();
-
-    this.arrowIcon = this.fmtSortIcon();
-    this.sortByColumn();
+    this.estimateService.get().subscribe(
+      data => {
+        this.init(data);
+      },
+      error => console.log("Error getting estimates", error)
+    );
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
     // TODO: Rename item
+  }
+
+  init(estimates: EstimateDto[]) {
+    this.estimates = estimates;
+    this.estimates.forEach(es => {
+      if (es.modifiedDate == null) {
+        // New ones have no modifiedDate, so copy createdDate
+        es.modifiedDate = es.createdDate;
+      }
+    });
+    this.arrowIcon = this.fmtSortIcon();
+    this.sortByColumn();
+    //console.log("init: Got estimates", this.estimates)
   }
 
   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
@@ -86,18 +97,18 @@ export class EstimatesComponent {
           this.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
         }
         break;
-      case nameof<EstimateDto>('lastModifiedBy'):
+      case nameof<EstimateDto>('estimatorName'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.lastModifiedBy.localeCompare(b.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => a.estimatorName.localeCompare(b.estimatorName));
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.lastModifiedBy.localeCompare(a.lastModifiedBy));
+          this.estimates = this.estimates.sort((a, b) => b.estimatorName.localeCompare(a.estimatorName));
         }
         break;
-      case nameof<EstimateDto>('lastModified'):
+      case nameof<EstimateDto>('modifiedDate'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => (new Date(a.lastModified).getTime() - new Date(b.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime()));
         } else {
-          this.estimates = this.estimates.sort((a, b) => (new Date(b.lastModified).getTime() - new Date(a.lastModified).getTime()));
+          this.estimates = this.estimates.sort((a, b) => (new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime()));
         }
         break;
     }
@@ -149,7 +160,7 @@ export class EstimatesComponent {
     data.width = "520px";
 
     data.title = this.translation.translate('estimates.deleteEstimate.title');
-    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1')];
+    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1', {'estimateName': this.estimates.mustFind(es => es.id == this.idRemoving).name})];
 
     data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
     data.okText = this.translation.translate('delete');
@@ -168,22 +179,24 @@ export class EstimatesComponent {
 
   private removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
-    // TODO: Use service's
-    this.estimateService.delete(estimate.id);
-    console.log("TODO: Server soft-deletes: " + this.idRemoving);
-
-    // And do this upon success
-    this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-    this.idRemoving = undefined;
+    this.estimateService.delete(estimate.id).subscribe(
+      () => {
+        estimate.isDeleted = true;
+        // And do this upon success
+        this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+        this.idRemoving = undefined;
+      },
+      error => console.log("Error deleting estimate", error)
+    );
   }
 
-  private onSnackbarUndo(data: any) {
-    console.log("TODO: Server restores: " + data.item.name)
-    this.estimateService.restore(data.item.id);
-    this.onEstimateRestored(data.item);
-  }
-
-  private onEstimateRestored(estimate: EstimateDto) {
+  onSnackbarUndo(data: any) {
+    const estimate = data.item;
+    estimate.isDeleted = false;
+    this.estimateService.update(estimate).subscribe(
+      data => estimate.modifiedDate = data.modifiedDate,
+      error => console.log("Error updating estimate", error)
+    );
   }
 
   private confirmWhat: ModalOps;
