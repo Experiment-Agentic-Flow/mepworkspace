@@ -12,6 +12,10 @@
   .picklist-row-holder {
     white-space: nowrap;
   }
+
+  .picklist-row-holder.disabled-picklist-edit {
+    cursor: not-allowed;
+  }
   
   .dropdown-list {
    width: 270px;
@@ -28,12 +32,12 @@
     vertical-align: middle;
   }
   
-  ::ng-deep .picklist-row-holder .dx-widget input {
+  :host ::ng-deep .picklist-row-holder .dx-widget input {
     color: #363545;
   }
   
-  ::ng-deep .dx-dropdowneditor.dx-state-hover .dx-dropdowneditor-icon,
-  ::ng-deep .dx-dropdowneditor.dx-state-focused .dx-dropdowneditor-icon,
-  ::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
+  :host ::ng-deep .dx-dropdowneditor.dx-state-hover .dx-dropdowneditor-icon,
+  :host ::ng-deep .dx-dropdowneditor.dx-state-focused .dx-dropdowneditor-icon,
+  :host ::ng-deep .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
     background-color: inherit;
   }

@@ -1,13 +1,13 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCardsPage } from "../pages/cost-library-cards.page";
-import { CreateNewCostLibraryUtil } from "../../costLibraryCreationWizard/utils/create-cost-library-helper.util";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { DeleteAllLibrariesUtil } from "../utils/delete-all-libraries-helper.util";
+import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 
 const costLibraryCardsPage = new CostLibraryCardsPage();
-const createNewCostLibraryUtil = new CreateNewCostLibraryUtil();
-const itemsPage = new ItemsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+const createNewLibraryUtil = new CreateNewLibraryUtil();
+
 const jsonCostLibraryCardsData = require('../testData/data.json')
 
 describe("Cost library tile - CL Confirm Delete modal validations", () => {
@@ -15,12 +15,15 @@ describe("Cost library tile - CL Confirm Delete modal validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await costLibraryCardsPage.clickAddCostLibraryButton();
-    await createNewCostLibraryUtil.createNewCostLibrary();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+  });
+
+  afterAll(async () => {
+    await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
+    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
   });
 
   it("Test01 - Clicking the more-delete option should display the confirmation modal", async () => {
-    await itemsPage.clickBreadCrumb();
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
     expect(await costLibraryCardsPage.isCLDeleteConfModalDisplayed()).toBe(true);
@@ -38,11 +41,11 @@ describe("Cost library tile - CL Confirm Delete modal validations", () => {
     expect(await costLibraryCardsPage.getTypeDeleteTextInputLabel()).toBe(jsonCostLibraryCardsData.confirmDeleteCL.typeDeleteLabel);
   });
 
-  it("Test05 - The default cursor focus should be on the type delete text input field", async () => {
+  it("Test05 - The default cursor focus should be in the type delete text input field", async () => {
     expect(await costLibraryCardsPage.isTypeDeleteTextInputBorderBottomBlue()).toBe(true);
   });
 
-  it("Test06 - Ok button on the Confirm Delete WBS Hierarchy dialog box should be in the disabled state by default", async () => {
+  it("Test06 - Ok button on the Confirm Delete CL dialog box should be in the disabled state by default", async () => {
     expect(await costLibraryCardsPage.isOkButtonOnTheConfirmDeleteCLModalEnabled()).toBe(false);
   });
 });

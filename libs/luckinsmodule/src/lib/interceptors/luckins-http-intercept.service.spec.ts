@@ -6,11 +6,18 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { HTTP_LUCKINS_INTERCEPTORS, LuckinsHttpClientService } from '../httpclient/luckins-http-client.service';
 import { of } from 'rxjs';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
+import { CustomerFacade } from '@hcworkspace/persist';
 
 describe('HttpluckinsinterceptService', () => {
   const ipAddressFacade: IpAddressFacade = <any>{
     get userIpAddress$() {
       return of('10.0.75.1');
+    }
+  };
+
+  const customerFacadeStub: CustomerFacade = <any>{
+    get companySettings$() {
+      return of(<any>{});
     }
   };
 
@@ -27,7 +34,8 @@ describe('HttpluckinsinterceptService', () => {
         {
           provide: IpAddressFacade,
           useFactory: () => ipAddressFacade
-        }
+        },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     })
   );
@@ -36,17 +44,39 @@ describe('HttpluckinsinterceptService', () => {
     expect(service).toBeTruthy();
   }));
 
-  it('should call userIpAddress$ on ctor to get user`s IpAddress', () => {
-    const ipFacade: IpAddressFacade = TestBed.get(IpAddressFacade);
-    const ipAddressSpy = spyOnProperty(ipFacade, 'userIpAddress$').and.returnValue(of('10.20.30.50'));
+  it('should add luckins header with customerIdentifier from customerFacade', inject(
+    [LuckinsHttpClientService, HttpTestingController],
+    (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
+      const ipFacade: IpAddressFacade = TestBed.get(IpAddressFacade);
+      const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
 
-    const service: LuckinsHttpInterceptService = new LuckinsHttpInterceptService(ipFacade);
-    expect(service).toBeTruthy();
+      const ip = '10.0.75.1';
+      const luckinsIdentifier = '94940055004600E4989D000059DF01070007B70037AAD559';
 
-    expect(ipAddressSpy).toHaveBeenCalledTimes(1);
-  });
+      const ipAddressSpy = spyOnProperty(ipFacade, 'userIpAddress$').and.returnValue(of(ip));
+      const companySettingsSpy = spyOnProperty(customerFacade, 'companySettings$').and.returnValue(
+        of(<any>{ regionSettings: { luckinsIdentifier: luckinsIdentifier } })
+      );
 
-  it('should add luckins header', inject(
+      http.get('/data').subscribe(response => {
+        expect(response).toBeTruthy();
+      });
+
+      const req = httpMock.expectOne(r => r.headers.has('Luckins'));
+      expect(req.request.headers.get('Luckins')).toEqual(
+        `CustomerIdentifier ${luckinsIdentifier} ClientIPAddress ${ip}`
+      );
+      expect(req.request.method).toEqual('GET');
+
+      req.flush({ hello: 'world' });
+      httpMock.verify();
+
+      expect(ipAddressSpy).toHaveBeenCalledTimes(1);
+      expect(companySettingsSpy).toHaveBeenCalledTimes(1);
+    }
+  ));
+
+  it('should add luckins header with empty customerIdentifier', inject(
     [LuckinsHttpClientService, HttpTestingController],
     (http: LuckinsHttpClientService, httpMock: HttpTestingController) => {
       http.get('/data').subscribe(response => {
@@ -55,12 +85,12 @@ describe('HttpluckinsinterceptService', () => {
 
       const req = httpMock.expectOne(r => r.headers.has('Luckins'));
       expect(req.request.headers.get('Luckins')).toEqual(
-        'CustomerIdentifier 94940055004600E4989D000059DF01070007B70037AAD559 ClientIPAddress 10.0.75.1'
+        'CustomerIdentifier  ClientIPAddress 10.0.75.1'
       );
 
       expect(req.request.method).toEqual('GET');
 
-      req.flush({ hello: 'world' });
+      req.flush({ hello: 'test' });
       httpMock.verify();
     }
   ));

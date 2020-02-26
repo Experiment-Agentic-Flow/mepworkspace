@@ -14,7 +14,7 @@ export class DeleteAllUserDefinedWBSesUtil {
         for (let i = wbsesCount; i > 2; i--) {
           await systemLevelTablePage.clickWBSMoreDeleteOption(2);
           await browser.sleep(2000);
-          await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+          await systemLevelTablePage.wbsTypeDeleteTextInput.sendKeys(jsonCommon.textInput.delete);
           await systemLevelTablePage.clickWBSDeleteConfModalOkButton();
         };
       };

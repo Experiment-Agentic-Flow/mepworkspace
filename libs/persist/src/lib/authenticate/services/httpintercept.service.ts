@@ -23,20 +23,15 @@ export class HttpinterceptService implements HttpInterceptor {
         private logsFacade: LogsFacade) {
 
         this.authFacade.token$.pipe(
-            watch('auth token')
-
         ).subscribe(data => {
             this.token = data;
         });
 
         this.licenseFacade.license$.pipe(
-            watch('license')
         ).subscribe(data => {
             this.license = data;
         })
     }
-
-
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 

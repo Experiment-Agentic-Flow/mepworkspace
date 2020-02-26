@@ -16,7 +16,7 @@ export class CostTypeTablePage {
     return await this.bcrumbCostTypeTableName.getText();
   };
 
-  public async clickBreadcrumb(): Promise<void> {
+  public async clickBreadcrumb() {
     await this.breadcrumb.click();
     await browserWaitUntilVisibilityOf(systemLevelTablePage.sectionHeader, CostTypeTablePage.timeout);
   };

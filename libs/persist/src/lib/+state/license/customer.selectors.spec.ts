@@ -1,5 +1,6 @@
 import { Customer } from './customer.reducer';
 import { customerQuery } from './customer.selectors';
+import { UKSettings } from '../../license/models/company-settings.model';
 
 describe('Customer Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -30,7 +31,13 @@ describe('Customer Selectors', () => {
         selectedId: '456',
         error: ERROR_MSG,
         loaded: true,
-        region: 'UK',
+        companySettings: {
+          region: 'UK',
+          tenant: '123',
+          regionSettings: <UKSettings>{
+            luckinsIdentifier: "1222312313"
+          }
+        },
         isCompanySettingsPending: false
       }
     };
@@ -45,7 +52,7 @@ describe('Customer Selectors', () => {
         selectedId: false,
         error: ERROR_MSG,
         loaded: false,
-        region: null,
+        companySettings: null,
         isCompanySettingsPending: false
       }
     };
@@ -79,14 +86,17 @@ describe('Customer Selectors', () => {
       expect(result).toBe(ERROR_MSG);
     });
 
-    it('getCustomerRegion() should return the region of customer selected', () => {
-      const result = customerQuery.getCustomerRegion(storeState);
+    it('getCompanySettings() should return the company settings of customer selected', () => {
+      const result = customerQuery.getCompanySettings(storeState);
 
-      expect(result).toBe('UK');
+      expect(result).not.toBeNull();
+      expect(result.region).toBe('UK');
+      expect(result.tenant).toBe('123');
+      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313" });
     });
 
-    it('getCustomerRegion() should return null region when customer is not loaded', () => {
-      const result = customerQuery.getCustomerRegion(storeStateNotLoaded);
+    it('getCompanySettings() should return null company settings when customer is not loaded', () => {
+      const result = customerQuery.getCompanySettings(storeStateNotLoaded);
 
       expect(result).toBe(null);
     });
@@ -95,6 +105,13 @@ describe('Customer Selectors', () => {
       const result = customerQuery.getCompanySettingsPending(storeState);
 
       expect(result).toBeFalsy();
+    });
+
+    it('getRegion() should return the region from the company setting state', () => {
+      const result = customerQuery.getRegion(storeState);
+
+      expect(result).not.toBeNull();
+      expect(result).toBe('UK');
     });
   });
 });

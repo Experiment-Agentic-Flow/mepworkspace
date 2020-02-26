@@ -1,0 +1,59 @@
+import { Route } from '@angular/router';
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries'
+
+import { AuthguardService } from '@hcworkspace/authenticate';
+
+import { EstimatesComponent } from './containers/estimates/estimates.component';
+import { EstimateComponent } from './components/estimate/estimate.component';
+import { CreateEstimateComponent } from './components/create/create-estimate.component';
+import { AddEstimateItemComponent } from './components/add-estimate-item/add-estimate-item.component';
+import { EstimateWbsItemRowComponent } from './components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
+import { EstimateWbsItemContainerComponent } from './components/add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
+import { EstimateClItemRowComponent } from './components/add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-items/takeoff-items.component';
+import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
+
+import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+
+export const estimatingRoutes: Route[] = [
+  { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
+  { path: 'create', component: CreateEstimateComponent, canActivate: [AuthguardService] },
+  { path: ':estimateId', component: EstimateComponent, canActivate: [AuthguardService] }
+];
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    MatIconModule,
+    TwineCommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    WjGridModule
+  ],
+  declarations: [
+    EstimatesComponent,
+    EstimateComponent,
+    CreateEstimateComponent,
+    AddEstimateItemComponent,
+    EstimateWbsItemRowComponent,
+    EstimateWbsItemContainerComponent,
+    EstimateClItemRowComponent,
+    TakeoffItemsComponent,
+    SpreadsheetComponent
+  ]
+})
+export class TwineEstimateModule {
+  constructor(modalUrlService: ModalUrlService) {
+    modalUrlService.register(["estimates/create"]);
+  }
+}

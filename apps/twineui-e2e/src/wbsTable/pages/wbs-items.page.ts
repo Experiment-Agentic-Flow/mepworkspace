@@ -154,11 +154,11 @@ export class WBSItemsPage {
     }
   };
 
-  public async enterCode(code: string): Promise<void> {
+  public async enterCode(code: string) {
     await this.codeInput.sendKeys(code);
   };
 
-  public async editCode(newCode: string): Promise<void> {
+  public async editCode(newCode: string) {
     await this.codeInput.clear();
     await this.codeInput.sendKeys(newCode);
   };
@@ -172,7 +172,7 @@ export class WBSItemsPage {
     return await result.length;
   };
 
-  public async clickGearIcon(): Promise<void> {
+  public async clickGearIcon() {
     await this.gearIcon.click();
   };
 
@@ -194,7 +194,7 @@ export class WBSItemsPage {
     }
   };
 
-  public async clickTableSharingToggle(): Promise<void> {
+  public async clickTableSharingToggle() {
     await this.tableSharingToggle.click();
     await browser.sleep(2000);
   };
