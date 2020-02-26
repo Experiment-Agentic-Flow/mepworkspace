@@ -25,6 +25,18 @@
     height: calc(100% - 20px);
     border: 1px solid $col_gray_1;
 
+    .dx-row {
+      &:last-child {
+        & > tr {
+          &:nth-last-child(2) {
+            & > td {
+              padding-bottom: 7px !important;
+            }
+          }
+        }
+      }
+    }
+
     .dx-row:not(.dx-freespace-row) {
       border-bottom: 1px solid $col_gray_1;
       &:hover {
