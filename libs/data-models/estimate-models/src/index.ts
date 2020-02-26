@@ -38,3 +38,5 @@ export * from './lib/models/closeout/breakdown';
 export * from './lib/models/authentication/authstate.model';
 export * from './lib/models/authentication/mcaa-auth-details.model';
 export * from './lib/models/authentication/sessionToken.model';
+
+export * from './lib/models/PersistConfig';
