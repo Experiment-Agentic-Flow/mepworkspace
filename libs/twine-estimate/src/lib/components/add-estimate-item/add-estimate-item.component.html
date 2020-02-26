@@ -29,15 +29,15 @@
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
-          <div class="col-6  h-100 pr-2 scroll-bar-wrap">
-            <div id="estimate-wbs-item-card" class="card h-100 mw-100 scroll-box rounded-0 card-border">
+          <div class="col-6 wbs-item-row h-100">
+            <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
               <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
               </hcworkspace-estimate-wbs-item-container>
             </div>
           </div>
-          <div class="col-6 h-100 pl-2 scroll-bar-wrap">
+          <div class="col-6 h-100 pl-3">
             <div *ngIf="selectedCostLibraryItems?.length > 0" id="estimate-cl-item-card"
-              class="card h-100 mw-100 scroll-box rounded-0 card-border">
+              class="card h-100 mw-100 rounded-0 card-border wbs-item-row">
               <hcworkspace-estimate-cl-item-row *ngFor="let item of selectedCostLibraryItems; let i = index;"
                 (dblclick)="addItemToTakeOffOnDoubleClick(item)" (click)="onRowSelection(item,$event)" draggable="true"
                  [isSelected]="selectedIndexes.indexOf(item)!=-1" (dragstart)="onDrag($event,item)" [item]="item"
@@ -73,9 +73,9 @@
               </div>
             </div>
             <div class="row" [style.height]="'calc(100% - 32px)'">
-              <div class="col h-100 scroll-bar-wrap">
+              <div class="col h-100">
                 <div id="estimate-takeoff-items-card" (drop)="drop($event)" (dragover)="allowDrop($event)"
-                  class="card h-100 mw-100 scroll-box rounded-0 border-0" #divTakeOffList>
+                  class="card h-100 mw-100 wbs-item-row rounded-0 border-0" #divTakeOffList>
                   <hcworkspace-takeoff-items *ngFor="let item of takeOffList; let i = index;"
                     (takeOffItemRemoveEvent)="getRemovedTakeOffItem($event)" [item]="item"
                     (keydown)="onKeyDownSelectedTakeOffItems($event, i)">

@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePicklistComponent } from './manage-picklist.component';
-import { PersistConfigService, MeasurementSystem, PickListViewModelClass, SystemOrder } from '@hcworkspace/persist';
+import { PersistConfigService, PickListViewModelClass, SystemOrder } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -10,6 +10,7 @@ import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Discriminator } from '../../model/discriminator.model';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;

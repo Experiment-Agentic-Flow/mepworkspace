@@ -17,6 +17,7 @@ export class EstimateLandingPage {
   estDeleteConfModalDeleteButton = element(by.id("ok-bs-confirmButton"));
   estDeleteConfModalCancelButton = element(by.id("cancel-bs-confirmButton"));
   estSnackbar = element(by.id("snackbar-text"));
+  estSnackbarUndo = element(by.id("snackbar-btn-txt"));
   estNames = element.all(by.id("estimate-name"));
   estOwner = element.all(by.id("estimate-owner"));
   estLastModified = element.all(by.id("last-modified-estimate"));
@@ -62,7 +63,7 @@ export class EstimateLandingPage {
 
   public async clickEstimateDeleteConfModalDeleteButton() {
     await this.estDeleteConfModalDeleteButton.click();
-    await browser.sleep(4000);
+    // await browser.sleep(4000);
   };
 
 
@@ -174,7 +175,7 @@ export class EstimateLandingPage {
   public async deleteEstimateByPressingEnterKeyAfterTypingInDeleteText() {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    await browser.sleep(4000);
+    // await browser.sleep(4000);
   };
 
   public async sortEstimatesListBasedOnEstimateName(sortOrder?: string) {
@@ -200,5 +201,13 @@ export class EstimateLandingPage {
       return false;
     });
   };
+
+  public async getSnackBarText() {
+    return await this.estSnackbar.getText();
+  };
+
+  public async clickUndo() {
+    await this.estSnackbarUndo.click();
+  }
 
 };

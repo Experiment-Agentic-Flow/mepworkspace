@@ -1,7 +1,7 @@
 import { MepLicenseConfigService } from './../config/MepLicenseConfigService';
 import { TestBed, inject } from '@angular/core/testing';
 import { RestLicenseService } from './rest-license.service';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
 

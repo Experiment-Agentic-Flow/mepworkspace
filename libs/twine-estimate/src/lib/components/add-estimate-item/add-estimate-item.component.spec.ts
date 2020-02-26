@@ -99,7 +99,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  xit('should check keypress', () => {
+  it('should check keypress', () => {
     let event = { keyCode: Key.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
     let index: number;
     spyOn(event, 'preventDefault');
@@ -130,8 +130,8 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
-    expect(event.preventDefault).not.toHaveBeenCalled();
-    expect(event.stopPropagation).not.toHaveBeenCalled();
+    expect(event.preventDefault).toHaveBeenCalled();
+    expect(event.stopPropagation).toHaveBeenCalled();
   });
 
   it('should check onkeypress1', () => {
@@ -148,7 +148,7 @@ describe('AddEstimateItemComponent', () => {
 
   // Build server gives: An error was thrown in afterAll
   // build	21-Feb-2020 03:10:47	  Uncaught TypeError: Cannot read property 'length' of undefined thrown
-  xit('should check onKeypress2', () => {
+  it('should check onKeypress2', () => {
     component.onKeyAddAttributes({ keyCode: Key.Up } as KeyboardEvent);
     component.onAddAttributes();
     expect(component.onAddAttributes).toBeTruthy();
@@ -267,7 +267,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.wbses[0].children[0].children[0].id).toBe('3');
   });
 
-  xit('should check ngOnInit - AddEstimateItem.wbsItem', () => {
+  it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
     let wbsItem = new EstimateWbsItem();
     wbsItem.id = '1';
     component.costLibraryItems = [new EstimateTakeOffItem(), new EstimateTakeOffItem(), new EstimateTakeOffItem()];

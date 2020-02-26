@@ -300,11 +300,14 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     event.stopPropagation();
 
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.addItemToTakeOffOnDoubleClick(item);
+      this.addItemToTakeOff(this.selectedIndexes);
     }
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
+        if (event.shiftKey || event.ctrlKey) {
+          this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
+        }
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
         let element = selectedCostLibraryItem.divElement;
         this.selectedIndexes = [selectedCostLibraryItem];
@@ -317,6 +320,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
+      if (event.shiftKey || event.ctrlKey) {
+        this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
+      }
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
         let element = selectedCostLibraryItem.divElement;
@@ -355,16 +361,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //-----------for Multiselect------------
   onRowSelection(item, event) {
     if (event.shiftKey) {
-      if (this.selectedIndexes && this.selectedIndexes.length > 0) {
-        let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected);
-        let lastIndex = this.selectedCostLibraryItems.indexOf(item);
-        this.selectedIndexes = [];
-        this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
-      }
-      else {
-        this.selectedIndexes.push(item);
-        this.previouslySelected = item;
-      }
+      let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected != undefined ? this.previouslySelected : this.selectedCostLibraryItems[0]);
+      let lastIndex = this.selectedCostLibraryItems.indexOf(item);
+      this.selectedIndexes = [];
+      this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
     }
     else if (event.ctrlKey) {
       if (this.selectedIndexes.indexOf(item) === -1) {
