@@ -7,7 +7,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class ItemManagerComponent implements OnInit {
 
-  constructor() { }
+  constructor() {
+
+   }
 
   ngOnInit() {
   }
