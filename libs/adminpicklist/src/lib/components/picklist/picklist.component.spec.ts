@@ -7,9 +7,8 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
-import { Discriminator } from '../../model/discriminator.model';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {
