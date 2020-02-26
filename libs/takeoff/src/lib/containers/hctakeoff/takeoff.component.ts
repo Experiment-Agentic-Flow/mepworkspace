@@ -5,8 +5,6 @@ import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
   TakeoffFacade,
-  TakeoffViewModel,
-  AuditTrailRecord,
   PicklistsFacade,
   EstimatesFacade
 } from '@hcworkspace/persist';
@@ -27,6 +25,7 @@ import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff',

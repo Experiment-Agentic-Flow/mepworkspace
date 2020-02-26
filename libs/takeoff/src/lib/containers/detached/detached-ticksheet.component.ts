@@ -1,9 +1,7 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import {
-  AuditTrailRecord,
   TakeoffFacade,
   EstimatesFacade,
-  TakeoffViewModel,
   PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
@@ -16,6 +14,7 @@ import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-detached-ticksheet',
