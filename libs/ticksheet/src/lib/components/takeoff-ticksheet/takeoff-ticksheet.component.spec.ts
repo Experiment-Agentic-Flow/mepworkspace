@@ -32,7 +32,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/ticksheet';
 
-
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
   @Input() mepBusy;
