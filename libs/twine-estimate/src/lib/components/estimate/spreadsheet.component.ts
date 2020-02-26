@@ -69,6 +69,12 @@ export class SpreadsheetComponent {
         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
     this.insertColumnMenu.spreadsheetComponent = this;*/
     this.menu.createItems();
+
+    // TODO: Remove when done
+    // Add row w/o using dialog
+    if (!this.data || this.data.length == 0) {
+      this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft"} as EstimateItem];
+    }
   }
 
   get menuItems(): Array<ContextMenuCommand> {
