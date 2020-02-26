@@ -3,9 +3,8 @@ import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, catchError } from 'rxjs/operators';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { PersistConfig } from '../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
-import { SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { SessionToken, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
