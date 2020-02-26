@@ -1,9 +1,10 @@
 import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 
 @Component({
