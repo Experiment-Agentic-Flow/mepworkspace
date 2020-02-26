@@ -25,6 +25,8 @@ import { DrawingsResolverService } from './services/resolvers/drawings-resolver.
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { UnassignedScheduleItemsGuard } from 'libs/schedule-items/src/lib/services/unassigned-schedule-items.guard';
+import { ItemManagerGuard } from 'libs/item-manager/src/lib/services/item-manager.guard';
+import { ItemManagerComponent } from 'libs/item-manager/src/lib/containers/item-manager/item-manager.component';
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
 
@@ -71,6 +73,7 @@ const appRoutes: Routes = [
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
+    { path: 'itemmanager', component: ItemManagerComponent, canActivate: [MepFeatureGuard, ItemManagerGuard]},
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],

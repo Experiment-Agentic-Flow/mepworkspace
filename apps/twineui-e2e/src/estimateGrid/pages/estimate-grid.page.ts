@@ -33,6 +33,7 @@ export class EstimateGridPage {
   takeoffItemsPane = element(by.id("estimate-takeoff-items-card"));
   takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
   takeoffItemsXIcon = element.all(by.id("takeoff-item-cancel-icon"));
+  wijimoLicenseCloseButton = element(by.xpath("/html/body/div[2]/div/div[2]/button"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -246,4 +247,9 @@ export class EstimateGridPage {
       return false;
     }
   };
+
+  public async clickWijimoLicenseCloseButton(): Promise<void> {
+    await this.wijimoLicenseCloseButton.click();
+  };
+
 }

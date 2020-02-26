@@ -1,10 +1,11 @@
-import { Region } from '../../+state/license/customer.reducer';
-import { UKSettings, USSettings, CASettings } from '../models/company-settings.model';
+
+import { UKSettings, USSettings, CASettings } from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { CustomerFacade } from '../../+state/license/customer.facade';
 import { StateService } from '../../application-services/state.service';
 import { Observable, of, combineLatest } from 'rxjs';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
