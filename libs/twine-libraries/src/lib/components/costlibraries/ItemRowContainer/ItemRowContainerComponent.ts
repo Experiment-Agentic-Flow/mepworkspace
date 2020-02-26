@@ -469,6 +469,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
 
     itemWasCreated() {
         this.menuItems[0].visible = true;
+        this.item.isNewlyAdded = true;
     }
 
     // looks like we will be gwtting rid of this and use the service at the source of the change instaed
