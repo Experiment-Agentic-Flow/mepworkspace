@@ -8,7 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerEffects } from './+state/item-manager/item-manager.effects';
 import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
-import { NavigationPaneComponent } from './components/navigation-pane/navigation-pane.component';
+import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ItemListComponent } from './components/item-list/item-list.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
@@ -24,6 +24,6 @@ import { AuthenticateModule } from '@hcworkspace/authenticate';
     EffectsModule.forFeature([ItemManagerEffects])
   ],
   providers: [ItemManagerFacade],
-  declarations: [ItemManagerComponent, NavigationPaneComponent, ItemListComponent]
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent]
 })
 export class ItemManagerModule {}
