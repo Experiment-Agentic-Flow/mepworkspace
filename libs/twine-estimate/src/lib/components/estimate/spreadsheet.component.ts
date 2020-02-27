@@ -45,11 +45,15 @@ export class SpreadsheetComponent {
       this.flexGrid.columnFooters.rows.beginUpdate();
       this.flexGrid.columnFooters.rows.clear();
 
-      const item = new EstimateItem();
+      // This doesn't work since it's not the same type of EI
+      // For possible solution, see https://www.grapecity.com/forums/wijmo/grid-footer-for-the-total-
       // TODO: LOC
-      item.ItemDescription = "Total";
+      //const item = {description: "Total", estimateTotal: 0};
+      const item = {ItemDescription: "Total", TakeoffQuantity: 1} as EstimateItem;
       const row = new Row(item);
       this.flexGrid.columnFooters.rows.push(row);
+      //Hm, doesn't work; see how to use another grid/control to do it
+      //this.flexGrid.columnFooters.setCellData(0, 'TakeoffQuantity', 'Estimate Total');
 
       this.flexGrid.columnFooters.rows.endUpdate();
     }
@@ -116,6 +120,23 @@ export class SpreadsheetComponent {
     }*/
             
     this.menu.setupGrid(this._gridWrapper);
+  }
+
+  columnFooterHtml(fieldName: string): string {
+    let html = "";
+    switch (fieldName) {
+      case 'ItemDescription':
+        html = "Total";
+        break;
+      case 'Unit':
+        // For some reason, [innerHtml] has no effect on class and style
+        html = `<div class="grid-footer-label">Estimate Total</div><div class="grid-footer-value" style="color: #5E9331">$0</div>`;
+        break;
+        case 'LaborHours':
+          html = `<div class='grid-footer-label'>Unit Cost</div><div class='grid-footer-value'>$0/sqft</div>`;
+          break;
+    }
+    return html;
   }
 
   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
