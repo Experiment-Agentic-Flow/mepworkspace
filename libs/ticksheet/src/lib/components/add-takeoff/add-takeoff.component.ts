@@ -9,9 +9,8 @@ import {
   ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { AuditTrailRecord, RunIncludes } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
-import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-add-takeoff',

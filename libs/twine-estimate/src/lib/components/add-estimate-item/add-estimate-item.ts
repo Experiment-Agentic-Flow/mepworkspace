@@ -28,7 +28,10 @@ export class EstimateWbsItem {
 
     if (this.name && this.name.trim().length > 0) {
       if (title && title.trim().length > 0) {
-        title += '-';
+        title += ' - ';
+      }
+      else {
+        title = '';
       }
 
       title += this.name.trim();
