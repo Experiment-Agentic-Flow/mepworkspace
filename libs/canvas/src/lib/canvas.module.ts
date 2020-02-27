@@ -27,6 +27,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { ToolsService } from './services/tools.service';
 import { TranslocoModule } from '@ngneat/transloco';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 @NgModule({
   imports: [
@@ -41,7 +42,8 @@ import { TranslocoModule } from '@ngneat/transloco';
     DxDropDownBoxModule,
     DxTreeViewModule,
     DxTooltipModule,
-    TranslocoModule
+    TranslocoModule,
+    EstimateModelsModule
   //  StoreModule.forFeature(fromCanvas.CANVAS_FEATURE_KEY, fromCanvas.canvasReducer)
   //  EffectsModule.forFeature([CanvasEffects])
   ],

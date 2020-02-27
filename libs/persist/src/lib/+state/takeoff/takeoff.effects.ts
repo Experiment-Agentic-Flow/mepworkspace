@@ -26,8 +26,8 @@ import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
-import { TakeoffDataModel, TakeoffState } from '@hcworkspace/data-models/estimate-models';
+import { ToolsService } from '@hcworkspace/canvas';
+import { TakeoffDataModel, TakeoffState, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffEffects {

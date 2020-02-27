@@ -10,16 +10,8 @@ import {
   NewRunUpdated
 } from './takeoff.actions';
 import { takeoffReducer } from './takeoff.reducer';
-import {
-  CanvasCommand,
-  COMMAND,
-  TOOL_TYPE,
-  TOOL_CATEGORY,
-  CanvasObject,
-  CANVAS_OBJECT_TYPE,
-  CANVAS_OBJECT_GROUP_TYPE
-} from '@hcworkspace/canvas';
-import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, TakeoffDataModel, AuditTrailRecord, TakeoffState, TakeoffView, initialTakeoffState, CanvasCommand, 
+  COMMAND, TOOL_TYPE, TOOL_CATEGORY, CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 describe('Takeoff Reducer', () => {
   const getTakeoffId = it => it['id'];
