@@ -81,6 +81,8 @@ describe('Spec02 - Item type tests', () => {
     await assignSchedulePanePage.selectScheduleItem('End Suction');
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
     expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline']);
+    await assignSchedulePanePage.selectScheduleItem('End Suction');
+    await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)', true);
     await navigateToTicksheetPage();
     await ticksheetPage.clickStartTakeoffButton();
     await ticksheetPage.clickTakeoffListSelectCell();
@@ -93,12 +95,12 @@ describe('Spec02 - Item type tests', () => {
     await systemsPage.selectSystemForEditing('Chilled Water (Return)');
     await systemsPage.deleteScheduleList(0);
     await systemsPage.saveSelectedSystem();
-    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline','End Suction']);
+    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['End Suction']);
   })
 
   it('Test08 ensure that item type stays assigned to a system when the only item with that item type is deleted', async () => {
     await assignSchedulePanePage.selectScheduleItem('End Suction');
-    await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
+    await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)', true);
     await estimateSetupPage.clickScheduleItemsLink();
     await scheduleItemsPage.clickDeleteButton(1);
     await estimateSetupPage.clickSystemsLink();
