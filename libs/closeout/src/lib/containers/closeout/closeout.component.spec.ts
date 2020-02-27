@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
-import { CloseoutFacade, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, EstimatesFacade, Currency, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/persist';
+import { CloseoutFacade, EstimatesFacade } from '@hcworkspace/persist';
+import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, GeneralExpensePayloadModel, LaborPayloadModel, SubContractorGroup, LaborRateType, LaborCrewItemModel, IndirectLaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/data-models/estimate-models';
 import { ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Router } from '@angular/router';
@@ -11,6 +12,7 @@ import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { Currency } from '@hcworkspace/utils-common';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -177,7 +179,7 @@ describe('CloseoutComponent', () => {
     class EquipmentPayloadModelMock implements EquipmentPayloadModel {
       id: string;
       estimateId: string;
-      equipmentList: import("../../../../../persist/src").EquipmentViewModel[];
+      equipmentList: EquipmentViewModel[];
       equipmentInitialCost: number;
       equipmentTotalCost: number;
     }
@@ -190,7 +192,7 @@ describe('CloseoutComponent', () => {
   it('should save general expense', () => {
     class GeneralExpensePayloadModelMock implements GeneralExpensePayloadModel {
       id: string; estimateId: string;
-      generalExpenseList: import("../../../../../persist/src").GeneralExpenseViewModel[];
+      generalExpenseList: GeneralExpenseViewModel[];
       generalExpenseInitialCost: number;
       generalExpenseTotalCost: number;
 

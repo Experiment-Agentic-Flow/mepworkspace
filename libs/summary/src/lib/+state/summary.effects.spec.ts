@@ -1,5 +1,5 @@
 import { provideMockStore } from '@ngrx/store/testing';
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of, throwError } from 'rxjs';
 
@@ -12,15 +12,23 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, getTestScheduler, cold } from '@nrwl/nx/testing';
 
 import { SummaryEffects } from './summary.effects';
-import { SummaryLoaded, SummaryLoadError, LoadSummary, SaveSummary, SummarySaved, SummarySaveError, ApplyPricingUpdate, ApplyPricingUpdateError, ApplyPricingUpdateSuccess } from './summary.actions';
+import {
+  SummaryLoaded,
+  SummaryLoadError,
+  LoadSummary,
+  SaveSummary,
+  SummarySaveError,
+  ApplyPricingUpdate,
+  ApplyPricingUpdateError,
+  ApplyPricingUpdateSuccess,
+  SaveAndRefreshPage
+} from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { LogsFacade } from '@hcworkspace/logger';
-import { SummaryConfig } from '../config/summary.config';
 import { StateService } from '../application-services/state.service';
 import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { PricedItem } from '../models/priced-item.model';
-import { QuotedItem } from '../models/quoted-item.model';
 
 describe('SummaryEffects', () => {
   let actions$: Observable<any>;
@@ -60,7 +68,7 @@ describe('SummaryEffects', () => {
 
     const summaryService: SummaryService = <any>{
       getSummary() { return of() },
-      putSummary() { return of() },
+      putSummary() { return of() }
     };
 
     const toastServiceStub = <any>{
@@ -151,7 +159,6 @@ describe('SummaryEffects', () => {
 
       expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
     });
-    
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
       const summaryService: SummaryService = TestBed.get(SummaryService);
@@ -169,6 +176,39 @@ describe('SummaryEffects', () => {
 
       expect(toastSpy).toHaveBeenCalled();
 
+    });
+  });
+
+  describe('saveSummaryAndRefresh$', () => {
+    it('should call putSummary with summary from state on SaveAndRefreshPage', () => {
+      actions$ = hot('a', { a: new SaveAndRefreshPage() });
+
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+
+      summaryService.putSummary = jasmine.createSpy('putSummary');
+
+      subject.saveSummaryAndRefresh$.subscribe();
+      getTestScheduler().flush();
+
+      expect(summaryService.putSummary).toHaveBeenCalledWith(jasmine.any(TakeoffSummaryModel));
+    });
+
+    it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
+      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const toastServiceStub = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => console.log("fake toast"));
+
+      summaryService.putSummary = () => throwError('error loading priced items');
+
+      actions$ = hot('a', { a: new SaveAndRefreshPage() });
+
+      expect(subject.saveSummaryAndRefresh$).toBeObservable(
+        hot('a', { a: new SummarySaveError('error loading priced items') })
+      );
+
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 
@@ -209,7 +249,6 @@ describe('SummaryEffects', () => {
       expect(logsFacade.saveLog).toHaveBeenCalled();
     });
   });
-
 });
 
 

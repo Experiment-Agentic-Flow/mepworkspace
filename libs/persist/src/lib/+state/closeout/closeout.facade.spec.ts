@@ -13,7 +13,7 @@ import { CloseoutFacade } from './closeout.facade';
 import { closeoutQuery } from './closeout.selectors';
 import { LoadLabor, LaborLoaded } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborPayloadModel } from './models/labor';
+import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 

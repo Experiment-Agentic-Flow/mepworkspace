@@ -7,13 +7,11 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
-import { Guid } from 'guid-typescript';
+import { AuditTrailRecord, RunIncludes } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -74,7 +72,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     type: '',
     customItem: false,
     sizeId: '',
-    unitPrice: 0,
+    unitPrice: null,
     unitLabor: 0,
     itemName: '',
     materialName: '',
@@ -87,7 +85,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     laborTotal: 0,
     sortOrder: null,
     version: 0,
-    catalog: ''
+    catalog: null
   };
 
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
@@ -232,7 +230,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.type = '';
     this.newTakeoff.customItem = false;
     this.newTakeoff.sizeId = '';
-    this.newTakeoff.unitPrice = 0;
+    this.newTakeoff.unitPrice = null;
     this.newTakeoff.unitLabor = 0;
     this.newTakeoff.itemName = '';
     this.newTakeoff.materialName = '';
@@ -245,7 +243,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
     this.newTakeoff.laborTotal = 0;
     this.newTakeoff.sortOrder = null;
     this.newTakeoff.version = 0;
-    this.newTakeoff.catalog = '';
+    this.newTakeoff.catalog = null;
     this.showNewTakeoffForm = false;
     this.openSystem = false;
   }

@@ -1,6 +1,6 @@
-import { FlatSystemsView } from './../../ticksheet/models/flatSystem.model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { PICKLISTS_FEATURE_KEY, PicklistsState } from './picklists.reducer';
+import { FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
 
 // Lookup the 'Picklists' feature state managed by NgRx
 const getPicklistsState = createFeatureSelector<PicklistsState>(PICKLISTS_FEATURE_KEY);
@@ -86,7 +86,7 @@ const getSelectedTakeoffItem = createSelector(
   getSelectedTakeoffItemId,
   (state: PicklistsState, itemId: string) =>{
     if(state.listTakeoffParts && state.listTakeoffParts.length > 0){
-      const result = state.listTakeoffParts.find(it => it['id'] === itemId);
+      const result = state.listTakeoffParts.find(it => it['fittingEntryId'] === itemId);
       return result ? Object.assign({}, result) : null;
     }
   }
