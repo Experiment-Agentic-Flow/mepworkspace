@@ -363,6 +363,7 @@ export class PSEffects {
   productsShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadEditProduct,
         actions.initializeFilters,
         actions.changeCategory,
         actions.changeDiameter,
