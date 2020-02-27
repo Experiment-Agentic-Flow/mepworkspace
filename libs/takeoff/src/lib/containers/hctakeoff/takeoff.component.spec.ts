@@ -369,12 +369,8 @@ describe('TakeoffComponent', () => {
         TranslocoTestingModule
       ],
       providers: [
-       // CanvasEffects, provideMockActions(() => actions),
-      //  DataPersistence,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        // provideMockStore({
-        //   initialState
-        // }),
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
