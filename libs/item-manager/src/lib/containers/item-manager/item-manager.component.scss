@@ -60,3 +60,9 @@
   border-right: 1px solid $col_gray_2;
   height: 100%;
 }
+
+.nav-pane {
+  margin-bottom: 112px;
+  overflow-y: auto;
+  flex: 10;
+}
