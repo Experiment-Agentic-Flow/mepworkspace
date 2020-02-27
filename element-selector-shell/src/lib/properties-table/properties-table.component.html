@@ -1,6 +1,6 @@
 <div class="row no-wrap no-margin" *transloco="let t">
   <div
-    class="property-container padding-left-10 no-padding-right"
+    class="property-container padding-left-8 no-padding-right"
     [ngClass]="{
       ' col-4 ': properties.length > this.totalColumnsNumberRef && i == 0,
       ' col-6 ': properties.length === this.totalColumnsNumberRef && i == 0,
@@ -68,7 +68,7 @@
         [ngClass]="{
           ' soft-selection ': data.softSelected === true
         }"
-        class="padding-left-6"
+        class="padding-left-9"
       >
         <div>{{ data.displayValue }}</div>
       </div>
