@@ -1,5 +1,6 @@
 import { FittingDetail } from './fittingDetail-model';
-import { Fitting } from '@hcworkspace/persist';
+import { Fitting } from './scheduleFittings-model';
+
 export interface PartsBin {
     id: string;
     binName: string;

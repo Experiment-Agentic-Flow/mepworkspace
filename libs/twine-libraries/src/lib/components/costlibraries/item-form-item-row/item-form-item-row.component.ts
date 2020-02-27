@@ -174,12 +174,11 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
                     const costTypes: CostType[] = [];
                     if (this.itemRow.collections.systemCostTypes) {
                         this.itemRow.collections.systemCostTypes.forEach(ct => {
-                            if (!ct.isDeleted)
-                            {
+                            if (!ct.isDeleted) {
                                 costTypes.push(ct);
                             } else {
-                                // Include deleted CT in CT combo if it's used by item's library
-                                if (this.item.library.itemUsesCostTypeByCode(ct.code)) {
+                                // Include deleted CT in the CT combo if it's used by the item (and not just its lib)
+                                if (!this.item.isNewRow && !this.item.isNewlyAdded && this.item.costs[ct.code] !== undefined) {
                                     costTypes.push(ct);
                                 }
                             }
