@@ -13,7 +13,6 @@ import {
 import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { TicksheetService } from '@hcworkspace/ticksheet';
 import {
   CanvasCommand,
   TOOL_CATEGORY,
@@ -27,6 +26,7 @@ import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-takeoff',

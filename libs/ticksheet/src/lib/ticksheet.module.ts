@@ -59,7 +59,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     NewSizeComponent,
     TakeoffinstructComponent,
     AddTakeoffComponent
-  ],
-  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
+  ]
+ // exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
 export class TicksheetModule {}

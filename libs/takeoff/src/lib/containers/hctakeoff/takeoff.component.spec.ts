@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetService } from '@hcworkspace/ticksheet';
+
 import { of, Observable } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
@@ -42,6 +42,9 @@ import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
+import { TicksheetService } from '../../services/ticksheet.service';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
 
 @Component({ template: '' })
 class FakeComponent {}
