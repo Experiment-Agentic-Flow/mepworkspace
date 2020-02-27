@@ -51,8 +51,8 @@
         </ng-template>
         
         <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-          <!--style="position: relative; bottom: 0;" [innerHtml]="columnFooterHtml(col.binding)"-->
-          <div class="grid-footerCellContent useEllipses">
+          <!-- [innerHtml]="columnFooterHtml(col.binding)"-->
+          <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
             <!-- Footer types: pair, single, and empty -->
             <ng-container [ngSwitch]="col.footer.type">
               <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
