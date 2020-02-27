@@ -1,6 +1,5 @@
 import { Observable } from 'rxjs';
-import { SessionToken } from '../models/sessionToken.model';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class  MepAuthApi {
   abstract token$: Observable<string>;
