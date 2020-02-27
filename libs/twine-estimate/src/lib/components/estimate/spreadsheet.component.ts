@@ -104,13 +104,46 @@ export class SpreadsheetComponent {
     this._viewState.initialize(this._gridWrapper);
 
     this.columns = [
-      {header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*"},
-      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*"},
-      {header: "Unit", binding: "Unit", hovering: false, width: "10*"},
-      {header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*"},
-      {header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*"},
-      {header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*"},
-      {header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*"}
+      {
+        header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*", 
+        footer : 
+        { 
+          type: 'single', 
+          value: 
+          {
+            text: 'Total', 
+            style: 
+            {
+              'font-size': '18px', 'line-height': '24px'
+            }
+          }
+        }
+      },
+      {
+        header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*", 
+        footer: { type: 'empty'}
+      },
+      // TODO: Load/update and format values
+      {
+        header: "Unit", binding: "Unit", hovering: false, width: "10*", 
+        footer: { type: "pair", label: "Estimate Total", value: {text: "$0", style: {color: '#5E9331'}}}
+      },
+      {
+        header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Unit Cost", value: {text: "$0/sqft"}}
+      },
+      {
+        header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Labor Hours", value: {text: "0"}}
+      },
+      {
+        header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Labor Total", value: {text: "$0"}}
+      },
+      {
+        header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Material Total", value: {text: "$0"}}
+      }
     ];
 
     // TODO: Copy more
