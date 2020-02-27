@@ -50,9 +50,11 @@ export class TakeoffItemsComponent implements OnInit {
 
   onKeyupDeleteTakeoffItems(event: KeyboardEvent, item: EstimateTakeOffItem) {
     if (event.keyCode === Key.Delete) {
-      this.removeTakeOffItem(item);
-      event.preventDefault();
-      event.stopPropagation();
+      if (!this.item.descriptionLogic.focused) {
+        this.removeTakeOffItem(item);
+        event.preventDefault();
+        event.stopPropagation();
+      }
     }
   }
 
@@ -74,7 +76,8 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   onItemRowFocus() {
-    this.item.isRowSelected = true;
+      this.item.isRowSelected = true;
+      this.item.descriptionLogic.focused = true;
 
     setTimeout(() => {
       if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
