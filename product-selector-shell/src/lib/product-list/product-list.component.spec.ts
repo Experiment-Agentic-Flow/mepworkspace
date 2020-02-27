@@ -272,7 +272,7 @@ describe('ProductListComponent', () => {
         callsGetParsedProducts
       ) => {
         const dataService = (component as any).dataService;
-        const firstTimeToEditProperty = { firstTimeEdit };
+        const validationLoadData = { firstTimeEdit, isNextPage: true };
 
         spyOn(component as any, 'getParsedProducts').and.returnValue(
           parsedProducts
@@ -285,7 +285,7 @@ describe('ProductListComponent', () => {
           '',
           [{ productLineList: [] }],
           editProduct,
-          firstTimeToEditProperty,
+          validationLoadData,
           (component as any).getParsedProducts
         );
         component.customStore.load();
@@ -370,7 +370,7 @@ describe('ProductListComponent', () => {
         callSetTimeOut: number
       ) => {
         (component as any).editProduct = editProduct;
-        (component as any).firstTimeEditProperty.firstTimeEdit = firstTimeToEdit;
+        (component as any).validationLoadData.firstTimeEdit = firstTimeToEdit;
         component.isPumpSelector = isPumpSelector;
 
         spyOn(component as any, 'dispatchSelectedElement');
