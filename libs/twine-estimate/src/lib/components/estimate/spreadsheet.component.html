@@ -1,5 +1,5 @@
 <!-- class="flexColumnContainer" -->
-<div #root>
+<div #root class="col">
   twine-spreadsheet
   <div>
     <!-- Context menu -->
@@ -14,7 +14,7 @@
       (droppingRowColumn)="droppingRowOrColumn(flex, $event)"
       size-to-parent-->
     <wj-flex-grid #flex
-      style="z-index: 1; width: 100%"
+      style="z-index: 1; width: 1300px"
       [autoGenerateColumns]="false"
       [allowSorting]="false"
       [showSort]="false"
@@ -22,19 +22,19 @@
       (initialized)="initialize(flex)"
       >
       <wj-flex-grid-column *ngFor="let col of columns"
-        [header]="col.header" allowSorting="true" [width]="'18*'">
+        [header]="col.header" allowSorting="true" [width]="col.width">
 
         <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'" let-cell="cell">
-          <div class="grid-centerContent headerText centerVertical" 
+          <div class="grid-centerContent headerText centerVertical" id="col-{{col.binding}}"
             (mouseenter)="onMouseEnterColumnHeader(col.binding)" (mouseleave)="onMouseLeaveColumnHeader(col.binding)">
             <!--[ngClass]="{'currentHeader': isColumnCurrentOrInserting(cell.col), 'twine-column-selected' : cell.col.isSelected}"-->
-            <span [innerHtml]="cell ? cell.col.header : ''"></span>
+            <div [innerHtml]="cell ? cell.col.header : ''"></div>
             <!--<div *ngIf="cell && cell.col.currentSort">
                 <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '+'">arrow_drop_up</i>
                 <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '-'">arrow_drop_down</i>
             </div>-->
-            <div *ngIf="isHovering(col.binding)">
-              <mat-icon [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
+            <div style="width: 26px; float: right" (click)="onMoreClicked($event)">
+              <mat-icon *ngIf="isHovering(col.binding)" style="cursor: pointer;" [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
             </div>
           </div>
         </ng-template>
