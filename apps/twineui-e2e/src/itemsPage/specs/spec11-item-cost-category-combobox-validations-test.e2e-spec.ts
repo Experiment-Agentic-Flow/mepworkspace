@@ -54,7 +54,7 @@ describe("Cost category dropdown field validations", () => {
   it("Test05 - The user should be able to deselect all the cost categories", async () => {
     await itemsPage.assignUnAssignAllCostCategories();
     await browser.sleep(2000);
-    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual([]);
+    expect(await itemsPage.getCostCategoryComboBoxValue(0)).toEqual(['']);
   });
 
   it("Test06 - No cost fields hint has to be displayed when there are no cost categories assigned to an item", async () => {
