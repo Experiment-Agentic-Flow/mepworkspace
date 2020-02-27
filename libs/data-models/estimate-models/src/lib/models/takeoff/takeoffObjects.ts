@@ -1,4 +1,4 @@
-import { Catalog } from "../../../ticksheet/models/catalog";
+import { Catalog } from "@hcworkspace/data-models/estimate-models";
 
 export interface AuditTrailRecord {
   takeoffId?: string;

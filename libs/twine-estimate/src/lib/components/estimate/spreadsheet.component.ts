@@ -19,6 +19,8 @@ import { ContextMenuCommand, TwineContextMenu } from "./view/TwineContextMenu";
   ]
 })
 export class SpreadsheetComponent {
+  // public for test
+  @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   // This is the host within the template.
   @ViewChild("root", { static: false }) ssRoot: ElementRef;
 
@@ -26,7 +28,6 @@ export class SpreadsheetComponent {
   private menu: TwineContextMenu;
   //public commandExecuter: SpreadsheetCommandExecuter;
 
-  private flexGrid: FlexGrid;
   columns: any[] = [];
   @Input() set data(value: EstimateItem[]) {
     if (value && this.flexGrid) {
@@ -45,6 +46,7 @@ export class SpreadsheetComponent {
       this.flexGrid.columnFooters.rows.clear();
 
       const item = new EstimateItem();
+      // TODO: LOC
       item.ItemDescription = "Total";
       const row = new Row(item);
       this.flexGrid.columnFooters.rows.push(row);
@@ -67,6 +69,12 @@ export class SpreadsheetComponent {
         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
     this.insertColumnMenu.spreadsheetComponent = this;*/
     this.menu.createItems();
+
+    // TODO: Remove when done
+    // Add row w/o using dialog
+    if (!this.data || this.data.length == 0) {
+      this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft", LaborHours: 5.95, MaterialPrice: 1.45} as EstimateItem];
+    }
   }
 
   get menuItems(): Array<ContextMenuCommand> {
@@ -74,7 +82,6 @@ export class SpreadsheetComponent {
   }
 
   initialize(flexGrid: FlexGrid) {
-    this.flexGrid = flexGrid;
     flexGrid.columnFooters.rows.defaultSize = 30;
 
     // TODO: this should probably be in the FlexGridUpdatableWrapper
@@ -93,13 +100,13 @@ export class SpreadsheetComponent {
     this._viewState.initialize(this._gridWrapper);
 
     this.columns = [
-      {header: "Item Description", binding: "ItemDescription", hovering: false},
-      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false},
-      {header: "Unit", binding: "Unit", hovering: false},
-      {header: "Labor Hours", binding: "LaborHours", hovering: false},
-      {header: "Labor Total", binding: "LaborTotal", hovering: false},
-      {header: "Material Price", binding: "MaterialPrice", hovering: false},
-      {header: "Material Total", binding: "MaterialTotal", hovering: false}
+      {header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*"},
+      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*"},
+      {header: "Unit", binding: "Unit", hovering: false, width: "10*"},
+      {header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*"},
+      {header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*"},
+      {header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*"},
+      {header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*"}
     ];
 
     // TODO: Copy more
@@ -148,6 +155,19 @@ export class SpreadsheetComponent {
   }
 
   menuItemClicked(sender: Menu) {
+    console.log("menuItemClicked", sender.selectedItem.name)
     this.menu.itemClicked(sender);
+  }
+
+  onMoreClicked(event: MouseEvent) {
+    this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: false,
+      view: window,
+      button: 2,
+      buttons: 0,
+      clientX: event.x,
+      clientY: event.y
+    }));
   }
 }

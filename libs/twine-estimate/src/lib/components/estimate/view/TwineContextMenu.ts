@@ -134,7 +134,7 @@ export class TwineContextMenu {
         
     setupGrid(gridWrapper: FlexGridUpdatableWrapper) {
         this.gridWrapper = gridWrapper;
-
+        
         gridWrapper.grid.hostElement.addEventListener("contextmenu", (e: MouseEvent) => {
             this.hittest = gridWrapper.grid.hitTest(e); // Store it for later use
             if (this.hittest.cellType & CellType.Cell) {
@@ -158,8 +158,9 @@ export class TwineContextMenu {
 
     itemClicked(sender: Menu) {
         let command = sender.selectedItem as ContextMenuCommand;
-        if (command)
+        if (command){
             command.execute();
+        }
     }
 
     getColumnMenuCommands() {

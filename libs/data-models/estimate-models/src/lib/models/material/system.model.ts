@@ -1,4 +1,4 @@
-import { ContextSetting } from "@hcworkspace/persist";
+import { ContextSetting } from "../item/picklist.model";
 
 export class System {
     id: string;

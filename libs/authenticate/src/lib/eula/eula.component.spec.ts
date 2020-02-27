@@ -2,11 +2,12 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EulaComponent } from './eula.component';
 import { DxPopupModule } from 'devextreme-angular';
-import { AuthState, AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 
 describe('EulaComponent', () => {
   let component: EulaComponent;

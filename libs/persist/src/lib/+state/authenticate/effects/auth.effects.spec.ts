@@ -13,7 +13,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { FeatureToggleData } from '../../../models/featureToggle-model';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 describe('Auth Effects', () => {
     let actions$: Observable<any>;
