@@ -196,7 +196,6 @@ export class ProductListComponent implements OnInit {
         event.component.getScrollable().scrollToElement(preselectedRowToScroll);
       } else {
         event.component.getScrollable().scrollToElement(preselectedRow);
-        // event.component.getScrollable().scrollTo((editProductIndex + 3) * 80);
       }
     }, 10);
   }
@@ -288,7 +287,7 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            validationLoadData.isNextPage = result ? result.isNextPage : false;
+            validationLoadData.isNextPage = !!result.isNextPage;
             entities = entities.concat(result.entitiesResulted);
             getNextPage = index >= result.entitiesResulted.length - midlleIndex;
             resetPage = false;
@@ -358,7 +357,7 @@ export class ProductListComponent implements OnInit {
         dataService
       );
 
-      isNextPage = result ? result.pageToken : false;
+      isNextPage = !!result.pageToken;
     }
     return { entitiesResulted, isNextPage };
   }
