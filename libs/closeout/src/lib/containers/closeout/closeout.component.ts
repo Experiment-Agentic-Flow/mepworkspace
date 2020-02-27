@@ -1,4 +1,4 @@
-import { EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, FinalPricingPayloadModel, LicenseFacade, EstimatesFacade, EquipmentViewModel, LaborRateType } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { getCurrencySymbol } from '@angular/common';
@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
+import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-closeout',

@@ -1,11 +1,12 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LoginComponent } from './login.component';
-import { CredentialService, AuthState, SessionToken, AuthFacade } from '@hcworkspace/persist';
+import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;

@@ -1,5 +1,5 @@
-import { PersistConfig } from "../models/PersistConfig";
 import { InjectionToken } from "@angular/core";
+import { PersistConfig } from "@hcworkspace/data-models/estimate-models";
 
 /**
  * This is not a real service, but it looks like it from the outside.
