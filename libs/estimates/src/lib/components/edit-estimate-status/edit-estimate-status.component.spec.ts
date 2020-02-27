@@ -35,7 +35,7 @@ describe('EditEstimateStatusComponent', () => {
 
     const status: estimateStatus = 'Lost';
 
-    component.onStatusChanged(<any>{ value: status });
+    component.onStatusChanged(<any>{ item: { statusKey: status } });
 
     expect(component.estimateViewModel.status).toEqual(status);
     expect(spyOnEstimateStatus).toHaveBeenCalledWith(component.estimateViewModel);
@@ -46,7 +46,7 @@ describe('EditEstimateStatusComponent', () => {
 
     const status: estimateStatus = 'Draft';
 
-    component.onStatusChanged(<any>{ value: status });
+    component.onStatusChanged(<any>{ item: { statusKey: status } });
 
     expect(component.estimateViewModel.status).toEqual(status);
     expect(spyOnEstimateStatus).not.toHaveBeenCalled();

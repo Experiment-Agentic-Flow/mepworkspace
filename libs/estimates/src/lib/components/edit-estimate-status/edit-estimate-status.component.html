@@ -1,22 +1,19 @@
 <div id="edit-status">
-  <div class="dx-field">
-    <div class="dx-field-label status-label">Status:</div>
-    <div class="dx-field-value status-value">
-      <dx-select-box
-        id="statusSelectBox"
-        [dataSource]="statusList"
-        [value]="currentStatus"
-        (onValueChanged)="onStatusChanged($event)"
-        displayExpr="localisedStatus"
-        valueExpr="status"
-
-      >
-        <div *dxTemplate="let data of 'item'" class="custom-status-dropdown"> 
-          <div class="custom-status">            
-              {{ data.localisedStatus }}            
-          </div>
-        </div>
-      </dx-select-box>
+  <div class="dx-field-label status-label">Status:</div>
+  <dx-drop-down-button
+    selectedItem="{{ currentStatus }}"
+    [items]="statusList"
+    keyExpr="statusKey"
+    displayExpr="localisedStatus"
+    (onSelectionChanged)="onStatusChanged($event)"
+    [splitButton]="true"
+    [useSelectMode]="true"
+    itemTemplate="statusTemplate"
+  >
+    <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
+      <div class="custom-status">
+        {{ data.localisedStatus }}
+      </div>
     </div>
-  </div>
+  </dx-drop-down-button>
 </div>

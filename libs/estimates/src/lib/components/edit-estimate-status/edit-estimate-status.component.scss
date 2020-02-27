@@ -1,59 +1,40 @@
 ::ng-deep #edit-status {
-  display: inline-flex;
-  margin-top: 2px;
-  margin-bottom: 6px;
-  position: relative;
-  float: left;
-  height: auto;
-  .dx-field:first-of-type {
-    display: inline-flex !important;
-  }
   .status-label {
     font-size: 12px;
     color: #363545;
     font-family: 'Open Sans';
-    width: 25% !important;
+    width: 16% !important;
+    padding-right: 0px !important;
   }
-  .status-value {
-    margin-left: -10px !important;
-    &.dx-field-value:not(.dx-switch):not(.dx-checkbox):not(.dx-button) {
-      width: 65% !important;
-    }
-  }
-  #statusSelectBox {
-    border: none !important;
-    .dx-texteditor-container {
-      width: 55% !important;
-      .dx-texteditor-input {
-        color: #363545;
-        font-weight: bold;
-        padding-left: 0px !important;
-        padding-bottom: 10px !important;
-      }
-    }
-  }
-  .dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
-  .dx-dropdowneditor.dx-state-active .dx-dropdowneditor-icon {
+  .dx-button-normal {
     background-color: transparent !important;
-    border-color: transparent;
+    border-color: transparent !important;
   }
-  .dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon,
-  .dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon {
-    background-color: transparent;
+  .dx-widget {
+    margin-top: -1px;
   }
-  .dx-dropdowneditor-button {
-    width: 15px !important;
-    min-width: 15px !important;
+  .dx-button-text {
+    color: #363545;
+    font-weight: bold;
+  }
+  .dx-dropdownbutton-action:not(.dx-buttongroup-last-item).dx-button .dx-button-content {
+    padding-left: 1px;
+    padding-top: 9px;
+  }
+  .dx-button-has-icon .dx-icon {
+    font-size: 21px;
+  }
+  .dx-button-has-icon .dx-button-content {
+    padding-top: 12px !important;
+    margin-left: -20px;
   }
 }
-::ng-deep .dx-item.dx-list-item {
+.custom-status-dropdown {
+  width: 143px;
   .custom-status {
-    height: 18px;
+    height: 14px;
     color: #0b0a12;
     font-family: 'Open Sans';
     font-size: 14px;
   }
-}
-::ng-deep .custom-status-dropdown {
-  padding: 6px 9px 6px 9px;
 }

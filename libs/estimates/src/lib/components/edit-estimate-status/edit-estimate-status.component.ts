@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { EstimateViewModel, statusRecord } from '@hcworkspace/data-models/estimate-models';
+import { EstimateViewModel, estimateStatus } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -11,16 +11,12 @@ export class EditEstimateStatusComponent implements OnInit {
   @Input() estimateViewModel: EstimateViewModel;
   @Output() estimateStatus: EventEmitter<EstimateViewModel> = new EventEmitter();
 
-  statusRecord: statusRecord = {
-    Draft: this.translocoService.translate('status.draft'),
-    Pending: this.translocoService.translate('status.pending'),
-    Lost: this.translocoService.translate('status.lost'),
-    Won: this.translocoService.translate('status.won')
-  };
-
-  statusList = Object.entries(this.statusRecord).map(([statusKey, statusValue]) => {
-    return { status: statusKey, localisedStatus: statusValue };
-  });
+  statusList: Array<{ statusKey: estimateStatus; localisedStatus: String }> = [
+    { statusKey: 'Draft', localisedStatus: this.translocoService.translate('status.draft') },
+    { statusKey: 'Pending', localisedStatus: this.translocoService.translate('status.pending') },
+    { statusKey: 'Lost', localisedStatus: this.translocoService.translate('status.lost') },
+    { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
+  ];
 
   currentStatus: string;
 
@@ -31,8 +27,8 @@ export class EditEstimateStatusComponent implements OnInit {
   }
 
   onStatusChanged(event) {
-    if (this.estimateViewModel.status !== event.value) {
-      this.estimateViewModel.status = event.value;
+    if (this.estimateViewModel.status !== event.item.statusKey) {
+      this.estimateViewModel.status = event.item.statusKey;
       this.estimateStatus.emit(this.estimateViewModel);
     }
   }
