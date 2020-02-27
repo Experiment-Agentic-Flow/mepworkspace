@@ -266,7 +266,8 @@ export class ProductListComponent implements OnInit {
       key: 'id',
       async load() {
         let entities = new Array<Product>();
-        let getNextPage = true;
+        let shouldLoadPage = true;
+
         if (editProd && validationLoadData.firstTimeEdit) {
           let index = -1;
           while (index < 0 && validationLoadData.isNextPage) {
@@ -287,13 +288,18 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            validationLoadData.isNextPage = !!result.isNextPage;
             entities = entities.concat(result.entitiesResulted);
-            getNextPage = index >= result.entitiesResulted.length - midlleIndex;
+            validationLoadData.isNextPage = !!result.isNextPage;
+
+            shouldLoadPage =
+              index >= result.entitiesResulted.length - midlleIndex;
             resetPage = false;
           }
         }
-        if (validationLoadData.isNextPage && getNextPage) {
+
+        // if the nex page exists and in case of edit in some situation we need
+        // to load one more page
+        if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await getParsedProducts(
             dataService,
             selectedCategory,

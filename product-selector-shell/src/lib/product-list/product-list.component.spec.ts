@@ -114,16 +114,18 @@ describe('ProductListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  using
+    .cases(['pump', true], ['valve', false])
+    .it('ngOnInit method', (category: string, isPump: boolean) => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue(category);
+      spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
+      spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
 
-  it('ngOnInit method', () => {
-    spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
-    spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
-
-    component.ngOnInit();
-
-    expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
-    expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
-  });
+      component.ngOnInit();
+      expect(component.isPumpSelector).toBe(isPump);
+      expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
+      expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
+    });
 
   using
     .cases(
@@ -348,14 +350,14 @@ describe('ProductListComponent', () => {
   using
     .cases(
       [undefined, true, true, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, false, true, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, false, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, false, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, -1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, true, 1, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, true, 11, 1, 1],
-      [ProductListMocks.parsedProduct, true, true, true, true, 16, 1, 1]
+      [ProductListMocks.parsedProduct, false, true, true, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, false, true, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, false, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, -1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 11, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1]
     )
     .it(
       'preselect element in Edit mode',
@@ -364,14 +366,14 @@ describe('ProductListComponent', () => {
         firstTimeToEdit: boolean,
         eventExist: boolean,
         componentExist: boolean,
-        isPumpSelector: boolean,
+        middleIndex: number,
         rowIndex: number,
         callDispatch: number,
         callSetTimeOut: number
       ) => {
         (component as any).editProduct = editProduct;
         (component as any).validationLoadData.firstTimeEdit = firstTimeToEdit;
-        component.isPumpSelector = isPumpSelector;
+        (component as any).middleAditionalIndex = middleIndex;
 
         spyOn(component as any, 'dispatchSelectedElement');
         spyOn(window, 'setTimeout').and.callThrough();
