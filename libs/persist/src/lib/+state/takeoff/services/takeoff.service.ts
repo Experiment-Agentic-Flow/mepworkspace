@@ -2,12 +2,12 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { TakeoffView, TakeoffViewModel } from '../models/takeoff-model';
 import { AuditTrailRecord, RunIncludes } from '../interfaces/takeoffObjects';
 import { Guid } from 'guid-typescript';
 import { LicenseFacade } from '../../license/license.facade';
 import { take } from 'rxjs/operators';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
