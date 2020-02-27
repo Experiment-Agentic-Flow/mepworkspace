@@ -9,18 +9,18 @@
       <div id="takeoff-item-row-code" class="col-auto pr-2 takeoff-item-text text-truncate" title="{{item?.code}}"
         style="width: 75px;">{{item?.code}}</div>
       <div id="takeoff-item-row-description" class="col-auto pl-2 pr-5" style="width: calc(100% - 75px); outline: none;"
-        title="{{item?.description}}" (focus)="onItemRowFocus($event)" tabindex="0">
+        (focus)="onItemRowFocus($event)" tabindex="0">
         <text-input *ngIf="item?.isRowSelected; else nonSelectedTakeOffRow" [id]="'item-' + item?.id + index"
           [textInput]="item?.descriptionLogic" placeHolder="{{tl('placeHolder')}}" [isCssMedium]="true"
-          (focusout)="saveChanges()" [title]="item?.descriptionLogic?.value" [isBubbleErrorToolTip]="true"
+          title="{{item?.descriptionLogic?.value}}" (focusout)="saveChanges()" [isBubbleErrorToolTip]="true"
           [maxLength]="consts.maxLengths.description + 1" [restoreFocusOnError]="false"
           [simulateNextInputControlOnEnter]="false" #descriptionInput>
         </text-input>
         <ng-template #nonSelectedTakeOffRow>
           <div class="row">
-            <div class="col pl-2 takeoff-item-text text-truncate">
-              <span name="takeoff-item-row-description" [title]="item?.descriptionLogic?.value">
-                {{ item?.descriptionLogic?.value }} </span>
+            <div class="col pl-2 takeoff-item-text text-truncate" [title]="item?.descriptionLogic?.value">
+              <span name="takeoff-item-row-description">
+                {{ item?.descriptionLogic?.value }}&nbsp; </span>
             </div>
           </div>
         </ng-template>
