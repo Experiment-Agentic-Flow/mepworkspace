@@ -189,7 +189,7 @@ describe('AddEstimateItemComponent', () => {
 
     //estimateWbsChanged
     component.estimateWbsChanged(undefined);
-    expect(component.selectedWbsTypeId).toBe('1');
+    expect(component.selectedWbsTypeId).toBe(undefined);
     component.clear();
     component.initialize();
     // spyOn(document, 'getElementById').and.callFake(arg =>{
