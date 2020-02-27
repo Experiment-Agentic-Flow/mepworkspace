@@ -1,8 +1,9 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, AddNewTakeoffItemToState } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -196,5 +197,42 @@ describe('Estimates Reducer', () => {
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });
+  });
+
+  it('should set the takeoffList on TakeoffListLoaded', () => {
+    const state = {
+      takeoffList: []
+    };
+
+    const result = estimatesReducer(<any>state, new TakeoffListLoaded(<UniqueTakeoffs[]>[{
+         fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+    }]));
+
+    expect(result.takeoffList).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+      {
+        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+      }
+    ]));
+  });
+
+  it('should add new item in takeoffList on AddNewTakeoffItemToState', () => {
+    const state = {
+      takeoffList: [
+        { fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new AddNewTakeoffItemToState(<UniqueTakeoffs>{
+         fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
+    }));
+
+    expect(result.takeoffList).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+      {
+        fittingEntryId: '123', unitPrice: 2, unitLabor: 1
+      },
+      {
+        fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
+      }
+    ]));
   });
 });

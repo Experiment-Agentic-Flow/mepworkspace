@@ -8,12 +8,14 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
 import { DrawingView } from '../estimates/models/thumbnail-model';
 import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class RestEstimateService {
+  private useV2: boolean = this.env.useTakeoffV2;
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient,
     private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
@@ -67,6 +69,14 @@ export class RestEstimateService {
     return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
     );
+  }
+
+  getUniqueTakeoff(estimateId: string): Observable<UniqueTakeoffs[]> {
+    if(this.useV2) {
+      return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+    } else {
+      return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+    }
   }
 }
 

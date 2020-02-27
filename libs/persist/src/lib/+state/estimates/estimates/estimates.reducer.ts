@@ -1,6 +1,7 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
 import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
 import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -24,6 +25,7 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
+  takeoffList: UniqueTakeoffs[];
 }
 
 export const initialStateEst: EstimatesState = {
@@ -33,7 +35,8 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {}
+  estimatesNavigationList: {},
+  takeoffList: []
 };
 
 export function estimatesReducer(
@@ -47,7 +50,7 @@ export function estimatesReducer(
         state = {
           ...state,
           estimatesNavigationList: {
-            ...state.estimatesNavigationList, 
+            ...state.estimatesNavigationList,
             [state.selectedId]: action.payload.routerState.url
           }
         }
@@ -151,7 +154,7 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
@@ -204,6 +207,22 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, action.payload);
       break;
     };
+
+    case EstimatesActionTypes.TakeoffListLoaded: {
+      state = {
+        ...state,
+        takeoffList: [...action.takeoffList]
+      };
+      break;
+    };
+
+    case EstimatesActionTypes.AddNewTakeoffItemToState: {
+      state = {
+        ...state,
+        takeoffList: [...state.takeoffList, action.takeoffItem]
+      };
+      break;
+    }
   }
   return state;
 }

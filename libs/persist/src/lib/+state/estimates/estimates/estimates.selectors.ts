@@ -84,13 +84,21 @@ const getCurrency = createSelector(
   }
 );
 
+const getTakeoffList = createSelector(
+  getEstimatesState,
+  getLoaded,
+  (state: EstimatesState, isLoaded) => {
+    return isLoaded ? state.takeoffList : [];
+  }
+);
+
 const getSelectedPhysicalDrawingId = createSelector(
   getEstimatesState,
   (state: EstimatesState) => state.selectedPhysicalDrawingId
 );
 
 const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings, 
+  getSelectedEstimatePhysicalDrawings,
   getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
     //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
@@ -133,5 +141,6 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawingId,
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
-  getEstimateSetupNavigationUrl
+  getEstimateSetupNavigationUrl,
+  getTakeoffList
 };

@@ -13,7 +13,7 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators';
+import { takeWhile, map, withLatestFrom, switchMap, take, distinct } from 'rxjs/operators';
 import { combineLatest, Observable, of } from 'rxjs';
 import {
   EstimatesFacade,
@@ -24,7 +24,8 @@ import {
   CreateJobItemModel,
   CustomSizeData,
   TakeoffFacade,
-  Catalog
+  Catalog,
+  UniqueTakeoffs
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
@@ -162,6 +163,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   isUKLicense = false;
   currentTarget = null;
   featureFlagData$ = this.ticksheetStateService.featureFlagData$;
+  estimateId: string;
 
   constructor(
     private estimatesService: EstimatesFacade,
@@ -196,6 +198,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       map(([scale, isDigitalDrawing]) => {
         return (isDigitalDrawing && !!scale) || !isDigitalDrawing;
       })
+    );
+
+    this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+      result => {
+        this.estimateId = result;
+        this.estimatesService.loadTakeoffList(this.estimateId);
+      }
     );
 
     //devnote: fetch the autoAssignedSize which sees if size on previous row
@@ -282,6 +291,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           labor: result.labor,
           itemSize: result.itemSize,
           key: 0 // row index is always 0 (the first item from take-off list)
+        });
+
+        //get new takeoff item added and map to UniqueTakeoffs for saving into state
+        this.estimatesService.addNewTakeoffItemToState(<UniqueTakeoffs>{
+          fittingEntryId: result.tsiItemCode,
+          unitPrice: result.price,
+          unitLabor: result.labor
         });
       }
     });
@@ -1075,14 +1091,46 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
     this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
       if(result != null) {
+        let isExistingTakeoff: boolean = this.isExistingTakeoff(result.fittingEntryId);
         if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-          console.log('fetching price for Luckins items..');
-          this.fetchPriceForLuckinsItems(result.fittingEntryId);
+          if(!isExistingTakeoff) {
+            console.log('fetching price for Luckins items..');
+            this.fetchPriceForLuckinsItems(result.fittingEntryId);
+          } else {
+            this.getPriceAndLaborForSelectedTakeoff(result.fittingEntryId);
+          }
         } else {
           this.picklistFacade.selectItemSize(sizeId, rowIndex);
         }
       }
     });
+  }
+
+  getPriceAndLaborForSelectedTakeoff(id: string) {
+    this.estimatesService.takeoffList$.pipe(
+      take(1),
+      distinct()).subscribe(takeoff => {
+        if(!(takeoff === null)) {
+          const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
+          if(!(usedTakeoff === null)) {
+            this.updateNewRunPriceAndLabor(usedTakeoff.unitPrice, usedTakeoff.unitLabor);
+          }
+        }
+    });
+  }
+
+  isExistingTakeoff(id: string) {
+    let isExisting: boolean;
+    this.estimatesService.takeoffList$.pipe(take(1)).subscribe(
+      (result: UniqueTakeoffs[]) => {
+      if(result !== null && result.some(x => x.fittingEntryId === id)) {
+        isExisting = true;
+      } else {
+        isExisting = false;
+      }
+    });
+
+    return isExisting;
   }
 
   isManuallyChanged(cell) {

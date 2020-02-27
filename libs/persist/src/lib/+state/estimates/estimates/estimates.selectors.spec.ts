@@ -1,6 +1,7 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { MeasurementSystem, PhysicalDrawing, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -33,6 +34,13 @@ describe('Estimates Selectors', () => {
           status: draft
         });
 
+    const createTakeoff = (fittingEntryId: string, price: number, labor: number): UniqueTakeoffs =>
+      <any>{
+        fittingEntryId: fittingEntryId,
+        unitPrice: price,
+        unitLabor: labor
+    };
+
     storeState = {
       estimates: {
         estimateList: [
@@ -52,7 +60,11 @@ describe('Estimates Selectors', () => {
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
-        }
+        },
+        takeoffList: [
+          createTakeoff('123', 1, 2),
+          createTakeoff('456', 5, 0)
+        ]
       }
     };
   });
@@ -98,6 +110,22 @@ describe('Estimates Selectors', () => {
         expect(result).toEqual({ });
       });
 
+      it('getTakeoffList() should return the list of takeoffs', () => {
+        const results = estimatesQuery.getTakeoffList(storeState);
+
+        expect(results.length).toEqual(2);
+      });
+
+      it('getTakeoffList() should return an empty list if the estimate is not loaded', () => {
+        const updatedState = {
+          estimates: {
+            loaded: false
+          }
+        };
+
+        const result = estimatesQuery.getTakeoffList(updatedState);
+        expect(result).toEqual([]);
+      });
     });
 
 

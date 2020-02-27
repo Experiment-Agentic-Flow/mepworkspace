@@ -160,7 +160,13 @@ describe('TakeoffTicksheetComponent', () => {
 
 
   estimatesStub = <any>{
-    selectedEstimates$: of(['123'])
+    selectedEstimates$: of(['123']),
+    selectedEstimateId$: of('1234'),
+    get takeoffList$() {
+      return of(<any> [{fittingEntryId: '123', unitPrice: 2, unitLabor: 0}] );
+    },
+    loadTakeoffList() {},
+    addNewTakeoffItemToState() {}
   };
 
   drawingsFacadeStub = <any>{
@@ -1064,6 +1070,9 @@ describe('TakeoffTicksheetComponent', () => {
     const id = '123';
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: id, catalog: Catalog.Luckins });
 
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'takeoffList$').and.returnValue(of([]));
+
     const contentDataFacade = TestBed.get(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'takeOffItemPrice$').and.returnValue(of(null));
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
@@ -1154,6 +1163,9 @@ describe('TakeoffTicksheetComponent', () => {
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Custom });
 
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'takeoffList$').and.returnValue(of(<any> [{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }]));
+
     const ticksheetStateService: StateService = TestBed.get(StateService);
     ticksheetStateService.isUkLicense$ = of(true);
 
@@ -1165,6 +1177,52 @@ describe('TakeoffTicksheetComponent', () => {
     component.addNewTakeoffSizeChanged(event);
 
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(event.value, 0);
+  });
+
+  it('should not call fetchPriceForLuckinsItems when is UK license and is an exiting item', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Luckins });
+
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'takeoffList$').and.returnValue(of(<any> [{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }] ));
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const event = { tag: false, value: 10 };
+    component.addNewTakeoffSizeChanged(event);
+
+    expect(spyOnFetchPrice).not.toHaveBeenCalled();
+  });
+
+  it('should call fetchPriceForLuckinsItems when is UK license and takeoffList$ is null', () => {
+    const picklistsFacade = TestBed.get(PicklistsFacade);
+    picklistsFacade.selectedTakeoffItem$ = of(<any> { fittingEntryId: '123', catalog: Catalog.Luckins });
+
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const estimatesFacade = TestBed.get(EstimatesFacade);
+    spyOnProperty(estimatesFacade, 'takeoffList$').and.returnValue(of([]));
+
+    const event = { tag: false, value: 10 };
+    component.addNewTakeoffSizeChanged(event);
+
+    expect(spyOnFetchPrice).toHaveBeenCalledTimes(1);
   });
 
   it('should call picklistFacade.selectItemSize on addNewTakeoffItemChanged when is US license and catalog is "Custom"', () => {

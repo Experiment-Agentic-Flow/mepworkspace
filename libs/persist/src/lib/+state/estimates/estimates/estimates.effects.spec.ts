@@ -12,7 +12,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/data-models/estimate-models';
@@ -29,6 +29,7 @@ describe('EstimatesEffects', () => {
       getEstimates() { },
       getFirstDrawingForEstimate() { },
       get loadEstimates$() {return;},
+      getUniqueTakeoff() { }
     }
 
     TestBed.configureTestingModule({
@@ -50,8 +51,7 @@ describe('EstimatesEffects', () => {
     subject = TestBed.get(EstimatesEffects);
   });
 
-  
-  describe('loadEstimates$', () => { 
+  describe('loadEstimates$', () => {
     it('should emit an error action when there has been error retrieving estimates', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
@@ -68,9 +68,8 @@ describe('EstimatesEffects', () => {
       const createdEstimateResponse = cold('a', { a: data });
 
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue( createdEstimateResponse );
-      
-
       actions$ = hot('-a', { a: new LoadEstimates() });
+
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
 
     });
@@ -174,6 +173,30 @@ describe('EstimatesEffects', () => {
         hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
       )
 
+    });
+  });
+
+  describe('getTakeoffList$', () => {
+    it('should return a TakeoffListLoaded action with the payload that include a takeoff list', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+
+      const takeoffList = [{ fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
+                        { fittingEntryId: '345', unitPrice: 2, unitLabor: 0} ];
+
+      const takeoffListResponse = cold('a', { a: takeoffList });
+      spyOn(restEstimateServiceStub, 'getUniqueTakeoff').and.returnValue(takeoffListResponse);
+
+      actions$ = hot('-a', { a: new LoadTakeoffList('estimate-id') });
+      expect(subject.getTakeoffList$).toBeObservable(hot('-a', { a: new TakeoffListLoaded(takeoffList) }));
+    });
+
+    it('should emit an ApiErrorEstimates when an error occurs', () => {
+      actions$ = hot('a', { a: new LoadTakeoffList(<any>{}) });
+
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'getUniqueTakeoff').and.returnValue(cold('#', {}, 'error!'));
+
+      expect(subject.getTakeoffList$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
     });
   });
 
