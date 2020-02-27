@@ -6,7 +6,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { EulaGuardService, RegionGuardService } from '@hcworkspace/authenticate';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
-import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -51,7 +51,7 @@ export const estimatesRoutes: Route[] = [
       initialState: initialStateEst
     }),
     EffectsModule.forFeature([EstimatesEffects]),
-    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxSelectBoxModule,
+    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule,
     UtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
