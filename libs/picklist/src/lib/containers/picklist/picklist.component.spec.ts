@@ -7,7 +7,7 @@ import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcwor
 import { By } from '@angular/platform-browser';
 import { clickButton } from 'libs/test-helpers';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ColorSelectorService } from 'libs/share/src/lib/services/colorselector.service';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -82,6 +82,7 @@ describe('PicklistComponent', () => {
         RouterTestingModule.withRoutes(routes)
       ],     
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: ColorSelectorService, useValue: { } },
         {   
           provide: PicklistsFacade, 

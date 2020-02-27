@@ -14,7 +14,7 @@ import { PricedItemViewModel } from "./priced-item.view-model";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import * as helper from '@angular/common';
-import { TranslocoModule } from "@ngneat/transloco";
+import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
@@ -126,6 +126,7 @@ describe('Priced items component', () => {
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
