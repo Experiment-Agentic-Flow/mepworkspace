@@ -1,4 +1,4 @@
-import {   CustomSizeData } from '../../item/models/picklist.model';
+import { CustomSizeData } from '@hcworkspace/data-models/estimate-models';
 
 export interface CreateJobItemModel
 {

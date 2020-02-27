@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-
 import { CloseoutService } from './closeout.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 describe('CloseoutService', () => {
 

@@ -3,7 +3,7 @@
 
   <div class="title-drawings">{{t('projectDrawings')}}</div>
 
-  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail"
+  <mep-takeoff-ticksheet [activeDrawing]="activeDrawing$ | async" [activeAuditTrail]="activeAuditTrail" [selectedEstimateId]="selectedEstimateId"
     [enableOST]="false" [activeCommand]="activeCommand | async" (takeoffTicksheetCanvasEvent)="onTicksheetCanvasEvent($event)"
     (takeoffTicksheetDataEvent)="onTicksheetDataEvent($event)" [currencySymbol$]="currencySymbol$"
     [showTakeoffInstructions]="showTakeoffInstructions$ | async"
