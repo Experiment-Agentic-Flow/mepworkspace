@@ -3,14 +3,13 @@ import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { catchError, take } from 'rxjs/operators';
 import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload, 
-  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
+  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
