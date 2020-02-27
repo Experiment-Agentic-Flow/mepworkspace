@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
@@ -12,13 +11,12 @@ import { Component, Input, Directive } from '@angular/core';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
-
 import * as helper from '@angular/common';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
 import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }

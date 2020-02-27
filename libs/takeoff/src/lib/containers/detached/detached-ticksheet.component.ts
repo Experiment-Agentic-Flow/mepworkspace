@@ -12,10 +12,11 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { TicksheetService } from '@hcworkspace/ticksheet';
+
 import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TicksheetService } from '../../services/ticksheet.service';
 
 @Component({
   selector: 'mep-detached-ticksheet',

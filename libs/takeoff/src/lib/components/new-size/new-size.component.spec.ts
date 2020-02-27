@@ -1,0 +1,56 @@
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { NewSizeComponent } from './new-size.component';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CustomSizeViewModel } from '@hcworkspace/data-models/estimate-models';
+
+describe('NewSizeComponent', () => {
+  let component: NewSizeComponent;
+  let fixture: ComponentFixture<NewSizeComponent>;
+
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule],
+      declarations: [ NewSizeComponent ]
+    })
+    .compileComponents();
+  }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(NewSizeComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit, it shouid emit on submit', () => {
+    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    const spy = spyOn(component.createCustomSize, 'emit');
+    component.sizeData = new CustomSizeViewModel();
+
+    component.onFormSubmit();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should emit on cancel', () => {
+    component.newSizeForm = <any>{ instance: { resetValues() {}, validate() {return {isValid:true}} } };
+    const spy = spyOn(component.cancelItem, 'emit');
+    component.onCancel();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should enable on size one changed', () => {
+    component.sizeOneChanged();
+    expect(component.disableSizeTwoCb.disabled).toBe(false);
+  });
+
+  it('should enable on size two changed', () => {
+    component.sizeTwoChanged();
+    expect(component.disableSizeThreeCb.disabled).toBe(false);
+
+  })
+});

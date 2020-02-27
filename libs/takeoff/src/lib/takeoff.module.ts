@@ -2,11 +2,10 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
 import { SettingsService } from './services/settings.service';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule, DxListModule, DxFormModule, DxNumberBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { MEPCanvasProvider } from '../../../canvas/src/lib/interfaces/IMEPCanvas';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
@@ -18,10 +17,19 @@ import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
+import { ContentDataModule } from '@hcworkspace/content-data';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
+import { JobItemComponent } from './components/job-item/job-item.component';
+import { NewSizeComponent } from './components/new-size/new-size.component';
+import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
+import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}
-  //{path: 'detached-ticksheet', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard]}
 ];
 
 
@@ -40,33 +48,34 @@ export const takeoffRoutes: Route[] = [
     DxTooltipModule,
     RouterModule,
     HttpClientModule,
-    TicksheetModule,
     UtilsCommonModule,
     StoreModule.forFeature('takeoff', takeoffReducer, { initialState: initialTakeoffState }),
     EffectsModule.forFeature([TakeoffEffects]),
     DrawingsModule,
     CanvasModule,
+    DxListModule,
+    DxFormModule,
+    DxNumberBoxModule,
+    NgSelectModule,
+    LuckinsModule,
+    ContentDataModule,
     TranslocoModule,
-    FeatureToggleModule
+    FeatureToggleModule,
+    TranslocoLocaleModule.init()
   ],
   declarations: [
     TakeoffComponent,
-    DetachedTicksheetComponent
-    // CanvasComponent,
-    // ToolbarComponent,
-    // ContextMenuComponent,
-    // EditObjectComponent,
-    // SelectedObjectBarComponent,
-    // AutoCountComponent,
-    // EditStyleComponent,
-    // EditTextComponent,
-    // EditTakeoffComponent,
-    // HoverPanelComponent,
-    // FilterTakeoffComponent,
-    // NotificationPanelComponent,
-    // SvgObjectsComponent
+    DetachedTicksheetComponent,
+    TakeoffTicksheetComponent,
+    TicksheetTotalsComponent,
+    JobItemComponent,
+    NewSizeComponent,
+    TakeoffinstructComponent,
+    AddTakeoffComponent
+
   ],
-  providers: [SettingsService, MEPCanvasProvider]
+  providers: [SettingsService, MEPCanvasProvider],
+  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
 })
 export class TakeoffModule {}
 
