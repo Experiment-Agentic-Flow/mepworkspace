@@ -1,6 +1,5 @@
 import {Action} from '@ngrx/store';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffViewModel, TakeoffView, TakeoffDeleteRequest, AuditTrailRecord, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 export enum TakeoffActionTypes {
   ApiErrorTakeoff = 'API Error Takeoff',

@@ -12,9 +12,9 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { of } from 'rxjs';
 import { TakeoffService } from './services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CANVAS_OBJECT_TYPE, CanvasObject, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffState, initialTakeoffState, TakeoffDataModel, AuditTrailRecord, TakeoffView } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, initialTakeoffState, TakeoffDataModel, AuditTrailRecord, TakeoffView, CanvasObject, 
+  CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 
 
