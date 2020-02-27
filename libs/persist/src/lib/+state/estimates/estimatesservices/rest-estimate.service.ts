@@ -3,11 +3,10 @@ import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
 import { DrawingView } from '../estimates/models/thumbnail-model';
-import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, DuplicateEstimateViewModel, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 @Injectable({

@@ -2,7 +2,6 @@ import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { RestEstimateService } from './rest-estimate.service';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { cold } from 'jasmine-marbles';
 import { httpStreamMocker } from './http-stream-mocker';
 import { Store } from '@ngrx/store';
@@ -10,6 +9,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { of, EMPTY } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
+import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;

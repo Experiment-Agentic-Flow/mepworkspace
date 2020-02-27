@@ -1,5 +1,5 @@
-import { Fitting } from "../../item/models/scheduleFittings-model";
-import { FittingDetail } from "../../item/models/fittingDetail-model";
+import { Fitting } from "../item/scheduleFittings-model";
+import { FittingDetail } from "../item/fittingDetail-model";
 
 export interface ConfigureItemView {
     id: string;
