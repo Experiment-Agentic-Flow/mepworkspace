@@ -1,5 +1,5 @@
 import * as LuckinsActions from './luckins.actions';
-import { createReducer, on } from '@ngrx/store';
+import { createReducer, on, Action } from '@ngrx/store';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { PriceUpdateStatus } from '../models/price-update-status';
 
@@ -50,3 +50,7 @@ export const luckinsReducer = createReducer(
     priceUpdateStatus: PriceUpdateStatus.Undefined
   }))
 );
+
+export function reducer(state: LuckinsState | undefined, action: Action) {
+  return luckinsReducer(state, action);
+}
