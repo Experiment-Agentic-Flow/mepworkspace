@@ -1,10 +1,9 @@
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { AuthState } from "./reducers/auth.reducer";
 import { tap, take } from "rxjs/operators";
 import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
-import { SessionToken, McaaAuthDetails } from "@hcworkspace/mepauthenticate";
+import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({
   providedIn: 'root'

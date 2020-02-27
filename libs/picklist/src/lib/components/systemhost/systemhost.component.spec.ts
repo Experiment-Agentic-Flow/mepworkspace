@@ -1,5 +1,5 @@
 import * as dialog from 'devextreme/ui/dialog';
-import { ContextSetting, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
@@ -9,9 +9,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 class MockRestServiceStub {
   constructor() {

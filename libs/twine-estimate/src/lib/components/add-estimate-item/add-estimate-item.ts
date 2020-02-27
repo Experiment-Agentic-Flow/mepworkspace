@@ -1,7 +1,8 @@
-import { Subject } from 'rxjs';
-import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
-import { ElementRef } from '@angular/core';
+import { Subject } from "rxjs";
+import { WbsDto } from "apps/twineui/src/app/dto/wbs";
+import { ItemDto } from "apps/twineui/src/app/dto/item";
+import { ElementRef } from "@angular/core";
+import { TextInputLogic } from "libs/twine-libraries/src/lib/common/textinput/TextInputLogic";
 
 export class AddEstimateItem {
   static wbsItem = new Subject<EstimateWbsItem>();
@@ -27,7 +28,10 @@ export class EstimateWbsItem {
 
     if (this.name && this.name.trim().length > 0) {
       if (title && title.trim().length > 0) {
-        title += '-';
+        title += ' - ';
+      }
+      else {
+        title = '';
       }
 
       title += this.name.trim();
@@ -49,13 +53,18 @@ export class EstimateWbsItem {
 
 export class EstimateTakeOffItem extends ItemDto {
   divElement: ElementRef;
+  descriptionLogic: TextInputLogic = new TextInputLogic();
+  isRowSelected: boolean = false;
 
   static fromDto(item: ItemDto): EstimateTakeOffItem {
     let estimateTakeOffItem = new EstimateTakeOffItem();
     estimateTakeOffItem = {
       ...item,
-      divElement: undefined
+      divElement: undefined,
+      descriptionLogic: new TextInputLogic(),
+      isRowSelected: false
     };
     return estimateTakeOffItem;
   }
+
 }

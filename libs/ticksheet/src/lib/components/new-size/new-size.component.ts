@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { CustomSizeViewModel, CustomSizeViewModelCopy } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { CustomSizeViewModel, CustomSizeViewModelCopy } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-new-size',

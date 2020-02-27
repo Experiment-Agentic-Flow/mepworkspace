@@ -2,7 +2,6 @@ import { TakeoffFacade } from './takeoff.facade';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
-import { TakeoffState, TAKEOFF_FEATURE_KEY } from './takeoff.reducer';
 import {
   LoadTakeoff,
   TakeoffLoadError,
@@ -25,10 +24,10 @@ import {
 } from './takeoff.actions';
 import { TakeoffService } from './services/takeoff.service';
 import { map, tap } from 'rxjs/operators';
-import { TakeoffDataModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ToolsService, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
+import { TakeoffDataModel, TakeoffState, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class TakeoffEffects {

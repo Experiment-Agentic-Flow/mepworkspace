@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, CanvasCommandRequest} from '../models/canvasCommand';
 import { Guid } from 'guid-typescript';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '../interfaces/canvasObjects';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, 
+  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
 
