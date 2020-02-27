@@ -1,32 +1,40 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/inputs.scss';
+
 // target modal-dialog to set width and preserve horizontal centering
-// custom class set as 'windowClass' modal option becomes parent of modal-dialog
+// this custom class is set via 'windowClass' open modal option, becomes parent of modal-dialog
 .modalAddNewContainer .modal-dialog {
-  max-width: 400px;
+  max-width: 392px;
   & .modal-content {
     border-radius: 0;
   }
 }
 
 #modalAddNewContainer {
-  padding: 20px;
+  padding: 24px;
 }
 
 .modalAddNewLabel {
-  font-size: 0.8em;
+  color: $col_gray_6;
+  font-size: 10px;
   margin-bottom: 3px;
+  height: 16px;
 }
 
 #modalAddNewHeader {
-  margin-bottom: 15px;
+  width: 346px;
+  margin-bottom: 16px;
   & h1 {
+    font-size: 18px;
     margin: 0;
   }
 }
 
 #modalAddNewBody {
-  width: 100%;
+  width: 346px;
   display: flex;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   & .form-group {
     margin: 0;
     width: 100%;
@@ -34,13 +42,14 @@
 }
 
 #modalAddNewFooter {
-  width: 100%;
+  width: 346px;
   display: flex;
   justify-content: space-between;
 }
 
 .modalAddNewButton {
-  width: 47%;
-  height: 36px;
+  width: 167px;
+  height: 32px;
+  font-size: 12px;
   padding: 0;
 }

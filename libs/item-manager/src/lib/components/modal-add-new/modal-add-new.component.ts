@@ -5,7 +5,8 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
   selector: 'mep-modal-add-new',
   templateUrl: './modal-add-new.component.html',
   styleUrls: ['./modal-add-new.component.scss'],
-  encapsulation: ViewEncapsulation.None
+  // encapsulation 'none' allows windowClass option to work in ngbootstrap modal
+  encapsulation: ViewEncapsulation.None 
 })
 export class ModalAddNewComponent implements OnInit {
 
