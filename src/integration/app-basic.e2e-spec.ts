@@ -365,10 +365,9 @@ describe('Product Selector - pump category', () => {
   });
 
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo('pump');
     await browser.waitForAngular();
     await browser.driver.sleep(sleepTime);
-    await browser.get(pumpUrl);
   });
 
   it('Test if "Search pumps" label is displayed', async () => {
