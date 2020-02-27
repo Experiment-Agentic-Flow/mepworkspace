@@ -26,51 +26,63 @@ describe('Product Selector Edit', () => {
       .window()
       .maximize();
   });
-
-  beforeEach(async () => {
-    await page.navigateTo(undefined, valveTrimbleId);
-    await browser.waitForAngular();
-    await browser.driver.sleep(sleepTime);
-  });
-
-  it('Should check that the selected item is visible', async () => {
-    const selectedRowItem = page.getSelectedProductRow().get(0);
-    await browserWaitHelper.verifyElementVisibility(selectedRowItem);
-  });
-
-  it('Should check that the diameters value is preselected', async () => {
-    const selectedDiameter = page.getSelectedItems().first();
-    await browserWaitHelper.waitForElementToBeClickable(
-      page.getTexteditorInputs().get(3)
+  using
+    .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
+    .it(
+      'Should check that the selected item is visible',
+      async (category, editTrimbleId) => {
+        await page.navigateTo(category, editTrimbleId);
+        await browser.waitForAngular();
+        const selectedRowItem = page.getSelectedProductRow().get(0);
+        await browserWaitHelper.verifyElementVisibility(selectedRowItem);
+      }
     );
-    await page.clickInput(3);
+  using
+    .cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId])
+    .it(
+      'Should check that the diameters value is preselected',
+      async (category, editTrimbleId) => {
+        await page.navigateTo(category, editTrimbleId);
+        await browser.waitForAngular();
+        const selectedDiameter = page.getSelectedItems().first();
+        await browserWaitHelper.waitForElementToBeClickable(
+          page.getTexteditorInputs().get(3)
+        );
+        await page.clickInput(3);
 
-    await browserWaitHelper.verifyElementPresence(selectedDiameter);
-  });
+        await browserWaitHelper.verifyElementPresence(selectedDiameter);
+      }
+    );
 
-  it('Should check that the edit button is disabled untill selection has changed', async () => {
-    const stateDisabled = 'dx-state-disabled';
-    const classAttribute = 'class';
-    const productRow = page.getElementFromGridContainer().get(1);
+  using.cases(['pump', pumpTrimbleId], [undefined, valveTrimbleId]).it(
+    'Should check that the edit button is disabled untill selection has changed',
 
-    await browserWaitHelper.verifyElementPresence(page.getOkButton());
+    async (category, editTrimbleId) => {
+      await page.navigateTo(category, editTrimbleId);
+      await browser.waitForAngular();
+      const stateDisabled = 'dx-state-disabled';
+      const classAttribute = 'class';
+      const productRow = page.getElementFromGridContainer().get(0);
 
-    expect(
-      (await page.getOkButton().getAttribute(classAttribute)).includes(
-        stateDisabled
-      )
-    ).toBe(true);
+      await browserWaitHelper.verifyElementPresence(page.getOkButton());
 
-    await browserWaitHelper.waitForElementToBeClickable(productRow);
-    await productRow.click();
-    await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
+      expect(
+        (await page.getOkButton().getAttribute(classAttribute)).includes(
+          stateDisabled
+        )
+      ).toBe(true);
 
-    expect(
-      (await page.getOkButton().getAttribute(classAttribute)).includes(
-        stateDisabled
-      )
-    ).toBe(false);
-  });
+      await browserWaitHelper.waitForElementToBeClickable(productRow);
+      await productRow.click();
+      await browserWaitHelper.waitForElementToBeClickable(page.getOkButton());
+
+      expect(
+        (await page.getOkButton().getAttribute(classAttribute)).includes(
+          stateDisabled
+        )
+      ).toBe(false);
+    }
+  );
 });
 
 describe('Product Selector Edit - error handling', () => {
