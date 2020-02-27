@@ -1,10 +1,10 @@
 import { TestBed, async, inject } from '@angular/core/testing';
 import { MepcustomerGuard } from './mepcustomer.guard';
-import { Customer } from './../models/customer-model';
 import { Router, UrlTree } from '@angular/router';
 import { readFirst, cold, hot } from '@nrwl/nx/testing';
 import { Observable, of } from 'rxjs';
 import { MepLicenseApi } from './../publicapi/MepLicenseApi';
+import { Customer } from '@hcworkspace/data-models/estimate-models';
 
 
 describe('MepcustomerGuard', () => {

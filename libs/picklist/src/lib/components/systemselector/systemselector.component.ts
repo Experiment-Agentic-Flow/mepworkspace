@@ -1,11 +1,9 @@
-import { take, tap, map } from 'rxjs/operators';
-import { pipe } from 'rxjs';
+import { take, tap } from 'rxjs/operators';
 import { Component, OnInit, Output, EventEmitter, ViewChild } from '@angular/core';
-import { SystemSetupViewModel, MeasurementSystem, ItemService, ContextSetting} from '@hcworkspace/persist';
-import { System } from '@hcworkspace/persist';
+import { SystemSetupViewModel, ItemService } from '@hcworkspace/persist';
+import { System, ContextSetting, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { DxFormComponent } from 'devextreme-angular';
-import { ActivatedRoute } from '@angular/router';
 import { StateService } from '@hcworkspace/content-data';
 import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService } from '@ngneat/transloco';
@@ -38,10 +36,9 @@ export class SystemselectorComponent implements OnInit {
     useSubmitBehavior: true
   }
 
-  constructor(private route: ActivatedRoute, 
-    private itemsService: ItemService, 
+  constructor(private itemsService: ItemService, 
     private contentDataStateService: StateService, 
-    private translocoService: TranslocoService) {
+    translocoService: TranslocoService) {
     this.translationSystems = translocoService.translateObject('systems');
     this.submitButtonOptions.text = this.translationSystems.saveSystem;
    }

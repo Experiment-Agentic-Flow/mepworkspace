@@ -1,8 +1,9 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { Fitting, PickListViewModel, SystemViewModel, ManufacturerViewModel, ItemService } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
+import {Fitting, PickListViewModel, SystemViewModel, ManufacturerViewModel} from '@hcworkspace/data-models/estimate-models';
 import { AddPartModel } from '../../model/addPart.model';
 import { ActivatedRoute } from '@angular/router';
-import { takeWhile } from 'rxjs/operators';
+
 @Component({
   selector: 'mep-picklist-part',
   templateUrl: './picklist-part.component.html',

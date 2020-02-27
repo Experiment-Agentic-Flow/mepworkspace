@@ -1,3 +1,5 @@
+import { Catalog } from "@hcworkspace/data-models/estimate-models";
+
 export interface AuditTrailRecord {
   takeoffId?: string;
   id?: string; //matches groupId in canvasObject
@@ -33,7 +35,7 @@ export interface AuditTrailRecord {
   discountMultiplierManuallyChanged?: boolean;
   unitLaborManuallyChanged?: boolean;
   netPriceManuallyChanged?: boolean;
-  catalog?: string;
+  catalog?: Catalog;
 }
 
 export interface RunIncludes {

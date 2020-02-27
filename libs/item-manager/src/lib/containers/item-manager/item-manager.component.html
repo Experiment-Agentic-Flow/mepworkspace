@@ -1,0 +1,31 @@
+<div class="item-manager">
+
+  <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
+
+    <div class="dropdown" id="itemMgrAddNewDropDown">
+      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
+        {{ t('addNew') }}
+      </button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" routerLink="/itemmanager">Folder</a>
+        <a class="dropdown-item" routerLink="/itemmanager">Item List</a>
+        <!-- leaving this for eventual accubid/import menu items -->
+        <!-- <div class="dropdown-divider"></div> -->
+        <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
+        <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
+      </div>
+    </div>
+
+    <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
+  </div>
+
+  <div class="item-manager-content">
+    <div class="nav-sidebar">
+      <mep-navigation-sidebar></mep-navigation-sidebar>
+    </div>
+    <div class="nav-pane">
+      <itemmanager-navigation-pane [folders]="folders" [itemLists]="itemLists"></itemmanager-navigation-pane>
+    </div>
+  </div>
+  
+</div>

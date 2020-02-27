@@ -1,12 +1,11 @@
 import { Component, OnInit, EventEmitter, Output, ViewChild, ElementRef, OnDestroy } from '@angular/core';
-import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
-import { WbsEntities, SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities } from '@hcworkspace/twine-persist';
+import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities } from '@hcworkspace/twine-persist';
 import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { ItemDto } from 'apps/twineui/src/app/dto/item';
 import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem } from './add-estimate-item';
 import { Key } from 'wijmo/wijmo';
+import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 
 @Component({
   selector: 'hcworkspace-add-estimate-item',
@@ -275,11 +274,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
   addItemToTakeOff(items: EstimateTakeOffItem[]) {
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+      code = this.selectedEstimateWbsItem.code.trim() + ':'
+    }
     this.takeOffList.push(...items.map(item => {
-      return {
+      let result: EstimateTakeOffItem = {
         ...item,
-        code: `${this.selectedEstimateWbsItem.code}:${item.code}`
+        descriptionLogic: new TextInputLogic(),
+        code: `${code}${item.code}`.trim()
       }
+      result.descriptionLogic.setInitialValue(result.description);
+      return result;
     }));
 
     setTimeout(() => {
@@ -290,26 +296,27 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }, 0)
   }
 
-  onKeypressPreventDefault(event: KeyboardEvent){
+  onKeypressPreventDefault(event: KeyboardEvent) {
     event.preventDefault();
     event.stopPropagation();
   }
 
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
-    event.preventDefault();
-    event.stopPropagation();
-
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
-      this.addItemToTakeOffOnDoubleClick(item);
+      this.addItemToTakeOff(this.selectedIndexes);
     }
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
+        if (event.shiftKey || event.ctrlKey) {
+          this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
+        }
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
-
         if (element) {
           element.nativeElement.focus();
         }
@@ -319,9 +326,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (event.keyCode === Key.Down) {
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+
+        if (event.shiftKey || event.ctrlKey) {
+          this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
+        }
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -340,8 +353,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  drop(ev) {
-    ev.preventDefault();
+  drop(event) {
+    event.preventDefault();
     if (this.selectedIndexes && this.selectedIndexes.length > 0) {
       this.addItemToTakeOff(this.selectedIndexes);
       this.selectedIndexes = [];
@@ -355,16 +368,10 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   //-----------for Multiselect------------
   onRowSelection(item, event) {
     if (event.shiftKey) {
-      if (this.selectedIndexes && this.selectedIndexes.length > 0) {
-        let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected);
-        let lastIndex = this.selectedCostLibraryItems.indexOf(item);
-        this.selectedIndexes = [];
-        this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
-      }
-      else {
-        this.selectedIndexes.push(item);
-        this.previouslySelected = item;
-      }
+      let firstIndex = this.selectedCostLibraryItems.indexOf(this.previouslySelected != undefined ? this.previouslySelected : this.selectedCostLibraryItems[0]);
+      let lastIndex = this.selectedCostLibraryItems.indexOf(item);
+      this.selectedIndexes = [];
+      this.selectedIndexes = this.selectedCostLibraryItems.slice(firstIndex > lastIndex ? lastIndex : firstIndex, lastIndex > firstIndex ? lastIndex + 1 : firstIndex + 1);
     }
     else if (event.ctrlKey) {
       if (this.selectedIndexes.indexOf(item) === -1) {
@@ -384,18 +391,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   addItemToTakeOffOnDoubleClick(item: EstimateTakeOffItem) {
-    //--Double Click--------------
-    let addItem = { ...item };
-    if (this.selectedEstimateWbsItem) {
-      addItem.code = `${this.selectedEstimateWbsItem.code}:${addItem.code}`;
-    }
-    this.takeOffList.push(addItem);
-    setTimeout(() => {
-      if (this.divTakeOffList && this.divTakeOffList.nativeElement) {
-        let element = (this.divTakeOffList.nativeElement as HTMLElement);
-        element.scrollTop = element.scrollHeight;
-      }
-    }, 0)
+    this.addItemToTakeOff([item]);
   }
 
   getRemovedTakeOffItem(item: EstimateTakeOffItem) {
@@ -426,9 +422,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeOffItems(event){
-    if(this.takeOffList && this.takeOffList.length > 0){
+  onAddTakeOffItems(event) {
+    if (this.takeOffList && this.takeOffList.length > 0) {
       this.okClicked.emit(this.takeOffList);
+      this.takeOffList = [];
     }
+  }
+
+  get addButtonDisabled() {
+    if (this.takeOffList && this.takeOffList.length > 0) {
+      return this.takeOffList.any(t => t.descriptionLogic.hasError);;
+    }
+    return true;
+  }
+
+  clearSelection() {
+    this.selectedIndexes = [];
   }
 }

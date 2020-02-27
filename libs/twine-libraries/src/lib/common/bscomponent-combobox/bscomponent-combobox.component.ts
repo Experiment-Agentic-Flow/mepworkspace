@@ -1,0 +1,213 @@
+import { Component, OnInit, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { BsBaseItem, BaseDropdown } from '../BaseDropdown';
+import { Key } from 'wijmo/wijmo';
+
+@Component({
+  selector: 'hcworkspace-bscomponent-combobox',
+  templateUrl: './bscomponent-combobox.component.html',
+  styleUrls: ['./bscomponent-combobox.component.scss', '../BaseDropdown.css', '../BsComboBoxComponent.css']
+})
+export class BscomponentComboboxComponent extends BaseDropdown {
+  // Need true for valid itemTemplate
+  @ContentChild(TemplateRef, { static: true }) itemTemplate: TemplateRef<any>;
+
+  // Optional
+  @Input() placeholder: string;
+  // Custom class for the box
+  @Input() comboClass = 'combo-outer';
+  // Use it to specify color, esp. ng::deep when needed
+  @Input() leftIcon: string;
+  @Input() leftIconClass = 'combo-icon';
+  @Input() iconColor = 'black';
+  @Input() iconSize = '32px';
+  @Input() fontSize = '16px';
+  @Input() cssBorderBottom: string;
+  @Input() isChangeBackgroungColor: string = '';
+  @Input() inheritBackground: boolean = false;
+  @Input() disabled: boolean = false;
+  @Input() isCssNoBorder: boolean = false;
+
+  @Output() focusout = new EventEmitter();
+  @Output() focus = new EventEmitter();
+  @Output() OnFocusOutEvent = new EventEmitter();
+  @Output() OnValidateSelectedValue = new EventEmitter<any>();
+  @Input() isCreateView = false;
+
+  get selectedItem() {
+    return this._selectedItem;
+  }
+  @Input() set selectedItem(value: any) {
+    this._selectedSourceItem = value;
+    this.findSelected(this._selectedSourceItem);
+  }
+
+  get selectedValue() {
+    return this._selectedValue;
+  }
+  @Input() set selectedValue(value: string) {
+    this._selectedValue = value;
+    this.findSelectedValue(this._selectedValue);
+  }
+
+  // Copied from combo-box
+  focused = false;
+  hoverErrorIcon = false;
+
+  public get hasError() {
+    return this.dropDownErrorCode;
+  }
+
+  // May follow simple-text-input's
+  get borderBottom() {
+    if (this.hasError) return '2px solid #E72B2D';
+    else if (this.focused) return '2px solid #009AD9';
+    else if (!this.isCssNoBorder) return '1px solid #EAEAEF';
+
+    return 'none';
+  }
+
+  get backgroundColor() {
+    if (this.inheritBackground) {
+      return 'inherit';
+    } else if (this.disabled) {
+      return '#F9F9FB';
+    }
+
+    return 'white';
+  }
+
+  get color() {
+    if (this.disabled) return '#9D9DA6';
+
+    return '#363545';
+  }
+
+  constructor(private changeDetectionRef: ChangeDetectorRef) {
+    super();
+  }
+
+  ngOnInit() {
+    this.iconClass = 'combo-icon';
+    this.useTemplate = this.itemTemplate != undefined;
+    //DW: TEST
+    //this.hasError = !this.selectedItem
+  }
+
+  // Its first call is before ngOnInit's
+  ngOnChanges(changes: SimpleChanges) {
+    //console.log("ngOnChanges", changes);
+    if (changes.itemsSource && changes.itemsSource.currentValue)
+      this.items = BsBaseItem.sourceToItems(
+        this.itemsSource,
+        (text: string) => new BsBaseItem(text),
+        this.textPath,
+        this.keyPath
+      );
+
+    if (this._selectedSourceItem) {
+      this.findSelected(this._selectedSourceItem);
+    } else if (this._selectedValue) {
+      this.findSelectedValue(this._selectedValue);
+    }
+  }
+
+  ngAfterContentChecked() { }
+
+  itemClicked(item: BsBaseItem) {
+    this._selectedItem = item;
+
+    if (this.onItem) {
+      this.onItem.next(item.key);
+    }
+
+    let button = document.getElementById(this.id + 'Button')
+
+    if (button) {
+      button.focus();
+    }
+
+    if (item.text != undefined) {
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
+    }
+  }
+
+  onClick() {
+  }
+
+  onKeyUp(event: KeyboardEvent) {
+    if (event.keyCode === Key.Tab || event.keyCode === Key.Up || event.keyCode === Key.Down) {
+      // This will flicker the blue line. Still need the line?
+      this.focused = true;
+      if (this.focused) {
+        document.getElementById(this.id).focus();
+      }
+      return;
+    }
+  }
+
+  onTabSelectItem(event: KeyboardEvent, item: BsBaseItem) {
+    super.onKeyUp(event, item);
+  }
+
+  onFocusOut() {
+    this.validateSelectedValue();
+    if (this.selectedItem != undefined) {
+      this.dropDownErrorCode = undefined;
+      this.dropDownErrorArgs = undefined;
+    }
+    if ((!event || !(event as FocusEvent).relatedTarget || !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement))) {
+      this.focused = false;
+      this.focusout.emit();
+      if (this.OnFocusOutEvent) {
+        this.OnFocusOutEvent.emit();
+      }
+    } else {
+      this.focused = true;
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+  }
+
+  onFocus() {
+    this.focused = true;
+    this.focus.emit();
+  }
+
+  validateSelectedValue() {
+    if (this.OnValidateSelectedValue) {
+      this.OnValidateSelectedValue.emit(this);
+    }
+  }
+
+  private findSelected(value: any) {
+    // Doesn't handle undefined/unfound value
+    if (value && this.items && this.items.length > 0) {
+      let key = this.keyPath ? value[this.keyPath] : value;
+
+      let selectedItem = this.items.find(i => i.key == key)
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
+    //console.log(`found selected: ${this._selectedItem.text}`);
+  }
+
+  private findSelectedValue(value: any) {
+    if (value && this.items && this.items.length > 0) {
+      let selectedItem = this.items.find(i => i.key == value) || undefined;
+
+      if (selectedItem) {
+        this._selectedItem = { ...selectedItem };
+      }
+    }
+  }
+
+  private  _selectedSourceItem: any;
+  private _selectedItem: BsBaseItem;
+  private _selectedValue: string;
+}
+
