@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModalAddNewComponent } from './modal-add-new.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { NgbModalModule, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 describe('ModalAddNewComponent', () => {
   let component: ModalAddNewComponent;
@@ -8,8 +9,9 @@ describe('ModalAddNewComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ TranslocoTestingModule ],
-      declarations: [ ModalAddNewComponent ]
+      imports: [ TranslocoTestingModule, NgbModalModule ],
+      declarations: [ ModalAddNewComponent ],
+      providers: [ NgbActiveModal ]
     })
     .compileComponents();
   }));
