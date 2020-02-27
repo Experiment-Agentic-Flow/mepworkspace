@@ -662,7 +662,8 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
   }
 
   private updateItemCostTypesForFilter(initSource: boolean = true) {
-    this.library.updateItemCostTypes();
+    // Uncomment WHEN needed
+    //this.library.updateItemCostTypes();
 
     // Use library's cost types that are used by its items (costs)
     this.costTypesWithNone = [];
