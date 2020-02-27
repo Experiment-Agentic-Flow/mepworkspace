@@ -1,9 +1,4 @@
 @import '../../../../../shared/styles/colors.scss';
-.container-padding {
-  padding-right: 17px;
-  padding-left: 17px;
-}
-
 .body-class {
   height: 100%;
   width: 100%;
@@ -11,6 +6,8 @@
   background-color: $col_gray_light;
   display: flex;
   flex-direction: column;
+  padding-right: 21px;
+  padding-left: 21px;
 
   .filter-list {
     flex: 0 1 auto;
@@ -49,7 +46,7 @@
 
   .selector-buttons {
     flex: 0 1 auto;
-    padding-bottom: 16px;
+    padding-bottom: 21px;
     padding-top: 16px;
   }
 }

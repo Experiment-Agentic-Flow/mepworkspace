@@ -45,7 +45,7 @@
     border-radius: 0;
     line-height: 18px;
     .dx-texteditor-input {
-      padding: 0 6px;
+      padding: 0 9px;
       min-height: 22px;
       width: 100% !important;
       font-size: 12px;
@@ -54,7 +54,7 @@
     .dx-placeholder::before {
       font-family: 'Segoe UI', 'Open Sans', sans-serif;
       font-size: 12px;
-      padding: 0 6px;
+      padding: 0 9px;
     }
     .dx-icon-search {
       visibility: hidden;
@@ -95,7 +95,7 @@
         }
 
         .dx-treeview-item {
-          padding: 0 6px;
+          padding: 0 9px;
           min-height: 0;
           font-size: 12px;
           font-family: 'Segoe UI', 'Open Sans', sans-serif;
