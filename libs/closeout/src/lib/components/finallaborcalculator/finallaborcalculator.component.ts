@@ -1,6 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LaborPricingModel, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { LaborPricingModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-finallaborcalculator',
