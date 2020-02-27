@@ -38,6 +38,7 @@ export class SystemsPage {
 
     allSystemsListToAssignScheduleItem = browser.element(by.id('systemsList')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
     allSystemsToAssignScheduleItem = this.allSystemsListToAssignScheduleItem.all(by.css('div[class^="dx-item dx-list-item"]'));
+    allScheduleItemsAvailableForEdit = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="schedule-items-edit-list"]')).element(by.css('[class="multi-col-container"]')).all(by.css('[class="schedule-item-edit"]'))
 
     newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
     itemListDropDownBox = this.newItemListBox.element(by.id('materialSelector'));
@@ -49,6 +50,10 @@ export class SystemsPage {
     getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
     getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
 
+    async deleteScheduleList(scheduleNumber: number): Promise<void> {
+        await this.allScheduleItemsAvailableForEdit.get(scheduleNumber).element(by.css('button[class="material-remove"]')).click();
+    }
+    
     async getAllItemListsDescriptions(systemName: string): Promise<string[]> {
         const itemListsDescriptions = [];
 
@@ -78,7 +83,7 @@ export class SystemsPage {
         }
     }
 
-    async getItemListDescriptionInEditMode(itemListNumber: number): Promise<string> {
+    async  getItemListDescriptionInEditMode(itemListNumber: number): Promise<string> {
         return await this.allItemListsInSelectedSystem.get(itemListNumber).element(by.id('materialSelector')).element(by.css('div[class^="dx-dropdowneditor-input-wrapper"]')).all(by.tagName('input')).last().getAttribute('value');
     }
 

@@ -8,6 +8,8 @@ import { addMultipleItems } from "../utils/add-edit-delete-schedule-item.util";
 import { AssignSchedulePanePage } from "../../../systems/pages/assign-schedule-items-pane.page";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
+import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
+import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 
 describe('Spec02 - Item type tests', () => {
   const estimateName = generateUniqueName('ItemTypeTests')
@@ -15,6 +17,7 @@ describe('Spec02 - Item type tests', () => {
   const scheduleItemsPage = new ScheduleItemsPage();
   const assignSchedulePanePage = new AssignSchedulePanePage();
   const systemsPage = new SystemsPage();
+  const ticksheetPage = new TicksheetPage();
 
   beforeAll(async (done) => {
     await login();
@@ -74,12 +77,38 @@ describe('Spec02 - Item type tests', () => {
     await addSystem('Chilled Water (Return)');
   })
 
-  it('Test06 ensure that item type stays assigned to a system when the only item with that item type is deleted', async () => {
+  it('Test06 ensure that added schedule item type is available for selection on ticksheet page', async () => {
+    await assignSchedulePanePage.selectScheduleItem('End Suction');
+    await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
+    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline']);
+    await navigateToTicksheetPage();
+    await ticksheetPage.clickStartTakeoffButton();
+    await ticksheetPage.clickTakeoffListSelectCell();
+    expect(await ticksheetPage.isTakeoffListItemDisplayed('Pipe-Chilled Water (Return)')).toBeTruthy();
+  })
+
+  it('Test07 ensure that when item type is unassigned and if there is an item with the item type, item type is available for selection in assign schedules pane', async () => {
+    await ticksheetPage.clickMenuButton();
+    await ticksheetPage.clickEstimateSetUpLink();    
+    await systemsPage.selectSystemForEditing('Chilled Water (Return)');
+    await systemsPage.deleteScheduleList(0);
+    await systemsPage.saveSelectedSystem();
+    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline','End Suction']);
+  })
+
+  it('Test08 ensure that item type stays assigned to a system when the only item with that item type is deleted', async () => {
     await assignSchedulePanePage.selectScheduleItem('End Suction');
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
     await estimateSetupPage.clickScheduleItemsLink();
     await scheduleItemsPage.clickDeleteButton(1);
     await estimateSetupPage.clickSystemsLink();
     expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('End Suction');
+  })
+
+  it('Test09 ensure that when item type is unassigned and if there is no item with the item type, item type is not available for selection in assign schedules pane', async () => {
+    await systemsPage.selectSystemForEditing('Chilled Water (Return)');
+    await systemsPage.deleteScheduleList(0);
+    await systemsPage.saveSelectedSystem();
+    expect(await assignSchedulePanePage.getAllItemsInAssignSchedulePane()).toEqual(['Vertical Inline']);
   })
 })
