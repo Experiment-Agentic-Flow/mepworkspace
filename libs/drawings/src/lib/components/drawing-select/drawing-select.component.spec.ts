@@ -127,7 +127,8 @@ describe('DrawingSelectComponent', () => {
       expect(emissions).toEqual(["selected-estimate-id"]);
     });
 
-    it('Should set the selectedId to the first item in the list if there are no digital drawings and the selected physical drawing is not in the drawings list and the drawing list has at least 1 item', () => {
+    //changed per ticket HON-2989, user may have placed takeoff on the "no drawing" option, if this is the case and there is no physical drawing selected we need to default to "no drawing"
+    it('Should set the selectedId to the No Drawing item in the list if there are no digital drawings and the selected physical drawing is not in the drawings list and the drawing list has at least 1 item', () => {
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.selectedId$ = <any>of("digital-drawing");
       drawingsFacade.selectedDrawing$ = <any>of();
@@ -152,7 +153,7 @@ describe('DrawingSelectComponent', () => {
       const emissions = [];
       component.selectedId$.subscribe(v => emissions.push(v));
 
-      expect(emissions).toEqual(["pd1"]);
+      expect(emissions).toEqual(["selected-estimate-id"]);
     });
 
     it('Should set the selectedId to the estimate id (No drawing id) if there are no digital drawings and no physical drawings ', () => {
