@@ -191,13 +191,13 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
         }
       }
 
-      this.costLibraryItems = []
+      this.costLibraryItems = [];
       this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
         if (allCostLibraryItems && allCostLibraryItems.items && allCostLibraryItems.items.length > 0) {
           allCostLibraryItems.items.forEach(item => {
             this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
           });
-          if (this.wbsTypes || this.wbsTypes.length === 0) {
+          if (this.wbsTypes.length === 0) {
             this.selectedCostLibraryItems = this.costLibraryItems;
           }
         }
@@ -210,6 +210,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     this.selectedWbsTypeId = wbsId;
     this.selectedCostLibraryItems = [];
+    this.selectedEstimateWbsItem = undefined;
     this.selectedIndexes = [];
     this.previouslySelected = undefined;
     this.wbses = [];
@@ -293,6 +294,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.onAddAttributes();
     }
   }
+
   addItemToTakeOff(items: EstimateTakeOffItem[]) {
     let code = '';
     if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
