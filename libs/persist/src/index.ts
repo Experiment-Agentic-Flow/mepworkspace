@@ -9,7 +9,6 @@ export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
 export * from './lib/+state/estimates/estimates/estimates.effects';
 
 export * from './lib/+state/estimates/estimatesservices/rest-estimate.service'
-export * from './lib/config/models/PersistConfig';
 
 export * from './lib/+state/takeoff/takeoff.actions';
 export * from './lib/+state/takeoff/takeoff.reducer';
