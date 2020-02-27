@@ -1,5 +1,5 @@
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
+import { LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
