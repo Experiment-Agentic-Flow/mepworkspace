@@ -1,4 +1,4 @@
-import { FittingSizeViewModel } from "@hcworkspace/persist";
+import { FittingSizeViewModel } from "./fittingDetail-model";
 
 export interface FittingDetailCustomer
 {

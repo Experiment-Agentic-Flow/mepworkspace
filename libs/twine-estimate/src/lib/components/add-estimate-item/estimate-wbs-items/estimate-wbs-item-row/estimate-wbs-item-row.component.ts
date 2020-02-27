@@ -60,12 +60,13 @@ export class EstimateWbsItemRowComponent implements OnInit {
     if(this.wbs && this.wbs.isSelected) {
       return '#BCD5E7';  
     }
-    else if(this.focused) {
+    else if(this.focused || this.hovered) {
       return '#CFE1EE';
     }
-    else if(this.hovered) {
-      return '#E2EDF5';
-    }
+    // Might need in future
+    // else if(this.hovered) {
+    //   return '#E2EDF5';
+    // }
    
   }
 

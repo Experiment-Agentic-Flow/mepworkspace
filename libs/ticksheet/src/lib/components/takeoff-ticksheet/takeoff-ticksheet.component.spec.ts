@@ -11,10 +11,7 @@ import {
   PicklistsFacade,
   TakeoffFacade,
   TakeoffService,
-  TakeoffPartView,
-  FlatSystemsView,
-  AuditTrailRecord,
-  Catalog
+  AuditTrailRecord
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -32,8 +29,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { FlatSystemsView, TakeoffPartView, Catalog, FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/ticksheet';
-import { FeatureToggleData } from 'libs/persist/src/lib/models/featureToggle-model';
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {

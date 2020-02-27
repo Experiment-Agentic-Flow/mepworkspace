@@ -25,7 +25,7 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { LogsFacade } from '@hcworkspace/logger';
 import { licenseQuery } from './license.selectors';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from '../../models/featureToggle-model';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 
 interface TestSchema {

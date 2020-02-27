@@ -1,15 +1,15 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
-import {ItemService, PersistConfigService, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder } from '@hcworkspace/persist';
-import {  DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { ItemService, PersistConfigService, } from '@hcworkspace/persist';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Discriminator } from '../../model/discriminator.model';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PickListViewModel, ContextSetting, SystemViewModel, SystemOrder } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-picklist-update', template: '' })
 class MepMangePicklistUpdateDoubleComponent {

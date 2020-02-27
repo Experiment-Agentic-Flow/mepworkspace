@@ -1,21 +1,15 @@
 import { switchMap, delay } from 'rxjs/operators';
 import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from './../../+state/picklist/picklists.reducer';
-import { ManufacturerViewModel } from './../models/manufacturer.model';
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CatalogFolder } from '../models/folder-model';
 import { catchError, take } from 'rxjs/operators';
-import { ScheduleFittings } from '../models/scheduleFittings-model';
-import { FittingDetail } from '../models/fittingDetail-model';
-import { FittingDetailCustomer } from '../models/fittingDetailCustomer-model';
-import { PricingViewModel } from '../models/pricingview-model';
-import { PickListViewModel, SystemViewModel, CustomSizeData, ContextSetting, SeedSystemPayload } from '../models/picklist.model';
 import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
 import { LicenseFacade } from '../../+state/license/license.facade';
+import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload, 
+  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'

@@ -1,6 +1,6 @@
 import { License } from '@hcworkspace/meplicense';
 import { licenseQuery } from './license.selectors';
-import { FeatureToggleData, initialFeatureData } from '../../models/featureToggle-model';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/estimate-models';
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
