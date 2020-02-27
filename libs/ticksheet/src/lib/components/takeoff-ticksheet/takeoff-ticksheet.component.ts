@@ -17,18 +17,12 @@ import { takeWhile, map, withLatestFrom, switchMap, take } from 'rxjs/operators'
 import { combineLatest, Observable, of } from 'rxjs';
 import {
   EstimatesFacade,
-  TakeoffPartView,
   PicklistsFacade,
-  FlatSystemsView,
   AuditTrailRecord,
-  CreateJobItemModel,
-  CustomSizeData,
   TakeoffFacade,
-  Catalog
 } from '@hcworkspace/persist';
 import { ContentDataService, LuckinsFittingViewModel, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
 
-import { NewJobItemViewModel, CustomSizeViewModel } from '@hcworkspace/persist';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
@@ -37,8 +31,9 @@ import { watch } from 'rxjs-watcher';
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
-import { PricingViewModel } from 'libs/persist/src/lib/item/models/pricingview-model';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
+import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, 
+  CustomSizeViewModel, CreateJobItemModel, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -59,6 +54,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @Input() calculatedScale: Scale;
   @Input() showTakeoffInstructions: boolean;
   @Input() showScaleInstructions: boolean;
+  @Input() selectedEstimateId: string;
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
@@ -1147,8 +1143,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       // items and sizes need to be cleared
       this.picklistFacade.resetSelectedPicklist();
     }
-    options.drawingName = this.activeDrawing.name;
-    this.takeoffFacade.startRun(this.activeDrawing.id, this.activeDrawing.estimateId, options);
+    let drawingInfo = {name: "No Drawing", id: this.selectedEstimateId, estimateId: this.selectedEstimateId};
+    if(this.activeDrawing)
+    {
+      drawingInfo = this.activeDrawing;
+    }
+
+    options.drawingName = drawingInfo.name;
+    this.takeoffFacade.startRun(drawingInfo.id, drawingInfo.estimateId, options);
   }
 
   addNewTakeoffSystemChanged(event) {
@@ -1276,7 +1278,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   endNewTakeoff(event) {
-    event.drawingId = this.activeDrawing.id;
+    event.drawingId = this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId;
+
     this.picklistFacade.resetSelectedSize();
     this.takeoffFacade.endNewRun(true, event);
   }
