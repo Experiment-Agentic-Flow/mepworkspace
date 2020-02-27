@@ -1,55 +1,6 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { TakeoffViewModel, TakeoffDataModel } from './models/takeoff-model';
-import { AuditTrailRecord } from './interfaces/takeoffObjects';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-
-/**
- * Interface for the 'Takeoff' data used in
- *  - TakeoffState, and
- *  - takeoffReducer
- *
- *  Note: replace if already defined in another module
- */
-
-/* tslint:disable:no-empty-interface */
-
-export interface TakeoffState {
-  canvasMetrics: any;
-  auditTrail: AuditTrailRecord[];
-  list: TakeoffViewModel[]; // list of Takeoff; analogous to a sql normalized table
-  selectedId?: string | number; // which Takeoff record has been selected
-  newRun: TakeoffViewModel;
-  canvasCommands?: CanvasCommand[]; // incoming canvas commands
-  activeCommand?: CanvasCommand; // currently executing canvas command
-  loaded: boolean; // has the Takeoff list been loaded, also provides the busy spinner when loading takeoff
-  error?: any; // last none error (if any)
-  footerPriceTotal?: number; //sum of secondaryPayload priceTotal
-  footerLaborTotal?: number; //sum of secondaryPayload laborTotal
-  takeoffSaving: boolean; //provides the busy spinner when saving takeoff
-  takeoffDeleting: boolean; //provides the busy spinner when deleting takeoff
-  runActive: boolean;
-  runValid: boolean;
-}
-
-export const TAKEOFF_FEATURE_KEY = 'takeoff';
-export interface TakeoffPartialState {
-  readonly [TAKEOFF_FEATURE_KEY]: TakeoffState;
-}
-export const initialTakeoffState: TakeoffState = {
-  canvasMetrics: null,
-  auditTrail: null,
-  list: [],
-  newRun: null,
-  canvasCommands: [],
-  activeCommand: null,
-  loaded: false,
-  footerPriceTotal: null,
-  footerLaborTotal: null,
-  takeoffSaving: false,
-  takeoffDeleting: false,
-  runActive: false,
-  runValid: false
-};
+import { CanvasObject } from '@hcworkspace/canvas';
+import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {
