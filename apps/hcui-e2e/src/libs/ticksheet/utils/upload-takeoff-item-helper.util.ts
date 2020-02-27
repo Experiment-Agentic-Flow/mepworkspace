@@ -26,15 +26,3 @@ export async function addMultipleTakeoffItems(takeoffItems: TakeoffItems[]): Pro
     await addTakeoffItem(takeoffItems[i].takeoffListItem, takeoffItems[i].itemDescription, takeoffItems[i].size, takeoffItems[i].quantity);
   }
 }
-
-export async function addMoreTakeoffItems(takeoffListItem: string, item: string, size: string, quantity: number): Promise<void> {
-  const ticksheetPage = new TicksheetPage();
-
-  await ticksheetPage.selectTakeoffListInNextAddRow(takeoffListItem);
-
-  await ticksheetPage.selectItem(item);
-
-  await ticksheetPage.selectSize(size);
-
-  await ticksheetPage.enterQuantity(quantity);
-}

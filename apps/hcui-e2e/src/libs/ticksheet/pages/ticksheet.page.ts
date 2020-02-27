@@ -33,6 +33,7 @@ export class TicksheetPage {
 
   takeoffListSelectCell = element(by.id('addNewTakeoffSystemSelect'));
   itemSelectCell = element(by.id('addNewTakeoffItemSelect'));
+  itemsDropDownOptions = this.itemSelectCell.element(by.tagName('ng-dropdown-panel')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1).all(by.css('div[class^="ng-option ng-option-child"]'));
   itemSelectInputBox = this.itemSelectCell.element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
   addTakeoffRow = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class="row add-takeoff-row"]'));
   sizeSelectCell = this.addTakeoffRow.all(by.css('dx-select-box[class^="grid-takeoff grid-takeoff-size"]')).last().element(by.css('input[class="dx-texteditor-input"]'));
@@ -54,10 +55,8 @@ export class TicksheetPage {
   allColumnsInADataRow = this.firstItemRowInTable.all(by.tagName("td"));
   quantityColumnInDataRow = this.allColumnsInADataRow.get(3).element(by.css('[class^="quantity"]'));
 
-  itemDescriptionDropDownPanel = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]'));
   itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
-  itemDescriptionComboBox = this.allColumnsInADataRow.get(1).element(by.tagName('input'));
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
@@ -100,13 +99,26 @@ export class TicksheetPage {
     return this.firstItemRowInTable.all(by.tagName("td"));
   }
 
-  async clickMenuButton() {
+  async getAllItemsInDropDownList(): Promise<string[]> {
+    const allItemDescriptions: string[] = [];
+    const noOfItemDescriptions = await this.itemsDropDownOptions.count();
+    for(let i = 0; i<= noOfItemDescriptions-1; i++){
+      const itemDescription = await this.itemsDropDownOptions.get(i).getText();
+      allItemDescriptions.push(itemDescription);
+    }
+    return allItemDescriptions;
+  }
+
+  async clickItemSelectCell(): Promise<void> {
+    await this.itemSelectCell.click();
+  }
+
+  async clickMenuButton(): Promise<void> {
     await this.menuButton.click();
     await browserWaitUntilElementIsClickable(this.estimateSetUpLink, 120000);
   }
 
-
-  async isEstimateSetUpLinkDisplayed() {
+  async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
     await this.clickMenuButton();
     return await this.estimateSetUpLink.isDisplayed().then(() => {
       return true;
@@ -116,9 +128,8 @@ export class TicksheetPage {
 
   }
 
-  async clickEstimateSetUpLink() {
+  async clickEstimateSetUpLink(): Promise<void> {
     await this.estimateSetUpLink.click();
-
   }
 
   async deleteTakeoffItem(rowNumber: number): Promise<void> {
@@ -199,10 +210,6 @@ export class TicksheetPage {
       await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
       await this.getRequiredTakeoffListItem(takeoffListItem).click();
     }
-  }
-
-  async selectTakeoffListInNextAddRow(takeoffListItem: string): Promise<void> {
-
   }
 
   async isItemSelectInputBoxDisplayed(): Promise<boolean> {
