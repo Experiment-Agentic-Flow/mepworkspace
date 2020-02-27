@@ -53,18 +53,14 @@
         <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
           <!--style="position: relative; bottom: 0;" [innerHtml]="columnFooterHtml(col.binding)"-->
           <div class="grid-footerCellContent useEllipses">
-            <!-- TODO: Switch by "type": Label/value, empty, and single line-->
-            <ng-container [ngSwitch]="col.binding">
-              <div *ngSwitchCase="'ItemDescription'" class="grid-footer-value centerVertical" style="height: 40px">
-                <span style="font-size: 18px; line-height: 24px;">Total</span>
+            <!-- Footer types: pair, single, and empty -->
+            <ng-container [ngSwitch]="col.footer.type">
+              <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
+                <span [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</span>
               </div>
-              <ng-container *ngSwitchCase="'Unit'">
-                <div class="grid-footer-label">Estimate Total</div>
-                <div class="grid-footer-value" style="color: #5E9331">$0</div>
-              </ng-container>
-              <ng-container *ngSwitchCase="'LaborHours'">
-                <div class='grid-footer-label'>Unit Cost</div>
-                <div class='grid-footer-value'>$0/sqft</div>
+              <ng-container *ngSwitchCase="'pair'">
+                <div class="grid-footer-label">{{col.footer.label}}</div>
+                <div class="grid-footer-value" [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</div>
               </ng-container>
             </ng-container>
               <!--[ngClass]="{'currentFooter': isColumnCurrentOrInserting(cell.col)}"
