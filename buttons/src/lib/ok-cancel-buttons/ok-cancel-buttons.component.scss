@@ -4,18 +4,16 @@
   display: flex;
   .ok_button {
     height: 24px;
-    width: 70px;
+    width: 72px;
     left: 14%;
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
     border-radius: 0%;
     border: 0;
-    margin-right: 6px;
+    margin-right: 8px;
     text-align: center;
 
     .dx-button-content {
-      display: flex;
-      justify-content: center;
-
+      padding: 3px 17px 5px;
       ::ng-deep .dx-button-text {
         height: 16px;
         color: $col_white;
@@ -42,41 +40,39 @@
 
   .cancel_button {
     height: 24px;
-    width: 70px;
+    width: 72px;
     left: 17%;
     background-color: $col_gray_2;
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
     border-radius: 0%;
     border: 0;
 
-    ::ng-deep .dx-button-text {
-      height: 16px;
-      width: 36px;
-      background-color: inherit;
-      color: $col_black;
-      font-family: 'Segoe UI', 'Open Sans', sans-serif;
-      font-size: 12px;
-      line-height: 10px;
-      text-align: center;
-    }
-
-    &.dx-button-normal {
-      &.dx-state-focused,
-      &.dx-state-hover {
-        background-color: $col_gray_1;
-        border-radius: 0px;
-      }
-      &.dx-state-active {
-        background-color: $col_gray_4;
+    .dx-button-content {
+      padding: 3px 17px 5px;
+      ::ng-deep .dx-button-text {
+        height: 16px;
+        width: 36px;
+        background-color: inherit;
+        color: $col_black;
+        font-family: 'Segoe UI', 'Open Sans', sans-serif;
+        font-size: 12px;
+        line-height: 10px;
+        text-align: center;
       }
 
-      &.dx-state-disabled {
-        background-color: $col_gray_2 50%;
-      }
-    }
-    &.dx-button-has-text {
-      .dx-button-content {
-        padding: 7px 17px 8px;
+      &.dx-button-normal {
+        &.dx-state-focused,
+        &.dx-state-hover {
+          background-color: $col_gray_1;
+          border-radius: 0px;
+        }
+        &.dx-state-active {
+          background-color: $col_gray_4;
+        }
+
+        &.dx-state-disabled {
+          background-color: $col_gray_2 50%;
+        }
       }
     }
   }
