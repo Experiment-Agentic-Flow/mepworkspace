@@ -94,7 +94,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
               }
             });
           });
-        this.wbses = this.formWbses(this.flatWbses);
+        if (this.flatWbses.length > 0) {
+          this.wbses = this.formWbses(this.flatWbses);
+        } else {
+          this.selectedCostLibraryItems = this.costLibraryItems;
+        }
       }
     });
 
@@ -174,18 +178,28 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (this.selectedCostLibraryId !== costLibraryId) {
       this.selectedCostLibraryId = costLibraryId;
       const costLibrary = this.costLibraries.find(cl => cl.id === costLibraryId);
-      if (costLibrary && costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
-        this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
-        if (this.wbsTypes && this.wbsTypes.length > 0) {
-          this.estimateWbsChanged(this.wbsTypes[0].id, true);
+      if (costLibrary) {
+        if (costLibrary.workBreakdownTypeIds && costLibrary.workBreakdownTypeIds.length > 0) {
+          this.wbsTypes = this.allWbsTypes.filter(wbs => costLibrary.workBreakdownTypeIds.indexOf(wbs.id) > -1);
+          if (this.wbsTypes && this.wbsTypes.length > 0) {
+            this.estimateWbsChanged(this.wbsTypes[0].id, true);
+          }
+        }
+        else {
+          this.wbsTypes = [];
+          this.estimateWbsChanged(undefined, true);
         }
       }
+
+      this.costLibraryItems = [];
       this.costLibraryService.getLibraryForSpreadsheet(this.selectedCostLibraryId).pipe(takeUntil(this.unsubscribe)).subscribe(allCostLibraryItems => {
         if (allCostLibraryItems && allCostLibraryItems.items && allCostLibraryItems.items.length > 0) {
-          this.costLibraryItems = []
           allCostLibraryItems.items.forEach(item => {
             this.costLibraryItems.push(EstimateTakeOffItem.fromDto(item))
           });
+          if (this.wbsTypes.length === 0) {
+            this.selectedCostLibraryItems = this.costLibraryItems;
+          }
         }
       });
     }
@@ -193,14 +207,21 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   estimateWbsChanged(wbsId: string, refresh: boolean = false) {
     if (this.selectedWbsTypeId === wbsId && !refresh) { return }
+
+    this.selectedWbsTypeId = wbsId;
+    this.selectedCostLibraryItems = [];
+    this.selectedEstimateWbsItem = undefined;
+    this.selectedIndexes = [];
+    this.previouslySelected = undefined;
+    this.wbses = [];
+    this.flatWbses = [];
+
     if (wbsId) {
       const wbsType = this.allWbsTypes.find(wbs => wbs.id === wbsId)
-      this.selectedWbsTypeId = wbsId;
-      this.selectedCostLibraryItems = [];
-      this.selectedIndexes = [];
-      this.previouslySelected = undefined;
-      this.wbses = [];
-      this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+
+      if (wbsType) {
+        this.systemWbsesFacade.selectWbsTypes(wbsType.rootWorkBreakDownTypeId);
+      }
     }
   }
 
@@ -273,12 +294,18 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.onAddAttributes();
     }
   }
+
   addItemToTakeOff(items: EstimateTakeOffItem[]) {
+    let code = '';
+    if (this.selectedEstimateWbsItem && this.selectedEstimateWbsItem.code) {
+      code = this.selectedEstimateWbsItem.code.trim() + ':'
+    }
     this.takeOffList.push(...items.map(item => {
       let result: EstimateTakeOffItem = {
         ...item,
         descriptionLogic: new TextInputLogic(),
-        code: `${this.selectedEstimateWbsItem.code}:${item.code}`
+        code: `${code}${item.code}`.trim(),
+        divElement: undefined
       }
       result.descriptionLogic.setInitialValue(result.description);
       return result;
@@ -304,14 +331,15 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
     if (event.keyCode === Key.Up) {
       if (index > 0) {
+        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
         if (event.shiftKey || event.ctrlKey) {
           this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
         }
-        let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
-
         if (element) {
           element.nativeElement.focus();
         }
@@ -319,14 +347,17 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
 
     if (event.keyCode === Key.Down) {
-      if (event.shiftKey || event.ctrlKey) {
-        this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
-      }
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+
+        if (event.shiftKey || event.ctrlKey) {
+          this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
+        }
+        else {
+          this.selectedIndexes = [selectedCostLibraryItem];
+          this.previouslySelected = selectedCostLibraryItem;
+        }
         let element = selectedCostLibraryItem.divElement;
-        this.selectedIndexes = [selectedCostLibraryItem];
-        this.previouslySelected = selectedCostLibraryItem;
 
         if (element) {
           element.nativeElement.focus();
@@ -345,8 +376,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     }
   }
 
-  drop(ev) {
-    ev.preventDefault();
+  drop(event) {
+    event.preventDefault();
     if (this.selectedIndexes && this.selectedIndexes.length > 0) {
       this.addItemToTakeOff(this.selectedIndexes);
       this.selectedIndexes = [];
@@ -426,5 +457,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       return this.takeOffList.any(t => t.descriptionLogic.hasError);;
     }
     return true;
+  }
+
+  clearSelection() {
+    this.selectedIndexes = [];
   }
 }

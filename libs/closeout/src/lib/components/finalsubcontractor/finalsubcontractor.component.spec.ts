@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
-import { SubContractorsPricingModel } from '@hcworkspace/persist';
+import { SubContractorsPricingModel } from '@hcworkspace/data-models/estimate-models';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';

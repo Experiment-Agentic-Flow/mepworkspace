@@ -1,22 +1,39 @@
-.grid{ 
-  height: 600px;
+.grid {
+  height: 100%;
 }
 
-.row-header{
-  height: 66px; 
-  align-items: center; 
-  border: 0.5px solid #E2E2E7;	
-  background-color: #F3F3F7;
+.row-header {
+  height: 66px;
+  align-items: center;
+  border: 0.5px solid #e2e2e7;
+  background-color: #f3f3f7;
 }
 
-.estimate-tab-row{
-  height: 40px; 
-  background-color: #F3F3F7;
-  align-items: flex-end; 
+.estimate-tab-row {
+  height: 40px;
+  background-color: #f3f3f7;
+  align-items: flex-end;
 }
 
 .estimate-tab {
   padding: 7px;
+}
+
+.headerText {
+  font-family: 'Open Sans';
+  font-size: 13px;
+  font-weight: 600;
+  /* Adjust when font changes and height increases */
+  min-height: 40px;
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.cellText {
+  font-family: 'Open Sans';
+  font-size: 13px;
+  min-height: 40px;
+  white-space: normal;
 }
 
 .dropdown {
