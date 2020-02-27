@@ -1,7 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SubaddquoteComponent } from './subaddquote.component';
-import { CloseoutFacade, SubContractorGroup, SubContractor } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
+import { SubContractorGroup, SubContractor } from '@hcworkspace/data-models/estimate-models'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
