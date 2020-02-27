@@ -177,7 +177,8 @@
     height: 40px;
     /*padding: 6px 3px 3px 3px;*/
     box-sizing: border-box;
-    background-color: #F9F9F9;
+    /* Mockup's doesn't match w/ grid's background */
+    /*background-color: #F9F9F9;*/
 }
 
 .grid-centerContent {
