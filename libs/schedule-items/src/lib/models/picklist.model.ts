@@ -1,5 +1,4 @@
-import { Discriminator } from "@hcworkspace/adminpicklist";
-import { MeasurementSystem, FittingDetail, Fitting } from "@hcworkspace/data-models/estimate-models";
+import { MeasurementSystem, FittingDetail, Fitting, Discriminator } from "@hcworkspace/data-models/estimate-models";
 
 
 export enum ContextSetting {
