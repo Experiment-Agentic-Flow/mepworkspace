@@ -1,0 +1,46 @@
+// target modal-dialog to set width and preserve horizontal centering
+// custom class set as 'windowClass' modal option becomes parent of modal-dialog
+.modalAddNewContainer .modal-dialog {
+  max-width: 400px;
+  & .modal-content {
+    border-radius: 0;
+  }
+}
+
+#modalAddNewContainer {
+  padding: 20px;
+}
+
+.modalAddNewLabel {
+  font-size: 0.8em;
+  margin-bottom: 3px;
+}
+
+#modalAddNewHeader {
+  margin-bottom: 15px;
+  & h1 {
+    margin: 0;
+  }
+}
+
+#modalAddNewBody {
+  width: 100%;
+  display: flex;
+  margin-bottom: 20px;
+  & .form-group {
+    margin: 0;
+    width: 100%;
+  }
+}
+
+#modalAddNewFooter {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.modalAddNewButton {
+  width: 47%;
+  height: 36px;
+  padding: 0;
+}
