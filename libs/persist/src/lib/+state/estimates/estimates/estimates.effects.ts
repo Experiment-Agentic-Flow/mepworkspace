@@ -18,7 +18,6 @@ import {
   EstimateDeleted,
   EstimateCreateError,
   EstimateDeleteError,
-  EstimateSelected,
   EditEstimate,
   EditEstimateError,
   EstimateEdited,
@@ -30,7 +29,10 @@ import {
   LoadEstimateError,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  LoadTakeoffList,
+  TakeoffListLoaded,
+  ApiErrorEstimates
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -56,7 +58,7 @@ export class EstimatesEffects {
     }
   );
 
-  @Effect() 
+  @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(
     EstimatesActionTypes.FetchThumbNails,
     {
@@ -176,6 +178,22 @@ export class EstimatesEffects {
       console.error('Error', error);
       this.apiErrorRaise(error, 'DuplicateEstimate');
       return new DuplicateEstimateError(error);
+    }
+  });
+
+  @Effect()
+  getTakeoffList$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadTakeoffList, {
+    run: (action: LoadTakeoffList) => {
+      return this.restestimateService.getUniqueTakeoff(action.estimateId).pipe(
+        map(data => {
+          return new TakeoffListLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadTakeoffList, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'Load Takeoff List');
+      return new ApiErrorEstimates(error);
     }
   });
 

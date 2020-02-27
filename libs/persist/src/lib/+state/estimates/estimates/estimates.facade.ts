@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
-import { BehaviorSubject } from 'rxjs';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadTakeoffList, AddNewTakeoffItemToState } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject } from 'rxjs';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 @Injectable({
   providedIn: 'root'
@@ -35,6 +36,8 @@ export class EstimatesFacade {
   estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
+
+  takeoffList$ = this.store.select(estimatesQuery.getTakeoffList);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -89,7 +92,6 @@ export class EstimatesFacade {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
-
   setEstimateCreatePopupVisibleStatus(status: boolean) {
     this.EstimateCreatePopupVisible.next(status)
   }
@@ -109,6 +111,14 @@ export class EstimatesFacade {
 
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);
+  }
+
+  loadTakeoffList(estimateId: string) {
+    this.store.dispatch(new LoadTakeoffList(estimateId));
+  }
+
+  addNewTakeoffItemToState(newTakeoff: UniqueTakeoffs) {
+    this.store.dispatch(new AddNewTakeoffItemToState(newTakeoff));
   }
 
 }

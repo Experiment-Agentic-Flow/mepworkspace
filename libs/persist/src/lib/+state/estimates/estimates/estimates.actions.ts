@@ -1,6 +1,7 @@
 import { Action } from '@ngrx/store';
 import { DrawingView } from './models/thumbnail-model';
 import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 export enum EstimatesActionTypes {
   ApiErrorEstimates = 'API Error Estimates',
@@ -34,7 +35,10 @@ export enum EstimatesActionTypes {
   CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
-  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded"
+  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
+  LoadTakeoffList = "[Estimates] Load Takeoff List",
+  TakeoffListLoaded = "[Estimates] TakeoffList Loaded",
+  AddNewTakeoffItemToState = "[Estimates] Add New Item To State"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -55,9 +59,20 @@ export class ThumbNailsLoaded implements Action {
   constructor(public payload: DrawingView[]) { }
 }
 
+export class LoadTakeoffList implements Action {
+  readonly type = EstimatesActionTypes.LoadTakeoffList;
+  constructor(public estimateId: string) { }
+}
 
+export class TakeoffListLoaded implements Action {
+  readonly type = EstimatesActionTypes.TakeoffListLoaded;
+  constructor(public takeoffList: UniqueTakeoffs[]) { }
+}
 
-
+export class AddNewTakeoffItemToState implements Action {
+  readonly type = EstimatesActionTypes.AddNewTakeoffItemToState;
+  constructor(public takeoffItem: UniqueTakeoffs) { }
+}
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -209,6 +224,9 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
+  | LoadTakeoffList
+  | TakeoffListLoaded
+  | AddNewTakeoffItemToState
   ;
 
 export const fromEstimatesActions = {
@@ -237,5 +255,8 @@ export const fromEstimatesActions = {
   LoadEstimateSuccess,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  LoadTakeoffList,
+  TakeoffListLoaded,
+  AddNewTakeoffItemToState
 };
