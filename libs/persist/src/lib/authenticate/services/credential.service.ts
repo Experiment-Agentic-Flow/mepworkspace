@@ -2,10 +2,10 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { map, catchError } from 'rxjs/operators';
-import { SessionToken } from '../model/sessionToken.model';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { PersistConfig } from '../../config/models/PersistConfig';
 import { LogsFacade } from '@hcworkspace/logger';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
