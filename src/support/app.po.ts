@@ -1,7 +1,7 @@
 /*
  * Copyright (c) Trimble Inc. All rights reserved
  */
-import { browser, element, by } from 'protractor';
+import { browser, element, by, ElementFinder } from 'protractor';
 
 export class AppPage {
   readonly stringEmpty = '';
@@ -282,5 +282,19 @@ export class AppPage {
 
   getResetFiltersButton() {
     return element(by.className('reset-filters-button'));
+  }
+
+  async getVisiblesElementFromDataGrid() {
+    const visibleArrayInDataGrid: ElementFinder[] = [];
+    const elementsLength = await this.getElementFromGridContainer().count();
+    for (let index = 0; index < elementsLength; index++) {
+      const currentElement = this.getElementFromGridContainer().get(index);
+      if (await currentElement.isDisplayed()) {
+        visibleArrayInDataGrid.push(
+          this.getElementFromGridContainer().get(index)
+        );
+      }
+    }
+    return visibleArrayInDataGrid;
   }
 }

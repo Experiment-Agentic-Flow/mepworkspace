@@ -12,10 +12,12 @@ const browserWaitHelper = new BrowserWaitHelper();
 const pumpCategory = 'pump';
 const valveCategory = 'valve';
 const valveTrimbleId = '67cf5854-fbb8-408d-9409-9f7ed9f4a917';
+const middleValveTrimbleId = 'a342c3d1-f212-421d-bd15-16626f793376';
 const pipeTrimbleId = 'fd89f27f-04e4-4190-a155-7d842c40d9ae';
 const fittingTrimbleId = 'c97a193c-ac0e-4905-bbff-9bd9fc118511';
 const pumpTrimbleId = '0b3c3ecf-6d08-4dc2-8101-c9fa707be429';
 const wrongTrimbleId = 'wrong_id';
+const classAttribute = 'class';
 const sleepTime = 500;
 
 describe('Product Selector Edit', () => {
@@ -61,7 +63,6 @@ describe('Product Selector Edit', () => {
       await page.navigateTo(category, editTrimbleId);
       await browser.waitForAngular();
       const stateDisabled = 'dx-state-disabled';
-      const classAttribute = 'class';
       const productRow = page.getElementFromGridContainer().get(0);
 
       await browserWaitHelper.verifyElementPresence(page.getOkButton());
@@ -83,6 +84,38 @@ describe('Product Selector Edit', () => {
       ).toBe(false);
     }
   );
+
+  it('Test if element is shown in the midlle of list if is not in last 3 or in first 3 ', async () => {
+    await browser.driver
+      .manage()
+      .window()
+      .setSize(982, 780);
+    await page.navigateTo(undefined, middleValveTrimbleId);
+    await browser.waitForAngular();
+
+    const middleOfAvailablelist = 3;
+    const selectedItemCss = 'selected-item';
+    const visibleElementsInDataGrid = await page.getVisiblesElementFromDataGrid();
+
+    await browserWaitHelper.verifyElementVisibility(
+      visibleElementsInDataGrid[middleOfAvailablelist]
+    );
+    expect(
+      await visibleElementsInDataGrid[middleOfAvailablelist].getAttribute(
+        classAttribute
+      )
+    ).toContain(selectedItemCss);
+
+    // this verify that the selected element is in the middle
+    for (let index = 0; index < middleOfAvailablelist; index++) {
+      await browserWaitHelper.verifyElementVisibility(
+        visibleElementsInDataGrid[middleOfAvailablelist - index - 1]
+      );
+      await browserWaitHelper.verifyElementVisibility(
+        visibleElementsInDataGrid[middleOfAvailablelist + index + 1]
+      );
+    }
+  });
 });
 
 describe('Product Selector Edit - error handling', () => {
