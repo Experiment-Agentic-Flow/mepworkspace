@@ -1,6 +1,5 @@
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { PicklistsAction, PicklistsActionTypes } from './picklists.actions';
-import { MeasurementSystem, PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PricingViewModel, ContextSetting, FlatSystemsView, TakeoffPartView, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 export const PICKLISTS_FEATURE_KEY = 'picklists';
 

@@ -5,10 +5,9 @@ import { SettingsService } from './services/settings.service';
 import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule, DxListModule, DxFormModule, DxNumberBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPCanvasProvider } from '../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { takeoffReducer, TakeoffEffects, initialTakeoffState } from '@hcworkspace/persist';
+import { takeoffReducer, TakeoffEffects } from '@hcworkspace/persist';
 import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -27,6 +26,7 @@ import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffinstructComponent } from './components/takeoffinstruct/takeoffinstruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
+import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}

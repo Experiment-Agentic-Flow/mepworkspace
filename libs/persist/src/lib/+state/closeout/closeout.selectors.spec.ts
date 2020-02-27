@@ -1,4 +1,3 @@
-import { CloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
 import { LaborPayloadModel, LaborRateType } from '@hcworkspace/data-models/estimate-models';
 

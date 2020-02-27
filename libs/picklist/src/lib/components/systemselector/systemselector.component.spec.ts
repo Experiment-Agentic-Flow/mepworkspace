@@ -11,10 +11,9 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '@hcworkspace/content-data';
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 describe('SystemselectorComponent', () => {
   let component: SystemselectorComponent;
