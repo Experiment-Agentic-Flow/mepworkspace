@@ -1,6 +1,5 @@
 import { TakeoffAction, TakeoffActionTypes } from './takeoff.actions';
-import { CanvasObject } from '@hcworkspace/canvas';
-import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffState, initialTakeoffState, AuditTrailRecord, TakeoffDataModel, TakeoffViewModel, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 export function takeoffReducer(state: TakeoffState = initialTakeoffState, action: TakeoffAction): TakeoffState {
   switch (action.type) {

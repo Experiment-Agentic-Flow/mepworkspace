@@ -2,10 +2,10 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffComponent } from './containers/hctakeoff/takeoff.component';
 import { SettingsService } from './services/settings.service';
-import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxColorBoxModule, DxSelectBoxModule, DxTextBoxModule, DxDropDownBoxModule, 
+  DxTreeViewModule, DxTooltipModule, DxPopupModule, DxButtonModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { MEPCanvasProvider } from '../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -18,7 +18,7 @@ import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { initialTakeoffState } from '@hcworkspace/data-models/estimate-models';
+import { initialTakeoffState, MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 
 export const takeoffRoutes: Route[] = [
   {path: '', component: TakeoffComponent, canActivate: [MepAuthGuard]}

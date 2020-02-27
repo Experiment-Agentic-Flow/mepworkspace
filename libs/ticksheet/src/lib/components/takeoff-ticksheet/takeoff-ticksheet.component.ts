@@ -29,10 +29,9 @@ import { watch } from 'rxjs-watcher';
 
 // Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
-import { CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/canvas';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel, 
-  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord } from '@hcworkspace/data-models/estimate-models';
+  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 @Component({

@@ -11,10 +11,10 @@ import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
-import { ToolsService, CanvasCommandRequest, COMMAND, CanvasObject } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AuditTrailRecord, TakeoffViewModel } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-detached-ticksheet',
