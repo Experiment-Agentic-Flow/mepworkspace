@@ -88,6 +88,7 @@ describe("Item Duplicate validations", () => {
 
   it("Test11 - Verify whether the user is able to delete the duplicated row", async () => {
     await itemsPage.clickMoreDelete(1);
+    await browser.sleep(3000);
     expect(await itemsPage.getItemRowCount()).toBe(1);
   });
 });

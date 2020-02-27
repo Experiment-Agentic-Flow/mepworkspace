@@ -13,9 +13,8 @@ describe("Item Undo validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await createNewLibraryUtil.createNewLibraryWithACostCenterAndWBS();
+    await createNewLibraryUtil.createNewLibraryWithAWBS();
     await itemsPage.addItem(0);
-    await itemsPage.clickMoreDelete(0);
   });
 
   afterAll(async () => {
@@ -23,6 +22,7 @@ describe("Item Undo validations", () => {
   });
 
   it("Test01 - Clicking UNDO button should retrieve back the deleted item", async () => {
+    await itemsPage.clickMoreDelete(0);
     await itemsPage.clickSnackBarUndoButton();
     expect(await itemsPage.getListOfItemCodes()).toContain(ItemsPageGlobals.itemCode);
   });

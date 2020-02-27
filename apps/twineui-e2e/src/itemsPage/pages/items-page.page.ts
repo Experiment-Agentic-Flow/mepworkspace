@@ -148,7 +148,8 @@ export class ItemsPage {
     });
   };
 
-  public async getMoreMenuOptions(): Promise<any> {
+  public async getMoreMenuOptions(indexNumber: number): Promise<any> {
+    await this.clickMoreButton(indexNumber);
     return await this.moreMenuOptions.getText();
   };
 
@@ -441,7 +442,6 @@ export class ItemsPage {
       await browserWaitUntilVisibilityOf(this.snackbar, ItemsPage.timeout);
       await waitForTextToBePresentInElement(this.snackbar, jsonItems.expectedText.deleteSnackBarText);
     }
-    await browser.sleep(5000);
   };
 
   public async clickMoreDuplicate(indexNumber: number) {
@@ -529,9 +529,9 @@ export class ItemsPage {
   public async getCostCategoryComboBoxValue(indexNumber: number): Promise<string[]> {
     ItemsPageGlobals.costCategoryComboboxValue = await new Array();
     const costCategory = await this.costCategoryComboboxValue.get(indexNumber).getAttribute("title");
-    await costCategory.split(',');
-    await ItemsPageGlobals.costCategoryComboboxValue.push(costCategory);
-    return ItemsPageGlobals.costCategoryComboboxValue;
+    let result  = await costCategory.split(', ');
+    ItemsPageGlobals.costCategoryComboboxValue = await result;
+    return await ItemsPageGlobals.costCategoryComboboxValue;
   };
 
   public async getWbsChipText(indexNumber: number): Promise<string> {
@@ -592,18 +592,6 @@ export class ItemsPage {
       await ItemsPageGlobals.unitsDropdownListItems.push(units.toLocaleLowerCase());
     });
     return ItemsPageGlobals.unitsDropdownListItems.sort();
-  };
-
-  public async getUnitsDropdownFilteredListItemTexts(): Promise<any> {
-    ItemsPageGlobals.unitsDropdownFilteredListItems = await new Array();
-    await this.unitsComboboxListItems.each(async (item) => {
-      await browser.actions().mouseMove(item).perform();
-      const units = await item.getText();
-      if(units.match(jsonItems.inputText.unitsValidInput)){
-        await ItemsPageGlobals.unitsDropdownFilteredListItems.push(units.toLocaleLowerCase());
-      }     
-    });
-    return ItemsPageGlobals.unitsDropdownFilteredListItems.sort();
   };
 
   public async getCostsTabFieldLabelTexts(): Promise<any> {

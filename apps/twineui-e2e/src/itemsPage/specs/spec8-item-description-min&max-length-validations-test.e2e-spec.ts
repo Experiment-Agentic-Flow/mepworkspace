@@ -10,7 +10,7 @@ const itemsPage = new ItemsPage();
 const jsonCommon = require('../../common/testData/data.json');
 const leftNavigationPage = new LeftNavigationPage();
 
-describe("Description max length validations", () => {
+describe("Description min&max length validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -34,7 +34,6 @@ describe("Description max length validations", () => {
 
   it("Test03 - Description field must accept no more than 300 characters long", async () => {
     await itemsPage.editDescription(0, jsonCommon.textInput.input400Characters);
-    // await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await itemsPage.isItemDescriptionFieldBorderBottomRed(0)).toBe(true);
   }); 
 
