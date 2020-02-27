@@ -1,6 +1,6 @@
 import { AuditTrailRecord } from "./takeoffObjects";
 import { TakeoffViewModel } from "./takeoff-model";
-import { CanvasCommand } from "@hcworkspace/canvas";
+import { CanvasCommand } from "../canvas/canvasCommand";
 
 export interface TakeoffState {
   canvasMetrics: any;
