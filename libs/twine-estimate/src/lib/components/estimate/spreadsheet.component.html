@@ -6,7 +6,7 @@
     <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" 
       (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
     </wj-menu>
-    <!--[wjContextMenu]="ctxMenu"
+    <!--
       (draggedColumn)="draggedColumn(flex, $event)"
       (draggingColumn)="draggingColumn(flex, $event)"
       (draggedRow)="draggedRow(flex, $event)"
@@ -18,7 +18,7 @@
       [autoGenerateColumns]="false"
       [allowSorting]="false"
       [showSort]="false"
-      
+      [wjContextMenu]="ctxMenu"
       (initialized)="initialize(flex)"
       >
       <wj-flex-grid-column *ngFor="let col of columns"
