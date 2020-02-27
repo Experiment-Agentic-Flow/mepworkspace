@@ -5,8 +5,6 @@ import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
 import {
   TakeoffFacade,
-  TakeoffViewModel,
-  AuditTrailRecord,
   PicklistsFacade,
   EstimatesFacade
 } from '@hcworkspace/persist';
@@ -14,19 +12,12 @@ import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
-import {
-  CanvasCommand,
-  TOOL_CATEGORY,
-  ToolsService,
-  CanvasObject,
-  CANVAS_CALLBACK,
-  COMMAND,
-  CanvasCommandRequest
-} from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
+import { AuditTrailRecord, TakeoffViewModel, CanvasCommand, TOOL_CATEGORY, CanvasObject, CANVAS_CALLBACK, COMMAND, CanvasCommandRequest } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-takeoff',

@@ -10,12 +10,11 @@ import { NxModule } from '@nrwl/nx';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
-import { closeoutQuery } from './closeout.selectors';
-import { LoadLabor, LaborLoaded } from './closeout.actions';
+import { LaborLoaded } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborPayloadModel } from './models/labor';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 interface TestSchema {
   closeouts: CloseoutState;

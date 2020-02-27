@@ -16,7 +16,7 @@ import {
 } from './picklists.actions';
 import { ItemService } from '../../item/services/item.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
+import { CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
 

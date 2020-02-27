@@ -1,11 +1,8 @@
 import { Action } from '@ngrx/store';
-import { LaborPayloadModel } from './models/labor';
-import { EquipmentPayloadModel } from './models/equipment';
-import { GeneralExpensePayloadModel } from './models/generalExpense';
-import { ContractPayloadModel, SubContractorGroup, SubContractor} from './models/subContractors';
-import { FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from './models/finalPricing';
-import { BreakdownPayloadModel, Breakdown, GlobalFactors } from './models/breakdown';
 import { LaborSection } from './closeout.reducer';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, SubContractorGroup, 
+  SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, 
+  GeneralExpensePricingModel, SubContractorsPricingModel, BreakdownPayloadModel, GlobalFactors, Breakdown } from '@hcworkspace/data-models/estimate-models';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
