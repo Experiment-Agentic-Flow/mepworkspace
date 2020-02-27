@@ -7,7 +7,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Component, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { FlatSystemsView } from '@hcworkspace/persist';
+import { FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'ng-select', template: '' })
