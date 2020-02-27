@@ -31,7 +31,6 @@ describe('Product Selector Advanced - valve category', async () => {
 
   const noSelectTextForValve = 'Select a valve to preview';
   const ariaChecked = 'aria-checked';
-  const borderRedClass = 'red-margins';
   const valveProperties = [
     'Category',
     'Manufacturer',
@@ -862,9 +861,8 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   beforeEach(async () => {
-    await page.navigateTo();
+    await page.navigateTo('pump');
     await browser.waitForAngular();
-    await browser.get(pumpUrl);
   });
 
   it('Test if pump page is running', async () => {
