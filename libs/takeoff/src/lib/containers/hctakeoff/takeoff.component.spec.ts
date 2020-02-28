@@ -37,7 +37,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
 import { initialTakeoffState, IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, 

@@ -183,7 +183,7 @@ export class TakeoffEffects {
         }
 
         return this.takeoffService.saveTakeoffRecords(objectToSave).pipe(
-          tap(_ => this.logsFacade.saveLogSuccess('Takeoff Saved.', 'success')),
+          tap(_ => this.logsFacade.saveLog('Takeoff Saved.', 'success')),
           map(data => {
             return new NewRunEnded(data, true, nextRun);
           })
