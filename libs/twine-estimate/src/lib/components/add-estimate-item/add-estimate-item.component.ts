@@ -326,6 +326,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      if(this.selectedIndexes.length === 0)
+            this.onRowSelection(item, event);
       this.addItemToTakeOff(this.selectedIndexes);
     }
 
