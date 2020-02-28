@@ -4,7 +4,8 @@ export async function waitForTextToBePresentInElement(ele, txt) {
   try {
     const EC = protractor.ExpectedConditions;
     await browser.wait(EC.textToBePresentInElementValue(ele, txt), 30000);
-  } catch (error) {
+  }
+  catch (error) {
 
   }
 };

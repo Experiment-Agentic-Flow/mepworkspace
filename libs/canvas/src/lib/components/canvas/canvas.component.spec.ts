@@ -1,13 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CanvasComponent } from './canvas.component';
-import {
-  MEPCanvasProvider,
-  IMEPCanvas,
-  MEPCanvas
-} from '../../interfaces/IMEPCanvas';
-import { CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '../../models/canvasCommand';
-
+import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 
 describe('CanvasComponent', () => {
   let component: CanvasComponent;

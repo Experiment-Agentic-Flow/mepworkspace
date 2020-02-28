@@ -7,13 +7,10 @@ import {
   OnChanges,
   SimpleChange,
   ViewChild,
-  ElementRef,
   ChangeDetectionStrategy
 } from '@angular/core';
-import { AuditTrailRecord, TakeoffPartView, FlatSystemsView, RunIncludes } from '@hcworkspace/persist';
-import { Guid } from 'guid-typescript';
 import DataSource from 'devextreme/data/data_source';
-import { NgSelectComponent } from '@ng-select/ng-select';
+import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-add-takeoff',

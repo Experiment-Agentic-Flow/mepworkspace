@@ -1,7 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
-import { PicklistsFacade, NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/persist';
+import { PicklistsFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
+import { NewJobItemViewModel, NewJobItemViewModelCopy } from '@hcworkspace/data-models/estimate-models';
 
 
 @Component({

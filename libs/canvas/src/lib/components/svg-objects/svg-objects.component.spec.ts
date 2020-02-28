@@ -1,14 +1,12 @@
-
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SvgObjectsComponent } from './svg-objects.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '../../services/tools.service';
-import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '../../models/canvasCommand';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;

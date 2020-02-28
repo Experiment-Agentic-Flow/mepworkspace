@@ -9,7 +9,7 @@
           </div>
         </div>
         <!-- CL & WBS DropDown Row -->
-        <div class="row pb-3" (click)="clearSelection()">
+        <div class="row pb-3 align-items-center" (click)="clearSelection()">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
             <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
@@ -20,20 +20,43 @@
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">
-            <bs-combo-box [id]="'addEstimateItemWbsHierarchies'" [inheritBackground]="true" [itemsSource]="wbsTypes"
-              [selectedValue]="selectedWbsTypeId" (onItem)="estimateWbsChanged($event)" height="24px" width="100%"
-              menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'"
-              iconColor="#8C8B96" itemFontSize="12px" iconSize="24px" isCssNoBorder="true">
+            <bs-combo-box *ngIf="wbsTypes?.length > 0 else noWbs" [id]="'addEstimateItemWbsHierarchies'"
+              [inheritBackground]="true" [itemsSource]="wbsTypes" [selectedValue]="selectedWbsTypeId"
+              (onItem)="estimateWbsChanged($event)" height="24px" width="100%" menuWidth="auto" menuHeight="auto"
+              fontIcon="true" fontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" itemFontSize="12px"
+              iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
+            <ng-template #noWbs>
+              <div class="row">
+                <div class="col pt-1">
+                  <span>No WBS available</span>
+                </div>
+              </div>
+            </ng-template>
           </div>
         </div>
         <!-- CL & WBS Column -->
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6 h-100 wbs-item-row" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-              <hcworkspace-estimate-wbs-item-container [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
+              <hcworkspace-estimate-wbs-item-container *ngIf="wbses?.length > 0; else noWbses" [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
               </hcworkspace-estimate-wbs-item-container>
             </div>
+            <ng-template #noWbses>
+              <div id="no-wbs-items-selected" class="card h-100 mw-100">
+                <div class="row h-100" style="margin: 75px; align-items: center;">
+                  <div class="col-auto" id="no-wbs-items-selected-icon">
+                    <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
+                      inline="true"></mat-icon>
+                  </div>
+                  <div id="no-wbs-items-selected-text" class="col m-2">
+                    <div class="row">
+                      <div class="nocl-item-text" style="font-size: 20px">{{tl('noItemsAvailable')}}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
           </div>
           <div class="col-6 h-100 pl-3">
             <div *ngIf="selectedCostLibraryItems?.length > 0" id="estimate-cl-item-card"

@@ -45,11 +45,15 @@ export class SpreadsheetComponent {
       this.flexGrid.columnFooters.rows.beginUpdate();
       this.flexGrid.columnFooters.rows.clear();
 
-      const item = new EstimateItem();
+      // This doesn't work since it's not the same type of EI
+      // For possible solution, see https://www.grapecity.com/forums/wijmo/grid-footer-for-the-total-
       // TODO: LOC
-      item.ItemDescription = "Total";
+      //const item = {description: "Total", estimateTotal: 0};
+      const item = {ItemDescription: "Total", TakeoffQuantity: 1} as EstimateItem;
       const row = new Row(item);
       this.flexGrid.columnFooters.rows.push(row);
+      //Hm, doesn't work; see how to use another grid/control to do it
+      //this.flexGrid.columnFooters.setCellData(0, 'TakeoffQuantity', 'Estimate Total');
 
       this.flexGrid.columnFooters.rows.endUpdate();
     }
@@ -69,6 +73,12 @@ export class SpreadsheetComponent {
         throw "Missing InsertColumnMenuComponent named 'insertColumnMenu'";
     this.insertColumnMenu.spreadsheetComponent = this;*/
     this.menu.createItems();
+
+    // TODO: Remove when done
+    // Add row w/o using dialog
+    if (!this.data || this.data.length == 0) {
+      this.data = [{ItemDescription: "Item 1", TakeoffQuantity: 1, Unit: "sqft", LaborHours: 5.95, MaterialPrice: 1.45} as EstimateItem];
+    }
   }
 
   get menuItems(): Array<ContextMenuCommand> {
@@ -94,13 +104,46 @@ export class SpreadsheetComponent {
     this._viewState.initialize(this._gridWrapper);
 
     this.columns = [
-      {header: "Item Description", binding: "ItemDescription", hovering: false},
-      {header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false},
-      {header: "Unit", binding: "Unit", hovering: false},
-      {header: "Labor Hours", binding: "LaborHours", hovering: false},
-      {header: "Labor Total", binding: "LaborTotal", hovering: false},
-      {header: "Material Price", binding: "MaterialPrice", hovering: false},
-      {header: "Material Total", binding: "MaterialTotal", hovering: false}
+      {
+        header: "Item Description", binding: "ItemDescription", hovering: false, width: "20*", 
+        footer : 
+        { 
+          type: 'single', 
+          value: 
+          {
+            text: 'Total', 
+            style: 
+            {
+              'font-size': '18px', 'line-height': '24px'
+            }
+          }
+        }
+      },
+      {
+        header: "Takeoff Quantity", binding: "TakeoffQuantity", hovering: false, width: "10*", 
+        footer: { type: 'empty'}
+      },
+      // TODO: Load/update and format values
+      {
+        header: "Unit", binding: "Unit", hovering: false, width: "10*", 
+        footer: { type: "pair", label: "Estimate Total", value: {text: "$0", style: {color: '#5E9331'}}}
+      },
+      {
+        header: "Labor Hours", binding: "LaborHours", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Unit Cost", value: {text: "$0/sqft"}}
+      },
+      {
+        header: "Labor Total", binding: "LaborTotal", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Labor Hours", value: {text: "0"}}
+      },
+      {
+        header: "Material Price", binding: "MaterialPrice", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Labor Total", value: {text: "$0"}}
+      },
+      {
+        header: "Material Total", binding: "MaterialTotal", hovering: false, width: "15*", 
+        footer: { type: "pair", label: "Material Total", value: {text: "$0"}}
+      }
     ];
 
     // TODO: Copy more
@@ -110,6 +153,23 @@ export class SpreadsheetComponent {
     }*/
             
     this.menu.setupGrid(this._gridWrapper);
+  }
+
+  columnFooterHtml(fieldName: string): string {
+    let html = "";
+    switch (fieldName) {
+      case 'ItemDescription':
+        html = "Total";
+        break;
+      case 'Unit':
+        // For some reason, [innerHtml] has no effect on class and style
+        html = `<div class="grid-footer-label">Estimate Total</div><div class="grid-footer-value" style="color: #5E9331">$0</div>`;
+        break;
+        case 'LaborHours':
+          html = `<div class='grid-footer-label'>Unit Cost</div><div class='grid-footer-value'>$0/sqft</div>`;
+          break;
+    }
+    return html;
   }
 
   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
@@ -149,6 +209,19 @@ export class SpreadsheetComponent {
   }
 
   menuItemClicked(sender: Menu) {
+    console.log("menuItemClicked", sender.selectedItem.name)
     this.menu.itemClicked(sender);
+  }
+
+  onMoreClicked(event: MouseEvent) {
+    this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: false,
+      view: window,
+      button: 2,
+      buttons: 0,
+      clientX: event.x,
+      clientY: event.y
+    }));
   }
 }

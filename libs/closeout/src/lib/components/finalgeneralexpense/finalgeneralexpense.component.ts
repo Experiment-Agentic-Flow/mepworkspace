@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { GeneralExpensePricingModel } from '@hcworkspace/persist';
 import { Router } from '@angular/router';
 import { Observable } from 'rxjs';
+import { GeneralExpensePricingModel } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-finalgeneralexpense',

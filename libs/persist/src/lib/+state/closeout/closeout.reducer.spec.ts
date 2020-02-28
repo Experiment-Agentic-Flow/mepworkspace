@@ -1,6 +1,6 @@
 import { LaborLoaded } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
-import { LaborPayloadModel } from './models/labor';
+import { LaborPayloadModel } from '@hcworkspace/data-models/estimate-models';
 
 describe('Closeout Reducer', () => {
   const getCloseoutId = it => it['id'];

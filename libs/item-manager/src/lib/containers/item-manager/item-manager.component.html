@@ -1,8 +1,27 @@
-<div class="item-manager">
+<div class="item-manager" (click)="resetActiveElement()">
 
   <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
-    <button class="btn btn-primary add-new-button"> {{ t('addNew') }} </button>
+
+    <div class="dropdown" id="itemMgrAddNewDropDown">
+      <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
+        {{ t('addNew') }}
+      </button>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" routerLink="/itemmanager">Folder</a>
+        <a class="dropdown-item" routerLink="/itemmanager">Item List</a>
+        <!-- leaving this for eventual accubid/import menu items -->
+        <!-- <div class="dropdown-divider"></div> -->
+        <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
+        <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
+      </div>
+    </div>
+
     <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
+
+    <div class="button-container" *ngIf="activeElement">
+      <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
+      <button class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
+    </div>
   </div>
 
   <div class="item-manager-content">
@@ -10,7 +29,7 @@
       <mep-navigation-sidebar></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-navigation-pane></itemmanager-navigation-pane>
+      <itemmanager-content-pane [folders]="folders" [itemLists]="itemLists" (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"></itemmanager-content-pane>
     </div>
   </div>
   
