@@ -1351,6 +1351,9 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should update the newTakeoff if addNewTakeoffSizeChanged is executed', () => {
+      const picklistsFacade = TestBed.get(PicklistsFacade);
+      picklistsFacade.selectedTakeoffItem$ = of(<any>{});
+
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.ngOnInit();
