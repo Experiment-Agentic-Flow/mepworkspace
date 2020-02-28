@@ -9,6 +9,7 @@ import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 const jsonCommon = require('../../common/testData/data.json');
 
 const itemsPage = new ItemsPage();
+const jsonClCreation = require('../../costLibraryCreationWizard/testData/data.json');
 const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
@@ -146,6 +147,11 @@ export class CostLibraryCreationPage {
     await this.getCostLibraryName();
   };
 
+  public async enterCostCentername(): Promise<void> {
+    await this.costCenterInputText.clear();
+    await this.costCenterInputText.sendKeys(jsonClCreation.inputText.costCenterName);
+  };
+
   public async getNameErrorString(): Promise<string> {
     await this.name.click();
     return await this.nameError.getText();
@@ -199,8 +205,9 @@ export class CostLibraryCreationPage {
     }).click();
   }
 
-  public async selectDeselectAWBSChip(indexNumber: number) {
+  public async selectDeselectAWBSChip(indexNumber: number): Promise<string> {
     await this.wbschips.get(indexNumber).click();
+    return CLCreationGlobals.wbsChipText = await this.wbschips.get(indexNumber).getText();
   };
 
   public async isSelectedWBSChipBlueInColor(indexNumber: number): Promise<boolean> {
@@ -268,7 +275,6 @@ export class CostLibraryCreationPage {
     return results;
   };
 
-  //Method to select all the available WBS chips by clicking on each one of those
   public async eachAndEveryWBSChipShouldBeSelectable(): Promise<any> {
     let results
     await this.wbschips.each(async (chip) => {
@@ -394,9 +400,9 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clearCostCenterEditBar() {
-    // await this.costCenterEditBarTextInput.click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+  public async clearCostCenterEditBar(): Promise<void> {
+    await this.costCenterEditBarTextInput.click();
+
     for (let i = 101; i > 0; i--) {
       await this.costCenterInputText.sendKeys(protractor.Key.BACK_SPACE);
       await this.costCenterInputText.sendKeys(protractor.Key.DELETE);

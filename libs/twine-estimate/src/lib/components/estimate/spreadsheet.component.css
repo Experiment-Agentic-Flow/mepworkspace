@@ -1,3 +1,94 @@
+:host {
+    height: 100%
+}
+
+.analysisIndicator {
+    width: 0;
+    height: 0;
+    border-top: 5px solid red;
+    border-left: 5px solid transparent;
+    position: absolute;
+    top: 0; 
+    right: 0;
+}
+
+/* Item Level Based Styles */
+.twine-itemTextLevel0 {
+    color: #474655;
+    font-weight: 500;
+}
+
+.twine-itemTextLevel1 {
+    color: #00437b;
+    font-weight: 500;
+}
+
+.twine-itemTextLevel2 {
+    color: #197cb6;
+    font-weight: 500;
+}
+
+/* Analysis */
+.twine-analysisPopup {
+    float: right; 
+    background-color: #ffffff; 
+    box-shadow: #cccccc 0 2px 3px; 
+    border: 1px solid #cfcfd6; 
+    border-radius: 1px 1px 2px 2px; 
+    color: #343545; 
+    font-size: 14px; 
+    padding: 6px 10px;
+}
+
+.twine-analysisPopup-description {
+    height: 19px; 
+    font-family: 'Open Sans'; 
+    font-weight: 400; 
+    font-size: 14px; 
+    color: #343545;
+}
+
+.twine-analysisPopup-field {
+    height: 19px;
+     font-family: 'Open Sans'; 
+     font-weight: 400; 
+     font-size: 12px; 
+     color: #7b7a86;
+}
+
+.twine-analysisPopup-values {
+    height: 19px; 
+    font-family: 'Open Sans'; 
+    font-weight: 500; 
+    font-size: 12px; 
+    color: #c81922;
+}
+
+.twine-row-isSelected {
+    background-color: rgba(0,95,158,1);
+    color: #FFF;
+}
+
+.twine-column-isSelected {
+    background-color: rgba(0,95,158,1);
+    color: #FFF;
+}
+
+/* These 2 are for context menu */
+.wj-dropdown-panel {
+    background-color: white; 
+    box-shadow: 0 2px 10px 0 rgba(54,53,69,0.2);
+    border-radius: 0;
+}
+
+.wj-listbox-item {
+    padding: 8px 15px;
+    /* Can't use height and line-height */
+	color: #363545;
+	font-family: "Open Sans";
+	font-size: 13px;
+}
+
 /* Column header */
 .headerText {
 	font-family: "Open Sans";
@@ -8,6 +99,33 @@
     text-align: center; 
     white-space: normal;
     word-wrap: break-word;
+}
+
+/* Style for current and inserting columns */
+.currentHeader {
+    background-color: rgba(0,95,158,0.7);
+    /* Uncomment if used */
+    /*border: 2px solid #005F9E;*/
+    box-sizing: border-box;
+    color: white;
+}
+
+.currentCell, .currentFooter {
+    background-color: rgba(0,95,158,0.25);
+}
+
+.currentCell {
+    /* For empty span; adjust when font changes */
+    height: 23px;
+}
+
+.currentFooter {
+    height: 30px;
+}
+
+/* Needed for column header template in above */
+.wj-colheaders .wj-header {
+    padding: 0;
 }
 
 /* TODO: Use BaseDropdown.css */
@@ -36,4 +154,69 @@
 
 ::ng-deep .more-icon-disabled svg g use {
     fill: currentColor;
+}
+
+/* Copied from grid.common.css */
+/* Wijmo Grid Cell Content Adjustments */
+.grid-cellContent {
+    height: 100%;
+    padding: 3px;
+    /* Keep everything withing the cell or the rows/columns can grow infinitely */
+    box-sizing: border-box;
+}
+
+.grid-cellValue {
+    /* Nothing special here... yet.  Just used for finding the element. */
+}
+
+.grid-footerCellContent {
+    /* totals footer on grid, this probably needs restyling... 
+    border-top: solid;
+    border-top-width: thin;
+    border-top-color: gray;*/
+    height: 40px;
+    /*padding: 6px 3px 3px 3px;*/
+    box-sizing: border-box;
+    /* Mockup's doesn't match w/ grid's background */
+    /*background-color: #F9F9F9;*/
+}
+
+.grid-centerContent {
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    height: 100%;
+    width: 100%; 
+}
+
+.grid-centerContentVertical {
+    display: flex; 
+    align-items: center; 
+    height: 100%;
+    width: 100%; 
+}
+
+/* control color and width of the hidden column indicator */
+/* NOTE: no element uses this directly, we just read the ccs programattically when we need this info.  We only use style, color, and width for now */
+.grid-colheader-hidden {
+    border-left-width: 1px;
+    border-right-width: 2px;
+    border-left-color: #005F9E;
+    border-right-color: #005F9E;
+    border-left-style: solid;
+    border-right-style: solid;
+}
+
+.grid-footer-label, .grid-footer-value {
+    font-size: 14px;
+    line-height: 19px;
+}
+
+.grid-footer-label {    
+    color: #AEAEB6;
+}
+
+.grid-footer-value {
+    font-weight: 600;
+    color: #5E5E5E;
 }

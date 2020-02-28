@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StateService, LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
-import { EstimatesFacade, Catalog } from '@hcworkspace/persist';
+import { EstimatesFacade } from '@hcworkspace/persist';
 import { SummaryFacade } from '@hcworkspace/summary';
 import { map } from 'rxjs/operators';
 import { PricedItem } from 'libs/summary/src/lib/models/priced-item.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsStateService extends StateService {
