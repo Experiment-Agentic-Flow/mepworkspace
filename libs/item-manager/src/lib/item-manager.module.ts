@@ -28,7 +28,7 @@ import { NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
     NgbModalModule
   ],
   providers: [ItemManagerFacade],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ModalAddNewComponent]
   entryComponents: [ModalAddNewComponent],
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ModalAddNewComponent]
 })
 export class ItemManagerModule {}
