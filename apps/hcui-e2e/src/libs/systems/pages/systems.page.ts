@@ -1,6 +1,7 @@
-import { browser, by, ElementFinder } from "protractor";
+import { browser, by, ElementFinder, ElementArrayFinder } from "protractor";
 import { browserWaitUntilElementIsClickable, browserWaitUntilVisibilityOf, browserWaitUntilUrlIs, browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { AssignSchedulePanePage } from "./assign-schedule-items-pane.page";
+import { all } from "q";
 
 export enum ItemLists {
     CopperTypeL955Solder = "Copper, Type L, 95/5 Solder",
@@ -47,8 +48,32 @@ export class SystemsPage {
     allItemListOptions = this.itemListDropDownList.all(by.css('[class^="dx-item dx-list-item"]'));
     selectSystemsText = browser.element(by.id('txtSystemPicklists'));
 
-    getRequiredSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
-    getRequiredSavedSystem(systemName): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
+    getRequiredSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.system-select-name', '' + systemName)) }
+    getRequiredSavedSystem(systemName: string): ElementFinder { return browser.element(by.cssContainingText('.static-estimate-name', ' ' + systemName)); }
+
+    async getResuireedSystemForScheduleItems(systemName: string): Promise<ElementFinder> {
+        return await this.allSystemsToAssignScheduleItem.filter(async (systems)=>{
+            const system = await systems.getText();
+            return system.includes(systemName);
+        }).first();
+    }
+
+    async getAllScheduleItemsAssignedToSystem(systemName: string): Promise<ElementArrayFinder> {
+        const requiredSystem = await this.getResuireedSystemForScheduleItems(systemName);
+        return await requiredSystem.element(by.tagName('mep-system-update')).element(by.css('div[class="read-only-view"]')).all(by.css('div[class="schedule-items-display"]')).last().all(by.css('div[class="material-element"]'));
+    }
+
+    async getScheduleItemNumberInAssignedSystem(systemName: string, scheduleItem: string): Promise<number> {
+        const scheduleItems: string[] = [];
+
+        const allScheduleItemsAssignedToASystem = await this.getAllScheduleItemsAssignedToSystem(systemName);
+        for(let i=0; i<=allScheduleItemsAssignedToASystem.length-1; i++){
+            const scheduleItemName = await allScheduleItemsAssignedToASystem[i].getText();
+            scheduleItems.push(scheduleItemName);
+        }
+
+        return scheduleItems.indexOf(scheduleItem);
+    }
 
     async deleteScheduleList(scheduleNumber: number): Promise<void> {
         await this.allScheduleItemsAvailableForEdit.get(scheduleNumber).element(by.css('button[class="material-remove"]')).click();
@@ -73,10 +98,8 @@ export class SystemsPage {
     async clickSystemToAddScheduleItem(systemName: string, allItemsSelected: boolean = false): Promise<void> {
         const assignScheduleItemsPanePage = new AssignSchedulePanePage();
         
-        await this.allSystemsToAssignScheduleItem.filter(async (systems)=>{
-            const system = await systems.getText();
-            return system.includes(systemName);
-        }).first().element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="click-drag-area"]')).click();
+        const requiredSystem = await this.getResuireedSystemForScheduleItems(systemName);
+        await requiredSystem.element(by.tagName('mep-system-update')).element(by.css('div[class="drag-drop-accept"]')).element(by.css('div[class^="click-drag-area"]')).click();
 
         if(allItemsSelected === true){
             await browserWaitUntilInvisibilityOf(assignScheduleItemsPanePage.assignSchedulePane, 120000);

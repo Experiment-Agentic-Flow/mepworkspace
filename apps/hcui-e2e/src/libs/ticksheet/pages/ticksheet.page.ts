@@ -51,9 +51,6 @@ export class TicksheetPage {
 
   itemsTable = browser.element(by.id('ticksheetGridView')).element(by.css('[class^="dx-datagrid-rowsview dx-datagrid-nowrap "]')).element(by.tagName('table')).element(by.tagName('tbody'));
   allRowsInTicksheetGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
-  firstItemRowInTable = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]')).first();
-  allColumnsInADataRow = this.firstItemRowInTable.all(by.tagName("td"));
-  quantityColumnInDataRow = this.allColumnsInADataRow.get(3).element(by.css('[class^="quantity"]'));
 
   itemDescriptionDropDownList = browser.element(by.id('ticksheetGridView')).element(by.css('ng-dropdown-panel[class="ng-dropdown-panel ticksheetItemSelect ng-select-bottom"]')).element(by.css('[class^="ng-dropdown-panel-items"]')).all(by.tagName('div')).get(1);
   itemDescriptionOptions = this.itemDescriptionDropDownList.all(by.css('div[class^="ng-option ng-option"]'));
@@ -66,8 +63,8 @@ export class TicksheetPage {
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-  deleteTakeoffItemImage = this.allColumnsInADataRow.get(8).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.allColumnsInADataRow.get(8).element(by.css('i[class^="fas fa-check"]'));
+  deleteTakeoffItemImage = this.getGridCell(8, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
+  checkButtonToAcceptTakeoffItem = this.getGridCell(8, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
@@ -95,8 +92,8 @@ export class TicksheetPage {
     }
   }
 
-  getAllColumnsInADataRow(): ElementArrayFinder {
-    return this.firstItemRowInTable.all(by.tagName("td"));
+  getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
+    return this.getRowInTicksheetGrid(rowNumber).all(by.tagName("td"));
   }
 
   async getAllItemsInDropDownList(): Promise<string[]> {
@@ -167,9 +164,9 @@ export class TicksheetPage {
     await browserWaitUntilElementIsClickable(this.startTakeoffButton, 120000);
   }
 
-  async getAllValuesForATakeoffItem(): Promise<string[]> {
+  async getAllValuesForATakeoffItem(rowNumber: number = 0): Promise<string[]> {
     const allColumnValues: string[] = [];
-    const allColumns = await this.getAllColumnsInADataRow();
+    const allColumns = await this.getAllColumnsInADataRow(rowNumber);
     for (let columnIndex = 0; columnIndex <= allColumns.length - 2; columnIndex++) {
       const columnValue = await allColumns[columnIndex].getText();
       allColumnValues.push(columnValue);
