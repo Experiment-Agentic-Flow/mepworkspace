@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { CanvasCommand, TOOL_TYPE, COMMAND, KEY_BINDING_ACTION, TOOL_CATEGORY, CanvasCommandRequest} from '../models/canvasCommand';
 import { Guid } from 'guid-typescript';
-import { CANVAS_OBJECT_GROUP_TYPE, CANVAS_OBJECT_TYPE } from '../interfaces/canvasObjects';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
+import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY, 
+  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
 
@@ -194,7 +194,7 @@ export class ToolsService {
       // View Tools
       {
         // Select Mode (default)
-        id: '0',
+        id: 'canvasToolSelect',
         type: TOOL_TYPE.mode,
         command: COMMAND.changeMode,
         category: TOOL_CATEGORY.modes,
@@ -211,7 +211,7 @@ export class ToolsService {
       },
       {
         // Pan Mode
-        id: '2',
+        id: 'canvasToolPan',
         type: TOOL_TYPE.toggle,
         command: COMMAND.toggleMode,
         category: TOOL_CATEGORY.views,
@@ -235,7 +235,7 @@ export class ToolsService {
       },
       {
         // Zoom In
-        id: '3',
+        id: 'canvasToolZoomIn',
         type: TOOL_TYPE.simple,
         command: COMMAND.changeZoom,
         category: TOOL_CATEGORY.views,
@@ -252,7 +252,7 @@ export class ToolsService {
       },
       {
         // Zoom Out
-        id: '4',
+        id: 'canvasToolZoomOut',
         type: TOOL_TYPE.simple,
         command: COMMAND.changeZoom,
         category: TOOL_CATEGORY.views,
@@ -269,7 +269,7 @@ export class ToolsService {
       },
       {
         // Zoom Actual Size
-        id: '5',
+        id: 'canvasToolZoomActualSize',
         type: TOOL_TYPE.simple,
         command: COMMAND.changeZoom,
         category: TOOL_CATEGORY.modes,
@@ -360,7 +360,7 @@ export class ToolsService {
       // },
       {
         // Rectangle Annotation Tool
-        id: '11',
+        id: 'canvasToolRectangle',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
@@ -376,7 +376,7 @@ export class ToolsService {
       },
       {
         // Circle Annotation Tool
-        id: '12',
+        id: 'canvasToolCircle',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
@@ -392,7 +392,7 @@ export class ToolsService {
       },
       {
         // Arrow Annotation Tool
-        id: '13',
+        id: 'canvasToolArrow',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
@@ -408,7 +408,7 @@ export class ToolsService {
       },
       {
         // Note Annotation Tool
-        id: '14',
+        id: 'canvasToolNote',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
@@ -424,7 +424,7 @@ export class ToolsService {
       },
       {
         // Highlighter Annotation Tool
-        id: '15',
+        id: 'canvasToolHighlighter',
         type: TOOL_TYPE.annotation,
         command: COMMAND.drawAnnotation,
         category: TOOL_CATEGORY.annotations,
@@ -486,7 +486,7 @@ export class ToolsService {
       // },
       {
         // Show/Hide Annotations
-        id: '18',
+        id: 'canvasToolToggleAnnotations',
         type: TOOL_TYPE.toggle,
         command: COMMAND.toggleAnnotations,
         category: TOOL_CATEGORY.modes,

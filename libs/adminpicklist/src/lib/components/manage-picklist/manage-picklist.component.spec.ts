@@ -8,9 +8,8 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Discriminator } from '../../model/discriminator.model';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, PickListViewModelClass, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PickListViewModelClass, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 describe('ManagePicklistComponent', () => {
   let subject: ManagePicklistComponent;

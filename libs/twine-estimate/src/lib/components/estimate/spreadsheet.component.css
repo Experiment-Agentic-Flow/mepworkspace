@@ -170,13 +170,15 @@
 }
 
 .grid-footerCellContent {
-    /* totals footer on grid, this probably needs restyling... */
+    /* totals footer on grid, this probably needs restyling... 
     border-top: solid;
     border-top-width: thin;
-    border-top-color: gray;
-    height: 100%;
-    padding: 6px 3px 3px 3px;
+    border-top-color: gray;*/
+    height: 40px;
+    /*padding: 6px 3px 3px 3px;*/
     box-sizing: border-box;
+    /* Mockup's doesn't match w/ grid's background */
+    /*background-color: #F9F9F9;*/
 }
 
 .grid-centerContent {
@@ -203,4 +205,18 @@
     border-right-color: #005F9E;
     border-left-style: solid;
     border-right-style: solid;
+}
+
+.grid-footer-label, .grid-footer-value {
+    font-size: 14px;
+    line-height: 19px;
+}
+
+.grid-footer-label {    
+    color: #AEAEB6;
+}
+
+.grid-footer-value {
+    font-weight: 600;
+    color: #5E5E5E;
 }
