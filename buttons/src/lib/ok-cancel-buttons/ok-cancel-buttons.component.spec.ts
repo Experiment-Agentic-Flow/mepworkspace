@@ -54,7 +54,7 @@ describe('OkCancelButtonsComponent', () => {
 
     expect(
       window[component.boundObjectName].boundMethodNamePrimaryButton
-    ).toHaveBeenCalledTimes(1);
+    ).toHaveBeenCalledTimes(4);
   });
 
   it('secondaryBoundMethod', () => {
