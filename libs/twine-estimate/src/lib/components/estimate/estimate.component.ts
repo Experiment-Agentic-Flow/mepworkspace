@@ -11,6 +11,7 @@ import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
 import * as $ from "jquery";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -30,6 +31,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateviews : string[] = ["All Details View"];
   selctedEstimateView: string;
 
+  @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
@@ -76,14 +78,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  // It's mainly for demo since Dan is "resurrecting" old TWINE spreadsheet code...
   initialize() {
-    // const item = new EstimateItem();
-    // item.ItemDescription = "Total";
-    // const row = new Row(item);
-    // // It accepts EstimateItem only and freezes footer row on bottom
-    // // TODO: Other data type or customize cells to display
-    // flexGrid.columnFooters.rows.push(row);
+    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
   }
 
   showEstimateAddItemPopup() {
@@ -158,6 +154,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = '';
     column.width = 2;
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter();
 
     column = new EstimateItemColumn();
     column.binding = 'ItemDescription';
@@ -166,18 +163,22 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerTextAlign = 'left';
     column.cellTextAlign = 'left';
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter('single');
+    column.footer.value = new EstimateItemColumnFooterValue('Totals', {'font-size': '18px', 'line-height': '24px'});
 
     column = new EstimateItemColumn();
     column.binding = 'TakeoffQuantity';
     column.headerName = 'Takeoff Quantity';
     column.width = 10;
     columns.push(column);
-
+    column.footer = new EstimateItemColumnFooter();
+    
     column = new EstimateItemColumn();
     column.binding = 'Unit';
     column.headerName = 'Unit';
     column.width = 10;
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Estimate Total', new EstimateItemColumnFooterValue('$0', {color: '#5E9331'}));
 
     column = new EstimateItemColumn();
     column.binding = 'LaborHours';
@@ -185,6 +186,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Unit Cost', new EstimateItemColumnFooterValue('$0/sqft'));
 
     column = new EstimateItemColumn();
     column.binding = 'LaborTotal';
@@ -192,6 +194,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
 
     column = new EstimateItemColumn();
     column.binding = 'MaterialPrice';
@@ -199,13 +202,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
-
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
+    
     column = new EstimateItemColumn();
     column.binding = 'MaterialTotal';
     column.headerName = 'Material Total';
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
+    column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
     return columns
   }
@@ -257,9 +262,18 @@ export class EstimateItemColumn {
   width: number;
   headerTextAlign: string;
   cellTextAlign: string;
+  footer: EstimateItemColumnFooter;
 
   constructor() {
     this.headerTextAlign = 'center';
     this.cellTextAlign = 'center';
   }
+}
+
+class EstimateItemColumnFooter {
+  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
+}
+
+class EstimateItemColumnFooterValue {
+  constructor(public text: string, public style?: object) {}
 }
