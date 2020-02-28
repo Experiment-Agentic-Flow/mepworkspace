@@ -1,81 +1,46 @@
-
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, throwError } from 'rxjs';
+import { Observable, throwError, combineLatest } from 'rxjs';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { AuthFacade } from '../../+state/authenticate/auth.facade';
-import { watch } from 'rxjs-watcher';
-import { TrimbleLicense } from '@hcworkspace/meplicense';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class HttpinterceptService implements HttpInterceptor {
+  private headers = {};
 
-
-    token: string;
-    license: TrimbleLicense;
-
-    constructor(private router: Router, private licenseFacade: LicenseFacade, private authFacade: AuthFacade,
-        private logsFacade: LogsFacade) {
-
-        this.authFacade.token$.pipe(
-        ).subscribe(data => {
-            this.token = data;
-        });
-
-        this.licenseFacade.license$.pipe(
-        ).subscribe(data => {
-            this.license = data;
-        })
-    }
-
-    intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-
-        let finalRequest = request;
-
-        if (this.license && this.token) {
-
-            finalRequest = request.clone({
-                setHeaders: {
-                    'Authorization': this.token,
-                    'x-licenseid': this.license.id
-                },
-            });
-
+  constructor(private router: Router, private licenseFacade: LicenseFacade, private authFacade: AuthFacade, private logsFacade: LogsFacade) {
+    combineLatest(this.authFacade.token$, this.licenseFacade.license$).pipe(
+      map(([token, license]) => {
+        // Spread operator will only deconstruct where the condition is met
+        const headers = {
+          ...(token) && { Authorization: token },
+          ...(license) && { ['x-licenseid']: license.id }
         }
-        else if (this.token) {
-            finalRequest = request.clone({
-                setHeaders: {
-                    'Authorization': this.token
-                },
-            });
+        return headers;
+      })
+    ).subscribe(headers => {
+      this.headers = headers
+    });
+  }
 
+  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    const finalRequest = request.clone({ setHeaders: this.headers });
+
+    return next.handle(finalRequest).pipe(
+      catchError(err => {
+        if (err instanceof HttpErrorResponse && err.status === 401) {
+          this.router.navigate(['login']);
         }
-
-        return next.handle(finalRequest).pipe(
-
-            catchError(err => {
-
-                let errorMessage = '';
-                if (err.error instanceof ErrorEvent) {
-                    // client-side error
-                    errorMessage = `Error: ${err.error.message}`;
-                } else {
-                    // server-side error
-                    errorMessage = `Error Code: ${err.status}\nMessage: ${err.message}`;
-                }
-
-                this.logsFacade.saveLog(err.message, 'error');
-
-                if (err instanceof HttpErrorResponse && err.status === 401) {
-                    this.router.navigate(['login']);
-                }
-                return throwError(err);
-            })
-        )
-    }
+        else {
+          this.logsFacade.saveLog(err.message, 'error');
+        }
+        return throwError(err);
+      })
+    )
+  }
 }

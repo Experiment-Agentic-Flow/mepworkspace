@@ -9,7 +9,7 @@ import { of, Observable } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Component, Input } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('LaborComponent', () => {
@@ -71,7 +71,8 @@ describe('LaborComponent', () => {
         MockComponent(BreakmasterComponent)
        ],
        providers: [
-        {provide: CloseoutFacade, useFactory: () => closeoutFacadeStub}
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub }
       ],
     })
     .compileComponents();
