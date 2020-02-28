@@ -1,5 +1,3 @@
-//Method to generate dynamic input
-
 export function generateUniqueName(): string {
   const min = 65;
   const max = 90;
