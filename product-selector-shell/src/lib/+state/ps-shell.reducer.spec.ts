@@ -857,7 +857,7 @@ describe('PSShell reducer', () => {
 
     it('getTrimbleId()', () => {
       const result = PsShellReducer.getTrimbleId(StateMocks.storeState);
-      expect(result).toEqual('test');
+      expect(result).toEqual(StateMocks.storeState.TrimbleId.trimbleId);
     });
 
     it('getCategories()', () => {
