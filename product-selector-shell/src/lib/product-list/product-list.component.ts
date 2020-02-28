@@ -34,8 +34,7 @@ export class ProductListComponent implements OnInit {
     private readonly dataService: DataAccessMsdsService
   ) {}
   @ViewChild('gridContainer', { static: false }) dataGrid: DxDataGridComponent;
-  readonly valveLoadingElementNumber = 7;
-  readonly pumpLoadingElementNumber = 8;
+  readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
@@ -68,9 +67,7 @@ export class ProductListComponent implements OnInit {
     this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
 
     this.middleAditionalIndex = Math.floor(
-      (this.isPumpSelector
-        ? this.pumpLoadingElementNumber
-        : this.valveLoadingElementNumber) / 2
+      this.availableElementsDisplayedNumber / 2
     );
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
