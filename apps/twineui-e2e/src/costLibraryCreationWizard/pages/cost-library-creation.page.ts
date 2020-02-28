@@ -140,7 +140,7 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async enterCostLibraryname(name: string = generateUniqueName()) {
+  public async enterCostLibraryname(name: string = generateUniqueName(4)) {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
     await this.getCostLibraryName();
@@ -359,19 +359,19 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterTextInputBar = await this.costCenterInputText.getAttribute('title');
   };
 
-  public async addACoupleOfCCChips(newName1: string = generateUniqueName(), newName2: string = generateUniqueName()) {
+  public async addACoupleOfCCChips(newName1: string = generateUniqueName(4), newName2: string = generateUniqueName(4)) {
     await this.addNewCC(newName1);
     await this.addNewCC(newName2);
   };
 
-  public async addNewCC(newName: string = generateUniqueName()) {
+  public async addNewCC(newName: string = generateUniqueName(4)) {
     await browser.sleep(3000);
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await this.clickAddCostCenterOption();
   };
 
-  public async addNewCCUsingEnterKey(newName: string = generateUniqueName()) {
+  public async addNewCCUsingEnterKey(newName: string = generateUniqueName(4)) {
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
