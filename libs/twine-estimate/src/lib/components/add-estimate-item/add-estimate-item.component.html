@@ -39,7 +39,8 @@
         <div class="row" [style.height]="'calc(100% - 60px)'">
           <div class="col-6 h-100 wbs-item-row" (click)="clearSelection()">
             <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
-              <hcworkspace-estimate-wbs-item-container *ngIf="wbses?.length > 0; else noWbses" [wbses]="wbses" [leafWbsHierarchyId]="leafWbsHierarchyId">
+              <hcworkspace-estimate-wbs-item-container *ngIf="wbses?.length > 0; else noWbses" [wbses]="wbses"
+                [leafWbsHierarchyId]="leafWbsHierarchyId">
               </hcworkspace-estimate-wbs-item-container>
             </div>
             <ng-template #noWbses>
@@ -142,3 +143,4 @@
     </div>
   </div>
 </div>
+<hcworkspace-spinner [loading]="itemsLoaded"></hcworkspace-spinner>
