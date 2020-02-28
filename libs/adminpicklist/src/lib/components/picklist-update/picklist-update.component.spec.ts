@@ -1,4 +1,3 @@
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -8,7 +7,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
-import { MeasurementSystem, SystemOrder, PickListViewModel, ContextSetting, Hardware} from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, SystemOrder, PickListViewModel, ContextSetting, Hardware, Discriminator} from '@hcworkspace/data-models/estimate-models';
 
 describe('PicklistUpdateComponent', () => {
   let subject: PicklistUpdateComponent;

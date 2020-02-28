@@ -1,11 +1,10 @@
 
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { PersistConfig } from '../../../config/models/PersistConfig';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, 
-  FinalPricingPayloadModel, BreakdownPayloadModel } from '@hcworkspace/data-models/estimate-models';
+  FinalPricingPayloadModel, BreakdownPayloadModel, PersistConfig } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({
