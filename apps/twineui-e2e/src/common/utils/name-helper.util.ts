@@ -1,12 +1,18 @@
-export function generateUniqueName(): string {
-  const min = 65;
-  const max = 90;
+export function generateUniqueName(length: number, inputType: string = "alphabet"): string {
 
-  const a1 = Math.floor(Math.random() * (max - min + 1) + min);
-  const a2 = Math.floor(Math.random() * (max - min + 1) + min);
-  const a3 = Math.floor(Math.random() * (max - min + 1) + min);
-  const a4 = Math.floor(Math.random() * (max - min + 1) + min);
+  const alphabets = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const numbers = '0123456789';
+  const alphanumericCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-  return String.fromCharCode(a1, a2, a3, a4);
-  
+  return  generateRandomCharacters(inputType === 'alphabet' ? alphabets : (inputType === 'numeric' ? numbers : alphanumericCharacters), length);
+};
+
+function generateRandomCharacters(characters, length): string {
+  const charactersLength = characters.length;
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += characters.charAt(Math.floor(Math.random() * charactersLength));
+  };
+
+  return result.trim();
 };
