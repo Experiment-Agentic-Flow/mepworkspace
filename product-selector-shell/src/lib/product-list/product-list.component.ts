@@ -297,8 +297,7 @@ export class ProductListComponent implements OnInit {
           }
         }
 
-        // if the nex page exists and in case of edit in some situation we need
-        // to load one more page
+        // if the next page exists and in case of edit in some situation we need to load one more page
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await getParsedProducts(
             dataService,
