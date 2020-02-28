@@ -1,17 +1,16 @@
-import { Component, ViewChild, OnInit, OnDestroy } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
-import { Router, ActivatedRoute, ParamMap } from "@angular/router";
+import { ActivatedRoute, ParamMap } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
 import { switchMap, takeUntil } from "rxjs/operators";
-import { ItemDto } from "apps/twineui/src/app/dto/item";
 import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
 import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
-import { FlexGrid, Row } from "wijmo/wijmo.grid";
+import * as $ from "jquery";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -21,7 +20,7 @@ import { FlexGrid, Row } from "wijmo/wijmo.grid";
     "./estimate.component.css"
   ]
 })
-export class EstimateComponent implements OnInit, OnDestroy {
+export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimate: EstimateDto;
   //_itemCount: number = 500;
   data: EstimateItem[] = [];
@@ -65,8 +64,20 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.unsubscribe.complete();
   }
 
+  ngAfterViewChecked(){
+    let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
+
+    if(element && element.length > 0){
+      let parentElement = element[0].parentElement;
+
+      if(parentElement){
+        parentElement.remove();
+      }
+    }
+  }
+
   // It's mainly for demo since Dan is "resurrecting" old TWINE spreadsheet code...
-  initialize(flexGrid: FlexGrid) {
+  initialize() {
     // const item = new EstimateItem();
     // item.ItemDescription = "Total";
     // const row = new Row(item);
