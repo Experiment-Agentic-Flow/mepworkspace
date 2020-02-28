@@ -1,6 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, DrawingView } from '@hcworkspace/data-models/estimate-models';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
+import { Estimate, DuplicateEstimateViewModel, DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 
 export enum EstimatesActionTypes {

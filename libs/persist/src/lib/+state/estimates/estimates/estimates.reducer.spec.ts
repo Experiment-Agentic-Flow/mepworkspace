@@ -1,9 +1,8 @@
 import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, AddNewTakeoffItemToState } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
-import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];

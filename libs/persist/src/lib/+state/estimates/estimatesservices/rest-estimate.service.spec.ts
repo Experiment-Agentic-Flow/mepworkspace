@@ -8,8 +8,7 @@ import { Store } from '@ngrx/store';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, EMPTY } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
-import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;

@@ -5,8 +5,7 @@ import { map, take, switchMap } from 'rxjs/operators';
 import { PersistConfigService } from '../../../config/services/persist-config.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LicenseFacade } from '../../license/license.facade';
-import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView } from '@hcworkspace/data-models/estimate-models';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
+import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({

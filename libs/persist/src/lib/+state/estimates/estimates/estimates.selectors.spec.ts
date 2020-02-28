@@ -1,7 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { MeasurementSystem, Estimate, PhysicalDrawing, draft } from '@hcworkspace/data-models/estimate-models';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
+import { MeasurementSystem, Estimate, PhysicalDrawing, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
