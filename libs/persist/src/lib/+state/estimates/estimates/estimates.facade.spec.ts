@@ -22,9 +22,8 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
-import { UniqueTakeoffs } from '../../takeoff/models/takeoff-model';
 
 
 interface TestSchema {
