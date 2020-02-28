@@ -192,7 +192,13 @@ export class ProductListComponent implements OnInit {
       if (preselectedRowToScroll) {
         event.component.getScrollable().scrollToElement(preselectedRowToScroll);
       } else {
-        event.component.getScrollable().scrollToElement(preselectedRow);
+        const lastIndex = event.component.getDataSource().items().length - 1;
+        const lastRow = event.component.getRowElement(lastIndex);
+        if (lastRow) {
+          event.component.getScrollable().scrollToElement(lastRow);
+        } else {
+          event.component.getScrollable().scrollToElement(preselectedRow);
+        }
       }
     }, 10);
   }

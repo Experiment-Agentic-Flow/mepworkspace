@@ -454,7 +454,10 @@ export class ProductListMocks {
         getDataSource() {
           return {
             items() {
-              return [];
+              if (rowIndexByKey === 11) {
+                return [this.ballancingValve];
+              }
+              return [this.ballancingValve, this.ballancingValve];
             }
           };
         }
