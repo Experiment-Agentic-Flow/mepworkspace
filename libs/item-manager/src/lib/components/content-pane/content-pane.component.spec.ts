@@ -1,21 +1,21 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NavigationPaneComponent } from './navigation-pane.component';
+import { ContentPaneComponent } from './content-pane.component';
 
-describe('NavigationPaneComponent', () => {
-  let component: NavigationPaneComponent;
-  let fixture: ComponentFixture<NavigationPaneComponent>;
+describe('ContentPaneComponent', () => {
+  let component: ContentPaneComponent;
+  let fixture: ComponentFixture<ContentPaneComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule],
-      declarations: [ NavigationPaneComponent ]
+      declarations: [ ContentPaneComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(NavigationPaneComponent);
+    fixture = TestBed.createComponent(ContentPaneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
