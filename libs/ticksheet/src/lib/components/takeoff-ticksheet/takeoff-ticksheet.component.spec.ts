@@ -10,8 +10,7 @@ import {
   TicksheetService,
   PicklistsFacade,
   TakeoffFacade,
-  TakeoffService,
-  AuditTrailRecord
+  TakeoffService
 } from '@hcworkspace/persist';
 import { ContentDataService, ContentDataFacade } from '@hcworkspace/content-data';
 import { of } from 'rxjs';
@@ -29,7 +28,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { FeatureToggleData, FlatSystemsView, TakeoffPartView, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffPartView, Catalog, AuditTrailRecord, FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/ticksheet';
 
 @Directive({ selector: '[mepBusy]' })

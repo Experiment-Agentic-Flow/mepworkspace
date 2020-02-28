@@ -1,7 +1,7 @@
 @import '../../../../../../trimbleStyles/font.scss';
 @import '../../../../../../trimbleStyles/colors.scss';
 
-.item-manager-navigation-pane {
+.item-manager-content-pane {
   padding: 32px;
 }
 
@@ -30,6 +30,7 @@
   border: 1px solid $col_gray_2;
   border-radius: 4px;
   margin: 8px;
+  cursor: pointer;
 
   & span {
     display: flex;
@@ -73,7 +74,6 @@
   }
 }
 
-//This will change as part of HON-2795
 .list {
   width: 288px;
   height: 215px;
@@ -83,6 +83,7 @@
   border: 1px solid $col_gray_2;
   border-radius: 4px;
   margin: 8px;
+  cursor: pointer;
 
   & span {
     display: flex;
@@ -136,18 +137,14 @@
   }
 }
 
-//Change this to use .folder .active once clicking functionality is added
-.folder:hover /*.folder .active*/ {
+.folder.activeElement {
   border: 1px solid $col_trimble_yellow;
   border-radius: 4px;
   background-color: $col_yellow_pale_2;
-  cursor: pointer;
 }
 
-//Change this to use .list .active once clicking functionality is added
-.list:hover /*.list .active*/ {
+.list.activeElement {
   border: 1px solid $col_trimble_yellow;
   border-radius: 4px;
   background-color: $col_yellow_pale_2;
-  cursor: pointer;
 }
