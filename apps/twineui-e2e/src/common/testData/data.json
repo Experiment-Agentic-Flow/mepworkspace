@@ -1,26 +1,12 @@
 {
   "textInput": {
     "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
-    "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
-    "inputNumeric": "1234567890",
-    "singleChar": "C",
     "singleNumeric": "1",
     "leadingTrailingSpace": "  Twine  Est  ",
-    "input18Digits": "123456789012345678",
-    "input30Digits": "123456789012345678901234567890",
-    "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
-    "input31Characters": "abcdefghijklmnopqrstuvwxyzabcde",
-    "input35Characters": "abcdefghijklmnopqrstuvwxyzabcdefghi",
-    "input36Characters": "abcdefghijklmnopqrstuvwxyzabcdefghij",
     "delete": "delete",
     "remove": "remove",
     "decimalValue": "77.86",
-    "deleteWithLeadingTrailingSpace": "  delete  ",
-    "input100Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
-    "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
-    "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr",
-    "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
-    "input300Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn"
+    "deleteWithLeadingTrailingSpace": "  delete  "
   },
   "errorString": {
     "maxLength30char": "This field must be no more than 30 characters long",
