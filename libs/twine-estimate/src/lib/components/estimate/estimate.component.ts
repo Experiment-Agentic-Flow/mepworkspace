@@ -11,7 +11,7 @@ import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
 import * as $ from "jquery";
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
+import { FlexGrid, Row } from "wijmo/wijmo.grid";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -270,6 +270,7 @@ export class EstimateItemColumn {
   }
 }
 
+// TODO: Load/update and format values; may use estimate item or appropriate structure instead
 class EstimateItemColumnFooter {
   constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
 }
