@@ -189,17 +189,14 @@ export class ProductListComponent implements OnInit {
       const preselectedRowToScroll = event.component.getRowElement(
         editProductIndex + this.middleAditionalIndex
       );
-      if (preselectedRowToScroll) {
-        event.component.getScrollable().scrollToElement(preselectedRowToScroll);
-      } else {
+
+      let rowToScroll = preselectedRowToScroll;
+      if (!rowToScroll) {
         const lastIndex = event.component.getDataSource().items().length - 1;
         const lastRow = event.component.getRowElement(lastIndex);
-        if (lastRow) {
-          event.component.getScrollable().scrollToElement(lastRow);
-        } else {
-          event.component.getScrollable().scrollToElement(preselectedRow);
-        }
+        rowToScroll = lastRow ? lastRow : preselectedRow;
       }
+      event.component.getScrollable().scrollToElement(rowToScroll);
     }, 10);
   }
 
