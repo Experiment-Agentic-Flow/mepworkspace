@@ -357,7 +357,8 @@ describe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
       [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
       [ProductListMocks.parsedProduct, true, true, true, 4, 11, 1, 1],
-      [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1]
+      [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
     .it(
       'preselect element in Edit mode',
