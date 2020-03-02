@@ -205,6 +205,7 @@ describe('CustomerEffects', () => {
       subject.buildCompanySettings$.subscribe(d => resultData.push(d));
 
       expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${errorMessage}`, 'error');
+      expect(resultData[0] === errorMessage);
     });
   });
 

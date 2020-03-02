@@ -24,7 +24,7 @@ import { Router } from '@angular/router';
 import { RegionalSettingsService } from '../../license/services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { throwError, Observable } from 'rxjs';
-import { CompanySettings, Region, CustomerState } from 'libs/data-models/estimate-models/src';
+import { CustomerState, CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class CustomerEffects {

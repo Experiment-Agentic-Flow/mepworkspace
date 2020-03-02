@@ -45,7 +45,8 @@ export const environment = {
   unitURI: "https://stg-services.trimbleplatform.ninja/units",
   wbsURI: "https://stg-services.trimbleplatform.ninja/workbreakdowns",
   logRocketProjectId: "4ozw0m/twine-stg",
-  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings"
+  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
+  contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api"
 };
 
 ///log rocket account: twine@mxdev.pro
