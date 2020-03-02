@@ -1,21 +1,19 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
 import { PersistConfigService, EstimatesFacade, TakeoffFacade, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
-import { DomSanitizer } from '@angular/platform-browser';
-import { of } from 'rxjs';
+import { DomSanitizer, By } from '@angular/platform-browser';
+import { of, BehaviorSubject } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Component, Input, Directive } from '@angular/core';
 import { Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
-
-import * as helper from '@angular/common';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
+import { TakeoffTicksheetComponent } from '@hcworkspace/ticksheet';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
 import { TakeoffDataModel, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
@@ -47,7 +45,7 @@ class SanitizerStub {
 class ToolsStub {
   buildSimpleCommand() { };
   buildAddTakeoffCommand() { };
-  getTools (licenseType, detached) {
+  getTools(licenseType, detached) {
     let tools: Array<CanvasCommand> = [
       // View Tools
       {
@@ -84,28 +82,18 @@ class ToolsStub {
         hotkey: KEY_BINDING_ACTION.pan,
         order: 2
       }]
-      return tools;
-    }
+    return tools;
+  }
 }
 
 describe('DetachedTicksheetComponent', () => {
-  let component: DetachedTicksheetComponent;
-  let fixture: ComponentFixture<DetachedTicksheetComponent>;
   let takeoffFacadeStub: TakeoffFacade;
   let drawingFacadeStub: DrawingsFacade;
-  let estimatesFacadeStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
   let takeoffStateServiceStub: StateService;
 
-  estimatesFacadeStub = <any>{
-    selectedEstimates$: of(['123']),
-    selectedPhysicalDrawing$: of(),
-
-    get currency$() {
-      return of(null);
-    }
-  }
+  
   takeoffFacadeStub = <any>{
     loaded$: of([]),
     allTakeoff$: of([]),
@@ -116,6 +104,7 @@ describe('DetachedTicksheetComponent', () => {
     saveTakeoff(id: any, model: TakeoffDataModel) { },
     drawingSelected() { },
     unloadTakeoff() { },
+    runCancelled() {}
   }
 
   drawingFacadeStub = <any>{
@@ -135,7 +124,7 @@ describe('DetachedTicksheetComponent', () => {
     showScaleInstructions$(show: boolean) { return of({}) }
   }
 
-  picklistsStub = <any> {
+  picklistsStub = <any>{
     isCreatingJobItem$: of(),
     isGettingPricing$: of()
   };
@@ -149,6 +138,13 @@ describe('DetachedTicksheetComponent', () => {
       { path: 'summary', component: FakeComponent }
     ];
 
+    const estimatesFacadeStub = <any>{
+      selectedEstimateId$: of(),
+      selectedEstimates$: of(['123']),
+      selectedPhysicalDrawing$: of(),
+      currency$: of(null)
+    }
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -156,12 +152,13 @@ describe('DetachedTicksheetComponent', () => {
         RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule
       ],
-      declarations: [DetachedTicksheetComponent, MepDrawingSelectTestDoubleComponent,
+      declarations: [DetachedTicksheetComponent, 
+        MepDrawingSelectTestDoubleComponent,
         MepTicksheetTotalsTestDoubleComponent,
         MockComponent(TakeoffTicksheetComponent),
         FakeComponent, BusyStubDirective],
       providers: [
-        DataPersistence,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
@@ -178,143 +175,132 @@ describe('DetachedTicksheetComponent', () => {
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DetachedTicksheetComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(DetachedTicksheetComponent);
+    const subject = fixture.componentInstance;
+    expect(subject).toBeTruthy();
   });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
 
+    const fixture = TestBed.createComponent(DetachedTicksheetComponent);
+    const subject = fixture.componentInstance;
+
     const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
-    component.activeDrawing = { id: 'id', name: 'drawing-a' };
+    subject.activeDrawing = { id: 'id', name: 'drawing-a' };
 
-    component.onTicksheetDataEvent({takeoff: {id:'takeoffid'}});
+    subject.onTicksheetDataEvent({ takeoff: { id: 'takeoffid' } });
     expect(saveSpy.calls.argsFor(0)[0].secondaryPayload.drawingName).toEqual('drawing-a');
   });
 
-  xdescribe('Ngoninit streamDrawingSelected', () => {
+  describe('Load takeoff', () => {
 
-    it('should call takeoffFacade.loadAll with the selected Digital drawing id if one exists ', () => {
+    it('should reload take off for the selected digital drawing', fakeAsync(() => {
       const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.runCancelled = ()=>{}
+      const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
-
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingFacade.selectedDrawing$ = of(<any>{id: 'digital-drawing'});
-
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedPhysicalDrawing$ = of(<any>{id: 'physical-drawing'});
-
-      component.ngOnInit();
-
-      expect(loadAllSpy).toHaveBeenCalledWith('digital-drawing');
-    });
-
-    it('should call takeoffFacade.loadAll with the selected Physical drawing id if one exists and there are no digital drawings ', () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
-
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingFacade.selectedDrawing$ = of(null);
-
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-      estimatesFacade.selectedPhysicalDrawing$ = of(<any>{id: 'physical-drawing'});
-      fixture.detectChanges();
-
-      component.ngOnInit();
-
-      expect(loadAllSpy).toHaveBeenCalledWith('physical-drawing');
-    });
-
-    it('should call takeoffFacade.unloadTakoff if there are no drawings associated with the estimate ', () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
-      const unloadTakeoffSpy = spyOn(takeoffFacade, 'unloadTakeoff');
-
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingFacade.selectedDrawing$ = of(null);
 
       const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
       estimatesFacade.selectedPhysicalDrawing$ = of(null);
-      fixture.detectChanges();
+      estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
-      component.ngOnInit();
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = new BehaviorSubject(null);
 
-      expect(unloadTakeoffSpy).toHaveBeenCalled();
-    });
+      const fixture = TestBed.createComponent(DetachedTicksheetComponent);
+      const subject = fixture.componentInstance;
 
+      subject.ngOnInit();
+
+      (drawingFacade.selectedDrawing$ as BehaviorSubject<any>).next({id: 'digital-drawing'});
+      tick(100);
+      expect(unloadSpy).toHaveBeenCalled()
+      expect(loadAllSpy).toHaveBeenCalledWith('digital-drawing');
+    }));
+
+    it('should reload take off for the selected physical drawing', fakeAsync(() => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.runCancelled = ()=>{}
+      const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
+
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedPhysicalDrawing$ = new BehaviorSubject(null);
+      estimatesFacade.selectedEstimateId$ = of('estimate-id');
+
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(null); 
+
+      const fixture = TestBed.createComponent(DetachedTicksheetComponent);
+      const subject = fixture.componentInstance;
+
+      subject.ngOnInit();
+
+      (estimatesFacade.selectedPhysicalDrawing$ as BehaviorSubject<any>).next({id: 'physical-drawing'});
+      tick(100);
+
+      expect(unloadSpy).toHaveBeenCalled();
+      expect(loadAllSpy).toHaveBeenCalledWith('physical-drawing');
+    }));
+
+    it('should reload take off for the estimate when "No Drawing" is selected', fakeAsync(() => {
+      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      takeoffFacade.runCancelled = ()=>{}
+      const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
+
+      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      estimatesFacade.selectedPhysicalDrawing$ = of(null)
+      estimatesFacade.selectedEstimateId$ = of('estimate-id');
+
+      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      drawingFacade.selectedDrawing$ = of(null);
+
+      const fixture = TestBed.createComponent(DetachedTicksheetComponent);
+      const subject = fixture.componentInstance;
+
+      subject.ngOnInit();
+      tick(100);
+
+      expect(unloadSpy).toHaveBeenCalled();
+      expect(loadAllSpy).toHaveBeenCalledWith('estimate-id');
+    }));
   });
 
+  it('should display the USD currency symbol when the currency has been defined as US Dollars', () => {
 
+    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    estimatesFacade.currency$ = of(Currency.USD);
 
-  it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-    const expectedCurrency = Currency.USD;
-    const expectedCurrencySymbol = '$';
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
-
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
-
-    fixture = TestBed.createComponent(DetachedTicksheetComponent);
-    component = fixture.componentInstance;
+    const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     fixture.detectChanges();
 
-    expect(component.currency$).toBeDefined;
+    const takeoffTicksheetStub: TakeoffTicksheetComponent = fixture.debugElement
+    .query(By.directive(TakeoffTicksheetComponent)).injector.get(TakeoffTicksheetComponent);
 
     const emits = [];
-    component.currency$.subscribe(data => {
-      emits.push(data);
-    });
+    takeoffTicksheetStub.currencySymbol$.subscribe(symbol => emits.push(symbol));
 
-    expect(emits.length).toBe(1);
-    expect(expectedCurrency).toEqual(emits[0]);
-
-    expect(component.currencySymbol$).toBeDefined;
-    const emitsSymbol = [];
-    component.currencySymbol$.subscribe(data => {
-      emitsSymbol.push(data);
-    });
-
-    expect(emitsSymbol.length).toBe(1);
-    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    expect(emits[0]).toEqual('$');
   });
 
-  it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-    const expectedCurrency = Currency.GBP;
-    const expectedCurrencySymbol = '£';
-    const getCurrentSymbolSpy = jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+  it('should display the GBP currency symbol when the currency has been defined as GBP', () => {
 
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    spyOnProperty(helper, 'getCurrencySymbol').and.returnValue(getCurrentSymbolSpy);
-
-    fixture = TestBed.createComponent(DetachedTicksheetComponent);
-    component = fixture.componentInstance;
+    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    estimatesFacade.currency$ = of(Currency.GBP);
+    const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     fixture.detectChanges();
 
-    expect(component.currency$).toBeDefined;
+    const takeoffTicksheetStub: TakeoffTicksheetComponent = fixture.debugElement
+    .query(By.directive(TakeoffTicksheetComponent)).injector.get(TakeoffTicksheetComponent);
 
     const emits = [];
-    component.currency$.subscribe(data => {
-      emits.push(data);
-    });
+    takeoffTicksheetStub.currencySymbol$.subscribe(symbol => emits.push(symbol));
 
-    expect(emits.length).toBe(1);
-    expect(expectedCurrency).toEqual(emits[0]);
-
-    expect(component.currencySymbol$).toBeDefined;
-    const emitsSymbol = [];
-    component.currencySymbol$.subscribe(data => {
-      emitsSymbol.push(data);
-    });
-
-    expect(emitsSymbol.length).toBe(1);
-    expect(expectedCurrencySymbol).toEqual(emitsSymbol[0]);
-    expect(helper.getCurrencySymbol).toHaveBeenCalled();
+    expect(emits[0]).toEqual('£');
   });
 });

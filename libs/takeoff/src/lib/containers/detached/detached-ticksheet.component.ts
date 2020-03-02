@@ -5,14 +5,14 @@ import {
   PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, map, take } from 'rxjs/operators';
+import { takeWhile, map, take, filter, tap, delay, takeUntil, distinct } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { TicksheetService } from '@hcworkspace/ticksheet';
 import { ToolsService } from '@hcworkspace/canvas';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, merge, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
@@ -44,8 +44,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   takeoffDeleting$ = this.takeoffFacade.takeoffDeleting$;
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
-  selectedEstimateId = "";
-  currency$ = this.estimatesFacade.currency$;
+  selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -68,14 +67,13 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
           drawingsFacade.clearSelectedDrawing();
           return selectedPhysicalDrawing;
         }
-
         return selectedDrawing;
       })
     );
   }
 
   ngOnInit() {
-    this.currencySymbol$ = this.currency$.pipe(
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       take(1),
       map(data => {
         return getCurrencySymbol(data.toString(), 'narrow');
@@ -94,31 +92,27 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   }
 
   private streamDrawingSelected() {
+    const deactivate$ = this.estimatesFacade.selectedEstimateId$.pipe(filter(selectedId => !selectedId));
+    
     combineLatest([
-      this.drawingsFacade.selectedDrawing$,
-      this.estimatesFacade.selectedPhysicalDrawing$,
+      merge(this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$),
       this.estimatesFacade.selectedEstimateId$
     ])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([selectedDrawing, selectedPhysicalDrawing, selectedEstimateId]) => {
-        if (selectedPhysicalDrawing) {
-          this.activeDrawing = selectedPhysicalDrawing;
+      .pipe(
+        // When the user logs out the root state is wiped which will result in all source observables emitting null.
+        // The problem lies in that one of the source observables will emit this null state first, causing combineLatest to execute and use the
+        // latest values from the other two, of which neither will have emitted the null state at that point, resulting in a race condition.
+        // The delay is to allow for all source obserables to catch up and emit the null state. We can then deactivate the stream using the takeUntil operator below.
+        delay(20),
+        takeUntil(deactivate$),
+        takeWhile(() => this.alive),
+        distinct(),
+        map(([selectedDrawing, selectedEstimateId]) => selectedDrawing || { id: selectedEstimateId, name: 'No Drawing' })
+      )
+      .subscribe(activeDrawing => {
+          this.activeDrawing = activeDrawing;
           this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
-        } else if (selectedDrawing) {
-          this.activeDrawing = selectedDrawing;
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedDrawing.id);
-        } else {
-          //Choose No drawing
-          this.selectedEstimateId = selectedEstimateId;
-          this.activeDrawing = {
-            id: selectedEstimateId,
-            name: 'No Drawing'
-          };
-          this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(selectedEstimateId);
-        }
+          this.takeoffFacade.loadAll(activeDrawing.id);
       });
   }
 
