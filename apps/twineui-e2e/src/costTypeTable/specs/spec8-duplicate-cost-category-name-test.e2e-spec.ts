@@ -27,7 +27,7 @@ describe("Duplicate cost category name validations", () => {
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - Make sure that the duplicate WBS name error message is not displayed until the user tabs out of the name field after entering duplicate name", async () => {
+  it("Test01 - Make sure that the duplicate cost category name error message is not displayed until the user tabs out of the name field after entering duplicate name", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(CostTypeTableGlobals.existingCostCategoryName);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });

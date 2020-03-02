@@ -104,7 +104,7 @@ exports.config = {
         // './src/**/specs/spec7-cost-category-name-allowed-characters-test.e2e-spec.ts',
         // './src/**/specs/spec8-duplicate-cost-category-name-test.e2e-spec.ts',
         // './src/**/specs/spec9-validate-cost-type-dropdown-test.e2e-spec.ts',
-        // './src/**/specs/spec10-cost-category-more-menu-test.e2e-spec.ts', /////
+         './src/**/specs/spec10-cost-category-more-menu-test.e2e-spec.ts', /////
         // './src/**/specs/spec11-delete-cost-category-test.e2e-spec.ts',
         // './src/**/specs/spec12-duplicate-cost-category-test.e2e-spec.ts',
         //  './src/**/specs/spec13-user-cant-change-ct-referenced-by-cl-item-test.e2e-spec.ts',
@@ -113,23 +113,24 @@ exports.config = {
         // './src/**/specs/spec16-validate-ct-change-after-remove-and-deleting-cl-item-test.e2e-spec.ts',
         // './src/**/specs/spec17-validate-cc-name-by-giving-previously-deleted-cc-name-test.e2e-spec.ts',
         // './src/**/specs/spec18-user-not-allowed-to-replace-existing-cc-name-test.e2e-spec.ts'
-        './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
-        './src/**/specs/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec5-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
-        './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
-        './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
-        './src/**/spec3-blank-estimate-name-test.e2e-spec.ts',
-        './src/**/spec4-estimate-name-min&max-length-test.e2e-spec.ts',
-        './src/**/spec5-estimate-name-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/spec6-duplicate-estimate-name-validations-test.e2e-spec.ts',
-        "./src/**/spec7-blank-project-size-test.e2e-spec.ts",
-        "./src/**/spec8-estimate-project-size-min&max-length-test.e2e-spec.ts",
-        "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
-        "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts"
+
+        // './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
+        // './src/**/specs/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/spec5-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        // // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
+        // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
+        // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
+        // './src/**/spec3-blank-estimate-name-test.e2e-spec.ts',
+        // './src/**/spec4-estimate-name-min&max-length-test.e2e-spec.ts',
+        // './src/**/spec5-estimate-name-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec6-duplicate-estimate-name-validations-test.e2e-spec.ts',
+        // "./src/**/spec7-blank-project-size-test.e2e-spec.ts",
+        // "./src/**/spec8-estimate-project-size-min&max-length-test.e2e-spec.ts",
+        // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
+        // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts"
     ],
 
     suites: {

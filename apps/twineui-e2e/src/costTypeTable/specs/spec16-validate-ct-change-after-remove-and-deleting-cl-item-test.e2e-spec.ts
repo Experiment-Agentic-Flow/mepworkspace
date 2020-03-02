@@ -3,15 +3,19 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
-import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util";
+import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util"; 
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 import { ItemsPage } from "../../items/pages/items.page";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 const navigateToCLUtil = new NavigateToCLUtil();
+const navigateToCTT = new NavigateToCTT();
 const itemsPage = new ItemsPage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
+
+const jsonCostTypeTableData = require('../testData/data.json');
 
 describe("Validate ct change after remove and deleting cl item", () => {
 
@@ -38,21 +42,24 @@ describe("Validate ct change after remove and deleting cl item", () => {
 
   it("Test01 - The user should be allowed to change the type of the cost category after deselecting the cost category from the CL item to which the respective cost category is associated", async () => {
     await itemsPage.clickBreadCrumb();
-    await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
+    await navigateToCTT.navigateTOCTT();
+    await this.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
   it("Test02 - The user should be allowed to change the type of the cost category after deleting a CL item to which the respective cost category is associated", async () => {
     await itemsPage.clickMoreDelete(0);
     await itemsPage.clickBreadCrumb();
-    await costTypeTablePage.navigateToCTTAndEditTheCT("Other");
+    await navigateToCTT.navigateTOCTT();
+    await this.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[4]);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
   it("Test03 - The user should be allowed to change the type of the cost category after deleting a CL which is referencing the respective cost category", async () => {
     await itemsPage.clickBreadCrumb();
     await deleteAllLibrariesUtil.deleteNewlyCreatedCL();
-    await costTypeTablePage.navigateToCTTAndEditTheCT("Labor");
+    await navigateToCTT.navigateTOCTT();
+    await this.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 

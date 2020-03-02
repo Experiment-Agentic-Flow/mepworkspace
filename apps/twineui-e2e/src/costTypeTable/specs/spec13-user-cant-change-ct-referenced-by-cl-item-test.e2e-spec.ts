@@ -7,6 +7,8 @@ const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 
+const jsonCostTypeTableData = require('../testData/data.json');
+
 describe("User cant change ct referenced by cl item", () => {
 
   beforeAll(async () => {
@@ -24,7 +26,7 @@ describe("User cant change ct referenced by cl item", () => {
   });
 
   it("Test01 - User should not be allowed to change the type which is currently being referenced by a CL item", async () => {
-    await costTypeTablePage.editExistingCostType("Labor");
+    await costTypeTablePage.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(true);
     await costTypeTablePage.clickCantChangeCostTypeModalOkButton();
   });
