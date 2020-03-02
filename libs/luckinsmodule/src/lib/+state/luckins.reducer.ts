@@ -51,6 +51,7 @@ export const luckinsReducer = createReducer(
   }))
 );
 
+//NgRx 8 syntax for creating reducers: https://ngrx.io/guide/store/reducers#creating-the-reducer-function
 export function reducer(state: LuckinsState | undefined, action: Action) {
   return luckinsReducer(state, action);
 }
