@@ -8,7 +8,7 @@ import { ClearToken } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '../../models/drawing-model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -48,6 +48,7 @@ describe('DrawingComponent', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useValue: {
           select() { return of() },
           dispatch() {}
