@@ -7,11 +7,14 @@
   width: 100%;
 
   .loading-screen-container {
-    height: 100%;
+    margin-top: 20px;
+    position: absolute;
+    height: calc(100% - 20px);
     width: 100%;
     overflow: hidden;
     background-color: $col_white;
     border: 1px solid $col_gray_1;
+    z-index: 1000;
   }
   .filter-label {
     height: 16px;
