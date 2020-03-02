@@ -55,7 +55,7 @@ subject, enforcing unuiqueness w/directive-->
     </div>
 
     <div class="vendor-info">
-      <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index;" class="single-vendor">
+      <div *ngFor="let vendor of sendQuoteModel.vendors; let i = index; trackBy:indexTracker" class="single-vendor">
         <div class="single-vendor-fields">
           <div class="field-label">Vendor {{i + 1}} Company</div>
           <input id="vendor-name-{{i}}" type="text" class="t-input" [(ngModel)]="vendor.vendorName"
