@@ -1,5 +1,5 @@
-import { PersistConfig } from "@hcworkspace/persist";
 import { environment } from "../../environments/environment";
+import { PersistConfig } from "@hcworkspace/data-models/estimate-models";
 
 
 export const persistConfig: PersistConfig = {

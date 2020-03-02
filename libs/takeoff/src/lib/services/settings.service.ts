@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 
 @Injectable({

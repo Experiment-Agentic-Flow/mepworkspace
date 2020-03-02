@@ -109,6 +109,7 @@ export class LibraryDataVM {
         return vm;
     }
 
+    // Keep them just in case
     updateItemCostTypes() {
       this.itemCostTypes = [];
 

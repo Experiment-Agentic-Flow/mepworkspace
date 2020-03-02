@@ -1,8 +1,5 @@
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { LicenseFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
-import { PersistConfig } from '@hcworkspace/persist';
 import { TestBed } from '@angular/core/testing';
-
 import { ItemService } from './item.service';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
@@ -10,6 +7,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
+import { PersistConfig, Discriminator, SeedSystemPayload, ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 const config: PersistConfig = <any>{};
 
@@ -373,6 +371,154 @@ describe('ItemService', () => {
 
       const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
       expect(handleErrorSpy).toHaveBeenCalledWith(`save estimate systems setup failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('discardDirtyPicklists', () => {
+    it('should call discardDirtyPicklists and httpClient get with correct URL and UK discriminator.', () => {
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const discriminator = Discriminator.UK;
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+
+      let data: SeedSystemPayload;
+      service.publishPicklists(discriminator).subscribe(result => data = result);
+
+      const resultToReturn = <any>{
+        systems: [],
+        picklists: []
+      };
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/publishseed/' + discriminator);
+      testRequest.flush(resultToReturn);
+
+      expect(data).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/publishseed/' + discriminator);
+    });
+
+    it('should call discardDirtyPicklists and httpClient get with correct URL and US discriminator.', () => {
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const discriminator = Discriminator.US;
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+
+      let data: SeedSystemPayload;
+      service.publishPicklists(discriminator).subscribe(result => data = result);
+
+      const resultToReturn = <any>{
+        systems: [],
+        picklists: []
+      };
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/publishseed/' + discriminator);
+      testRequest.flush(resultToReturn);
+
+      expect(data).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/publishseed/' + discriminator);
+    });
+
+    it('should catchError when the httpClient get throws an error for discardDirtyPicklists()', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+      const estimateRequestUri = config.systemURI + '/publishseed/' + Discriminator.US;
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      service.publishPicklists(Discriminator.US).subscribe();
+
+      const testRequest = httpTestingController.expectOne(estimateRequestUri);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(estimateRequestUri);
+
+      const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`publishPicklists failed: ${expectedError}`, 'error');
+    });
+  });
+
+  describe('publishPicklists', () => {
+    it('should call publishPicklists and httpClient get with correct URL, UK discriminator and ContextSetting.Seed.', () => {
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const discriminator = Discriminator.UK;
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+
+      let data: SeedSystemPayload;
+      service.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe(result => data = result);
+
+      const resultToReturn = <any>{
+        systems: [],
+        picklists: []
+      };
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/discarddirty/' + ContextSetting.Seed + '/' + discriminator);
+      testRequest.flush(resultToReturn);
+
+      expect(data).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/discarddirty/' + ContextSetting.Seed + '/' + discriminator);
+    });
+
+    it('should call publishPicklists and httpClient get with correct URL, US discriminator and ContextSetting.Seed.', () => {
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      const discriminator = Discriminator.US;
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+
+      let data: SeedSystemPayload;
+      service.discardDirtyPicklists(ContextSetting.Seed, discriminator).subscribe(result => data = result);
+
+      const resultToReturn = <any>{
+        systems: [],
+        picklists: []
+      };
+
+      const testRequest = httpTestingController.expectOne(config.systemURI + '/discarddirty/' + ContextSetting.Seed + '/' + discriminator);
+      testRequest.flush(resultToReturn);
+
+      expect(data).toEqual(resultToReturn);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.systemURI + '/discarddirty/' + ContextSetting.Seed + '/' + discriminator);
+    });
+
+    it('should catchError when the httpClient get throws an error for publishPicklists()', () => {
+      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const service: ItemService = TestBed.get(ItemService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      config.systemURI = 'https://dev-estimateserviceTest/picklist/v2';
+      const estimateRequestUri = config.systemURI + '/discarddirty/' + ContextSetting.Seed + '/' + Discriminator.US;
+      const handleErrorSpy = spyOn(logsFacade, 'saveLog');
+
+      service.discardDirtyPicklists(ContextSetting.Seed, Discriminator.US).subscribe();
+
+      const testRequest = httpTestingController.expectOne(estimateRequestUri);
+
+      const message = 'Internal Server Error';
+      const code: number = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(estimateRequestUri);
+
+      const expectedError = `Http failure response for ${estimateRequestUri}: ${code} ${message}`;
+      expect(handleErrorSpy).toHaveBeenCalledWith(`discardDirtyPicklists failed: ${expectedError}`, 'error');
     });
   });
 });
