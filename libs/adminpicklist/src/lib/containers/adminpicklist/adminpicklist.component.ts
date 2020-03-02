@@ -1,10 +1,11 @@
 import { LogsFacade } from '@hcworkspace/logger';
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Fitting, FittingDetail, ItemService, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/persist';
+import { ItemService,  } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { confirm, custom } from 'devextreme/ui/dialog';
+import { custom } from 'devextreme/ui/dialog';
+import { Fitting, FittingDetail, PickListViewModel, Hardware, SystemViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-adminpicklist',

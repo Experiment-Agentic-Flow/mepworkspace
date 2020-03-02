@@ -1,29 +1,75 @@
 <!-- class="flexColumnContainer" -->
-<div #root>
+<div #root class="col">
+  twine-spreadsheet
   <div>
-    TODO: Put Context menu here
-    <!-- Context menu
-    [itemsSource]="menuItems" (itemClicked)="menuItemClicked(ctxMenu)" (initialized)="menuInit(ctxMenu)"
-    <wj-menu #ctxMenu [hidden]="true" [displayMemberPath]="'header'">
-    </wj-menu> -->
-  </div>
-  <div>
-    TODO: Put wj-flex-grid here
+    <!-- Context menu -->
+    <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'" 
+      (initialized)="menuInit(ctxMenu)" (itemClicked)="menuItemClicked(ctxMenu)">
+    </wj-menu>
     <!--
       (draggedColumn)="draggedColumn(flex, $event)"
       (draggingColumn)="draggingColumn(flex, $event)"
       (draggedRow)="draggedRow(flex, $event)"
       (draggingRow)="draggingRow(flex, $event)"
       (droppingRowColumn)="droppingRowOrColumn(flex, $event)"
-      size-to-parent
+      size-to-parent-->
     <wj-flex-grid #flex
-      style="z-index: 1"
-      [wjContextMenu]="ctxMenu"
+      style="z-index: 1; width: 1300px"
       [autoGenerateColumns]="false"
       [allowSorting]="false"
       [showSort]="false"
+      [wjContextMenu]="ctxMenu"
       (initialized)="initialize(flex)"
       >
-    </wj-flex-grid>-->
+      <wj-flex-grid-column *ngFor="let col of columns"
+        [header]="col.header" allowSorting="true" [width]="col.width">
+
+        <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'" let-cell="cell">
+          <div class="grid-centerContent headerText centerVertical" id="col-{{col.binding}}"
+            (mouseenter)="onMouseEnterColumnHeader(col.binding)" (mouseleave)="onMouseLeaveColumnHeader(col.binding)">
+            <!--[ngClass]="{'currentHeader': isColumnCurrentOrInserting(cell.col), 'twine-column-selected' : cell.col.isSelected}"-->
+            <div [innerHtml]="cell ? cell.col.header : ''"></div>
+            <!--<div *ngIf="cell && cell.col.currentSort">
+                <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '+'">arrow_drop_up</i>
+                <i class="material-icons grid-colheader-arrow" *ngIf="cell && cell.col.currentSort === '-'">arrow_drop_down</i>
+            </div>-->
+            <div style="width: 26px; float: right" (click)="onMoreClicked($event)">
+              <mat-icon *ngIf="isHovering(col.binding)" style="cursor: pointer;" [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell">
+          <div class="grid-cellContent useEllipses"
+               style="position: relative">
+               <!--[ngClass]="{'currentCell': isColumnCurrentOrInserting(cell.col)}"-->
+            <span class="grid-cellValue" [innerHtml]="bindingResolver(item, col.binding)">
+              <!-- | formatGridValue:col:cell.row-->
+            </span>
+            <!--<div class="analysisIndicator" *ngIf="shouldShowAnalysisIndicator(item, col)" (mouseenter)="showAnalysisPopup($event, item, col)"></div>-->
+          </div>
+        </ng-template>
+        
+        <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+          <!-- [innerHtml]="columnFooterHtml(col.binding)"-->
+          <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
+            <!-- Footer types: pair, single, and empty -->
+            <ng-container [ngSwitch]="col.footer.type">
+              <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
+                <span [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</span>
+              </div>
+              <ng-container *ngSwitchCase="'pair'">
+                <div class="grid-footer-label">{{col.footer.label}}</div>
+                <div class="grid-footer-value" [ngStyle]="col.footer.value.style">{{col.footer.value.text}}</div>
+              </ng-container>
+            </ng-container>
+              <!--[ngClass]="{'currentFooter': isColumnCurrentOrInserting(cell.col)}"
+            <span class="grid-cellValue" [innerHtml]="bindingResolver(item, col.binding)">
+              | formatGridValue:col:cell.row
+            </span>-->
+          </div>
+        </ng-template>
+      </wj-flex-grid-column>
+    </wj-flex-grid>
   </div>
 </div>

@@ -1,8 +1,9 @@
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { map } from "rxjs/operators";
-import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade, PhysicalDrawing, Estimate } from "@hcworkspace/persist";
+import { EstimatesFacade, AuthFacade, TakeoffService, LicenseFacade} from "@hcworkspace/persist";
 import { StateService } from "@hcworkspace/drawings";
+import { PhysicalDrawing, Estimate } from "@hcworkspace/data-models/estimate-models";
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
@@ -39,8 +40,8 @@ export class DrawingsStateService extends StateService {
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
-    return this.takeoffService.getAllTakeoffByDrawingId(id).pipe(
-      map(takeoff => takeoff.length < 1)
+    return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(
+      map(takeoff => takeoff.auditList.length < 1)
     );
   }
 

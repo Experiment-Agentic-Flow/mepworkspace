@@ -1,7 +1,7 @@
 <trimble-info-box data-test="price-update-information"
   *transloco="let t; read:'summary.priceUpdate'"
   [visible]="(isPriceUpdateAvailable$ | async)"
-  [boxType]="(priceUpdateFailure$ | async) ? 'error' : 'info'"
+  [boxType]="(bdsPriceUpdateFailure$ | async) || (luckinsPriceUpdateFailure$ | async) ? 'error' : 'info'"
   [headerText]="t('pricingUpdate')">
     <div>
       <span>{{ t('itemsHaveANewPrice') }}</span><br>
@@ -14,10 +14,10 @@
           <span class="font-weight-semi-bold font-italic">{{ t('updateAvailable') }} </span>
           <span data-test="price-update-date">{{ (priceUpdateDate$ | async) | translocoDate }}</span>
         </div>
-        <div *ngIf="priceUpdateSuccess$ | async">
+        <div *ngIf="(bdsPriceUpdateSuccess$ | async) || (luckinsPriceUpdateSuccess$ | async)">
             <span data-test="price-update-success" class="font-weight-semi-bold font-italic">{{ t('upToDate') }}</span>
         </div>
-        <div *ngIf="priceUpdateFailure$ | async">
+        <div *ngIf="(bdsPriceUpdateFailure$ | async) || (luckinsPriceUpdateFailure$ | async)">
           <span data-test="price-update-failed" class="font-weight-semi-bold font-italic">{{ t('updateFailed') }}</span>
         </div>
       </div>

@@ -1,9 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
-import { PersistConfigService, EstimatesFacade, TakeoffFacade, TakeoffDataModel, PicklistsFacade, Currency, TicksheetService } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, TakeoffFacade, PicklistsFacade, TicksheetService } from '@hcworkspace/persist';
 import { DomSanitizer } from '@angular/platform-browser';
 import { of } from 'rxjs';
 import { DataPersistence } from '@nrwl/nx';
@@ -15,8 +14,11 @@ import { MockComponent } from 'ng-mocks';
 
 import * as helper from '@angular/common';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent } from '@hcworkspace/ticksheet';
-import { ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '@hcworkspace/takeoff';
+import { TakeoffDataModel, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent { }
@@ -94,6 +96,7 @@ describe('DetachedTicksheetComponent', () => {
   let estimatesFacadeStub: EstimatesFacade;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
+  let takeoffStateServiceStub: StateService;
 
   estimatesFacadeStub = <any>{
     selectedEstimates$: of(['123']),
@@ -135,7 +138,11 @@ describe('DetachedTicksheetComponent', () => {
   picklistsStub = <any> {
     isCreatingJobItem$: of(),
     isGettingPricing$: of()
-  }
+  };
+
+  takeoffStateServiceStub = <any>{
+    isUkLicense$: of(false)
+  };
 
   beforeEach(async(() => {
     const routes: Routes = [
@@ -163,7 +170,8 @@ describe('DetachedTicksheetComponent', () => {
         { provide: ToolsService, useClass: ToolsStub },
         { provide: DrawingsConfig, useValue: {} },
         { provide: TicksheetService, useFactory: () => ticksheetStub },
-        { provide: PicklistsFacade, useFactory: () => picklistsStub }
+        { provide: PicklistsFacade, useFactory: () => picklistsStub },
+        { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     })
       .compileComponents();

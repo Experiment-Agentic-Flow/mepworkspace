@@ -3,14 +3,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
+import { TwineCommonModule } from '@hcworkspace/twine-libraries';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { of } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 
-import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { TestHelper } from "../../../../../twine-libraries/src/test/TestHelper";
-import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { EstimatesComponent } from './estimates.component';
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
@@ -33,6 +33,7 @@ describe('EstimatesComponent', () => {
       declarations: [EstimatesComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
         { provide: TwinePersistConfigService, useValue:
           {

@@ -1,6 +1,7 @@
-import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-system-update',

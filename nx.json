@@ -121,6 +121,12 @@
     },
     "designsuite-libraries": {
       "tags": []
+    },
+    "estimate-models": {
+      "tags": []
+    },
+    "item-manager": {
+      "tags": []
     }
   }
 }

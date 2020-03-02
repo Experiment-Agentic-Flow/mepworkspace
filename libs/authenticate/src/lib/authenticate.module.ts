@@ -18,6 +18,7 @@ import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/per
 import { TranslocoModule } from '@ngneat/transloco';
 import { RegionSelectionComponent } from './region-selection/region-selection.component';
 import { DxiItemModule } from 'devextreme-angular/ui/nested/item-dxi';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 
 export const authenticateRoutes: Route[] = [
   { path: 'eula', component: EulaComponent }
@@ -38,7 +39,8 @@ export const authenticateRoutes: Route[] = [
     FeatureToggleModule,
     StoreModule.forFeature('auth', authreducer),
     EffectsModule.forFeature([AuthEffects]),
-    TranslocoModule
+    TranslocoModule,
+    EstimateModelsModule
   ],
   declarations: [SettingsMenuComponent, EulaComponent, McaaAuthenticationComponent, LoginComponent, RegionSelectionComponent],
   exports: [SettingsMenuComponent, EulaComponent, LoginComponent]

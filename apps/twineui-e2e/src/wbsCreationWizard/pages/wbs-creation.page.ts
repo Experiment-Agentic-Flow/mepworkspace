@@ -41,7 +41,7 @@ export class WBSCreationPage {
     await browserWaitUntilVisibilityOf(wbsItemsPage.bcrumbWBSTableName, WBSCreationPage.timeout);
   };
 
-  public async enterNewWBSName(newName: string = generateUniqueName()) {
+  public async enterNewWBSName(newName: string = generateUniqueName(4)) {
     await this.clearTheWBSName();
     await this.wbsName.sendKeys(newName);
   };
@@ -50,7 +50,7 @@ export class WBSCreationPage {
     return WBSGlobals.wbsName = await this.wbsName.getAttribute("title");
   };
 
-  public async editWBSName(newName: string = generateUniqueName()) {
+  public async editWBSName(newName: string = generateUniqueName(4)) {
     await this.enterNewWBSName(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await this.getWBSName();
