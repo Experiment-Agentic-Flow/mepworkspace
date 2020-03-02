@@ -485,9 +485,13 @@ label.quantity-label {
 }
 
 #delete-selected-row {
-  width: calc(100% - 30px);
+  width: 100%;
 }
 
 #deleteTakeoffImage {
   color: #8C8B96;
+}
+
+:host ::ng-deep dx-text-box.dx-state-focused {
+  border-bottom-width: 1px; // Fix double borders while focused
 }
