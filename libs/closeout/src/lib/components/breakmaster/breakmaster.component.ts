@@ -1,8 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { Breakdown, CloseoutFacade, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/persist';
+import { CloseoutFacade } from '@hcworkspace/persist';
 import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
+import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-breakmaster',

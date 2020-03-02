@@ -2,12 +2,12 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddTakeoffComponent } from './add-takeoff.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_MISSING_HANDLER, TranslocoMissingHandler, TranslocoConfig, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Component, Input } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
-import { FlatSystemsView } from '@hcworkspace/persist';
+import { FlatSystemsView } from '@hcworkspace/data-models/estimate-models';
 
 // tslint:disable-next-line:component-selector
 @Component({ selector: 'ng-select', template: '' })
@@ -47,6 +47,7 @@ describe('AddTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}}],
       imports: [
         HttpClientTestingModule,
         FormsModule,

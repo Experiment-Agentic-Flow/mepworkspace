@@ -1,8 +1,7 @@
-import { PicklistsFacade, PickListSetupViewModel, PickListViewModel } from '@hcworkspace/persist';
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { DxButtonComponent } from 'devextreme-angular';
+import { PicklistsFacade, PickListSetupViewModel } from '@hcworkspace/persist';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { SystemSetupViewModel } from '@hcworkspace/persist';
-import { takeWhile, map, tap, filter, switchMapTo, switchMap, distinctUntilChanged, skip, mapTo } from 'rxjs/operators';
+import { takeWhile, map, distinctUntilChanged, mapTo } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, BehaviorSubject,merge } from 'rxjs';
 import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
@@ -160,7 +159,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   removeDroppedScheduleItems() {
-    let droppedItems = this.selectedScheduleItems;
 
     
   }

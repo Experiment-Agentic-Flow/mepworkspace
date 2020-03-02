@@ -11,6 +11,8 @@
   "duplicate": "Dupliceren",
   "undo": "ONGEDAAN MAKEN",
   "retry": "OPNIEUW",
+  "settings": "Instellingen",
+  "filterIcon": "Filter",
   "add": "NL - ADD",
   "app": {
     "signOut": "Afmelden",
@@ -258,8 +260,6 @@
   "costLibrary": {
     "title": "Kostenbibliotheken",
     "addButton": "ITEM TOEVOEGEN",
-    "settings": "Instellingen",
-    "filter": "Filter",
     "noMatchesFound": "Geen overeenkomsten gevonden",
     "panelTitleWbs": "WERKVERDELINGSSTRUCTUREN (WBS)",
     "addButtonTitleWbs": "+ WBS toevoegen",
@@ -385,7 +385,8 @@
         "attributes": "nl - Attributes ({{count}})",
         "addAttribute": "nl - Add Attribute",
         "noItemsSelected": "nl - No items selected yet!",
-        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items"
+        "itemsSelectGuide": "nl - Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "nl - No items available!"
       },
       "addItems": "nl - Add Items"
     },
@@ -402,6 +403,9 @@
       "estimateName": "nl - Estimate Name",
       "projectSize": "nl - Project Size",
       "untitled": "nl - Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "nl - Provide a brief description..."
     }
   }
 }

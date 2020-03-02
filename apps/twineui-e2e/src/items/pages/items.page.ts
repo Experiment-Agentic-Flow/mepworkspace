@@ -1,17 +1,16 @@
 import { element, by, protractor, browser } from "protractor";
 import { ItemsGlobals } from "../../globals/items-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../items/testData/data.json');
 
 export class ItemsPage {
-  static timeout = 150000;
+  static timeout = 30000;
 
   gearIcon = element(by.id("settingsButton"));
-  breadcrumb = element(by.id("bcrumb0"));
   costLibraryName = element(by.id("bcrumb1"));
   addItemButton = element(by.id("add-itemButton"));
   addItemButtonText = element(by.css("button[id='add-itemButton'] > span"));
@@ -32,13 +31,11 @@ export class ItemsPage {
   snackbar = element(by.css("table[id='snackbar']"));
   snackbarText = element(by.css("tr td[class='snacktext']"));
   snackbarUndoButton = element(by.css("td span[id='snackbar-btn-txt']"));
-  costCategoryCombobox = element.all(by.css("button[id*=':costTypesButton']")); 
-  costCategoryCombobox1 = element.all(by.css("button[id='item::costTypesButton']"));
+  costCategoryCombobox = element.all(by.css("button[id*=':costTypesButton']"));
   costCategoryComboboxValue = element.all(by.css("button[id*=':costTypesButton']"));
   costCategoryComboboxList = element.all(by.css("ul[id*='costTypesList']"));
-  costCategoryDropdownListItem = element.all(by.css("span[id*='costTypesSuggestions-checkbox-label']"));
+  costCategoryDropdownListItem = element.all(by.css("span[id*='item::costTypesSuggestions-checkbox-label-']"));
   costTypeTabLabel = element.all(by.css("span[id*=':COSTLABEL']"));
-  costCategoryComboBoxText = element.all(by.css("span[class='selected-text']"));
 
 
   public async isItemRowExpanded(): Promise<boolean> {
@@ -193,13 +190,7 @@ export class ItemsPage {
     }
   };
 
-  public async clickBreadCrumb() {
-    await this.breadcrumb.click();
-    await browser.sleep(2000);
-  };
-
   public async clickAddItemButton(): Promise<void> {
-    await browser.sleep(2000);
     await this.addItemButton.click();
     await browserWaitUntilVisibilityOf(this.newItemRow, ItemsPage.timeout);
   };
@@ -209,12 +200,10 @@ export class ItemsPage {
   };
 
   public async clickItemCodeField(indexNumber: number): Promise<void> {
-    await browser.sleep(2000);
     await this.itemCodeInputText.get(indexNumber).click();
   };
 
   public async clickCostCategoryCombobox(indexNumber: number): Promise<void> {
-    await browser.sleep(5000);
     await this.costCategoryCombobox.get(indexNumber).click();
     await browserWaitUntilVisibilityOf(this.costCategoryComboboxList.get(indexNumber), ItemsPage.timeout);
   };
@@ -223,14 +212,7 @@ export class ItemsPage {
     await this.costCategoryDropdownListItem.get(indexNumber).click();
   };
 
-    // Select a cost type by its name
-    public async selectDesiredCostType(costType): Promise<void> {
-      await this.costCategoryDropdownListItem.filter(async (item) => {
-        const text = await item.getText();
-        return text === costType;
-      }).click();
-    }
-
+  
   public async isMoreMenuHavingOnHoverState(indexNumber: number): Promise<boolean> {
     let result = await this.moreMenuItems.get(indexNumber).getCssValue("background-color");
 
@@ -259,17 +241,13 @@ export class ItemsPage {
     await waitForTextToBePresentInElement(this.snackbarText, jsonItems.expectedText.duplicateSnackBarText);
   };
 
-  public async clickDuplicate(indexNumber: number): Promise<void> {
-    await this.duplicateOption.get(indexNumber).click();
-  };
-
   public async getAddItemButtonText(): Promise<string> {
     return await this.addItemButtonText.getText();
   };
 
   public async clickMoreButton(indexNumber: number): Promise<void> {
     await this.moreButton.get(indexNumber).click();
-    await browserWaitUntilVisibilityOf(this.moreMenu.get(indexNumber), ItemsPage.timeout);
+    await browserWaitUntilVisibilityOf(this.moreMenu, ItemsPage.timeout);
   };
 
   public async clickSnackBarUndoButton(): Promise<void> {
@@ -309,10 +287,6 @@ export class ItemsPage {
   public async enterNewItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
     await this.clearTheItemCodeField(indexNumber);
     await this.itemCodeInputText.sendKeys(itemCode);
-  };
-
-  public async enterItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
-    await this.itemCodeInputText.get(indexNumber).sendKeys(itemCode, protractor.Key.TAB);
   };
 
   public async clearTheDescriptionField(indexNumber: number) {
@@ -375,53 +349,12 @@ export class ItemsPage {
     })
   };
 
-  // public async getCostTypeListItems(): Promise<any> {
-  //   CostTypeTableGlobals.costTypeListItemNames = await new Array();
-  //   await this.newlyAddedCostTypeDropdownListItems.each(async (costTypeListItems) => {
-  //     await costTypeListItems.getAttribute('title').then(async (costTypeListItems) => {
-  //       await CostTypeTableGlobals.costTypeListItemNames.push(costTypeListItems);
-  //     })
-  //   })
-  //   return await CostTypeTableGlobals.costTypeListItemNames;
-  // };
-
-  public async getCostCategoryDropdownListItemTexts(): Promise<void> {
-    await browser.sleep(2000);
-    ItemsGlobals.costCategoryDropdownListItem = await new Array();
-    await this.costCategoryDropdownListItem.each(async (value) => {
-      await browser.actions().mouseMove(value).perform();
-      await value.getText().then(async (text) => {
-        await ItemsGlobals.costCategoryDropdownListItem.push(text);
-      })
-      return await ItemsGlobals.costCategoryDropdownListItem;
-    })
-  };
-
-  public async selectDesiredCostCategory(costCategory): Promise<void> {
-    await this.costCategoryDropdownListItem.filter(async (item) => {
-      const text = await item.getText();
-      return text === costCategory;
-    }).click();
-    //await waitForTextToBePresentInElement(this.snackBar, jsonCostTypeTableData.snackBarText.costCategoryAdded);
-    //await this.getCostTypeValue();
-  }
-
-  public async getCostCategoryComboBoxText(indexNumber: number): Promise<string> {
-    await browser.sleep(3000);
-    return ItemsGlobals.costTypeTabLabel = await this.costCategoryComboBoxText.get(indexNumber).getText();
-  };
-
-  public async clickCostCategoryDropdownListItemLast(): Promise<void> {
-    await browser.actions().mouseMove(this.costCategoryDropdownListItem.last());
-    await this.costCategoryDropdownListItem.last().click();
-  };
-
   // public async 
 
   // public async getCostTypeSuggestions(): Promise<any> {
 
   // }
-
+  
 
   // public async clickOnComboBoxToOpenOrCloseDropDownList(comboBox, dropDownList): void {
   //   this.clickCostCategoryField();

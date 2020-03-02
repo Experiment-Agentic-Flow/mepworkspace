@@ -1,16 +1,11 @@
 import { Injectable } from '@angular/core';
-
 import { Store } from '@ngrx/store';
-
-import { TakeoffState } from './takeoff.reducer';
 import { takeoffQuery } from './takeoff.selectors';
-import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff, NewRunStarted, NewRunEnded, NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun } from './takeoff.actions';
-import { TakeoffDeleteRequest } from './models/takeoff-delete';
-import { TakeoffViewModel } from './models/takeoff-model'
+import { LoadTakeoff, SaveTakeoff, DeleteTakeoff, UnloadTakeoff, AddTakeoffCanvasCommand, ClearTakeoffCanvasCommand, ChangeTakeoffScale, ApiErrorTakeoff,
+   NewRunCancelled, NewRunUpdated, UpdateNewRunQuantity, EndNewRun, StartNewRun, CancelNewRun } from './takeoff.actions';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { DateutilsService } from '@hcworkspace/utils-common';
-import { CanvasCommand, CanvasObject } from '@hcworkspace/canvas';
-import { AuditTrailRecord, RunIncludes } from './interfaces/takeoffObjects';
+import { TakeoffState, TakeoffViewModel, AuditTrailRecord, RunIncludes, TakeoffDeleteRequest, CanvasCommand, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -117,12 +112,12 @@ export class TakeoffFacade {
     this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
-  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[]){
-    this.store.dispatch(new NewRunUpdated(options, canvasMetrics));
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){
+    this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
   }
 
-  updateNewRunQuantity(quantity: number){
-    this.store.dispatch(new UpdateNewRunQuantity(quantity));
+  updateNewRunQuantity(quantity: number, isUkLicense: boolean){
+    this.store.dispatch(new UpdateNewRunQuantity(quantity, isUkLicense));
   }
 
   endRun(){

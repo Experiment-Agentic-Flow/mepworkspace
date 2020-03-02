@@ -5,6 +5,5 @@ export class ItemsGlobals {
   static itemRowCountAfterAdditionDeletionDuplication: number;
   static itemCode = "";
   static itemDescription = "";
-  static costTypeTabLabel = "";
-  static costCategoryDropdownListItem = new Array();
+  static costTypeTabLabel = ""
 }
