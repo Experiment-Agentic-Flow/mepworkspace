@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../../application-services/state.service';
 import { PriceUpdateStatus } from '../../../models/price-update-status.enum';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // tslint:disable-next-line: component-selector
@@ -38,6 +38,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       imports: [RouterTestingModule, DevextremeTestDoublesModule, TranslocoModule, TranslocoLocaleModule.init()],
       declarations: [ PriceUpdateInformationBoxComponent, InfoBoxTestDoubleComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: SummaryFacade, useFactory: () => ({ }) }
       ]

@@ -13,7 +13,7 @@ import { By } from '@angular/platform-browser';
 import { ManageDrawingsComponent } from '../manage-drawings/manage-drawings.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { take } from 'rxjs/operators';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -49,6 +49,7 @@ describe('DrawingSelectComponent', () => {
         BusyStubDirective,
         RouterLinkTestDoubleDirective],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         {
           provide: DrawingsFacade, useValue: {
             convertingDrawings$: of([]),
