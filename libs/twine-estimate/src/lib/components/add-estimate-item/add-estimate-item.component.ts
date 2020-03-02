@@ -344,10 +344,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       this.addItemToTakeOff(this.selectedIndexes);
     }
 
-    if (event.keyCode === Key.Up) {
+    if (event.keyCode === Key.Up || (event.shiftKey && event.keyCode===Key.Tab)) {
       if (index > 0) {
+        event.preventDefault();
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
-        if (event.shiftKey || event.ctrlKey) {
+        if ((event.shiftKey && event.keyCode!=Key.Tab) || event.ctrlKey) {
           this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
         }
         else {
@@ -361,7 +362,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.keyCode === Key.Down || event.keyCode===Key.Tab) {
+    if (event.keyCode === Key.Down || (event.keyCode===Key.Tab && !event.shiftKey)) {
       event.preventDefault();
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
