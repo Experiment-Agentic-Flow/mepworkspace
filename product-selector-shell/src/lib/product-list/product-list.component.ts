@@ -183,17 +183,32 @@ export class ProductListComponent implements OnInit {
       return;
     }
 
-    const preselectedRowToScroll = event.component.getRowElement(
+    this.scrollToCorrectPosition(
+      event.component,
+      preselectedRow,
+      editProductIndex
+    );
+  }
+
+  /**
+   * Dispatch selected element
+   */
+  private scrollToCorrectPosition(
+    component: any,
+    preselectedRow: any,
+    editProductIndex: number
+  ) {
+    const preselectedRowToScroll = component.getRowElement(
       editProductIndex + this.middleAditionalIndex
     );
 
     let rowToScroll = preselectedRowToScroll;
     if (!rowToScroll) {
-      const lastIndex = event.component.getDataSource().items().length - 1;
-      const lastRow = event.component.getRowElement(lastIndex);
+      const lastIndex = component.getDataSource().items().length - 1;
+      const lastRow = component.getRowElement(lastIndex);
       rowToScroll = lastRow ? lastRow : preselectedRow;
     }
-    event.component.getScrollable().scrollToElement(rowToScroll);
+    component.getScrollable().scrollToElement(rowToScroll);
   }
 
   /**

@@ -370,7 +370,7 @@ describe('ProductListComponent', () => {
         middleIndex: number,
         rowIndex: number,
         callDispatch: number,
-        callScrollable: number
+        callScroll: number
       ) => {
         (component as any).editProduct = editProduct;
         (component as any).validationLoadData.firstTimeEdit = firstTimeToEdit;
@@ -382,9 +382,8 @@ describe('ProductListComponent', () => {
         );
 
         spyOn(component as any, 'dispatchSelectedElement');
-        if (event && event.component) {
-          spyOn(event.component, 'getScrollable').and.callThrough();
-        }
+
+        spyOn(component as any, 'scrollToCorrectPosition').and.callThrough();
 
         component.preselectElementInEditMode(event);
 
@@ -392,9 +391,9 @@ describe('ProductListComponent', () => {
           (component as any).dispatchSelectedElement
         ).toHaveBeenCalledTimes(callDispatch);
         if (event && event.component) {
-          expect(event.component.getScrollable).toHaveBeenCalledTimes(
-            callScrollable
-          );
+          expect(
+            (component as any).scrollToCorrectPosition
+          ).toHaveBeenCalledTimes(callScroll);
         }
       }
     );
