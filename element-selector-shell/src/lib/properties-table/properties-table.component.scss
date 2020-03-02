@@ -147,10 +147,6 @@
         color: $col_white;
       }
 
-      .padding-left-9 {
-        padding-left: 9px;
-      }
-
       .soft-selection {
         &:not(.dx-state-focused) {
           background-color: $col_gray_light;
@@ -191,7 +187,7 @@
   margin-bottom: 4px;
 
   .dx-texteditor-input {
-    padding: 0px 9px;
+    padding: 0px 8px;
     min-height: 0 !important;
     width: 100% !important;
     font-size: 12px;
@@ -203,7 +199,7 @@
     &::before {
       font-family: 'Segoe UI', 'Open Sans', sans-serif;
       font-size: 12px;
-      padding: 0px 9px;
+      padding: 0px 8px;
     }
   }
 
