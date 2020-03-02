@@ -3,7 +3,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { GridRowManagerService } from 'libs/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
 
@@ -37,6 +37,7 @@ describe('GetabComponent', () => {
       declarations: [GetabComponent],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }

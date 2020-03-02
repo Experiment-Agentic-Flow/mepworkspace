@@ -3,8 +3,8 @@ import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
 import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
-import { Estimate, DuplicateEstimateViewModel } from './models/estimate';
 import { BehaviorSubject } from 'rxjs';
+import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'

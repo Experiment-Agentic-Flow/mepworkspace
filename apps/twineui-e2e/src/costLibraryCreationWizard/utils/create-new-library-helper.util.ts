@@ -52,4 +52,11 @@ export class CreateNewLibraryUtil {
     await itemsPage.clickBreadCrumb();
   };
 
+
+  public async createNewLibraryWithAWBS() {
+    await costLibraryCardsPage.clickAddCostLibraryButton();
+    await costLibraryCreationPage.enterCostLibraryname();
+    await costLibraryCreationPage.selectDeselectAWBSChip(0);
+    await costLibraryCreationPage.clickCostLibraryCreateButton();
+  };
 }

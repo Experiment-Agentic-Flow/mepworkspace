@@ -11,8 +11,10 @@
   "duplicate": "Duplicate",
   "undo": "UNDO",
   "retry": "RETRY",
+  "settings": "Settings",
+  "filterIcon": "Filter",
   "add": "ADD",
-  "app": {
+    "app": {
     "signOut": "Sign Out",
     "collapseNav": "Collapse the Navigation panel",
     "expandNav": "Expand the Navigation panel"
@@ -258,8 +260,6 @@
   "costLibrary": {
     "title": "Cost Libraries",
     "addButton": "ADD ITEM",
-    "settings": "Settings",
-    "filter": "Filter",
     "noMatchesFound": "No Matches Found",
     "panelTitleWbs": "WORK BREAKDOWN STRUCTURES",
     "addButtonTitleWbs": "+ Add WBS",
@@ -385,7 +385,8 @@
         "attributes": "Attributes ({{count}})",
         "addAttribute": "Add Attribute",
         "noItemsSelected": "No items selected yet!",
-        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items"
+        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "No items available!"
       },
       "addItems": "Add Items"
     },
@@ -402,6 +403,9 @@
       "estimateName": "Estimate Name",
       "projectSize": "Project Size",
       "untitled": "Estimate"
+    },
+    "takeOffItem":{
+      "placeHolder": "Provide a brief description..."
     }
   }
 }

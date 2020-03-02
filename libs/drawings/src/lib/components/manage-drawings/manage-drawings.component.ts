@@ -3,10 +3,9 @@ import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
 import { map, take, takeWhile, first } from 'rxjs/operators';
 import { alert } from 'devextreme/ui/dialog';
 import { Guid } from 'guid-typescript';
-
-import { PhysicalDrawing } from '@hcworkspace/persist';
 import { StateService } from '../../application-services/state.service';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-manage-drawings',

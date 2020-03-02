@@ -141,20 +141,16 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async enterCostLibraryname(name: string = generateUniqueName()) {
+  public async enterCostLibraryname(name: string = generateUniqueName(4)) {
     await this.clearCostLibraryName();
     await this.name.sendKeys(name);
     await this.getCostLibraryName();
   };
 
-  // public async enterCostLibraryname(): Promise<void> {
-  //   await this.costLibraryName.sendKeys(generateUniqueName());
-  // };
-
-  // public async enterCostCentername(): Promise<void> {
-  //   await this.costCenterTextInput.clear();
-  //   await this.costCenterTextInput.sendKeys(jsonClCreation.inputText.costCenterName);
-  // };
+  public async enterCostCentername(): Promise<void> {
+    await this.costCenterInputText.clear();
+    await this.costCenterInputText.sendKeys(jsonClCreation.inputText.costCenterName);
+  };
 
   public async getNameErrorString(): Promise<string> {
     await this.name.click();
@@ -209,8 +205,9 @@ export class CostLibraryCreationPage {
     }).click();
   }
 
-  public async selectDeselectAWBSChip(indexNumber: number) {
+  public async selectDeselectAWBSChip(indexNumber: number): Promise<string> {
     await this.wbschips.get(indexNumber).click();
+    return CLCreationGlobals.wbsChipText = await this.wbschips.get(indexNumber).getText();
   };
 
   public async isSelectedWBSChipBlueInColor(indexNumber: number): Promise<boolean> {
@@ -278,7 +275,6 @@ export class CostLibraryCreationPage {
     return results;
   };
 
-  //Method to select all the available WBS chips by clicking on each one of those
   public async eachAndEveryWBSChipShouldBeSelectable(): Promise<any> {
     let results
     await this.wbschips.each(async (chip) => {
@@ -369,19 +365,19 @@ export class CostLibraryCreationPage {
     return CLCreationGlobals.costCenterTextInputBar = await this.costCenterInputText.getAttribute('title');
   };
 
-  public async addACoupleOfCCChips(newName1: string = generateUniqueName(), newName2: string = generateUniqueName()) {
+  public async addACoupleOfCCChips(newName1: string = generateUniqueName(4), newName2: string = generateUniqueName(4)) {
     await this.addNewCC(newName1);
     await this.addNewCC(newName2);
   };
 
-  public async addNewCC(newName: string = generateUniqueName()) {
+  public async addNewCC(newName: string = generateUniqueName(4)) {
     await browser.sleep(3000);
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await this.clickAddCostCenterOption();
   };
 
-  public async addNewCCUsingEnterKey(newName: string = generateUniqueName()) {
+  public async addNewCCUsingEnterKey(newName: string = generateUniqueName(4)) {
     await this.costCenterInputText.sendKeys(newName);
     await this.getCCTextInputBar();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
@@ -404,9 +400,9 @@ export class CostLibraryCreationPage {
     };
   };
 
-  public async clearCostCenterEditBar() {
-    // await this.costCenterEditBarTextInput.click();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+  public async clearCostCenterEditBar(): Promise<void> {
+    await this.costCenterEditBarTextInput.click();
+
     for (let i = 101; i > 0; i--) {
       await this.costCenterInputText.sendKeys(protractor.Key.BACK_SPACE);
       await this.costCenterInputText.sendKeys(protractor.Key.DELETE);

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from "@angular/material/icon";
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { of } from 'rxjs';
 
@@ -48,6 +48,7 @@ describe('CreateEstimateComponent', () => {
       declarations: [CreateEstimateComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: UnitService, useFactory: () => unitServiceStub },
         { provide: EstimateService, useFactory: () => estimateServiceStub },
