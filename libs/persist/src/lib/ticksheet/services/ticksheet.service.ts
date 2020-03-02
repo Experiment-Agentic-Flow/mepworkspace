@@ -7,8 +7,7 @@ import { EstimatesFacade } from '../../+state/estimates/estimates/estimates.faca
 import { LogsFacade } from '@hcworkspace/logger';
 import { FittingDataFilter, SearchResultsViewModel, GridColumn } from '@hcworkspace/content-data';
 import { LicenseFacade } from '../../+state/license/license.facade';
-import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
-import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { FlatSystemsView, TakeoffPartView, CreateJobItemModel, CreateCustomBDItemModel, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'

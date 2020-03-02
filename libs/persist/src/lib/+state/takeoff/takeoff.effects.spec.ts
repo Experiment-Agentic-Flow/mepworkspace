@@ -10,10 +10,10 @@ import { TakeoffEffects } from './takeoff.effects';
 import { LoadTakeoff, TakeoffRecordsLoaded, NewRunUpdated, AddTakeoffCanvasCommand, NewRunEnded, SaveTakeoff, NewRunStarted, NewRunCancelled } from './takeoff.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { TakeoffService } from './services/takeoff.service';
-import { TakeoffDataModel, TakeoffView, TakeoffViewModel } from './models/takeoff-model';
 import { LogsFacade } from '@hcworkspace/logger';
-import { AuditTrailRecord } from './interfaces/takeoffObjects';
-import { CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasCommand, COMMAND, TOOL_CATEGORY, TOOL_TYPE, ToolsService } from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
+import { TakeoffDataModel, TakeoffView, TakeoffViewModel, AuditTrailRecord, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, 
+  CanvasObject, CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffEffects', () => {
   let actions: Observable<any>;

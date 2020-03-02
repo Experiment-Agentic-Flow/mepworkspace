@@ -24,13 +24,13 @@ describe("Add Estimate Item dialog persistance check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing(jsonCommon.sampleCLAndWBSes.wbses[0]);
+    // await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
+    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing(jsonCommon.sampleCLAndWBSes.wbses[0]);
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
-    await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
+    // await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
     await estimateGridPage.clickExpandCollapseIconWBSPane(4);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
     await estimateGridPage.getSelectedMinorCodeFromLeftPane();
@@ -45,7 +45,7 @@ describe("Add Estimate Item dialog persistance check", () => {
   it("Test01 - Reopening the Add Estimate Item dialog again should retain the CL selection made by the user before hitting the cancel button", async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
     await estimateGridPage.clickAddItemsButton();
-    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName);
+    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(jsonCommon.sampleCLAndWBSes.costLibrary);
   });
 
   it("Test02 - Reopening the Add Estimate Item dialog again should retain the WBS selection made by the user before hitting the cancel button", async () => {

@@ -5,12 +5,12 @@ import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Currency } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
 
+import { Currency } from '@hcworkspace/utils-common';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -45,6 +45,7 @@ describe('DupestimateComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, FeatureToggleModule],
       declarations: [DupestimateComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },

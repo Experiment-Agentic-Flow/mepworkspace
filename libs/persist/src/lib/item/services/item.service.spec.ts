@@ -1,4 +1,3 @@
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { LicenseFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { TestBed } from '@angular/core/testing';
 import { ItemService } from './item.service';
@@ -8,7 +7,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { NxModule } from '@nrwl/nx';
 import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
-import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
+import { PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 const config: PersistConfig = <any>{};
 

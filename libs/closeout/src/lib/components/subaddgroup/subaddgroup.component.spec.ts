@@ -4,7 +4,7 @@ import { ContractPayloadModel, SubContractorGroup, SubContractor } from '@hcwork
 import { SubaddgroupComponent } from './subaddgroup.component'
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
@@ -31,6 +31,7 @@ describe('SubaddgroupComponent', () => {
       declarations: [ SubaddgroupComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule ],
       providers: [ SubaddgroupComponent,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
