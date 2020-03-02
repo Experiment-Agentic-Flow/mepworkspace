@@ -48,6 +48,43 @@ describe('RegionalSettingsService', () => {
     expect(ukSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
   });
 
+  it('should throw an error if identifier is undefined for "UK" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = undefined;
+    const contractManagementEnabled = true;
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    const validateSettingsSpy = spyOn<any>(service,"validateSettings").and.callThrough();
+
+    const ukSettings = [];
+    service.buildSettings('UK').subscribe(value => {
+      ukSettings.push(value);
+
+      expect(validateSettingsSpy).toHaveBeenCalled();
+      expect(validateSettingsSpy).toThrow(new Error ("Luckins identifier is invalid!"));
+    });
+    expect(ukSettings).toEqual([]);
+  });
+
+  it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = '12333';
+    const contractManagementEnabled = undefined;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+    const validateSettingsSpy = spyOn<any>(service,"validateSettings").and.callThrough();
+
+    const ukSettings = [];
+    service.buildSettings('UK').subscribe(value => {
+      ukSettings.push(value);
+
+      expect(validateSettingsSpy).toHaveBeenCalled();
+      expect(validateSettingsSpy).toThrow(new Error ("Contract management database creation failed!"));
+    });
+    expect(ukSettings).toEqual([]);
+  });
+
   it('should return USSettings typeof object for "US" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
 
