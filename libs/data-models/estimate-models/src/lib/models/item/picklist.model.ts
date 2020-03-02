@@ -1,7 +1,7 @@
-import { Discriminator } from "@hcworkspace/adminpicklist";
 import { MeasurementSystem } from "../estimate";
 import { FittingDetail } from "./fittingDetail-model";
 import { Fitting } from "./scheduleFittings-model";
+import { Discriminator } from "../discriminator.model";
 
 export enum ContextSetting {
     Seed,           //published: not; this is the dirty copy of seed prior to publishing

@@ -1,8 +1,7 @@
 import {Component, OnInit, Input, OnChanges, Output, EventEmitter} from '@angular/core';
-import { StyleProperties, TakeoffProperties, TextProperties, CanvasObject } from '../../interfaces/canvasObjects';
 import { ToolsService } from '../../services/tools.service';
+import { StyleProperties, TakeoffProperties, TextProperties, CanvasObject, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
-import { COMMAND } from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-edit-object',

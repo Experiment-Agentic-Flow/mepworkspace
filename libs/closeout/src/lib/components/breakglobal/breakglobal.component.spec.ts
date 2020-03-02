@@ -4,7 +4,7 @@ import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/persist';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -34,6 +34,7 @@ describe('BreakglobalComponent', () => {
       declarations: [ BreakglobalComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })

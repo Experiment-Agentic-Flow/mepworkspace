@@ -1,4 +1,4 @@
-<div class="item-manager">
+<div class="item-manager" (click)="resetActiveElement()">
 
   <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
 
@@ -17,6 +17,11 @@
     </div>
 
     <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
+
+    <div class="button-container" *ngIf="activeElement">
+      <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
+      <button class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
+    </div>
   </div>
 
   <div class="item-manager-content">
@@ -24,7 +29,7 @@
       <mep-navigation-sidebar></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-navigation-pane [folders]="folders" [itemLists]="itemLists"></itemmanager-navigation-pane>
+      <itemmanager-content-pane [folders]="folders" [itemLists]="itemLists" (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"></itemmanager-content-pane>
     </div>
   </div>
   

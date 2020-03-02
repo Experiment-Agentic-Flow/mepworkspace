@@ -9,7 +9,7 @@ const dragAndDrop = require('html-dnd').code;
 export class EstimateGridPage {
   static timeout = 30000;
 
-  addItems = element(by.xpath("//span[contains(text(),'Add Items')]"));
+  addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
   addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
   addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
   addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
@@ -32,8 +32,8 @@ export class EstimateGridPage {
   wbsDropdownListItemsAddEstItemDialog = element.all(by.css("ul[id='addEstimateItemWbsHierarchiesList'] li a"));
   takeoffItemsPane = element(by.id("estimate-takeoff-items-card"));
   takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
-  takeoffItemsXIcon = element.all(by.id("takeoff-item-cancel-icon"));
-  wijimoLicenseCloseButton = element(by.xpath("/html/body/div[2]/div/div[2]/button"));
+  takeoffItemsXIcon = element.all(by.css("div[id='takeoff-item-cancel-icon'] i"));
+  wijimoLicenseCloseButton = element(by.xpath("//button[contains(text(), 'CLOSE')]"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -75,7 +75,7 @@ export class EstimateGridPage {
     else {
       return false;
     }
-  }
+  };
 
   public async getTakeoffItemsCountFromHeader(): Promise<number> {
     const text = await this.takeoffItemsTitleAddEstDialog.getText();
@@ -188,28 +188,31 @@ export class EstimateGridPage {
   }
 
   public async getSelectedMinorCodeFromLeftPane(): Promise<string> {
+    const arr = await [];
     await this.wbsNodeLeftPaneBgColor.each(async (node) => {
       const bgColor = await node.getCssValue('background-color');
       if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
         const text = await node.getText();
-        EstimateGridGlobals.selectedWBSMinor = text;
-        const result = await text.split("-");
-        EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
+        await arr.push(text);
       };
     });
+    EstimateGridGlobals.selectedWBSMinor = await arr[arr.length - 1];
+    const result = await arr[arr.length - 1].split("-");
+    EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
+    await console.log(EstimateGridGlobals.selectedWBSMinorCode);
     return await EstimateGridGlobals.selectedWBSMinorCode;
   };
 
   public async getTakeoffPaneItemCodeDesc(indexNumber: number): Promise<string> {
     const text = await this.takeoffItemsCodeDesc.get(indexNumber).getText();
-    return await text.replace(/\n/g, " ");
+    return await text.replace(/\n/g, " ").trim();
   };
 
   public async getListOfTakeOffItems(): Promise<string[]> {
     const arr = await [];
     await this.takeoffItemsCodeDesc.each(async (item) => {
       const text = await item.getText();
-      const result = await text.replace(/\n/g, " ");
+      const result = await text.replace(/\n/g, " ").trim();
       await arr.push(result)
     });
     return arr;
@@ -249,7 +252,17 @@ export class EstimateGridPage {
   };
 
   public async clickWijimoLicenseCloseButton(): Promise<void> {
-    await this.wijimoLicenseCloseButton.click();
+    try {
+
+      let result = await this.wijimoLicenseCloseButton.isDisplayed();
+
+      if (result === true) {
+        await this.wijimoLicenseCloseButton.click();
+      }
+
+    } catch (error) {
+
+    }
   };
 
 }

@@ -11,16 +11,8 @@ import {
   ElementRef,
   AfterViewInit
 } from '@angular/core';
+import { CanvasCallback, CanvasCommand, CANVAS_CALLBACK, TOOL_TYPE, COMMAND, CANVAS_CALLBACK_TYPE, MEPCanvas, IMEPCanvas } from '@hcworkspace/data-models/estimate-models';
 
-import { MEPCanvas, IMEPCanvas } from '../../interfaces/IMEPCanvas';
-import {
-  CanvasCommand,
-  CanvasCallback,
-  TOOL_TYPE,
-  COMMAND,
-  CANVAS_CALLBACK_TYPE,
-  CANVAS_CALLBACK
-} from '../../models/canvasCommand';
 
 @Component({
   selector: 'mep-canvas',

@@ -5,10 +5,9 @@ import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/persi
 import { DomSanitizer } from '@angular/platform-browser';
 import { Component, Input } from '@angular/core';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Discriminator } from '@hcworkspace/adminpicklist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
-import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
+import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
