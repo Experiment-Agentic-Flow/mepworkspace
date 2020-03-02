@@ -27,7 +27,6 @@ describe("Cost category name min length validations", () => {
 
   it("Test01 - On entering single character, Error message for minimum length has to be displayed", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(jsonCommon.textInput.singleChar);
-   // await costTypeTablePage.enterCostCategoryNameForMin(jsonCommon.textInput.singleChar);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
@@ -51,7 +50,6 @@ describe("Cost category name min length validations", () => {
 
   it("Test06 - Ensure that the min length error message is retained until the user enters the third character", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(jsonCommon.textInput.singleChar);
-   // await costTypeTablePage.enterCostCategoryNameForMin(jsonCommon.textInput.singleChar);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
@@ -75,7 +73,6 @@ describe("Cost category name min length validations", () => {
 
   it("Test11 - As soon as the user enters the third character error message displayed for minimum length has to disappear", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(jsonCommon.textInput.singleChar);
-  //  await costTypeTablePage.enterCostCategoryNameForMin(jsonCommon.textInput.singleChar);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(false);
   });

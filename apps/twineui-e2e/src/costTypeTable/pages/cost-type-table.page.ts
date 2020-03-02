@@ -26,7 +26,7 @@ const jsonItems = require('../../items/testData/data.json');
 
 export class CostTypeTablePage {
 
-  static timeout = 150000;
+  static timeout = 50000;
 
   pageTitle = element(by.id("title-header-text"));
   breadCrumb = element(by.id("bcrumb0"));
@@ -329,7 +329,7 @@ export class CostTypeTablePage {
     await this.enterCostCategoryNameForNewRow();
     await this.getCostCategoryName();
     await this.clickNewlyAddedRowCostTypeDropDown();
-    await this.selectDesiredCostType("Equipment", 1);
+    await this.selectDesiredCostType(jsonCostTypeTableData.expectedText.costTypeListItems[1], 1);
     await browserWaitUntilVisibilityOf(this.snackBar, CostTypeTablePage.timeout);
     await browser.sleep(5000);
   };
@@ -480,6 +480,11 @@ export class CostTypeTablePage {
     });
   };
 
+  public async editExistingCostType(type) {
+    this.clickExistingCostTypeDropDown();
+    this.selectDesiredCostType(type, 1);
+  }
+
   // public async methodToCreateItem(): Promise<any> {
   //   await browser.sleep(5000);
   //   await itemsPage.clickAddItemButton();
@@ -507,11 +512,6 @@ export class CostTypeTablePage {
   //   await itemsPage.enterItemCode(indexNumber);
   // }
 
-  public async editExistingCostType(type) {
-    this.clickExistingCostTypeDropDown();
-    this.selectDesiredCostType(type, 1);
-  }
-
   // public async removeTheSelectedCCFromDropdown() {
   //   await this.selectDesiredComboBoxText(CostTypeTableGlobals.costCategoryName);
   //   await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
@@ -537,11 +537,11 @@ export class CostTypeTablePage {
   //   }).click();
   // }
 
-  // public async navigateToCTTAndEditTheCT(type) {
-  //   await systemLevelTablePage.expandCostTypes();
-  //   await systemLevelTablePage.clickCostTypeTable();
-  //   await this.editExistingCostType(type);
-  // }
+  public async navigateToCTTAndEditTheCT(type) {
+    await systemLevelTablePage.expandCostTypes();
+    await systemLevelTablePage.clickCostTypeTable();
+    await this.editExistingCostType(type);
+  }
 
 
 }

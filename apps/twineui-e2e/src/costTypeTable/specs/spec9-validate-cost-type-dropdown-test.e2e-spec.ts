@@ -40,7 +40,7 @@ describe("Cost type dropdown validations", () => {
   });
 
   it("Test04 - User should be able to select a cost type", async () => {
-    await costTypeTablePage.selectDesiredCostType("Equipment", 1);
+    await costTypeTablePage.selectDesiredCostType(jsonCostTypeTableData.expectedText.costTypeListItems[1], 1);
     expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
@@ -53,7 +53,7 @@ describe("Cost type dropdown validations", () => {
   });
 
   it("Test07 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
-    await costTypeTablePage.editExistingCostType("Labor");
+    await costTypeTablePage.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 
