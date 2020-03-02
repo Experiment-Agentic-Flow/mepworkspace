@@ -563,8 +563,8 @@
       </div>
     </div>
 
-    <div *ngIf="!(ticksheetCollapsed$ | async)" class="row" style="position: absolute; bottom: 0px;">
-      <div class="row" *ngIf="enableOST">
+    <div *ngIf="!(ticksheetCollapsed$ | async)" style="position: absolute; bottom: 0px; left: 0px;">
+      <div *ngIf="enableOST">
         <button id="delete-selected-row" *ngIf="editIndex >= 0 && pendingRunTakeoffId == null" class="t-button delete-button --small" (click)="deleteSelectedRow()">
           Delete
         </button>
