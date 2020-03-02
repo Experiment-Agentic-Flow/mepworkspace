@@ -16,7 +16,7 @@
     .dx-button-content {
       padding-top: 3px;
       padding-bottom: 5px;
-      ::ng-deep .dx-button-text {
+      .dx-button-text {
         height: 16px;
         color: $col_white;
         font-family: 'Segoe UI', 'Open Sans', sans-serif;
@@ -51,7 +51,7 @@
     .dx-button-content {
       padding-top: 3px;
       padding-bottom: 5px;
-      ::ng-deep .dx-button-text {
+      .dx-button-text {
         height: 16px;
         width: 36px;
         background-color: inherit;
