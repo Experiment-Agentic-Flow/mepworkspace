@@ -198,10 +198,13 @@
     color: $col_trimble_gray;
   }
 
-  .dx-placeholder::before {
-    font-family: 'Segoe UI', 'Open Sans', sans-serif;
-    font-size: 12px;
-    padding: 0px 9px;
+  .dx-placeholder {
+    color: $col_gray_3;
+    &::before {
+      font-family: 'Segoe UI', 'Open Sans', sans-serif;
+      font-size: 12px;
+      padding: 0px 9px;
+    }
   }
 
   .dx-texteditor-buttons-container {
@@ -300,9 +303,5 @@
       text-align: center;
       line-height: 16px;
     }
-  }
-
-  ::ng-deep .dx-placeholder {
-    color: $col_gray_3;
   }
 }

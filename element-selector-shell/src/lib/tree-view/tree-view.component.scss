@@ -40,7 +40,8 @@
 
 .tree {
   height: calc(100% - 48px);
-  ::ng-deep .dx-placeholder {
+
+  ::ng-deep.dx-placeholder {
     color: $col_gray_3;
   }
 
