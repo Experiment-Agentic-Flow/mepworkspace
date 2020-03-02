@@ -348,7 +348,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.keyCode === Key.Down) {
+    if (event.keyCode === Key.Down || event.keyCode===Key.Tab) {
+      event.preventDefault();
       if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
 
@@ -463,5 +464,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   clearSelection() {
     this.selectedIndexes = [];
+    this.previouslySelected =undefined;
   }
 }
