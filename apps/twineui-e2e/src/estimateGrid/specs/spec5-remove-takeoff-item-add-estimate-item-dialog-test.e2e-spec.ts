@@ -19,7 +19,6 @@ describe("Removing a CL Item from the Takeoff Pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
@@ -42,7 +41,7 @@ describe("Removing a CL Item from the Takeoff Pane", () => {
   it("Test02 - Pressing the enter/spacebar key when the X has the tab focus should remove the respective item from Takeoff Pane", async () => {
     await estimateGridPage.dragAndDropACLItemFromTheMiddlePane(1);                               
     await estimateGridPage.clickTakeoffItemsPaneHeader();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER);
     expect(await estimateGridPage.getListOfTakeOffItems()).not.toContain(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
   });
 
@@ -53,7 +52,7 @@ describe("Removing a CL Item from the Takeoff Pane", () => {
   it("Test04 - Pressing the Delete key should remove the item from the Takeoff Pane when the respective item has the tab focus", async () => {
     await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
     await estimateGridPage.clickTakeoffItemsPaneHeader();
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.DELETE);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.TAB, protractor.Key.DELETE);
     expect(await estimateGridPage.getListOfTakeOffItems()).not.toContain(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
   });
 

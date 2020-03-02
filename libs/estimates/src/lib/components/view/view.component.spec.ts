@@ -13,7 +13,7 @@ import { MockComponent } from 'ng-mocks';
 import { DupestimateComponent } from '../dupestimate/dupestimate.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { DuplicateEstimateViewModel, EstimateViewModel, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
@@ -105,6 +105,7 @@ describe('ViewComponent', () => {
       ],
       declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective, EditEstimateStatusComponentStub],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade},
