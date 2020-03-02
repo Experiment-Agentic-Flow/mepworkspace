@@ -1,5 +1,4 @@
 import { TranslocoService } from '@ngneat/transloco';
-import { EstimatesFacade, AuthState, MeasurementSystem, EstimateViewModel, LaborUnits, Estimate, AuthFacade, LicenseFacade, Currency, CustomerFacade, draft, Region } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
@@ -7,9 +6,10 @@ import { of, combineLatest } from 'rxjs';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
-import { DateutilsService } from '@hcworkspace/utils-common';
-import { McaaAuthDetails } from '@hcworkspace/mepauthenticate';
+import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import moment = require('moment');
+import { EstimateViewModel, LaborUnits, MeasurementSystem, Estimate, Region, draft, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { EstimatesFacade, AuthFacade, LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-newestimate',
@@ -235,6 +235,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       //eliminate leading/trailing spaces
       if (this.estimateViewModel.estimateid) {
         this.estimateViewModel.estimateid = this.estimateViewModel.estimateid.trim();
+        // Convert empty string to null. Avoids dupe estimate ID bug where orig estimateid was empty string.
+        if ( this.estimateViewModel.estimateid === "" ) { this.estimateViewModel.estimateid = null; }
       }
       if (this.estimateViewModel.name) {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();

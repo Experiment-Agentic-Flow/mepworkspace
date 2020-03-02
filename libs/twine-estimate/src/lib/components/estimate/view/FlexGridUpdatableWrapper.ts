@@ -16,11 +16,11 @@ export class FlexGridUpdatableWrapper implements UpdatableGrid {
     //  (grid: FlexGrid, args: CellRangeEventArgs) => this.handleSelfSelectionChanged(grid, args));
   }
 
-  /*get grid() {
+  get grid() {
     return this._flexGrid;
   }
 
-  get columns(): Array<Column> {
+  /*get columns(): Array<Column> {
     return this._columns;
   }*/
 

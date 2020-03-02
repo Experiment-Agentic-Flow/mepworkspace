@@ -1,6 +1,6 @@
 import { EstimatesAction, EstimatesActionTypes } from './estimates.actions';
-import { Estimate } from './models/estimate';
 import {ROUTER_NAVIGATED, RouterNavigatedAction} from '@ngrx/router-store';
+import { Estimate } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Interface for the 'Estimates' data used in
@@ -96,7 +96,8 @@ export function estimatesReducer(
       state = {
         ...state,
         estimateList: [...state.estimateList, action.payload],
-        selectedId: action.payload.id
+        selectedId: action.payload.id,
+        selectedPhysicalDrawingId: null
       };
       break;
     };
@@ -104,7 +105,8 @@ export function estimatesReducer(
     case EstimatesActionTypes.EstimateSelected: {
       state = {
         ...state,
-        selectedId: action.id
+        selectedId: action.id,
+        selectedPhysicalDrawingId: null
       };
       break;
     };

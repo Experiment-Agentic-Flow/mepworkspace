@@ -1,10 +1,16 @@
-import { Component, ViewChild } from "@angular/core";
+import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
-import { Router } from "@angular/router";
-import { AppconfigFacade } from "@hcworkspace/twine-persist";
+import { ActivatedRoute, ParamMap } from "@angular/router";
+import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
+import { switchMap, takeUntil } from "rxjs/operators";
+import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
+import { Subject } from "rxjs";
+import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
+import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
+import * as $ from "jquery";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -14,24 +20,70 @@ import { AppconfigFacade } from "@hcworkspace/twine-persist";
     "./estimate.component.css"
   ]
 })
-export class EstimateComponent {
+export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimate: EstimateDto;
+  //_itemCount: number = 500;
+  data: EstimateItem[] = [];
+  private unsubscribe = new Subject<void>();
+  costTypes: EstimateCostType[] = [];
+  estimateColumns: EstimateItemColumn[] = [];
+  estimateviews : string[] = ["All Details View"];
+  selctedEstimateView: string;
 
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
-  constructor(private readonly estimateService: EstimateService, private router: Router, private appconfigFacade: AppconfigFacade) { }
+  constructor(private readonly estimateService: EstimateService,
+    private route: ActivatedRoute,
+    private appconfigFacade: AppconfigFacade,
+    private costtypefacade: CosttypesFacade) { }
 
   ngOnInit() {
-    let estimateId = this.router.url.split('/')[2];
-    this.estimateService.getById(estimateId).subscribe(
-      data => {
+    this.route.paramMap.pipe(switchMap((params: ParamMap) =>
+      this.estimateService.getById(params.get('estimateId'))))
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe(data => {
         // TODO: Restore props from customPayload
         this.estimate = data;
         this.appconfigFacade.setNavMenuExpand(false);
       },
-      error => console.log("Error getting estimate", error)
-    );
+        error => console.log("Error getting estimate", error)
+      );
+
+    this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
+      this.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
+    });
+
+    this.costtypefacade.loadAllCostTypes();
+    this.estimateColumns = this.getEstimateColumns();
+    this.selctedEstimateView = this.estimateviews[0];
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+    this.unsubscribe.complete();
+  }
+
+  ngAfterViewChecked(){
+    let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
+
+    if(element && element.length > 0){
+      let parentElement = element[0].parentElement;
+
+      if(parentElement){
+        parentElement.remove();
+      }
+    }
+  }
+
+  // It's mainly for demo since Dan is "resurrecting" old TWINE spreadsheet code...
+  initialize() {
+    // const item = new EstimateItem();
+    // item.ItemDescription = "Total";
+    // const row = new Row(item);
+    // // It accepts EstimateItem only and freezes footer row on bottom
+    // // TODO: Other data type or customize cells to display
+    // flexGrid.columnFooters.rows.push(row);
   }
 
   showEstimateAddItemPopup() {
@@ -42,11 +94,172 @@ export class EstimateComponent {
     }
   }
 
-  hideEstimateAddItemPopup() {
+  hideEstimateAddItemPopup(event: any, type: string) {
+    if (type === 'ok') {
+      let items: EstimateTakeOffItem[] = event as EstimateTakeOffItem[];
+
+      if (items && items.length > 0) {
+        let gridData = items.map(item => {
+          let estimateItem = new EstimateItem();
+          estimateItem.ItemDescription = item.description;
+          estimateItem.Unit = item.takeOffUnit;
+          estimateItem.TakeoffQuantity = 1;
+          //TODO(VJ): Below needs to be change. For initial push i am doing like this. Appropriate calculation needed.
+          //TODO(VJ): Need to consider CostCenter for calculation. Now i am summing up all costtype unitcost.
+          if (item.costs && this.costTypes && this.costTypes.length > 0) {
+            Object.keys(item.costs).forEach(cost => {
+              let costType = this.costTypes.find(ct => ct.id === item.costs[cost].costTypeId);
+              if (costType && costType.costTypeTemplate) {
+                switch (costType.costTypeTemplate.id) {
+                  case '1':
+                    estimateItem.LaborHours += item.costs[cost].unitCost;
+                    break;
+                  case '3':
+                    estimateItem.MaterialPrice += item.costs[cost].unitCost;
+                    break;
+                }
+              }
+            });
+          }
+
+          return estimateItem;
+        });
+
+        if (this.data && this.data.length > 0) {
+          this.data = [...this.data, ...gridData].map((item, index) => this.getSerialNo(item, index));
+        }
+        else {
+          this.data = [...gridData].map((item, index) => this.getSerialNo(item, index));
+        }
+      }
+    }
+
     if (this.estimateAddItemPopup) {
       this.estimateAddItemPopup.hide();
       //Dont remove commented below. Need for future use.
       //this.estimateAddItem.clear();
     }
+  }
+
+  itemsSourceChangedHandler() {
+
+  }
+
+  getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
+    estimateItem.SerialNo = index + 1;
+    return estimateItem;
+  }
+
+  getEstimateColumns(): EstimateItemColumn[] {
+    let columns: EstimateItemColumn[] = [];
+
+    let column = new EstimateItemColumn();
+    column.binding = 'SerialNo';
+    column.headerName = '';
+    column.width = 2;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'ItemDescription';
+    column.headerName = 'Item Description';
+    column.width = 18;
+    column.headerTextAlign = 'left';
+    column.cellTextAlign = 'left';
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'TakeoffQuantity';
+    column.headerName = 'Takeoff Quantity';
+    column.width = 10;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'Unit';
+    column.headerName = 'Unit';
+    column.width = 10;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'LaborHours';
+    column.headerName = 'Labor Hours';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'LaborTotal';
+    column.headerName = 'Labor Total';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'MaterialPrice';
+    column.headerName = 'Material Price';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    column = new EstimateItemColumn();
+    column.binding = 'MaterialTotal';
+    column.headerName = 'Material Total';
+    column.cellTextAlign = 'right';
+    column.width = 15;
+    columns.push(column);
+
+    return columns
+  }
+}
+
+export class EstimateItem {
+  SerialNo: number;
+  ItemDescription: string;
+  TakeoffQuantity: number = 0;
+  Unit: string;
+  LaborHours: number = 0;
+  get LaborTotal(): number {
+    return this.LaborHours * this.TakeoffQuantity
+  }
+  MaterialPrice: number = 0;
+  get MaterialTotal(): number {
+    return this.MaterialPrice * this.TakeoffQuantity
+  }
+
+  // static randomData(index: number = 1): EstimateItem {
+  //   let item = new EstimateItem();
+  //   item.ItemDescription = 'item ' + index;
+  //   item.TakeoffQuantity = Math.floor(Math.random() * 99) + 1;
+  //   item.Unit = 'sqft';
+  //   item.LaborHours = Math.floor(Math.random() * 49) + 1;
+  //   item.MaterialPrice = Math.floor(Math.random() * 9000) + 1000;
+  //   return item;
+  // }
+}
+
+export class EstimateCostType extends CostTypeDto {
+  static fromDto(costType: CostTypeDto) {
+    let estimateCostType = new EstimateCostType();
+    estimateCostType =
+    {
+      ...costType,
+      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+    }
+
+    return estimateCostType;
+  }
+
+  costTypeTemplate: CostTypeTemplate;
+}
+
+export class EstimateItemColumn {
+  headerName: string;
+  binding: string;
+  width: number;
+  headerTextAlign: string;
+  cellTextAlign: string;
+
+  constructor() {
+    this.headerTextAlign = 'center';
+    this.cellTextAlign = 'center';
   }
 }

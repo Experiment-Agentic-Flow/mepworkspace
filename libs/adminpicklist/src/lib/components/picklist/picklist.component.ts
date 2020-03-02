@@ -1,14 +1,13 @@
 import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, OnDestroy } from '@angular/core';
-import { SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, MeasurementSystem, ItemService } from '@hcworkspace/persist';
+import { ItemService } from '@hcworkspace/persist';
 import { DxFormComponent, DxButtonComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
-import { Discriminator } from '../../model/discriminator.model';
 import { StateService } from '@hcworkspace/content-data';
-
+import { MeasurementSystem, SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 class SystemData implements SystemViewModel {
   id: string;

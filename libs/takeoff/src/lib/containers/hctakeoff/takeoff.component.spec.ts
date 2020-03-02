@@ -1,9 +1,8 @@
-import { PersistConfigService, EstimatesFacade, PicklistsFacade, Currency } from '@hcworkspace/persist';
+import { PersistConfigService, EstimatesFacade, PicklistsFacade } from '@hcworkspace/persist';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
-import { CanvasModule, ToolsService, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, CANVAS_CALLBACK, KEY_BINDING_ACTION } from '@hcworkspace/canvas';
-
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -16,13 +15,12 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { IMEPCanvas, MEPCanvas } from '../../../../../canvas/src/lib/interfaces/IMEPCanvas';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import {
   TakeoffFacade
 } from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
-import { takeoffReducer, initialTakeoffState } from '@hcworkspace/persist';
+import { takeoffReducer } from '@hcworkspace/persist';
 import { TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetService } from '@hcworkspace/ticksheet';
 import { of, Observable } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
@@ -39,7 +37,11 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { MockStore } from '@ngrx/store/testing';
 import * as helper from '@angular/common';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Currency } from '@hcworkspace/utils-common';
+import { StateService } from '@hcworkspace/takeoff';
+import { initialTakeoffState, IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, 
+  KEY_BINDING_ACTION, MEPCanvas, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ template: '' })
 class FakeComponent {}
@@ -81,6 +83,7 @@ describe('TakeoffComponent', () => {
   let contentDataServiceStub: ContentDataService;
   let ticksheetStub: TicksheetService;
   let picklistsStub: PicklistsFacade;
+  let takeoffStateServiceStub: StateService;
 
 
   const mockCommand: CanvasCommand = {
@@ -312,7 +315,11 @@ describe('TakeoffComponent', () => {
     },
     getActiveLang() {},
     langChanges$: of()
-  }
+  };
+
+  takeoffStateServiceStub = <any>{
+    isUkLicense$: of(false)
+  };
 
   beforeEach(async(() => {
 
@@ -362,12 +369,8 @@ describe('TakeoffComponent', () => {
         TranslocoTestingModule
       ],
       providers: [
-       // CanvasEffects, provideMockActions(() => actions),
-      //  DataPersistence,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
-        // provideMockStore({
-        //   initialState
-        // }),
         { provide: MEPCanvas, useValue: MEPCanvasStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
@@ -379,7 +382,8 @@ describe('TakeoffComponent', () => {
         { provide: TicksheetService, useFactory: () => ticksheetStub},
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: ToolsService, useFactory: () => toolsServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     }).compileComponents();
   // store = TestBed.get(Store);
