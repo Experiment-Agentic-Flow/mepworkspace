@@ -1,10 +1,10 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { SystemSetupViewModel, PickListSetupViewModel, ContextSetting } from '@hcworkspace/persist';
+import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@ngneat/transloco';
-import { Guid } from 'guid-typescript';
+import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-systemhost',

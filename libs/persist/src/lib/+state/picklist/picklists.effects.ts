@@ -1,4 +1,4 @@
-import { ContextSetting }  from './../../item/models/picklist.model';
+import { ContextSetting, CreateJobItemModel }  from '@hcworkspace/data-models/estimate-models';
 import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
@@ -13,7 +13,6 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
           CreateNewJobItem,
           CreateNewItemError} from './picklists.actions';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
-import { CreateJobItemModel } from '../../ticksheet/models/newitem-model';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
 

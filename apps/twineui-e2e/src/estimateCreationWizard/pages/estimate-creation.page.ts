@@ -91,13 +91,13 @@ export class EstimateCreationPage {
     }
   };
 
-  public async enterEstimateName(name: string = generateUniqueName()) {
+  public async enterEstimateName(name: string = generateUniqueName(4)) {
     await this.clearEstimateName();
     await this.estimateName.sendKeys(name);
     await this.getEstimateName();
   };
 
-  public async enterProjectSize(name: string = generateUniqueName()) {
+  public async enterProjectSize(name: string = generateUniqueName(4)) {
     await this.clearProjectSize();
     await this.projectSize.sendKeys(name);
     await this.getProjectSize();

@@ -1,0 +1,42 @@
+<div class="item-manager-content-pane" *transloco="let t; read: 'itemManager'">
+  
+  <div class="group-container" *ngIf="folders">
+    <div class="group-title">
+      {{ t('folders') }}
+    </div>
+    <div class="list-items">
+
+      <div *ngFor='let folder of folders' class="folder list-item" title="{{folder.name}}" 
+        [ngClass]="{'activeElement': folder.id === activeElement}" (click)="setActiveElement(folder.id)">
+        <span>
+          <i  class="ticons ticons-folder"></i>
+          <span class="folder-text">{{folder.name}}</span>
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="group-container" *ngIf="itemLists">
+    <div class="group-title">
+      {{ t('lists') }}
+    </div>
+    <div class="list-items">
+      
+      <div *ngFor='let list of itemLists' class="list list-item" title="{{list.name}}" 
+        [ngClass]="{'activeElement': list.id === activeElement}" (click)="setActiveElement(list.id)">
+        <div class="list-image">
+          <div class="list-image-container">
+            <img class="item-list-icon" src="../assets/images/itemListIcon.svg">
+          </div>
+        </div>
+        <span>
+          <span class="list-text">{{list.name}}</span>
+        </span>
+      </div>
+      
+    </div>
+  </div>
+
+  
+</div>
