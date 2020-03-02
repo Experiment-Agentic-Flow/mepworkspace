@@ -4,9 +4,9 @@ import { LoginComponent } from './login.component';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { MepCredentialService } from '../services/credential.service';
 import { of } from 'rxjs';
-import { SessionToken } from '../models/sessionToken.model';
 import { CookieService } from 'ngx-cookie-service';
 import { ActivatedRoute } from '@angular/router';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;

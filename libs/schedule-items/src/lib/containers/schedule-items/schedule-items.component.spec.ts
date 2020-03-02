@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { ScheduleItemsComponent } from './schedule-items.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
@@ -25,6 +25,7 @@ describe('ScheduleItemsComponent', () => {
         MockComponent(ScheduleItemsListComponent)
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         {
           provide: StateService, useValue: {

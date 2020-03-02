@@ -145,7 +145,8 @@
     "picklistManagement": "Item List Management",
     "termsOfService": "Terms of Service",
     "signOut": "Sign Out",
-    "amp": "Account Management"
+    "amp": "Account Management",
+    "contractManagement": "Contract Management"
   },
   "systems": {
     "title": "Define your systems",
