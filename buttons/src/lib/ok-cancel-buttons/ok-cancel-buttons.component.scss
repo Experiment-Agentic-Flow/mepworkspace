@@ -2,18 +2,20 @@
 
 ::ng-deep.container-selector-buttons {
   display: flex;
+  font-family: 'Segoe UI', 'Open Sans', sans-serif;
+
   .ok_button {
     height: 24px;
     width: 72px;
     left: 14%;
-    font-family: 'Segoe UI', 'Open Sans', sans-serif;
     border-radius: 0%;
     border: 0;
     margin-right: 8px;
     text-align: center;
 
     .dx-button-content {
-      padding: 3px 17px 5px;
+      padding-top: 3px;
+      padding-bottom: 5px;
       ::ng-deep .dx-button-text {
         height: 16px;
         color: $col_white;
@@ -43,12 +45,12 @@
     width: 72px;
     left: 17%;
     background-color: $col_gray_2;
-    font-family: 'Segoe UI', 'Open Sans', sans-serif;
     border-radius: 0%;
     border: 0;
 
     .dx-button-content {
-      padding: 3px 17px 5px;
+      padding-top: 3px;
+      padding-bottom: 5px;
       ::ng-deep .dx-button-text {
         height: 16px;
         width: 36px;
