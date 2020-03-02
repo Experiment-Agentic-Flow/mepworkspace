@@ -390,11 +390,9 @@ describe('ProductListComponent', () => {
         expect(
           (component as any).dispatchSelectedElement
         ).toHaveBeenCalledTimes(callDispatch);
-        if (event && event.component) {
-          expect(
-            (component as any).scrollToCorrectPosition
-          ).toHaveBeenCalledTimes(callScroll);
-        }
+        expect(
+          (component as any).scrollToCorrectPosition
+        ).toHaveBeenCalledTimes(callScroll);
       }
     );
 
