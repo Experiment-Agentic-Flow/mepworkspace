@@ -1,5 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { MantaEmailRequest } from '../../models/send-quote.model';
+import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
 
 @Component({
@@ -9,7 +10,6 @@ import { NgForm } from '@angular/forms';
 })
 export class SendQuoteComponent implements OnInit {
 
- // sendQuoteModel: EmailRequest;
   @Output() closeSendQuotePanel = new EventEmitter<any>();
   @Output() sendQuotePanel = new EventEmitter<any>();
   @Input() showSendQuotePanel: boolean;
@@ -78,5 +78,11 @@ export class SendQuoteComponent implements OnInit {
 
   selectVendorQuoteTitleInput() {
     this.titleEdit.nativeElement.getElementsByTagName('input')[0].select();
+  }
+
+  // Custom "trackBy" function as *ngFor was having weird issues without this
+  // https://github.com/angular/angular/issues/10423 (<-- link which helped)
+  indexTracker(index: number, value: any) {
+    return index;
   }
 }

@@ -4,7 +4,7 @@ import { CloseoutFacade, LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('IndirectlaborComponent', () => {
@@ -47,6 +47,7 @@ describe('IndirectlaborComponent', () => {
       declarations: [ IndirectlaborComponent ],
       imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       providers: [ IndirectlaborComponent,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },

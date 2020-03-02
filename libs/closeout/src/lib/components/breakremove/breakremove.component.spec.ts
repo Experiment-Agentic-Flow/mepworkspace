@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakremoveComponent } from './breakremove.component';
 import { CloseoutFacade } from '@hcworkspace/persist';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
 describe('BreakremoveComponent', () => {
@@ -26,6 +26,7 @@ describe('BreakremoveComponent', () => {
       imports: [ TranslocoTestingModule ],
       declarations: [ BreakremoveComponent ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
