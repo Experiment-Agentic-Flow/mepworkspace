@@ -63,11 +63,11 @@
   ::ng-deep .input .dx-texteditor-input {
     min-height: 16px !important;
     float: left;
-    padding-left: 5px !important;
     align-self: center;
     font-size: 12px;
     background-color: $col_white;
     color: $col_trimble_gray;
+    padding: 4px 8px 4px;
   }
 }
 
@@ -97,7 +97,7 @@
   }
 
   .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
-    padding: 4px 4px;
+    padding: 4px 8px;
   }
 }
 
@@ -133,6 +133,10 @@
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
   align-self: center;
   align-content: center;
+
+  .dx-texteditor-input {
+    font-family: inherit;
+  }
 }
 
 ::ng-deep.dx-placeholder:before {

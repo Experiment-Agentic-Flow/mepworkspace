@@ -40,34 +40,8 @@
 
 .tree {
   height: calc(100% - 48px);
-  ::ng-deep.dx-treeview-search {
-    height: 24px;
-    border-radius: 0;
-    line-height: 18px;
-    .dx-texteditor-input {
-      padding: 0 9px;
-      min-height: 22px;
-      width: 100% !important;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .dx-placeholder::before {
-      font-family: 'Segoe UI', 'Open Sans', sans-serif;
-      font-size: 12px;
-      padding: 0 9px;
-    }
-    .dx-icon-search {
-      visibility: hidden;
-    }
-    .dx-clear-button-area {
-      width: 20px;
-      min-width: 20px;
-      .dx-icon-clear {
-        padding-left: 0;
-        width: 10px;
-        height: 5px;
-      }
-    }
+  ::ng-deep .dx-placeholder {
+    color: $col_gray_3;
   }
 
   ::ng-deep.dx-scrollable {
@@ -179,10 +153,9 @@
     font-size: 19px;
     line-height: 25px;
     &:before {
-      width: 18px !important;
+      width: 27px !important;
       font-size: 19px;
       line-height: 25px;
-      margin-left: -9px !important;
       color: $col_trimble_gray;
     }
   }

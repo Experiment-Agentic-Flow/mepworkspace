@@ -6,13 +6,11 @@
   background-color: $col_gray_light;
   display: flex;
   flex-direction: column;
-  padding-right: 21px;
-  padding-left: 21px;
+  padding: 16px 21px 21px 21px;
 
   .filter-list {
     flex: 0 1 auto;
     padding-bottom: 16px;
-    padding-top: 23px;
   }
 
   .selectable-properties {
@@ -46,7 +44,6 @@
 
   .selector-buttons {
     flex: 0 1 auto;
-    padding-bottom: 21px;
     padding-top: 16px;
   }
 }
