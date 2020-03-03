@@ -4,7 +4,7 @@ import { Observable, observable } from 'rxjs';
 import { Store, select } from '@ngrx/store';
 import { filter, switchMap, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
-import { AuthState } from '@hcworkspace/persist';
+import { AuthState } from '@hcworkspace/data-models/estimate-models';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 
 @Injectable({

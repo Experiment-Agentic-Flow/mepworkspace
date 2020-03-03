@@ -3,14 +3,12 @@ import { SystemSetupPayload, SystemSetupViewModel, PickListSetupViewModel } from
 import { Observable, of, Subject, BehaviorSubject } from 'rxjs';
 import { Injectable, Inject } from '@angular/core';
 import { PersistConfigService } from '../../config/services/persist-config.service';
-import { PersistConfig } from '../../config/models/PersistConfig';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
 import { catchError, take } from 'rxjs/operators';
-import { Discriminator } from 'libs/adminpicklist/src/lib/model/discriminator.model';
 import { LicenseFacade } from '../../+state/license/license.facade';
 import { SystemViewModel, PickListViewModel, FittingDetail, CatalogFolder, ScheduleFittings, SeedSystemPayload, 
-  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData } from '@hcworkspace/data-models/estimate-models';
+  ContextSetting, PricingViewModel, FittingDetailCustomer, ManufacturerViewModel, CustomSizeData, PersistConfig, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
@@ -148,14 +146,14 @@ export class ItemService {
       ));
   }
 
-  publishPicklists(): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/publishseed').pipe(
+  publishPicklists(discriminator: Discriminator): Observable<SeedSystemPayload> {
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/publishseed/' + discriminator).pipe(
       catchError(this.handleError('publishPicklists', null)
       ));
   }
 
-  discardDirtyPicklists(context: ContextSetting): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/discarddirty/' + context).pipe(
+  discardDirtyPicklists(context: ContextSetting, discriminator: Discriminator): Observable<SeedSystemPayload> {
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/discarddirty/' + context + '/' + discriminator).pipe(
       catchError(this.handleError('discardDirtyPicklists', null)
       ));
   }

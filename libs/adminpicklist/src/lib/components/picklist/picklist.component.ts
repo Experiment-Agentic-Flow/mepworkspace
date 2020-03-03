@@ -1,15 +1,13 @@
 import { AddPartModel } from './../../model/addPart.model';
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, OnDestroy } from '@angular/core';
 import { ItemService } from '@hcworkspace/persist';
-import { DxFormComponent } from 'devextreme-angular';
+import { DxFormComponent, DxButtonComponent } from 'devextreme-angular';
 import { ToastService } from '@hcworkspace/utils-common';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
-import { Discriminator } from '../../model/discriminator.model';
 import { StateService } from '@hcworkspace/content-data';
-import { MeasurementSystem, SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting } from '@hcworkspace/data-models/estimate-models';
-
+import { MeasurementSystem, SystemViewModel, PickListViewModel, ManufacturerViewModel, ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 class SystemData implements SystemViewModel {
   id: string;
@@ -52,6 +50,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
   @Output() selectedPicklistEmit: EventEmitter<PickListViewModel> = new EventEmitter();
   @Output() editSingleSystem: EventEmitter<SystemViewModel> = new EventEmitter();
   @ViewChild(DxFormComponent, { static: false }) newSystemForm: DxFormComponent;
+  @ViewChild("publishNUD", { static: false }) publishNUD: DxButtonComponent;
+  @ViewChild("revertNUD", { static: false }) revertNUD: DxButtonComponent;
+
   systemsDataSource: DataSource;
 
   currentColor = "#ffc0cb";
@@ -89,6 +90,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
   picklistNameUniqueVal: boolean;
   alive=true;
 
+  discriminators = [Discriminator.UK, Discriminator.US];
+  selectedDiscriminator: Discriminator;
+
   constructor(private toastService: ToastService, private picklistService: ItemService, private contentDataStateService: StateService) { this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this); }
 
   ngOnInit() {
@@ -96,6 +100,17 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.setDataSource();
     this.picklistUpdateVisible = true;
     this.picklistPartVisible = false;
+  }
+
+  filterDataSource(event) {
+    // filter datasource based on discriminator
+    this.selectedDiscriminator = event.value;
+    this.systemsDataSource.filter(['discriminator', '=', this.selectedDiscriminator]);
+    this.systemsDataSource.load();
+
+    //enable publish and discard buttons
+    this.publishNUD.instance.option('disabled', false);
+    this.revertNUD.instance.option('disabled', false);
   }
 
   monitorNewSystems(){
@@ -107,11 +122,13 @@ export class PicklistComponent implements OnInit, OnDestroy {
     });
   }
 
-  setDataSource(){
+  setDataSource() {
+    const filterExpression = this.selectedDiscriminator ? (['discriminator', '=', this.selectedDiscriminator]) : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
         data: this.systems,
-      })
+      }),
+      filter : filterExpression
     });
   }
 
@@ -138,16 +155,18 @@ export class PicklistComponent implements OnInit, OnDestroy {
   onDiscarWIP() {
     //devnote: Revert Change button functionality: dirty picklists are discarded: delete the work in progress ContextSetting.Seed records
     //and revert back to ContextSetting.Seed_Publish records
-    this.discardDirtyPicklists.emit();
+    this.discardDirtyPicklists.emit(<any>{ discriminator: this.selectedDiscriminator });
   }
 
   onPublishNUD() {
-    if (this.allpicklists.length === 0) {
+    const filteredPicklist = this.allpicklists.filter(item => item.discriminator === this.selectedDiscriminator);
+
+    if (filteredPicklist.length === 0) {
       this.toastService.error("At least one picklist is required per system.");
       return;
     }
 
-    const systemMissingPickllist = this.allpicklists.find(x => x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
+    const systemMissingPickllist = filteredPicklist.find(x => x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish));
 
     if (systemMissingPickllist) {
       this.toastService.error("At least one picklist is required per system.");
@@ -156,7 +175,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
     //devnote: Publish to users button functionality: We are publishing the New Users Database/NUD.
     //The work in progress ContextSetting.Seed records will be cloned to ContextSetting.Seed_Publish records
-    this.publishPicklists.emit();
+    this.publishPicklists.emit(<any>{ discriminator: this.selectedDiscriminator });
   }
 
   onCancel(e) {

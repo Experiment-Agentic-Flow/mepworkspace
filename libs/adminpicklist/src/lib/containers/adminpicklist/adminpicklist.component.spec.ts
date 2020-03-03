@@ -11,7 +11,7 @@ import { PicklistComponent } from '../../components/picklist/picklist.component'
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Input, Directive } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, SystemViewModel, ContextSetting, PickListViewModel, SeedSystemPayload, FittingDetail, SystemOrder, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 describe('AdminpicklistComponent', () => {
 
@@ -33,7 +33,7 @@ describe('AdminpicklistComponent', () => {
     }
 
     storeStub = <any>{ select() { return of(); }, dispatch() {}, pipe() {} };
-    itemStub = <ItemService> {
+    itemStub = <any> {
       saveSeedSystems(e) {},
       publishPicklists(e) {},
       saveSeedPicklists(e) {},
@@ -197,7 +197,7 @@ it('should reset on discard dirty', () => {
     picklists: []
   };
   spyOn(itemStub, 'discardDirtyPicklists').and.returnValue( of(foo) );
-  component.onDiscardDirtyPicklists(null);
+  component.onDiscardDirtyPicklists(<any>{ discriminator: Discriminator.US });
   fixture.detectChanges();
   expect(component.systems).toBeDefined();
   expect(component.allpicklists).toBeDefined();

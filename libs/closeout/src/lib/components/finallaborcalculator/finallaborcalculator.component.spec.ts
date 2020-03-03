@@ -8,7 +8,7 @@ import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Component, Input } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('FinallaborcalculatorComponent', () => {
@@ -34,7 +34,10 @@ describe('FinallaborcalculatorComponent', () => {
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
-      providers: [{ provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+      ]
     }).compileComponents();
   }));
 

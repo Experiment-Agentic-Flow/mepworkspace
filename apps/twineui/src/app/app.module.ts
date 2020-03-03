@@ -30,8 +30,6 @@ import { TwineCommonModule } from "@hcworkspace/twine-libraries";
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
-import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
@@ -51,6 +49,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from "wijmo/wijmo.angular2.input";
+
+import * as wijmo from '@grapecity/wijmo';
+import { environment } from '../environments/environment'
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -99,7 +101,8 @@ const env = browserWindow['__environment'] || {}
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    WjGridModule
+    WjGridModule,
+    WjInputModule
   ],
   bootstrap: [AppComponent]
 })
@@ -126,5 +129,9 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
+
+    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
+      wijmo.setLicenseKey(environment.wijmoLIC);
+    }
   }
 }

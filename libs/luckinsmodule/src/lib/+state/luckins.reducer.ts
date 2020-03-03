@@ -1,5 +1,5 @@
 import * as LuckinsActions from './luckins.actions';
-import { createReducer, on } from '@ngrx/store';
+import { createReducer, on, Action } from '@ngrx/store';
 import { LuckinsItemPriceUpdate } from '../models/luckins-item-price-update';
 import { PriceUpdateStatus } from '../models/price-update-status';
 
@@ -50,3 +50,8 @@ export const luckinsReducer = createReducer(
     priceUpdateStatus: PriceUpdateStatus.Undefined
   }))
 );
+
+//NgRx 8 syntax for creating reducers: https://ngrx.io/guide/store/reducers#creating-the-reducer-function
+export function reducer(state: LuckinsState | undefined, action: Action) {
+  return luckinsReducer(state, action);
+}

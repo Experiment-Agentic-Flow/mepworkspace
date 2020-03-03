@@ -20,7 +20,6 @@ describe("Selecting a CL item from the middle pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
