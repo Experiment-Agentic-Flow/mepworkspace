@@ -4,6 +4,6 @@
 
 export const environment = {
   production: false,
-  nsApiUrl: 'https://stg-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes',
+  nsApiUrl: 'https://dev-nodesolverws.mepdevelopment.com/api/v1/nodesolver/nodes',
   msdsApiUrl: 'https://stg-mepschemadataservice.mepdevelopment.com'
 };
