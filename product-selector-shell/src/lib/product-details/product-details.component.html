@@ -24,9 +24,13 @@
               t(isPumpSelector ? 'selectPumpToPreview' : 'selectValveToPreview')
             }}</span>
           </div>
-          <div *ngIf="entity" class="col-12" draggable="false">
+          <div
+            class="col-12 valid-selection-container"
+            [ngClass]="{ 'hide-selection-container': !entity }"
+            draggable="false"
+          >
             <table class="wrapper">
-              <tr [hidden]="!showImage" role="tabpanel">
+              <tr *ngIf="entity" [hidden]="!showImage" role="tabpanel">
                 <td id="component-image" draggable="false">
                   <div class="img-div">
                     <img
@@ -38,11 +42,14 @@
                   </div>
                 </td>
               </tr>
-              <tr [hidden]="showImage" role="tabpanel">
-                <td>
-                  <div class="no-selection-container no-3D-preview">
-                    <span class="no-select-text">{{ t('3DPreview') }}</span>
-                  </div>
+              <tr role="tabpanel" [ngClass]="{ hide3d: hideWebGlViewer }">
+                <td [ngClass]="{ hide3d: hideWebGlViewer }">
+                  <div
+                    id="webgl-viewer-comp"
+                    class="component-view"
+                    [ngClass]="{ hide3d: hideWebGlViewer }"
+                    #viewerParent
+                  ></div>
                 </td>
               </tr>
             </table>
