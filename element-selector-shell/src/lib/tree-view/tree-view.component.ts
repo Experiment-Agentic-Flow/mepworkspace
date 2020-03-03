@@ -75,20 +75,7 @@ export class TreeViewComponent implements OnInit {
         const data = _.cloneDeep(result);
 
         if (data.manufacturers && data.manufacturers.length > 0) {
-          data.manufacturers.forEach(manufacturer => {
-            manufacturer.productLineList = sortObjectsArrayByProperties(
-              manufacturer.productLineList,
-              nameof<ProductLine>('name')
-            );
-            if (
-              manufacturer.productLineList &&
-              manufacturer.productLineList.length > 0
-            ) {
-              manufacturer.productLineList.forEach(productLine => {
-                productLine.tags = manufacturer.name;
-              });
-            }
-          });
+          this.sortProductLinesAndSetTags(data);
           this.manufacturers = this.placeGenericManufacturer(
             data.manufacturers
           );
@@ -115,6 +102,27 @@ export class TreeViewComponent implements OnInit {
         }
         this.showLoadingScreenOnTreeView = showState;
       });
+  }
+
+  /**
+   * sorts the productlines of every manufacturer and sets the coresponding tags
+   * @param data
+   */
+  private sortProductLinesAndSetTags(data: any): void {
+    data.manufacturers.forEach(manufacturer => {
+      manufacturer.productLineList = sortObjectsArrayByProperties(
+        manufacturer.productLineList,
+        nameof<ProductLine>('name')
+      );
+      if (
+        manufacturer.productLineList &&
+        manufacturer.productLineList.length > 0
+      ) {
+        manufacturer.productLineList.forEach(productLine => {
+          productLine.tags = manufacturer.name;
+        });
+      }
+    });
   }
 
   preselectProductLine() {
@@ -227,33 +235,41 @@ export class TreeViewComponent implements OnInit {
         treeView.instance.expandAll();
         this.selectLast();
       }
-      const result = [];
-      for (const manufacturer of this.manufacturers) {
-        const matchingProductLines = manufacturer.productLineList.filter(
-          productLine => {
-            return (
-              productLine.name
-                .toLowerCase()
-                .includes(this.searchValue.toLocaleLowerCase()) ||
-              (productLine.tags &&
-                productLine.tags
-                  .toLowerCase()
-                  .includes(this.searchValue.toLocaleLowerCase()))
-            );
-          }
-        );
-        if (matchingProductLines.length > 0) {
-          for (const productLine of matchingProductLines) {
-            result.push(productLine);
-          }
-        }
-      }
+      const result = this.findMatchingProductLine();
 
       // if there is only one item left, select it
       if (result.length === 1) {
         this.selectItem({ itemData: result[0] });
       }
     }
+  }
+
+  /**
+   * Search for a productLine that matches the searchValue
+   */
+  private findMatchingProductLine() {
+    const result = [];
+    for (const manufacturer of this.manufacturers) {
+      const matchingProductLines = manufacturer.productLineList.filter(
+        productLine => {
+          return (
+            productLine.name
+              .toLowerCase()
+              .includes(this.searchValue.toLocaleLowerCase()) ||
+            (productLine.tags &&
+              productLine.tags
+                .toLowerCase()
+                .includes(this.searchValue.toLocaleLowerCase()))
+          );
+        }
+      );
+      if (matchingProductLines.length > 0) {
+        for (const productLine of matchingProductLines) {
+          result.push(productLine);
+        }
+      }
+    }
+    return result;
   }
 
   /**
@@ -336,22 +352,7 @@ export class TreeViewComponent implements OnInit {
     }
 
     if (!event.itemData.productLineList) {
-      const isSelected =
-        (!this.selectedRowElement ||
-          !this.selectedRowElement.itemData ||
-          this.selectedRowElement.itemData.id !== event.itemData.id) &&
-        !event.itemElement.className.includes(selectedClassName);
-
-      if (isSelected) {
-        if (this.selectedRowElement) {
-          this.deselectElement();
-        }
-        this.selectedRowElement = event;
-        this.selectedRowElement.itemElement.classList.add(selectedClassName);
-        this.isSelection = true;
-      } else {
-        this.deselectElement(event);
-      }
+      this.manageSelection(event);
     } else if (event.event.type === eventType.DxClick) {
       // first item is on position 1 in elements list
       const firstFocusedItem = 0;
@@ -359,6 +360,29 @@ export class TreeViewComponent implements OnInit {
       if (elements && elements.length > 0) {
         elements.item(firstFocusedItem).classList.remove(stateFocused);
       }
+    }
+  }
+
+  /**
+   * Manages the selection/deselection of the treeView list
+   * @param event
+   */
+  private manageSelection(event: any) {
+    const isSelected =
+      (!this.selectedRowElement ||
+        !this.selectedRowElement.itemData ||
+        this.selectedRowElement.itemData.id !== event.itemData.id) &&
+      !event.itemElement.className.includes(selectedClassName);
+
+    if (isSelected) {
+      if (this.selectedRowElement) {
+        this.deselectElement();
+      }
+      this.selectedRowElement = event;
+      this.selectedRowElement.itemElement.classList.add(selectedClassName);
+      this.isSelection = true;
+    } else {
+      this.deselectElement(event);
     }
   }
 
