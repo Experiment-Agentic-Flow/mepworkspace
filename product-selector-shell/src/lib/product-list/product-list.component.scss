@@ -29,7 +29,7 @@
     border: 1px solid $col_gray_1;
 
     .dx-freespace-row {
-      height: 0 !important;
+      display: none;
     }
     .dx-row {
       &:last-child {
@@ -106,9 +106,12 @@
     }
 
     .dx-datagrid {
+      .dx-scrollable-content {
+        padding-bottom: 0px;
+      }
+
       .dx-datagrid-nodata {
         color: $col_gray_3;
-        font-family: Arial, 'Segoe UI', sans-serif;
         font-size: 12px;
         font-style: italic;
       }
