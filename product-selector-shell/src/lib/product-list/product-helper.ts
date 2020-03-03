@@ -324,12 +324,14 @@ export class ProductHelper {
       jsonAccessPath,
       !!propertyDataOptions ? propertyDataOptions.dataType : undefined
     );
-    let returnValue;
+    let returnValue: any;
 
     // We evaluate the result and parse it accordingly
     switch (true) {
       // If the value doesn't exist, we return unknown or the desired default value
-      case value === null || value === undefined || value === this.noPropValue:
+      case value === null:
+      case value === undefined:
+      case value === this.noPropValue:
         returnValue =
           !!propertyDataOptions && !!propertyDataOptions.defaultValue
             ? propertyDataOptions.defaultValue

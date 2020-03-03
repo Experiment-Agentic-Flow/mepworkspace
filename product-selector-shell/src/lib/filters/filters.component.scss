@@ -186,7 +186,7 @@
             }
 
             .dx-tag-remove-button {
-              font: 14px/1 DXIcons;
+              font: 14px/1 DXIcons, 'Open Sans', sans-serif;
               width: inherit;
               min-width: inherit;
               color: $col_white;
@@ -239,7 +239,7 @@
     color: $col_trimble_gray;
     width: 80px;
     height: 24px;
-    font-family: 'Segoe UI';
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
     margin-top: 30px;
     &:hover {
       background-color: $col_gray_1;

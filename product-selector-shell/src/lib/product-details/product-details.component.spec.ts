@@ -8,14 +8,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SharedDevextremeTestDoublesModule } from '@contentselectorworkspacenew/shared/devextreme-test-doubles';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import {
-  ErrorState,
-  ProductsState,
-  FiltersState,
-  TrimbleIdState
-} from '../+state/ps-shell.reducer';
-import { Store } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import { of } from 'rxjs';
 
@@ -88,13 +82,6 @@ const product: Product = {
 };
 
 describe('ProductDetailsComponent', () => {
-  let store: MockStore<{
-    Error: ErrorState;
-    Products: ProductsState;
-    Filters: FiltersState;
-    TrimbleId: TrimbleIdState;
-  }>;
-
   let component: ProductDetailsComponent;
   let fixture: ComponentFixture<ProductDetailsComponent>;
 
@@ -117,14 +104,7 @@ describe('ProductDetailsComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
-      Store<{
-        Error: ErrorState;
-        Products: ProductsState;
-        Filters: FiltersState;
-        TrimbleId: TrimbleIdState;
-      }>
-    >(Store);
+
     fixture = TestBed.createComponent(ProductDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
