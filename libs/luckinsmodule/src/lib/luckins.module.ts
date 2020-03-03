@@ -13,7 +13,7 @@ import { LuckinsEffects } from './+state/luckins.effects';
 @NgModule({
   imports: [
     CommonModule,
-    StoreModule.forFeature(fromLuckins.LUCKINS_FEATURE_KEY, fromLuckins.luckinsReducer, {
+    StoreModule.forFeature(fromLuckins.LUCKINS_FEATURE_KEY, fromLuckins.reducer, {
       initialState: fromLuckins.initialState
     }),
     EffectsModule.forFeature([LuckinsEffects])

@@ -674,10 +674,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   saveData() {
-    this.tickSheetDataGrid.instance.saveEditData();
     this.isEditing = false;
     this.currentlyEditingTicksheet.emit(false);
     this.editIndex = -1;
+    return this.tickSheetDataGrid.instance.saveEditData();
   }
 
   deleteRow(event, data) {
@@ -1285,17 +1285,34 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   @HostListener('window:mouseup', ['$event'])
   mouseUp(event){
     if(this.isEditing) {
-      var targetRow = event.target.closest('.dx-data-row');
+      let targetedRow = event.target.closest('.dx-data-row');
       var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
       // make sure click is not in row or in one of the dropdowns in editable row
-      if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
+      if(!(targetedRow != null && targetedRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
         && targetDropdown == null && !(event.target.id == "delete-selected-row") ) {
-          if(this.isGettingPricing){
-            this.cancelEdit({cancelBubble: false});
-          } else{
-          this.saveData();
+
+        if(this.isGettingPricing) {
+          this.cancelEdit({cancelBubble: false});
+        } 
+        else {
+          let editedRowIndex = null;
+          let editedColIndex  = null;
+
+          if(event.target.closest('tr') && event.target.closest('td')) {
+            editedRowIndex = event.target.closest('tr').rowIndex + 1;
+            editedColIndex = event.target.closest('td').cellIndex + 1;
+            let grid = this.tickSheetDataGrid;
+
+            // Chain promise to force click AFTER savedata goes through (stops stutter)
+            this.saveData().then(function() {
+              grid.element.nativeElement.querySelector('tr[aria-rowindex="' + editedRowIndex + '"] td[aria-colindex="' + editedColIndex + '"]').click();
+            });
           }
 
+          else {
+            this.saveData();
+          }
+        }
       }
     }
   }
