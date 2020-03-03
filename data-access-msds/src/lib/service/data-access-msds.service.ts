@@ -614,7 +614,7 @@ export class DataAccessMsdsService {
    * Gets http headers including an authorization bearer
    * @returns http headers
    */
-  private getHttpHeadersWithBearer(): HttpHeaders {
+  public getHttpHeadersWithBearer(): HttpHeaders {
     let headers = new HttpHeaders();
     if (UserConfig.AccessToken) {
       headers = headers.set(
