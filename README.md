@@ -72,8 +72,7 @@ Press enter to create the library.
 
 ## Generate a new library With Routing and lazy loading
 
-Run `ng g @nrwl/angular:lib my-lib --lazy --routing` to create lazy-loaded libraries 
-it will also add RouterModule.forChild and a simple array of routes when set to false.
+Run `ng g @nrwl/angular:lib my-lib --lazy --routing` to create lazy-loaded libraries and also add RouterModule.forChild
 
 The message `In which directory should the library be generated?` will appear.
 
