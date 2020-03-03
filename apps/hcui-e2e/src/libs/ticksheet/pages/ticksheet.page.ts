@@ -4,6 +4,8 @@ import { PricedItemsPage } from '../../summary/pricedItems/pages/priced-items.pa
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { ManageDrawingListPage } from './manageDrawingList.page';
 import { SystemsPage } from '../../systems/pages/systems.page';
+import { SearchAndCreateNewItemPopUpPage } from './searchAndCreateNewItemPopUp.page';
+import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 export enum TicksheetGridColumns {
   Picklist,
@@ -63,8 +65,8 @@ export class TicksheetPage {
   newTakeoffItemQuantityInputBox = browser.element(by.id('tbNewTakeoffQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
   quantityInputBoxInTicksheetGrid =  browser.element(by.id('tbQuantity')).element(by.css('div[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
 
-  deleteTakeoffItemImage = this.getGridCell(8, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
-  checkButtonToAcceptTakeoffItem = this.getGridCell(8, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
+  deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
+  checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
@@ -88,12 +90,27 @@ export class TicksheetPage {
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
     } else if (gridCell === TicksheetGridColumns.DeleteRow) {
-      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(8);
+      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(10);
     }
   }
 
   getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
     return this.getRowInTicksheetGrid(rowNumber).all(by.tagName("td"));
+  }
+
+  async navigateToScheduleItemsPage(): Promise<void> {
+    const estimateSetUpPage = new EstimateSetupPage();
+
+    await this.clickMenuButton();
+    await this.clickEstimateSetUpLink();
+    await estimateSetUpPage.clickScheduleItemsLink();
+  }
+
+  async clickSearchAndCreateItemLink(): Promise<void> {
+    const searchAndCreateNewItemPopUpPage = new SearchAndCreateNewItemPopUpPage();
+    
+    await this.itemDescriptionSearchAndCreateItem.click();
+    await browserWaitUntilVisibilityOf(searchAndCreateNewItemPopUpPage.searchAndCreateNewItemPopUp, 120000);
   }
 
   async getAllItemsInDropDownList(): Promise<string[]> {
