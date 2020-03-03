@@ -67,15 +67,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   ngAfterViewChecked(){
-    let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
+    // let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
 
-    if(element && element.length > 0){
-      let parentElement = element[0].parentElement;
+    // if(element && element.length > 0){
+    //   let parentElement = element[0].parentElement;
 
-      if(parentElement){
-        parentElement.remove();
-      }
-    }
+    //   if(parentElement){
+    //     parentElement.remove();
+    //   }
+    // }
   }
 
   initialize() {
