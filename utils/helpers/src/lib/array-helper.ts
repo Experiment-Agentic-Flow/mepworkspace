@@ -47,13 +47,10 @@ export const sortObjectsArrayByProperties = (
     const aFirstProperty = transformToLowerIfString(a[firstProperty]);
     const bFirstProperty = transformToLowerIfString(b[firstProperty]);
 
-    if (aFirstProperty < bFirstProperty) {
-      return desc ? 1 : -1;
-    }
-    if (aFirstProperty > bFirstProperty) {
-      return desc ? -1 : 1;
-    }
-    if (aFirstProperty === bFirstProperty) {
+    const firstPropCompareValue = compare(aFirstProperty, bFirstProperty, desc);
+    if (firstPropCompareValue !== 0) {
+      return firstPropCompareValue;
+    } else {
       // if two elements have first property equal,
       // it is needed to sort by second property
       if (!secondProperty) {
@@ -63,15 +60,31 @@ export const sortObjectsArrayByProperties = (
       const aSecondProperty = transformToLowerIfString(a[secondProperty]);
       const bSecondProperty = transformToLowerIfString(b[secondProperty]);
 
-      if (aSecondProperty < bSecondProperty) {
-        return desc ? 1 : -1;
-      }
-      if (aSecondProperty > bSecondProperty) {
-        return desc ? -1 : 1;
-      }
-      return 0;
+      const secondPropCompareValue = compare(
+        aSecondProperty,
+        bSecondProperty,
+        desc
+      );
+      return secondPropCompareValue;
     }
   });
+};
+
+/**
+ * Helper function to compare 2 properties in the given order
+ * @param property1
+ * @param property2
+ * @param desc
+ * @returns number
+ */
+const compare = (property1: any, property2: any, desc: boolean) => {
+  if (property1 < property2) {
+    return desc ? 1 : -1;
+  }
+  if (property1 > property2) {
+    return desc ? -1 : 1;
+  }
+  return 0;
 };
 
 /**
