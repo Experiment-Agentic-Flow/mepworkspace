@@ -28,6 +28,9 @@
     height: calc(100% - 20px);
     border: 1px solid $col_gray_1;
 
+    .dx-freespace-row {
+      height: 0 !important;
+    }
     .dx-row {
       &:last-child {
         & > tr {
