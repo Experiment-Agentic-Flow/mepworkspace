@@ -4,6 +4,7 @@ import { EditEstimateStatusComponent } from './edit-estimate-status.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('EditEstimateStatusComponent', () => {
   let component: EditEstimateStatusComponent;
@@ -11,7 +12,7 @@ describe('EditEstimateStatusComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, UiCommonModule],
+      imports: [DevextremeTestDoublesModule, UiCommonModule, TranslocoTestingModule],
       declarations: [EditEstimateStatusComponent]
     }).compileComponents();
   }));

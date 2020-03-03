@@ -18,12 +18,15 @@ export class EditEstimateStatusComponent implements OnInit {
     { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
   ];
 
-  currentStatus: string;
+  currentStatus: String = 'Draft';
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    this.currentStatus = this.estimateViewModel.status;
+    const estStatus = this.statusList.find(item => item.statusKey === this.estimateViewModel.status);
+    if (estStatus) {
+      this.currentStatus = estStatus.localisedStatus;
+    }
   }
 
   onStatusChanged(event) {
