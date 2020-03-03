@@ -87,42 +87,68 @@
         margin-top: 0px;
       }
 
-      .wrapper {
-        width: 100%;
-        margin: 0;
-        margin-bottom: 15px;
-        margin-top: 15px;
-        padding: 0;
-        border: 0;
-        background-color: $col_white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+      .hide-selection-container {
+        visibility: collapse;
+        width: 0px;
+        height: 0px;
+        z-index: -1;
+        min-height: 0px;
+        min-width: 0px;
+      }
 
-        td {
-          vertical-align: middle;
-          text-align: center;
+      .valid-selection-container {
+        .wrapper {
+          width: 100%;
+          margin: 0;
+          margin-bottom: 15px;
+          margin-top: 15px;
+          padding: 0;
+          border: 0;
+          background-color: $col_white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
 
-          .component-view {
-            min-height: 210px;
-            min-width: 210px;
-            height: 210px;
-            width: 210px;
-            overflow: auto;
-            resize: vertical;
+          .hide3d {
+            visibility: collapse;
+            width: 0px;
+            height: 0px;
+            z-index: -1;
+            min-height: 0px;
+            min-width: 0px;
+            .hide3d {
+              visibility: collapse;
+              width: 0px;
+              height: 0px;
+              z-index: -1;
+              .hide3d {
+                visibility: collapse;
+                width: 0px;
+                height: 0px;
+                z-index: -1;
+              }
+            }
           }
 
-          .w-100 {
-            width: 100%;
-          }
+          td {
+            vertical-align: middle;
+            text-align: center;
 
-          .img-div {
-            height: 210px;
-            width: 210px;
+            .component-view {
+              min-height: 210px;
+              min-width: 210px;
+              height: 210px;
+              width: 210px;
+              overflow: auto;
+            }
+
+            .img-div {
+              height: 210px;
+              width: 210px;
+            }
           }
         }
       }
-
       .properties-scroll {
         overflow: hidden;
         width: 100%;
