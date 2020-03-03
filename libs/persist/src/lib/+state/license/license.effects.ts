@@ -73,13 +73,11 @@ export class LicenseEffects {
       map(result => {
         if (result.name === "ValidationError") {
           return new ValidationError();
-
         }
         else {
           return new LicenseValid();
         }
-      }
-      ),
+      }),
       catchError(() => of(new LicenseLoadError('')))
     ))
   );

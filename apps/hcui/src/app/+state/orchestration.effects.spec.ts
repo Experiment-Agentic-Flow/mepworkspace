@@ -233,7 +233,7 @@ describe('Orchestration effects', () => {
       expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
     });
 
-    it('should redirect to license error on license load error', () => {
+    it('should redirect to the login page on license load error', () => {
       const router = TestBed.get(Router);
       const routerSpy = spyOn(router, 'navigate');
 
