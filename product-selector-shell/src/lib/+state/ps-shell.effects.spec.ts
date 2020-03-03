@@ -6,11 +6,12 @@ import { Observable, of } from 'rxjs';
 import { hot, cold } from '@nrwl/nx/testing';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { using } from 'jasmine-test-cases';
+import { Store } from '@ngrx/store';
 
 import { PSEffects } from './ps-shell.effects';
 import * as actions from '../+state/ps-shell.actions';
@@ -18,7 +19,6 @@ import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-conf
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { FiltersService } from '../filters/filters.service';
 import { ProductsState, ErrorState, FiltersState } from './ps-shell.reducer';
-import { Store } from '@ngrx/store';
 import { StateMocks } from './state.mocks';
 import { ProductHelper } from '../product-list/product-helper';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
@@ -80,6 +80,13 @@ describe('PSEffects', () => {
         {
           provide: 'msdsApiUrl',
           useValue: stringEmpty
+        },
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
         }
       ]
     });
@@ -97,6 +104,23 @@ describe('PSEffects', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
+
+  using
+    .cases(
+      [actions.loadProductFail({ errorObject: {}, errorType: '' })],
+      [actions.loadProductSuccess({ product: StateMocks.product })]
+    )
+    .it('initializeFilters', action => {
+      actions$ = hot('-a', {
+        a: action
+      });
+
+      expect(psEffects.initializeFilters$).toBeObservable(
+        hot('-a', {
+          a: actions.initializeFilters()
+        })
+      );
+    });
 
   it('loadCategories', () => {
     actions$ = hot('-a', {
@@ -138,7 +162,7 @@ describe('PSEffects', () => {
     ])
     .it('loadProduct$', (product, editComponent) => {
       actions$ = hot('-a', {
-        a: actions.setTrimbleIdEditMode({
+        a: actions.loadEditProduct({
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
@@ -158,7 +182,7 @@ describe('PSEffects', () => {
     .cases([null], [undefined])
     .it('loadEditComponentNullOrUndefined$', product => {
       actions$ = hot('-a', {
-        a: actions.setTrimbleIdEditMode({
+        a: actions.loadEditProduct({
           trimbleId: '46365c0c-9c48-49c4-a3d2-6db6165399a9'
         })
       });
@@ -177,7 +201,7 @@ describe('PSEffects', () => {
 
   it('loadEditComponent$ - throw error', () => {
     actions$ = hot('-a', {
-      a: actions.setTrimbleIdEditMode({ trimbleId: 'test' })
+      a: actions.loadEditProduct({ trimbleId: 'test' })
     });
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));

@@ -443,13 +443,21 @@ export class ProductListMocks {
           return rowIndexByKey;
         },
         getRowElement(index: number) {
-          if (index < 0 || index % 3 === 0) {
-            return undefined;
-          }
-          return [{ classList: { add(cssClass: string) {} } }];
+          return index < 0 || index % 3 === 0
+            ? undefined
+            : [{ classList: { add(cssClass: string) {} } }];
         },
         getScrollable() {
           return { scrollToElement(element: any) {} };
+        },
+        getDataSource() {
+          return {
+            items() {
+              return rowIndexByKey === 11
+                ? [this.ballancingValve]
+                : [this.ballancingValve, this.ballancingValve];
+            }
+          };
         }
       }
     };

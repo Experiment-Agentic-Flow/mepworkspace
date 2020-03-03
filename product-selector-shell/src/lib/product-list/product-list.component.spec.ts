@@ -13,7 +13,7 @@ import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import CustomStore from 'devextreme/data/custom_store';
 import { ProductListMocks } from './product-list.mocks';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
 import {
   TrimbleIdState,
@@ -84,7 +84,14 @@ describe('ProductListComponent', () => {
           provide: 'msdsApiUrl',
           useValue: ''
         },
-        provideMockStore({ initialState: mockedState })
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
     store = TestBed.get<
@@ -107,30 +114,38 @@ describe('ProductListComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  using
+    .cases(['pump', true], ['valve', false])
+    .it('ngOnInit method', (category: string, isPump: boolean) => {
+      spyOnProperty(UserConfig, 'Category').and.returnValue(category);
+      spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
+      spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
 
-  it('ngOnInit method', () => {
-    spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
-    spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
-
-    component.ngOnInit();
-
-    expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
-    expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
-  });
+      component.ngOnInit();
+      expect(component.isPumpSelector).toBe(isPump);
+      expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
+      expect((component as any).setShowLoadingScreen).toHaveBeenCalledTimes(1);
+    });
 
   using
-    .cases([of(ProductListMocks.manufacturersList)], [of([])])
-    .it('setManufacturersList', manufacturersList => {
-      spyOn(component as any, 'setEditProduct');
+    .cases(
+      [ProductListMocks.manufacturersList, 1],
+      [[], 0],
+      [undefined, 0],
+      [null, 0]
+    )
+    .it('setManufacturersList', (manufacturersList, getEntitiesCalls) => {
+      spyOn(component as any, 'getEntities');
 
       store.setState({
         ...mockedState,
         Filters: { ...mockedState.Filters, manufacturers: manufacturersList }
       });
-      // when manufacturer list is changed in state, the subscribe from setManufacturerList will be triggerd
 
       expect(component.manufacturersList).toBe(manufacturersList);
-      expect((component as any).setEditProduct).toHaveBeenCalledTimes(1);
+      expect((component as any).getEntities).toHaveBeenCalledTimes(
+        getEntitiesCalls
+      );
     });
 
   using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
@@ -146,13 +161,9 @@ describe('ProductListComponent', () => {
   });
 
   using
-    .cases(
-      [ProductListMocks.parsedValve, ProductListMocks.manufacturersList, 1],
-      [undefined, undefined, 0],
-      [undefined, ProductListMocks.manufacturersList, 1]
-    )
-    .it('setEditProduct', (editProduct, manufacturersList, callGetEntities) => {
-      spyOn(component as any, 'getEntities');
+    .cases([ProductListMocks.parsedValve], [undefined])
+    .it('setEditProduct', editProduct => {
+      spyOn(component as any, 'setManufacturersList');
 
       store.setState({
         ...mockedState,
@@ -161,13 +172,9 @@ describe('ProductListComponent', () => {
           editProduct
         }
       });
-      component.manufacturersList = manufacturersList;
-      // TODO: view if is necessarry call this function
-      component.setEditProduct();
+
       expect((component as any).editProduct).toEqual(editProduct);
-      expect((component as any).getEntities).toHaveBeenCalledTimes(
-        callGetEntities
-      );
+      expect((component as any).setManufacturersList).toHaveBeenCalledTimes(1);
     });
 
   using
@@ -267,7 +274,7 @@ describe('ProductListComponent', () => {
         callsGetParsedProducts
       ) => {
         const dataService = (component as any).dataService;
-        const firstTimeToEditProperty = { firstTimeEdit };
+        const validationLoadData = { firstTimeEdit, isNextPage: true };
 
         spyOn(component as any, 'getParsedProducts').and.returnValue(
           parsedProducts
@@ -280,7 +287,7 @@ describe('ProductListComponent', () => {
           '',
           [{ productLineList: [] }],
           editProduct,
-          firstTimeToEditProperty,
+          validationLoadData,
           (component as any).getParsedProducts
         );
         component.customStore.load();
@@ -343,14 +350,15 @@ describe('ProductListComponent', () => {
   using
     .cases(
       [undefined, true, true, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, false, true, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, false, true, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, false, false, 1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, -1, 0, 0],
-      [ProductListMocks.parsedProduct, true, true, true, false, 1, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, true, 1, 1, 0],
-      [ProductListMocks.parsedProduct, true, true, true, true, 11, 1, 1],
-      [ProductListMocks.parsedProduct, true, true, true, true, 16, 1, 1]
+      [ProductListMocks.parsedProduct, false, true, true, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, false, true, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, false, 3, 1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, -1, 0, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 3, 1, 1, 0],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 11, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
+      [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
     .it(
       'preselect element in Edit mode',
@@ -359,29 +367,32 @@ describe('ProductListComponent', () => {
         firstTimeToEdit: boolean,
         eventExist: boolean,
         componentExist: boolean,
-        isPumpSelector: boolean,
+        middleIndex: number,
         rowIndex: number,
         callDispatch: number,
-        callSetTimeOut: number
+        callScroll: number
       ) => {
         (component as any).editProduct = editProduct;
-        (component as any).firstTimeEditProperty.firstTimeEdit = firstTimeToEdit;
-        component.isPumpSelector = isPumpSelector;
-
-        spyOn(component as any, 'dispatchSelectedElement');
-        spyOn(window, 'setTimeout').and.callThrough();
+        (component as any).validationLoadData.firstTimeEdit = firstTimeToEdit;
+        (component as any).middleAditionalIndex = middleIndex;
         const event = ProductListMocks.getEvent(
           eventExist,
           componentExist,
           rowIndex
         );
 
+        spyOn(component as any, 'dispatchSelectedElement');
+
+        spyOn(component as any, 'scrollToCorrectPosition').and.callThrough();
+
         component.preselectElementInEditMode(event);
 
         expect(
           (component as any).dispatchSelectedElement
         ).toHaveBeenCalledTimes(callDispatch);
-        expect(window.setTimeout).toHaveBeenCalledTimes(callSetTimeOut);
+        expect(
+          (component as any).scrollToCorrectPosition
+        ).toHaveBeenCalledTimes(callScroll);
       }
     );
 

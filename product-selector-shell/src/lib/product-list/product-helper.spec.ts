@@ -114,7 +114,6 @@ describe('ProductListHelper', () => {
       }
     );
 
-  // AD: Work around for trimbimUrl
   it('parseEntities with manufacturer list', () => {
     const result = ProductHelper.parseEntities(
       ProductListMocks.manufacturerQueryResult,
