@@ -67,10 +67,9 @@
             color: $col_gray_7;
           }
           & > img {
-            height: 60px;
-            width: 91px;
-            padding-left: 11px;
-            padding-right: 20px;
+            height: 64px;
+            width: 72px;
+            padding-left: 8px;
           }
           &.grayColor {
             color: $col_gray_3 !important;
@@ -79,13 +78,13 @@
 
         &:nth-child(2) {
           & > td {
-            padding-top: 9px;
+            padding-top: 8px;
           }
         }
 
         &:last-child {
           & > td {
-            padding-bottom: 7px;
+            padding-bottom: 8px;
           }
         }
       }
