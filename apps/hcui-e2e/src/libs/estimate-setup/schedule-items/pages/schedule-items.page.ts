@@ -182,6 +182,20 @@ export class ScheduleItemsPage {
     await this.getDeleteButtonForRow(rowNumber).click();
   }
 
+  async deleteScheduleItem(itemName: string): Promise<void> {
+    let rowNumber: number = 0;
+
+    const noOfRows = await this.allDataRows.count();
+    for(let i=0; i<=noOfRows-1; i++){
+      const columnIndex = await this.getColumnIndex(ScheduleItemsGridColumns.Symbol);
+      const scheuleItemName = await this.allDataRows.get(i).all(by.tagName('td')).get(columnIndex).getText();
+      if(scheuleItemName.includes(itemName)){
+        rowNumber = i;
+      }
+    }
+    await this.clickDeleteButton(rowNumber);
+  }
+
   async isDeleteButtonEnabled(rowNumber: number): Promise<boolean> {
     return this.getDeleteButtonForRow(rowNumber).isEnabled().then(()=>{
       return true;

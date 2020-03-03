@@ -1,11 +1,9 @@
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { ScheduleItemsPage } from "../../schedule-items/pages/schedule-items.page";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
 import { addNewScheduleItem } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
 import { login } from "../../../authenticate/utils/login-helper.util";
-import { SystemsPage } from "../../../systems/pages/systems.page";
 import { AssignSchedulePanePage } from "../../../systems/pages/assign-schedule-items-pane.page";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { addSystem, assignSheduleListToSystem } from "../../../systems/utils/add-system-helper.util";
@@ -16,8 +14,6 @@ import { PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items
 describe('Spec01 - Add schedule items tests', () => {
   const estimateName = generateUniqueName('AddScheduleItemsTests');
   const estimateSetUpPage = new EstimateSetupPage();
-  const scheduleItemsPage = new ScheduleItemsPage();
-  const systemsPage = new SystemsPage();
   const assignScheduleItemsPanePage = new AssignSchedulePanePage();
   const ticksheetPage = new TicksheetPage();
   const pricedItemsPage = new PricedItemsPage();

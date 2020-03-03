@@ -14,7 +14,10 @@ if (result.error) {
 exports.config = {
   allScriptsTimeout: 60000,
   specs: [
-    './src/**/specs/spec00-adding-custom-schedule-item-tests.e2e-spec.ts'
+    './src/**/schedule-items/specs/spec01*.ts',
+    './src/**/schedule-items/specs/spec02*.ts',
+    './src/**/schedule-items/specs/spec03*.ts',
+    './src/**/schedule-items/specs/spec05*.ts',
      ],
 
   capabilities: {

@@ -62,7 +62,7 @@ describe('Spec02 - Item type tests', () => {
   })
 
   it('Test04 ensure that item type is not deleted when an item is deleted', async () => {
-    await scheduleItemsPage.clickDeleteButton(1);
+    await scheduleItemsPage.deleteScheduleItem('CHWP-2');
     expect(await scheduleItemsPage.getNumberOfItemsInItemTypeDropDownList(3)).toEqual(3);
     expect(await scheduleItemsPage.getAllItemTypes(3)).toEqual([
       'Vertical Inline',
@@ -97,7 +97,7 @@ describe('Spec02 - Item type tests', () => {
 
   it('Test08 ensure that item type stays assigned to a system when the only item with that item type is deleted', async () => {
     await estimateSetupPage.clickScheduleItemsLink();
-    await scheduleItemsPage.clickDeleteButton(1);
+    await scheduleItemsPage.deleteScheduleItem('HWP-1');
     await estimateSetupPage.clickSystemsLink();
     expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('End Suction');
   })

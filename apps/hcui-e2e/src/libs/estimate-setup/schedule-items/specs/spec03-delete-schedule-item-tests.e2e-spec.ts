@@ -40,7 +40,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test01 ensure that schedule item gets deleted', async () => {
-    await scheduleItemsPage.clickDeleteButton(0);
+    await scheduleItemsPage.deleteScheduleItem('CHWP-1');
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(4);
   })
 
@@ -51,12 +51,12 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test03 ensure that blank row cannot be deleted', async () => {
-    await scheduleItemsPage.clickDeleteButton(3);
+    await scheduleItemsPage.deleteScheduleItem('');
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(4);
   })
 
   it('Test04 delete a row and ensure that correct rows are displayed', async () => {
-    await scheduleItemsPage.clickDeleteButton(0);
+    await scheduleItemsPage.deleteScheduleItem('CHWP-2')
     expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ ' HWP-1 ', ' Description2 ', 'End Suction', ' 16.970 ', ' 4,050.00 ', 'Count based' ]);
     expect(await scheduleItemsPage.getAllCellValuesForRow(1)).toEqual([ ' HWP-2 ', ' Description2 ', 'Vertical Inline', ' 4.030 ', ' 935.00 ', 'Count based' ]);
   })
@@ -67,7 +67,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
     await assignScheduleItemsPanePage.selectScheduleItem('End Suction');
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
     await estimateSetUpPage.clickScheduleItemsLink();
-    await scheduleItemsPage.clickDeleteButton(0);
+    await scheduleItemsPage.deleteScheduleItem('HWP-1');
     expect(await scheduleItemsPage.getNumberOfRows()).toEqual(2);
     expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ ' HWP-2 ', ' Description2 ', 'Vertical Inline', ' 4.030 ', ' 935.00 ', 'Count based' ]);
   })
