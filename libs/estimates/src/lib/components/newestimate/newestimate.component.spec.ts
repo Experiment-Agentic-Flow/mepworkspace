@@ -7,8 +7,8 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DevextremeTestDoublesModule, DxiItemTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { hot } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade, AuthFacade, LicenseFacade, PersistConfigService, CustomerFacade } from '@hcworkspace/persist';
 
@@ -62,6 +62,7 @@ describe('NewestimateComponent', () => {
       imports: [RouterTestingModule, DevextremeTestDoublesModule, HttpClientTestingModule, UiCommonModule, TranslocoTestingModule],
       declarations: [NewestimateComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
