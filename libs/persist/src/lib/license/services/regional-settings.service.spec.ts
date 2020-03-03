@@ -54,14 +54,13 @@ describe('RegionalSettingsService', () => {
     const contractManagementEnabled = true;
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
     spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
-    const validateSettingsSpy = spyOn<any>(service,"validateSettings").and.callThrough();
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
       ukSettings.push(value);
 
-      expect(validateSettingsSpy).toHaveBeenCalled();
-      expect(validateSettingsSpy).toThrow(new Error ("Luckins identifier is invalid!"));
+      expect(service['validateSettings']).toHaveBeenCalled();
+      expect(service['validateSettings']).toThrow(new Error ("Luckins identifier is invalid!"));
     });
     expect(ukSettings).toEqual([]);
   });
@@ -73,14 +72,13 @@ describe('RegionalSettingsService', () => {
 
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
     spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
-    const validateSettingsSpy = spyOn<any>(service,"validateSettings").and.callThrough();
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
       ukSettings.push(value);
 
-      expect(validateSettingsSpy).toHaveBeenCalled();
-      expect(validateSettingsSpy).toThrow(new Error ("Contract management database creation failed!"));
+      expect(service['validateSettings']).toHaveBeenCalled();
+      expect(service['validateSettings']).toThrow(new Error ("Contract management database creation failed!"));
     });
     expect(ukSettings).toEqual([]);
   });
