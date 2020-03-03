@@ -510,15 +510,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
         }
         if (validDataList) {
           for (const unselectedProperty of this.unselectedProperties) {
-            const toAddItem = this.service.getJsonProperty(
-              catalogArticle,
-              unselectedProperty
-            );
-            if (toAddItem !== util.noPropValue) {
-              this.selectableProperties[unselectedProperty].find(
-                selectableProperty => selectableProperty.value === toAddItem
-              ).disabled = false;
-            }
+            this.enableSelectedProperty(catalogArticle, unselectedProperty);
           }
         }
       }
@@ -532,52 +524,79 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private filterSelectedColumns() {
     if (this.selectedProperties.length > 1) {
       for (const selectedProperty of this.selectedProperties) {
-        this.selectableProperties[selectedProperty].forEach(
-          selectableProperty => {
-            if (
-              !this.selectedItems.find(
-                selectedItem =>
-                  selectedItem.property === selectedProperty &&
-                  selectedItem.selectedValue.value === selectableProperty.value
-              )
-            ) {
-              selectableProperty.disabled = true;
-            }
-          }
-        );
-
+        this.disableSelectedProperties(selectedProperty);
         for (const dataList of this.dataLists) {
           const catalogArticle =
             dataList[util.readAttributeSets][util.readCatalogArticle][
               util.readData
             ];
-          let validDataList = true;
-          for (const selProperty of this.selectedProperties.filter(
-            property => property !== selectedProperty
-          )) {
-            if (
-              this.service.getJsonProperty(catalogArticle, selProperty) !==
-              this.selectedItems.find(
-                selectedItem => selectedItem.property === selProperty
-              ).selectedValue.value
-            ) {
-              validDataList = false;
-            }
-          }
+          const validDataList = this.validateDataListForSelectedColumns(
+            catalogArticle,
+            selectedProperty
+          );
           if (validDataList) {
-            const toAddItem = this.service.getJsonProperty(
-              catalogArticle,
-              selectedProperty
-            );
-            if (toAddItem !== util.noPropValue) {
-              this.selectableProperties[selectedProperty].find(
-                selectableProperty => selectableProperty.value === toAddItem
-              ).disabled = false;
-            }
+            this.enableSelectedProperty(catalogArticle, selectedProperty);
           }
         }
       }
     }
+  }
+
+  /**
+   * disabled the selectable properties that match the given argument
+   * @param selectedProperty
+   */
+  private disableSelectedProperties(selectedProperty: string) {
+    this.selectableProperties[selectedProperty].forEach(selectableProperty => {
+      if (
+        !this.selectedItems.find(
+          selectedItem =>
+            selectedItem.property === selectedProperty &&
+            selectedItem.selectedValue.value === selectableProperty.value
+        )
+      ) {
+        selectableProperty.disabled = true;
+      }
+    });
+  }
+
+  /**
+   * Enables the given selectable property
+   * @param catalogArticle
+   * @param property
+   */
+  private enableSelectedProperty(catalogArticle: any, property: string) {
+    const toAddItem = this.service.getJsonProperty(catalogArticle, property);
+    if (toAddItem !== util.noPropValue) {
+      this.selectableProperties[property].find(
+        selectableProperty => selectableProperty.value === toAddItem
+      ).disabled = false;
+    }
+  }
+
+  /**
+   * Checks if the dataList is valid for filtering the selected columns
+   * @param catalogArticle
+   * @param selectedProperty
+   * @returns boolean
+   */
+  private validateDataListForSelectedColumns(
+    catalogArticle: any,
+    selectedProperty: string
+  ): boolean {
+    for (const selProperty of this.selectedProperties.filter(
+      property => property !== selectedProperty
+    )) {
+      if (
+        this.service.getJsonProperty(catalogArticle, selProperty) !==
+        this.selectedItems.find(
+          selectedItem => selectedItem.property === selProperty
+        ).selectedValue.value
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
@@ -629,39 +648,18 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     softSelectedItems: util.SelectedItem[]
   ): string {
     let validTrimbleId = util.emptyString;
-    let validDataListCount = 0;
     for (const dataList of this.dataLists) {
       const catalogArticle =
         dataList[util.readAttributeSets][util.readCatalogArticle][
           util.readData
         ];
 
-      let validDataList = true;
-      for (const selectableProperty of this.properties) {
-        let selecteddItem = this.selectedItems.find(
-          selectedItem =>
-            selectedItem.property === selectableProperty.propertyName
-        );
-        if (!selecteddItem) {
-          selecteddItem = softSelectedItems.find(
-            selectedItem =>
-              selectedItem.property === selectableProperty.propertyName
-          );
-        }
-        if (
-          selecteddItem &&
-          selecteddItem.selectedValue.value !==
-            this.service.getJsonProperty(
-              catalogArticle,
-              selectableProperty.propertyName
-            )
-        ) {
-          validDataList = false;
-        }
-      }
+      const validDataList = this.validateDataListForTrimbleId(
+        catalogArticle,
+        softSelectedItems
+      );
 
       if (validDataList) {
-        validDataListCount++;
         const foundTrimbleId = this.service.getJsonProperty(
           dataList,
           util.readId
@@ -675,6 +673,41 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     return this.editcomponentId && this.editcomponentId === validTrimbleId
       ? util.emptyString
       : validTrimbleId;
+  }
+
+  /**
+   * Check if the dataList is valid for finding the trimble id based on properties
+   * @param catalogArticle
+   * @param softSelectedItems
+   * @return boolean
+   */
+  private validateDataListForTrimbleId(
+    catalogArticle: any,
+    softSelectedItems: util.SelectedItem[]
+  ): boolean {
+    for (const selectableProperty of this.properties) {
+      let selecteddItem = this.selectedItems.find(
+        selectedItem =>
+          selectedItem.property === selectableProperty.propertyName
+      );
+      if (!selecteddItem) {
+        selecteddItem = softSelectedItems.find(
+          selectedItem =>
+            selectedItem.property === selectableProperty.propertyName
+        );
+      }
+      if (
+        selecteddItem &&
+        selecteddItem.selectedValue.value !==
+          this.service.getJsonProperty(
+            catalogArticle,
+            selectableProperty.propertyName
+          )
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
