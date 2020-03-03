@@ -15,7 +15,7 @@ import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 import { ErrorHandler } from '@angular/core';
 import { SharedLoadingScreenModule } from '@contentselectorworkspacenew/shared/loading-screen';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { Store } from '@ngrx/store';
 import {
@@ -25,6 +25,7 @@ import {
   ErrorState
 } from '../+state/ps-shell.reducer';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
+import * as fromPSShellAction from './../+state/ps-shell.actions';
 
 const mockedState = {
   Error: {
@@ -93,7 +94,14 @@ describe('ProductSelectorShellComponent', () => {
           provide: 'msdsApiUrl',
           useValue: stringEmpty
         },
-        provideMockStore({ initialState: mockedState })
+        provideMockStore({ initialState: mockedState }),
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
       ]
     }).compileComponents();
     store = TestBed.get<
@@ -138,6 +146,7 @@ describe('ProductSelectorShellComponent', () => {
     spyOn(component as any, 'setPrimaryButtonText');
     spyOn(component as any, 'setTrimbleId');
     spyOn(component as any, 'setError');
+    spyOn(component as any, 'tryLoadEditProduct');
     spyOn((component as any).productStore, 'dispatch');
 
     component.ngOnInit();
@@ -146,7 +155,7 @@ describe('ProductSelectorShellComponent', () => {
     expect((component as any).setPrimaryButtonText).toHaveBeenCalledTimes(1);
     expect((component as any).setTrimbleId).toHaveBeenCalledTimes(1);
     expect((component as any).setError).toHaveBeenCalledTimes(1);
-    expect((component as any).setError).toHaveBeenCalledTimes(1);
+    expect((component as any).tryLoadEditProduct).toHaveBeenCalledTimes(1);
   });
 
   using
@@ -156,9 +165,9 @@ describe('ProductSelectorShellComponent', () => {
         ...mockedState,
         TrimbleId: { trimbleId: returnedTrimbleId }
       });
-      component.currentError = undefined;
+      (component as any).currentError = undefined;
 
-      component.setTrimbleId();
+      (component as any).setTrimbleId();
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
@@ -189,9 +198,9 @@ describe('ProductSelectorShellComponent', () => {
         () => {}
       );
 
-      component.setError();
+      (component as any).setError();
 
-      expect(component.currentError).toEqual(expectedCurrentError);
+      expect((component as any).currentError).toEqual(expectedCurrentError);
       expect(
         window[component.boundObjectName].setErrorCode
       ).toHaveBeenCalledTimes(1);
@@ -210,10 +219,34 @@ describe('ProductSelectorShellComponent', () => {
 
       spyOn((component as any).handlerService, 'toggleWarning');
 
-      component.setError();
+      (component as any).setError();
 
       expect(
         (component as any).handlerService.toggleWarning
       ).toHaveBeenCalledTimes(toggleWarningCalledTimes);
+    });
+
+  using
+    .cases(
+      [null, fromPSShellAction.initializeFilters()],
+      [undefined, fromPSShellAction.initializeFilters()],
+      [
+        'correct_id',
+        fromPSShellAction.loadEditProduct({ trimbleId: 'correct_id' })
+      ]
+    )
+    .it('tryLoadEditProduct', (trimbleIdEditMode, dispatchParameter) => {
+      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(
+        trimbleIdEditMode
+      );
+
+      // this make spyOn on all store
+      spyOn((component as any).productStore, 'dispatch');
+
+      (component as any).tryLoadEditProduct();
+
+      expect((component as any).filterStore.dispatch).toHaveBeenCalledWith(
+        dispatchParameter
+      );
     });
 });

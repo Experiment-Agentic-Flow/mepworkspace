@@ -7,11 +7,14 @@
   width: 100%;
 
   .loading-screen-container {
-    height: 100%;
+    margin-top: 20px;
+    position: absolute;
+    height: calc(100% - 20px);
     width: 100%;
     overflow: hidden;
     background-color: $col_white;
     border: 1px solid $col_gray_1;
+    z-index: 1000;
   }
   .filter-label {
     height: 16px;
@@ -24,6 +27,21 @@
   ::ng-deep #gridContainer {
     height: calc(100% - 20px);
     border: 1px solid $col_gray_1;
+
+    .dx-freespace-row {
+      height: 0 !important;
+    }
+    .dx-row {
+      &:last-child {
+        & > tr {
+          &:nth-last-child(2) {
+            & > td {
+              padding-bottom: 7px !important;
+            }
+          }
+        }
+      }
+    }
 
     .dx-row:not(.dx-freespace-row) {
       border-bottom: 1px solid $col_gray_1;

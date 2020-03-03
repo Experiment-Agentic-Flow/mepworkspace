@@ -34,8 +34,7 @@ export class ProductListComponent implements OnInit {
     private readonly dataService: DataAccessMsdsService
   ) {}
   @ViewChild('gridContainer', { static: false }) dataGrid: DxDataGridComponent;
-  readonly valveLoadingElementNumber = 7;
-  readonly pumpLoadingElementNumber = 8;
+  readonly availableElementsDisplayedNumber = 7;
   categories = new Array<string>();
   manufacturersList = new Array<Manufacturer>();
 
@@ -54,12 +53,22 @@ export class ProductListComponent implements OnInit {
     productProperty: string;
   }[];
 
-  // it will be transmitted by reference
-  private firstTimeEditProperty = { firstTimeEdit: true };
+  private validationLoadData: {
+    firstTimeEdit: boolean;
+    isNextPage: boolean;
+  } = {
+    firstTimeEdit: true,
+    isNextPage: false
+  };
   private editProduct: Product;
+  private middleAditionalIndex: number;
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
+
+    this.middleAditionalIndex = Math.floor(
+      this.availableElementsDisplayedNumber / 2
+    );
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
       {
@@ -79,8 +88,7 @@ export class ProductListComponent implements OnInit {
         productProperty: nameof<Product>('articleNumber')
       }
     ];
-
-    this.setManufacturersList();
+    this.setEditProduct();
     this.setShowLoadingScreen();
   }
 
@@ -90,10 +98,7 @@ export class ProductListComponent implements OnInit {
       .subscribe(product => {
         // This will be romved when the selected product will be at correct position
         this.editProduct = product;
-
-        if (this.manufacturersList && this.manufacturersList.length > 0) {
-          this.getEntities();
-        }
+        this.setManufacturersList();
       });
   }
 
@@ -102,7 +107,9 @@ export class ProductListComponent implements OnInit {
       .pipe(select(fromPSState.getManufacturers))
       .subscribe(data => {
         this.manufacturersList = data;
-        this.setEditProduct();
+        if (this.manufacturersList && this.manufacturersList.length > 0) {
+          this.getEntities();
+        }
       });
   }
 
@@ -139,7 +146,7 @@ export class ProductListComponent implements OnInit {
   preselectElementInEditMode(event: any) {
     if (
       !this.editProduct ||
-      !this.firstTimeEditProperty.firstTimeEdit ||
+      !this.validationLoadData.firstTimeEdit ||
       !event ||
       !event.component
     ) {
@@ -151,6 +158,13 @@ export class ProductListComponent implements OnInit {
       this.editProduct.id
     );
     const preselectedRow = event.component.getRowElement(editProductIndex);
+    let preselectRowData = null;
+
+    const items = event.component.getDataSource().items();
+
+    if (items.length > editProductIndex) {
+      preselectRowData = items[editProductIndex];
+    }
 
     if (!preselectedRow || !preselectedRow[0]) {
       return;
@@ -160,33 +174,41 @@ export class ProductListComponent implements OnInit {
     this.selectedRowItem = preselectedRow[0];
     this.selectedRowItem.classList.add(util.selectedItemCss);
 
-    this.firstTimeEditProperty.firstTimeEdit = false;
-
-    const middleAditionalIndex = Math.floor(
-      (this.isPumpSelector
-        ? this.pumpLoadingElementNumber
-        : this.valveLoadingElementNumber) / 2
-    );
+    this.validationLoadData.firstTimeEdit = false;
 
     // dispacth the selected element
-    this.dispatchSelectedElement(this.editProduct);
+    this.dispatchSelectedElement(preselectRowData);
 
-    if (editProductIndex <= middleAditionalIndex) {
+    if (editProductIndex <= this.middleAditionalIndex) {
       return;
     }
 
-    // TODO: We need to remove setTimeout
-    // the visual scroll is affected by visibility property from dx-data-grid
-    setTimeout(() => {
-      const preselectedRowToScroll = event.component.getRowElement(
-        editProductIndex + middleAditionalIndex
-      );
-      if (preselectedRowToScroll) {
-        event.component.getScrollable().scrollToElement(preselectedRowToScroll);
-      } else {
-        event.component.getScrollable().scrollToElement(preselectedRow);
-      }
-    }, 10);
+    this.scrollToCorrectPosition(
+      event.component,
+      preselectedRow,
+      editProductIndex
+    );
+  }
+
+  /**
+   * Dispatch selected element
+   */
+  private scrollToCorrectPosition(
+    component: any,
+    preselectedRow: any,
+    editProductIndex: number
+  ) {
+    const preselectedRowToScroll = component.getRowElement(
+      editProductIndex + this.middleAditionalIndex
+    );
+
+    let rowToScroll = preselectedRowToScroll;
+    if (!rowToScroll) {
+      const lastIndex = component.getDataSource().items().length - 1;
+      const lastRow = component.getRowElement(lastIndex);
+      rowToScroll = lastRow ? lastRow : preselectedRow;
+    }
+    component.getScrollable().scrollToElement(rowToScroll);
   }
 
   /**
@@ -206,13 +228,14 @@ export class ProductListComponent implements OnInit {
   private getEntities() {
     this.filtersStore.pipe(select(fromPSState.getFilters)).subscribe(store => {
       const enableToLoadProducts =
-        !this.firstTimeEditProperty.firstTimeEdit ||
+        !this.validationLoadData.firstTimeEdit ||
         !this.editProduct ||
-        (this.firstTimeEditProperty.firstTimeEdit &&
+        (this.validationLoadData.firstTimeEdit &&
           this.editProduct &&
           store.selectedDiameter !== undefined);
 
       if (enableToLoadProducts) {
+        this.validationLoadData.isNextPage = true;
         this.setCustomStore(
           this.dataService,
           store.selectedCategory ? [store.selectedCategory] : store.categories,
@@ -221,8 +244,9 @@ export class ProductListComponent implements OnInit {
           store.searchedWord,
           this.manufacturersList,
           this.editProduct,
-          this.firstTimeEditProperty,
+          this.validationLoadData,
           this.getParsedProducts,
+          this.middleAditionalIndex,
           true
         );
         if (this.dataGrid && this.dataGrid.instance) {
@@ -243,8 +267,9 @@ export class ProductListComponent implements OnInit {
     searchedWord: string,
     manufacturersList: Manufacturer[],
     editProd: Product,
-    firstTimeEditProperty: any,
+    validationLoadData: any,
     getParsedProducts: any,
+    midlleIndex: number,
     resetPage: boolean = false,
     store = this.productsStore
   ) {
@@ -252,10 +277,11 @@ export class ProductListComponent implements OnInit {
       key: 'id',
       async load() {
         let entities = new Array<Product>();
-        if (editProd && firstTimeEditProperty.firstTimeEdit) {
+        let shouldLoadPage = true;
+
+        if (editProd && validationLoadData.firstTimeEdit) {
           let index = -1;
-          let isNextPage = true;
-          while (index < 0 && isNextPage) {
+          while (index < 0 && validationLoadData.isNextPage) {
             const result = await getParsedProducts(
               dataService,
               selectedCategory,
@@ -273,12 +299,17 @@ export class ProductListComponent implements OnInit {
                 }
               );
             }
-            isNextPage = !!result.isNextPage;
             entities = entities.concat(result.entitiesResulted);
+            validationLoadData.isNextPage = !!result.isNextPage;
 
+            shouldLoadPage =
+              index >= result.entitiesResulted.length - midlleIndex;
             resetPage = false;
           }
-        } else {
+        }
+
+        // if the next page exists and in case of edit in some situation we need to load one more page
+        if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await getParsedProducts(
             dataService,
             selectedCategory,
@@ -290,6 +321,7 @@ export class ProductListComponent implements OnInit {
           );
 
           entities = entities.concat(result.entitiesResulted);
+          validationLoadData.isNextPage = result.isNextPage;
           resetPage = false;
         }
         store.dispatch(

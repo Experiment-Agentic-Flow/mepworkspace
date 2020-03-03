@@ -140,7 +140,7 @@ export const selectProduct = createAction(
  * Set trimble id in edit mode
  */
 
-export const setTrimbleIdEditMode = createAction(
+export const loadEditProduct = createAction(
   '[Products] Set trimble id in edit mode',
   props<{ trimbleId: string }>()
 );

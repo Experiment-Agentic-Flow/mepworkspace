@@ -12,12 +12,12 @@ import {
   flatMap
 } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
+import { of } from 'rxjs/internal/observable/of';
 
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import * as actions from '../+state/ps-shell.actions';
 import { FiltersService } from '../filters/filters.service';
-import { of } from 'rxjs/internal/observable/of';
 import { ProductHelper } from '../product-list/product-helper';
 
 @Injectable()
@@ -28,6 +28,16 @@ export class PSEffects {
     private readonly dataService: DataAccessMsdsService,
     private readonly filtersService: FiltersService
   ) {}
+
+  /**
+   * Initialize filters
+   */
+  initializeFilters$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(actions.loadProductFail, actions.loadProductSuccess),
+      map(action => actions.initializeFilters())
+    )
+  );
 
   /**
    * Load categories$ of pseffects
@@ -187,7 +197,7 @@ export class PSEffects {
    */
   loadProduct$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(actions.setTrimbleIdEditMode),
+      ofType(actions.loadEditProduct),
       withLatestFrom(this.store$.select(store => store.Filters)),
       switchMap(([action, store]) =>
         this.dataService.getProductById(action.trimbleId).pipe(
@@ -353,6 +363,7 @@ export class PSEffects {
   productsShowLoadingScreen$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
+        actions.loadEditProduct,
         actions.initializeFilters,
         actions.changeCategory,
         actions.changeDiameter,

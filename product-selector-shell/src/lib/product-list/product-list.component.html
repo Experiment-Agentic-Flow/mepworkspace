@@ -2,16 +2,14 @@
   <div class="filter-label">
     {{ t(isPumpSelector ? 'availablePumps' : 'availableValves') }}
   </div>
-  <div class="loading-screen-container" *ngIf="showLoadingScreen">
-    <contentselectorworkspacenew-data-grid-loading-screen
-      [numberOfOccurences]="
-        isPumpSelector ? pumpLoadingElementNumber : valveLoadingElementNumber
-      "
-    >
-    </contentselectorworkspacenew-data-grid-loading-screen>
-  </div>
+  <contentselectorworkspacenew-data-grid-loading-screen
+    *ngIf="showLoadingScreen"
+    class="loading-screen-container"
+    [numberOfOccurences]="availableElementsDisplayedNumber"
+  >
+  </contentselectorworkspacenew-data-grid-loading-screen>
+
   <dx-data-grid
-    [visible]="!showLoadingScreen"
     #gridContainer
     id="gridContainer"
     [dataSource]="customStore"

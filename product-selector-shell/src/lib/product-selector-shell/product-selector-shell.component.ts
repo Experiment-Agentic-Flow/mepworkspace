@@ -29,13 +29,15 @@ export class ProductSelectorShellComponent implements OnInit {
   boundMethodNamePrimaryButton = 'getSelectionResult';
   boundMethodNameSecondaryButton = 'closeWindow';
   parsedValue: string;
-  currentError: string;
+
+  private currentError: string;
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
     private readonly storeTrimbleId: Store<fromPSState.TrimbleIdState>,
     private readonly storeError: Store<fromPSState.ErrorState>,
     private readonly productStore: Store<fromPSState.ErrorState>,
+    private readonly filterStore: Store<fromPSState.ErrorState>,
     private readonly identifyService: IdentifyService
   ) {}
 
@@ -46,13 +48,7 @@ export class ProductSelectorShellComponent implements OnInit {
     this.setPrimaryButtonText();
     this.setTrimbleId();
     this.setError();
-
-    this.productStore.dispatch(
-      fromPSShellAction.setTrimbleIdEditMode({
-        trimbleId: UserConfig.TrimbleIdForEdit
-      })
-    );
-
+    this.tryLoadEditProduct();
     // Default user
     const userFields: GainsightUser = {
       // Required for logged in app users
@@ -77,7 +73,7 @@ export class ProductSelectorShellComponent implements OnInit {
   /**
    * Sets trimble id
    */
-  setTrimbleId() {
+  private setTrimbleId() {
     this.storeTrimbleId
       .pipe(select(fromPSState.getTrimbleId))
       .subscribe(data => {
@@ -95,7 +91,7 @@ export class ProductSelectorShellComponent implements OnInit {
   /**
    * Sets error
    */
-  setError() {
+  private setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(error => {
       // if an error occurs, the selector will emit the error, which will be handled by error handling service
       this.currentError = error ? JSON.stringify(error) : null;
@@ -128,6 +124,20 @@ export class ProductSelectorShellComponent implements OnInit {
       this.primaryButtonTextName = 'edit';
     } else {
       this.primaryButtonTextName = 'place';
+    }
+  }
+  /**
+   * Try load edit product, else initialize filters
+   */
+  private tryLoadEditProduct() {
+    if (UserConfig.TrimbleIdForEdit) {
+      this.productStore.dispatch(
+        fromPSShellAction.loadEditProduct({
+          trimbleId: UserConfig.TrimbleIdForEdit
+        })
+      );
+    } else {
+      this.filterStore.dispatch(fromPSShellAction.initializeFilters());
     }
   }
 }
