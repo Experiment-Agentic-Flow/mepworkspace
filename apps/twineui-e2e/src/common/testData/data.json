@@ -1,17 +1,8 @@
 {
   "textInput": {
     "specialCharacters": "!@#$%^&*()_+-={}|[]\\:;'<>?,./",
-    "inputAlphanumeric": "1234567890qwertyuiopasdfghjkl",
-    "inputNumeric": "1234567890",
-    "singleChar": "C",
     "singleNumeric": "1",
     "leadingTrailingSpace": "  Twine  Est  ",
-    "input18Digits": "123456789012345678",
-    "input30Digits": "123456789012345678901234567890",
-    "input30Characters": "abcdefghijklmnopqrstuvwxyzabcd",
-    "input31Characters": "abcdefghijklmnopqrstuvwxyzabcde",
-    "input35Characters": "abcdefghijklmnopqrstuvwxyzabcdefghi",
-    "input36Characters": "abcdefghijklmnopqrstuvwxyzabcdefghij",
     "delete": "delete",
     "remove": "remove",
     "decimalValue": "77.86",
@@ -20,7 +11,8 @@
     "input101Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvw",
     "input200Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqr",
     "input256Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv",
-    "input300Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn"
+    "input300Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmn",
+    "input400Characters": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv"
   },
   "errorString": {
     "maxLength30char": "This field must be no more than 30 characters long",
@@ -28,8 +20,10 @@
     "maxLength100char": "This field must be no more than 100 characters long",
     "maxLength256char": "This field must be no more than 256 characters long",
     "minLength3Char": "This field must be at least 3 characters long",
-    "requiredField": "This field is required",
-    "numericInputField": "This field must be a number"
+    "maxLength300char": "This field must be no more than 300 characters long",
+    "numericInputField": "This field must be a number",
+    "noMatchesFound": "No matches found",
+    "requiredField": "This field is required"
   },
   "borderBottomRgb": {
     "blueBorderBottom": "rgb(0, 154, 217)",

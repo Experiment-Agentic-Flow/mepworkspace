@@ -385,7 +385,8 @@
         "attributes": "Attributes ({{count}})",
         "addAttribute": "Add Attribute",
         "noItemsSelected": "No items selected yet!",
-        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items"
+        "itemsSelectGuide": "Navigate through your cost library hierarchy to locate the appropriate items",
+        "noItemsAvailable": "No items available!"
       },
       "addItems": "Add Items"
     },

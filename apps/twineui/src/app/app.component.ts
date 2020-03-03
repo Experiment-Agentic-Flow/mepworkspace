@@ -6,7 +6,6 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
 import { Key } from 'wijmo/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
-import { environment } from '../environments/environment';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
 import { TwinePersistConfig, AppconfigFacade } from '@hcworkspace/twine-persist';
