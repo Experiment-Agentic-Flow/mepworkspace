@@ -1398,17 +1398,33 @@ describe('TakeoffTicksheetComponent', () => {
         if(str == ".dx-data-row") {
           return mockDiv;
         }
+        if(str == "tr") {
+          return { rowIndex: 2 };
+        }
+        if(str == "td") {
+          return { colIndex: 2 };
+        }
       }
     }};
 
-    var spy = spyOn(component, "saveData");
+    component.tickSheetDataGrid = <any>{ 
+      element: { 
+        nativeElement: {
+          querySelector: function() {
+            return { click: function() { }}
+          }
+        }
+      } 
+    };
+
+    var spy = spyOn(component, "saveData").and.returnValue(Promise.resolve()); // saveData returns promise, we just need to call through
 
     component.mouseUp(mockEvent);
 
     expect(component.saveData).toHaveBeenCalled();
   });
 
-  it('mouseUp should call saveData if clicked div is not a row or dropdown (or delete button)', () => {
+  it('mouseUp should call saveData if clicked div is not the selected row, a dropdown, or the delete button)', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
 

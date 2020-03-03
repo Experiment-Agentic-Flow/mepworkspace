@@ -117,7 +117,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onPublishPicklists(e) {
     this.picklistService.picklistsCheckPublished(true);
-    this.picklistService.publishPicklists().pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.picklistService.publishPicklists(e.discriminator).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.picklistService.picklistsCheckPublished(false);
@@ -130,7 +130,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
 
   onDiscardDirtyPicklists(e) {
     this.picklistService.picklistsCheckRevertChanges(true);
-    this.picklistService.discardDirtyPicklists(ContextSetting.Seed).pipe(takeWhile(() => this.alive)).subscribe(data => {
+    this.picklistService.discardDirtyPicklists(ContextSetting.Seed, e.discriminator).pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.systems = data.systems;
       this.allpicklists = data.picklists;
       this.picklistService.picklistsCheckRevertChanges(false);
@@ -253,7 +253,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     {
       this.allpicklists.push(e);
     }
-     
+
     this.picklistService.partCheckCrud(true);
     this.picklistService.saveSeedPicklists(this.allpicklists).pipe(takeWhile(() => this.alive)).subscribe(succ => {
       this.allpicklists = succ;
@@ -313,7 +313,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       }
     })
   }
-   
+
 
   isValid = (systemName: string, id: string) => {
     return this.isSystemNameValid(systemName, id);
@@ -343,7 +343,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     if (this.allpicklists.length > 0)//won't have any on the very first picklist
     {
       const target = this.allpicklists.find(p => p.name.toLowerCase().trim() === e.picklistName.toLowerCase().trim() && p.id !== e.id);
-      
+
       if (!target) {
         this.picklistNameUnique = true;
       }
