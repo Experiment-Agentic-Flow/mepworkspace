@@ -30,8 +30,6 @@ import { TwineCommonModule } from "@hcworkspace/twine-libraries";
 import { TwineLocComponent } from './TwineLocComponent';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { TwineCommonDirectivesModule } from 'libs/twine-libraries/src/lib/common/directives/twine-common-directives.module';
-import { TwineCommonSimpleControlsModule } from 'libs/twine-libraries/src/lib/common/simple-controls/twine-common-simple-controls.module';
 import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
@@ -51,6 +49,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
+import { WjInputModule } from "wijmo/wijmo.angular2.input";
+
+import * as wijmo from '@grapecity/wijmo';
+import { environment } from '../environments/environment'
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -99,7 +101,8 @@ const env = browserWindow['__environment'] || {}
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    WjGridModule
+    WjGridModule,
+    WjInputModule
   ],
   bootstrap: [AppComponent]
 })
@@ -126,5 +129,9 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
+
+    if (environment.useWijmo) {
+      wijmo.setLicenseKey("Trimble,trimbleplatform,189333918686117#B0rvtWSKNzYVhnbRJkc6JUVF3SQZdjZ5VXcwlTYrIWaTtyS8N4cCJkYwU6dIZzVrYjQrhWVadUR6ZkNzZkNBRzQ5YzdBFDWsVDdV54UMZkb6gXbwhTOsdVb9kXbUhzT4dGT6sGe8pHSQd5dz3kbJNUSJlzYulFbycUW5w6azp4cwgHMmBzYulVOvJkRiRndPVHWM5ENSVDTKdlQRRXRVtCeZ3Ge7Q7ZxIHR8EVYRhnY7g6d5VUZzBHO8QlT93SZEBXNqFWMQRFcpFWWU36LydUWzw6RmNGZxdHVFF4RykTWQdjTQh4c9oldPBlYxo4arJiOiMlIsIiM9UTNGVjI0ICSiwCOycDO9kTMyMTM0IicfJye&Qf35VfiMzQwIkI0IyQiwiIlJ7bDBybtpWaXJiOi8kI1tlOiQmcQJCLiMzM7UTOwAiMwMDMwIDMyIiOiQncDJCLi4mcvZGdhxGclxmYtlmc4JiOiMXbEJCLiUGbi5WayRlI0ISYONkIsIyNxEjN8YDOxkzMzMTO8EjI0ICZJJCL3JSM6BjMwIjI0IiclZnIsU6csFmZ0IiczRmI1pjIs9WQisnOiQkIsISP3E5RDJnb4N4VE54VqNURvgGM9cDZGpWZnh5VSxUQMlDcBhEVOJFe9gEbM94cGpXYJVXcvplb7R6YSVmd5gHUhJEcrlWRpJjR6knROBDUGhFejtyd7UlTrkEZxFTOFVGead6LJRzertT");
+    }
   }
 }
