@@ -64,7 +64,9 @@ describe('CustomerFacade', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},
+    buildSettings(): any {
+      return of(<any>{});
+    },
   };
 
   const logsFacadeStub: LogsFacade = <any>{

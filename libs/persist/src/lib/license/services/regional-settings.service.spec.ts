@@ -58,11 +58,9 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
       ukSettings.push(value);
-
-      expect(service['validateSettings']).toHaveBeenCalled();
-      expect(service['validateSettings']).toThrow(new Error ("Luckins identifier is invalid!"));
     });
-    expect(ukSettings).toEqual([]);
+
+    expect(ukSettings.length).toEqual(0);
   });
 
   it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
@@ -76,11 +74,9 @@ describe('RegionalSettingsService', () => {
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
       ukSettings.push(value);
-
-      expect(service['validateSettings']).toHaveBeenCalled();
-      expect(service['validateSettings']).toThrow(new Error ("Contract management database creation failed!"));
     });
-    expect(ukSettings).toEqual([]);
+
+    expect(ukSettings.length).toEqual(0);
   });
 
   it('should return USSettings typeof object for "US" region', () => {
