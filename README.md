@@ -106,7 +106,7 @@ There are two types of components when we build applications via a uni-direction
 These components manage or delegate business logic and use DI to inject services. They are able to send out updates to the rest of the application by dispatching actions. They have child instances of presentational components: the smart components pipe data to the child presentational components and respond to events emitted by the child components to then handle as needed by the application.
 
 ## Presentational (dumb) Components
-Presentational components These components have very little or no business logic. They only rely on Inputs and Outputs to communicate with the outside world. Their only purpose is to render data and to accept user input - but not to process the input. Rather, these components emit events via Outputs to parent components which know how to handle them.
+These components have very little or no business logic. They only rely on Inputs and Outputs to communicate with the outside world. Their only purpose is to render data and to accept user input - but not to process the input. Rather, these components emit events via Outputs to parent components which know how to handle them.
 
 They are highly reusable and are the easiest to test and may be fully generic/domain-agnostic (e.g,. data-table) or have a domain-context (e.g, log-book-table).
 
