@@ -49,7 +49,9 @@ export const environment = {
   unitURI: "http://localhost:49991/units",
   wbsURI: "http://localhost:60888/workbreakdowns",
   logRocketProjectId: "4ozw0m/twine-localhost",
-  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings"
+  companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
+
+  useWijmo: false
 };
 
 /*
