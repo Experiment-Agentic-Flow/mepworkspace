@@ -10,8 +10,8 @@ import { Component, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { hot, getTestScheduler } from 'jasmine-marbles';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 class MockRouter { public navigate() {}; }
@@ -41,6 +41,7 @@ describe('EstimatesComponent', () => {
       imports: [ RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule ],
       declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         Store,
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
         { provide: AuthFacade, useFactory: () => authFacadeStub},

@@ -12,9 +12,9 @@ import { PersistConfigService } from '../../config/services/persist-config.servi
 import { of } from 'rxjs';
 import { TakeoffService } from './services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffState, initialTakeoffState, TakeoffDataModel, AuditTrailRecord, TakeoffView, CanvasObject, 
   CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 
@@ -64,6 +64,7 @@ describe('TakeoffFacade', () => {
           EffectsModule.forFeature([TakeoffEffects])
         ],
         providers: [
+          { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
           TakeoffFacade,
           { provide: LogsFacade, useFactory: () => logsFacade},
           { provide: PersistConfigService, useValue: {} },
