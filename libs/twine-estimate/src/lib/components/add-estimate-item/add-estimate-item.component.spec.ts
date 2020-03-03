@@ -311,10 +311,11 @@ describe('AddEstimateItemComponent', () => {
     let index: number;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
+    component.takeOffList = [];
     component.selectedEstimateWbsItem = new EstimateWbsItem();
     component.selectedEstimateWbsItem.code = 'Wbs 1';
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
-    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    //component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.takeOffList.length).toBe(1);
     fixture.detectChanges();
 
@@ -322,7 +323,7 @@ describe('AddEstimateItemComponent', () => {
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
-    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    //component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.takeOffList.length).toBe(2);
     fixture.detectChanges();
 
