@@ -53,6 +53,7 @@ The message `In which directory should the library be generated?` will appear.
 Leave this blank to create the library in a folder with the name of the library under the libs folder
 
 Press return, The message: `Which stylesheet format would you like to use?` will appear:
+
 Choose SASS(.scss) by using the down arrow key. 
 
 Press enter to create the library.
@@ -66,6 +67,7 @@ The message `In which directory should the library be generated?` will appear.
 Leave this blank to create the library in a folder with the name of the library under the libs folder
 
 Press return, The message: `Which stylesheet format would you like to use?` will appear:
+
 Choose SASS(.scss) by using the down arrow key. 
 
 Press enter to create the library.
@@ -79,6 +81,7 @@ The message `In which directory should the library be generated?` will appear.
 Leave this blank to create the library in a folder with the name of the library under the libs folder
 
 Press return, The message: `Which stylesheet format would you like to use?` will appear:
+
 Choose SASS(.scss) by using the down arrow key. 
 
 Press enter to create the library.
