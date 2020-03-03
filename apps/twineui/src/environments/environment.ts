@@ -51,7 +51,8 @@ export const environment = {
   logRocketProjectId: "4ozw0m/twine-localhost",
   companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
 
-  useWijmo: false
+  useWijmo: false,
+  wijmoLIC: ""
 };
 
 /*
