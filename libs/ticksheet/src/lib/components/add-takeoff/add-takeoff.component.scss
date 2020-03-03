@@ -179,11 +179,16 @@ font-weight: bold;
 ::ng-deep .ostTicksheet .add-takeoff-row .float-btn {
   position: absolute;
   left: 448px;
+  height: 42px;
+  border-left: 1px solid rgb(221,221,221);
 }
 
 .btn-that-floats {
   border: 0;
   box-shadow: 2px 4px 4px 1px rgba(0,0,0,0.23);
+  height: 42px;
+  border-top-left-radius: 0px;
+  border-bottom-left-radius: 0px;
 }
 
 .ng-tag-label {
@@ -243,7 +248,12 @@ font-weight: bold;
 // adding :host here caused some layout problems
 ::ng-deep .ostTicksheet, ::ng-deep .noOstTicksheet {
   & .grid-takeoff-picklist {
-    width: 141px;
+    width: 140px;
+
+    & .dx-dropdowneditor-input-wrapper.dx-selectbox-container {
+      height: 40px;
+      margin-top: 1px;
+    }
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
@@ -262,11 +272,20 @@ font-weight: bold;
   }
 
   & .grid-takeoff-quantity {
-    width: 67px;
+    width: 68px;
 
     & .dx-texteditor-input {
       text-align: center;
     }
   }
+
+  & dx-number-box.grid-takeoff-quantity {
+    width: 65px;
+    height: 40px !important;
+    margin:1px 0px;
+  }
 }
 
+.row.add-takeoff-header .grid-takeoff.add-takeoff-section {
+  height: 32px !important;
+}
