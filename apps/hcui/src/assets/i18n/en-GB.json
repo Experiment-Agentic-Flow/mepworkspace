@@ -9,6 +9,7 @@
   "labor": "Labour",
   "start": "Start",
   "continue": "Continue",
+  "statusLabel": "Status",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
