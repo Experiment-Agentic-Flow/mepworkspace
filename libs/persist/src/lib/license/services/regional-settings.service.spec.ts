@@ -35,7 +35,8 @@ describe('RegionalSettingsService', () => {
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
-    const contractManagementEnabled = true
+    const contractManagementEnabled = true;
+
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
     spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
@@ -52,15 +53,19 @@ describe('RegionalSettingsService', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = undefined;
     const contractManagementEnabled = true;
+
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
     spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
-    service.buildSettings('UK').subscribe(value => {
+    service.buildSettings('UK').subscribe({
+      error: value => {
       ukSettings.push(value);
+    }
     });
 
-    expect(ukSettings.length).toEqual(0);
+    expect(ukSettings.length).toEqual(1);
+    expect(ukSettings[0]==="Luckins identifier is invalid!");
   });
 
   it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
@@ -72,11 +77,14 @@ describe('RegionalSettingsService', () => {
     spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
-    service.buildSettings('UK').subscribe(value => {
+    service.buildSettings('UK').subscribe({
+      error: value => {
       ukSettings.push(value);
+    }
     });
 
-    expect(ukSettings.length).toEqual(0);
+    expect(ukSettings.length).toEqual(1);
+    expect(ukSettings[0]==="Contract management database creation failed!");
   });
 
   it('should return USSettings typeof object for "US" region', () => {
