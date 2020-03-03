@@ -435,7 +435,7 @@ export class DataAccessMsdsService {
       http: this.httpClient,
       pageToken: false,
       pageNumber: this.currentPage,
-      headers: this.getHttpHeadersWithBearer()
+      httpHeaders: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch && batch.data ? batch.data : [],
@@ -561,7 +561,7 @@ export class DataAccessMsdsService {
       http: this.httpClient,
       pageToken: false,
       pageNumber: this.firstPage,
-      headers: this.getHttpHeadersWithBearer()
+      httpHeaders: this.getHttpHeadersWithBearer()
     }).pipe(
       map(batch => ({
         data: batch.data
@@ -630,12 +630,18 @@ export class DataAccessMsdsService {
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
-  getOnePage({ url, http, pageToken, pageNumber, headers }): Observable<any> {
+  getOnePage({
+    url,
+    http,
+    pageToken,
+    pageNumber,
+    httpHeaders
+  }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
     url = url.replace(regex, `CurrentPage=${pageNumber}`);
 
-    return http.get(url, { headers }).pipe(
+    return http.get(url, { headers: httpHeaders }).pipe(
       map((data: any) => {
         const result = {
           data: data.data,
@@ -643,7 +649,8 @@ export class DataAccessMsdsService {
             url,
             http,
             pageToken: data.moreItems,
-            pageNumber: ++pageNumber
+            pageNumber: ++pageNumber,
+            httpHeaders
           }
         };
         return result;

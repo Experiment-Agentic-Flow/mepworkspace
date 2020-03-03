@@ -461,13 +461,14 @@ describe('DataAccessMsdsService', () => {
     spyOn(httpClient, 'get').and.returnValue(
       hot('a', { a: { data: ['1', '2'], moreItems: 1 } })
     );
-
+    const httpHeaders = new HttpHeaders();
     expect(
       (service as any).getOnePage({
         url: 'urlTest',
         http: httpClient,
         pageToken: 12,
-        pageNumber: 1
+        pageNumber: 1,
+        httpHeaders
       })
     ).toBeObservable(
       hot('a', {
@@ -477,7 +478,8 @@ describe('DataAccessMsdsService', () => {
             url: 'urlTest',
             http: httpClient,
             pageToken: 1,
-            pageNumber: 2
+            pageNumber: 2,
+            httpHeaders
           }
         }
       })
