@@ -21,12 +21,9 @@
       "tags": []
     },
     "takeoff": {
-      "tags": []
+      "tags": ["scope:shared", "type:feature"]
     },
     "drawings": {
-      "tags": []
-    },
-    "ticksheet": {
       "tags": []
     },
     "persist": {
