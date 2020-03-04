@@ -17,7 +17,14 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
-import { of } from 'rxjs';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { HttpClient } from '@angular/common/http';
+import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
+import { WebglViewerPlugin } from '@technology/webgl-viewer/dist/esnext/interfaces';
+import { of } from 'rxjs/internal/observable/of';
+import { using } from 'jasmine-test-cases';
+import { ElementRef } from '@angular/core';
+import { cold, hot } from 'jasmine-marbles';
 
 const mockedState = {
   Error: {
@@ -87,6 +94,11 @@ const product: Product = {
   maximumPressureDifference: 'unknown'
 };
 
+class WebGlViewerMock {
+  load() {}
+  unload() {}
+}
+
 describe('ProductDetailsComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
@@ -114,7 +126,14 @@ describe('ProductDetailsComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        }
+        },
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        },
+        // {provide: WebglViewer,
+        // useClass: MockWebGlViewer},
+        DataAccessMsdsService
       ]
     }).compileComponents();
     store = TestBed.get<
@@ -150,7 +169,7 @@ describe('ProductDetailsComponent', () => {
     expect(component.showImage).toBe(true);
   });
 
-  it('ngOnInit', () => {
+  it('onComponentCreate', () => {
     expect(component.entity).toBe(null);
     expect(component.tabs[component.index3D].disabled).toBe(false);
     expect(component.selectedIndex).toEqual(component.index3D);
@@ -163,16 +182,82 @@ describe('ProductDetailsComponent', () => {
     expect(component.defaultIndex).toEqual(component.index3D);
   });
 
-  it('tabPanelSectionChanged when 3D tab is disabled', () => {
+  it('tabPanelSectionChanged when 3D tab is disabled - selected tab 3D', () => {
+    component.selectedIndex = component.index3D;
+    component.tabs[1].disabled = false;
+    spyOn(component, 'view3D');
+    component.hideWebGlViewer = true;
+
     component.tabPanelSectionChanged();
+
     expect(component.defaultIndex).toEqual(component.index3D);
+    expect(component.view3D).toHaveBeenCalledTimes(1);
+    expect(component.hideWebGlViewer).toBe(false);
   });
 
-  it('Test if selected product does not have trimbim url', () => {
-    spyOn((component as any).productsStore, 'pipe').and.returnValue(
-      of(product)
+  it('tabPanelSectionChanged when 3D tab is disabled - selected tab image', () => {
+    component.selectedIndex = component.indexImage;
+    component.tabs[1].disabled = false;
+    spyOn(component, 'viewImage');
+    component.hideWebGlViewer = false;
+
+    component.tabPanelSectionChanged();
+
+    expect(component.defaultIndex).toEqual(component.indexImage);
+    expect(component.viewImage).toHaveBeenCalledTimes(1);
+    expect(component.hideWebGlViewer).toBe(true);
+  });
+
+  using
+    .cases(['unknown', 0], ['validUrl', 1])
+    .it('appendViewer', (trimbimUrl, appendChildCalledTimes) => {
+      component.entity = product;
+      component.entity.trimbimUrl = trimbimUrl;
+      component.viewer = undefined;
+      component.viewerParent = new ElementRef(document.createElement('div'));
+      spyOn(component.viewerParent.nativeElement, 'appendChild');
+
+      component.appendViewer();
+
+      expect(
+        component.viewerParent.nativeElement.appendChild
+      ).toHaveBeenCalledTimes(appendChildCalledTimes);
+    });
+
+  it('geoViewerBlob', () => {
+    spyOn((component as any).httpClient, 'get').and.returnValue(
+      hot('a', { a: 'returnValue' })
     );
-    component.ngOnInit();
-    expect(component.tabs[1].disabled).toBe(true);
+    expect((component as any).geoViewerBlob('url')).toBeObservable(
+      cold('a', { a: 'returnValue' })
+    );
+  });
+
+  it('getGeometryAsFile', () => {
+    spyOn(component as any, 'geoViewerBlob').and.returnValue(
+      hot('a', { a: new Blob() })
+    );
+    expect((component as any).getGeometryAsFile('url')).toBeObservable(
+      cold('a', { a: new File([new Blob()], component.trimBimName) })
+    );
+    expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
+  });
+
+  fit('unloadWebGlViewer - valid viewerParent', () => {
+    component.viewer = new WebglViewer();
+    //spyOn(component.viewer, 'unload').and.returnValue(of().toPromise());
+    // spyOn(component.viewer, 'unload').and.returnValue(
+    //   new Promise((resolve, reject) => {
+    //     resolve();
+    //     reject();
+    //   })
+    // );
+    const element = document.createElement('div');
+    element.appendChild(document.createElement('div'));
+    component.viewerParent = new ElementRef(element);
+
+    component.unloadWebGlViewer();
+
+    expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 });

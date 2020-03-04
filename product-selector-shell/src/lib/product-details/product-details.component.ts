@@ -210,9 +210,6 @@ export class ProductDetailsComponent implements OnInit {
       this.defaultIndex = this.selectedIndex;
     }
     if (this.selectedIndex === this.indexImage) {
-      if (this.entity && this.entity.trimbimUrl !== this.unknown) {
-        // this.unloadWebGlViewer();
-      }
       this.viewImage();
       this.hideWebGlViewer = true;
     } else {
@@ -339,17 +336,8 @@ export class ProductDetailsComponent implements OnInit {
    */
   appendViewer() {
     if (this.entity.trimbimUrl !== this.unknown) {
-      // first we need a new instance of the plugin
-
       // we take our trimbim file and load it into plugin
       this.viewerParent.nativeElement.appendChild(this.viewer);
     }
-  }
-
-  /**
-   * Removes viewer
-   */
-  changeViewerState() {
-    this.hideWebGlViewer = !this.hideWebGlViewer;
   }
 }
