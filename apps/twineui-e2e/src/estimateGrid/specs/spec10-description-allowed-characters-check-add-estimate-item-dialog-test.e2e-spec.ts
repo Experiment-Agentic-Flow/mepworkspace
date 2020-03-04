@@ -17,7 +17,7 @@ const estimateGridPage = new EstimateGridPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Max length validaiton in description", () => {
+describe("Allowed characters check takeoff items pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,7 +30,7 @@ describe("Max length validaiton in description", () => {
     await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
   });
 
-  beforeEach(async () => {
+  afterEach(async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
   });
 
@@ -39,34 +39,21 @@ describe("Max length validaiton in description", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Description field has to accept upto 300 characters", async () => {
-    await estimateGridPage.editDescription(0, generateUniqueName(300));
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomBlue()).toBe(true);
+  it("Test01 - Leading and trailing spaces should be trimmed from the description field", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, jsonCommon.textInput.leadingTrailingSpace);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    await browser.sleep(2000);
+    expect(await estimateGridPage.getItemDescriptionFromTakeoffPane(0)).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  it("Test02 - Description field must be no more than 300 characters log", async () => {
-    await estimateGridPage.editDescription(0, generateUniqueName(301));
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomRed()).toBe(true);
+  it("Test02 - Description field should accept alphanumeric characters", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, generateUniqueName(20, "alphanumericCharacters"));
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test03 - Verify the max length error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await estimateGridPage.getDescriptionErrorString(0)).toBe(jsonCommon.errorString.maxLength300char);
+  it("Test03 - Cost library name field should accept all the special characters", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, jsonCommon.textInput.specialCharacters);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test04 - Add button should be in the disabled state", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(false);
-  });
-
-  it("Test05 - On clearing the character max length error message has to disappear", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
-    await estimateGridPage.clearDescriptionField();
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomBlue()).toBe(true);
-  });
-
-  it("Test06 - Ensure that the Add button is enabled once the user rectifies the max length error", async () => {
-    expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(true);
-  });
-
-});
+}); 

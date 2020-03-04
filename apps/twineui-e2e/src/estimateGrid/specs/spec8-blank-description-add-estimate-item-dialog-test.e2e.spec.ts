@@ -8,15 +8,12 @@ import { EstimateGridPage } from "../pages/estimate-grid.page";
 import { browser, protractor } from "protractor";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
 
-const createNewLibraryUtil = new CreateNewLibraryUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonCommon = require('../../common/testData/data.json');
-
-describe("Edit description from the right pane", () => {
+describe("Takeoff pane blank description validation", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -26,6 +23,7 @@ describe("Edit description from the right pane", () => {
     await estimateGridPage.clickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
   });
 
   afterAll(async () => {
@@ -33,18 +31,18 @@ describe("Edit description from the right pane", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Upon selecting an item from the middle pane by double clicking on it should populate the respective item in the Takeoff Items pane", async () => {
-    await estimateGridPage.getSelectedMinorCodeFromLeftPane();
-    await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
-    expect(await estimateGridPage.getTakeoffPaneItemCodeDesc(0)).toBe(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
+  it("Test01 - Upon clearing the description field no error message should be displayed", async () => {
+    await estimateGridPage.clearItemDescriptionFieldTakeoffPane(0);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Takeoff Items count should be incremented by one everytime when the user selects an item from the middle pane by double clicking on an item", async () => {
-    expect(await estimateGridPage.getTakeoffItemsCountFromHeader()).toEqual(1);
+  it("Test02 - The user should be allowed to tab out from the description field by leaving it blank", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await estimateGridPage.getItemDescriptionFromTakeoffPane(0)).toBe('');
   });
 
-  it("Test03 - User can able to edit the description field", async () => {
-    await estimateGridPage.editDescription(0);
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomBlue()).toBe(true);
+  it("Test03 - User should be allowed to edit the description field when it is blank", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0);
+    expect(await estimateGridPage.getItemDescriptionFromTakeoffPane(0)).not.toBe('');
   });
 });
