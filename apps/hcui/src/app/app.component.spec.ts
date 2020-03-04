@@ -159,36 +159,44 @@ describe('AppComponent', () => {
 
   it('should set isLogoHidden true when route url is /region', async done => {
     const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
 
     router.navigate(['/region']).then(() => {
      expect(subject.isLogoHidden).toBe(true);
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
      done();
     });
   });
 
   it('should set isLogoHidden true when route url is /eula', async done => {
     const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
 
     router.navigate(['/eula']).then(() => {
      expect(subject.isLogoHidden).toBe(true);
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
      done();
     });
   });
 
   it('should set isLogoHidden true when route url is /customers', async done => {
     const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
 
     router.navigate(['/customers']).then(() => {
      expect(subject.isLogoHidden).toBe(true);
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
      done();
     });
   });
 
   it('should set isLogoHidden false when route url is not /region, /eula or /customers', async done => {
     const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
 
     router.navigate(['/takeoff']).then(() => {
      expect(subject.isLogoHidden).toBe(false);
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
      done();
     });
   });
