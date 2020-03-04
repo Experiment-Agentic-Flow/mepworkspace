@@ -27,6 +27,13 @@ export class ProductHelper {
   private static readonly unknown = 'unknown';
   private static readonly noPropValue = '-';
 
+  /**
+   * Parses entities
+   * @param data :any
+   * @param manufacturersList: Array<Manufacturer>
+   * @param dataService: DataAccessMsdsService
+   * @returns entities: Array<util.Product>
+   */
   static parseEntities(
     data: any,
     manufacturersList: Array<Manufacturer>,
@@ -41,6 +48,13 @@ export class ProductHelper {
     return this.sortEntities(entities);
   }
 
+  /**
+   * Parses edit product
+   * @param elementQueryResult : any
+   * @param manufacturersList: Array<Manufacturer>
+   * @param dataService : DataAccessMsdsService
+   * @returns edit product :Observable<Product>
+   */
   static parseEditProduct(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
@@ -77,6 +91,13 @@ export class ProductHelper {
     return of(null);
   }
 
+  /**
+   * Parses entity
+   * @param elementQueryResult : any
+   * @param manufacturersList : Array<Manufacturer>
+   * @param dataService : DataAccessMsdsService
+   * @returns  parsed entity
+   */
   static parseEntity(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
@@ -285,6 +306,11 @@ export class ProductHelper {
     return entity;
   }
 
+  /**
+   * Parses temperature range
+   * @param entity : util.Product
+   * @returns temperature range
+   */
   private static parseTemperatureRange(entity: util.Product): string {
     return entity.minimumMediumTemperature !== this.unknown &&
       entity.maximumMediumTemperature !== this.unknown
@@ -294,6 +320,11 @@ export class ProductHelper {
       : this.unknown;
   }
 
+  /**
+   * Parses port to port length
+   * @param entity : util.Product
+   * @returns port to port length
+   */
   private static parsePortToPortLength(entity: util.Product): string {
     return isNaN(entity.portToPortLength)
       ? this.unknown
@@ -311,6 +342,15 @@ export class ProductHelper {
     );
   }
 
+  /**
+   * Gets parsed product property
+   * @param dataService: DataAccessMsdsService
+   * @param element: any
+   * @param jsonAccessPath : string
+   * @param [propertyDataOptions] : PropertyDataOptions
+   * @param [additionalString]: AdditionalString
+   * @returns parsed product property
+   */
   private static getParsedProductProperty(
     dataService: DataAccessMsdsService,
     element: any,
