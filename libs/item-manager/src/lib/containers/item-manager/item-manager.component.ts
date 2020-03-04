@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ItemManagerViewModel } from '../../models/item-manager.model';
 import { ContentPaneComponent } from '../../components/content-pane/content-pane.component';
+import { NgbModal, ModalDismissReasons, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
+import { ModalAddNewComponent } from '../../components/modal-add-new/modal-add-new.component';
 
 @Component({
   selector: 'mep-item-manager',
@@ -13,12 +15,15 @@ export class ItemManagerComponent implements OnInit {
   activeElement: string;
   activeElementUpdated: boolean;
   benignClick: boolean;
-
+  modalOptions: NgbModalOptions;
   folders: ItemManagerViewModel[];
   itemLists: ItemManagerViewModel[];
 
-  constructor() {
-
+  constructor(private modalService: NgbModal) {
+    this.modalOptions = {
+      centered: true,
+      windowClass: 'modalAddNewContainer'
+    }
   }
 
   ngOnInit() {
@@ -68,6 +73,19 @@ export class ItemManagerComponent implements OnInit {
 
   deleteButtonClick() {
     this.benignClick = true;
+  }
+
+  openModal(createType) {
+    const modalRef = this.modalService.open(ModalAddNewComponent, this.modalOptions);
+    modalRef.componentInstance.createType = createType;
+    modalRef.result.then(
+      (result) => {
+        console.log("result: ", result);
+      },
+      (reason) => {
+        console.log("reason: ", reason);
+      }
+    )
   }
 
 }

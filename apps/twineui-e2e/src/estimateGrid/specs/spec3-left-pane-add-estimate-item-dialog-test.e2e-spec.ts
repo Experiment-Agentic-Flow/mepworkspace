@@ -21,7 +21,6 @@ describe("Add Estimate Item dialog left pane validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);

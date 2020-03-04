@@ -1,4 +1,4 @@
-<div *transloco="let tl; read: 'wbs.itemRowHeader'"
+<div *transloco="let tl; read: 'wbs.itemRowHeader'" id="wbs-row"
   [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
   class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1" (focus)="wbsItemRowFocus($event, true)"
   (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)" #wbsRowItem>
@@ -15,14 +15,14 @@
                 (click)="onExpandOrCollapseClick()" (keyup)="onKeyupExpandOrCollapse($event)"
                 (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)"
                 [tabindex]="!isDisabled ? 0 : -1">
-                <i [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
+                <i  id="ExpandCollapseIcon" [ngClass]="'ticons ticons-' + (wbs?.isExpanded ? 'chevron_down' : 'chevron_right')"></i>
               </div>
               <ng-template #noExpandIcon>
                 <div style="width: 32px;" id="ExpandCollapseIcon"></div>
               </ng-template>
             </div>
           </div>
-          <div class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
+          <div id="wbs-name" class="col-auto wbs-text-medium text-truncate" [title]="wbs?.wbs?.wbsType?.name"
             [tabindex]="!this.wbs.isRowSelected && !isDisabled ? 0 : -1" (mousedown)="wbsHierarchyNameClick($event)"
             (focus)="wbsHierarchyNameFocus($event)"
             [ngStyle]="{ 'width' : 'calc(100% - ' + (getPaddingBasedOnLevels(wbs?.levelNo) + 38) + 'px', 'outline' : 'none' }">
@@ -30,7 +30,7 @@
           </div>
         </div>
       </div>
-      <div class="col-4 pl-2 text-left" style="cursor: text;">
+      <div id="wbs-code" class="col-4 pl-2 text-left" style="cursor: text;">
         <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowCode" #textCode [textInput]="wbs?.codeLogic"
           [id]="'wbs-code-' + wbs?.wbs?.id" bind-placeHolder="tl('codePlaceholder')" [disabled]="isDisabled"
           [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [title]="this.wbs.code" [escapeKeyReverts]="true"
@@ -39,13 +39,13 @@
         </text-input>
         <ng-template #nonSelectedRowCode>
           <div class="row">
-            <div class="col text-truncate">
+            <div id="wbs-code" class="col text-truncate">
               <span [id]="'wbs-code-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.code }} </span>
             </div>
           </div>
         </ng-template>
       </div>
-      <div class="col-6 pl-2 text-left" style="cursor: text;">
+      <div id="wbs-description" class="col-6 pl-2 text-left" style="cursor: text;">
         <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowDescription" #textDescription
           [textInput]="wbs?.nameLogic" [id]="'wbs-desc-' + wbs?.wbs?.id" bind-placeHolder="tl('descriptionPlaceholder')"
           [disabled]="isDisabled" [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [title]="this.wbs.name"
@@ -54,7 +54,7 @@
         </text-input>
         <ng-template #nonSelectedRowDescription>
           <div class="row">
-            <div class="col text-truncate">
+            <div id="wbs-description" class="col text-truncate">
               <span [id]="'wbs-desc-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.name }} </span>
             </div>
           </div>
@@ -72,21 +72,21 @@
     </div>
   </div>
   <div class="col-auto wbs-row-level-button pl-2" style="width: 85px;">
-    <div class="row align-items-center" style="flex-wrap: nowrap;"
+    <div id="add-level-button" class="row align-items-center" style="flex-wrap: nowrap;"
       [ngClass]="((showSettingsPanel  || wbs?.isNewParentWbs || wbs?.wbsHasError || isDisabled) ? 'disableAddLevel':'enableAddLevel')"
       *ngIf="wbs?.levelNo < wbsHierarchies?.length" (keyup)="onTabAddChildLevel($event)"
       (keypress)="onKeyPressWbsRowControl($event)" (focus)="wbsItemRowFocus($event)" (click)="addChildLevels()"
       [tabindex]="((showSettingsPanel || wbs?.wbsHasError || isDisabled) ? '-1' : '0')" id="wbs-child-level-add">
       <div class="col-auto" style="padding-top:6px;">
-        <i class="ticons ticons-add_circle"></i>
+        <i  id="wbs-level-button-icon" class="ticons ticons-add_circle"></i>
       </div>
-      <div class="col-auto pl-2">
+      <div id="wbs-level-button" class="col-auto pl-2">
         <span style="color: #176aaf;"> {{tl('level')}}
           {{ wbs?.levelNo + 1 }}</span>
       </div>
     </div>
   </div>
-  <div class="col-auto pl-2">
+  <div id="Wbs-more-menu" class="col-auto pl-2">
     <more-menu id="Wbs-more-menu" [items]="moreMenuItems" (onItem)="moreClicked($event)"
       [disabled]="showSettingsPanel || isDisabled" (focus)="wbsItemRowFocus($event)"></more-menu>
   </div>
