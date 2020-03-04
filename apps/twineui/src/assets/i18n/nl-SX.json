@@ -251,7 +251,7 @@
     "mustBeginWithNonNumberAlias": "Alias moet met een niet-getal beginnen",
     "unitAlreadyExists": "Dubbele eenheden niet toegestaan",
     "unitAliasMaxCharacter": "Alias overschrijdt de maximum limiet voor ondersteunde tekens (15)",
-    "unitAliasAlreadyExists": "Alias is al in een andere eenheid gedefinieerd",
+    "unitAliasAlreadyExists": "alias is al gedefinieerd als een eenheid",
     "unitAliasAlreadyExistsinUnit": "Eenheid is al gedefinieerd als een alias voor eenheid {{assetType}}",
     "aliasAlreadyExistsinUnit": "Eenheid is al vermeld als alias in een andere meeteenheid",
     "noMatchesFound": "Geen overeenkomsten gevonden",
