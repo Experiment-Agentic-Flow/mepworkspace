@@ -5,6 +5,7 @@
     font-family: 'Segoe UI', 'Open Sans', sans-serif;
   }
   .dx-field {
+    margin-bottom: 8px;
     .filter-label {
       height: 16px;
       width: auto;
@@ -52,7 +53,7 @@
 
     ::ng-deep .dx-selectbox,
     ::ng-deep .dx-textbox {
-      min-height: 24px;
+      min-height: 22px;
       height: auto;
       font-size: 12px;
       line-height: 16px;
@@ -92,8 +93,8 @@
         min-width: 30px;
         padding-bottom: 0;
         .dx-texteditor-input {
-          min-height: 22px;
-          padding: 2px 8px 2px;
+          min-height: 16px;
+          padding: 3px 8px;
           margin-left: 0;
         }
 
@@ -102,9 +103,9 @@
         }
 
         .dx-placeholder {
+          color: $col_gray_3;
           &::before {
             line-height: 16px;
-            color: $col_gray_3;
             padding: 1px 8px 1px;
           }
         }
@@ -239,8 +240,6 @@
     color: $col_trimble_gray;
     width: 80px;
     height: 24px;
-    font-family: 'Segoe UI';
-    margin-top: 30px;
     &:hover {
       background-color: $col_gray_1;
     }
@@ -250,7 +249,7 @@
     }
     &:disabled {
       background-color: $col_gray_2;
-      opacity: 50%;
+      opacity: 0.5;
     }
     &:focus {
       outline: 0;
@@ -347,7 +346,7 @@
         min-height: 24px;
 
         .dx-list-group-header {
-          padding: 4px 8px 4px;
+          padding: 3px 8px;
           border: none;
         }
 
@@ -372,7 +371,7 @@
           }
 
           .dx-item-content {
-            padding: 4px 8px 4px;
+            padding: 3px 8px 3px;
           }
 
           .dx-checkbox-checked .dx-checkbox-icon {
