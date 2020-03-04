@@ -50,18 +50,13 @@ export class ErrorHandlerService implements ErrorHandler {
     if (error) {
       if (error instanceof HttpErrorResponse || error.status !== undefined) {
         switch (true) {
-          case error.status === UNAUTHORIZED:
-          case error.status === NETWORK_AUTHENTICATION_REQUIRED:
-          case error.status === FORBIDDEN:
+          case this.isAuthorizationError(error.status):
             this.keyError.next(util.logInNeeded);
             break;
-          case error.status >= INTERNAL_SERVER_ERROR &&
-            error.status <= util.MAX_SERVER_ERROR_STATUS:
-          case error.status === util.NO_INTERNET_STATUS_CODE:
+          case this.isServerError(error.status):
             this.keyError.next(util.serverError);
             break;
-          case error.status >= NOT_FOUND &&
-            error.status <= util.MAX_NOT_FOUND_STATUS:
+          case this.resourceNotFound(error.status):
             this.keyWarning.next({
               warning: util.webAddressNotFound,
               close: false
@@ -75,6 +70,40 @@ export class ErrorHandlerService implements ErrorHandler {
         this.keyError.next(util.generalError);
       }
     }
+  }
+
+  /**
+   * Check if the error status is a resource not found error
+   * @param errorStatus error status code
+   */
+  private resourceNotFound(errorStatus: number): boolean {
+    return errorStatus >= NOT_FOUND && errorStatus <= util.MAX_NOT_FOUND_STATUS;
+  }
+
+  /**
+   * Check if the status is a server error code
+   * @param errorStatus error status
+   */
+  private isServerError(errorStatus: number): boolean {
+    return (
+      (errorStatus >= INTERNAL_SERVER_ERROR &&
+        errorStatus <= util.MAX_SERVER_ERROR_STATUS) ||
+      errorStatus === util.NO_INTERNET_STATUS_CODE
+    );
+  }
+
+  /**
+   * Check if the status is an Authorization error code
+   * @param errorStatus error status
+   */
+  private isAuthorizationError(errorStatus: number): boolean {
+    switch (errorStatus) {
+      case UNAUTHORIZED:
+      case NETWORK_AUTHENTICATION_REQUIRED:
+      case FORBIDDEN:
+        return true;
+    }
+    return false;
   }
 
   /**
