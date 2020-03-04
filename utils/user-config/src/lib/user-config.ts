@@ -57,7 +57,7 @@ export class UserConfig {
 
   /**
    * Get the Parameters from the URL
-   * @param params
+   * @param params URL paramter
    */
   private static getParametersFromURL(params: URL): void {
     const inputObjectParameter = 'input_object_name';
