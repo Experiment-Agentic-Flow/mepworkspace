@@ -1,28 +1,26 @@
 <div class="ps-container">
   <div class="row filters-list-detail-height">
-    <div class="col-flex-filters no-padding">
+    <div class="col-flex-filters">
       <app-filters class="filters"></app-filters>
     </div>
     <div class="col-flex-container">
-      <div class="col-flex-list no-padding">
+      <div class="col-flex-list">
         <app-product-list class="product-list"></app-product-list>
       </div>
-      <div class="col-flex-details no-padding">
+      <div class="col-flex-details">
         <app-product-details class="product-details"></app-product-details>
       </div>
     </div>
   </div>
-  <div class="row selector-buttons">
-    <div class="col-12">
-      <app-ok-cancel-buttons
-        [primaryButtonTextName]="primaryButtonTextName | transloco"
-        [secondaryButtonTextName]="secondaryButtonTextName | transloco"
-        [primaryButtonEnableState]="enablePrimaryButton"
-        [parsedValue]="parsedValue"
-        [boundObjectName]="boundObjectName"
-        [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
-        [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
-      ></app-ok-cancel-buttons>
-    </div>
+  <div class="selector-buttons">
+    <app-ok-cancel-buttons
+      [primaryButtonTextName]="primaryButtonTextName | transloco"
+      [secondaryButtonTextName]="secondaryButtonTextName | transloco"
+      [primaryButtonEnableState]="enablePrimaryButton"
+      [parsedValue]="parsedValue"
+      [boundObjectName]="boundObjectName"
+      [boundMethodNamePrimaryButton]="boundMethodNamePrimaryButton"
+      [boundMethodNameSecondaryButton]="boundMethodNameSecondaryButton"
+    ></app-ok-cancel-buttons>
   </div>
 </div>

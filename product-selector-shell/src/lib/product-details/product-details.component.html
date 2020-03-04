@@ -75,13 +75,11 @@
                     "
                     class="property-row-container"
                   >
-                    <div
-                      class="col-6 property-label-padding label-text property-line-height"
-                    >
+                    <div class="col-6 property-label-padding label-text">
                       {{ t(property.propertyName) }}
                     </div>
                     <div
-                      class="col-6 no-padding text-overflow property-line-height align-to-bottom"
+                      class="col-6 no-padding text-overflow align-to-bottom"
                       [ngClass]="{
                         grayColor: entity[property.productProperty] === unknown
                       }"
