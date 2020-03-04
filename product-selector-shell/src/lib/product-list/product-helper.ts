@@ -103,18 +103,11 @@ export class ProductHelper {
     manufacturersList: Array<Manufacturer>,
     dataService: DataAccessMsdsService
   ) {
-    let manufacturer = null;
-
-    if (manufacturersList && manufacturersList.length > 0) {
-      manufacturer = manufacturersList.find(
-        e =>
-          e.id ===
-          dataService.getJsonProperty(
-            elementQueryResult,
-            util.readManufacturerId
-          )
-      );
-    }
+    const manufacturer = this.getManufacturerById(
+      dataService,
+      elementQueryResult,
+      manufacturersList
+    );
 
     const entity: util.Product = {
       category: this.getParsedProductProperty(
@@ -306,6 +299,29 @@ export class ProductHelper {
     return entity;
   }
 
+  /**
+   * Gets manufacturer by id
+   * @param dataService: DataAccessMsdsService
+   * @param queryResult:any
+   * @param manufacturersList: Array<Manufacturer>
+   * @returns  Manufacturer
+   */
+  private static getManufacturerById(
+    dataService: DataAccessMsdsService,
+    queryResult: any,
+    manufacturersList: Array<Manufacturer>
+  ): Manufacturer {
+    let manufacturer: Manufacturer = null;
+
+    if (manufacturersList && manufacturersList.length > 0) {
+      manufacturer = manufacturersList.find(
+        e =>
+          e.id ===
+          dataService.getJsonProperty(queryResult, util.readManufacturerId)
+      );
+    }
+    return manufacturer;
+  }
   /**
    * Parses temperature range
    * @param entity : util.Product
