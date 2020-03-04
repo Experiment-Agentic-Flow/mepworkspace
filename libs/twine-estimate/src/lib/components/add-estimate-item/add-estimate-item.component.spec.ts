@@ -126,6 +126,47 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
     fixture.detectChanges();
+
+    event = { keyCode: Key.Up, ctrlKey:true, shiftKey:true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), 2);
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+    
+    event = { keyCode: Key.Up, ctrlKey:true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), 2);
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+
+    event = { keyCode: Key.Up, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), 2);
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+
+    event = { keyCode: Key.Down, ctrlKey:true, shiftKey:true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), 0);
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+
+    event = { keyCode: Key.Down, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), 0);
+    component.addItemToTakeOff([new EstimateTakeOffItem()]);
+    expect(component.addItemToTakeOff).toBeTruthy();
+    fixture.detectChanges();
+ 
   });
 
   it('should check onkeypress1', () => {
@@ -160,13 +201,52 @@ describe('AddEstimateItemComponent', () => {
     component.addItemToTakeOff([item]);
     expect(component.takeOffList.length).toBe(1);
     expect(component.takeOffList[0].code).toBe('Wbs 1:Item 1');
+    fixture.detectChanges();
 
     let item1 = new EstimateTakeOffItem();
     item1.code = 'Item 2';
+    item1.divElement = { nativeElement: 'div' } as ElementRef;
     component.divTakeOffList = { nativeElement: undefined } as ElementRef;
     component.addItemToTakeOff([item1]);
     expect(component.takeOffList.length).toBe(2);
     expect(component.takeOffList[1].code).toBe('Wbs 1:Item 2');
+    fixture.detectChanges();
+
+    let item2 = new EstimateTakeOffItem();
+    item2.code = 'Item 3';
+    item2.divElement = { nativeElement: 'div' } as ElementRef;
+    component.divTakeOffList = { nativeElement: undefined } as ElementRef;
+    component.addItemToTakeOff([item2]);
+    component.onKeyDownSelectedTakeOffItems({ keyCode:Key.Up } as KeyboardEvent, 2 );
+    expect(component.takeOffList[0].divElement).toBeDefined();
+    fixture.detectChanges();
+
+    component.onKeyDownSelectedTakeOffItems({ keyCode:Key.Down } as KeyboardEvent, 1 );
+    expect(component.takeOffList[1].divElement).toBeDefined();
+    fixture.detectChanges();
+
+    let item3 = new EstimateTakeOffItem();
+    item3.code = 'Item 4';
+    item3.divElement = { nativeElement: 'div' } as ElementRef;
+    component.divTakeOffList = { nativeElement: 'div' } as ElementRef;
+    component.addItemToTakeOff([item3]);
+    component.getRemovedTakeOffItem(component.takeOffList[0]);
+    expect(component.takeOffList.length).toBe(3);
+    fixture.detectChanges()
+
+    component.getRemovedTakeOffItem(undefined);
+    expect(component.takeOffList.length).toBe(3);
+    fixture.detectChanges()
+        
+    component.takeOffList= [];
+    component.onKeyDownSelectedTakeOffItems({ keyCode:Key.Up } as KeyboardEvent, 0 );
+    expect(component.takeOffList.length).toBe(0);
+    fixture.detectChanges();
+
+    component.takeOffList= [];
+    component.onKeyDownSelectedTakeOffItems({ keyCode:Key.Down } as KeyboardEvent, 0 );
+    expect(component.takeOffList.length).toBe(0);
+    fixture.detectChanges();
   });
 
   it('should check estimateCostLibraryChanged and estimateWbsChanged', () => {
@@ -198,6 +278,14 @@ describe('AddEstimateItemComponent', () => {
     //   }
     // });
     // component.initialize();
+    component.selectedWbsTypeId = '1';
+    component.estimateWbsChanged('1', true);
+    expect(component.selectedWbsTypeId).toBe('1');
+    fixture.detectChanges();
+
+    component.selectedWbsTypeId = '1';
+    component.estimateWbsChanged('1', false);
+    expect(component.selectedWbsTypeId).toBe('1');
   });
 
   it('should check ngOnInit - AllCostLibraries and AllSystemWbses', () => {
@@ -222,6 +310,24 @@ describe('AddEstimateItemComponent', () => {
     expect(component.selectedCostLibraryId).toBe('1');
     expect(component.selectedWbsTypeId).toBe('1');
     component.estimateCostLibraryChanged(costLibraries[1].id);
+    fixture.detectChanges();
+
+    component.selectedCostLibraryId= '1';
+    component.estimateCostLibraryChanged(costLibraries[0].id);
+
+    component.costLibraries = costLibraries;
+    component.selectedCostLibraryId= '4';
+    component.estimateCostLibraryChanged('3');
+
+    component.costLibraries = costLibraries;
+    component.selectedCostLibraryId= '3';
+    component.allWbsTypes = [];
+    let wbsType = new WbsTypeDto();
+    wbsType.id = '3';
+    wbsType.rootWorkBreakDownTypeId = '2';
+    component.allWbsTypes.push(wbsType);
+    component.estimateCostLibraryChanged('1');
+    expect(costLibraries[1].workBreakdownTypeIds[0]).not.toEqual(component.allWbsTypes[0].id);
   });
 
   it('should check ngOnInit - GetSelectedWbsTypes', () => {
@@ -259,6 +365,14 @@ describe('AddEstimateItemComponent', () => {
     expect(component.wbses[0].children[0].id).toBe('2');
     expect(component.wbses[0].children[0].children.length).toBe(1);
     expect(component.wbses[0].children[0].children[0].id).toBe('3');
+    fixture.detectChanges();
+
+    component.parentWbsItemSelection('4');
+    expect(wbses[2].id).not.toBe('4');
+    fixture.detectChanges();
+
+    component.parentWbsItemSelection('3');
+    expect(wbses[2].id).toBe('3');
   });
 
   it('should check ngOnInit - AddEstimateItem.wbsItem', () => {
@@ -338,6 +452,7 @@ describe('AddEstimateItemComponent', () => {
     event = { keyCode: Key.Up, ctrlKey:true ,preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
+    component.onKeypressPreventDefault(event)
     component.onKeyupSelectedItems(event, new EstimateTakeOffItem(), index);
     component.addItemToTakeOff([new EstimateTakeOffItem()]);
     expect(component.addItemToTakeOff).toBeTruthy();
@@ -385,5 +500,29 @@ describe('AddEstimateItemComponent', () => {
     component.allowDrop({ dataTransfer: {},preventDefault: () => { } } as DragEvent);
     expect(component.takeOffList.length).toBe(8);
     expect(component.takeOffList[7].code).toBe('Wbs 1:Item 2');
+    
+    let item3 = new EstimateTakeOffItem();
+    item3.code = 'Item 1';
+    event = { ctrlKey:true , shiftKey: true, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    component.selectedCostLibraryItems= [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
+    component.previouslySelected = component.selectedCostLibraryItems[0];
+    component.onRowSelection(event.shiftKey,  item3);
+    expect(component.takeOffList.length).toBe(8);
+  });
+
+  it('clearSelection', ()=> {
+    component.selectedIndexes = [new EstimateTakeOffItem()];
+    component.clearSelection();
+    expect(component.selectedIndexes).toEqual([]);
+  });
+
+  it('onAddTakeOffItems', ()=> {
+    component.takeOffList= [];
+    component.onAddTakeOffItems(event);
+    fixture.detectChanges();
+    component.takeOffList= [new EstimateTakeOffItem];
+    const spy2=  spyOn(component.okClicked, 'emit');
+    component.onAddTakeOffItems(event);
+    expect(spy2).toHaveBeenCalled();
   });
 });
