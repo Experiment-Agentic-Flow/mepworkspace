@@ -72,9 +72,9 @@ export const sortObjectsArrayByProperties = (
 
 /**
  * Helper function to compare 2 properties in the given order
- * @param property1
- * @param property2
- * @param desc
+ * @param property1 first property to compare
+ * @param property2 second property to compare
+ * @param desc descending
  * @returns number
  */
 const compare = (property1: any, property2: any, desc: boolean) => {
