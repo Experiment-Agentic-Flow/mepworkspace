@@ -7,7 +7,8 @@ import { CustomerFacade } from '../../+state/license/customer.facade';
 import { USSettings, CASettings, Region } from '@hcworkspace/data-models/estimate-models';
 
 let stateServiceStub: StateService = <any>{
-  createLuckinsCustomer: () => {}
+  createLuckinsCustomer: () => {},
+  createContractManagementDb: () => {}
 };
 
 let customerFacadeStub: CustomerFacade = <any>{
@@ -34,7 +35,10 @@ describe('RegionalSettingsService', () => {
   it('should return UKSettings typeof object for "UK" region', () => {
     const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
     const identifier = '12333';
+    const contractManagementEnabled = true;
+
     spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const ukSettings = [];
     service.buildSettings('UK').subscribe(value => {
@@ -42,6 +46,45 @@ describe('RegionalSettingsService', () => {
     });
     expect(ukSettings).not.toBeNull();
     expect(ukSettings[0].luckinsIdentifier).toEqual(identifier);
+    expect(ukSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
+  });
+
+  it('should throw an error if identifier is undefined for "UK" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = undefined;
+    const contractManagementEnabled = true;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const ukSettings = [];
+    service.buildSettings('UK').subscribe({
+      error: value => {
+      ukSettings.push(value);
+    }
+    });
+
+    expect(ukSettings.length).toEqual(1);
+    expect(ukSettings[0]==="Luckins identifier is invalid!");
+  });
+
+  it('should throw an error if the response from Contract Management is undefined for "UK" region', () => {
+    const service: RegionalSettingsService = TestBed.get(RegionalSettingsService);
+    const identifier = '12333';
+    const contractManagementEnabled = undefined;
+
+    spyOn(stateServiceStub, 'createLuckinsCustomer').and.returnValue(of(identifier));
+    spyOn(stateServiceStub, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
+
+    const ukSettings = [];
+    service.buildSettings('UK').subscribe({
+      error: value => {
+      ukSettings.push(value);
+    }
+    });
+
+    expect(ukSettings.length).toEqual(1);
+    expect(ukSettings[0]==="Contract management database creation failed!");
   });
 
   it('should return USSettings typeof object for "US" region', () => {

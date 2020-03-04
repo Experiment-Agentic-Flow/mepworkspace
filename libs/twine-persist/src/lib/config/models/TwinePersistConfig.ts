@@ -35,4 +35,5 @@ export interface TwinePersistConfig {
     useTakeoffV2: boolean;
     logRocketProjectId: string;
     companySettingsURI: string;
+    contractManagementURI: string;
 }
