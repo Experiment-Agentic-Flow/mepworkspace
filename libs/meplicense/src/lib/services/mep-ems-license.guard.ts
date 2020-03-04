@@ -70,7 +70,6 @@ export class MepEmsLicenseGuard implements CanActivate {
           return this.waitForValidation();
         }
         if (loaded) {
-          console.log('MepEmsLicenseGuard: call license validate');
           this.appApi.validate();
           return this.waitForValidation();
         }
@@ -83,7 +82,6 @@ export class MepEmsLicenseGuard implements CanActivate {
   }
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-    //this.appApi.clearSession();
     return this.waitForCustomerClaim();
   }
 
