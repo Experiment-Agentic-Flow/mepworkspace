@@ -272,10 +272,6 @@
   padding-right: 0px !important;
 }
 
-::ng-deep.dx-tooltip-wrapper .dx-overlay-content .wrap {
-  max-width: 100px;
-}
-
 ::ng-deep .diameter-tooltip {
   .dx-popover-arrow {
     width: 0 !important;
@@ -283,21 +279,23 @@
     height: 4px !important;
   }
 
-  .tooltip-style {
-    padding: 4px 8px;
-    color: $col_trimble_gray;
-    height: 26px;
-    width: 77px;
-    box-shadow: 0 0 5px 0 $col_trimble_gray;
-    box-sizing: border-box;
-    border: 1px solid $col_gray_1;
-    background-color: $col_white;
+  .dx-overlay-content {
+    .tooltip-style {
+      padding: 4px 8px;
+      color: $col_trimble_gray;
+      height: 24px;
+      width: 77px;
+      box-shadow: 0 0 5px 0 $col_trimble_gray;
+      box-sizing: border-box;
+      border: 1px solid $col_gray_1;
+      background-color: $col_white;
 
-    .tooltip-text {
-      font-size: 12px;
-      font-family: 'Segoe UI', sans-serif;
-      text-align: center;
-      line-height: 16px;
+      .tooltip-text {
+        font-size: 12px;
+        font-family: 'Segoe UI', sans-serif;
+        text-align: center;
+        line-height: 16px;
+      }
     }
   }
 }
