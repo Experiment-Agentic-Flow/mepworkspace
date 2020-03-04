@@ -41,7 +41,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private subjectCount = new Subject<Number>();
   private count: number = 0;
-  private itemsLoaded: boolean = false;
+  itemsLoaded: boolean = false;
 
   takeOffList: EstimateTakeOffItem[] = [];
 

@@ -393,11 +393,14 @@ export class WbsCreateComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   hierarchiesAdd(index: string) {
-    if (this.numberOfLevelsLogic.integerValue == 0) {
-      this.hierarchyLevels = [];
-      this.numberOfLevelsLogic.setInitialValue(1);
-    }
-    if (this.numberOfLevelsLogic.value == '') {
+
+    //commented this to fix 1553, may be it will use in future
+    // if (this.numberOfLevelsLogic.integerValue == 0) {
+    //   this.hierarchyLevels = [];
+    //   this.numberOfLevelsLogic.setInitialValue(1);
+    // }
+    
+    if (this.numberOfLevelsLogic.integerValue == 0 || this.numberOfLevelsLogic.value == '') {
       let previousValue = this.hierarchyLevels.length;
       this.numberOfLevelsLogic.setValueDirect(previousValue);
     }
