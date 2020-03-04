@@ -32,7 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     public navigationService: NavigationService,
-    @Inject(DOCUMENT) private _document: HTMLDocument,
+    @Inject(DOCUMENT) private document: HTMLDocument,
     private titleService: Title,
     private activatedRoute: ActivatedRoute
   ) {
@@ -40,7 +40,9 @@ export class AppComponent implements OnInit, OnDestroy {
       .pipe(filter(event => event instanceof NavigationEnd),
       map(() => this.activatedRoute),
       map((route: any) => {
-        while(route.firstChild) route = route.firstChild;
+        while(route.firstChild) {
+           route = route.firstChild;
+        }
         return route;
       }),
       mergeMap((route) => route.data))
@@ -136,9 +138,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   setTheIconTab() {
     if(this.isLogoHidden) {
-      this._document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
     } else {
-      this._document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
     }
   }
 }
