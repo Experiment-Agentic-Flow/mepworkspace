@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 900000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@venkatesh.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -95,21 +95,21 @@ exports.config = {
         // './src/**/spec6-spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts'
 
-        './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
-        './src/**/specs/spec2-blank-item-code-test.e2e-spec.ts',
-        './src/**/specs/spec3-add-new-item-test.e2e-spec.ts',
-        './src/**/specs/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
-        './src/**/specs/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
-        './src/**/specs/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
-        './src/**/specs/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/specs/spec10-item-units-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
-        './src/**/specs/spec12-item-more-button-validations-test.e2e-spec.ts',
-        './src/**/specs/spec13-item-delete-validations-test.e2e-spec.ts',
-        './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
-        './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec1-add-item-button-test.e2e-spec.ts',
+        // './src/**/specs/spec2-blank-item-code-test.e2e-spec.ts',
+        // './src/**/specs/spec3-add-new-item-test.e2e-spec.ts',
+        // './src/**/specs/spec4-item-expand-collapse-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec5-item-code-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-item-code-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec7-duplicate-item-code-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec8-item-description-min&max-length-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec9-item-description-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec10-item-units-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec11-item-cost-category-combobox-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec12-item-more-button-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec13-item-delete-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         // './src/**/spec6-estimate-delete-cofirmation-modal-test.e2e-spec.ts',
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
@@ -120,6 +120,13 @@ exports.config = {
         // './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/spec5-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/spec7-edit-description-add-estimate-test.e2e.spec.ts',
+        './src/**/spec8-blank-description-add-estimate-test.e2e.spec.ts',
+        './src/**/spec9-max-description-add-estimate-test.e2e.spec.ts',
+        './src/**/spec10-description-allowed-characters-validations-test.e2e-spec.ts',
+        './src/**/spec11-remove-edit-description-test.e2e.spec.ts',
+
+
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',

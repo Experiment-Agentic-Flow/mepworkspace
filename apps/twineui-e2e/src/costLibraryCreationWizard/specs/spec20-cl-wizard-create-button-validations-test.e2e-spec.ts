@@ -9,7 +9,7 @@ const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
 const itemsPage = new ItemsPage();
 
-describe("Editing the Cost Center chip maximum character", () => {
+describe("Cost Library Creation Wizard Create Button Validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
