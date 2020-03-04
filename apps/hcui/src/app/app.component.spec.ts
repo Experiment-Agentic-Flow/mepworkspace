@@ -50,8 +50,9 @@ describe('AppComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
-      { path: 'region', component: StubComponent }
+      { path: 'eula', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'region', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'customers', component: StubComponent, data: { title: 'Trimble' } }
     ];
 
     const storeStub = {
@@ -76,7 +77,6 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
-        RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
@@ -93,13 +93,23 @@ describe('AppComponent', () => {
       providers: [
         DataPersistence,
         { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationService, useFactory: () => navigationServiceStub },       
+        { provide: NavigationService, useFactory: () => navigationServiceStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} }
       ]
     }).compileComponents();
   }));
+
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const linkElement = document.createElement('link');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+  });
 
   it('should create the app', () => {
     fixture = TestBed.createComponent(AppComponent);
@@ -143,6 +153,42 @@ describe('AppComponent', () => {
 
       expect(subject.hideMenu).toBe(true);
       done();
+    });
+  });
+
+  it('should set isLogoHidden true when route url is /region', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/region']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     done();
+    });
+  });
+
+  it('should set isLogoHidden true when route url is /eula', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/eula']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     done();
+    });
+  });
+
+  it('should set isLogoHidden true when route url is /customers', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/customers']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     done();
+    });
+  });
+
+  it('should set isLogoHidden false when route url is not /region, /eula or /customers', async done => {
+    const router: Router = TestBed.get(Router);
+
+    router.navigate(['/takeoff']).then(() => {
+     expect(subject.isLogoHidden).toBe(false);
+     done();
     });
   });
 
