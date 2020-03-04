@@ -340,13 +340,26 @@ export class ProductHelper {
       : this.combineStrings(additionalString, returnValue);
   }
 
-  private static combineStrings(additionalString: any, returnValue: string) {
-    return additionalString && additionalString.value
-      ? additionalString.frontPosition
-        ? additionalString.value + returnValue
-        : returnValue + additionalString.value
-      : returnValue;
+  /**
+   * Combines strings
+   * @param additionalElement: any
+   * @param currentValue:string
+   * @returns  combined property
+   */
+  private static combineStrings(additionalElement: any, currentValue: string) {
+    return additionalElement && additionalElement.value
+      ? additionalElement.frontPosition
+        ? additionalElement.value + currentValue
+        : currentValue + additionalElement.value
+      : currentValue;
   }
+
+  /**
+   * Evaluates property option
+   * @param propertyDataOptions: PropertyDataOptions
+   * @param value: any
+   * @returns  property on unkonwn
+   */
   private static evaluatePropertyOption(
     propertyDataOptions: PropertyDataOptions,
     value: any
