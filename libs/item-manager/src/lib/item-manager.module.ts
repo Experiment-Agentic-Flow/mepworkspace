@@ -12,6 +12,9 @@ import { ContentPaneComponent } from './components/content-pane/content-pane.com
 import { ItemListComponent } from './components/item-list/item-list.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { ModalAddNewComponent } from './components/modal-add-new/modal-add-new.component';
+import { NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
+
 
 @NgModule({
   imports: [
@@ -21,9 +24,11 @@ import { AuthenticateModule } from '@hcworkspace/authenticate';
     AuthenticateModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    EffectsModule.forFeature([ItemManagerEffects])
+    EffectsModule.forFeature([ItemManagerEffects]),
+    NgbModalModule
   ],
   providers: [ItemManagerFacade],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent]
+  entryComponents: [ModalAddNewComponent],
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ModalAddNewComponent]
 })
 export class ItemManagerModule {}

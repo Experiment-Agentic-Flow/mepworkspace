@@ -10,7 +10,7 @@ import { Router, Routes} from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/nx';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
@@ -92,6 +92,7 @@ describe('AppComponent', () => {
       ],
       providers: [
         DataPersistence,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => storeStub },
         { provide: NavigationService, useFactory: () => navigationServiceStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },

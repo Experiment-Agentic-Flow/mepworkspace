@@ -19,8 +19,11 @@
         <ng-template #nonSelectedTakeOffRow>
           <div class="row">
             <div class="col pl-2 takeoff-item-text text-truncate" [title]="item?.descriptionLogic?.value">
-              <span name="takeoff-item-row-description">
-                {{ item?.descriptionLogic?.value }}&nbsp; </span>
+              <span *ngIf="item?.descriptionLogic?.hasValue; else emptyDescription"
+                name="takeoff-item-row-description">{{ item?.descriptionLogic?.value }}</span>
+              <ng-template #emptyDescription>
+                <span>&nbsp;</span>
+              </ng-template>
             </div>
           </div>
         </ng-template>
