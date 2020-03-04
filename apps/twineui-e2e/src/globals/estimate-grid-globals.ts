@@ -4,5 +4,5 @@ export class EstimateGridGlobals {
   static selectedWBSMinorCode = "";
   static droppedCLItem = "";
   static selectedWBSMinor = "";
-  static description = "";
+  static takeoffItemdescription = "";
 }

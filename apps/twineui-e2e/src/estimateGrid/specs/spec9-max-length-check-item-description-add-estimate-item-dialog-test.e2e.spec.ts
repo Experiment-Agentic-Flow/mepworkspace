@@ -17,7 +17,7 @@ const estimateGridPage = new EstimateGridPage();
 
 const jsonCommon = require('../../common/testData/data.json');
 
-describe("Max length validaiton in description", () => {
+describe("Max length check takeoff item description", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,26 +30,46 @@ describe("Max length validaiton in description", () => {
     await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
   });
 
-  beforeEach(async () => {
-  });
-
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Description field must be no more than 300 characters log", async () => {
-    await estimateGridPage.editDescription(0, generateUniqueName(301));
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomRed()).toBe(true);
+  it("Test01 - Description field has to accept upto 300 characters", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, generateUniqueName(300));
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 
-  it("Test02 - Add button should be in the disabled state", async () => {
+  it("Test02 - Description field must be no more than 300 characters log", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0, generateUniqueName(350));
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomRed(0)).toBe(true);
+  });
+
+  it("Test03 - Verify the max length error string", async () => {
+    expect(await estimateGridPage.getDescriptionErrorString(0)).toBe(jsonCommon.errorString.maxLength300char);
+  });
+
+  it("Test04 - Add button should be in the disabled state", async () => {
     expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(false);
   });
 
-  it("Test03 - User can able to remove the error description by clicking on the remove icon", async () => {
-    await estimateGridPage.removeAllItemsFromTheTakeoffPane();
-    await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
+  it("Test05 - User should be able to add an item to the takeoff pane from the middle pane when there is an error in the item description field", async () => {
+    await estimateGridPage.getSelectedMinorCodeFromLeftPane();
+    await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(1);
+    expect(await estimateGridPage.getTakeoffPaneItemCodeDesc(1)).toBe(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
+  });
+
+  it("Test06 - Existing max length error has to retained even after adding a new CL item to the takeoff pane from the middle pane", async () => {
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomRed(0)).toBe(true);
+  });
+
+  it("Test07 - On clearing the 301st character max length error message has to disappear", async () => {
+    await estimateGridPage.clearItemDescriptionFieldTakeoffPane(0);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
+  });
+
+  it("Test08 - Ensure that the Add button is enabled once the user rectifies the max length error", async () => {
     expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(true);
   });
+
 });

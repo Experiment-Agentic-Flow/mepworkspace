@@ -39,7 +39,7 @@ export class EstimateGridPage {
   estimateColoumnHeader = element.all(by.className("col headerText centerVertical"));
   estimateColoumHeaderFreeze = element(by.css("div[wj-part='ch']"));
   takeoffItemDescription = element.all(by.css("span[name='takeoff-item-row-description']"));
-  takeoffItemDescriptionBar = element(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
+  takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
   estimateAddItemButton = element(by.id("estimate-add-item-add-buttonButton"));
 
@@ -273,16 +273,15 @@ export class EstimateGridPage {
     }
   };
 
-  public async editDescription(indexNumber: number, name: string = generateUniqueName(4)) {
+  public async editItemDescriptionInTheTakeoffPane(indexNumber: number, name: string = generateUniqueName(4)) {
     try {
 
       let result = await this.takeoffItemDescription.get(indexNumber).isDisplayed();
 
       if (result === true) {
         await this.takeoffItemDescription.get(indexNumber).click();
-        await this.clearDescriptionField();
-        await this.enterDescription(name);
-        await console.log(name);
+        await this.clearItemDescriptionFieldTakeoffPane(indexNumber);
+        await this.enterItemDescriptionForACLItemInTheTakeoffPane(name, indexNumber);
       }
 
     } catch (error) {
@@ -290,8 +289,8 @@ export class EstimateGridPage {
     }
   };
 
-  public async editDescriptionFieldBorderBottomRed(): Promise<boolean> {
-    let result = await this.takeoffItemDescriptionBar.getCssValue("border-bottom-color");
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomRed(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
       return true;
@@ -306,8 +305,8 @@ export class EstimateGridPage {
     };
   };
 
-  public async editDescriptionFieldBorderBottomBlue(): Promise<boolean> {
-    let result = await this.takeoffItemDescriptionBar.getCssValue("border-bottom-color");
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
@@ -322,7 +321,9 @@ export class EstimateGridPage {
     };
   };
 
-  public async clearDescriptionField() {
+  public async clearItemDescriptionFieldTakeoffPane(indexNumber: number) {
+
+    await this.takeoffItemDescription.get(indexNumber).click();
 
     for (let i = 301; i > 0; i--) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
@@ -331,21 +332,20 @@ export class EstimateGridPage {
   }
 
   public async getDescriptionErrorString(indexNumber: number): Promise<string> {
-    return await this.descriptionError.get(0).getText();
+    return await this.descriptionError.get(indexNumber).getText();
   };
 
   public async isAddItemButtonEnabled(): Promise<boolean> {
     return await this.estimateAddItemButton.isEnabled();
   };
   
-  public async getDescriptionName(): Promise<string> {
-    return EstimateGridGlobals.description = await this.takeoffItemDescription.get(0).getText();
+  public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
+    return EstimateGridGlobals.takeoffItemdescription = await this.takeoffItemDescription.get(indexNumber).getText();
   };
 
-  public async enterDescription(name: string = generateUniqueName(4)) {
-    // await this.clearDescriptionField();
+  public async enterItemDescriptionForACLItemInTheTakeoffPane(name: string = generateUniqueName(4), indexNumber) {
     await browser.driver.switchTo().activeElement().sendKeys(name);
-    await this.getDescriptionName();
+    await this.getItemDescriptionFromTakeoffPane(indexNumber);
   };
   
 };

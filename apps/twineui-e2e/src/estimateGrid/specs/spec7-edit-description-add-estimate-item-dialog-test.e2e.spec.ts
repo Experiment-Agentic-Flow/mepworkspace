@@ -7,17 +7,13 @@ import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/naviga
 import { EstimateGridPage } from "../pages/estimate-grid.page";
 import { browser, protractor } from "protractor";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
-import { generateUniqueName } from "../../common/utils/name-helper.util";
 
-const createNewLibraryUtil = new CreateNewLibraryUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 
-const jsonCommon = require('../../common/testData/data.json');
-
-describe("Max length validaiton in description", () => {
+describe("Edit CL item's description in the takeoff pane", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
@@ -30,30 +26,13 @@ describe("Max length validaiton in description", () => {
     await estimateGridPage.selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(0);
   });
 
-  afterEach(async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-  });
-
   afterAll(async () => {
     await estimateGridPage.clickAddEstDialogCancelButton();
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  it("Test01 - Leading and trailing spaces should be trimmed from the description field", async () => {
-    await estimateGridPage.editDescription(0, jsonCommon.textInput.leadingTrailingSpace);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    await browser.sleep(2000);
-    expect(await estimateGridPage.getDescriptionName()).toBe(jsonCommon.expectedText.leadingTrailingSpace);
+  it("Test01 - User should be able to edit the description field", async () => {
+    await estimateGridPage.editItemDescriptionInTheTakeoffPane(0);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue()).toBe(true);
   });
-
-  it("Test02 - Description field should accept alphanumeric characters", async () => {
-    await estimateGridPage.editDescription(0, generateUniqueName(20, "alphanumericCharacters"));
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomBlue()).toBe(true);
-  });
-
-  it("Test03 - Cost library name field should accept all the special characters", async () => {
-    await estimateGridPage.editDescription(0, jsonCommon.textInput.specialCharacters);
-    expect(await estimateGridPage.editDescriptionFieldBorderBottomBlue()).toBe(true);
-  });
-
-}); 
+});
