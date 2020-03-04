@@ -486,35 +486,47 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
    * If a value in one column is selected, only the values that can be matched with the selected one will be displayed in other columns.
    */
   private filterUnselectedColumns() {
-    if (this.unselectedProperties.length > 0) {
-      for (const unselectedProperty of this.unselectedProperties) {
-        this.selectableProperties[unselectedProperty].forEach(
-          selectableProperty => (selectableProperty.disabled = true)
-        );
-      }
-      for (const dataList of this.dataLists) {
-        const catalogArticle =
-          dataList[util.readAttributeSets][util.readCatalogArticle][
-            util.readData
-          ];
-        let validDataList = true;
-        for (const selectedProperty of this.selectedProperties) {
-          if (
-            this.service.getJsonProperty(catalogArticle, selectedProperty) !==
-            this.selectedItems.find(
-              selectedItem => selectedItem.property === selectedProperty
-            ).selectedValue.value
-          ) {
-            validDataList = false;
-          }
-        }
-        if (validDataList) {
-          for (const unselectedProperty of this.unselectedProperties) {
-            this.enableSelectedProperty(catalogArticle, unselectedProperty);
-          }
+    if (this.unselectedProperties.length === 0) {
+      return;
+    }
+    for (const unselectedProperty of this.unselectedProperties) {
+      this.selectableProperties[unselectedProperty].forEach(
+        selectableProperty => (selectableProperty.disabled = true)
+      );
+    }
+    for (const dataList of this.dataLists) {
+      const catalogArticle =
+        dataList[util.readAttributeSets][util.readCatalogArticle][
+          util.readData
+        ];
+      const validDataList = this.validateDataListForUnselectedColumns(
+        catalogArticle
+      );
+      if (validDataList) {
+        for (const unselectedProperty of this.unselectedProperties) {
+          this.enableSelectedProperty(catalogArticle, unselectedProperty);
         }
       }
     }
+  }
+
+  /**
+   * Checks if the dataList is valid for filtering the unselected columns
+   * @param catalogArticle a catalog article containing the properties
+   * @returns boolean
+   */
+  private validateDataListForUnselectedColumns(catalogArticle: any) {
+    for (const selectedProperty of this.selectedProperties) {
+      if (
+        this.service.getJsonProperty(catalogArticle, selectedProperty) !==
+        this.selectedItems.find(
+          selectedItem => selectedItem.property === selectedProperty
+        ).selectedValue.value
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
 
   /**
