@@ -1,7 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -9,8 +11,7 @@ describe("Validate cost types breadcrumb", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
   });
 
   afterAll(async () => {

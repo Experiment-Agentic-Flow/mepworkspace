@@ -3,7 +3,9 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
@@ -15,8 +17,7 @@ describe("Cost category More-Delete", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable()
+    await navigateToCTT.navigateToCTT();
     await costTypeTablePage.createACostCategory();
     await costTypeTablePage.clickAddButton();
   });
@@ -48,7 +49,7 @@ describe("Cost category More-Delete", () => {
   it('Test05 - Verify that the user is able to delete all the existing cost categories except one', async () => {
     await costTypeTablePage.deleteAllExistingCostCategory();
     await costTypeTablePage.clickExistingRowMoreButton(0);
-    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.deleteText);
+    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.moreMenu[1]);
   });
 
 

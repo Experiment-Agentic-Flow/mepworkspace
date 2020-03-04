@@ -1,8 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
-
+const navigateToCTT = new NavigateToCTT();
 const costTypeTablePage = new CostTypeTablePage();
 const systemLevelTablePage = new SystemLevelTablePage();
 
@@ -10,8 +11,7 @@ describe("Validate cost type table add button", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
   });
 
   afterAll(async () => {

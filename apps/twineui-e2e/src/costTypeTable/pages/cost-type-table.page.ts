@@ -2,7 +2,7 @@ import { element, by, promise, browser } from "protractor";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { ItemsPage } from "../../items/pages/items.page";
+import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
@@ -11,10 +11,11 @@ import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { protractor } from "protractor/built/ptor";
 import moment = require("moment");
-import { ItemsGlobals } from "../../globals/items-global";
+import { ItemsPageGlobals } from "../../globals/items-page-global";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonCostTypeTableData = require('../testData/data.json');
+
 const librariesPage = new CostLibraryCardsPage();
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -22,7 +23,7 @@ const leftNavigationPage = new LeftNavigationPage();
 const navigateToCLUtil = new NavigateToCLUtil();
 const itemsPage = new ItemsPage();
 
-const jsonItems = require('../../items/testData/data.json');
+const jsonItems = require('../../itemsPage/testData/data.json');
 
 export class CostTypeTablePage {
 
@@ -125,6 +126,7 @@ export class CostTypeTablePage {
   };
 
   public async clickNewlyAddedCostCategoryInputField() {
+    await browser.sleep(2000);
     await this.newRowCostCategoryInputField.click();
   };
 
@@ -193,6 +195,16 @@ export class CostTypeTablePage {
       return text === costType;
     }).click();
     await this.getCostTypeValue(indexNumber);
+
+    try {
+      let result = await this.cantChangeCostTypeModal.last().isDisplayed();
+      
+      if (result === false) {
+        await waitForTextToBePresentInElement(this.costTypeDropdownValue.get(indexNumber), costType);
+      }
+    } catch (error) {
+
+    }
   };
 
   public async clickExistingRowMoreButton(indexNumber: number) {
@@ -219,6 +231,7 @@ export class CostTypeTablePage {
   };
 
   public async getCostTypeValue(indexNumber: number): Promise<string> {
+    await browser.sleep(2000);
     return await this.costTypeDropdownValue.get(indexNumber).getAttribute('title');
   };
 
@@ -308,19 +321,25 @@ export class CostTypeTablePage {
   };
 
   public async clearTheExistingCostCategoryName() {
+    await browser.sleep(6000);
     await this.clickExistingCostCategoryInputField();
     for (let i = 36; i > 0; i--) {
-      await this.existingCostCategoryInputField.sendKeys(protractor.Key.BACK_SPACE);
-      await this.existingCostCategoryInputField.sendKeys(protractor.Key.DELETE);
+      await this.existingCostCategoryInputField.last().sendKeys(protractor.Key.BACK_SPACE);
+      await this.existingCostCategoryInputField.last().sendKeys(protractor.Key.DELETE);
     }
   };
 
-  public async enterCostCategoryNameForNewRow(name: string = generateUniqueName()) {
+  public async enterCostCategoryNameForNewRow(name: string = generateUniqueName(4)) {
     await this.clickNewlyAddedCostCategoryInputField();
     await this.newRowCostCategoryInputField.sendKeys(name);
   };
 
-  public async enterCostCategoryNameForExistingRow(name: string = generateUniqueName()) {
+  public async enterCostCategoryNameForNewRowSample(name: string = generateUniqueName(4)) {
+    await this.clickNewlyAddedCostCategoryInputField();
+    await this.newRowCostCategoryInputField.sendKeys(name);
+  };
+
+  public async enterCostCategoryNameForExistingRow(name: string = generateUniqueName(4)) {
     await this.existingCostCategoryInputField.last().sendKeys(name);
   };
 
@@ -334,14 +353,14 @@ export class CostTypeTablePage {
     await browser.sleep(5000);
   };
 
-  public async editCostCategoryNameNewRow(newName: string = generateUniqueName()) {
+  public async editCostCategoryNameNewRow(newName: string = generateUniqueName(4)) {
     await this.clearTheNewlyAddedCostCategoryInputField();
     await this.enterCostCategoryNameForNewRow(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await this.getCostCategoryName();
   };
 
-  public async editExistingRowCostCategoryName(newName: string = generateUniqueName()) {
+  public async editExistingRowCostCategoryName(newName: string = generateUniqueName(4)) {
     await this.clearTheExistingCostCategoryName();
     await this.enterCostCategoryNameForExistingRow(newName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
@@ -480,68 +499,9 @@ export class CostTypeTablePage {
     });
   };
 
-  public async editExistingCostType(type) {
+  public async editExistingCostType(type, indexNumber: number) {
     this.clickExistingCostTypeDropDown();
-    this.selectDesiredCostType(type, 1);
-  }
-
-  // public async methodToCreateItem(): Promise<any> {
-  //   await browser.sleep(5000);
-  //   await itemsPage.clickAddItemButton();
-  //   await itemsPage.isNewItemRowDisplayed();
-  //   await itemsPage.clickItemCodeField(0);
-  //   await itemsPage.enterItemCode(0);
-  // }
-
-  // public async verifyTheCostCategoryIsAvailableInTheDropdown() {
-  //   await itemsPage.clickCostCategoryCombobox(0);
-  //   await itemsPage.getCostCategoryDropdownListItemTexts();
-  // }
-
-  // public async assignCostCategoryToAnItem(indexNumber: number): Promise<any> {
-  //   await itemsPage.clickCostCategoryCombobox(indexNumber);
-  //   await itemsPage.selectDesiredCostType(CostTypeTableGlobals.costCategoryName);
-  //   await itemsPage.clickCostCategoryDropdownListItemLast();
-  //   await itemsPage.clickItemCodeField(indexNumber);
-  // }
-
-
-  // public async duplicateTheNewlyAddedItemRow(indexNumber: number) {
-  //   await itemsPage.clickMoreButton(indexNumber);
-  //   await itemsPage.clickDuplicate(indexNumber);
-  //   await itemsPage.enterItemCode(indexNumber);
-  // }
-
-  // public async removeTheSelectedCCFromDropdown() {
-  //   await this.selectDesiredComboBoxText(CostTypeTableGlobals.costCategoryName);
-  //   await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
-  // }
-
-  // public async selectTheNewlyCreatedCCFromTheDropdown() {
-  //   await itemsPage.getItemRowCount();
-  //   if (ItemsGlobals.retrievedRowCount === 0) {
-  //     await this.methodToCreateItem();
-  //     await itemsPage.clickCostCategoryCombobox(0);
-  //     await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
-  //   }
-  //   else {
-  //     await itemsPage.clickCostCategoryCombobox(0);
-  //     await itemsPage.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
-  //   }
-  // }
-
-  // public async selectDesiredComboBoxText(costCategory) {
-  //   await itemsPage.costCategoryComboBoxText.filter(async (item) => {
-  //     const text = await item.getText();
-  //     return text === costCategory;
-  //   }).click();
-  // }
-
-  public async navigateToCTTAndEditTheCT(type) {
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
-    await this.editExistingCostType(type);
-  }
-
+    this.selectDesiredCostType(type, indexNumber);
+  };
 
 }

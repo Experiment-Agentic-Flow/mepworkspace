@@ -5,27 +5,28 @@ import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
 import { protractor } from "protractor/built/ptor";
 import { browser } from "protractor";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 const createNewLibraryUtil = new CreateNewLibraryUtil();
 
 const jsonCostTypeTableData = require('../testData/data.json');
 
-describe("Validate cc name by giving previously deleted cc name", () => {
+describe("Edit the cost category name which is in use by a CL item", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
     await costTypeTablePage.deleteAllExistingCostCategory();
-    await createNewLibraryUtil.createNewLibraryAndAssignACostCategoryToAnItem();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await createNewLibraryUtil.createNewCostCategoryAndAssignItToACLItem();
+    await navigateToCTT.navigateToCTT();
   });
 
   beforeEach(async () => {
     await costTypeTablePage.deleteNewlyAddedCostCategory();
+    await browser.sleep(5000);
     await costTypeTablePage.clickAddButton();
   })
 
@@ -37,14 +38,14 @@ describe("Validate cc name by giving previously deleted cc name", () => {
   it("Test01 - Upon adding a cost category with the name of the previously deleted cost category which is currently being referenced by a CL item, the type of the newly added cost category should get reverted back to the previously deleted cost category's type when the user tries to select anything else from type drop down", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(CostTypeTableGlobals.costCategoryName);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
-    expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.equipment);
+    expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
-  it("Test02 - When the user tries to change the existing cost category name(which is not associated with any of the CL items) with the name of the previously deleted cost type which is currently being referenced by a cost library item, the type of the existing cost category should be populated with the deleted cost category's type", async () => {
+  it("Test02 - When the user tries to change the existing cost category name(which is not associated with any of the CL items) with the name of the previously deleted cost type which is currently being referenced by a cost library item, the deleted cost category's type has to be populated for the existing cost category", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow();
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
     await costTypeTablePage.editExistingRowCostCategoryName(CostTypeTableGlobals.costCategoryName);
-    expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.equipment);
+    expect(await costTypeTablePage.getCostTypeValue(1)).toBe(jsonCostTypeTableData.expectedText.costTypeListItems[1]);
   });
 
 
