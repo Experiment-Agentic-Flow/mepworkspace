@@ -77,9 +77,7 @@ export class ErrorHandlerService implements ErrorHandler {
    * @param errorStatus error status code
    */
   private resourceNotFound(errorStatus: number): boolean {
-    return errorStatus >= NOT_FOUND && errorStatus <= util.MAX_NOT_FOUND_STATUS
-      ? true
-      : false;
+    return errorStatus >= NOT_FOUND && errorStatus <= util.MAX_NOT_FOUND_STATUS;
   }
 
   /**
@@ -87,13 +85,11 @@ export class ErrorHandlerService implements ErrorHandler {
    * @param errorStatus error status
    */
   private isServerError(errorStatus: number): boolean {
-    switch (true) {
-      case errorStatus >= INTERNAL_SERVER_ERROR &&
-        errorStatus <= util.MAX_SERVER_ERROR_STATUS:
-      case errorStatus === util.NO_INTERNET_STATUS_CODE:
-        return true;
-    }
-    return false;
+    return (
+      (errorStatus >= INTERNAL_SERVER_ERROR &&
+        errorStatus <= util.MAX_SERVER_ERROR_STATUS) ||
+      errorStatus === util.NO_INTERNET_STATUS_CODE
+    );
   }
 
   /**
