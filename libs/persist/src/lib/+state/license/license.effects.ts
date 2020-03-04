@@ -70,7 +70,6 @@ export class LicenseEffects {
     ofType(LicenseActionTypes.ValidateLicense),
     map((action: ValidateLicense) => action),
     switchMap((action) => {
-      console.log('LicenseEffect: validateLicense');
       return this.restlicenseService.validateLicense().pipe(
       map(result => {
         if (result.name === "ValidationError") {
@@ -81,7 +80,6 @@ export class LicenseEffects {
         }
       }),
       catchError(() => {
-        console.log('LicenseEffect: validateLicense catch error');
         return of(new LicenseLoadError(''))
       })
     )
