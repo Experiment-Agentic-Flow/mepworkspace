@@ -9,6 +9,7 @@ import {
   ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
+
 import DataSource from 'devextreme/data/data_source';
 import { FlatSystemsView, TakeoffPartView, AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 
