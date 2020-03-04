@@ -544,7 +544,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * disabled the selectable properties that match the given argument
-   * @param selectedProperty
+   * @param selectedProperty the selected property that should be disabled
    */
   private disableSelectedProperties(selectedProperty: string) {
     this.selectableProperties[selectedProperty].forEach(selectableProperty => {
@@ -562,8 +562,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Enables the given selectable property
-   * @param catalogArticle
-   * @param property
+   * @param catalogArticle a catalog article containing the properties
+   * @param property the proberty that should be enabled
    */
   private enableSelectedProperty(catalogArticle: any, property: string) {
     const toAddItem = this.service.getJsonProperty(catalogArticle, property);
@@ -576,8 +576,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Checks if the dataList is valid for filtering the selected columns
-   * @param catalogArticle
-   * @param selectedProperty
+   * @param catalogArticle a catalog article containing the properties
+   * @param selectedProperty the selected property after which we should validate the catalog
    * @returns boolean
    */
   private validateDataListForSelectedColumns(
@@ -677,8 +677,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
 
   /**
    * Check if the dataList is valid for finding the trimble id based on properties
-   * @param catalogArticle
-   * @param softSelectedItems
+   * @param catalogArticle a catalog article containing the properties
+   * @param softSelectedItems a list of soft selected items
    * @return boolean
    */
   private validateDataListForTrimbleId(

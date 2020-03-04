@@ -106,7 +106,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * sorts the productlines of every manufacturer and sets the coresponding tags
-   * @param data
+   * @param data containing the list of manufacturers with their produclines
    */
   private sortProductLinesAndSetTags(data: any): void {
     data.manufacturers.forEach(manufacturer => {
@@ -125,6 +125,9 @@ export class TreeViewComponent implements OnInit {
     });
   }
 
+  /**
+   * Preselects the productline
+   */
   preselectProductLine() {
     this.editCompStore
       .pipe(select(fromESState.getEditComponent))
@@ -365,7 +368,7 @@ export class TreeViewComponent implements OnInit {
 
   /**
    * Manages the selection/deselection of the treeView list
-   * @param event
+   * @param event the event of the selection
    */
   private manageSelection(event: any) {
     const isSelected =
