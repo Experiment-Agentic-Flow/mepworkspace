@@ -14,10 +14,8 @@
     text-align: center;
 
     .dx-button-content {
-      padding-top: 3px;
-      padding-bottom: 5px;
+      padding: 3px 0px 5px 0px;
       .dx-button-text {
-        height: 16px;
         color: $col_white;
         font-family: 'Segoe UI', 'Open Sans', sans-serif;
         font-size: 12px;
@@ -49,11 +47,8 @@
     border: 0;
 
     .dx-button-content {
-      padding-top: 3px;
-      padding-bottom: 5px;
+      padding: 3px 0px 5px 0px;
       .dx-button-text {
-        height: 16px;
-        width: 36px;
         background-color: inherit;
         color: $col_trimble_gray;
         font-family: 'Segoe UI', 'Open Sans', sans-serif;
