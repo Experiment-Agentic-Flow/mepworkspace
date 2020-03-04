@@ -1,10 +1,11 @@
 @import '../../../../../shared/styles/colors.scss';
 
 .property-label {
-  height: 16px;
+  line-height: 16px;
   font-family: 'Segoe UI', 'Open Sans', sans-serif;
   font-size: 12px;
   margin-bottom: 4px;
+  text-overflow: ellipsis;
   color: $col_trimble_gray;
 }
 
@@ -144,7 +145,7 @@
     padding-left: 0 !important;
     .dx-item.dx-treeview-item {
       .dx-item-content.dx-treeview-item-content {
-        padding-left: 7px !important;
+        padding-left: 8px !important;
       }
     }
   }
