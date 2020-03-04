@@ -370,26 +370,29 @@ describe('ProductListComponent', () => {
         middleIndex: number,
         rowIndex: number,
         callDispatch: number,
-        callSetTimeOut: number
+        callScroll: number
       ) => {
         (component as any).editProduct = editProduct;
         (component as any).validationLoadData.firstTimeEdit = firstTimeToEdit;
         (component as any).middleAditionalIndex = middleIndex;
-
-        spyOn(component as any, 'dispatchSelectedElement');
-        spyOn(window, 'setTimeout').and.callThrough();
         const event = ProductListMocks.getEvent(
           eventExist,
           componentExist,
           rowIndex
         );
 
+        spyOn(component as any, 'dispatchSelectedElement');
+
+        spyOn(component as any, 'scrollToCorrectPosition').and.callThrough();
+
         component.preselectElementInEditMode(event);
 
         expect(
           (component as any).dispatchSelectedElement
         ).toHaveBeenCalledTimes(callDispatch);
-        expect(window.setTimeout).toHaveBeenCalledTimes(callSetTimeOut);
+        expect(
+          (component as any).scrollToCorrectPosition
+        ).toHaveBeenCalledTimes(callScroll);
       }
     );
 
