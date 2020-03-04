@@ -384,9 +384,12 @@ export class ProductHelper {
    * Combines strings
    * @param additionalElement: any
    * @param currentValue:string
-   * @returns  combined property
+   * @returns  combined property:string
    */
-  private static combineStrings(additionalElement: any, currentValue: string) {
+  private static combineStrings(
+    additionalElement: AdditionalString,
+    currentValue: string
+  ): string {
     return additionalElement && additionalElement.value
       ? additionalElement.frontPosition
         ? additionalElement.value + currentValue
