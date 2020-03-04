@@ -37,7 +37,8 @@ describe('CustomerFacade', () => {
     region: 'US',
     tenant: 'accountID',
     regionSettings: <UKSettings> {
-      luckinsIdentifier: "1234"
+      luckinsIdentifier: "1234",
+      contractManagementEnabled: true
     }
   };
 
@@ -63,7 +64,9 @@ describe('CustomerFacade', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},
+    buildSettings(): any {
+      return of(<any>{});
+    },
   };
 
   const logsFacadeStub: LogsFacade = <any>{

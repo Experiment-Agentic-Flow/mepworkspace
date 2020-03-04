@@ -1,0 +1,55 @@
+@import '../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/inputs.scss';
+
+// target modal-dialog to set width and preserve horizontal centering
+// this custom class is set via 'windowClass' open modal option, becomes parent of modal-dialog
+.modalAddNewContainer .modal-dialog {
+  max-width: 392px;
+  & .modal-content {
+    border-radius: 0;
+  }
+}
+
+#modalAddNewContainer {
+  padding: 24px;
+}
+
+.modalAddNewLabel {
+  color: $col_gray_6;
+  font-size: 10px;
+  margin-bottom: 3px;
+  height: 16px;
+}
+
+#modalAddNewHeader {
+  width: 346px;
+  margin-bottom: 16px;
+  & h1 {
+    font-size: 18px;
+    margin: 0;
+  }
+}
+
+#modalAddNewBody {
+  width: 346px;
+  display: flex;
+  margin-bottom: 24px;
+  & .form-group {
+    margin: 0;
+    width: 100%;
+  }
+}
+
+#modalAddNewFooter {
+  width: 346px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.modalAddNewButton {
+  width: 167px;
+  height: 32px;
+  font-size: 12px;
+  padding: 0;
+}
