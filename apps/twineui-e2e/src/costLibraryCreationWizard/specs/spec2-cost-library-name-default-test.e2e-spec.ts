@@ -2,6 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page"
+import { async } from "q";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -27,7 +28,11 @@ describe("Cost Library name field - Default validations", () => {
     expect(await costLibraryCreationPage.getCostLibraryName()).toContain(jsonCLCreationData.expectedText.defaultCLName);
   });
 
-  it("Test03 - By default, the create button should be in the enabled state", async () => {
+  it("Test03 - Multi-dimensional pricing toggle should be in the disabled state by default", async () => {
+    expect(await costLibraryCreationPage.isMultiDimensionalPricingToggleEnabled()).toBe(false);
+  });
+
+  it("Test04 - By default, the create button should be in the enabled state", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
 
