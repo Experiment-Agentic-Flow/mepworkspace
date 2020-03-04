@@ -4,4 +4,5 @@ import { Injectable } from "@angular/core";
 export class AuthConfig {
   mcaaWebLemURI: string;
   ampURI: string;
+  contractManagementAppURI: string;
 }

@@ -43,12 +43,12 @@
   },
 
   "colorCodeRgb": {
-    "selectedWBSNodeLeftPane": "rgb(207, 225, 238)",
+    "selectedWBSNodeLeftPane": "rgb(188, 213, 231)",
     "deselectedWBSNodeLeftPane": "rgb(232, 232, 232)"
   },
 
   "colorCodeRgba": {
-    "selectedWBSNodeLeftPane": "rgba(207, 225, 238, 1)",
+    "selectedWBSNodeLeftPane": "rgba(188, 213, 231, 1)",
     "deselectedWBSNodeLeftPane": "rgba(232, 232, 232, 1)"
   }
 }

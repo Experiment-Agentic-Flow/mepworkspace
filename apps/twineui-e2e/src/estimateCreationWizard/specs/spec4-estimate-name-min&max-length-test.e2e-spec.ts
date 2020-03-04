@@ -4,6 +4,7 @@ import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigat
 import { DeleteAllEstimatesUtil } from "../../estimateLandingPage/utils/delete-all-estimate-helper.util";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { browser, protractor } from "protractor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -28,18 +29,21 @@ describe("Min & Max length validations", () => {
   });
 
   it("Test01 - Make sure that Estimate name field has no min length restrictions", async () => {
-    await estimateCreationPage.enterEstimateName(jsonCommon.textInput.singleChar);
+    // await estimateCreationPage.enterEstimateName(jsonCommon.textInput.singleChar);
+    await estimateCreationPage.enterEstimateName(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB); 
     expect(await estimateCreationPage.isNameFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test02 - Estimate name field has to accept upto 256 characters", async () => {
-    await estimateCreationPage.enterEstimateName(jsonCommon.textInput.input256Characters);
+    // await estimateCreationPage.enterEstimateName(jsonCommon.textInput.input256Characters);
+    await estimateCreationPage.enterEstimateName(generateUniqueName(256));
     expect(await estimateCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   })
 
   it("Test03 - Estimate name field must be no more than 256 characters", async () => {
-    await estimateCreationPage.enterEstimateName(jsonCommon.textInput.input300Characters);
+    // await estimateCreationPage.enterEstimateName(jsonCommon.textInput.input300Characters);
+    await estimateCreationPage.enterEstimateName(generateUniqueName(300));
     expect(await estimateCreationPage.isNameFieldBorderBottomRed()).toBe(true);
   });
 

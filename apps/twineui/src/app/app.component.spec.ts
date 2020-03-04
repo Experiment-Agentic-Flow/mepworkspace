@@ -23,7 +23,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from 'wijmo/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AppconfigFacade } from '@hcworkspace/twine-persist';
 
@@ -92,6 +92,7 @@ describe('AppComponent', () => {
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {}},
         { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},

@@ -45,7 +45,10 @@ export const environment = {
   unitURI: "https://stg-services.trimbleplatform.ninja/units",
   wbsURI: "https://stg-services.trimbleplatform.ninja/workbreakdowns",
   logRocketProjectId: "4ozw0m/twine-stg",
-  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings"
+  companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
+
+  useWijmo: true,
+  wijmoLIC: "Trimble,stg-twine.trimbleplatform.ninja,189333918686117#B0JdcNqVlcQFjbDJHNHVWSG9kRE3UM9J6MjlXTwkmNFJVT82kT4k6NzczRvh7SHdFRXF5KrYmV5VUchdVdHl4LQhTbidHS6MEc8MGZWxmWwFGasFUaVJWSThnVMd6YQhDWZRzavdVc4c4cZF4KrJnbEdFMwA7d4QWbjJEV7t4Ls3GWVN7U7A7cPx6bvZ6UqVkVrl6TzNme5Y4UjNHcMdUVwJURUpEUrMXVCRlcFJDdUhDUHJmWKlHe9R6QBBFUz86T5FGcDFDOjxUSrAHRDRWVwBFOyAnM9F7cvdWYBNmQ48mVh5ETrQlYvoETLFzN5QUSz36ZyUWdEJiOiMlIsICRzYUNwETQiojIIJCLwYzMwcDM8cTO0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiI5QjMyYDMgMDMzADMyAjMiojI4J7QiwiIhpmbp9mLtJ7bmRXYsBXZsJWbpJHduUmbpdHdtcGdzJiOiMXbEJCLiUGbi5WayRlI0ISYONkIsIyNxEjN8YDOxkzMzMTO8EjI0ICZJJCL3JSM6BjMwIjI0IiclZnIsU6csFmZ0IiczRmI1pjIs9WQisnOiQkIsISP3c7Spp6NDZXUjN6KtRWaadmVXVVcr3US0pXdSNGZJFGOhlWVrM6QNZEbHZDdshTe4oWel34brdFWBJjdplXRid5Q84WNrQ6VHx6Mt3WQXRGakd7TiZnWN3mUrlkeYtca"
 };
 
 ///log rocket account: twine@mxdev.pro
