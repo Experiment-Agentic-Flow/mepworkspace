@@ -60,6 +60,7 @@ export class LicenseFacade {
   }
 
   validate() {
+    console.log('LicenseFacade: validate');
     this.store.dispatch(new ValidateLicense());
   }
 

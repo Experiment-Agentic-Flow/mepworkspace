@@ -70,6 +70,7 @@ export class MepEmsLicenseGuard implements CanActivate {
           return this.waitForValidation();
         }
         if (loaded) {
+          console.log('MepEmsLicenseGuard: call license validate');
           this.appApi.validate();
           return this.waitForValidation();
         }

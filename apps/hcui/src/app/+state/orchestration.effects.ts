@@ -61,6 +61,7 @@ export class OrchestrationEffects {
   licenseLoadError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.LicenseLoadError),
     tap(() => {
+      console.log('OrchestrationEffect: LicenseLoadError');
       this.router.navigate(['login']);
     })
   )
