@@ -43,12 +43,12 @@ export class CreateNewLibraryUtil {
   };
 
 
-  public async createNewLibraryAndAssignACostCategoryToAnItem() {
+  public async createNewCostCategoryAndAssignItToACLItem() {
     await costTypeTablePage.createACostCategory();
     await costTypeTablePage.clickBreadcrumb();
     await this.createNewLibrary();
-    await costTypeTablePage.methodToCreateItem();
-    await costTypeTablePage.assignCostCategoryToAnItem(0);
+    await itemsPage.addItem(0);
+    await itemsPage.assignUnassignCostCategoryToAnItem(0);
     await itemsPage.clickBreadCrumb();
   };
 

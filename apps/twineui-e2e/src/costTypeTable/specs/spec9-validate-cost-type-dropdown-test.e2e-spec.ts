@@ -3,7 +3,9 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -13,8 +15,7 @@ describe("Cost type dropdown validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
     await costTypeTablePage.deleteAllExistingCostCategory();
     await costTypeTablePage.clickAddButton();
     await costTypeTablePage.enterCostCategoryNameForNewRow();
@@ -48,12 +49,12 @@ describe("Cost type dropdown validations", () => {
     expect(await costTypeTablePage.isSnackbarDisplayed()).toBe(true);
   });
 
-  it("Test06 - After defining the cost type field respective cost type Icon should be displayed", async () => {
+  it("Test06 - After defining the cost type field respective cost type icon should be displayed", async () => {
     expect(await costTypeTablePage.getCostTypeIcon()).toBe(jsonCostTypeTableData.expectedText.equipmentAttributeText);
   });
 
   it("Test07 - The user should be allowed to change the type of the cost category which is not currently being referenced by any of the cost library items", async () => {
-    await costTypeTablePage.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0]);
+    await costTypeTablePage.editExistingCostType(jsonCostTypeTableData.expectedText.costTypeListItems[0], 1);
     expect(await costTypeTablePage.isCantChangeCostTypeModalDisplayed()).toBe(false);
   });
 

@@ -1,7 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -12,8 +14,7 @@ describe("More menu validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable()
+    await navigateToCTT.navigateToCTT();
     await costTypeTablePage.createACostCategory();
     await costTypeTablePage.clickAddButton();
   });
@@ -31,7 +32,7 @@ describe("More menu validations", () => {
 
   it("Test02 - Verify the more menu content of an existing cost category row", async () => {
     await costTypeTablePage.clickExistingRowMoreButton(0);
-    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).toBe(jsonCostTypeTableData.expectedText.moreMenu);
+    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).toEqual(jsonCostTypeTableData.expectedText.moreMenu);
     await costTypeTablePage.clickExistingRowDeleteOption(0);
   });
 

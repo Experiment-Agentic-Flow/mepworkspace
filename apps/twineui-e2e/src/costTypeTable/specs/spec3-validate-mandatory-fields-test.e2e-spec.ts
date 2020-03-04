@@ -3,7 +3,9 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -13,8 +15,7 @@ describe("Mandatory field validations", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
     await costTypeTablePage.clickAddButton();
   });
 

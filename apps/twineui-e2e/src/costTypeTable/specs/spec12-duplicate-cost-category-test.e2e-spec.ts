@@ -1,8 +1,9 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-table.page";
 import { CostTypeTablePage } from "../pages/cost-type-table.page";
-import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
+import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 
+const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
 
@@ -12,8 +13,7 @@ describe("Verify the duplicate functionality", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    await systemLevelTablePage.expandCostTypes();
-    await systemLevelTablePage.clickCostTypeTable();
+    await navigateToCTT.navigateToCTT();
   });
 
   afterAll(async () => {
@@ -24,7 +24,7 @@ describe("Verify the duplicate functionality", () => {
   it("Test01 - More button should contain only duplicate option when the row count is one", async () => {
     await costTypeTablePage.deleteAllExistingCostCategory();
     await costTypeTablePage.clickExistingRowMoreButton(0);
-    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.deleteText);
+    expect(await costTypeTablePage.getMoreButtonListInExistingRow(0)).not.toContain(jsonCostTypeTableData.expectedText.moreMenu[1]);
   }); 
 
   it("Test02 - Duplicated cost category name should contain the prefix 'Copy of'", async () => {

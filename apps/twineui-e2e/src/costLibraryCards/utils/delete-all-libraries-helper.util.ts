@@ -22,11 +22,5 @@ export class DeleteAllLibrariesUtil {
     });
   };
 
-  public async deleteNewlyCreatedCL(): Promise<void> {
-    await costLibraryCardsPage.clickCLMoreDelete();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await costLibraryCardsPage.clickCLDeleteConfModalDeleteButton();
-  }
-
 
 };
