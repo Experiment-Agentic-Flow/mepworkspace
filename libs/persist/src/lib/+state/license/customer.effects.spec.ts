@@ -1,6 +1,6 @@
 import { CompanySettingsService } from './../../license/services/company-settings.service';
 import { TestBed } from '@angular/core/testing';
-import { of, Observable } from 'rxjs';
+import { of, Observable, throwError } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
@@ -53,7 +53,7 @@ describe('CustomerEffects', () => {
   };
 
   const regionalSettingsServiceStub: RegionalSettingsService = <any>{
-    buildSettings(): any {},
+    buildSettings(): any {}
   };
 
   const logsFacadeStub: LogsFacade = <any>{
@@ -133,7 +133,8 @@ describe('CustomerEffects', () => {
   describe('saveCompanySettings$', () => {
     it('should return CompanySettingsLoaded and CompanySettingsLoadedSuccess actions', () => {
       const ukSettings: UKSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
       };
       const settings: CompanySettings = {
         region: 'UK',
@@ -169,7 +170,8 @@ describe('CustomerEffects', () => {
   describe('buildCompanySettings$', () => {
     it('should return a AddCompanySettings action with a CompanySettings payload', () => {
       const ukSettings: UKSettings = {
-        luckinsIdentifier: '1222222222222'
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
       };
       const companySettings: CompanySettings = {
         region: 'UK',
@@ -187,6 +189,27 @@ describe('CustomerEffects', () => {
 
       expect(resultData[0]).toEqual(new AddCompanySettings(companySettings));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      const logsFacade = TestBed.get(LogsFacade);
+      const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+
+      const errorMessage = 'Contract management database creation failed!';
+      spyOn(regionalSettingsService, 'buildSettings').and.returnValue(throwError(<any>{message:errorMessage}));
+
+      actions$ = of(new BuildCompanySettings(<any>{}));
+
+      let resultData = [];
+      subject.buildCompanySettings$.subscribe({
+        error: result => {
+          resultData.push(result);
+        }
+      });
+
+      expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${errorMessage}`, 'error');
+      expect(resultData[0] === errorMessage);
     });
   });
 

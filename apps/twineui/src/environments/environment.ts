@@ -50,6 +50,7 @@ export const environment = {
   wbsURI: "http://localhost:60888/workbreakdowns",
   logRocketProjectId: "4ozw0m/twine-localhost",
   companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
+  contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
 
   useWijmo: false,
   wijmoLIC: ""
