@@ -27,7 +27,8 @@ describe('HttpinterceptService', () => {
     
     TestBed.configureTestingModule({
       imports: [],
-      providers: [HttpinterceptService, 
+      providers: [
+        HttpinterceptService, 
         { provide: Router, useFactory: () => router },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: AuthFacade, useFactory: () => authFacade},
