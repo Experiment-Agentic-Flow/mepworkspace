@@ -8,6 +8,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StoreModule } from '@ngrx/store';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
+import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
+import { ChangeDetectorRef } from '@angular/core';
 
 describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
@@ -65,9 +67,16 @@ describe('TakeoffItemsComponent', () => {
 
 
   it('should check onkeypress2 expand or collapse', () => {
-    let event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    let event = { keyCode: Key.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;    
     spyOn(event, 'preventDefault');
     spyOn(event, 'stopPropagation');
+    component.item.isRowSelected = false;
+    component.onKeyupDeleteTakeoffItems({keyCode: Key.Escape} as KeyboardEvent, new EstimateTakeOffItem);
+    expect(event.preventDefault).not.toHaveBeenCalled();
+    expect(event.stopPropagation).not.toHaveBeenCalled();
+    fixture.detectChanges();
+
+    component.item.isRowSelected = true;
     component.onKeyupDeleteTakeoffItems(event, new EstimateTakeOffItem);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
@@ -89,11 +98,31 @@ describe('TakeoffItemsComponent', () => {
     component.validateItemKey();
     expect(component.item.descriptionLogic.errorCode).toBeTruthy();
     expect(component.item.descriptionLogic.errorCode).toBe('fieldMustBeFewerChars');
+    fixture.detectChanges();
+
+    component.saveChanges();
+    expect(component.item.descriptionLogic.hasError).toBeTruthy();
   });
 
   it("should focus on item row", () => {
     component.item.isRowSelected = true;
+    component.descriptionInput = new TextInputComponent({ detectChanges: () => { } } as ChangeDetectorRef);
+    component.descriptionInput.input = {
+      nativeElement: {
+        focus: () => { }
+      }
+    }
     component.onItemRowFocus();
     expect(component.item.isRowSelected).toBeTruthy();
+  });
+
+  it("saveChanges", () => {
+    component.item.isRowSelected = true;
+    component.item.descriptionLogic.value = 'test';
+    component.saveChanges();
+    component.validateItemKey();
+    expect(component.item.isRowSelected).toBeFalsy();
+    expect(component.item.description).toBe('test');
+    expect(component.item.descriptionLogic.errorCode).toBeFalsy();
   });
 });
