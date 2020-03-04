@@ -183,21 +183,32 @@ export class ProductListComponent implements OnInit {
       return;
     }
 
-    // TODO: We need to remove setTimeout
-    // the visual scroll is affected by visibility property from dx-data-grid
-    setTimeout(() => {
-      const preselectedRowToScroll = event.component.getRowElement(
-        editProductIndex + this.middleAditionalIndex
-      );
+    this.scrollToCorrectPosition(
+      event.component,
+      preselectedRow,
+      editProductIndex
+    );
+  }
 
-      let rowToScroll = preselectedRowToScroll;
-      if (!rowToScroll) {
-        const lastIndex = event.component.getDataSource().items().length - 1;
-        const lastRow = event.component.getRowElement(lastIndex);
-        rowToScroll = lastRow ? lastRow : preselectedRow;
-      }
-      event.component.getScrollable().scrollToElement(rowToScroll);
-    }, 10);
+  /**
+   * Dispatch selected element
+   */
+  private scrollToCorrectPosition(
+    component: any,
+    preselectedRow: any,
+    editProductIndex: number
+  ) {
+    const preselectedRowToScroll = component.getRowElement(
+      editProductIndex + this.middleAditionalIndex
+    );
+
+    let rowToScroll = preselectedRowToScroll;
+    if (!rowToScroll) {
+      const lastIndex = component.getDataSource().items().length - 1;
+      const lastRow = component.getRowElement(lastIndex);
+      rowToScroll = lastRow ? lastRow : preselectedRow;
+    }
+    component.getScrollable().scrollToElement(rowToScroll);
   }
 
   /**
