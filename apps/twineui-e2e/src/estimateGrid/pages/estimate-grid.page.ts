@@ -38,7 +38,7 @@ export class EstimateGridPage {
   wijimoLicenseCloseButton = element(by.xpath("//button[contains(text(), 'CLOSE')]"));
   estimateColoumnHeader = element.all(by.className("col headerText centerVertical"));
   estimateColoumHeaderFreeze = element(by.css("div[wj-part='ch']"));
-  takeoffItemDescription = element.all(by.css("span[name='takeoff-item-row-description']"));
+  takeoffItemDescription = element.all(by.css("div[class='col-auto h-100 pl-2 pr-5']"));
   takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
   estimateAddItemButton = element(by.id("estimate-add-item-add-buttonButton"));
@@ -91,7 +91,18 @@ export class EstimateGridPage {
   };
 
   public async clickAddEstDialogCancelButton() {
-    await this.addEstimateItemDialogCancelButton.click();
+    try {
+
+      let result = await this.addEstimateItemDialogCancelButton.isDisplayed();
+
+      if (result === true) {
+        await this.addEstimateItemDialogCancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+    
   };
 
   public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
@@ -207,7 +218,6 @@ export class EstimateGridPage {
     EstimateGridGlobals.selectedWBSMinor = await arr[arr.length - 1];
     const result = await arr[arr.length - 1].split("-");
     EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
-    await console.log(EstimateGridGlobals.selectedWBSMinorCode);
     return await EstimateGridGlobals.selectedWBSMinorCode;
   };
 

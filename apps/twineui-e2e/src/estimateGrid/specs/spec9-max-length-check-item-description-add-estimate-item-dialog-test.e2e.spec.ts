@@ -22,6 +22,7 @@ describe("Max length check takeoff item description", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
+    await browser.sleep(1000);
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();

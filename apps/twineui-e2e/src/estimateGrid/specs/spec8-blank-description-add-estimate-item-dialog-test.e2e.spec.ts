@@ -18,6 +18,7 @@ describe("Takeoff pane blank description validation", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
+    await browser.sleep(1000);
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
@@ -33,7 +34,7 @@ describe("Takeoff pane blank description validation", () => {
 
   it("Test01 - Upon clearing the description field no error message should be displayed", async () => {
     await estimateGridPage.clearItemDescriptionFieldTakeoffPane(0);
-    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 
   it("Test02 - The user should be allowed to tab out from the description field by leaving it blank", async () => {
@@ -43,6 +44,6 @@ describe("Takeoff pane blank description validation", () => {
 
   it("Test03 - User should be allowed to edit the description field when it is blank", async () => {
     await estimateGridPage.editItemDescriptionInTheTakeoffPane(0);
-    expect(await estimateGridPage.getItemDescriptionFromTakeoffPane(0)).not.toBe('');
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 });
