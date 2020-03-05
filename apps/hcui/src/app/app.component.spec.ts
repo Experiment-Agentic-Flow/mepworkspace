@@ -1,3 +1,4 @@
+import { Title } from '@angular/platform-browser';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { NavigationService } from './services/navigation.service';
 import { TestBed, async, ComponentFixture } from '@angular/core/testing';
@@ -50,8 +51,9 @@ describe('AppComponent', () => {
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
-      { path: 'region', component: StubComponent }
+      { path: 'eula', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'region', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'customers', component: StubComponent, data: { title: 'Trimble' } }
     ];
 
     const storeStub = {
@@ -63,6 +65,9 @@ describe('AppComponent', () => {
       get menuItems$() {
         return;
       }
+    };
+    const titleServiceStub: Title = <any>{
+      setTitle() {}
     };
     const authFacadeStub: AuthFacade = <any>{
       get sessionToken$() {
@@ -76,7 +81,6 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
-        RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
@@ -94,13 +98,24 @@ describe('AppComponent', () => {
         DataPersistence,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationService, useFactory: () => navigationServiceStub },       
+        { provide: NavigationService, useFactory: () => navigationServiceStub },
+        { provide: Title, useFactory: () => titleServiceStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} }
       ]
     }).compileComponents();
   }));
+
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const linkElement = document.createElement('link');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+  });
 
   it('should create the app', () => {
     fixture = TestBed.createComponent(AppComponent);
@@ -144,6 +159,62 @@ describe('AppComponent', () => {
 
       expect(subject.hideMenu).toBe(true);
       done();
+    });
+  });
+
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /region', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    router.navigate(['/region']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+     done();
+    });
+  });
+
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /eula', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    router.navigate(['/eula']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+     done();
+    });
+  });
+
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    router.navigate(['/customers']).then(() => {
+     expect(subject.isLogoHidden).toBe(true);
+     expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+     done();
+    });
+  });
+
+  it('should set isLogoHidden false, "TruEst" title and icon when route url is not /region, /eula or /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    router.navigate(['/takeoff']).then(() => {
+     expect(subject.isLogoHidden).toBe(false);
+     expect(titleServiceSpy).toHaveBeenCalledWith('TruEst');
+     expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+     done();
     });
   });
 
