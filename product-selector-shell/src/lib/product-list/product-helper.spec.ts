@@ -208,7 +208,7 @@ describe('ProductListHelper', () => {
         expectedValue,
         propertyOptions,
         additionalString,
-        callComnbineMethod,
+        callCombineMethod,
         callEvaluateMethod
       ) => {
         spyOn(dataService, 'getJsonProperty').and.returnValue(jsonReturnValue);
@@ -225,7 +225,7 @@ describe('ProductListHelper', () => {
 
         expect(parsedProperty).toEqual(expectedValue);
         expect((ProductHelper as any).combineStrings).toHaveBeenCalledTimes(
-          callComnbineMethod
+          callCombineMethod
         );
         expect(
           (ProductHelper as any).evaluatePropertyOption
