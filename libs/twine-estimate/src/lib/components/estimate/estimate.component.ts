@@ -196,6 +196,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     column = new EstimateItemColumn();
     column.binding = 'ItemDescription';
+    // TODO: Localization
     column.headerName = 'Item Description';
     column.width = 18;
     column.headerTextAlign = 'left';
@@ -209,22 +210,23 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Takeoff Quantity';
     column.width = 10;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter();
+    column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('$0', {color: '#5E9331'}));
     
     column = new EstimateItemColumn();
     column.binding = 'Unit';
     column.headerName = 'Unit';
     column.width = 10;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Estimate Total', new EstimateItemColumnFooterValue('$0', {color: '#5E9331'}));
-
+    // TODO: Use estimate's
+    column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
+    
     column = new EstimateItemColumn();
     column.binding = 'LaborHours';
     column.headerName = 'Labor Hours';
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Unit Cost', new EstimateItemColumnFooterValue('$0/sqft'));
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
 
     column = new EstimateItemColumn();
     column.binding = 'LaborTotal';
@@ -232,7 +234,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
+    column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
 
     column = new EstimateItemColumn();
     column.binding = 'MaterialPrice';
@@ -240,7 +242,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
+    column.footer = new EstimateItemColumnFooter();
     
     column = new EstimateItemColumn();
     column.binding = 'MaterialTotal';
