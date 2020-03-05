@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 900000,
     directConnect: true,
     params: {
-        username: 'twine@venkatesh.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -120,11 +120,11 @@ exports.config = {
         // './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/spec5-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/spec6-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/spec7-edit-description-add-estimate-test.e2e.spec.ts',
-        './src/**/spec8-blank-description-add-estimate-test.e2e.spec.ts',
-        './src/**/spec9-max-description-add-estimate-test.e2e.spec.ts',
-        './src/**/spec10-description-allowed-characters-validations-test.e2e-spec.ts',
-        './src/**/spec11-remove-edit-description-test.e2e.spec.ts',
+        // './src/**/spec7-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/spec8-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/spec9-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        // './src/**/spec10-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
 
 
         // './src/**/spec7-estimate-delete-cofirmation-modal-ok-cancel-buttons-test.e2e-spec.ts',

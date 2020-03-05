@@ -18,6 +18,7 @@ describe("Edit CL item's description in the takeoff pane", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
+    await browser.sleep(1500);
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
@@ -33,6 +34,6 @@ describe("Edit CL item's description in the takeoff pane", () => {
 
   it("Test01 - User should be able to edit the description field", async () => {
     await estimateGridPage.editItemDescriptionInTheTakeoffPane(0);
-    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue()).toBe(true);
+    expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 });
