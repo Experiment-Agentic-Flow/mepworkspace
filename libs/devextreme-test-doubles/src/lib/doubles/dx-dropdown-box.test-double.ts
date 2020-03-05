@@ -1,7 +1,19 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-dx-drop-down-box', template: '' })
 export class DxDropDownBoxTestDoubleComponent {
-    @Input() placeholder;
-    @Input() dataSource;
+  @Input() placeholder;
+  @Input() dataSource;
+}
+
+@Component({ selector: 'dx-drop-down-button', template: '' })
+export class DxDropDownButtonTestDoubleComponent {
+  @Input() selectedItem;
+  @Input() items;
+  @Input() keyExpr;
+  @Input() displayExpr;
+  @Input() splitButton;
+  @Input() useSelectMode;
+  @Input() itemTemplate;
+  @Input() onSelectionChanged;
 }
