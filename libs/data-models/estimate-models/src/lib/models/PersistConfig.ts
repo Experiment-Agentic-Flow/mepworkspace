@@ -24,7 +24,8 @@ export interface PersistConfig {
     trialproductSKU: string;
     licenseURIv2: string;
     authenticationURIv2: string;
-    featureFlagURI: string;    
+    featureFlagURI: string;
     useTakeoffV2: boolean;
     companySettingsURI: string;
+    contractManagementURI: string;
 }
