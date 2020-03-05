@@ -1,4 +1,4 @@
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
@@ -48,10 +48,7 @@ export class HttpinterceptService implements HttpInterceptor {
 
     return next.handle(finalRequest).pipe(
       catchError(err => {
-        if (err instanceof HttpErrorResponse && err.status === 401) {
-          this.router.navigate(['login']);
-        }
-        else {
+        if (!(err instanceof HttpErrorResponse && err.status === 401)) {
           this.logsFacade.saveLog(err.message, 'error');
         }
         return throwError(err);

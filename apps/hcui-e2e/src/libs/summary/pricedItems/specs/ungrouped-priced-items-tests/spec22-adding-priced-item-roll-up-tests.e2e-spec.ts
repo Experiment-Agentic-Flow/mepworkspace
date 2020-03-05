@@ -4,7 +4,7 @@ import { generateUniqueName } from "../../../../common/utils/name-helper.util";
 import { deleteEstimate, createNewEstimate } from "../../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { formatNumber } from "@angular/common";
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../common/utils/navigation-helper.util";
-import { addTakeoffItem, addMoreTakeoffItems } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { addTakeoffItem } from "../../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { DrawingsPage } from "../../../../drawings/pages/drawings.page";
 import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
