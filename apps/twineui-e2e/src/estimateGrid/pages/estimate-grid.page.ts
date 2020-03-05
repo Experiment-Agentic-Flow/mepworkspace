@@ -300,7 +300,6 @@ export class EstimateGridPage {
     let result: boolean[] = [];
     await this.getSelectedMinorCodeFromLeftPane();
     await this.getListOfTakeOffItems();
-    await console.log(EstimateGridGlobals.listOfTakeoffItems);
     await EstimateGridGlobals.listOfTakeoffItems.forEach(async (item, indexNumber) => {
       await result.push(item === EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.selectedCLItemsList[indexNumber]);
     });
