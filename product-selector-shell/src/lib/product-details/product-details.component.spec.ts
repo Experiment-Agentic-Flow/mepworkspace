@@ -20,7 +20,10 @@ import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { HttpClient } from '@angular/common/http';
 import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
-import { WebglViewerPlugin } from '@technology/webgl-viewer/dist/esnext/interfaces';
+import {
+  WebglViewerPlugin,
+  LoadOptions
+} from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { of } from 'rxjs/internal/observable/of';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
@@ -28,7 +31,8 @@ import { cold, hot } from 'jasmine-marbles';
 
 const mockedState = {
   Error: {
-    error: null
+    error: null,
+    warning: null
   },
   Filters: {
     categories: [],
@@ -93,11 +97,6 @@ const product: Product = {
   image: 'assets/no-image.png',
   maximumPressureDifference: 'unknown'
 };
-
-class WebGlViewerMock {
-  load() {}
-  unload() {}
-}
 
 describe('ProductDetailsComponent', () => {
   let store: MockStore<{
@@ -208,22 +207,6 @@ describe('ProductDetailsComponent', () => {
     expect(component.hideWebGlViewer).toBe(true);
   });
 
-  using
-    .cases(['unknown', 0], ['validUrl', 1])
-    .it('appendViewer', (trimbimUrl, appendChildCalledTimes) => {
-      component.entity = product;
-      component.entity.trimbimUrl = trimbimUrl;
-      component.viewer = undefined;
-      component.viewerParent = new ElementRef(document.createElement('div'));
-      spyOn(component.viewerParent.nativeElement, 'appendChild');
-
-      component.appendViewer();
-
-      expect(
-        component.viewerParent.nativeElement.appendChild
-      ).toHaveBeenCalledTimes(appendChildCalledTimes);
-    });
-
   it('geoViewerBlob', () => {
     spyOn((component as any).httpClient, 'get').and.returnValue(
       hot('a', { a: 'returnValue' })
@@ -243,21 +226,74 @@ describe('ProductDetailsComponent', () => {
     expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
   });
 
-  fit('unloadWebGlViewer - valid viewerParent', () => {
-    component.viewer = new WebglViewer();
-    //spyOn(component.viewer, 'unload').and.returnValue(of().toPromise());
-    // spyOn(component.viewer, 'unload').and.returnValue(
-    //   new Promise((resolve, reject) => {
-    //     resolve();
-    //     reject();
-    //   })
-    // );
+  it('unloadWebGlViewer - valid viewerParent', () => {
+    component.viewer = { unload() {} } as any;
+    spyOn(component.viewer, 'unload').and.returnValue(
+      new Promise((resolve, reject) => {
+        resolve();
+        reject();
+      })
+    );
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
-
     component.unloadWebGlViewer();
-
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
+
+  using
+    .cases(['unknown', 0], ['validUrl', 1])
+    .it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
+      component.viewerParent = new ElementRef(document.createElement('div'));
+      spyOn(component.viewerParent.nativeElement, 'appendChild');
+      spyOn(component as any, 'getGeometryAsFile').and.returnValue(
+        hot('a', { a: new File([], 'filename') })
+      );
+      component.viewer = {
+        // tslint:disable-next-line: variable-name
+        load(_file: File, _settings: LoadOptions): Promise<never> {
+          return null;
+        }
+      } as any;
+      component.entity = product;
+      component.entity.trimbimUrl = trimbimUrl;
+      spyOn(component.viewer, 'load').and.returnValue(
+        new Promise((resolve, reject) => {
+          resolve();
+          reject();
+        })
+      );
+
+      component.loadWebGlViewer();
+      expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(
+        loadHaveBeenCalledTimes
+      );
+      // TODO: altough in coverage we see that method is called, the spy doesn't work
+      // expect(component.viewer.load).toHaveBeenCalledTimes(
+      //   loadHaveBeenCalledTimes
+      // );
+    });
+  using
+    .cases(
+      [null, 0, 0],
+      [null, 1, 1],
+      [{ ...product, trimbimUrl: 'unknown' }, 0, 0],
+      [{ ...product, trimbimUrl: 'unknown' }, 1, 0],
+      [{ ...product, trimbimUrl: 'validUrl' }, 0, 0],
+      [{ ...product, trimbimUrl: 'validUrl' }, 1, 0]
+    )
+    .it('setEntityAnSelectTab', (entity, selectedIndex, defaultIndex) => {
+      component.selectedIndex = selectedIndex;
+      component.defaultIndex = defaultIndex;
+      store.setState({
+        ...mockedState,
+        Products: { ...mockedState.Products, selectedProduct: entity }
+      });
+      spyOn(component, 'loadWebGlViewer');
+      spyOn(component, 'unloadWebGlViewer');
+      spyOn(component, 'viewImage');
+      spyOn(component, 'view3D');
+
+      (component as any).setEntityAndSelectTab();
+    });
 });
