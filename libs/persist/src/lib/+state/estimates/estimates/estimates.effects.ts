@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, mergeMap, mapTo } from 'rxjs/operators'
+import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -33,6 +33,7 @@ import {
   ThumbNailsLoaded
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ToastService } from '@hcworkspace/utils-common';
 
 @Injectable()
 export class EstimatesEffects {
@@ -127,6 +128,11 @@ export class EstimatesEffects {
     run: (action: EditEstimate) => {
       // devnote: createEstimate handles save and update
       return this.restestimateService.createEstimate(action.payload).pipe(
+        tap(data => {
+          if (data) {
+            this.toastService.success('The estimate has been successfully updated');
+          }
+        }),
         mergeMap(data =>
           [
             new EstimateEdited(data),
@@ -183,7 +189,8 @@ export class EstimatesEffects {
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
-    private estimatseFacade: EstimatesFacade
+    private estimatseFacade: EstimatesFacade,
+    private toastService: ToastService
     ) { }
 
   errorMessage = { customText: '', error: '' }
