@@ -47,9 +47,13 @@ describe("Max length validations - Cost center", () => {
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOneInCostCenter()).toBe(true);
   });
 
-  it("Test06 - On clearing the 31 character max length error message has to disappear", async () => {
+  it("Test06 - On clearing the 31st character max length error message has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
+  });
+
+  it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+    expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
   
 });

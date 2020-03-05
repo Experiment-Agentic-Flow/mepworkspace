@@ -43,12 +43,12 @@
   },
 
   "colorCodeRgb": {
-    "selectedWBSNodeLeftPane": "rgb(188, 213, 231)",
-    "deselectedWBSNodeLeftPane": "rgb(232, 232, 232)"
+    "selectedRowAddEstimateDialog": "rgb(188, 213, 231)",
+    "deselectedRowAddEstimateDialog": "rgb(232, 232, 232)"
   },
 
   "colorCodeRgba": {
-    "selectedWBSNodeLeftPane": "rgba(188, 213, 231, 1)",
-    "deselectedWBSNodeLeftPane": "rgba(232, 232, 232, 1)"
+    "selectedRowAddEstimateDialog": "rgba(188, 213, 231, 1)",
+    "deselectedRowAddEstimateDialog": "rgba(232, 232, 232, 1)"
   }
 }
