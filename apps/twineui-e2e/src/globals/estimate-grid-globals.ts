@@ -8,4 +8,5 @@ export class EstimateGridGlobals {
   static listOfTakeoffItems = [];
   static clItemRowCountMiddlePane: number;
   static takeoffItemsCountFromHeader: number;
+  static takeoffItemdescription = "";
 }
