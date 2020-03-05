@@ -5,8 +5,8 @@ import { of } from 'rxjs';
 import { PicklistsFacade, PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NewJobItemViewModel } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 
 describe('JobItemComponent', () => {
@@ -26,7 +26,6 @@ describe('JobItemComponent', () => {
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule],
       declarations: [ JobItemComponent ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: PersistConfigService, useValue: {} },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },]

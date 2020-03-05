@@ -41,7 +41,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   private subjectCount = new Subject<Number>();
   private count: number = 0;
-  private itemsLoaded: boolean = false;
+  itemsLoaded: boolean = false;
 
   takeOffList: EstimateTakeOffItem[] = [];
 
@@ -339,13 +339,16 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onKeyupSelectedItems(event: KeyboardEvent, item: EstimateTakeOffItem, index: number) {
     if (event.keyCode === Key.Enter || event.keyCode === Key.Space) {
+      if (this.selectedIndexes.length === 0)
+        this.onRowSelection(item, event);
       this.addItemToTakeOff(this.selectedIndexes);
     }
 
-    if (event.keyCode === Key.Up) {
+    if (event.keyCode === Key.Up || (event.shiftKey && event.keyCode === Key.Tab)) {
       if (index > 0) {
+        event.preventDefault();
         let selectedCostLibraryItem = this.selectedCostLibraryItems[index - 1];
-        if (event.shiftKey || event.ctrlKey) {
+        if ((event.shiftKey && event.keyCode != Key.Tab) || event.ctrlKey) {
           this.onRowSelection(this.selectedCostLibraryItems[index - 1], event);
         }
         else {
@@ -359,21 +362,24 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.keyCode === Key.Down) {
-      if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
-        let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
+    if (event.keyCode === Key.Down || (event.keyCode === Key.Tab && !event.shiftKey)) {
+      if (index < (this.selectedCostLibraryItems.length - 1)) {
+        event.preventDefault();
+        if (this.selectedCostLibraryItems && index < this.selectedCostLibraryItems.length) {
+          let selectedCostLibraryItem = this.selectedCostLibraryItems[index + 1];
 
-        if (event.shiftKey || event.ctrlKey) {
-          this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
-        }
-        else {
-          this.selectedIndexes = [selectedCostLibraryItem];
-          this.previouslySelected = selectedCostLibraryItem;
-        }
-        let element = selectedCostLibraryItem.divElement;
+          if (event.shiftKey || event.ctrlKey) {
+            this.onRowSelection(this.selectedCostLibraryItems[index + 1], event);
+          }
+          else {
+            this.selectedIndexes = [selectedCostLibraryItem];
+            this.previouslySelected = selectedCostLibraryItem;
+          }
+          let element = selectedCostLibraryItem.divElement;
 
-        if (element) {
-          element.nativeElement.focus();
+          if (element) {
+            element.nativeElement.focus();
+          }
         }
       }
     }
@@ -474,5 +480,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   clearSelection() {
     this.selectedIndexes = [];
+    this.previouslySelected = undefined;
   }
 }
