@@ -50,13 +50,7 @@ describe("Deleting a cost category which is in use by a CL item and its impact",
     expect(await itemsPage.getCostCategoryComboBoxValue(1)).toEqual([CostTypeTableGlobals.costCategoryName]);
   });
 
-  it("Test04 - The deleted CC associated to a CL item should be available in the duplicated item row's CC dropdown list even if the CC no longer exists", async () => {
-    await itemsPage.clickCostCategoryCombobox(0);
-    await itemsPage.getCostCategoryDropdownListItemTexts();
-    expect(await ItemsPageGlobals.costCategoryDropdownListItems).toContain(CostTypeTableGlobals.costCategoryName);
-  });
-
-  it("Test05 - Newly added CL item should not contain the deleted CC in the CC dropdown list", async () => {
+  it("Test04 - Newly added CL item should not contain the deleted CC in the CC dropdown list", async () => {
     await itemsPage.addItem(0);
     await itemsPage.clickCostCategoryCombobox(0);
     await itemsPage.getCostCategoryDropdownListItemTexts();

@@ -26,7 +26,7 @@ describe("Edit the cost category name which is in use by a CL item", () => {
 
   beforeEach(async () => {
     await costTypeTablePage.deleteNewlyAddedCostCategory();
-    await browser.sleep(5000);
+    await browser.sleep(6000);
     await costTypeTablePage.clickAddButton();
   })
 

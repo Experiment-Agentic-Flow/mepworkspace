@@ -4,6 +4,7 @@ import { CostTypeTablePage } from "../pages/cost-type-table.page";
 import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
 import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
+import { browser } from "protractor";
 
 const navigateToCTT = new NavigateToCTT();
 const systemLevelTablePage = new SystemLevelTablePage();
@@ -34,6 +35,7 @@ describe("Cost category More-Delete", () => {
 
   it("Test02 - User should be able to delete an existing cost category row", async () => {
     await costTypeTablePage.deleteNewlyAddedCostCategory();
+    await browser.sleep(1000);
     expect(await costTypeTablePage.getCostCategoryNameList()).not.toContain(CostTypeTableGlobals.costCategoryName);
   });
 
