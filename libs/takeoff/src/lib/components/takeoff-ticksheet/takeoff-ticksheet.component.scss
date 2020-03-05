@@ -106,11 +106,11 @@
 }
 
 :host ::ng-deep .searchAuditTextBox {
-  width: 448px;
+  width: 463px;
   display: flex;
+  //margin-top: 5px;
+  padding-left: 10px;
   border-radius: 0px;
-  border-left: none;
-  border-right: none;
 
   & input {
     border-radius: 0px;
@@ -243,8 +243,7 @@
 
 .takeoff-button-ost {
   padding: 0px;
-  border-bottom: 1px solid #D0D0D7;
-  box-shadow: 2px 4px 4px rgba(27, 26, 38, 0.2);
+  box-shadow: 2px 4px 4px 0 rgba(157,157,166,0.3);
 }
 
 .ostTicksheet #btnAddItem,
@@ -309,7 +308,7 @@ label.quantity-label {
   background-color: rgb(255, 250, 227);
 }
 
-:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid tbody tr.dx-row.dx-data-row:first-of-type {
+:host ::ng-deep .ostTicksheet #ticksheetGridView .dx-datagrid .dx-datagrid-headers {
   border-top: none;
 }
 
@@ -435,11 +434,6 @@ label.quantity-label {
   overflow:visible;
 }
 
-:host ::ng-deep .ostTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview {
-  border-top: none;
-  border-left: none;
-}
-
 // fullscreen ticksheet allow horizontal scrolling in datagrid
 :host ::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview,
 :host ::ng-deep .noOstTicksheet div:not(.grid-collapsed) > #ticksheetGridView .dx-datagrid-rowsview .dx-scrollable-container {
@@ -485,13 +479,9 @@ label.quantity-label {
 }
 
 #delete-selected-row {
-  width: 100%;
+  width: calc(100% - 30px);
 }
 
 #deleteTakeoffImage {
   color: #8C8B96;
-}
-
-:host ::ng-deep dx-text-box.dx-state-focused {
-  border-bottom-width: 1px; // Fix double borders while focused
 }

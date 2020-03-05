@@ -4,12 +4,12 @@
   <div id="takeoff-item-row-haticon" class="col-auto pl-3 pr-3" style="height: 17px;">
     <i class="ticons ticons-hard_hat" style="font-size: 16px; color:#363545;"></i>
   </div>
-  <div class="col-auto" style="width: calc(100% - 70px);">
-    <div id="takeoff-item-row-code-desc" class="row align-items-center">
+  <div class="col-auto h-100" style="width: calc(100% - 70px);">
+    <div id="takeoff-item-row-code-desc" class="row align-items-center h-100">
       <div id="takeoff-item-row-code" class="col-auto pr-2 takeoff-item-text text-truncate" title="{{item?.code}}"
         style="width: 75px;">{{item?.code}}</div>
-      <div id="takeoff-item-row-description" class="col-auto pl-2 pr-5" style="width: calc(100% - 75px); outline: none;"
-        (focus)="onItemRowFocus($event)" tabindex="0">
+      <div id="takeoff-item-row-description" class="col-auto h-100 pl-2 pr-5"
+        style="width: calc(100% - 75px); outline: none;">
         <text-input *ngIf="item?.isRowSelected; else nonSelectedTakeOffRow" [id]="'item-' + item?.id + index"
           [textInput]="item?.descriptionLogic" placeHolder="{{tl('placeHolder')}}" [isCssMedium]="true"
           title="{{item?.descriptionLogic?.value}}" (focusout)="saveChanges()" [isBubbleErrorToolTip]="true"
@@ -17,13 +17,11 @@
           [simulateNextInputControlOnEnter]="false" #descriptionInput>
         </text-input>
         <ng-template #nonSelectedTakeOffRow>
-          <div class="row">
-            <div class="col pl-2 takeoff-item-text text-truncate" [title]="item?.descriptionLogic?.value">
-              <span *ngIf="item?.descriptionLogic?.hasValue; else emptyDescription"
-                name="takeoff-item-row-description">{{ item?.descriptionLogic?.value }}</span>
-              <ng-template #emptyDescription>
-                <span>&nbsp;</span>
-              </ng-template>
+          <div class="row h-100">
+            <div id="takeoff-item-row-description"
+              class="col h-100 pl-2 d-flex align-items-center takeoff-item-text text-truncate"
+              [title]="item?.descriptionLogic?.value" (focus)="onItemRowFocus($event)" tabindex="0">
+              {{ item?.descriptionLogic?.value }}
             </div>
           </div>
         </ng-template>
