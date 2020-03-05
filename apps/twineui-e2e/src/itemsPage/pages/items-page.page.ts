@@ -489,12 +489,12 @@ export class ItemsPage {
     }
   };
 
-  public async enterNewItemCode(itemCode: string = generateUniqueName()) {
+  public async enterNewItemCode(itemCode: string = generateUniqueName(4)) {
     await this.newItemCodeInputText.sendKeys(itemCode);
 
   };
 
-  public async editItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
+  public async editItemCode(indexNumber: number, itemCode: string = generateUniqueName(4)) {
     await this.clearTheItemCodeField(indexNumber);
     await this.itemCodeInputText.get(indexNumber).sendKeys(itemCode);
   };
@@ -509,11 +509,11 @@ export class ItemsPage {
     }
   };
 
-  public async enterNewDescription(indexNumber: number, itemDescription: string = generateUniqueName()) {
+  public async enterNewDescription(indexNumber: number, itemDescription: string = generateUniqueName(4)) {
     await this.itemDescriptionInputText.get(indexNumber).sendKeys(itemDescription);
   };
 
-  public async editDescription(indexNumber: number, itemDescription: string = generateUniqueName()) {
+  public async editDescription(indexNumber: number, itemDescription: string = generateUniqueName(4)) {
     await this.clearTheDescriptionField(indexNumber);
     await this.enterNewDescription(indexNumber, itemDescription);
   };
@@ -550,7 +550,7 @@ export class ItemsPage {
     return ItemsPageGlobals.wbsTabFieldLabeltexts;
   };
 
-  public async addItem(indexNumber: number, itemCode: string = generateUniqueName()) {
+  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4)) {
     await this.clickAddItemButton();
     await browserWaitUntilVisibilityOf(this.newItemCodeInputText, ItemsPage.timeout);
     await this.enterNewItemCode(itemCode);

@@ -43,5 +43,4 @@ export class CreateEstimateUtil {
     };
     return EstimateCreationGlobals.newlyCreatedEstimatesList;
   };
-
 }

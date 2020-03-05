@@ -25,7 +25,7 @@ describe("Allowed characters check", () => {
     expect(await costLibraryCreationPage.getCostCenterChipText(0)).toBe(jsonCommon.expectedText.leadingTrailingSpace);
   });
 
-  it("Test02 - Cost center field should accept alphanumeric characters", async () => {
+  it("Test02 - Cost center name field should accept alphanumeric characters", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.inputAlphanumeric);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });

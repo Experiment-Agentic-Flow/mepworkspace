@@ -16,8 +16,9 @@ import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEs
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { ToastService } from '@hcworkspace/utils-common';
 
-describe('EstimatesEffects', () => {
+describe('EstimatesEffects', () => { 
   let actions$: Observable<any>;
   let subject: EstimatesEffects;
 
@@ -31,6 +32,10 @@ describe('EstimatesEffects', () => {
       get loadEstimates$() {return;},
     }
 
+    const toastServiceStub = <any>{
+      success(message: string) { }
+    }
+
     TestBed.configureTestingModule({
       imports: [
         NxModule.forRoot(),
@@ -41,6 +46,7 @@ describe('EstimatesEffects', () => {
       providers: [
         { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
         { provide: PersistConfigService, useValue: {} },
+        { provide: ToastService, useFactory: () => toastServiceStub },
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
@@ -132,11 +138,14 @@ describe('EstimatesEffects', () => {
     it('should emit a success action after a successful update of an estimate ', () => {
 
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      const toastService = TestBed.get(ToastService);
+      const toastSpy = spyOn(toastService,'success');
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
       actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }) });
       expect(subject.editEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }), b: new EstimateLaborUpdated() })
       );
+      expect(toastSpy).toHaveBeenCalled();
     });
   });
 

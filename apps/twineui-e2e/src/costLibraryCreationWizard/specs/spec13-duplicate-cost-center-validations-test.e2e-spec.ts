@@ -28,7 +28,7 @@ describe("Duplicate cost center validations", () => {
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - Duplicate check has to be made as son as the user hit enter from the cost center field", async () => {
+  it("Test02 - Duplicate check has to be made as soon as the user hits enter from the cost center field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });

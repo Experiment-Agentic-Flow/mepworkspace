@@ -41,7 +41,7 @@ describe("Max length validations", () => {
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOne()).toBe(true);
   });
 
-  it("Test06 - On clearing the 101 character max length error message has to disappear", async () => {
+  it("Test06 - On clearing the 101st character max length error message has to disappear", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
