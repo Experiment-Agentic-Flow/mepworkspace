@@ -1,7 +1,7 @@
 <div [mepBusy]="showBusy$ | async" mepBusySize="large" class="h-100" *transloco="let t; read:'menu'">
   <div class="row nav fixed-top p-2" *ngIf="!itemManager">
     <div class="col-5">
-      <a *ngIf="hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
+      <a *ngIf="hideMenu && !isLogoHidden" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_hrz.svg"></a>
       <a *ngIf="!hideMenu" routerLink="/"><img id="logo" class="header-logo" src="../assets/images/blueMidBkg_logoOnly.svg"></a>
 
       <div class="vertical-menu" *ngIf="!hideMenu" (click)="clickedInside = true">
