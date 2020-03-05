@@ -2,7 +2,6 @@ import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
-import { protractor } from "protractor/built/ptor";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
