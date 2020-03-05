@@ -257,7 +257,7 @@ export class CostTypeTablePage {
   };
 
   public async getCostCategoryNameList(): Promise<string[]> {
-    await browser.sleep(2000);
+    await browser.sleep(1000);
     CostTypeTableGlobals.costCategoryNameList = await new Array();
     await this.existingCostCategoryInputField.each(async (costCategoryList) => {
       await costCategoryList.getAttribute('title').then(async (costCategoryList) => {

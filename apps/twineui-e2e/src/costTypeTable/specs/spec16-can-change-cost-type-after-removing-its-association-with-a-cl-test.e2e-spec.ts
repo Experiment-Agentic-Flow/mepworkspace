@@ -6,6 +6,7 @@ import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-
 import { NavigateToCLUtil } from "../../costLibraryCards/utils/navigation-helper.util"; 
 import { NavigateToCTT } from "../../systemLevelTable/utils/navigation-helper.util";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
+import { browser } from "protractor";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const costTypeTablePage = new CostTypeTablePage();
