@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/ticksheet')
+      dir: join(__dirname, '../../coverage/libs/ticksheet'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 69,
+          branches: 33,
+          functions: 65,
+          lines: 67,
+        }
+      }
     }
   });
 };
