@@ -13,6 +13,11 @@
   .selected-label {
     position: absolute;
     z-index: 1;
+
+    label {
+      margin-bottom: 4px;
+      margin-top: 3px;
+    }
   }
   .tab-panel {
     display: flex;
