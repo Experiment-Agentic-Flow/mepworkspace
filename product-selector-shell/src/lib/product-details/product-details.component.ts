@@ -330,14 +330,4 @@ export class ProductDetailsComponent implements OnInit {
       responseType: this.blobType
     });
   }
-
-  /**
-   * Appends viewer
-   */
-  appendViewer() {
-    if (this.entity.trimbimUrl !== this.unknown) {
-      // we take our trimbim file and load it into plugin
-      this.viewerParent.nativeElement.appendChild(this.viewer);
-    }
-  }
 }
