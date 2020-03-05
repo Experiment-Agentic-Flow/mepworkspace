@@ -19,7 +19,6 @@ import { PicklistModule } from '@hcworkspace/picklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { drawingsConfig } from './module-configs/drawingsConfig';
-import { TicksheetModule } from '@hcworkspace/ticksheet';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -77,8 +76,6 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
-import { TakeoffTicksheetfStateService } from './module-services/takeoff-ticksheet-state.service';
-import { StateService as TakeoffTicksheetServiceInterface} from '@hcworkspace/ticksheet';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
 
 @NgModule({
@@ -94,7 +91,6 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
     { provide: CustomerStateServiceInterface, useExisting: CustomerStateService },
     { provide: ShareStateServiceInterface, useExisting: ShareStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
-    { provide: TakeoffTicksheetServiceInterface, useExisting: TakeoffTicksheetfStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
@@ -120,7 +116,6 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
     DrawingsModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     ItemManagerModule,
-    TicksheetModule,
     AdminpicklistModule,
     LuckinsModule.forRoot(luckinsConfig),
     SummaryModule.forRoot(summaryConfig),

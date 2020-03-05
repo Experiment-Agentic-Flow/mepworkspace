@@ -49,6 +49,20 @@
                 </div>
               </div>
             </ng-template>
+            <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
+              <div class="grid-footerCellContent useEllipses" style="position: relative; bottom: 0;">
+                <!-- Footer types: pair, single, and empty -->
+                <ng-container [ngSwitch]="column.footer.type">
+                  <div *ngSwitchCase="'single'" class="grid-footer-value centerVertical" style="height: 40px">
+                    <span [ngStyle]="column.footer.value.style">{{column.footer.value.text}}</span>
+                  </div>
+                  <ng-container *ngSwitchCase="'pair'">
+                    <div class="grid-footer-label">{{column.footer.label}}</div>
+                    <div class="grid-footer-value" [ngStyle]="column.footer.value.style">{{column.footer.value.text}}</div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </ng-template>
           </wj-flex-grid-column>
           <ng-template wjFlexGridCellTemplate [cellType]="'TopLeft'">
             <div class="row h-50">

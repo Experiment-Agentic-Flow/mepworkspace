@@ -39,3 +39,17 @@
 .dropdown {
   max-width: 250px;
 }
+
+.grid-footer-label, .grid-footer-value {
+  font-size: 14px;
+  line-height: 19px;
+}
+
+.grid-footer-label {    
+  color: #AEAEB6;
+}
+
+.grid-footer-value {
+  font-weight: 600;
+  color: #5E5E5E;
+}
