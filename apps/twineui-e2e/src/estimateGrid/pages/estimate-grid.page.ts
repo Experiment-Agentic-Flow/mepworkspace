@@ -1,11 +1,12 @@
-import { element, by, browser } from "protractor";
+import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
-import { protractor } from "protractor/built/ptor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
+const jsonCommon = require('../../common/testData/data.json');
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -36,6 +37,12 @@ export class EstimateGridPage {
   takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
   takeoffItemsXIcon = element.all(by.css("div[id='takeoff-item-cancel-icon'] i"));
   wijimoLicenseCloseButton = element(by.xpath("//button[contains(text(), 'CLOSE')]"));
+  estimateColoumnHeader = element.all(by.className("col headerText centerVertical"));
+  estimateColoumHeaderFreeze = element(by.css("div[wj-part='ch']"));
+  takeoffItemDescription = element.all(by.css("div[class='col-auto h-100 pl-2 pr-5']"));
+  takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
+  descriptionError = element.all(by.css("span[id*='Error']"));
+  estimateAddItemButton = element(by.id("estimate-add-item-add-buttonButton"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -85,7 +92,18 @@ export class EstimateGridPage {
   };
 
   public async clickAddEstDialogCancelButton() {
-    await this.addEstimateItemDialogCancelButton.click();
+    try {
+
+      let result = await this.addEstimateItemDialogCancelButton.isDisplayed();
+
+      if (result === true) {
+        await this.addEstimateItemDialogCancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+    
   };
 
   public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
@@ -387,4 +405,79 @@ export class EstimateGridPage {
     }
   };
 
-}
+  public async editItemDescriptionInTheTakeoffPane(indexNumber: number, name: string = generateUniqueName(4)) {
+    try {
+
+      let result = await this.takeoffItemDescription.get(indexNumber).isDisplayed();
+
+      if (result === true) {
+        await this.takeoffItemDescription.get(indexNumber).click();
+        await this.clearItemDescriptionFieldTakeoffPane(indexNumber);
+        await this.enterItemDescriptionForACLItemInTheTakeoffPane(name, indexNumber);
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomRed(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clearItemDescriptionFieldTakeoffPane(indexNumber: number) {
+
+    await this.takeoffItemDescription.get(indexNumber).click();
+
+    for (let i = 301; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  }
+
+  public async getDescriptionErrorString(indexNumber: number): Promise<string> {
+    return await this.descriptionError.get(indexNumber).getText();
+  };
+
+  public async isAddItemButtonEnabled(): Promise<boolean> {
+    return await this.estimateAddItemButton.isEnabled();
+  };
+  
+  public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
+    return EstimateGridGlobals.takeoffItemdescription = await this.takeoffItemDescription.get(indexNumber).getText();
+  };
+
+  public async enterItemDescriptionForACLItemInTheTakeoffPane(name: string = generateUniqueName(4), indexNumber) {
+    await browser.driver.switchTo().activeElement().sendKeys(name);
+    await this.getItemDescriptionFromTakeoffPane(indexNumber);
+  };
+  
+};

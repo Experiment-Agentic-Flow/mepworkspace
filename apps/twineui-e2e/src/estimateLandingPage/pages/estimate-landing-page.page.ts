@@ -9,7 +9,7 @@ export class EstimateLandingPage {
   static timeout = 30000;
 
   pageTitle = element(by.css("div[id='title-header-text'] span"));
-  createEstimateButton = element(by.id("add-estimateButton"));
+  createEstimateButton = element(by.id("add-estimate"));
   columnHeaders = element.all(by.className("column-header-cell centerVertical"));
   estimateList = element.all(by.id("estimate-row"));
   estimateMoreButton = element.all(by.id("Button"));
@@ -27,6 +27,7 @@ export class EstimateLandingPage {
   estTypeDeleteLabel = element(by.id("label-bs-confirm"));
   estTypeDeleteTextInput = element(by.id("logic-bs-confirm"));
   estTypeDeleteTextInputBar = element(by.id("name-text-bs-confirm"));
+  loadingSpinner = element(by.className("spinner-container"));
 
   public async clickEstimateMoreButton(indexNumber: number) {
 
