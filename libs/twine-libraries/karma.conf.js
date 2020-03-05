@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/twine-libraries')
+      dir: join(__dirname, '../../coverage/libs/twine-libraries'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 66,
+          branches: 44,
+          functions: 59,
+          lines: 65,
+        }
+      }
     }
   });
 };

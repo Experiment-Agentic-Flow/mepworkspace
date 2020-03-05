@@ -11,6 +11,15 @@ module.exports = function(config) {
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../coverage/libs/mepauthenticate')
+    },
+    thresholds: {
+      emitWarning: false,
+      global: {
+        statements: 78,
+        branches: 12,
+        functions: 58,
+        lines: 76,
+      }
     }
   });
 };
