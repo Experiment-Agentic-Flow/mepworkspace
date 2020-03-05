@@ -34,7 +34,8 @@ describe('Customer Selectors', () => {
           region: 'UK',
           tenant: '123',
           regionSettings: <UKSettings>{
-            luckinsIdentifier: "1222312313"
+            luckinsIdentifier: "1222312313",
+            contractManagementEnabled: true
           }
         },
         isCompanySettingsPending: false
@@ -91,7 +92,7 @@ describe('Customer Selectors', () => {
       expect(result).not.toBeNull();
       expect(result.region).toBe('UK');
       expect(result.tenant).toBe('123');
-      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313" });
+      expect(result.regionSettings).toEqual(<UKSettings>{ luckinsIdentifier: "1222312313", contractManagementEnabled: true });
     });
 
     it('getCompanySettings() should return null company settings when customer is not loaded', () => {
