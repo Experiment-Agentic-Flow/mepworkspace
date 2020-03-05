@@ -3,7 +3,7 @@ import { empty, of } from 'rxjs';
 import { TicksheetTotalsComponent } from './ticksheet-totals.component';
 import { Store } from '@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/persist';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('TicksheetTotalsComponent', () => {
@@ -27,7 +27,6 @@ describe('TicksheetTotalsComponent', () => {
       declarations: [TicksheetTotalsComponent],
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useValue: storeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]

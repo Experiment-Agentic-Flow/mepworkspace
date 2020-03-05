@@ -12,6 +12,7 @@ export class RegionalSettings {}
 
 export class UKSettings extends RegionalSettings {
   luckinsIdentifier: string;
+  contractManagementEnabled: boolean;
 }
 
 export class USSettings extends RegionalSettings {}

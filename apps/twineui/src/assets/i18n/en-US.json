@@ -251,7 +251,7 @@
     "mustBeginWithNonNumberAlias": "Alias must begin with a non-number",
     "unitAlreadyExists": "Duplicate Units not permitted",
     "unitAliasMaxCharacter": "Alias exceeds the maximum supported character (15) limit",
-    "unitAliasAlreadyExists": "Alias is already defined in another unit",
+    "unitAliasAlreadyExists": "Alias is already defined as a unit",
     "unitAliasAlreadyExistsinUnit": "Unit is already defined as an alias for Unit {{assetType}}",
     "aliasAlreadyExistsinUnit": "Unit is already listed as an alias in another Unit of Measure",
     "noMatchesFound": "No matches found",
