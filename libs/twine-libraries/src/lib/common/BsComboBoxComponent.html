@@ -24,9 +24,9 @@
                             [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
                     </div>
 
-                    <div *ngIf="hasError && isBubbleErrorToolTip"
+                    <div id="error-bubble-icon" *ngIf="hasError && isBubbleErrorToolTip"
                         style="cursor: pointer; padding-right: 8px; padding-top: 4px">
-                        <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
+                        <i id="error-bubble-icon" class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;"
                             (mouseover)="hoverErrorIcon = true;" (mouseout)="hoverErrorIcon = false;"></i>
                     </div>
 

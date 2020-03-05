@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/persist';
 import { StoreModule, Store } from '@ngrx/store';
 import { takeoffReducer } from '@hcworkspace/persist';
-import { TakeoffTicksheetComponent, TicksheetTotalsComponent, TicksheetService } from '@hcworkspace/ticksheet';
+
 import { of, Observable } from 'rxjs';
 import { DrawingScaleComponent, DrawingsFacade, DrawingListComponent, FileUploadComponent } from '@hcworkspace/drawings';
 import { DrawingSelectComponent } from '@hcworkspace/drawings';
@@ -40,8 +40,10 @@ import * as helper from '@angular/common';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
 import { StateService } from '@hcworkspace/takeoff';
-import { initialTakeoffState, IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, 
-  KEY_BINDING_ACTION, MEPCanvas, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
+import { TicksheetService } from '../../services/ticksheet.service';
+import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
+import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
+import { IMEPCanvas, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY, CanvasCommandRequest, KEY_BINDING_ACTION, initialTakeoffState, MEPCanvas, CANVAS_CALLBACK } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ template: '' })
 class FakeComponent {}
