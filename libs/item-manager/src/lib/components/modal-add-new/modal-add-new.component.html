@@ -1,0 +1,24 @@
+<div id="modalAddNewContainer" *transloco="let t;">
+  <form>
+    <div id="modalAddNewHeader">
+      <h1>
+        {{ createType == 'folder' ? t('itemManager.addFolder') : t('itemManager.addItemList') }}
+      </h1>
+    </div>
+    <div id="modalAddNewBody">
+      <div class="form-group">
+        <label class="modalAddNewLabel" for="itemMgrAddNewInput">
+          {{ createType == 'folder' ? t('itemManager.folderName') : t('itemManager.itemListName') }}
+        </label>
+        <input maxlength="100" type="text" class="t-input" id="itemMgrAddNewInput" 
+        placeholder="{{ createType == 'folder' ? t('itemManager.folderName') : t('itemManager.itemListName') }}"/>  
+      </div>
+    </div>    
+    <div id="modalAddNewFooter">
+      <button type="button" class="btn btn-secondary modalAddNewButton" (click)="activeModal.dismiss('clicked cancel')">{{ t('cancel') }}</button>
+      <button type="submit" class="btn btn-primary modalAddNewButton" (click)="activeModal.close('clicked close')">
+        {{ createType == 'folder' ? t('itemManager.createFolder') : t('itemManager.createItemList') }}
+      </button>  
+    </div>
+  </form>
+</div>

@@ -1,0 +1,40 @@
+::ng-deep #edit-status {
+  .status-label {
+    font-size: 12px;
+    color: #363545;
+    font-family: 'Open Sans';
+    width: auto !important;
+    padding-right: 0px !important;
+  }
+  .dx-button-normal {
+    background-color: transparent !important;
+    border-color: transparent !important;
+  }
+  .dx-widget {
+    margin-top: -1px;
+  }
+  .dx-button-text {
+    color: #363545;
+    font-weight: bold;
+  }
+  .dx-dropdownbutton-action:not(.dx-buttongroup-last-item).dx-button .dx-button-content {
+    padding-left: 1px;
+    padding-top: 9px;
+  }
+  .dx-button-has-icon .dx-icon {
+    font-size: 21px;
+  }
+  .dx-button-has-icon .dx-button-content {
+    padding-top: 12px !important;
+    margin-left: -20px;
+  }
+}
+.custom-status-dropdown {
+  width: 143px;
+  .custom-status {
+    height: 14px;
+    color: #0b0a12;
+    font-family: 'Open Sans';
+    font-size: 14px;
+  }
+}

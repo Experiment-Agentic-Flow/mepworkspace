@@ -10,10 +10,11 @@ import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
-import { TicksheetService } from '@hcworkspace/ticksheet';
+
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable, merge, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { TicksheetService } from '../../services/ticksheet.service';
 import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
