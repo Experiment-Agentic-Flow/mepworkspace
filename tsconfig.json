@@ -19,7 +19,6 @@
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
       "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
-      "@hcworkspace/ticksheet": ["libs/ticksheet/src/index.ts"],
       "@hcworkspace/persist": ["libs/persist/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
