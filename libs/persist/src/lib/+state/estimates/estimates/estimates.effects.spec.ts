@@ -34,7 +34,8 @@ describe('EstimatesEffects', () => {
     }
 
     const toastServiceStub = <any>{
-      success(message: string) { }
+      success() { },
+      error() { }
     }
 
     TestBed.configureTestingModule({
