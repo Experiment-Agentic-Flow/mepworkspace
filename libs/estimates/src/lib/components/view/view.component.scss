@@ -180,6 +180,8 @@
 
 .estimate-name {
     word-break: break-word;
+    float: left;
+    width: 92%;
 }
 
 .estimate-item-footer {
@@ -187,7 +189,7 @@
     font-weight: 600;
     font-size: 16px;
     color: #363545;
-    padding: 16px;
+    padding: 16px 16px 8px 16px;
 }
 
 .clickable {
@@ -251,4 +253,17 @@ i.clickable {
     & .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-vertical.dx-scrollbar-hoverable {
         right: -20px;
     }
+}
+
+::ng-deep #estimate-card{
+    .dropdown{
+        position: relative;
+        float: right;
+        right: -5px;
+    }    
+}
+::ng-deep .name-row{
+    width: 100%;
+    float: left;
+    position: relative;
 }

@@ -362,7 +362,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should validate unit key', () => {
     let valid = component.unit.unitLogic.validateKey();
-    expect(valid).toBeTruthy();
+    expect(valid).toBeFalsy();
 
     component.unit.unitLogic.setInitialValue('a1234567891234567');
     valid = component.unit.unitLogic.validateKey();
@@ -384,7 +384,7 @@ describe('UnitsRowContainerComponent', () => {
 
     component.allUnits[1].unitLogic.errorCode = 'errorCode';
     valid = component.unit.unitLogic.validateBlur();
-    expect(valid).toBeFalsy();
+    expect(valid).toBeTruthy();
 
     component.allUnits[1].unitLogic.errorCode = '';
     component.unit.unitLogic.setInitialValue('    ');
@@ -418,7 +418,7 @@ describe('UnitsRowContainerComponent', () => {
 
   it('should validate aliases blur', () => {
     let valid = component.unit.aliasesLogic.validateBlur();
-    expect(valid).toBeTruthy();
+    expect(valid).toBeFalsy();
 
     component.allUnits[1].aliasesLogic.errorCode = 'errorCode';
     valid = component.unit.aliasesLogic.validateBlur();

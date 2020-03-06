@@ -88,20 +88,6 @@ describe('HttpinterceptService', () => {
     }));
   });
 
-  it('should redirect the user to the login page when not authenticated', inject([HttpinterceptService], (service: HttpinterceptService) => {
-    const router = TestBed.get(Router);
-    const navigateSpy = spyOn(router, 'navigate')
-    
-    const nextHandlerStub = { handle: ()=>{} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
-    
-    const subject = TestBed.get(HttpinterceptService);
-    subject.intercept(<any>{ clone() {}}, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
-
-    expect(navigateSpy).toHaveBeenCalledWith(['login']);
-    
-  }));
-
   it('should NOT log authentication http request failures', () => {
     const router = TestBed.get(Router);
     spyOn(router, 'navigate');
