@@ -52,7 +52,7 @@ export const stringLocalisationData = {
   "directLabor": {
     "directLaborTitle": "Direct Labour",
     "averageCrewRateText": "Use this table to enter your average crew rate per man hour.",
-    "calculatedCrewRateText": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. TruEst will calculate your average rate per man hour based on this crew mix.",
+    "calculatedCrewRateText": "Use this table to define the number of each Foreman, Journeyman and Apprentice that will be part of your crew. This shall be used to calculate your average rate per man hour based on this crew mix.",
     "totalLaborCost": "Total Labour Cost",
     "laborButton": "Labour",
   },
