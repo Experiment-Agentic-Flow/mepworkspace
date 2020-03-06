@@ -5,4 +5,6 @@ export interface MepLicenseConfig {
   licenseURIv2: string;
   authenticationURIv2: string;
   estimateURI: string;
+  trimMetProductSKU: string;
+  trimMetTrialProductSKU: string;
 }
