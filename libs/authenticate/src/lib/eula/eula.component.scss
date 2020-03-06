@@ -1,0 +1,28 @@
+.tos_outer {
+  padding: 24px 0 24px 0;
+}
+
+.tos_inner {
+  padding: 16px;
+}
+
+.tos_text {
+  height: calc(100vh - 250px);
+  overflow-y: scroll;
+  border: 1px solid lightgray;
+}
+
+.tos-subtitle {
+  margin-top: -10px;
+}
+
+#eulaFooter {
+  margin-top: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+}
+
+#cancelBtn {
+  margin-right: 16px;
+}
