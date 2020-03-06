@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
@@ -77,6 +77,7 @@ describe('AddEstimateItemComponent', () => {
         EstimateWbsItemContainerComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store },
         {
           provide: SystemwbsesFacade,

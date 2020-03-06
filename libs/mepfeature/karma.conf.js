@@ -10,7 +10,13 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/mepfeature')
+      dir: join(__dirname, '../../coverage/libs/mepfeature'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          functions: 75
+        }
+      }
     }
   });
 };

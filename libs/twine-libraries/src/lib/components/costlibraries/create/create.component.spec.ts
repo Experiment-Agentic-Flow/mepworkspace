@@ -21,7 +21,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { Key } from 'wijmo/wijmo';
 import { CostLibraryDto } from '@hcworkspace/twine-persist';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CreateComponent.name, () => {
@@ -53,7 +53,8 @@ describe(CreateComponent.name, () => {
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
       declarations: [CreateComponent, ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent,
         TextInputErrorComponent, InputLabelComponent, ErrorMessagesComponent],
-      providers: [{ provide: Store },
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+      { provide: Store },
       { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
       { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
       { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
