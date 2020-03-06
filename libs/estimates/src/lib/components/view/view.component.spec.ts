@@ -325,15 +325,4 @@ describe('ViewComponent', () => {
     expect(confirmSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenCalled();
   });
-
-  it('should call editEstimate with estimateViewModel on onStatusChanged', () => {
-    const estimateViewModel = <any>{ id: '123Id', status: 'Lost'}
-
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
-    const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimate');
-
-    component.onStatusChanged(estimateViewModel);
-
-    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimateViewModel);
-  })
 });

@@ -24,6 +24,8 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
+  successOnEstimateTransfer: boolean;
+  errorOnEstimateTransfer: boolean;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -33,7 +35,9 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {}
+  estimatesNavigationList: {},
+  successOnEstimateTransfer: false,
+  errorOnEstimateTransfer: false
 };
 
 export function estimatesReducer(
@@ -47,7 +51,7 @@ export function estimatesReducer(
         state = {
           ...state,
           estimatesNavigationList: {
-            ...state.estimatesNavigationList, 
+            ...state.estimatesNavigationList,
             [state.selectedId]: action.payload.routerState.url
           }
         }
@@ -151,7 +155,7 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
@@ -204,6 +208,32 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, action.payload);
       break;
     };
+
+    case EstimatesActionTypes.TransferWonEstimate: {
+      state = {
+        ...state,
+        successOnEstimateTransfer: false,
+        errorOnEstimateTransfer: false
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.EstimateTransferError: {
+      state = {
+        ...state,
+        errorOnEstimateTransfer: true
+      };
+      break;
+    }
+
+    case EstimatesActionTypes.EstimateTransferred: {
+      state = {
+        ...state,
+        successOnEstimateTransfer: action.isEstimateTransferred,
+        errorOnEstimateTransfer: !action.isEstimateTransferred
+      };
+      break;
+    }
   }
   return state;
 }

@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TransferWonEstimate, EstimateTransferError, EstimateTransferred } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -196,5 +196,51 @@ describe('Estimates Reducer', () => {
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });
+  });
+
+  it('should set successOnEstimateTransfer and errorOnEstimateTransfer on TransferWonEstimate', () => {
+    const previousState = <any> {
+      successOnEstimateTransfer: true,
+      errorOnEstimateTransfer: true
+    };
+
+    const result = estimatesReducer(previousState, new TransferWonEstimate('estId'));
+
+    expect(result.successOnEstimateTransfer).toEqual(false);
+    expect(result.errorOnEstimateTransfer).toEqual(false);
+  });
+
+  it('should set successOnEstimateTransfer to true and errorOnEstimateTransfer to false on EstimateTransferred with payload true', () => {
+    const previousState = <any> {
+      successOnEstimateTransfer: false,
+      errorOnEstimateTransfer: false
+    };
+
+    const result = estimatesReducer(previousState, new EstimateTransferred(true));
+
+    expect(result.successOnEstimateTransfer).toEqual(true);
+    expect(result.errorOnEstimateTransfer).toEqual(false);
+  });
+
+  it('should set successOnEstimateTransfer to false and errorOnEstimateTransfer to true on EstimateTransferred with payload false', () => {
+    const previousState = <any> {
+      successOnEstimateTransfer: false,
+      errorOnEstimateTransfer: false
+    };
+
+    const result = estimatesReducer(previousState, new EstimateTransferred(false));
+
+    expect(result.successOnEstimateTransfer).toEqual(false);
+    expect(result.errorOnEstimateTransfer).toEqual(true);
+  });
+
+  it('should set errorOnEstimateTransfer to true on EstimateTransferError', () => {
+    const previousState = <any> {
+      errorOnEstimateTransfer: false
+    };
+
+    const result = estimatesReducer(previousState, new EstimateTransferError('error'));
+
+    expect(result.errorOnEstimateTransfer).toEqual(true);
   });
 });
