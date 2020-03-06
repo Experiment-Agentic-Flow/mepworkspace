@@ -172,7 +172,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Takeoff Quantity';
     column.width = 10;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('$0', {color: '#5E9331'}));
+    column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
     
     column = new EstimateItemColumn();
     column.binding = 'Unit';
