@@ -1,10 +1,10 @@
-<div id="eula" class="container">
+<div id="eula" class="container" *transloco="let t; read:'eula'">
   <div class="row tos_outer">
     <div class="col-2"></div>
     <div class="col-8">
       <div class="card tos_inner">
-        <h1 class="text-center">Terms of Service</h1>
-        <h2 class="text-center tos-subtitle">You must agree to the terms of service to use TruEst.</h2>
+        <h1 class="text-center tos-title">{{ t('tosTitle') }}</h1>
+        <h2 class="text-center tos-subtitle">{{ t('tosSubtitle') }}</h2>
         <div class="card-body tos_text">
 
           <p class="card-text">
@@ -686,8 +686,8 @@
         </div>
 
         <div id="eulaFooter">
-          <dx-button id="cancelBtn" class="btn btn-secondary --small" itemType="button" text="Cancel" (onClick)="decline()"></dx-button>
-          <dx-button id="acceptBtn" class="btn btn-primary --small" itemType="button" text="Accept" (onClick)="accept()"></dx-button>
+          <dx-button id="cancelBtn" class="btn btn-secondary --small" itemType="button" text="{{'cancel' | transloco}}" (onClick)="decline()"></dx-button>
+          <dx-button id="acceptBtn" class="btn btn-primary --small" itemType="button" text="{{ t('accept') }}" (onClick)="accept()"></dx-button>
         </div>
       </div>
     </div>
