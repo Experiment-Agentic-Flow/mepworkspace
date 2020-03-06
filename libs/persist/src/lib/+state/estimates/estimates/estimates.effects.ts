@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
+import { map, mergeMap, mapTo, tap, take } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -30,7 +30,10 @@ import {
   LoadEstimateError,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  TransferWonEstimate,
+  EstimateTransferError,
+  EstimateTransferred
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -57,7 +60,7 @@ export class EstimatesEffects {
     }
   );
 
-  @Effect() 
+  @Effect()
   loadThumbNails$ = this.dataPersistence.fetch(
     EstimatesActionTypes.FetchThumbNails,
     {
@@ -185,6 +188,26 @@ export class EstimatesEffects {
     }
   });
 
+  @Effect()
+  transferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.TransferWonEstimate, {
+    run: (action: TransferWonEstimate) =>
+      this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
+        take(1),
+        map(result => {
+          if(result) {
+            this.toastService.success('The estimate has been successfully transferred');
+          } else {
+            this.toastService.error('The estimate has not been transferred');
+          }
+          return new EstimateTransferred(result);
+        })
+      ),
+    onError: (action: TransferWonEstimate, error) => {
+      console.error('Error', error);
+      this.toastService.error('The estimate has not been transferred');
+      return new EstimateTransferError(error);
+    }
+  });
 
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,

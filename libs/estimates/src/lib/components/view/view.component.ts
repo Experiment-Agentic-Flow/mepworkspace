@@ -154,11 +154,6 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.isPopupCreated = false;
   }
 
-  onStatusChanged(estimate: EstimateViewModel) {
-    this.estimateViewModel = estimate;
-    this.estimatesFacade.editEstimate(this.estimateViewModel);
-  }
-
   ngOnDestroy() {
     this.alive = false;
   }

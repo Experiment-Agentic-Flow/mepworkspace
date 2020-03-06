@@ -57,7 +57,11 @@
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
-    "loggingOut": "Logging Out..."
+    "loggingOut": "Logging Out...",
+    "noTransferButton": "Don't transfer",
+    "transferButton": "Transfer",
+    "contractManagementTransfer": "Contract Management transfer",
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
   },
   "menu": {
     "drawings": "Drawings",

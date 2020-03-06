@@ -12,13 +12,13 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, EstimateEditedError, EstimateFirstDrawingLoaded, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, TransferWonEstimate, EstimateTransferred, EstimateTransferError } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Estimate } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
 
-describe('EstimatesEffects', () => { 
+describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
   let subject: EstimatesEffects;
 
@@ -30,6 +30,7 @@ describe('EstimatesEffects', () => {
       getEstimates() { },
       getFirstDrawingForEstimate() { },
       get loadEstimates$() {return;},
+      transferEstimateToContractManagement() {}
     }
 
     const toastServiceStub = <any>{
@@ -56,8 +57,8 @@ describe('EstimatesEffects', () => {
     subject = TestBed.get(EstimatesEffects);
   });
 
-  
-  describe('loadEstimates$', () => { 
+
+  describe('loadEstimates$', () => {
     it('should emit an error action when there has been error retrieving estimates', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
@@ -74,7 +75,7 @@ describe('EstimatesEffects', () => {
       const createdEstimateResponse = cold('a', { a: data });
 
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue( createdEstimateResponse );
-      
+
 
       actions$ = hot('-a', { a: new LoadEstimates() });
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
@@ -183,6 +184,30 @@ describe('EstimatesEffects', () => {
         hot('--a', { a: new LoadEstimateSuccess(<any>{ id: 'estimate-1', firstDrawingThumbUri: 'thumb-url', firstDrawingRotation: undefined }) })
       )
 
+    });
+  });
+
+  describe('transferWonEstimate$', () => {
+    it('should return EstimateTransferred action with payload for transfer status', () => {
+
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+
+      const transferStatus = true;
+      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: transferStatus}));
+
+      actions$ = hot('a', { a: new TransferWonEstimate('estimateId') });
+
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferred(transferStatus) }));
+    });
+
+    it('should emit an error action when there has been error on transferring', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+
+      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('#', {}, 'error'));
+
+      actions$ = hot('a', { a: new TransferWonEstimate('estimateId') });
+
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferError('error') }));
     });
   });
 

@@ -34,7 +34,10 @@ export enum EstimatesActionTypes {
   CreateEstimateLaborUpdated = "CreateEstimateLaborUpdated",
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
-  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded"
+  ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
+  TransferWonEstimate = "[Estimates] TransferWonEstimate",
+  EstimateTransferred = "[Estimates] EstimateTransferred",
+  EstimateTransferError = "[Estimates] EstimateTransferError"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -181,6 +184,21 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
+export class TransferWonEstimate implements Action {
+  readonly type = EstimatesActionTypes.TransferWonEstimate;
+  constructor(public estimateId: string) {}
+}
+
+export class EstimateTransferred implements Action {
+  readonly type = EstimatesActionTypes.EstimateTransferred;
+  constructor(public isEstimateTransferred: boolean) {}
+}
+
+export class EstimateTransferError implements Action {
+  readonly type = EstimatesActionTypes.EstimateTransferError;
+  constructor(public payload: any) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -209,6 +227,9 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
+  | TransferWonEstimate
+  | EstimateTransferred
+  | EstimateTransferError
   ;
 
 export const fromEstimatesActions = {
@@ -237,5 +258,8 @@ export const fromEstimatesActions = {
   LoadEstimateSuccess,
   EstimateLaborUpdated,
   FetchThumbNails,
-  ThumbNailsLoaded
+  ThumbNailsLoaded,
+  TransferWonEstimate,
+  EstimateTransferred,
+  EstimateTransferError
 };

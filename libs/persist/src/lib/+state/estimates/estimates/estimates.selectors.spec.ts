@@ -52,7 +52,9 @@ describe('Estimates Selectors', () => {
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
-        }
+        },
+        successOnEstimateTransfer: true,
+        errorOnEstimateTransfer: false
       }
     };
   });
@@ -221,6 +223,19 @@ describe('Estimates Selectors', () => {
       const results = estimatesQuery.getCurrency(storeState);
 
       expect(results).toBe(Currency.USD);
+    });
+
+
+    it('getIsSuccessOnEstimateTransfer() should return the successOnEstimateTransfer', () => {
+      const results = estimatesQuery.getIsSuccessOnEstimateTransfer(storeState);
+
+      expect(results).toEqual(true);
+    });
+
+    it('getIsErrorOnEstimateTransfer() should return the errorOnEstimateTransfer', () => {
+      const results = estimatesQuery.getIsErrorOnEstimateTransfer(storeState);
+
+      expect(results).toEqual(false);
     });
   });
 });

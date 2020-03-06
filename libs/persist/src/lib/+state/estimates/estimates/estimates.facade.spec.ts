@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -276,6 +276,52 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
+    });
+
+    it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.transferWonEstimate('estimateId');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(TransferWonEstimate));
+    });
+
+    it('isErrorOnEstimateTransfer$ should return true if there is an error on transfer', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if(selector === estimatesQuery.getIsErrorOnEstimateTransfer) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.isErrorOnEstimateTransfer$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(true);
+    });
+
+    it('isSuccessOnEstimateTransfer$ should return true if there is an error on transfer', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if(selector === estimatesQuery.getIsSuccessOnEstimateTransfer) {
+          return of(true);
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.isSuccessOnEstimateTransfer$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual(true);
     });
   });
 });

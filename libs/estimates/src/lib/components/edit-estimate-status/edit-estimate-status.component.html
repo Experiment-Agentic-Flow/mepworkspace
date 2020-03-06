@@ -1,7 +1,7 @@
 <div id="edit-status">
   <div class="dx-field-label status-label">{{ 'statusLabel' | transloco }}:</div>
   <dx-drop-down-button
-    selectedItem="{{ currentStatus }}"
+    #statusDropDown
     [items]="statusList"
     keyExpr="statusKey"
     displayExpr="localisedStatus"
@@ -9,6 +9,7 @@
     [splitButton]="true"
     [useSelectMode]="true"
     itemTemplate="statusTemplate"
+    [selectedItemKey]="currentStatusKey"
   >
     <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
       <div class="custom-status">
@@ -17,3 +18,38 @@
     </div>
   </dx-drop-down-button>
 </div>
+
+<dx-popup
+  [width]="394"
+  [height]="200"
+  [(visible)]="isPopupTranferVisible"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  (onContentReady)="onContentReady($event)"
+>
+  <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
+  <div class="tranfer-message">
+    "{{ 'estimates.contractManagementTransferMessage' | transloco }}"
+  </div>
+  <div class="transfer-buttons">
+    <div class="no-transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.noTransferButton' | transloco }}"
+        type="normal"
+        stylingMode="contained"
+        (onClick)="setPreviousStatus()"
+      ></dx-button>
+    </div>
+    <div class="transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.transferButton' | transloco }}"
+        type="default"
+        stylingMode="contained"
+        (onClick)="transferAndSetWonStatus()"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>

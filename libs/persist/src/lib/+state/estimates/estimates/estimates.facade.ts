@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate } from './estimates.actions';
 import { BehaviorSubject } from 'rxjs';
 import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
@@ -35,6 +35,10 @@ export class EstimatesFacade {
   estimateSetupUrlForEstimate$ = this.store.select(estimatesQuery.getEstimateSetupNavigationUrl);
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
+
+  isErrorOnEstimateTransfer$ = this.store.select(estimatesQuery.getIsErrorOnEstimateTransfer);
+
+  isSuccessOnEstimateTransfer$ = this.store.select(estimatesQuery.getIsSuccessOnEstimateTransfer);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -111,4 +115,7 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
+  transferWonEstimate(estimateId: string) {
+    this.store.dispatch(new TransferWonEstimate(estimateId));
+  }
 }
