@@ -1,14 +1,12 @@
 import { login } from "../../../authenticate/utils/login-helper.util";
-import { createNewEstimate, deleteEstimate, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
 import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
-import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
+import { openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { deleteDrawing } from "../../../../../../../common_e2e_files/utils/delete-drawings.util";
 import { ManageDrawingListPage } from "../../../ticksheet/pages/manageDrawingList.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
@@ -18,7 +16,6 @@ describe('Spec03 - Delete physical drawing tests', () => {
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
-  const estimatesPage = new EstimatesPage();
   const manageDrawingListPage = new ManageDrawingListPage();
 
   beforeAll(async (done) => {
