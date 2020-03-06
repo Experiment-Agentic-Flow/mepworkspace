@@ -27,6 +27,7 @@ export class EstimatesComponent {
   sortColumn: string = nameof<EstimateDto>('modifiedDate');
   sortAscending: boolean = false;
   arrowIcon: string;
+  estimatesLoaded: boolean = false;
 
   readonly loadingEstimates: WaitingTextLogic;
 
@@ -64,6 +65,7 @@ export class EstimatesComponent {
     });
     this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
+    this.estimatesLoaded = true;
     //console.log("init: Got estimates", this.estimates)
   }
 
@@ -72,7 +74,7 @@ export class EstimatesComponent {
       this.sort(columnName);
     }
   }
-  
+
   showSortIcon(columnName: string): boolean {
     return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
   }
@@ -167,7 +169,7 @@ export class EstimatesComponent {
     data.confirmText = data.okText.toLocaleLowerCase();
 
     data.cancelText = this.translation.translate('cancel');
-    
+
     data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
         return true;
