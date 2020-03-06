@@ -204,7 +204,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.cellTextAlign = 'right';
     column.width = 15;
     columns.push(column);
-    column.footer = new EstimateItemColumnFooter();
+    column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
     
     column = new EstimateItemColumn();
     column.binding = 'MaterialTotal';
