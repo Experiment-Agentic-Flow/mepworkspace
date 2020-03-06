@@ -498,5 +498,10 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library"
+  },
+  "eula": {
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use TruEst."
   }
 }

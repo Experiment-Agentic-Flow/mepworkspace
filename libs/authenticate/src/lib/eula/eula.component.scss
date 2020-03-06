@@ -1,5 +1,5 @@
 .tos_outer {
-  padding: 24px 0 24px 0;
+  padding: 24px 0;
 }
 
 .tos_inner {
@@ -12,8 +12,13 @@
   border: 1px solid lightgray;
 }
 
+.tos-title {
+  font-size: x-large;
+}
+
 .tos-subtitle {
   margin-top: -10px;
+  font-weight: normal;
 }
 
 #eulaFooter {
