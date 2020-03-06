@@ -1,12 +1,11 @@
 <div id="eula" class="container">
-  <div class="row py-2">
+  <div class="row tos_outer">
     <div class="col-2"></div>
     <div class="col-8">
-      <div class="card">
-        <h2 class="card-header text-center">TRIMBLE TERMS OF SERVICE [TruEst]<button class="btn btn-link float-right" (click)="scroll(eulaFooter)">
-            <i class="fas fa-angle-down"></i>
-          </button></h2>
-        <div class="card-body">
+      <div class="card tos_inner">
+        <h1 class="text-center">Terms of Service</h1>
+        <h2 class="text-center tos-subtitle">You must agree to the terms of service to use TruEst.</h2>
+        <div class="card-body tos_text">
 
           <p class="card-text">
             These Terms of Service (this “Agreement”) are entered into as of the Effective Date between Trimble Inc. or
@@ -171,7 +170,7 @@
             or unauthorized access.  Uploading, or otherwise making available, files that contain text, images,
             photographs, software or other materials owned by others that are protected by intellectual property laws
             (e.g., copyright, trademark, rights of privacy or publicity) and for which Customer has not received all
-            necessary and legal consents for their use. 
+            necessary and legal consents for their use.
             Using any information, images or other materials available through the Service in any manner that infringes
             any copyright, trademark, patent, trade secret or other proprietary right of any party.  Advertising,
             offering to sell or buy goods, or using the Service for business promotional purposes.  Violating any code
@@ -684,10 +683,11 @@
             TRIMBLE NOR ANY ITS SUPPLIERS OFFER ANY WARRANTY IN CONNECTION WITH ANY THIRD-PARTY MATERIALS AND NEITHER
             TRIMBLE NOR ITS SUPPLIERS WILL BE LIABLE TO YOU FOR SUCH THIRD-PARTY MATERIALS.
           </p>
-          <div #eulaFooter class="text-center">
-            <button class="btn btn-default" (click)="decline()">Decline</button>
-            <button class="btn btn-primary" (click)="accept()">Accept</button>
-          </div>
+        </div>
+
+        <div id="eulaFooter">
+          <dx-button id="cancelBtn" class="btn btn-secondary --small" itemType="button" text="Cancel" (onClick)="decline()"></dx-button>
+          <dx-button id="acceptBtn" class="btn btn-primary --small" itemType="button" text="Accept" (onClick)="accept()"></dx-button>
         </div>
       </div>
     </div>
