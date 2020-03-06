@@ -52,6 +52,8 @@ export const environment = {
 
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
+    trimMetProductSKU : "SUB-TRIMMET-BR-12M",
+    trimMetTrialProductSKU : "SOF-TRIMMET-BR-TRIAL",
 
     // productSKU : "HNYCMB-01",
     // trialproductSKU : "HNYCMB-01-TRIAL",

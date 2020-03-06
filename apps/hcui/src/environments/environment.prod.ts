@@ -39,6 +39,8 @@ export const environment = {
 
     productSKU : "SUB-TRUEST-12M",
     trialproductSKU : "SOF-TRUEST-TRIAL",
+    trimMetProductSKU : "SUB-TRIMMET-BR-12M",
+    trimMetTrialProductSKU : "SOF-TRIMMET-BR-TRIAL",
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
