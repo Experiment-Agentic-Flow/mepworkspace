@@ -77,7 +77,7 @@ describe('RestLicenseService', () => {
     expect(restService.queryString).toEqual(query.toString());
   });
 
-  //https://www.saninnsalas.com/spyon-service-method-called-in-the-constructor/
+  // https://www.saninnsalas.com/spyon-service-method-called-in-the-constructor/
   it('should call buildQuery in the constructor ', () => {
     const httpClient: HttpClient = TestBed.get(HttpClient);
     spyOn(RestLicenseService.prototype,'buildQuery');
