@@ -8,12 +8,14 @@ import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { Router } from '@angular/router';
 import { AuthState } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 
 describe('EulaComponent', () => {
   let component: EulaComponent;
   let fixture: ComponentFixture<EulaComponent>;
   let storeStub: Store<{ auth: AuthState }>;
-  const authState : AuthState = <any>{
+  const authState: AuthState = <any>{
     token: null,
     accessToken: null,
     authenticated: true,
@@ -21,12 +23,12 @@ describe('EulaComponent', () => {
   };
 
   const cookieStub = {
-    get() {return null},
-    set() {return null}
+    get() { return null },
+    set() { return null }
   };
 
-  const authStub : AuthFacade = <any>  {
-    logout() {}
+  const authStub: AuthFacade = <any>{
+    logout() { }
   }
 
   const routerStub: Router = <any>{
@@ -36,16 +38,17 @@ describe('EulaComponent', () => {
   beforeEach(async(() => {
     storeStub = <any>{ select() { return of(authState); }, dispatch() { } };
     TestBed.configureTestingModule({
-      imports: [DxPopupModule, RouterTestingModule],
-      declarations: [ EulaComponent ],
+      imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
+      declarations: [EulaComponent],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: CookieService, useFactory: () => cookieStub },
         { provide: Store, useFactory: () => storeStub },
         { provide: AuthFacade, useFactory: () => authStub },
         { provide: Router, useValue: routerStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
