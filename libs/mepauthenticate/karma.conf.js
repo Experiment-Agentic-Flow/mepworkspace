@@ -10,15 +10,15 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/mepauthenticate')
-    },
-    thresholds: {
-      emitWarning: false,
-      global: {
-        statements: 78,
-        branches: 12,
-        functions: 58,
-        lines: 76,
+      dir: join(__dirname, '../../coverage/libs/mepauthenticate'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 75,
+          branches: 10,
+          functions: 55,
+          lines: 75,
+        }
       }
     }
   });
