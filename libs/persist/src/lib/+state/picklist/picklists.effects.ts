@@ -88,10 +88,11 @@ export class PicklistsEffects {
         }
         // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
-          map( _ => {
-            return new DeleteSystemDeleted (systemSetupPayloadRec.systems);
-          }
-          ))
+          switchMap( () => [
+            new DeleteSystemDeleted (systemSetupPayloadRec.systems),
+            ScheduleItemActions.loadUnassignedScheduleItems()
+          ])
+        )
       },
       onError: (action: DeleteSystem, error) => {
         console.error('Error', error);
