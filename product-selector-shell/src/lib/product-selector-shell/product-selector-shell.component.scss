@@ -22,8 +22,8 @@
     height: calc(100% - 40px);
     .col-flex-filters {
       padding-top: 3px;
-      flex: 0 0 250px;
-      max-width: 250px;
+      flex: 0 0 248px;
+      max-width: 248px;
       height: 100%;
       .filters {
         flex: 0 1 auto;
@@ -31,7 +31,7 @@
     }
     .col-flex-container {
       display: flex;
-      flex: 0 0 calc(100% - 250px);
+      flex: 0 0 calc(100% - 248px);
       height: 100%;
       .col-flex-list {
         padding-top: 3px;

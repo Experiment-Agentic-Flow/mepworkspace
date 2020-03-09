@@ -22,11 +22,18 @@ import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export class ProductHelper {
-  private static controlTypeEnum: typeof ControlType = ControlType;
-  private static connectionTypeEnum: typeof ConnectionType = ConnectionType;
-  private static unknown = 'unknown';
-  private static noPropValue = '-';
+  private static readonly controlTypeEnum: typeof ControlType = ControlType;
+  private static readonly connectionTypeEnum: typeof ConnectionType = ConnectionType;
+  private static readonly unknown = 'unknown';
+  private static readonly noPropValue = '-';
 
+  /**
+   * Parses entities
+   * @param data :any
+   * @param manufacturersList: Array<Manufacturer>
+   * @param dataService: DataAccessMsdsService
+   * @returns entities: Array<util.Product>
+   */
   static parseEntities(
     data: any,
     manufacturersList: Array<Manufacturer>,
@@ -41,6 +48,13 @@ export class ProductHelper {
     return this.sortEntities(entities);
   }
 
+  /**
+   * Parses edit product
+   * @param elementQueryResult : any
+   * @param manufacturersList: Array<Manufacturer>
+   * @param dataService : DataAccessMsdsService
+   * @returns edit product :Observable<Product>
+   */
   static parseEditProduct(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
@@ -77,23 +91,23 @@ export class ProductHelper {
     return of(null);
   }
 
+  /**
+   * Parses entity
+   * @param elementQueryResult : any
+   * @param manufacturersList : Array<Manufacturer>
+   * @param dataService : DataAccessMsdsService
+   * @returns  parsed entity
+   */
   static parseEntity(
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
     dataService: DataAccessMsdsService
   ) {
-    let manufacturer = null;
-
-    if (manufacturersList && manufacturersList.length > 0) {
-      manufacturer = manufacturersList.find(
-        e =>
-          e.id ===
-          dataService.getJsonProperty(
-            elementQueryResult,
-            util.readManufacturerId
-          )
-      );
-    }
+    const manufacturer = this.getManufacturerById(
+      dataService,
+      elementQueryResult,
+      manufacturersList
+    );
 
     const entity: util.Product = {
       category: this.getParsedProductProperty(
@@ -285,6 +299,34 @@ export class ProductHelper {
     return entity;
   }
 
+  /**
+   * Gets manufacturer by id
+   * @param dataService: DataAccessMsdsService
+   * @param queryResult:any
+   * @param manufacturersList: Array<Manufacturer>
+   * @returns  Manufacturer
+   */
+  private static getManufacturerById(
+    dataService: DataAccessMsdsService,
+    queryResult: any,
+    manufacturersList: Array<Manufacturer>
+  ): Manufacturer {
+    let manufacturer: Manufacturer = null;
+
+    if (manufacturersList && manufacturersList.length > 0) {
+      manufacturer = manufacturersList.find(
+        e =>
+          e.id ===
+          dataService.getJsonProperty(queryResult, util.readManufacturerId)
+      );
+    }
+    return manufacturer;
+  }
+  /**
+   * Parses temperature range
+   * @param entity : util.Product
+   * @returns temperature range
+   */
   private static parseTemperatureRange(entity: util.Product): string {
     return entity.minimumMediumTemperature !== this.unknown &&
       entity.maximumMediumTemperature !== this.unknown
@@ -294,6 +336,11 @@ export class ProductHelper {
       : this.unknown;
   }
 
+  /**
+   * Parses port to port length
+   * @param entity : util.Product
+   * @returns port to port length
+   */
   private static parsePortToPortLength(entity: util.Product): string {
     return isNaN(entity.portToPortLength)
       ? this.unknown
@@ -311,6 +358,15 @@ export class ProductHelper {
     );
   }
 
+  /**
+   * Gets parsed product property
+   * @param dataService: DataAccessMsdsService
+   * @param element: any
+   * @param jsonAccessPath : string
+   * @param [propertyDataOptions] : PropertyDataOptions
+   * @param [additionalString]: AdditionalString
+   * @returns parsed product property
+   */
   private static getParsedProductProperty(
     dataService: DataAccessMsdsService,
     element: any,
@@ -318,33 +374,73 @@ export class ProductHelper {
     propertyDataOptions?: PropertyDataOptions,
     additionalString?: AdditionalString
   ): any {
-    // First, we get the value from JSON
+    if (!!propertyDataOptions === false) {
+      const stringValue = dataService.getJsonProperty(element, jsonAccessPath);
+
+      return stringValue === this.noPropValue
+        ? this.unknown
+        : this.combineStrings(additionalString, stringValue.toString());
+    }
+
     const value = dataService.getJsonProperty(
       element,
       jsonAccessPath,
-      !!propertyDataOptions ? propertyDataOptions.dataType : undefined
+      propertyDataOptions.dataType
     );
-    let returnValue;
 
-    // We evaluate the result and parse it accordingly
+    const returnValue = this.evaluatePropertyOption(propertyDataOptions, value);
+
+    // If it's needed, we add an additional string
+    return returnValue === this.unknown
+      ? this.unknown
+      : this.combineStrings(additionalString, returnValue);
+  }
+
+  /**
+   * Combines strings
+   * @param additionalElement: any
+   * @param currentValue:string
+   * @returns  combined property:string
+   */
+  private static combineStrings(
+    additionalElement: AdditionalString,
+    currentValue: string
+  ): string {
+    return additionalElement && additionalElement.value
+      ? additionalElement.frontPosition
+        ? additionalElement.value + currentValue
+        : currentValue + additionalElement.value
+      : currentValue;
+  }
+
+  /**
+   * Evaluates property option
+   * @param propertyDataOptions: PropertyDataOptions
+   * @param value: any
+   * @returns  property on unkonwn
+   */
+  private static evaluatePropertyOption(
+    propertyDataOptions: PropertyDataOptions,
+    value: any
+  ) {
+    let returnValue: string;
     switch (true) {
       // If the value doesn't exist, we return unknown or the desired default value
-      case value === null || value === undefined || value === this.noPropValue:
-        returnValue =
-          !!propertyDataOptions && !!propertyDataOptions.defaultValue
-            ? propertyDataOptions.defaultValue
-            : this.unknown;
+      case value === this.noPropValue:
+        returnValue = propertyDataOptions.defaultValue
+          ? propertyDataOptions.defaultValue
+          : this.unknown;
         break;
       // If value is NaN we return unknown
       case isNaN(value) && value.toString() === 'NaN':
         returnValue = this.unknown;
         break;
       // If value is part of an enum, we convert the integer value to the desired string value
-      case !!propertyDataOptions && !!propertyDataOptions.enumTypeOf:
+      case !!propertyDataOptions.enumTypeOf:
         returnValue = propertyDataOptions.enumTypeOf[value];
         break;
       // If the value is representing a diameter, we make sure the value is parsed properly
-      case !!propertyDataOptions && !!propertyDataOptions.diameterType:
+      case propertyDataOptions.diameterType:
         returnValue = this.setDisplayDiameter(value.toString());
         break;
       // The value doesn't have any special features so we return the string value
@@ -352,15 +448,7 @@ export class ProductHelper {
         returnValue = value.toString();
         break;
     }
-
-    // If it's needed, we add an additional string
-    return additionalString &&
-      additionalString.value &&
-      returnValue !== this.unknown
-      ? additionalString.frontPosition
-        ? additionalString.value + returnValue
-        : returnValue + additionalString.value
-      : returnValue;
+    return returnValue;
   }
 
   /**
