@@ -508,9 +508,10 @@ export class DataAccessMsdsService {
 
   /**
    * Gets json property
-   * @param source:any
-   * @param element:any
-   * @returns any
+   * @param source any
+   * @param element any
+   * @param [type] default EType.String
+   * @returns propertyValue or NaN or -
    */
   getJsonProperty(source: any, element: any, type: EType = EType.String) {
     if (!source || !element) {
