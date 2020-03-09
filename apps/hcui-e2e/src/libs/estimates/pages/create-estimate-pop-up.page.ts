@@ -16,6 +16,7 @@ export enum EstimateMeasurementUnits {
 
 export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
+    estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
     saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
     saveEstimateAfterEditButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
@@ -92,6 +93,12 @@ export class CreateEstimatePopUpPage {
         await this.estimateNameInput.click();
         await this.estimateNameInput.clear();
         await this.estimateNameInput.sendKeys(estimateName);
+    }
+
+    async enterEstimateId(estimateId): Promise<void> {
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.estimateIdInput.sendKeys(estimateId);
     }
 
     async saveEstimate(): Promise<void> {
