@@ -4,5 +4,6 @@ import { environment } from "../../environments/environment";
 
 export const luckinsConfig: LuckinsConfig = {
   luckinsURI: environment.luckinsURI,
-  pricingUpdateURI: environment.pricingUpdateURI
+  pricingUpdateURI: environment.pricingUpdateURI,
+  contractManagementURI: environment.contractManagementURI
 }

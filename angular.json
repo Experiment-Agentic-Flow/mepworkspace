@@ -365,35 +365,6 @@
         }
       }
     },
-    "ticksheet": {
-      "root": "libs/ticksheet",
-      "sourceRoot": "libs/ticksheet/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/ticksheet/src/test.ts",
-            "tsConfig": "libs/ticksheet/tsconfig.spec.json",
-            "karmaConfig": "libs/ticksheet/karma.conf.js",
-            "sourceMap": true
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/ticksheet/tsconfig.lib.json",
-              "libs/ticksheet/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        }
-      }
-    },
     "persist": {
       "root": "libs/persist",
       "sourceRoot": "libs/persist/src",
