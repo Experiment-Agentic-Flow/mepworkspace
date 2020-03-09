@@ -1,10 +1,12 @@
-import { element, by, browser } from "protractor";
+import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { async } from "q";
 import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const jsonEstimateGridData = require('../testData/data.json');
 const dragAndDrop = require('html-dnd').code;
+const jsonCommon = require('../../common/testData/data.json');
 
 export class EstimateGridPage {
   static timeout = 30000;
@@ -22,6 +24,7 @@ export class EstimateGridPage {
   wbsItemRowLeftPane = element.all(by.id("estimate-wbs-item-row"));
   wbsNodeLeftPaneBgColor = element.all(by.className("row h-100 align-items-center"));
   clItemRowMiddlePane = element.all(by.id("estimate-item-row"));
+  clItemRowsInSelectedState = element.all(by.className("row cl-item-row cursor-pointer align-items-center highlight"));
   clItemCodeDesUnitMiddlePane = element.all(by.id("estimate-item-row-code-desc-unit"));
   clItemDescMiddlePane = element.all(by.id("estimate-item-row-description"));
   clDropdownAddEstItemDialog = element(by.id("addEstimateItemCostLibraries"));
@@ -34,6 +37,12 @@ export class EstimateGridPage {
   takeoffItemsCodeDesc = element.all(by.id("takeoff-item-row-code-desc"));
   takeoffItemsXIcon = element.all(by.css("div[id='takeoff-item-cancel-icon'] i"));
   wijimoLicenseCloseButton = element(by.xpath("//button[contains(text(), 'CLOSE')]"));
+  estimateColoumnHeader = element.all(by.className("col headerText centerVertical"));
+  estimateColoumHeaderFreeze = element(by.css("div[wj-part='ch']"));
+  takeoffItemDescription = element.all(by.css("div[class='col-auto h-100 pl-2 pr-5']"));
+  takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
+  descriptionError = element.all(by.css("span[id*='Error']"));
+  estimateAddItemButton = element(by.id("estimate-add-item-add-buttonButton"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -79,11 +88,22 @@ export class EstimateGridPage {
 
   public async getTakeoffItemsCountFromHeader(): Promise<number> {
     const text = await this.takeoffItemsTitleAddEstDialog.getText();
-    return await Number.parseInt(text.charAt(15));
+    return EstimateGridGlobals.takeoffItemsCountFromHeader = await Number.parseInt(text.charAt(15));
   };
 
   public async clickAddEstDialogCancelButton() {
-    await this.addEstimateItemDialogCancelButton.click();
+    try {
+
+      let result = await this.addEstimateItemDialogCancelButton.isDisplayed();
+
+      if (result === true) {
+        await this.addEstimateItemDialogCancelButton.click();
+      }
+
+    } catch (error) {
+
+    }
+    
   };
 
   public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
@@ -161,22 +181,107 @@ export class EstimateGridPage {
     }
   };
 
-  public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
-    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
-    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
-    const result = await textAfterRemovingNewLine.split(" ");
-    await result.pop();
-    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await result.join(" ");
-    await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
+  public async clickACLItemFromTheMiddlePane(indexNumber) {
+    await this.clItemRowMiddlePane.get(indexNumber).click();
   };
 
-  public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
-    const text = await this.clItemRowMiddlePane.get(indexNumber).getText();
-    const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
-    const result = await textAfterRemovingNewLine.split(" ");
-    await result.pop();
-    EstimateGridGlobals.droppedCLItem = await result.join(" ");
-    await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
+  public async shiftClickACLItemFromTheMiddlePane(indexNumber) {
+    await browser.actions().mouseMove(this.clItemRowMiddlePane.get(indexNumber)).keyDown(protractor.Key.SHIFT).click().keyUp(protractor.Key.SHIFT).perform();
+  };
+
+  public async ctrlClickACLItemFromTheMiddlePane(indexNumber) {
+    await browser.actions().mouseMove(this.clItemRowMiddlePane.get(indexNumber)).keyDown(protractor.Key.CONTROL).click().keyUp(protractor.Key.CONTROL).perform();
+  };
+
+  public async multiSelectContiguousCLItemsFromTheMiddlePane(fromIndex: number, toIndex: number) {
+    if (EstimateGridGlobals.clItemRowCountMiddlePane > 2) {
+      await this.clickACLItemFromTheMiddlePane(fromIndex);
+      await this.shiftClickACLItemFromTheMiddlePane(toIndex);
+    }
+    else {
+      await console.log("There are only two CL items in the middle pane");
+    };
+  };
+
+  public async multiSelectNonContiguousCLItemsFromTheMiddlePane(fromIndex: number, toIndex: number, incrementByValue: number = 2) {
+    if (EstimateGridGlobals.clItemRowCountMiddlePane > 2) {
+      for(let i = fromIndex; i <= toIndex; i += incrementByValue) {
+        await this.ctrlClickACLItemFromTheMiddlePane(i);
+      }
+    }
+    else {
+      await console.log("There are only two CL items in the middle pane");
+    };
+  };
+
+  public async isGivenListOfCLItemsSelected(fromIndex: number, toIndex: number, incrementByValue: number = 1): Promise<boolean> {
+    let results: boolean[] = [];
+    for (let i = fromIndex; i <= toIndex; i += incrementByValue) {
+      let result = await this.clItemRowMiddlePane.get(i).getAttribute("class");
+      await results.push(result === 'row cl-item-row cursor-pointer align-items-center highlight');
+    }
+    return results.every(result => (result === true));
+  };
+
+  public async isGivenListOfCLItemsDeselected(fromIndex: number, toIndex: number, incrementByValue: number = 1): Promise<boolean> {
+    let results: boolean[] = [];
+    for (let i = fromIndex; i <= toIndex; i += incrementByValue) {
+      let result = await this.clItemRowMiddlePane.get(i).getAttribute("class");
+      await results.push(result === 'row cl-item-row cursor-pointer align-items-center');
+    }
+    return results.every(result => (result === true));
+  };
+
+  public async isALLTheCLItemsInTheMiddlePaneSelected(): Promise<boolean> {
+    let results: boolean[] = [];
+    await this.clItemRowMiddlePane.each(async (item) => {
+      let result = await item.getAttribute("class");
+      await results.push(result === 'row cl-item-row cursor-pointer align-items-center highlight');
+    });
+    return results.every(result => result === true);
+  };
+
+  public async isALLTheCLItemsInTheMiddlePaneDeselected(): Promise<boolean> {
+    let results: boolean[] = [];
+    await this.clItemRowMiddlePane.each(async (item) => {
+      let result = await item.getAttribute("class");
+      await results.push(result === 'row cl-item-row cursor-pointer align-items-center');
+    });
+    return results.every(result => result === true);
+  };
+
+  public async downArrowSelection(key) {
+    await this.clItemRowMiddlePane.each(async (item) => {
+      item.sendKeys(protractor.Key.chord(key, protractor.Key.ARROW_DOWN));
+    });
+  };
+
+  public async upArrowSelection(key) {
+    await this.getClItemsCountFromTheMiddlePane();
+    await this.clickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane-1);
+    for(let i = EstimateGridGlobals.clItemRowCountMiddlePane-1; i >= 0; i--) {
+      await this.clItemRowMiddlePane.get(i).sendKeys(protractor.Key.chord(key, protractor.Key.ARROW_UP))
+    }
+  };
+
+  public async isACLItemSelectedInTheMiddlePane(indexNumber: number): Promise<boolean> {
+    let result = await this.clItemRowMiddlePane.get(indexNumber).getAttribute("class");
+
+    if (result === 'row cl-item-row cursor-pointer align-items-center highlight') {
+      return true;
+    }
+    else {
+      return false;
+    }
+  };
+
+  public async getClItemsCountFromTheMiddlePane(): Promise<number> {
+    return EstimateGridGlobals.clItemRowCountMiddlePane = await this.clItemRowMiddlePane.count();
+  };
+
+  public async dragAndDropSelectedCLItemsFromTheMiddlePane() {
+    await this.getListOfCLItemsInSelectedState();
+    await browser.executeScript(dragAndDrop, this.clItemRowsInSelectedState.first(), this.takeoffItemsPane);
   };
 
   public async getACLItemRowCodeDescFromLeftPane(indexNumber: number): Promise<string> {
@@ -185,13 +290,45 @@ export class EstimateGridPage {
     const result = await textAfterRemovingNewLine.split(" ");
     await result.pop();
     return await result.join(" ");
-  }
+  };
+
+  public async selectACLItemFromTheMiddlePaneByDoubleClickingOnIt(indexNumber: number) {
+    EstimateGridGlobals.clItemSelectedThroughDoubleClick = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    await browser.actions().doubleClick(this.clItemRowMiddlePane.get(indexNumber)).perform();
+  };
+
+  public async dragAndDropACLItemFromTheMiddlePane(indexNumber: number) {
+    EstimateGridGlobals.droppedCLItem = await this.getACLItemRowCodeDescFromLeftPane(indexNumber);
+    await browser.executeScript(dragAndDrop, this.clItemRowMiddlePane.get(indexNumber), this.takeoffItemsPane);
+  };
+
+  public async getListOfCLItemsInSelectedState(): Promise<string[]> {
+    EstimateGridGlobals.selectedCLItemsList = await [];
+    await this.clItemRowsInSelectedState.each(async (row) => {
+      const text = await row.getText();
+      const textAfterRemovingNewLine = await text.replace(/\n/g, " ");
+      const result = await textAfterRemovingNewLine.split(" ");
+      await result.pop();
+      await EstimateGridGlobals.selectedCLItemsList.push(result.join(" "));
+    });
+    return EstimateGridGlobals.selectedCLItemsList;
+  };
+
+  public async isAllTheSelectedCLItemsDisplayedInTheTakeoffItemsPane(): Promise<boolean> {
+    let result: boolean[] = [];
+    await this.getSelectedMinorCodeFromLeftPane();
+    await this.getListOfTakeOffItems();
+    await EstimateGridGlobals.listOfTakeoffItems.forEach(async (item, indexNumber) => {
+      await result.push(item === EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.selectedCLItemsList[indexNumber]);
+    });
+    return result.every(result => result === true);
+  };
 
   public async getSelectedMinorCodeFromLeftPane(): Promise<string> {
     const arr = await [];
     await this.wbsNodeLeftPaneBgColor.each(async (node) => {
       const bgColor = await node.getCssValue('background-color');
-      if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
+      if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedRowAddEstimateDialog) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedRowAddEstimateDialog)) {
         const text = await node.getText();
         await arr.push(text);
       };
@@ -199,7 +336,6 @@ export class EstimateGridPage {
     EstimateGridGlobals.selectedWBSMinor = await arr[arr.length - 1];
     const result = await arr[arr.length - 1].split("-");
     EstimateGridGlobals.selectedWBSMinorCode = await result[0].trim();
-    await console.log(EstimateGridGlobals.selectedWBSMinorCode);
     return await EstimateGridGlobals.selectedWBSMinorCode;
   };
 
@@ -209,13 +345,13 @@ export class EstimateGridPage {
   };
 
   public async getListOfTakeOffItems(): Promise<string[]> {
-    const arr = await [];
+    EstimateGridGlobals.listOfTakeoffItems = await [];
     await this.takeoffItemsCodeDesc.each(async (item) => {
       const text = await item.getText();
       const result = await text.replace(/\n/g, " ").trim();
-      await arr.push(result)
+      await EstimateGridGlobals.listOfTakeoffItems.push(result)
     });
-    return arr;
+    return EstimateGridGlobals.listOfTakeoffItems;
   };
 
   public async isXIconDisplayedForEveryTakeoffItem(): Promise<boolean> {
@@ -232,9 +368,13 @@ export class EstimateGridPage {
   };
 
   public async removeAllItemsFromTheTakeoffPane() {
-    await this.takeoffItemsXIcon.each(async (icon) => {
-      await icon.click();
-    });
+    await this.getTakeoffItemsCountFromHeader();
+    if (EstimateGridGlobals.takeoffItemsCountFromHeader >= 1) {
+      await this.takeoffItemsXIcon.each(async (icon) => {
+        await icon.click();
+      });
+    }
+    await browser.sleep(2000);
   };
 
   public async isAWBSMinorDisplaysItsSelectedState(wbsMinorCodeDes: string): Promise<boolean> {
@@ -242,7 +382,7 @@ export class EstimateGridPage {
     const wbsMinor = await element(by.xpath("//div[@title='" + title + "']/parent::div"));
     const bgColor = await wbsMinor.getCssValue('background-color');
 
-    if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedWBSNodeLeftPane) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedWBSNodeLeftPane)) {
+    if ((bgColor === jsonEstimateGridData.colorCodeRgb.selectedRowAddEstimateDialog) || (bgColor === jsonEstimateGridData.colorCodeRgba.selectedRowAddEstimateDialog)) {
       return true;
     }
 
@@ -265,4 +405,79 @@ export class EstimateGridPage {
     }
   };
 
-}
+  public async editItemDescriptionInTheTakeoffPane(indexNumber: number, name: string = generateUniqueName(4)) {
+    try {
+
+      let result = await this.takeoffItemDescription.get(indexNumber).isDisplayed();
+
+      if (result === true) {
+        await this.takeoffItemDescription.get(indexNumber).click();
+        await this.clearItemDescriptionFieldTakeoffPane(indexNumber);
+        await this.enterItemDescriptionForACLItemInTheTakeoffPane(name, indexNumber);
+      }
+
+    } catch (error) {
+
+    }
+  };
+
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomRed(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(indexNumber: number): Promise<boolean> {
+    let result = await this.takeoffItemDescriptionBar.get(indexNumber).getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.blueBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    };
+  };
+
+  public async clearItemDescriptionFieldTakeoffPane(indexNumber: number) {
+
+    await this.takeoffItemDescription.get(indexNumber).click();
+
+    for (let i = 301; i > 0; i--) {
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
+      await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
+    };
+  }
+
+  public async getDescriptionErrorString(indexNumber: number): Promise<string> {
+    return await this.descriptionError.get(indexNumber).getText();
+  };
+
+  public async isAddItemButtonEnabled(): Promise<boolean> {
+    return await this.estimateAddItemButton.isEnabled();
+  };
+  
+  public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
+    return EstimateGridGlobals.takeoffItemdescription = await this.takeoffItemDescription.get(indexNumber).getText();
+  };
+
+  public async enterItemDescriptionForACLItemInTheTakeoffPane(name: string = generateUniqueName(4), indexNumber) {
+    await browser.driver.switchTo().activeElement().sendKeys(name);
+    await this.getItemDescriptionFromTakeoffPane(indexNumber);
+  };
+  
+};

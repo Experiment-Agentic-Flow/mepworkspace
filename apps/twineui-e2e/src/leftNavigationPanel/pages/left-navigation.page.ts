@@ -1,5 +1,5 @@
-import { element, by, browser } from "protractor";
-import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { element, by } from "protractor";
+import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-landing-page.page";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
@@ -24,6 +24,7 @@ export class LeftNavigationPage {
 
   public async selectEstimatesFromLeftNav() {
     await this.estimateLink.click();
+    await browserWaitUntilInvisibilityOf(estimateLandingPage.loadingSpinner, LeftNavigationPage.timeout);
     await browserWaitUntilVisibilityOf(estimateLandingPage.createEstimateButton, LeftNavigationPage.timeout);
   };
 

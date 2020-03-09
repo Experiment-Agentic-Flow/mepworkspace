@@ -50,7 +50,7 @@
     "@fortawesome/fontawesome-free": "^5.3.1",
     "@grapecity/wijmo.angular2.grid": "^5.20193.646",
     "@iconfu/svg-inject": "^1.2.1",
-    "@ng-bootstrap/ng-bootstrap": "^5.1.5",
+    "@ng-bootstrap/ng-bootstrap": "^5.3.0",
     "@ng-select/ng-select": "^3.0.5",
     "@ngneat/transloco": "^2.3.1",
     "@ngneat/transloco-locale": "^1.0.0",

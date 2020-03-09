@@ -166,7 +166,7 @@ export class CostLibraryCreationPage {
     await this.escButton.click();
   };
 
-  public async isMultiDimensionalPricingToggleEnabled(): Promise<boolean> {
+  public async isMultiDimensionalPricingToggleEnabled(): Promise<boolean> { 
     let result = await this.multiPricingToggleButton.getAttribute('class');
 
     if (result === "ticons ticons-toggle_on") {

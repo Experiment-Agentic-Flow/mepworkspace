@@ -146,14 +146,14 @@ export class ItemService {
       ));
   }
 
-  publishPicklists(): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/publishseed').pipe(
+  publishPicklists(discriminator: Discriminator): Observable<SeedSystemPayload> {
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/publishseed/' + discriminator).pipe(
       catchError(this.handleError('publishPicklists', null)
       ));
   }
 
-  discardDirtyPicklists(context: ContextSetting): Observable<SeedSystemPayload> {
-    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/discarddirty/' + context).pipe(
+  discardDirtyPicklists(context: ContextSetting, discriminator: Discriminator): Observable<SeedSystemPayload> {
+    return this.httpClient.get<SeedSystemPayload>(this.config.systemURI + '/discarddirty/' + context + '/' + discriminator).pipe(
       catchError(this.handleError('discardDirtyPicklists', null)
       ));
   }
