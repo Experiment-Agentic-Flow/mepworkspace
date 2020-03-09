@@ -810,12 +810,74 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   // 3D TAB
-  it('Test if we see a message if the 3D preview is not awailable', async () => {
+  it('Test if we see the 3D container when we select an element', async () => {
     await page
       .getElementFromGridContainer()
       .get(0)
       .click();
-    expect(await page.getNoSelectText()).toEqual('Preview will be added soon!');
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).not.toContain('hide-selection-container');
+  });
+
+  it('Test if we do not see the 3D container when we reset the selection', async () => {
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).toContain('hide-selection-container');
+  });
+
+  it('Test if we do not see the 3D container when we have not selected an elemen', async () => {
+    await page
+      .getSelectBoxes()
+      .get(2)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).toContain('hide-selection-container');
+  });
+
+  it('Test if we see the 3D container when we switch from 3d tab to image tab', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.getImageTab().click();
+    expect(await page.get3DTableRow().getTagName()).toBe('tr');
+    expect(await page.get3DTableCell().getTagName()).toBe('td');
+    expect(await page.get3DTableRow().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+    expect(await page.get3DTableCell().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+    expect(await page.get3DDiv().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+  });
+
+  it('Test if we see the 3D container when we switch from 3d tab to image tab and back to 3D', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.getImageTab().click();
+    await page.get3DTab().click();
+    expect(await page.get3DTableRow().getTagName()).toBe('tr');
+    expect(await page.get3DTableCell().getTagName()).toBe('td');
+    expect(
+      await page.get3DTableRow().getAttribute(classAttribute)
+    ).not.toContain('hide3d');
+    expect(
+      await page.get3DTableCell().getAttribute(classAttribute)
+    ).not.toContain('hide3d');
+    expect(await page.get3DDiv().getAttribute(classAttribute)).not.toContain(
+      'hide3d'
+    );
   });
 
   it('Test if on startup 3D tab is selected', async () => {
@@ -1173,12 +1235,74 @@ describe('Product Selector Advanced - pump category', async () => {
     }
   });
 
-  it('Test if we see a message if the 3D preview is not awailable', async () => {
+  it('Test if we see the 3D container when we select an element', async () => {
     await page
       .getElementFromGridContainer()
       .get(0)
       .click();
-    expect(await page.getNoSelectText()).toEqual('Preview will be added soon!');
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).not.toContain('hide-selection-container');
+  });
+
+  it('Test if we do not see the 3D container when we reset the selection', async () => {
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).toContain('hide-selection-container');
+  });
+
+  it('Test if we do not see the 3D container when we have not selected an elemen', async () => {
+    await page
+      .getSelectBoxes()
+      .get(2)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.clickListItem(0);
+    await browser.driver.sleep(sleepTime);
+    expect(
+      await page.getImage3DViewerContainer().getAttribute(classAttribute)
+    ).toContain('hide-selection-container');
+  });
+
+  it('Test if we see the 3D container when we switch from 3d tab to image tab', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.getImageTab().click();
+    expect(await page.get3DTableRow().getTagName()).toBe('tr');
+    expect(await page.get3DTableCell().getTagName()).toBe('td');
+    expect(await page.get3DTableRow().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+    expect(await page.get3DTableCell().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+    expect(await page.get3DDiv().getAttribute(classAttribute)).toContain(
+      'hide3d'
+    );
+  });
+
+  it('Test if we see the 3D container when we switch from 3d tab to image tab and back to 3D', async () => {
+    await page
+      .getElementFromGridContainer()
+      .get(0)
+      .click();
+    await browser.driver.sleep(sleepTime);
+    await page.getImageTab().click();
+    await page.get3DTab().click();
+    expect(await page.get3DTableRow().getTagName()).toBe('tr');
+    expect(await page.get3DTableCell().getTagName()).toBe('td');
+    expect(
+      await page.get3DTableRow().getAttribute(classAttribute)
+    ).not.toContain('hide3d');
+    expect(
+      await page.get3DTableCell().getAttribute(classAttribute)
+    ).not.toContain('hide3d');
+    expect(await page.get3DDiv().getAttribute(classAttribute)).not.toContain(
+      'hide3d'
+    );
   });
 
   it('Test if on startup 3D tab is selected', async () => {
