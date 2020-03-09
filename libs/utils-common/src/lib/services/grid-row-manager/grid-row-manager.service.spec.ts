@@ -4,12 +4,11 @@ import { ReplaySubject, of } from "rxjs";
 import { NewRowConfig } from "./new-row.config";
 
 describe('Grid Row Manager Service', () => {
-
   let dataGridStub: {
     instance: {
       addColumn, cancelEditData, columnOption, deleteRow, getCellElement, getRowElement, editCell, focus, refresh,
       onEditorPreparing, onRowValidating, onRowUpdating, onRowPrepared, getRowIndexByKey,
-      onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged, getScrollable
+      onRowRemoved, onContentReady, onOptionChanged, onKeyDown, onFocusedCellChanged, getScrollable, addRow, exportToExcel
     },
     onContentReady,
     ngOnDestroy
@@ -51,7 +50,9 @@ describe('Grid Row Manager Service', () => {
         columnOption: () => ({ visibleIndex: 0, validationRules: [] }),
         focus: () => { },
         refresh: () => { },
-        getScrollable: () => ({ scrollTo() { }, scrollHeight() { } }) 
+        getScrollable: () => ({ scrollTo() { }, scrollHeight() { } }),
+        addRow: () => { },
+        exportToExcel: () => { }
       },
     };
 
@@ -73,39 +74,39 @@ describe('Grid Row Manager Service', () => {
     expect(() => subject.initialize(<any>{ instance: null }, <any>{})).toThrow();
   });
 
-  describe('setDataSource', ()=> {
+  describe('setDataSource', () => {
     it('should set the grids datasource when specified as part of the initialization', fakeAsync(() => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-  
+
       // Act
       subject.initialize(<any>dataGridStub, newRowOptionsStub, [{}]);
       tick(200);
-  
+
       // Assert
       expect(subject.dataGrid.dataSource).toEqual([{}]);
     }));
-  
+
     it('should set the grids datasource to be a copy of the data provided', fakeAsync(() => {
       const sourceItems = [{}];
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-  
+
       // Act
       subject.initialize(<any>dataGridStub, newRowOptionsStub, sourceItems);
       tick(200);
-  
+
       // Assert
       expect(subject.dataGrid.dataSource).not.toBe(sourceItems);
       expect(subject.dataGrid.dataSource).toEqual([{}]);
     }))
-  
+
     it('should not overwrite the currently editing row data', fakeAsync(() => {
       const sourceItems = [{ id: 'existing-id', description: 'exisiting-new-row' }];
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-  
+
       subject.initialize(<any>dataGridStub, newRowOptionsStub, sourceItems);
       tick(200);
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: 'existing-id' } });
-      
+
       // Act
       subject.setDataSource([{ id: 'existing-id', description: 'exisiting-new-row changed' }]);
 
@@ -116,13 +117,13 @@ describe('Grid Row Manager Service', () => {
     it('should not overwrite the new row', fakeAsync(() => {
       const sourceItems = [];
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-  
+
       subject.initialize(<any>dataGridStub, newRowOptionsStub, sourceItems);
       tick(200);
       subject.addRow();
       const addedRowData = subject.dataGrid.dataSource[0];
       addedRowData.desc = 'new row';
-      
+
       // Act
       subject.setDataSource([]);
 
@@ -341,7 +342,6 @@ describe('Grid Row Manager Service', () => {
     });
 
     describe('Positioning', () => {
-
       it('should add the new row to the top of the grid when configured with the new row position of "top"', () => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
@@ -596,7 +596,6 @@ describe('Grid Row Manager Service', () => {
     });
 
     describe('Automatic edit mode of new row', () => {
-
       it('should NOT put an existing row into edit mode after load', fakeAsync(() => {
         // Arrange
         const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
@@ -773,9 +772,9 @@ describe('Grid Row Manager Service', () => {
 
       newRowOptionsStub.newRowPosition = 'bottom'
       newRowOptionsStub.autoAddNewRow = true;
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row'}]);
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row' }]);
       subject.addRow();
-      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: 'existing-row-id'} }); // Fake editing of existing row
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: 'existing-row-id' } }); // Fake editing of existing row
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
@@ -796,9 +795,9 @@ describe('Grid Row Manager Service', () => {
 
       newRowOptionsStub.newRowPosition = 'bottom'
       newRowOptionsStub.autoAddNewRow = true;
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row'}]);
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row' }]);
       subject.addRow();
-      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: 'existing-row-id'} }); // Fake editing of existing row
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: { id: 'existing-row-id' } }); // Fake editing of existing row
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
@@ -819,9 +818,9 @@ describe('Grid Row Manager Service', () => {
 
       newRowOptionsStub.newRowPosition = 'top'
       newRowOptionsStub.autoAddNewRow = true;
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row'}]);
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, [{ id: 'existing-row-id', description: 'existing row' }]);
       subject.addRow();
-      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 1, data: { id: 'existing-row-id'} }); // Fake editing of existing row
+      dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 1, data: { id: 'existing-row-id' } }); // Fake editing of existing row
 
       // Act
       dataGridStub.instance.onKeyDown({ event: { key: 'Enter' } });
@@ -856,7 +855,6 @@ describe('Grid Row Manager Service', () => {
         { id: '2', description: 'item b' },
       ]);
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 1, data: { id: '2' } });
-
 
       // Act
       const success = subject.deleteRow('2');
@@ -925,7 +923,6 @@ describe('Grid Row Manager Service', () => {
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 1, data: newRowData });
       dataGridStub.instance.onKeyDown({ event: { key: 'Escape' } });
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
-
     });
 
     it('should NOT remove the new row on pressing the "Escape" Key when auto add mode is enabled', () => {
@@ -946,7 +943,6 @@ describe('Grid Row Manager Service', () => {
       dataGridStub.instance.onRowPrepared({ isEditing: true, rowIndex: 0, data: newRowData });
       dataGridStub.instance.onKeyDown({ event: { key: 'Escape' } });
       expect((<any[]>subject.dataGrid.dataSource).length).toBe(1);
-
     });
 
     it('should NOT emit as deleted when deleting a new row that has not passed required validation', () => {
@@ -970,7 +966,7 @@ describe('Grid Row Manager Service', () => {
     it('should emit as deleted when deleting a new row that has passed required validation', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
       const descriptionOptions = { visibleIndex: 0, validationRules: [{ type: 'required', validationCallback: null }] }; // callback will be overwritten.
-      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions)
+      dataGridStub.instance.columnOption = jasmine.createSpy('columnOption').and.returnValue(descriptionOptions);
 
       newRowOptionsStub.newRowData = { description: null }
       subject.initialize(<any>dataGridStub, newRowOptionsStub, []);
@@ -985,7 +981,6 @@ describe('Grid Row Manager Service', () => {
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(addedRowData);
-
     });
 
     it('should emit as deleted when deleting an existing row', () => {
@@ -1037,5 +1032,30 @@ describe('Grid Row Manager Service', () => {
       expect(success).toBeFalsy();
       expect(updateSpy).not.toHaveBeenCalled();
     });
+  });
+
+  describe('Grid Export', () => {
+    it('should remove the auto inserted row when exporting the grid to Excel', fakeAsync(() => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+      dataGridStub.instance.exportToExcel = jasmine.createSpy('exportToExcel');
+
+      newRowOptionsStub.newRowData = { description: null };
+      newRowOptionsStub.autoAddNewRow = true;
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, [
+        { id: '1', description: 'item a', price: 5, quantity: 1, total: 0 },
+        { id: '2', description: 'item b', price: 10, quantity: 1, total: 0 },
+      ]);
+
+      // Act
+      spyOn(subject, 'deleteRow');
+      spyOn(subject, 'addRow');
+      subject.exportToExcel();
+      tick(300);
+
+      // Assert
+      expect(subject.deleteRow).toHaveBeenCalled();
+      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalled();
+      expect(subject.addRow).toHaveBeenCalled();
+    }));
   });
 });
