@@ -131,6 +131,10 @@ export class AppPage {
       .getText();
   }
 
+  getImage3DViewerContainer() {
+    return element(by.className('valid-selection-container'));
+  }
+
   getProductDetailContainer() {
     return element(by.className('product-details')).element(
       by.className('prod-container')
@@ -171,8 +175,27 @@ export class AppPage {
       .getText();
   }
 
+  getImageTab() {
+    return element.all(by.className('dx-tab')).get(0);
+  }
+
   get3DTab() {
     return element.all(by.className('dx-tab')).get(1);
+  }
+
+  get3DTableRow() {
+    return element.all(by.css('[role="tabpanel"]')).get(3);
+  }
+
+  get3DTableCell() {
+    return element
+      .all(by.css('[role="tabpanel"]'))
+      .get(3)
+      .element(by.tagName('td'));
+  }
+
+  get3DDiv() {
+    return element.all(by.id('webgl-viewer-comp')).first();
   }
 
   getImageFromDetailArea() {
