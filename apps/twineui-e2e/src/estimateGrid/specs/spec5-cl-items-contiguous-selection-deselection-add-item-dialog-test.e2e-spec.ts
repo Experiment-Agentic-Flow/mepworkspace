@@ -33,13 +33,6 @@ describe("Contiguous selection of CL items from the middle pane", () => {
     await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
-  // it("Test01 - The user should be able to select contiguous items from the middle pane using SHIFT+CLICK and then drop those into the Takeoff Items pane", async () => {
-  //   await estimateGridPage.getClItemsCountFromTheMiddlePane();
-  //   await estimateGridPage.shiftClickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane - 1);
-  //   await estimateGridPage.dragAndDropSelectedCLItemsFromTheMiddlePane();
-  //   expect(await estimateGridPage.isAllTheSelectedCLItemsDisplayedInTheTakeoffItemsPane()).toBe(true);
-  // });
-
   it("Test01 - The user should be able to select contiguous items from the middle pane using SHIFT + Click", async () => {
     await estimateGridPage.getClItemsCountFromTheMiddlePane();
     await estimateGridPage.multiSelectContiguousCLItemsFromTheMiddlePane(1, EstimateGridGlobals.clItemRowCountMiddlePane - 1);
