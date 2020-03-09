@@ -275,25 +275,65 @@ describe('ProductDetailsComponent', () => {
     });
   using
     .cases(
-      [null, 0, 0],
-      [null, 1, 1],
-      [{ ...product, trimbimUrl: 'unknown' }, 0, 0],
-      [{ ...product, trimbimUrl: 'unknown' }, 1, 0],
-      [{ ...product, trimbimUrl: 'validUrl' }, 0, 0],
-      [{ ...product, trimbimUrl: 'validUrl' }, 1, 0]
+      [null, 0, 0, false, 1, 0, 0, 1, false, 0],
+      [null, 1, 1, false, 0, 1, 0, 1, false, 1],
+      [{ ...product, trimbimUrl: 'unknown' }, 0, 0, false, 1, 0, 0, 0, true, 0],
+      [
+        { ...product, trimbimUrl: 'validUrl' },
+        0,
+        0,
+        true,
+        1,
+        0,
+        1,
+        1,
+        false,
+        0
+      ],
+      [{ ...product, trimbimUrl: 'validUrl' }, 1, 0, true, 0, 1, 1, 1, false, 1]
     )
-    .it('setEntityAnSelectTab', (entity, selectedIndex, defaultIndex) => {
-      component.selectedIndex = selectedIndex;
-      component.defaultIndex = defaultIndex;
-      store.setState({
-        ...mockedState,
-        Products: { ...mockedState.Products, selectedProduct: entity }
-      });
-      spyOn(component, 'loadWebGlViewer');
-      spyOn(component, 'unloadWebGlViewer');
-      spyOn(component, 'viewImage');
-      spyOn(component, 'view3D');
+    .it(
+      'setEntityAnSelectTab',
+      (
+        entity,
+        selectedIndex,
+        defaultIndex,
+        tab3DStatus,
+        viewImageCalledTimes,
+        view3DCalledTimes,
+        loadWebGlCalledTimes,
+        unloadWebGlCalledTimes,
+        tab3DExpectedStatus,
+        expectedSelectedindex
+      ) => {
+        component.selectedIndex = selectedIndex;
+        component.defaultIndex = defaultIndex;
+        store.setState({
+          ...mockedState,
+          Products: { ...mockedState.Products, selectedProduct: entity }
+        });
+        spyOn(component, 'loadWebGlViewer');
+        spyOn(component, 'unloadWebGlViewer');
+        spyOn(component, 'viewImage');
+        spyOn(component, 'view3D');
+        component.tabs[component.index3D].disabled = tab3DStatus;
 
-      (component as any).setEntityAndSelectTab();
-    });
+        (component as any).setEntityAndSelectTab();
+
+        expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
+        expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
+        setTimeout(() => {
+          expect(component.loadWebGlViewer).toHaveBeenCalledTimes(
+            loadWebGlCalledTimes
+          );
+          expect(component.unloadWebGlViewer).toHaveBeenCalledTimes(
+            unloadWebGlCalledTimes
+          );
+        }, 100);
+        expect(component.tabs[component.index3D].disabled).toBe(
+          tab3DExpectedStatus
+        );
+        expect(component.selectedIndex).toBe(expectedSelectedindex);
+      }
+    );
 });
