@@ -157,62 +157,63 @@ describe('ProductListHelper', () => {
 
   using
     .cases(
-      [null, 'unknown', undefined, undefined],
-      [undefined, 'unknown', undefined, undefined],
-      ['-', 'unknown', undefined, undefined],
-      [null, 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
-      [undefined, 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
-      ['-', 'defaultValue', { defaultValue: 'defaultValue' }, undefined],
-      [NaN, 'unknown', undefined, undefined],
-      [2, 'Socket', { enumTypeOf: ConnectionType }, undefined],
-      ['2', 'Socket', { enumTypeOf: ConnectionType }, undefined],
-      [2, 'Wheel', { enumTypeOf: ControlType }, undefined],
-      ['2', 'Wheel', { enumTypeOf: ControlType }, undefined],
-      ['2', '2 mm', { diameterType: true }, undefined],
-      ['2\'\'', '2 in', { diameterType: true }, undefined],
-      [100, '100', undefined, undefined],
-      ['100', '100', undefined, undefined],
-      [
-        null,
-        'unknown',
-        undefined,
-        { value: 'addedValue', frontPosition: true }
-      ],
-      [
-        null,
-        'defaultValueaddedValue',
-        { defaultValue: 'defaultValue' },
-        { value: 'addedValue', frontPosition: false }
-      ],
+      ['-', 'unknown', undefined, undefined, 0, 0],
+      ['-', 'defaultValue', { defaultValue: 'defaultValue' }, undefined, 1, 1],
+      [2, 'Socket', { enumTypeOf: ConnectionType }, undefined, 1, 1],
+      ['2', 'Socket', { enumTypeOf: ConnectionType }, undefined, 1, 1],
+      [2, 'Wheel', { enumTypeOf: ControlType }, undefined, 1, 1],
+      ['2', 'Wheel', { enumTypeOf: ControlType }, undefined, 1, 1],
+      ['2', '2 mm', { diameterType: true }, undefined, 1, 1],
+      ['2\'\'', '2 in', { diameterType: true }, undefined, 1, 1],
+      [100, '100', undefined, undefined, 1, 0],
+      ['100', '100', undefined, undefined, 1, 0],
+
       [
         2,
         'SocketaddedValue',
         { enumTypeOf: ConnectionType },
-        { value: 'addedValue', frontPosition: false }
+        { value: 'addedValue', frontPosition: false },
+        1,
+        1
       ],
       [
         '2',
         '2 mmaddedValue',
         { diameterType: true },
-        { value: 'addedValue', frontPosition: false }
+        { value: 'addedValue', frontPosition: false },
+        1,
+        1
       ],
       [
         '100',
         '100addedValue',
         undefined,
-        { value: 'addedValue', frontPosition: false }
+        { value: 'addedValue', frontPosition: false },
+        1,
+        0
       ],
       [
         '100',
         'addedValue100',
         undefined,
-        { value: 'addedValue', frontPosition: true }
+        { value: 'addedValue', frontPosition: true },
+        1,
+        0
       ]
     )
     .it(
       'get parsed product property',
-      (jsonReturnValue, expectedValue, propertyOptions, additionalString) => {
+      (
+        jsonReturnValue,
+        expectedValue,
+        propertyOptions,
+        additionalString,
+        callCombineMethod,
+        callEvaluateMethod
+      ) => {
         spyOn(dataService, 'getJsonProperty').and.returnValue(jsonReturnValue);
+        spyOn(ProductHelper as any, 'combineStrings').and.callThrough();
+        spyOn(ProductHelper as any, 'evaluatePropertyOption').and.callThrough();
 
         const parsedProperty = (ProductHelper as any).getParsedProductProperty(
           dataService,
@@ -223,6 +224,12 @@ describe('ProductListHelper', () => {
         );
 
         expect(parsedProperty).toEqual(expectedValue);
+        expect((ProductHelper as any).combineStrings).toHaveBeenCalledTimes(
+          callCombineMethod
+        );
+        expect(
+          (ProductHelper as any).evaluatePropertyOption
+        ).toHaveBeenCalledTimes(callEvaluateMethod);
       }
     );
 });
