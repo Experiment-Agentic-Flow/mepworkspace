@@ -50,10 +50,8 @@ export const environment = {
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
     licenseURIv2 : "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
-    productSKU : "SUB-TRUEST-12M",
-    trialproductSKU : "SOF-TRUEST-TRIAL",
-    trimMetProductSKU : "SUB-TRIMMET-BR-12M",
-    trimMetTrialProductSKU : "SOF-TRIMMET-BR-TRIAL",
+    productSKUs : ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
+    trialproductSKUs : ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
 
     // productSKU : "HNYCMB-01",
     // trialproductSKU : "HNYCMB-01-TRIAL",
