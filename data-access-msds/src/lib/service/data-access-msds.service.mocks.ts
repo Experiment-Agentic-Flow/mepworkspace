@@ -15,7 +15,13 @@ export class DataAccessMSDSServiceMocks {
   static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
   static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
   static productUrl = 'Component';
+
   static trimbleId = '29d5ed45-9243-47c3-9594-9e55661b7db0';
+  static readonly danfossManufacturerTrimbeId =
+    '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99';
+  static readonly danfossProductLineTrimbeId =
+    '18c3912b-e437-41d2-8566-5e6d654ee1df';
+  static readonly hydronicProductLine = 'IMI Hydronic Engineering';
 
   static get componentResultsWithData() {
     return {
@@ -77,7 +83,7 @@ export class DataAccessMSDSServiceMocks {
   static get mapManufacturerResult() {
     return [
       {
-        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
         name: 'Danfoss',
         productLineList: []
       },
@@ -97,15 +103,15 @@ export class DataAccessMSDSServiceMocks {
         attributeSets: {
           MEPInformation: {
             data: {
-              productLine: 'IMI Hydronic Engineering'
+              productLine: DataAccessMSDSServiceMocks.hydronicProductLine
             }
           },
           item: {
             data: {
               description: 'Piping',
               manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-              name: 'IMI Hydronic Engineering',
-              title: 'IMI Hydronic Engineering'
+              name: DataAccessMSDSServiceMocks.hydronicProductLine,
+              title: DataAccessMSDSServiceMocks.hydronicProductLine
             }
           }
         },
@@ -117,13 +123,13 @@ export class DataAccessMSDSServiceMocks {
   static get mapProductLineResult() {
     return [
       {
-        id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+        id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
         name: 'Danfoss',
-        manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
       },
       {
         id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
-        name: 'IMI Hydronic Engineering',
+        name: DataAccessMSDSServiceMocks.hydronicProductLine,
         manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
       }
     ];
@@ -133,7 +139,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
-        'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+        'item.data.manufacturer':
+          DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
       }
     ];
   }
@@ -142,7 +149,8 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
-        'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        'item.data.manufacturer':
+          DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
         'MEPInformation.data.category': 'BALLVALVE'
       }
     ];
@@ -168,8 +176,10 @@ export class DataAccessMSDSServiceMocks {
         'attributeSets.catalogArticle.data.Diameter1Description': '48.3',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
-        'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-        'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d654ee1df'
+        'item.data.manufacturer':
+          DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
+        'item.data.productLine':
+          DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
       },
       {
         'attributeSets.catalogArticle.data.Diameter1': 20,
@@ -191,7 +201,7 @@ export class DataAccessMSDSServiceMocks {
         dictionary: [
           {
             category: 'THREEWAYVALVE',
-            manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+            manufacturer: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
           }
         ],
         disabled: false
@@ -223,7 +233,7 @@ export class DataAccessMSDSServiceMocks {
           },
           item: null
         },
-        id: '18c3912b-e437-41d2-8566-5e6d654ee1df'
+        id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
       }
     ];
   }
@@ -329,7 +339,7 @@ export class DataAccessMSDSServiceMocks {
         }
       }
     },
-    id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+    id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
   };
 
   private static readonly testProductLine = {
@@ -343,23 +353,23 @@ export class DataAccessMSDSServiceMocks {
       item: {
         data: {
           description: 'Piping',
-          manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+          manufacturer: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
           name: 'Danfoss',
           title: 'Danfoss'
         }
       }
     },
-    id: '18c3912b-e437-41d2-8566-5e6d654ee1df'
+    id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
   };
 
   private static readonly testManufacturerAndProductLine = {
-    id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+    id: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
     name: 'Danfoss',
     productLineList: [
       {
-        id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
+        id: DataAccessMSDSServiceMocks.danfossProductLineTrimbeId,
         name: 'Danfoss',
-        manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+        manufacturerId: DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId
       }
     ],
     categories: new Set<string>(),
