@@ -60,12 +60,11 @@ export const sortObjectsArrayByProperties = (
       const aSecondProperty = transformToLowerIfString(a[secondProperty]);
       const bSecondProperty = transformToLowerIfString(b[secondProperty]);
 
-      const secondPropCompareValue = compare(
+      return compare(
         aSecondProperty,
         bSecondProperty,
         desc
       );
-      return secondPropCompareValue;
     }
   });
 };
