@@ -51,7 +51,7 @@ describe("Max length check takeoff item description", () => {
   });
 
   it("Test04 - Add button should be in the disabled state", async () => {
-    expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(false);
+    expect(await estimateGridPage.isAddButtonAddEstimateItemDialogEnabled()).toBe(false);
   });
 
   it("Test05 - User should be able to add an item to the takeoff pane from the middle pane when there is an error in the item description field", async () => {
@@ -70,7 +70,7 @@ describe("Max length check takeoff item description", () => {
   });
 
   it("Test08 - Ensure that the Add button is enabled once the user rectifies the max length error", async () => {
-    expect(await estimateGridPage.isAddItemButtonEnabled()).toBe(true);
+    expect(await estimateGridPage.isAddButtonAddEstimateItemDialogEnabled()).toBe(true);
   });
 
 });
