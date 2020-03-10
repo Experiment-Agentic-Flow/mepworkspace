@@ -176,7 +176,7 @@ export class AppPage {
   }
 
   getImageTab() {
-    return element.all(by.className('dx-tab')).get(0);
+    return element.all(by.className('dx-tab')).first();
   }
 
   get3DTab() {
@@ -191,7 +191,7 @@ export class AppPage {
     return element
       .all(by.css('[role="tabpanel"]'))
       .get(3)
-      .element(by.tagName('td'));
+      .element(by.tagName('div'));
   }
 
   get3DDiv() {

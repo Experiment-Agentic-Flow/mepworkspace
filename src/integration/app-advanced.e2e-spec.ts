@@ -1271,8 +1271,6 @@ describe('Product Selector Advanced - pump category', async () => {
       .click();
     await browser.driver.sleep(sleepTime);
     await page.getImageTab().click();
-    expect(await page.get3DTableRow().getTagName()).toBe('tr');
-    expect(await page.get3DTableCell().getTagName()).toBe('td');
     expect(await page.get3DTableRow().getAttribute(classAttribute)).toContain(
       'hide3d'
     );
@@ -1292,8 +1290,6 @@ describe('Product Selector Advanced - pump category', async () => {
     await browser.driver.sleep(sleepTime);
     await page.getImageTab().click();
     await page.get3DTab().click();
-    expect(await page.get3DTableRow().getTagName()).toBe('tr');
-    expect(await page.get3DTableCell().getTagName()).toBe('td');
     expect(
       await page.get3DTableRow().getAttribute(classAttribute)
     ).not.toContain('hide3d');
