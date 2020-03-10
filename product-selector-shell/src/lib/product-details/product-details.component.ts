@@ -19,7 +19,6 @@ import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-
 import { Observable } from 'rxjs';
 import { take, map } from 'rxjs/operators';
 
-// import { Matrix4, Vector3 } from 'three';
 @Component({
   selector: 'app-product-details',
   templateUrl: './product-details.component.html',
@@ -209,12 +208,18 @@ export class ProductDetailsComponent implements OnInit {
     if (this.tabs[this.index3D].disabled === false) {
       this.defaultIndex = this.selectedIndex;
     }
+    this.hideWebGlViewer = this.selectedIndex === this.indexImage;
+    this.toggleView();
+  }
+
+  /**
+   * Toggles view
+   */
+  toggleView() {
     if (this.selectedIndex === this.indexImage) {
       this.viewImage();
-      this.hideWebGlViewer = true;
     } else {
       this.view3D();
-      this.hideWebGlViewer = false;
     }
   }
 
@@ -231,11 +236,7 @@ export class ProductDetailsComponent implements OnInit {
           // if entity has a trimbim file, we make sure 3D tab is enabled
           this.tabs[this.index3D].disabled = false;
           // based on what tab was previously selected, we keep it selected for the new entity
-          if (this.selectedIndex === this.indexImage) {
-            this.viewImage();
-          } else {
-            this.view3D();
-          }
+          this.toggleView();
           setTimeout(() => {
             this.unloadWebGlViewer();
             this.loadWebGlViewer();
@@ -245,11 +246,7 @@ export class ProductDetailsComponent implements OnInit {
             // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
             this.unloadWebGlViewer();
             this.selectedIndex = this.defaultIndex;
-            if (this.selectedIndex === this.indexImage) {
-              this.viewImage();
-            } else {
-              this.view3D();
-            }
+            this.toggleView();
           } else {
             // if entity doesn't have a trimbim file, we disable the 3D tab
             this.tabs[this.index3D].disabled = true;
@@ -263,11 +260,12 @@ export class ProductDetailsComponent implements OnInit {
   /**
    * Loads web gl viewer
    */
-  loadWebGlViewer() {
+  private loadWebGlViewer() {
     if (this.entity.trimbimUrl !== this.unknown) {
-      // we take our trimbim file and load it into plugin
-      this.viewerParent.nativeElement.appendChild(this.viewer);
-
+      if (this.viewerParent && this.viewerParent.nativeElement) {
+        // we take our trimbim file and load it into plugin
+        this.viewerParent.nativeElement.appendChild(this.viewer);
+      }
       this.getGeometryAsFile(this.entity.trimbimUrl)
         .pipe(take(1))
         .subscribe(file => {
@@ -280,7 +278,7 @@ export class ProductDetailsComponent implements OnInit {
    * Instantiates web gl viewer
    */
   private instantiateWebGlViewer() {
-    // we disable console logs, whne we make a new istance of plugin, as we don't want any logs from that package
+    // we disable console logs, when we make a new istance of plugin, as we don't want any logs from that package
     const consoleLog = console.log;
     console.log = () => {};
     const viewer = new WebglViewer({
@@ -297,7 +295,7 @@ export class ProductDetailsComponent implements OnInit {
   /**
    * Unloads web gl viewer
    */
-  unloadWebGlViewer() {
+  private unloadWebGlViewer() {
     // we make sure the viewer is still in the DOM
     if (
       this.viewerParent &&

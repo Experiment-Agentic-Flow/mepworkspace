@@ -104,8 +104,8 @@
         .wrapper {
           width: 100%;
           margin: 0;
-          margin-bottom: 15px;
-          margin-top: 15px;
+          margin-bottom: 16px;
+          margin-top: 16px;
           padding: 0;
           border: 0;
           background-color: $col_white;
@@ -120,35 +120,22 @@
             z-index: -1;
             min-height: 0px;
             min-width: 0px;
-            .hide3d {
-              visibility: collapse;
-              width: 0px;
-              height: 0px;
-              z-index: -1;
-              .hide3d {
-                visibility: collapse;
-                width: 0px;
-                height: 0px;
-                z-index: -1;
-              }
-            }
           }
 
-          td {
+          div {
             vertical-align: middle;
             text-align: center;
 
             .component-view {
-              min-height: 210px;
-              min-width: 210px;
-              height: 210px;
-              width: 210px;
-              overflow: auto;
+              min-height: 208px;
+              min-width: 208px;
+              height: 208px;
+              width: 208px;
             }
 
             .img-div {
-              height: 210px;
-              width: 210px;
+              height: 208px;
+              width: 208px;
             }
           }
         }

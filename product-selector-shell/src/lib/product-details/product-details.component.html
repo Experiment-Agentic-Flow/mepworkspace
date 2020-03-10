@@ -29,31 +29,32 @@
             [ngClass]="{ 'hide-selection-container': !entity }"
             draggable="false"
           >
-            <table class="wrapper">
-              <th id="gridHeader"></th>
-              <tr *ngIf="entity" [hidden]="!showImage" role="tabpanel">
-                <td id="component-image" draggable="false">
+            <div class="wrapper">
+              <div *ngIf="entity" [hidden]="!showImage" role="tabpanel">
+                <div id="component-image" draggable="false">
                   <div class="img-div">
                     <img
+                      [width]="200"
+                      [height]="200"
                       draggable="false"
                       class="component-view"
                       alt="{{ entity.id }}"
                       [src]="entity.image"
                     />
                   </div>
-                </td>
-              </tr>
-              <tr role="tabpanel" [ngClass]="{ hide3d: hideWebGlViewer }">
-                <td [ngClass]="{ hide3d: hideWebGlViewer }">
+                </div>
+              </div>
+              <div role="tabpanel" [ngClass]="{ hide3d: hideWebGlViewer }">
+                <div [ngClass]="{ hide3d: hideWebGlViewer }">
                   <div
                     id="webgl-viewer-comp"
                     class="component-view"
                     [ngClass]="{ hide3d: hideWebGlViewer }"
                     #viewerParent
                   ></div>
-                </td>
-              </tr>
-            </table>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
         <dx-scroll-view
