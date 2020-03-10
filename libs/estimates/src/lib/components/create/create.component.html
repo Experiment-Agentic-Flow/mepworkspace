@@ -29,18 +29,16 @@
 </div>
 
 <dx-popup
-  [width]="400"
-  [height]="664"
-  [showTitle]="true"
-  title="Create Estimate"
-  [dragEnabled]="true"
-  [closeOnOutsideClick]="false"
-  [visible]="isEstimatePopupVisible$ | async"
-  id="popupCreateEstimate"
-  [showCloseButton]="false"
-  [resizeEnabled]="true"
-  [shading]="false"
->
+[width]="400" 
+[height]="'fit-content'" 
+[showTitle]="true" 
+title="{{'estimates.createEstimate' | transloco}}" 
+[dragEnabled]="false"
+[closeOnOutsideClick]="false" 
+[visible]="isEstimatePopupVisible$ | async" 
+id="popupCreateEstimate" 
+[showCloseButton]="false">
+
   <div id="createEstimateContent" *dxTemplate="let data of 'content'">
     <dx-scroll-view [useNative]="false">
       <mep-newestimate
