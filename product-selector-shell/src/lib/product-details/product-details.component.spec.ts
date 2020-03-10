@@ -312,7 +312,7 @@ describe('ProductDetailsComponent', () => {
         });
         spyOn(component as any, 'loadWebGlViewer');
         spyOn(component as any, 'unloadWebGlViewer');
-        spyOn(component as any, 'viewImage');
+        spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
         component.tabs[component.index3D].disabled = tab3DStatus;
 
