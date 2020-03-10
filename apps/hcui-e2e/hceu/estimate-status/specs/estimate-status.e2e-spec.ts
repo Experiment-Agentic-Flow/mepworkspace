@@ -1,0 +1,68 @@
+import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
+import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
+import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
+import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
+import { browser } from 'protractor';
+
+describe('Verify Estimate Status for UK specific user', () => {
+  const estimateName = generateUniqueName('UK Estimate Status');
+  const duplicateestimateName = generateUniqueName('UK Estimate Status')+"_dup";
+  const takeoffPage = new TakeoffPage();
+  const estimatesPage = new EstimatesPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
+
+  beforeAll(async (done) => {
+    await login();
+    await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await secondaryNavigationPage.clickEstimateLink(estimateName);
+    done();
+  });
+
+  it('Test 001 Ensure Estimate Status is displayed for UK user', async () => {
+    expect(await estimatesPage.isEstimateStatusDisplayed()).toBe(true);
+  });
+
+  it('Test 002 Ensure Estimate Status default Value for UK user', async () => {
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Draft");
+  });
+
+  it('Test 003 Ensure All Estimate Status options are displayed for UK user', async () => {
+    await estimatesPage.clickEstimateStatusOptions(estimateName);
+    expect(await estimatesPage.estimateStatusDraft.getText()).toContain("Draft");
+    expect(await estimatesPage.estimateStatusPending.getText()).toContain("Submitted");
+    expect(await estimatesPage.estimateStatusLost.getText()).toContain("Lost");
+    expect(await estimatesPage.estimateStatusWon.getText()).toContain("Won");
+  });
+
+  it('Test 004 Ensure UK user is able to Edit Estimate Status from default (draft) to Submitted', async () => {
+    await estimatesPage.setEstimateStatusOptions("Submitted");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Submitted");
+  });
+
+  it('Test 005 Ensure UK user is able to Edit Estimate Status from Submitted  to Lost', async () => {
+    await estimatesPage.clickEstimateStatusOptions(estimateName);
+    await estimatesPage.setEstimateStatusOptions("Lost");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
+  });
+
+  it('Test 006 Ensure UK user is able to Edit Estimate Status from Lost  to Won', async () => {
+    await estimatesPage.clickEstimateStatusOptions(estimateName);
+    await estimatesPage.setEstimateStatusOptions("Won");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Won");
+  });
+
+  it('Test 007 Ensure UK user is able to Edit Estimate Status from Won to Draft', async () => {
+    await estimatesPage.clickEstimateStatusOptions(estimateName);
+    await estimatesPage.setEstimateStatusOptions("Draft");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Draft");
+  });
+
+  afterAll(async (done) => {
+    await deleteEstimate(estimateName);
+    done();
+  });
+
+}); 
