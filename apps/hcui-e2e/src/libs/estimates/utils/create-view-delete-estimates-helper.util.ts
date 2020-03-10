@@ -41,7 +41,7 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
 
     const createEstimatePage = new CreateEstimatePopUpPage();
     await createEstimatePage.enterEstimateName(estimateName);
-
+    await createEstimatePage.enterEstimateId(estimateName);
     if (laborUnit !== EstimateLaborUnits.NoLaborUnitRequired) {
         await createEstimatePage.selectLaborUnit(laborUnit)
     }
