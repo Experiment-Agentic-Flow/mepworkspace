@@ -151,6 +151,7 @@ exports.config = {
         // './src/**/specs/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
         // './src/**/specs/spec12-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts'
         
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
