@@ -261,17 +261,18 @@ export class ProductDetailsComponent implements OnInit {
    * Loads web gl viewer
    */
   private loadWebGlViewer() {
-    if (this.entity.trimbimUrl !== this.unknown) {
-      if (this.viewerParent && this.viewerParent.nativeElement) {
-        // we take our trimbim file and load it into plugin
-        this.viewerParent.nativeElement.appendChild(this.viewer);
-      }
-      this.getGeometryAsFile(this.entity.trimbimUrl)
-        .pipe(take(1))
-        .subscribe(file => {
-          this.viewer.load(file, { fitToView: true });
-        });
+    if (this.entity.trimbimUrl === this.unknown) {
+      return;
     }
+    if (this.viewerParent && this.viewerParent.nativeElement) {
+      // we take our trimbim file and load it into plugin
+      this.viewerParent.nativeElement.appendChild(this.viewer);
+    }
+    this.getGeometryAsFile(this.entity.trimbimUrl)
+      .pipe(take(1))
+      .subscribe(file => {
+        this.viewer.load(file, { fitToView: true });
+      });
   }
 
   /**
