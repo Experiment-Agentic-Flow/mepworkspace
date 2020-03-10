@@ -1,11 +1,10 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
 import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { of } from 'rxjs';
 import * as _ from 'lodash';
-import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class PropertiesTableComponentMocks {
   private static get diameterList() {
@@ -284,7 +283,6 @@ export class PropertiesTableComponentMocks {
           ModelGeometryTrimBim: {
             fileName:
               '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
             permanentUrl:
@@ -314,7 +312,6 @@ export class PropertiesTableComponentMocks {
           ModelGeometryTrimBim: {
             fileName:
               'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
             permanentUrl:
@@ -734,7 +731,6 @@ export class PropertiesTableComponentMocks {
         description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'cbc06150-3e39-43f2-b3bf-bb90dacf8f26_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
         permanentUrl:
@@ -813,7 +809,6 @@ export class PropertiesTableComponentMocks {
         description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
         permanentUrl:
@@ -910,7 +905,6 @@ export class PropertiesTableComponentMocks {
         description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
         permanentUrl:
@@ -954,7 +948,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'e9974939-be09-4eac-a9d2-7c7c16e07c90_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim',
           permanentUrl:
@@ -1000,7 +993,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'd75a6747-d16f-4b79-ab0a-28d1ca9d1fad_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim',
           permanentUrl:
@@ -1047,7 +1039,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '45c608cb-29d1-4322-8901-4b69dc538b4b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim',
           permanentUrl:
@@ -1089,7 +1080,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'fd689278-756f-4ad1-b54e-fb915a3c5b7b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim',
           permanentUrl:
@@ -1136,7 +1126,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim',
           permanentUrl:
@@ -1179,7 +1168,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'd4ff3c35-d0f8-401e-9833-9020366c0d5f_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
           permanentUrl:
@@ -1225,7 +1213,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'aa60a0f5-379a-40b6-8beb-3b9f826a03f1_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
           permanentUrl:
@@ -1259,7 +1246,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '82929670-4e5d-407b-8e1f-adbaffed5552_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
           permanentUrl:
@@ -1305,7 +1291,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
           permanentUrl:
@@ -1351,7 +1336,6 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
           url:
             'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
           permanentUrl:
