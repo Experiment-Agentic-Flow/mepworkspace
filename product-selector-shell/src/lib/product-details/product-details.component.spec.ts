@@ -17,11 +17,22 @@ import {
 } from '../+state/ps-shell.reducer';
 import { Store } from '@ngrx/store';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
-import { of } from 'rxjs';
+import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
+import { HttpClient } from '@angular/common/http';
+import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
+import {
+  WebglViewerPlugin,
+  LoadOptions
+} from '@technology/webgl-viewer/dist/esnext/interfaces';
+import { of } from 'rxjs/internal/observable/of';
+import { using } from 'jasmine-test-cases';
+import { ElementRef } from '@angular/core';
+import { cold, hot } from 'jasmine-marbles';
 
 const mockedState = {
   Error: {
-    error: null
+    error: null,
+    warning: null
   },
   Filters: {
     categories: [],
@@ -114,7 +125,12 @@ describe('ProductDetailsComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        }
+        },
+        {
+          provide: 'msdsApiUrl',
+          useValue: ''
+        },
+        DataAccessMsdsService
       ]
     }).compileComponents();
     store = TestBed.get<
@@ -150,7 +166,7 @@ describe('ProductDetailsComponent', () => {
     expect(component.showImage).toBe(true);
   });
 
-  it('ngOnInit', () => {
+  it('onComponentCreate', () => {
     expect(component.entity).toBe(null);
     expect(component.tabs[component.index3D].disabled).toBe(false);
     expect(component.selectedIndex).toEqual(component.index3D);
@@ -163,16 +179,159 @@ describe('ProductDetailsComponent', () => {
     expect(component.defaultIndex).toEqual(component.index3D);
   });
 
-  it('tabPanelSectionChanged when 3D tab is disabled', () => {
+  it('tabPanelSectionChanged when 3D tab is disabled - selected tab 3D', () => {
+    component.selectedIndex = component.index3D;
+    component.tabs[1].disabled = false;
+    spyOn(component, 'view3D');
+    component.hideWebGlViewer = true;
+
     component.tabPanelSectionChanged();
+
     expect(component.defaultIndex).toEqual(component.index3D);
+    expect(component.view3D).toHaveBeenCalledTimes(1);
+    expect(component.hideWebGlViewer).toBe(false);
   });
 
-  it('Test if selected product does not have trimbim url', () => {
-    spyOn((component as any).productsStore, 'pipe').and.returnValue(
-      of(product)
-    );
-    component.ngOnInit();
-    expect(component.tabs[1].disabled).toBe(true);
+  it('tabPanelSectionChanged when 3D tab is disabled - selected tab image', () => {
+    component.selectedIndex = component.indexImage;
+    component.tabs[1].disabled = false;
+    spyOn(component, 'viewImage');
+    component.hideWebGlViewer = false;
+
+    component.tabPanelSectionChanged();
+
+    expect(component.defaultIndex).toEqual(component.indexImage);
+    expect(component.viewImage).toHaveBeenCalledTimes(1);
+    expect(component.hideWebGlViewer).toBe(true);
   });
+
+  it('geoViewerBlob', () => {
+    spyOn((component as any).httpClient, 'get').and.returnValue(
+      hot('a', { a: 'returnValue' })
+    );
+    expect((component as any).geoViewerBlob('url')).toBeObservable(
+      cold('a', { a: 'returnValue' })
+    );
+  });
+
+  it('getGeometryAsFile', () => {
+    spyOn(component as any, 'geoViewerBlob').and.returnValue(
+      hot('a', { a: new Blob() })
+    );
+    expect((component as any).getGeometryAsFile('url')).toBeObservable(
+      cold('a', { a: new File([new Blob()], component.trimBimName) })
+    );
+    expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
+  });
+
+  it('unloadWebGlViewer - valid viewerParent', () => {
+    component.viewer = { unload() {} } as any;
+    spyOn(component.viewer, 'unload').and.returnValue(
+      new Promise((resolve, reject) => {
+        resolve();
+        reject();
+      })
+    );
+    const element = document.createElement('div');
+    element.appendChild(document.createElement('div'));
+    component.viewerParent = new ElementRef(element);
+    (component as any).unloadWebGlViewer();
+    expect(component.viewer.unload).toHaveBeenCalledTimes(1);
+  });
+
+  using
+    .cases(['unknown', 0], ['validUrl', 1])
+    .it('loadWebGlViewer', (trimbimUrl, loadHaveBeenCalledTimes) => {
+      component.viewerParent = new ElementRef(document.createElement('div'));
+      spyOn(component.viewerParent.nativeElement, 'appendChild');
+      spyOn(component as any, 'getGeometryAsFile').and.returnValue(
+        hot('a', { a: new File([], 'filename') })
+      );
+      component.viewer = {
+        // tslint:disable-next-line: variable-name
+        load(_file: File, _settings: LoadOptions): Promise<never> {
+          return null;
+        }
+      } as any;
+      component.entity = product;
+      component.entity.trimbimUrl = trimbimUrl;
+      spyOn(component.viewer, 'load').and.returnValue(
+        new Promise((resolve, reject) => {
+          resolve();
+          reject();
+        })
+      );
+
+      (component as any).loadWebGlViewer();
+      expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(
+        loadHaveBeenCalledTimes
+      );
+      // TODO: altough in coverage we see that method is called, the spy doesn't work
+      // expect(component.viewer.load).toHaveBeenCalledTimes(
+      //   loadHaveBeenCalledTimes
+      // );
+    });
+  using
+    .cases(
+      [null, 0, 0, false, 1, 0, 0, 1, false, 0],
+      [null, 1, 1, false, 0, 1, 0, 1, false, 1],
+      [{ ...product, trimbimUrl: 'unknown' }, 0, 0, false, 1, 0, 0, 0, true, 0],
+      [
+        { ...product, trimbimUrl: 'validUrl' },
+        0,
+        0,
+        true,
+        1,
+        0,
+        1,
+        1,
+        false,
+        0
+      ],
+      [{ ...product, trimbimUrl: 'validUrl' }, 1, 0, true, 0, 1, 1, 1, false, 1]
+    )
+    .it(
+      'setEntityAnSelectTab',
+      (
+        entity,
+        selectedIndex,
+        defaultIndex,
+        tab3DStatus,
+        viewImageCalledTimes,
+        view3DCalledTimes,
+        loadWebGlCalledTimes,
+        unloadWebGlCalledTimes,
+        tab3DExpectedStatus,
+        expectedSelectedindex
+      ) => {
+        component.selectedIndex = selectedIndex;
+        component.defaultIndex = defaultIndex;
+        store.setState({
+          ...mockedState,
+          Products: { ...mockedState.Products, selectedProduct: entity }
+        });
+        spyOn(component as any, 'loadWebGlViewer');
+        spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component, 'viewImage');
+        spyOn(component, 'view3D');
+        component.tabs[component.index3D].disabled = tab3DStatus;
+
+        (component as any).setEntityAndSelectTab();
+
+        expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
+        expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
+        setTimeout(() => {
+          expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(
+            loadWebGlCalledTimes
+          );
+          expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(
+            unloadWebGlCalledTimes
+          );
+        }, 100);
+        expect(component.tabs[component.index3D].disabled).toBe(
+          tab3DExpectedStatus
+        );
+        expect(component.selectedIndex).toBe(expectedSelectedindex);
+      }
+    );
 });
