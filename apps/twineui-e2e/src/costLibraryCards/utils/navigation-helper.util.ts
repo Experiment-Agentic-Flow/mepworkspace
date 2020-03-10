@@ -6,7 +6,7 @@ const itemsPage = new ItemsPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
 
 export class NavigateToCLUtil {
-  static timeout = 60000;
+  static timeout = 120000;
 
   public async navigateToNewlyCreatedCostLibrary(): Promise<void> {
     let libraryName = await costLibraryCardsPage.costLibraryCardNames.last().getText();
