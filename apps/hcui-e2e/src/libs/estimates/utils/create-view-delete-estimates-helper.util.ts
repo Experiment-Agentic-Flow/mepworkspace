@@ -72,15 +72,13 @@ export async function openDuplicateEstimate(estimateName) {
     await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
 }
 
-/*export async function duplicateEstimate(estimateName) {
-    const estimatesPage = new EstimatesPage();
+export async function duplicateEstimate(estimateName) {
     const createEstimatePage = new CreateEstimatePopUpPage();
 
     await createEstimatePage.enterEstimateName(estimateName);
-    await estimatesPage.clickEstimateMenuLink(estimateName);
-    await estimatesPage.getDuplicateEstimateButtonElement(estimateName).click();
-    await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
-} */
+    await createEstimatePage.enterEstimateId(estimateName);
+    await createEstimatePage.duplicateEstimateButton.click();
+    await browserWaitUntilInvisibilityOf(createEstimatePage.createEstimatePopup, 120000);} 
 
 export async function deleteAllEstimates() {
     const isWaitForAngularEnabled = await browser.waitForAngularEnabled();

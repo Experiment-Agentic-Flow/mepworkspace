@@ -1,16 +1,13 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, deleteEstimate, openDuplicateEstimate, duplicateEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
-import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
-import { browser } from 'protractor';
 
 describe('Verify Estimate Status for UK specific user', () => {
   const estimateName = generateUniqueName('UK Estimate Status');
   const duplicateestimateName = generateUniqueName('UK Estimate Status')+"_dup";
-  const takeoffPage = new TakeoffPage();
   const estimatesPage = new EstimatesPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
@@ -58,6 +55,25 @@ describe('Verify Estimate Status for UK specific user', () => {
     await estimatesPage.clickEstimateStatusOptions(estimateName);
     await estimatesPage.setEstimateStatusOptions("Draft");
     expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Draft");
+  });
+
+  it('Test 008 Ensure UK user is able to Duplicate Estimate with Statuses as same (i.e) Draft to Draft', async () => {
+    await openDuplicateEstimate(estimateName);
+    await duplicateEstimate(duplicateestimateName);
+    await secondaryNavigationPage.clickEstimateLink(duplicateestimateName);
+    expect(await estimatesPage.getEstimateStatusValue(duplicateestimateName)).toContain("Draft");
+    await deleteEstimate(duplicateestimateName);
+  });
+
+  it('Test 009 Ensure UK user is able to Duplicate Estimate with Statuses as different (i.e) Lost to Draft', async () => {
+    await estimatesPage.clickEstimateStatusOptions(estimateName);
+    await estimatesPage.setEstimateStatusOptions("Lost");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
+    await openDuplicateEstimate(estimateName);
+    await duplicateEstimate(duplicateestimateName);
+    await secondaryNavigationPage.clickEstimateLink(duplicateestimateName);
+    expect(await estimatesPage.getEstimateStatusValue(duplicateestimateName)).toContain("Draft");
+    await deleteEstimate(duplicateestimateName);
   });
 
   afterAll(async (done) => {
