@@ -5,7 +5,7 @@
     <div class="row align-items-center p-2 text-center" style="min-height:52px;"
       [style.border-left]="unit?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
       <div class="col-auto" style="width:40px;">
-        <i [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
+        <i id="unit-expand-collapse-icon" [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
           (keyup)="onKeyupExpandOrCollapse($event)" (keypress)="onKeypressExpandOrCollapse($event)"
           (click)="toggleExpandUnit()" tabindex="0" (focus)="onUnitRowFocus($event)" #unitRowExpandCollapse
           style="cursor: pointer; font-size: 24px;"></i>
