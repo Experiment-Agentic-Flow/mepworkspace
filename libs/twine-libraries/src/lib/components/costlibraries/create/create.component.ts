@@ -58,7 +58,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
   public focusHelper = new FocusHelper();
-  hasCostCenterError: boolean = false;
+  hasCostCenterError: boolean = false;  
   private Id: number;
 
   nomenclature = {
