@@ -11,6 +11,10 @@ interface Estimates {
   estimateList: { name: string, region: string }[]
 }
 
+interface Licenses {
+  featureData: { TruEst_UKLicense: string, TruEst_MCAA_Labor: string }[]
+}
+
 export class CompanySettings {
   region: string;
   tenant: string;
@@ -63,5 +67,23 @@ export async function getEstimateRegion(estimateName: string): Promise<string> {
     return estimate.name === estimateName;
   })
   return requiredEstimate.region;
+}
+
+export async function getLicenseInfo(): Promise<Licenses> {
+  const licenses = await <string><any>browser.executeScript('return window.localStorage.getItem(\'license\');');
+  const licensesModel = <Licenses>JSON.parse(licenses);
+  return licensesModel;
+}
+
+export async function getUKLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_UKLicense;
+}
+
+export async function getMcaaLicenseFlag(): Promise<boolean> {
+  const licensesInfo = await this.getLicenseInfo();
+  const requiredFlag = licensesInfo.featureData;
+  return requiredFlag.TruEst_MCAA_Labor;
 }
 
