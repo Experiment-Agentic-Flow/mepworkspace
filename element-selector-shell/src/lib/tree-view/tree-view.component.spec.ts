@@ -254,7 +254,7 @@ describe('TreeViewComponent', () => {
         // try to select with no matching productLines
         [
           TreeViewComponentMocks.searchValueNoMatch,
-          TreeViewComponentMocks.searchValueNoMatchExpected
+          TreeViewComponentMocks.searchValueNoMatchOrFocusExpected
         ]
       )
       .it('test if selection is made', (input, expectedResult) => {
