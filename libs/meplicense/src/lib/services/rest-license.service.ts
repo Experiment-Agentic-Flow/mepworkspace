@@ -13,24 +13,20 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
   providedIn: 'root'
 })
 export class RestLicenseService {
-  public honeycombsku: string;
+
   public trialProductSku: string;
   public queryString: string;
 
   constructor(@Inject(MepLicenseConfigService) private env: MepLicenseConfig, private httpClient: HttpClient) {
-    this.honeycombsku = this.env.productSKU;
-    this.trialProductSku = this.env.trialproductSKU;
 
-    const truEstSkus = {
-      sku: this.env.productSKU,
-      trialSku: this.env.trialproductSKU
-    };
-    const trimMetSkus = {
-      sku: this.env.trimMetProductSKU,
-      trialSku: this.env.trimMetTrialProductSKU
+    this.trialProductSku = this.env.trialproductSKUs[0];
+
+    const skus = {
+      skus: this.env.productSKUs,
+      trialSkus: this.env.trialproductSKUs
     };
 
-    this.queryString = this.buildQuery(truEstSkus) + '&' + this.buildQuery(trimMetSkus);
+    this.queryString = this.buildQuery(skus.skus, "sku") + '&' + this.buildQuery(skus.trialSkus, "trialSku");
   }
 
   getCustomers(): Observable<Customer[]> {
@@ -72,11 +68,11 @@ export class RestLicenseService {
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload);
   }
 
-  buildQuery(skuList: any) {
+  buildQuery(skuList: any, paramName: string ) {
     var parameters = [];
     for (var property in skuList) {
       if (skuList.hasOwnProperty(property)) {
-        parameters.push(encodeURI(property + '=' + skuList[property]));
+        parameters.push(encodeURI(paramName + '=' + skuList[property]));
       }
     }
     return parameters.join('&');
