@@ -16,7 +16,7 @@ export class EditingCostTypeRow {
   pendingDelete: boolean = false;
   pendingRestore: boolean = false;
   originalCostTypeTemplate: CostTypeDto;
-  costTypeTemplate: CostTypeDto;
+  costTypeTemplate: CostTypeDto;   
 
   get name(): string {
     if (this.nameLogic.hasValue) {

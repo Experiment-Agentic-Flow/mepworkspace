@@ -183,7 +183,7 @@ describe('CostTypeRowComponent', () => {
     component.costTypesTemplates = [];
     component.costTypesTemplates = CostTypeTemplates.getTemplates();
     // TODO: transloco
-    var moreMenuItems = new DropdownItem('duplicate');
+    var moreMenuItems = new DropdownItem('duplicate');  
     moreMenuItems.key = MoreKeys.Duplicate;
 
     fixture.detectChanges();
@@ -349,7 +349,7 @@ describe('CostTypeRowComponent', () => {
     expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
-  it('applyChanges - Update CT', () => {
+  it('applyChanges - Update CT', () => {  
     component.allCostTypes = allCostTypes;
     const facadeStub = TestBed.get(CosttypesFacade);
     component.costType.nameLogic.value = 'test';
