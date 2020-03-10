@@ -6,7 +6,7 @@ import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-es
 import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
 import { EstimateGridPage } from "../pages/estimate-grid.page";
 import { browser, protractor } from "protractor";
-import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
+import { EstimateGridGlobals } from "../../globals/estimate-grid-globals"; 
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const createNewLibraryUtil = new CreateNewLibraryUtil();
