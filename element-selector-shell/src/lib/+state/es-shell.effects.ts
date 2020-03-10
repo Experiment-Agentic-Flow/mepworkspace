@@ -9,9 +9,9 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as actions from '../+state/es-shell.actions';
 import {
   categories,
-  pipeCategories
+  pipeCategories,
+  UtilsService
 } from '@contentselectorworkspacenew/es/util';
-import { UtilsService } from '@contentselectorworkspacenew/es/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
