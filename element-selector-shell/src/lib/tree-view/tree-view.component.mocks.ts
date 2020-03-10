@@ -102,14 +102,6 @@ export class TreeViewComponentMocks {
     };
   }
 
-  static get noSearchValueFocusExpected() {
-    return {
-      selectLastCall: 0,
-      selectedId: undefined,
-      selectItemCall: 0
-    };
-  }
-
   static get searchValueOneResult() {
     return {
       searchValue: 'test',
@@ -160,7 +152,7 @@ export class TreeViewComponentMocks {
     };
   }
 
-  static get searchValueNoMatchExpected() {
+  static get searchValueNoMatchOrFocusExpected() {
     return {
       selectLastCall: 0,
       selectedId: undefined,
@@ -1007,7 +999,7 @@ export class TreeViewComponentMocks {
   ) as Element;
 
   static get getCollectionMock() {
-    const collectionMock: HTMLCollectionOf<Element> = {
+    return {
       ...[
         {
           ...TreeViewComponentMocks.elementMock,
@@ -1024,6 +1016,5 @@ export class TreeViewComponentMocks {
       },
       length: 1
     };
-    return collectionMock;
   }
 }

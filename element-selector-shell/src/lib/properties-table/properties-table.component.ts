@@ -65,7 +65,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   readonly diameter = 'Diameter';
 
   constructor(
-    private storeSelectableProperties: Store<
+    private readonly storeSelectableProperties: Store<
       fromESState.SelectablePropertiesState
     >,
     private readonly filterStore: Store<fromESState.FiltersState>,
