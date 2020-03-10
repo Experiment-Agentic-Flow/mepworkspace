@@ -114,7 +114,7 @@ describe(CreateComponent.name, () => {
     expect(component.name.errorCode).toBeFalsy();
   });
 
-  it("should not create cost library w/o name", () => {
+  it("should not create cost library w/o name", () => {  
     component.name.value = "";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeTruthy();
