@@ -130,8 +130,6 @@ describe('ProductDetailsComponent', () => {
           provide: 'msdsApiUrl',
           useValue: ''
         },
-        // {provide: WebglViewer,
-        // useClass: MockWebGlViewer},
         DataAccessMsdsService
       ]
     }).compileComponents();
@@ -237,7 +235,7 @@ describe('ProductDetailsComponent', () => {
     const element = document.createElement('div');
     element.appendChild(document.createElement('div'));
     component.viewerParent = new ElementRef(element);
-    component.unloadWebGlViewer();
+    (component as any).unloadWebGlViewer();
     expect(component.viewer.unload).toHaveBeenCalledTimes(1);
   });
 
@@ -264,7 +262,7 @@ describe('ProductDetailsComponent', () => {
         })
       );
 
-      component.loadWebGlViewer();
+      (component as any).loadWebGlViewer();
       expect((component as any).getGeometryAsFile).toHaveBeenCalledTimes(
         loadHaveBeenCalledTimes
       );
@@ -312,9 +310,9 @@ describe('ProductDetailsComponent', () => {
           ...mockedState,
           Products: { ...mockedState.Products, selectedProduct: entity }
         });
-        spyOn(component, 'loadWebGlViewer');
-        spyOn(component, 'unloadWebGlViewer');
-        spyOn(component, 'viewImage');
+        spyOn(component as any, 'loadWebGlViewer');
+        spyOn(component as any, 'unloadWebGlViewer');
+        spyOn(component as any, 'viewImage');
         spyOn(component, 'view3D');
         component.tabs[component.index3D].disabled = tab3DStatus;
 
@@ -323,10 +321,10 @@ describe('ProductDetailsComponent', () => {
         expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
         expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
         setTimeout(() => {
-          expect(component.loadWebGlViewer).toHaveBeenCalledTimes(
+          expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(
             loadWebGlCalledTimes
           );
-          expect(component.unloadWebGlViewer).toHaveBeenCalledTimes(
+          expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(
             unloadWebGlCalledTimes
           );
         }, 100);
