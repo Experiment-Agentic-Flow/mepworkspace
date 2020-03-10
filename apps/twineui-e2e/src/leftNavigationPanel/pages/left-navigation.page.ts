@@ -17,6 +17,7 @@ export class LeftNavigationPage {
   estimateLink = element(by.id("left-nav-menu-item-estimate"));
 
   public async selectCostLibrariesFromLeftNav() {
+    await browser.sleep(2000);
     await this.costLibrariesLink.click();
     await browserWaitUntilVisibilityOf(costLibraryCardsPage.addCostLibraryButton, LeftNavigationPage.timeout);
   };
