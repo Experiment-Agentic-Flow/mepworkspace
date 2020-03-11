@@ -16,7 +16,7 @@ export const environment = {
   picklistURI : "https://stg-services.trimbleplatform.ninja/estimates/picklist/v2",
   systemURI : "https://stg-services.trimbleplatform.ninja/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
-  takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs",
+  takeoffURI : "https://stg-services.trimbleplatform.ninja/takeoffs/v2/takeoff",
   toolsURI : "toolsuri-goes-here",
   settingsURI : "settingsuri-goes-here",
   drawingsURI : "https://stg-services.trimbleplatform.ninja/drawings",
