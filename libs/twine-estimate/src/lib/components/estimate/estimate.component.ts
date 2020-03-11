@@ -5,6 +5,7 @@ import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
 import { ActivatedRoute, ParamMap } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
+import { TakeOffItem } from "../add-estimate-item/add-estimate-item";
 import { switchMap, takeUntil, take } from "rxjs/operators";
 import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
 import { Subject } from "rxjs";
@@ -119,10 +120,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   hideEstimateAddItemPopup(event: any, type: string) {
     if (type === 'ok') {
-      let items: EstimateTakeOffItem[] = event as EstimateTakeOffItem[];
+      let items: TakeOffItem = event as TakeOffItem;
 
-      if (items && items.length > 0) {
-        let gridData = items.map(item => {
+      if (items) {
+        let gridData = items.TakeOffItems.map(item => {
           let estimateItem = new EstimateItem();
           estimateItem.CLItemId = item.id;
           estimateItem.ItemDescription = item.description;
