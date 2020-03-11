@@ -21,12 +21,8 @@ export class RestLicenseService {
 
     this.trialProductSku = this.env.trialproductSKUs[0];
 
-    const skus = {
-      skus: this.env.productSKUs,
-      trialSkus: this.env.trialproductSKUs
-    };
 
-    this.queryString = this.buildQuery(skus.skus, "sku") + '&' + this.buildQuery(skus.trialSkus, "trialSku");
+    this.queryString = this.buildQuery(this.env.productSKUs, "sku") + '&' + this.buildQuery(this.env.trialproductSKUs, "trialSku");
   }
 
   getCustomers(): Observable<Customer[]> {
@@ -68,7 +64,7 @@ export class RestLicenseService {
     return this.httpClient.post<any>(this.env.licenseURIv2 + '/license/createtrial', payload);
   }
 
-  buildQuery(skuList: any, paramName: string ) {
+  buildQuery(skuList: string[], paramName: string ) {
     var parameters = [];
     for (var property in skuList) {
       if (skuList.hasOwnProperty(property)) {
