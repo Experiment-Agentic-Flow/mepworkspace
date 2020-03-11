@@ -9,22 +9,24 @@ import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
 
 export class SpreadsheetCommandNames  {
     static get HideColumn(): string { return "HideColumn"; }
-    static get UnhideColumnLeft(): string { return "UnhideColumnLeft"; }
-    static get UnhideColumnRight(): string { return "UnhideColumnRight"; }
-    static get UnhideSelectedColumns(): string { return "UnhideSelectedColumns"; }
+    // static get UnhideColumnLeft(): string { return "UnhideColumnLeft"; }
+    // static get UnhideColumnRight(): string { return "UnhideColumnRight"; }
+    // static get UnhideSelectedColumns(): string { return "UnhideSelectedColumns"; }
     static get RemoveColumn(): string { return "RemoveColumn"; }
-    static get SetFrozenColumn(): string { return "SetFrozenColumn"; }
+    // static get SetFrozenColumn(): string { return "SetFrozenColumn"; }
     static get InsertColumnRight(): string { return "InsertColumnRight"; }
     static get InsertColumnLeft(): string { return "InsertColumnLeft"; }
     static get DeleteRow(): string { return "DeleteRow"; }
-    static get IncrementCell(): string { return "IncrementCell"; }
-    static get DecrementCell(): string { return "DecrementCell"; }
-    static get CutSelection(): string { return "CutSelection"; }
-    static get CopySelection(): string { return "CopySelection"; }
-    static get PasteSelection(): string { return "PasteSelection"; }
-    static get AddNewItem(): string { return "AddNewItem"; }
-    static get RefreshGrid(): string { return "RefreshGrid"; }
-    static get ShowTakeoffCalculator(): string { return "ShowTakeoffCalculator"; }
+    static get SortColumnAscending(): string { return "SortColumnA-Z"; }
+    static get SortColumnDecending(): string { return "SortColumnZ-A"; }
+    // static get IncrementCell(): string { return "IncrementCell"; }
+    // static get DecrementCell(): string { return "DecrementCell"; }
+    // static get CutSelection(): string { return "CutSelection"; }
+    // static get CopySelection(): string { return "CopySelection"; }
+    // static get PasteSelection(): string { return "PasteSelection"; }
+    // static get AddNewItem(): string { return "AddNewItem"; }
+    // static get RefreshGrid(): string { return "RefreshGrid"; }
+    // static get ShowTakeoffCalculator(): string { return "ShowTakeoffCalculator"; }
 }
 
 export class ContextMenuCommand extends UiCommand {
@@ -168,11 +170,13 @@ export class TwineContextMenu {
             SpreadsheetCommandNames.InsertColumnRight,
             SpreadsheetCommandNames.InsertColumnLeft,
             SpreadsheetCommandNames.HideColumn,
-            SpreadsheetCommandNames.UnhideColumnRight,
-            SpreadsheetCommandNames.UnhideColumnLeft,
-            SpreadsheetCommandNames.UnhideSelectedColumns,
+            SpreadsheetCommandNames.SortColumnAscending,
+            SpreadsheetCommandNames.SortColumnDecending,
+            // SpreadsheetCommandNames.UnhideColumnRight,
+            // SpreadsheetCommandNames.UnhideColumnLeft,
+            // SpreadsheetCommandNames.UnhideSelectedColumns,
             SpreadsheetCommandNames.RemoveColumn,
-            SpreadsheetCommandNames.SetFrozenColumn
+            // SpreadsheetCommandNames.SetFrozenColumn
         ];
 
         return menuCommands;
@@ -188,8 +192,8 @@ export class TwineContextMenu {
 
     getCellMenuCommands() {
         const menuCommands: Array<string> = [
-            SpreadsheetCommandNames.IncrementCell,
-            SpreadsheetCommandNames.DecrementCell
+            // SpreadsheetCommandNames.IncrementCell,
+            // SpreadsheetCommandNames.DecrementCell
         ];
 
         return menuCommands;

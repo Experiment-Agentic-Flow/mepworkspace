@@ -33,14 +33,14 @@
       <div id="wbs-code" class="col-4 pl-2 text-left" style="cursor: text;">
         <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowCode" #textCode [textInput]="wbs?.codeLogic"
           [id]="'wbs-code-' + wbs?.wbs?.id" bind-placeHolder="tl('codePlaceholder')" [disabled]="isDisabled"
-          [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [title]="wbs.code" [escapeKeyReverts]="true"
+          [maxLength]="wbsCodeMaxLength + 1" [isCssMedium]="true" [title]="wbs?.code" [escapeKeyReverts]="true"
           [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
           [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
         </text-input>
         <ng-template #nonSelectedRowCode>
           <div class="row">
             <div id="wbs-code-label" class="col text-truncate">
-              <span [id]="'wbs-code-' + wbs?.wbs?.id" class="wbs-row-label" [title]="wbs.code"> {{ wbs?.code }} </span>
+              <span [id]="'wbs-code-' + wbs?.wbs?.id" class="wbs-row-label"> {{ wbs?.code }} </span>
             </div>
           </div>
         </ng-template>
@@ -48,7 +48,7 @@
       <div id="wbs-description" class="col-6 pl-2 text-left" style="cursor: text;">
         <text-input *ngIf="wbs.isRowSelected; else nonSelectedRowDescription" #textDescription
           [textInput]="wbs?.nameLogic" [id]="'wbs-desc-' + wbs?.wbs?.id" bind-placeHolder="tl('descriptionPlaceholder')"
-          [disabled]="isDisabled" [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [title]="this.wbs.name"
+          [disabled]="isDisabled" [maxLength]="wbsDescriptionMaxLength + 1" [isCssMedium]="true" [title]="wbs?.name"
           [escapeKeyReverts]="true" [restoreFocusOnError]="false" [inheritBackground]="true" data-role="tagsinput"
           [simulateNextInputControlOnEnter]="false" [isBubbleErrorToolTip]="true">
         </text-input>
