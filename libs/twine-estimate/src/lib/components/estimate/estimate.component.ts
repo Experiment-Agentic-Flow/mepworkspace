@@ -15,6 +15,12 @@ import { TakeoffService } from "libs/twine-persist/src/lib/takeoff/services/take
 import { TakeoffDto } from "apps/twineui/src/app/dto/takeoff-dto";
 import * as $ from "jquery";
 import { FlexGrid, Row } from "wijmo/wijmo.grid";
+import { Menu } from "wijmo/wijmo.input";
+import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
+import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter";
+import { ViewState } from "./view/ViewState";
+import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo";
+import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
 // = Old TWINE's PageComponent
 @Component({
@@ -44,7 +50,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     private costtypefacade: CosttypesFacade,
-    private readonly takeoffService: TakeoffService) { }
+    private _viewState: ViewState,
+    private _commandRouter: CommandRouter,
+    private _commandInfo: CommandInfo,
+    private readonly takeoffService: TakeoffService) {
+    this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+  }
 
   ngOnInit() {
     this.route.paramMap.pipe(takeUntil(this.unsubscribe), switchMap((params: ParamMap) => {
@@ -105,8 +116,79 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     // }
   }
 
-  initialize() {
+  ngAfterViewInit(): void {
+    this.menu.createItems();
+  }
+
+  ///////////////////////////////// Context menu////////////////////////////////////////////
+  private menu: TwineContextMenu;
+
+  get menuItems(): Array<ContextMenuCommand> {
+    return this.menu.items;
+  }
+
+  menuInit(sender: Menu) {
+    this.menu.initialize(sender);
+  }
+
+  menuItemClicked(sender: Menu) {
+    console.log("menuItemClicked", sender.selectedItem.name)
+    this.menu.itemClicked(sender);
+  }
+
+  onMouseEnterColumnHeader(fieldName: string) {
+    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
+    col.hovering = true;
+  }
+
+  onMouseLeaveColumnHeader(fieldName: string) {
+    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
+    col.hovering = false;
+  }
+
+  isHovering(fieldName: string): boolean {
+    const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
+    return col.hovering;
+  }
+
+  onMoreClicked(event: MouseEvent) {
+    this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
+      bubbles: true,
+      cancelable: false,
+      view: window,
+      button: 2,
+      buttons: 0,
+      clientX: event.x,
+      clientY: event.y
+    }));
+  }
+
+  private _gridWrapper: FlexGridUpdatableWrapper;
+
+  initialize(flexGrid: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+
+
+    this._gridWrapper = new FlexGridUpdatableWrapper(
+      flexGrid
+      /*, this._selectionManager,
+      this._multiUserManager*/
+    );
+
+    this._viewState.initialize(this._gridWrapper);
+
+    this.menu.setupGrid(this._gridWrapper);
+  }
+
+  contextMenu(flexGrid: FlexGrid) {
+    this._gridWrapper = new FlexGridUpdatableWrapper(
+      flexGrid
+      /*, this._selectionManager,
+      this._multiUserManager*/
+    );
+
+    this._viewState.initialize(this._gridWrapper);
+    this.menu.setupGrid(this._gridWrapper);
   }
 
   showEstimateAddItemPopup() {
@@ -191,6 +273,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.binding = 'SerialNo';
     column.headerName = '';
     column.width = 2;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
 
@@ -199,16 +282,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     // TODO: Localization
     column.headerName = 'Item Description';
     column.width = 18;
+    column.hovering = false;
     column.headerTextAlign = 'left';
     column.cellTextAlign = 'left';
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('single');
-    column.footer.value = new EstimateItemColumnFooterValue('Totals', {'font-size': '18px', 'line-height': '24px'});
+    column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
 
     column = new EstimateItemColumn();
     column.binding = 'TakeoffQuantity';
     column.headerName = 'Takeoff Quantity';
     column.width = 10;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
     
@@ -216,6 +301,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.binding = 'Unit';
     column.headerName = 'Unit';
     column.width = 10;
+    column.hovering = false;
     columns.push(column);
     // TODO: Use estimate's
     column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
@@ -225,6 +311,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Labor Hours';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
 
@@ -233,6 +320,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Labor Total';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -241,6 +329,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Material Price';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
     
@@ -249,6 +338,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Material Total';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
@@ -328,6 +418,7 @@ export class EstimateItemColumn {
   cellTextAlign: string;
   readonly: boolean = true;
   footer: EstimateItemColumnFooter;
+  hovering: boolean;
 
   constructor() {
     this.headerTextAlign = 'center';
@@ -344,9 +435,9 @@ function uuidv4() {
 
 // TODO: Load/update and format values; may use estimate item or appropriate structure instead
 class EstimateItemColumnFooter {
-  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
+  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
 }
 
 class EstimateItemColumnFooterValue {
-  constructor(public text: string, public style?: object) {}
+  constructor(public text: string, public style?: object) { }
 }
