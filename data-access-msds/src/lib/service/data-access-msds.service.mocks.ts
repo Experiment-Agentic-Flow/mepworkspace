@@ -11,8 +11,8 @@ export class DataAccessMSDSServiceMocks {
   static mepSchemaComponentCollectionsBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list';
   static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
-  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
-  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
+  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.diameter1Description%3D%2225%22%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
+  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
   static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
   static productUrl = 'Component';
   static trimbleId = '29d5ed45-9243-47c3-9594-9e55661b7db0';
@@ -56,7 +56,7 @@ export class DataAccessMSDSServiceMocks {
       {
         ...this.testManufacturer,
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               provider: 'Generic'
             }
@@ -95,7 +95,7 @@ export class DataAccessMSDSServiceMocks {
       {
         ...this.testProductLine,
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               productLine: 'IMI Hydronic Engineering'
             }
@@ -143,7 +143,7 @@ export class DataAccessMSDSServiceMocks {
       {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-        'MEPInformation.data.category': 'BALLVALVE'
+        'mepInformation.data.category': 'BALLVALVE'
       }
     ];
   }
@@ -215,7 +215,7 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               module: 'Piping',
               productLine: 'Danfoss'
@@ -315,7 +315,7 @@ export class DataAccessMSDSServiceMocks {
 
   private static readonly testManufacturer = {
     attributeSets: {
-      MEPInformation: {
+      mepInformation: {
         data: {
           gln: '5790001082253',
           provider: 'Danfoss'
@@ -334,7 +334,7 @@ export class DataAccessMSDSServiceMocks {
 
   private static readonly testProductLine = {
     attributeSets: {
-      MEPInformation: {
+      mepInformation: {
         data: {
           module: 'Piping',
           productLine: 'Danfoss'
