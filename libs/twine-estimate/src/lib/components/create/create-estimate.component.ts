@@ -29,6 +29,7 @@ export class CreateEstimateComponent {
   unitLogic: TextInputLogic;
   unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
   unitEscapeKeyReverts: boolean = true;
+  creating: boolean = false;
 
   constructor(
     authFacade: AuthFacade,
@@ -115,6 +116,7 @@ export class CreateEstimateComponent {
   testing = false;
 
   onOk() {
+    this.creating = true;
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
@@ -122,6 +124,7 @@ export class CreateEstimateComponent {
     this.estimateService.add(createDto)
     .subscribe(
       data => {
+        this.creating = false;
         if (data) {
           if (!this.testing) {
             this.router.navigate([`/estimates/${data.id}`]);
@@ -131,7 +134,10 @@ export class CreateEstimateComponent {
           this.name.errorCode = 'estimateAlreadyExists';
         }
       },
-      error => console.log("Error adding estimate", error)
+      error => {
+        this.creating = false;
+        console.log("Error adding estimate", error);
+      }
     );
   }
 
