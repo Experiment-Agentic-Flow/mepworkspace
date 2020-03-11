@@ -157,5 +157,4 @@ export class ViewComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
 }
