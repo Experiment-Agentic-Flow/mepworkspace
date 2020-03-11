@@ -5,11 +5,14 @@ import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
 import { ActivatedRoute, ParamMap } from "@angular/router";
 import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
-import { switchMap, takeUntil } from "rxjs/operators";
+import { switchMap, takeUntil, take } from "rxjs/operators";
 import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
 import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
+import { TakeoffVM } from "apps/twineui/src/app/viewModel/takeoff-vm";
+import { TakeoffService } from "libs/twine-persist/src/lib/takeoff/services/takeoff.service";
+import { TakeoffDto } from "apps/twineui/src/app/dto/takeoff-dto";
 import * as $ from "jquery";
 import { FlexGrid, Row } from "wijmo/wijmo.grid";
 
@@ -28,8 +31,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   private unsubscribe = new Subject<void>();
   costTypes: EstimateCostType[] = [];
   estimateColumns: EstimateItemColumn[] = [];
-  estimateviews : string[] = ["All Details View"];
+  estimateviews: string[] = ["All Details View"];
   selctedEstimateView: string;
+  takeoffItems: TakeoffDto[];
+  takeoffLoading = false;
 
   @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
@@ -38,16 +43,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   constructor(private readonly estimateService: EstimateService,
     private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
-    private costtypefacade: CosttypesFacade) { }
+    private costtypefacade: CosttypesFacade,
+    private readonly takeoffService: TakeoffService) { }
 
   ngOnInit() {
-    this.route.paramMap.pipe(switchMap((params: ParamMap) =>
-      this.estimateService.getById(params.get('estimateId'))))
+    this.route.paramMap.pipe(takeUntil(this.unsubscribe), switchMap((params: ParamMap) => {
+      this.takeoffLoading = true;
+      return this.estimateService.getById(params.get('estimateId'));
+    }))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(data => {
         // TODO: Restore props from customPayload
         this.estimate = data;
         this.appconfigFacade.setNavMenuExpand(false);
+        this.getTakeoffItems()
       },
         error => console.log("Error getting estimate", error)
       );
@@ -61,18 +70,36 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.selctedEstimateView = this.estimateviews[0];
   }
 
+  getTakeoffItems() {
+    this.takeoffService.getById(this.estimate.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      this.data = [];
+      this.takeoffLoading = false;
+      if (result) {
+        this.takeoffItems = result.auditList;
+        if (this.takeoffItems) {
+          this.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(TakeoffVM.fromDto(item)));
+        }
+      }
+    }, error => {
+      console.log(error);
+      this.takeoffLoading = false;
+    })
+  }
+
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
   }
 
-  ngAfterViewChecked(){
+
+
+  ngAfterViewChecked() {
     // let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
 
-    // if(element && element.length > 0){
+    // if (element && element.length > 0) {
     //   let parentElement = element[0].parentElement;
 
-    //   if(parentElement){
+    //   if (parentElement) {
     //     parentElement.remove();
     //   }
     // }
@@ -97,6 +124,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (items && items.length > 0) {
         let gridData = items.map(item => {
           let estimateItem = new EstimateItem();
+          estimateItem.CLItemId = item.id;
           estimateItem.ItemDescription = item.description;
           estimateItem.Unit = item.takeOffUnit;
           estimateItem.TakeoffQuantity = 1;
@@ -122,11 +150,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
         });
 
         if (this.data && this.data.length > 0) {
-          this.data = [...this.data, ...gridData].map((item, index) => this.getSerialNo(item, index));
+          this.data = [...this.data, ...gridData]
         }
         else {
-          this.data = [...gridData].map((item, index) => this.getSerialNo(item, index));
+          this.data = [...gridData];
         }
+
+        gridData.forEach(item => {
+          this.takeoffService.add(item.toTakeOffVM(this.estimate.id).toDto())
+            .pipe(takeUntil(this.unsubscribe))
+            .subscribe(result => {
+              console.log(result);
+            }, error => {
+              console.error(error);
+            })
+        })
       }
     }
 
@@ -141,10 +179,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   }
 
-  getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
-    estimateItem.SerialNo = index + 1;
-    return estimateItem;
-  }
+  // getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
+  //   estimateItem.SerialNo = index + 1;
+  //   return estimateItem;
+  // }
 
   getEstimateColumns(): EstimateItemColumn[] {
     let columns: EstimateItemColumn[] = [];
@@ -217,7 +255,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 }
 
 export class EstimateItem {
-  SerialNo: number;
+  CLItemId: string;
   ItemDescription: string;
   TakeoffQuantity: number = 0;
   Unit: string;
@@ -228,6 +266,30 @@ export class EstimateItem {
   MaterialPrice: number = 0;
   get MaterialTotal(): number {
     return this.MaterialPrice * this.TakeoffQuantity
+  }
+
+  static fromTakeOffVM(vm: TakeoffVM): EstimateItem {
+    let estimateItem = new EstimateItem();
+    estimateItem.CLItemId = vm.clItemId;
+    estimateItem.ItemDescription = vm.clItemDescription;
+    estimateItem.LaborHours = vm.clItemLaborUnitCost;
+    estimateItem.Unit = vm.clItemUnit;
+    estimateItem.MaterialPrice = vm.clItemMaterialUnitCost;
+    estimateItem.TakeoffQuantity = vm.itemTakeoffQuantity;
+    return estimateItem;
+  }
+
+  toTakeOffVM(estimateId: string): TakeoffVM {
+    let vm = new TakeoffVM();
+    vm.groupId = estimateId;
+    vm.itemId = uuidv4();
+    vm.clItemId = this.CLItemId;
+    vm.clItemDescription = this.ItemDescription;
+    vm.clItemLaborUnitCost = this.LaborHours;
+    vm.clItemUnit = this.Unit;
+    vm.clItemMaterialUnitCost = this.MaterialPrice;
+    vm.itemTakeoffQuantity = this.TakeoffQuantity;
+    return vm;
   }
 
   // static randomData(index: number = 1): EstimateItem {
@@ -262,12 +324,20 @@ export class EstimateItemColumn {
   width: number;
   headerTextAlign: string;
   cellTextAlign: string;
+  readonly: boolean = true;
   footer: EstimateItemColumnFooter;
 
   constructor() {
     this.headerTextAlign = 'center';
     this.cellTextAlign = 'center';
   }
+}
+
+function uuidv4() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
 }
 
 // TODO: Load/update and format values; may use estimate item or appropriate structure instead
