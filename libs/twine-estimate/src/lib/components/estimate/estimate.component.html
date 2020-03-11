@@ -31,7 +31,7 @@
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [itemsSource]="data" (itemsSourceChanged)="itemsSourceChangedHandler()"
           (initialized)="initialize(flex)">
-          <wj-flex-grid-column *ngFor="let column of estimateColumns" [binding]="column?.binding"
+          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding"
             [header]="column.headerName" [width]="((column.width > 0) ? (column.width + '*') : '*')">
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
               <div class="row" [id]="'header' + column.binding">
@@ -45,7 +45,7 @@
               <div class="row" [id]="'cell' + column.binding">
                 <div [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
                   [ngStyle]="{'justify-content': column?.cellTextAlign === 'right'? 'flex-end':column?.cellTextAlign, 'text-align': column?.cellTextAlign}">
-                  {{ item ? item[column?.binding] : '' }}
+                  {{ column.binding==='SerialNo' ? cell.row.index + 1 : item ? item[column?.binding] : '' }}
                 </div>
               </div>
             </ng-template>
@@ -95,3 +95,4 @@
     </hcworkspace-bs-component-modal>
   </div>
 </div>
+<hcworkspace-spinner [loading]="takeoffLoading"></hcworkspace-spinner>
