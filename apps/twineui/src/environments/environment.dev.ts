@@ -12,7 +12,7 @@ export const environment = {
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
-  takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs",
+  takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff",
   toolsURI: "toolsuri-goes-here",
   settingsURI: "settingsuri-goes-here",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
