@@ -38,7 +38,7 @@
     </div>
     <div class="row col-8">
       <div id="convert-from-number" class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic"
+        <text-input #textConvertFrom [id]="'textConvertFrom' + unit?.unit?.id" [textInput]="unit?.sourceValueLogic" [title]="unit?.sourceValueLogic.value" 
           [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}" [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
@@ -49,14 +49,14 @@
         <div class="row">
           <div id="convert-from" class="col" style="height: 37px;padding-right: 24px;">
             <text-input #textConvertDisable [id]="'textConvertDisable' + unit?.unit?.id"
-              [textInput]="unit?.sourceUnitLogic" [isCssMedium]="true" [disabled]="true"
+              [textInput]="unit?.sourceUnitLogic" [title]="unit?.sourceUnitLogic.value"  [isCssMedium]="true" [disabled]="true"
               placeHolder="{{ 'units.unitPlaceHolder' | transloco }}" [restoreFocusOnError]="false">
             </text-input>
           </div>
         </div>
       </div>
       <div id="convert-to-number" class="col" style="height: 37px; margin-top: 21px;padding-right: 24px;">
-        <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic"
+        <text-input #textConvertTo [id]="'textConvertTo' + unit?.unit?.id" [textInput]="unit?.targetValueLogic" [title]="unit?.targetValueLogic.value"
           [isCssMedium]="true" placeHolder="{{tl('conversionPlaceHolder')}}"  [isBubbleErrorToolTip]="true"
           (editingComplete)="updateConversionValues()" [disabled]="isDisabled || unit?.unit?.isBaseUnit || unit?.isAssociatedWithOtherUnit"
           [restoreFocusOnError]="false" (keypress)="numericWithDecimalOnly($event)" [simulateNextInputControlOnEnter]="false">
