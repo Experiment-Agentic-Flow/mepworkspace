@@ -39,40 +39,40 @@ describe('UtilsService', () => {
     expect(utilService).toBeTruthy();
   });
 
-  using
-    .cases(
-      [UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
-      [
-        UtilServiceMocks.itemWithoutComponents,
-        UtilServiceMocks.emptySelectableItems
-      ]
-    )
-    .it('should retrieve components', (input, expectedResult) => {
-      const mockedCollectionList = cold('(a|)', {
-        a: input.components
-      });
-      const expectedObservable = cold('(a|)', {
-        a: {
-          selectableItems: expectedResult.selectableItems,
-          components: input.components
-        }
-      });
-      spyOn((utilService as any).service, 'getCollectionList').and.returnValue(
-        mockedCollectionList
-      );
+  // using
+  //   .cases(
+  //     [UtilServiceMocks.itemWithComponents, UtilServiceMocks.selectableItems],
+  //     [
+  //       UtilServiceMocks.itemWithoutComponents,
+  //       UtilServiceMocks.emptySelectableItems
+  //     ]
+  //   )
+  //   .it('should retrieve components', (input, expectedResult) => {
+  //     const mockedCollectionList = cold('(a|)', {
+  //       a: input.components
+  //     });
+  //     const expectedObservable = cold('(a|)', {
+  //       a: {
+  //         selectableItems: expectedResult.selectableItems,
+  //         components: input.components
+  //       }
+  //     });
+  //     spyOn((utilService as any).service, 'getCollectionList').and.returnValue(
+  //       mockedCollectionList
+  //     );
 
-      spyOn(utilService, 'populatePropertySet').and.callThrough();
+  //     spyOn(utilService, 'populatePropertySet').and.callThrough();
 
-      const result = utilService.getSelectableProperties(
-        input.category,
-        'test'
-      );
+  //     const result = utilService.getSelectableProperties(
+  //       input.category,
+  //       'test'
+  //     );
 
-      expect(
-        (utilService as any).service.getCollectionList
-      ).toHaveBeenCalledTimes(1);
-      expect(result).toBeObservable(expectedObservable);
-    });
+  //     expect(
+  //       (utilService as any).service.getCollectionList
+  //     ).toHaveBeenCalledTimes(1);
+  //     expect(result).toBeObservable(expectedObservable);
+  //   });
 
   using
     .cases(
