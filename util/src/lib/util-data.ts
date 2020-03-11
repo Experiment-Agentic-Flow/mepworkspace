@@ -48,19 +48,19 @@ export const categories: Map<string, Property[]> = new Map([
     'bend',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ]
   ],
@@ -69,19 +69,19 @@ export const categories: Map<string, Property[]> = new Map([
     'connection',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ]
   ],
@@ -95,14 +95,14 @@ export const categories: Map<string, Property[]> = new Map([
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ]
   ],
@@ -110,29 +110,29 @@ export const categories: Map<string, Property[]> = new Map([
     'doubletee',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       },
       {
-        propertyName: 'Diameter3Description',
+        propertyName: 'diameter3Description',
         translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter3'
+        sortingPropertyName: 'diameter3'
       },
       {
-        propertyName: 'Diameter4Description',
+        propertyName: 'diameter4Description',
         translationKey: secondBranchTranslateKey,
-        sortingPropertyName: 'Diameter4'
+        sortingPropertyName: 'diameter4'
       }
     ]
   ],
@@ -140,14 +140,14 @@ export const categories: Map<string, Property[]> = new Map([
     'endpiece',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       }
     ]
   ],
@@ -155,19 +155,19 @@ export const categories: Map<string, Property[]> = new Map([
     'reducer',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ]
   ],
@@ -175,19 +175,19 @@ export const categories: Map<string, Property[]> = new Map([
     'saddleroundround',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ]
   ],
@@ -195,24 +195,24 @@ export const categories: Map<string, Property[]> = new Map([
     'tee',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
         sortingPropertyName: 'Diameter2'
       },
       {
-        propertyName: 'Diameter3Description',
+        propertyName: 'diameter3Description',
         translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter3'
+        sortingPropertyName: 'diameter3'
       }
     ]
   ]
@@ -223,15 +223,15 @@ export const pipeCategories: Map<string, Property[]> = new Map([
     'flowpath',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1',
-        flexiblePropertyName: 'Diameter1Nominal'
+        sortingPropertyName: 'diameter1',
+        flexiblePropertyName: 'diameter1Nominal'
       }
     ]
   ]
