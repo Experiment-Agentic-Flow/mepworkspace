@@ -216,3 +216,24 @@ input {
 .wj-cell {
   padding: 7px;
 }
+
+.ctx-menu{
+  padding: 10px 0px;
+  min-width: 194;
+}
+
+.ctx-menu .wj-listbox-item {
+  padding: 4px 12px;
+  color: #363545;
+  font-family: "Open Sans";
+  font-size: 14px;
+  line-height: 19px;
+  height: 26.38px;
+  width: 194px;
+}
+
+.ctx-menu .wj-state-selected {
+  background-color: #CFE1EE;
+}
+
+
