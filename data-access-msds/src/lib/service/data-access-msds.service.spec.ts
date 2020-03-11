@@ -543,15 +543,15 @@ describe('DataAccessMsdsService', () => {
       }
     );
 
-  using
-    .cases(
-      [
-        DataAccessMSDSServiceMocks.diametersQueryResult,
-        DataAccessMSDSServiceMocks.returnedDiametersQueryResult
-      ],
-      [null, []]
-    )
-    .it('mapDiameters', (queryResult, expectedResult) => {
-      expect(expectedResult).toEqual(service.mapDiameters(queryResult));
-    });
+  // using
+  //   .cases(
+  //     [
+  //       DataAccessMSDSServiceMocks.diametersQueryResult,
+  //       DataAccessMSDSServiceMocks.returnedDiametersQueryResult
+  //     ],
+  //     [null, []]
+  //   )
+  //   .it('mapDiameters', (queryResult, expectedResult) => {
+  //     expect(expectedResult).toEqual(service.mapDiameters(queryResult));
+  //   });
 });
