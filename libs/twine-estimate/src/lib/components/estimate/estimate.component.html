@@ -29,7 +29,7 @@
     <div class="row" style="height: calc(100% - 106px);">
       <div class="col h-100">
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [itemsSource]="data" (itemsSourceChanged)="itemsSourceChangedHandler()"
+        <wj-flex-grid #flex class="grid" [itemsSource]="data" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
           (initialized)="initialize(flex)">
           <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding"
             [header]="column.headerName" [width]="((column.width > 0) ? (column.width + '*') : '*')">
@@ -83,7 +83,7 @@
       </div>
     </div>
 
-    <!-- Work in progress 
+    <!-- Work in progress
     <div class="row">
       <twine-spreadsheet [data]="data">Loading Spreadsheet...</twine-spreadsheet>
     </div>-->
