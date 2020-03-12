@@ -16,7 +16,7 @@ export const environment = {
   picklistURI : "https://services.trimbleplatform.com/estimates/picklist/v2",
   systemURI : "https://services.trimbleplatform.com/estimates/system/v2",
   honeycombProductSKU : "HON-LCC-PROD-D",
-  takeoffURI : "https://services.trimbleplatform.com/takeoffs",
+  takeoffURI : "https://services.trimbleplatform.com/takeoffs/v2/takeoff",
   toolsURI : "toolsuri-goes-here",
   settingsURI : "settingsuri-goes-here",
   drawingsURI : "https://services.trimbleplatform.com/drawings",
