@@ -12,7 +12,7 @@ export const environment = {
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
-  takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs",
+  takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff",
   toolsURI: "toolsuri-goes-here",
   settingsURI: "settingsuri-goes-here",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
@@ -31,8 +31,8 @@ export const environment = {
   loggerURI: "",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
 
-  productSKU: "SUB-TRUEST-12M",
-  trialproductSKU: "SOF-TRUEST-TRIAL",
+  productSKU: "Twine",
+  trialproductSKU: "Twine",
 
   authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
@@ -40,6 +40,7 @@ export const environment = {
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
+  ampURI: "https://ecom-stg.trimblepaas.com/account",
 
   costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
   unitURI: "https://dev-services.trimbleplatform.ninja/units",
@@ -48,6 +49,7 @@ export const environment = {
   logRocketProjectId: "bnggrb/twine-localhost",
   companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
+  contractManagementAppURI: "https://test.mep-jasper.com",
 
   useWijmo: true,
   wijmoLIC: "Trimble,trimbleplatform|dev-twine.trimbleplatform.ninja,189333918686117#B0ed8UThlUXFWT0dFZVpXW7lTexglTqZTS4RWS9MUWsdnN7QlSaNkep3USKJ6K7ZjNHlXQQlVbNVlR8JUTyonbnhnS5hnT4IUNvxEVvcVMTRTT9tmRQlkaGV6MnJkc6MGO7oWVUJGTkFTTjNEUT3EMyR4N7RDMv8Wa4lGcRpUTT3EZOFGVRtyb9RGaalHVOpUSBF5U7g7SjBXYTNzcFdTeN3kUmxmaVN7S7k5K9wGe0Rmcs3SOxQTdDJkSxgkRYF4Z6Ynb5dDVrYWVspGdDtSZ7hFW75keQNGVQtCZBRneFdXWkxER5N6UlxGaiJEcKt4a8p4bYt6VpN7Yi3ia5VlI0IyUiwiI5ADO7Y4MwEjI0ICSiwSOxEDN4IzM7kTM0IicfJye#4Xfd5nIzMEMCJiOiMkIsISZy36Qg2Wbql6ViojIOJyebpjIkJHUiwiI9ETOxUDMgMDMzADMyAjMiojI4J7QiwiIhpmbp9mLtJ7bmRXYsBXZsJWbpJHduUmbpdHdtYXZkxSby3mZ4FGbwVGbi5WayRnI0IyctRkIsISZsJWbpJHViojIh94QiwiI7ETM6gjN8ETOzMzM9gTMiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34zdIRUTm34ZSZnQ7FFe5IWO6pVVVFDeQJFShVDVBV5ZPlWcy2iS7ZmZw3SMu9Gbz54QwhVS85EewgHTi3WSqhjTz86VxhDOoNXNm3kb096a4oUa6YXefNdO"

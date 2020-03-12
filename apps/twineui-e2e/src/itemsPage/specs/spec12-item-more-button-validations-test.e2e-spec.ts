@@ -27,7 +27,7 @@ describe("More button validations", () => {
   });
 
   it("Test02 - Clicking on more button of a newly created item should display both delete and duplicate options", async () => {
-    await itemsPage.enterNewItemCode(generateUniqueName());
+    await itemsPage.enterNewItemCode(generateUniqueName(4));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     await browser.sleep(4000);
     expect(await itemsPage.getMoreMenuOptions(0)).toEqual(jsonItems.dropDownMenu.moreMenuItems);
