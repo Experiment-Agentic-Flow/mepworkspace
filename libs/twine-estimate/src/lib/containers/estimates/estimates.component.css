@@ -32,6 +32,11 @@
   border-bottom: solid 1px #d8d8d8;
 }
 
+.est-cell {
+  height: 100%;
+  line-height: 56px;
+}
+
 .flexRowContainer {
   display: flex;
   flex-flow: column;

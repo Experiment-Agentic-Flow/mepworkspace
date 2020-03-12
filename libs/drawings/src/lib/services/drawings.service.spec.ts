@@ -66,17 +66,17 @@ describe('DrawingService', () => {
       subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id').subscribe();
 
       httpTestingController.expectOne({ method: 'PUT', url: 'http://service/drawings/document' }, 'put document').flush({});
-      tick(1000);
+      tick(2000);
 
       const req = httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query')
       expect(req.request.body).toEqual({ convertId: 'convert-id', fileName: 'filename', userId: 'user-id' });
       expect(req.request.method).toBe('POST');
       req.flush({});
-      tick(1000);
+      tick(2000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 1').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(1000);
+      tick(2000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 2').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(1000)
+      tick(2000)
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 3').flush({ id: 'convert-id', completed: "2019-02-01T09:54:34.265Z", failed: false });
 
     })));
@@ -99,12 +99,12 @@ describe('DrawingService', () => {
       }));
 
       httpTestingController.expectOne({ method: 'PUT', url: 'http://service/drawings/document' }, 'put document').flush({});
-      tick(1000);
+      tick(2000);
 
       httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query').flush({});
-      tick(1000);
+      tick(2000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 1').flush({ id: 'convert-id', completed: null, failed: false });
-      tick(1000);
+      tick(2000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 2').flush({ id: 'convert-id', completed: null, failed: true });
 
     }));

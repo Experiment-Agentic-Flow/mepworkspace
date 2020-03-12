@@ -544,7 +544,7 @@ export class WbsItemRowComponent implements OnInit {
         }
       },
       error => {
-        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }
@@ -561,7 +561,7 @@ export class WbsItemRowComponent implements OnInit {
         this.deleteWbs();
       },
       error => {
-        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }
