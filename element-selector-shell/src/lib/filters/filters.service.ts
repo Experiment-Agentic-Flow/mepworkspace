@@ -61,7 +61,7 @@ export class FiltersService {
           {}
         );
 
-        rawCategories.map(categoryKey => {
+        rawCategories.forEach(categoryKey => {
           const category: FilterItem = {
             id: categoryKey,
             name: mergedLists[categoryKey]

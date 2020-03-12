@@ -13,6 +13,11 @@ import { MeasureUnit } from './measure-unit';
 import { SelectableItem } from './selectable-item';
 
 export class UtilServiceMocks {
+  private static readonly idDiam16RoundedCategory =
+    'cbc06150-3e39-43f2-b3bf-bb90dacf8f26';
+  private static readonly idDiam89RoundedCategory =
+    '46365c0c-9c48-49c4-a3d2-6db6165399a9';
+
   static get diameter1Description(): SelectableProperties {
     return {
       Diameter1Description: [
@@ -113,7 +118,7 @@ export class UtilServiceMocks {
   static get components() {
     return [
       {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+        id: UtilServiceMocks.idDiam16RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -126,7 +131,7 @@ export class UtilServiceMocks {
         }
       },
       {
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        id: UtilServiceMocks.idDiam89RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -165,7 +170,7 @@ export class UtilServiceMocks {
         }
       },
       {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+        id: UtilServiceMocks.idDiam16RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -178,7 +183,7 @@ export class UtilServiceMocks {
         }
       },
       {
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        id: UtilServiceMocks.idDiam89RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -191,7 +196,7 @@ export class UtilServiceMocks {
         }
       },
       {
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        id: UtilServiceMocks.idDiam89RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -204,7 +209,7 @@ export class UtilServiceMocks {
         }
       },
       {
-        id: '46365c0c-9c48-49c4-a3d2-6db6165399a9',
+        id: UtilServiceMocks.idDiam89RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: {
@@ -309,7 +314,7 @@ export class UtilServiceMocks {
     return {
       category: UtilServiceMocks.category,
       component: {
-        id: 'cbc06150-3e39-43f2-b3bf-bb90dacf8f26',
+        id: UtilServiceMocks.idDiam16RoundedCategory,
         attributeSets: {
           catalogArticle: {
             data: undefined

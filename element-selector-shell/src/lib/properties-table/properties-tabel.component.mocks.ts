@@ -1,13 +1,17 @@
-/*!
+/*
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
 import { MeasureUnit } from '@contentselectorworkspacenew/es/util';
 import { of } from 'rxjs';
 import * as _ from 'lodash';
-import { Value } from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class PropertiesTableComponentMocks {
+  private static readonly typeCrossDistributor = 'Cross Distributor F/F/F/F';
+  private static readonly typeCross = 'Cross F/F/F/F';
+  private static readonly valueBrassCoupling = 'Brass coupling';
+  private static readonly valuePPSUCoupling = 'PPSU coupling';
+
   private static get diameterList() {
     return [
       this.generateDiameter({ value: '12' }),
@@ -284,7 +288,6 @@ export class PropertiesTableComponentMocks {
           ModelGeometryTrimBim: {
             fileName:
               '46365c0c-9c48-49c4-a3d2-6db6165399a9_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/46365c0c-9c48-49c4-a3d2-6db6165399a9/ModelGeometryTrimBim',
             permanentUrl:
@@ -314,7 +317,6 @@ export class PropertiesTableComponentMocks {
           ModelGeometryTrimBim: {
             fileName:
               'e97a986e-9977-4c9c-806c-d36a1a949afe_ModelGeometryTrimBim.trb8',
-            mimeType: 'application/octet-stream',
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/e97a986e-9977-4c9c-806c-d36a1a949afe/ModelGeometryTrimBim',
             permanentUrl:
@@ -421,7 +423,9 @@ export class PropertiesTableComponentMocks {
     return [
       {
         property: 'Type',
-        selectedValue: this.generateType({ value: 'Cross Distributor F/F/F/F' })
+        selectedValue: this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        })
       },
       {
         property: 'Diameter2Description',
@@ -441,8 +445,10 @@ export class PropertiesTableComponentMocks {
   static get selectablePropertiesForFiltering() {
     return {
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F' })
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15 }),
@@ -472,8 +478,10 @@ export class PropertiesTableComponentMocks {
   static get expectedSelectablePropertiesForFiltering() {
     return {
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F' })
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -503,8 +511,10 @@ export class PropertiesTableComponentMocks {
   static get expectedSelectablePropertiesWithDisableElement() {
     return {
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F' })
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({ value: PropertiesTableComponentMocks.typeCross })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -538,8 +548,13 @@ export class PropertiesTableComponentMocks {
   static get selectablePropsForFilterColumns() {
     return {
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCross,
+          disabled: true
+        })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -569,8 +584,13 @@ export class PropertiesTableComponentMocks {
   static get selectablePropsForFilterColumns2() {
     return {
       Type: [
-        this.generateType({ value: 'Cross Distributor F/F/F/F' }),
-        this.generateType({ value: 'Cross F/F/F/F', disabled: true })
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCrossDistributor
+        }),
+        this.generateType({
+          value: PropertiesTableComponentMocks.typeCross,
+          disabled: true
+        })
       ],
       Diameter1Description: [
         this.generateDiameterWithSortingValue({ value: 15, disabled: true }),
@@ -730,11 +750,8 @@ export class PropertiesTableComponentMocks {
     },
     binaries: {
       ModelGeometryTrimBim: {
-        type: 'TrimBim geometry',
-        description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'cbc06150-3e39-43f2-b3bf-bb90dacf8f26_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/cbc06150-3e39-43f2-b3bf-bb90dacf8f26/ModelGeometryTrimBim',
         permanentUrl:
@@ -800,7 +817,7 @@ export class PropertiesTableComponentMocks {
           Runner: 0,
           Source: 0,
           Subcategory: 'STANDARD',
-          Type: 'Cross Distributor F/F/F/F',
+          Type: PropertiesTableComponentMocks.typeCrossDistributor,
           Language: 'EN-EN',
           ProductSeries: 'Cross Distributor',
           NormId: 0
@@ -809,11 +826,8 @@ export class PropertiesTableComponentMocks {
     },
     binaries: {
       ModelGeometryTrimBim: {
-        type: 'TrimBim geometry',
-        description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/f5c72e4a-7c7a-4f30-8eeb-34a48f72f17e/ModelGeometryTrimBim',
         permanentUrl:
@@ -897,7 +911,7 @@ export class PropertiesTableComponentMocks {
           Runner: 0,
           Source: 0,
           Subcategory: 'STANDARD',
-          Type: 'Cross Distributor F/F/F/F',
+          Type: PropertiesTableComponentMocks.typeCrossDistributor,
           Language: 'EN-EN',
           ProductSeries: 'Cross Distributor',
           NormId: 0
@@ -906,11 +920,8 @@ export class PropertiesTableComponentMocks {
     },
     binaries: {
       ModelGeometryTrimBim: {
-        type: 'TrimBim geometry',
-        description: 'TrimBim geometry generated with Stabiplan Content',
         fileName:
           'c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78_ModelGeometryTrimBim.trb8',
-        mimeType: 'application/octet-stream',
         url:
           'https://topaz-stg.mepdevops.com/v1.0/binaries/c04c2ea7-ff3c-4f75-8b66-a16fe1a79c78/ModelGeometryTrimBim',
         permanentUrl:
@@ -918,6 +929,27 @@ export class PropertiesTableComponentMocks {
       }
     }
   };
+
+  private static readonly doubleTee18And15TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim';
+
+  private static readonly doubleTee18And12TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim';
+
+  private static readonly doubleTee22nd12TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim';
+
+  private static readonly doubleTee15And15TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim';
+
+  private static readonly doubleTee22And15TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim';
+
+  private static readonly doubleTee28And15TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim';
+
+  private static readonly doubleTee15And12TrimBimUrl =
+    'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim';
 
   private static readonly doubleTeeList = [
     {
@@ -954,11 +986,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'e9974939-be09-4eac-a9d2-7c7c16e07c90_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/e9974939-be09-4eac-a9d2-7c7c16e07c90/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee18And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee18And15TrimBimUrl
         }
       }
     },
@@ -991,7 +1020,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 20,
             GTIN: '4021343334818',
             ManufacturerArtNo: '1241801812',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
             ProductSeries: 'FFFF'
           }
         }
@@ -1000,11 +1029,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'd75a6747-d16f-4b79-ab0a-28d1ca9d1fad_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d75a6747-d16f-4b79-ab0a-28d1ca9d1fad/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee18And12TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee18And12TrimBimUrl
         }
       }
     },
@@ -1038,7 +1064,7 @@ export class PropertiesTableComponentMocks {
             OuterDiameter1: 0,
             GTIN: '4021343334832',
             ManufacturerArtNo: '1241802212',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
             ProductSeries: 'FFFF'
           }
         }
@@ -1047,11 +1073,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '45c608cb-29d1-4322-8901-4b69dc538b4b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/45c608cb-29d1-4322-8901-4b69dc538b4b/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee22nd12TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee22nd12TrimBimUrl
         }
       }
     },
@@ -1089,11 +1112,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'fd689278-756f-4ad1-b54e-fb915a3c5b7b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/fd689278-756f-4ad1-b54e-fb915a3c5b7b/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee15And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee15And15TrimBimUrl
         }
       }
     },
@@ -1126,7 +1146,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 20,
             GTIN: '4021343334825',
             ManufacturerArtNo: '1241801815',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
 
             ProductSeries: 'FFFF'
           }
@@ -1136,11 +1156,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/2fb8e3ab-65fc-49ab-b9f7-6e3fef94e25b/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee18And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee18And15TrimBimUrl
         }
       }
     },
@@ -1171,7 +1188,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 24,
             GTIN: '4021343412448',
             ManufacturerArtNo: '1241812215.1',
-            Type: 'Cross Distributor F/F/F/F'
+            Type: PropertiesTableComponentMocks.typeCrossDistributor
           }
         }
       },
@@ -1179,11 +1196,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'd4ff3c35-d0f8-401e-9833-9020366c0d5f_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/d4ff3c35-d0f8-401e-9833-9020366c0d5f/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee22And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee22And15TrimBimUrl
         }
       }
     },
@@ -1216,7 +1230,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 18,
             GTIN: '4021343334795',
             ManufacturerArtNo: '12418015',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
             ProductSeries: 'FFFF'
           }
         }
@@ -1225,11 +1239,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'aa60a0f5-379a-40b6-8beb-3b9f826a03f1_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/aa60a0f5-379a-40b6-8beb-3b9f826a03f1/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee15And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee15And15TrimBimUrl
         }
       }
     },
@@ -1259,11 +1270,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '82929670-4e5d-407b-8e1f-adbaffed5552_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/82929670-4e5d-407b-8e1f-adbaffed5552/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee28And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee28And15TrimBimUrl
         }
       }
     },
@@ -1296,7 +1304,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 24,
             GTIN: '4021343334849',
             ManufacturerArtNo: '1241802215',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
             ProductSeries: 'FFFF'
           }
         }
@@ -1305,11 +1313,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             'a12c7bb1-33e5-4c7c-a37a-baeb1d800e85_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/a12c7bb1-33e5-4c7c-a37a-baeb1d800e85/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee22And15TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee22And15TrimBimUrl
         }
       }
     },
@@ -1342,7 +1347,7 @@ export class PropertiesTableComponentMocks {
             ExternalLength1: 18,
             GTIN: '4021343334801',
             ManufacturerArtNo: '1241801512',
-            Type: 'Cross F/F/F/F',
+            Type: PropertiesTableComponentMocks.typeCross,
             ProductSeries: 'FFFF'
           }
         }
@@ -1351,11 +1356,8 @@ export class PropertiesTableComponentMocks {
         ModelGeometryTrimBim: {
           fileName:
             '18b98f3f-5953-44fb-9acc-2f0236d64966_ModelGeometryTrimBim.trb8',
-          mimeType: 'application/octet-stream',
-          url:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim',
-          permanentUrl:
-            'https://topaz-stg.mepdevops.com/v1.0/binaries/18b98f3f-5953-44fb-9acc-2f0236d64966/ModelGeometryTrimBim'
+          url: PropertiesTableComponentMocks.doubleTee15And12TrimBimUrl,
+          permanentUrl: PropertiesTableComponentMocks.doubleTee15And12TrimBimUrl
         }
       }
     }
@@ -1365,19 +1367,19 @@ export class PropertiesTableComponentMocks {
   static readonly valuesForEditProperties = [
     {
       disabled: false,
-      displayValue: 'Brass coupling',
+      displayValue: PropertiesTableComponentMocks.valueBrassCoupling,
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: 'Brass coupling'
+      value: PropertiesTableComponentMocks.valueBrassCoupling
     },
     {
       disabled: false,
-      displayValue: 'PPSU coupling',
+      displayValue: PropertiesTableComponentMocks.valuePPSUCoupling,
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: 'PPSU coupling'
+      value: PropertiesTableComponentMocks.valuePPSUCoupling
     }
   ];
 
@@ -1392,11 +1394,11 @@ export class PropertiesTableComponentMocks {
     },
     {
       disabled: false,
-      displayValue: 'PPSU coupling',
+      displayValue: PropertiesTableComponentMocks.valuePPSUCoupling,
       measureUnit: 0,
       softSelected: false,
       sortingValue: undefined,
-      value: 'PPSU coupling'
+      value: PropertiesTableComponentMocks.valuePPSUCoupling
     }
   ];
 
@@ -1404,11 +1406,11 @@ export class PropertiesTableComponentMocks {
     Type: [
       {
         disabled: false,
-        displayValue: 'Brass coupling',
+        displayValue: PropertiesTableComponentMocks.valueBrassCoupling,
         measureUnit: 0,
         softSelected: false,
         sortingValue: undefined,
-        value: 'Brass coupling'
+        value: PropertiesTableComponentMocks.valueBrassCoupling
       }
     ]
   };

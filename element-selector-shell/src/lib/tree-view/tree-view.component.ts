@@ -17,9 +17,7 @@ import {
   eventType,
   focusedTreeNode,
   stateFocused,
-  treeViewNodeLeaf
-} from '@contentselectorworkspacenew/es/util';
-import {
+  treeViewNodeLeaf,
   keyCodes,
   keyEvent,
   textEditor,

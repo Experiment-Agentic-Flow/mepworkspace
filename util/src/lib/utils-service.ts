@@ -108,7 +108,7 @@ export class UtilsService {
           // one or both requests failed, edit component is invalid
           return null;
         }
-        let fittingsMap = new Map<string, Property[]>();
+        let fittingsMap: Map<string, Property[]>;
         // getting the right fittings map
         if (
           !UserConfig.Category ||
