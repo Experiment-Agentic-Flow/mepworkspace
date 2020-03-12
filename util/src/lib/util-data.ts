@@ -90,7 +90,7 @@ export const categories: Map<string, Property[]> = new Map([
     'coupling',
     [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
@@ -207,7 +207,7 @@ export const categories: Map<string, Property[]> = new Map([
       {
         propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       },
       {
         propertyName: 'diameter3Description',
