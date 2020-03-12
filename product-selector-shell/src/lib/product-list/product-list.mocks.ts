@@ -240,33 +240,33 @@ export class ProductListMocks {
           },
           catalogArticle: {
             data: {
-              ValveAngle: 45,
-              MaximumPressureDifference: 0,
-              MaximumMediumTemperature: 0,
-              MinimumMediumTemperature: 0,
-              PressureStage: 10,
-              Diameter1: 26.9,
-              Diameter1Description: '3/4' + inchesDataBaseExtension,
-              ArticleProviderName: 'IMI Hydronic Engineering',
-              GTIN: '7318793784001',
-              ManufacturerArtNo: '52 720-820',
-              ManufacturerUrl: 'http://www.imi-hydronic.com',
-              Type: 'Thermostatic regulating valve',
-              Specification: 'BPV',
-              ETIMArticleClass: 'EC011490',
-              Length1: 10,
-              Length2: NaN,
-              ExternalLength1: 25,
-              ExternalLength2: 35
+              valveAngle: 45,
+              maximumPressureDifference: 0,
+              maximumMediumTemperature: 0,
+              minimumMediumTemperature: 0,
+              pressureStage: 10,
+              diameter1: 26.9,
+              diameter1Description: '3/4' + inchesDataBaseExtension,
+              drticleProviderName: 'IMI Hydronic Engineering',
+              gtin: '7318793784001',
+              manufacturerArtNo: '52 720-820',
+              manufacturerUrl: 'http://www.imi-hydronic.com',
+              type: 'Thermostatic regulating valve',
+              specification: 'BPV',
+              etimArticleClass: 'EC011490',
+              length1: 10,
+              length2: NaN,
+              externalLength1: 25,
+              externalLength2: 35
             }
           }
         },
         binaries: {
-          ModelGeometryTrimBim: {
+          modelGeometryTrimBim: {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim'
           },
-          Icon: {
+          icon: {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon'
           }
@@ -290,29 +290,29 @@ export class ProductListMocks {
           },
           catalogArticle: {
             data: {
-              MaximumPressureDifference: 15,
-              MaximumMediumTemperature: 0,
-              MinimumMediumTemperature: 0,
-              PressureStage: 16,
-              Diameter1: 48.3,
-              Diameter1Description: '1 1/2' + inchesDataBaseExtension,
-              GTIN: '7318793623904',
-              ManufacturerArtNo: '52 265-040',
-              ManufacturerUrl:
+              maximumPressureDifference: 15,
+              maximumMediumTemperature: 0,
+              minimumMediumTemperature: 0,
+              pressureStage: 16,
+              diameter1: 48.3,
+              diameter1Description: '1 1/2' + inchesDataBaseExtension,
+              gtin: '7318793623904',
+              manufacturerArtNo: '52 265-040',
+              manufacturerUrl:
                 'https://www.imi-hydronic.com/sites/nl/nl-nl/producten/inregeling-regeling-en-motoren-(aandrijvingen)/drukverschilregelaars/drukverschilregelaars/Pages/default.aspx',
-              Type: 'Pressure regulator, Inside thread 20-80 kPa',
-              Specification: 'BPV2',
-              ETIMArticleClass: 'EC01190',
-              ControlType: 2,
-              Length1: 1,
-              Length2: 15,
-              ExternalLength1: 25,
-              ExternalLength2: 35
+              type: 'Pressure regulator, Inside thread 20-80 kPa',
+              specification: 'BPV2',
+              etimArticleClass: 'EC01190',
+              controlType: 2,
+              length1: 1,
+              length2: 15,
+              externalLength1: 25,
+              externalLength2: 35
             }
           }
         },
         binaries: {
-          ModelGeometryTrimBim: {
+          modelGeometryTrimBim: {
             url:
               'https://topaz-stg.mepdevops.com/v1.0/binaries/be57ec39-dfc1-47da-90bc-c2c16eb84116/ModelGeometryTrimBim'
           }
@@ -411,13 +411,13 @@ export class ProductListMocks {
       },
       catalogArticle: {
         data: {
-          Diameter1: 12,
-          Diameter1Description: '12',
-          GTIN: '4021343326127',
-          ManufacturerArtNo: '124002A12',
-          ManufacturerUrl:
+          diameter1: 12,
+          diameter1Description: '12',
+          gtin: '4021343326127',
+          manufacturerArtNo: '124002A12',
+          manufacturerUrl:
             'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-          Type: 'Pressure regulator, Inside thread 20-80 kPa'
+          type: 'Pressure regulator, Inside thread 20-80 kPa'
         }
       }
     }
