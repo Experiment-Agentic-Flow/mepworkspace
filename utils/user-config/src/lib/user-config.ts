@@ -6,8 +6,8 @@ import { Injectable } from '@angular/core';
 
 @Injectable()
 export class UserConfig {
-  private static stringEmpty = '';
-  private static categoryWPF = 'category';
+  private static readonly stringEmpty = '';
+  private static readonly categoryWPF = 'category';
   private static category = UserConfig.stringEmpty;
   private static editTrimbleId = UserConfig.stringEmpty;
   private static protractorTrimbleId = UserConfig.stringEmpty;
