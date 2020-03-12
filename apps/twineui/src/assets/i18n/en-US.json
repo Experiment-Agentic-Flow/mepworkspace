@@ -13,6 +13,7 @@
   "retry": "RETRY",
   "settings": "Settings",
   "filterIcon": "Filter",
+  "somethingWentWrong": "Something Went Wrong",
   "add": "ADD",
     "app": {
     "signOut": "Sign Out",

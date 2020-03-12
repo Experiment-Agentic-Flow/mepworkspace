@@ -24,13 +24,10 @@ describe("Add Estimate Item dialog persistance check", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
-    // await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    // await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing(jsonCommon.sampleCLAndWBSes.wbses[0]);
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
-    // await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
     await estimateGridPage.clickExpandCollapseIconWBSPane(4);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
     await estimateGridPage.getSelectedMinorCodeFromLeftPane();
