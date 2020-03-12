@@ -135,3 +135,13 @@ div.rotate {
     font-weight: 600; 
     padding-left:10px;
 }
+
+.filter-item:focus {
+    background-color: #e2e2e7;
+    text-decoration: none;
+    outline-width: 0;
+}
+
+.filter-item:hover {
+    background-color: #e2e2e7;
+}

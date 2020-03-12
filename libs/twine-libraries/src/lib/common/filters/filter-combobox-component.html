@@ -72,7 +72,7 @@
                     <!--Filter Dropdown Options-->
                     <div class="filter-size">
                         <ul style="list-style-type:none; margin-left:-50px" (click)="onClick($event)">
-                            <li *ngFor="let filter of filterSource.foundItems; let row=index">
+                            <li *ngFor="let filter of filterSource.foundItems; let row=index"  class="filter-item">
                                 <!-- TODO: Hover style -->
                                 <div class="dropdown-menu-div text-overflow">
                                     <div>
