@@ -27,7 +27,6 @@ Array.prototype.addSelectableItem = function(
     if (item.value === value.value) {
       validObjectToAdd = false;
     }
-    return;
   });
   if (validObjectToAdd) {
     this.push(value);

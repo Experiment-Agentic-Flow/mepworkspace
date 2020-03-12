@@ -41,7 +41,7 @@ export class FiltersComponent implements OnInit {
   inputContains = true;
   constructor(
     private readonly filtersStore: Store<fromESShellReducer.FiltersState>,
-    private translocoService: TranslocoService,
+    private readonly translocoService: TranslocoService,
     private readonly aptrinsicService: AptrinsicService
   ) {}
 
