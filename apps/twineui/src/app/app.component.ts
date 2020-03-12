@@ -115,13 +115,7 @@ export class AppComponent implements OnInit {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.menuItems = [
-      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
-      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-    ];
+    this.menuItems = [];
 
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
@@ -140,7 +134,7 @@ export class AppComponent implements OnInit {
         this.loadMenuItems();
       });
 
-    //TODO: Fix it once feature flag ready
+    // //TODO: Fix it once feature flag ready
     // this.featureFacade.featureFlagData$
     // .pipe(takeUntil(this.unsubscribe))
     // .subscribe(data => {
@@ -165,28 +159,21 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
+    this.menuItems = [
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
+    ];
 
-    if (this.env.env === 'dev') {
-      this.menuItems = [
-        //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-        //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-        { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, id: 'left-nav-menu-item-estimate' },
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-        //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-      ];
-    } else {
-      this.menuItems = [
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-      ];
-    }
+    this.featureMenuItems = [
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+    ];
   }
 
-  private addEstimateToFeatureMenu() {
-    if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
-      // TODO: Use a unique estimate icon
-      this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
-    }
-  }
+  // private addEstimateToFeatureMenu() {
+  //   if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
+  //     // TODO: Use a unique estimate icon
+  //     this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
+  //   }
+  // }
 
   clickMenu(menuText) {
     let match = this.menuItems.firstOrDefault(mi => mi.text == menuText);
