@@ -270,8 +270,8 @@ export class ProductDetailsComponent implements OnInit {
     }
     this.getGeometryAsFile(this.entity.trimbimUrl)
       .pipe(take(1))
-      .subscribe(file => {
-        this.viewer.load(file, { fitToView: true });
+      .subscribe(async file => {
+        await this.viewer.load(file, { fitToView: true });
       });
   }
 
