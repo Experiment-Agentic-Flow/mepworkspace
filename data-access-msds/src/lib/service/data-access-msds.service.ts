@@ -32,17 +32,23 @@ export class DataAccessMsdsService {
   private readonly firstPage = 1;
 
   /**
+   * Constant to adjust length of URLs
+   */
+  private readonly urlLengthAdjust = 2;
+
+  /**
    * Tags used to get data from json response
    */
 
   private readonly attributeSetsItemData = 'attributeSets.item.data';
   private readonly manufacturerItemData = 'item.data.manufacturer';
+  private readonly attributeSetsCatalogData =
+    'attributeSets.catalogArticle.data';
   private readonly idAttr = 'id';
   private readonly nameAttr = 'name';
   private readonly manufacturerAttr = 'manufacturer';
-  private readonly d1Description =
-    'attributeSets.catalogArticle.data.Diameter1Description';
-  private readonly d1 = 'attributeSets.catalogArticle.data.Diameter1';
+  private readonly d1Description = `${this.attributeSetsCatalogData}.Diameter1Description`;
+  private readonly d1 = `${this.attributeSetsCatalogData}.Diameter1`;
   private readonly category = 'item.data.category';
   private readonly mepInformationCategory = 'MEPInformation.data.category';
 
@@ -51,7 +57,7 @@ export class DataAccessMsdsService {
   /**
    * Base url of  msds service
    */
-  private baseUrl = '';
+  private readonly baseUrl: string;
 
   constructor(
     private readonly httpClient: HttpClient,
@@ -66,13 +72,13 @@ export class DataAccessMsdsService {
   private readonly manufacturerUrl = (
     baseUrl: string
   ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`
+                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Sheet url of msds service
@@ -93,7 +99,10 @@ export class DataAccessMsdsService {
     }
 
     if (filterUrl.endsWith('||')) {
-      filterUrl = filterUrl.substring(0, filterUrl.length - 2);
+      filterUrl = filterUrl.substring(
+        0,
+        filterUrl.length - this.urlLengthAdjust
+      );
     }
 
     if (discipline) {
@@ -168,15 +177,22 @@ export class DataAccessMsdsService {
     discipline: string,
     fittings: string[]
   ): Observable<Array<Manufacturer>> {
-    const filteredManufacturers$ = forkJoin([
+    const sheetsCollection = 0;
+    const manufacturersCollection = 1;
+    const productLinesCollection = 2;
+    return forkJoin([
       this.getBatchData(this.sheetUrl(this.baseUrl, discipline, fittings)),
       this.getBatchData(this.manufacturerUrl(this.baseUrl)),
       this.getBatchData(this.productLineUrl(this.baseUrl))
     ]).pipe(
       map(resultColection => ({
-        sheets: resultColection[0],
-        manufacturers: this.mapManufacturers(resultColection[1]),
-        productLines: this.mapProductLines(resultColection[2])
+        sheets: resultColection[sheetsCollection],
+        manufacturers: this.mapManufacturers(
+          resultColection[manufacturersCollection]
+        ),
+        productLines: this.mapProductLines(
+          resultColection[productLinesCollection]
+        )
       })),
       map(resultColection => {
         // filter the manufacturers by discipline and fitting (using the sheets)
@@ -194,10 +210,11 @@ export class DataAccessMsdsService {
             m => m.manufacturerId === manufacturer.id
           );
           resultColection.sheets.forEach(sheet => {
-            if (manufacturer.id === sheet[this.manufacturerItemData]) {
-              if (sheet[this.mepInformationCategory]) {
-                manufacturer.categories.add(sheet[this.mepInformationCategory]);
-              }
+            if (
+              manufacturer.id === sheet[this.manufacturerItemData] &&
+              sheet[this.mepInformationCategory]
+            ) {
+              manufacturer.categories.add(sheet[this.mepInformationCategory]);
             }
           });
         });
@@ -205,7 +222,6 @@ export class DataAccessMsdsService {
         return manufacturers;
       })
     );
-    return filteredManufacturers$;
   }
 
   /**
@@ -335,7 +351,7 @@ export class DataAccessMsdsService {
    * @param attributePath :string
    * @returns string
    */
-  private setUrlAttribute = (
+  private readonly setUrlAttribute = (
     listOfAttributes: string[],
     attributePath: string
   ) => {
@@ -346,7 +362,7 @@ export class DataAccessMsdsService {
         url += `${attributePath}="${manufacturer}"||`;
       });
 
-      url = url.substring(0, url.length - 2);
+      url = url.substring(0, url.length - this.urlLengthAdjust);
 
       url += ')';
     }
@@ -361,7 +377,6 @@ export class DataAccessMsdsService {
     categories: string[],
     diameter: string,
     searchedWord: string,
-    currentPage = this.firstPage,
     itemsOnPage = 11
   ) => {
     let filters = this.stringEmpty;
@@ -373,26 +388,24 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
 
     if (filters.endsWith('&&')) {
-      filters = filters.substring(0, filters.length - 2);
+      filters = filters.substring(0, filters.length - this.urlLengthAdjust);
     }
     let searchTerm = this.stringEmpty;
-    if (searchedWord && searchedWord.length > 2) {
+    const minimumLength = 2;
+    if (searchedWord && searchedWord.length > minimumLength) {
       const array = searchedWord.split(' ');
       array.forEach(word => {
         if (word) {
@@ -400,19 +413,22 @@ export class DataAccessMsdsService {
         }
       });
       // trim the last ',' from searchTerm
-      searchTerm = searchTerm.substring(0, searchTerm.length - 1);
+      const searchTermLengthAdjust = 1;
+      searchTerm = searchTerm.substring(
+        0,
+        searchTerm.length - searchTermLengthAdjust
+      );
       searchTerm = `&SearchTerm=${encodeURIComponent(searchTerm)}`;
     }
-    currentPage = this.currentPage;
     if (filters) {
-      return (
-        `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
-        encodeURIComponent(filters) +
-        searchTerm
-      );
+      return `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+        this.currentPage
+      }&&ItemsOnPage=${itemsOnPage}&&Filters=${encodeURIComponent(
+        filters
+      )}${searchTerm}`;
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  }
+  };
 
   /**
    * Gets data from MS DS
@@ -423,14 +439,15 @@ export class DataAccessMsdsService {
     manufacturers: string[],
     diameter: string,
     searchedWord: string,
-    resetPage: boolean = false
+    resetPage = false
   ): Observable<any> {
     if (resetPage) {
       this.currentPage = 1;
     } else {
       this.currentPage++;
     }
-    const products$ = this.batchGetOnePage(this.getOnePage, {
+    // return products
+    return this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       http: this.httpClient,
       pageToken: false,
@@ -443,7 +460,6 @@ export class DataAccessMsdsService {
           batch && batch.nextParams ? batch.nextParams.pageToken : false
       }))
     );
-    return products$;
   }
 
   getDiameters(
@@ -451,40 +467,37 @@ export class DataAccessMsdsService {
     manufacturers: string[]
   ): Observable<Array<Value>> {
     let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
-    &Fields=attributeSets.catalogArticle.data.Diameter1,attributeSets.catalogArticle.data.Diameter1Description,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
+    &Fields=${this.d1},${this.d1Description},${this.category},${this.manufacturerItemData},item.data.productLine&Filters=`;
 
     let filters = this.stringEmpty;
 
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
     if (filters.endsWith('&&')) {
-      filters = filters.substring(0, filters.length - 2);
+      const adjustValue = 2;
+      filters = filters.substring(0, filters.length - adjustValue);
     }
 
     url += encodeURIComponent(filters);
 
-    const diameters = this.getBatchData(url).pipe(
+    // return diameters
+    return this.getBatchData(url).pipe(
       map(queryResult => {
         return this.mapDiameters(queryResult);
       })
     );
-
-    return diameters;
   }
 
   /**
@@ -542,13 +555,11 @@ export class DataAccessMsdsService {
 
   /* Returns default property value based on eType
    */
-  private getNoPropertyValue(type: EType): any {
-    switch (type) {
-      case EType.Number:
-        return NaN;
-      case EType.String:
-        return this.noPropValue;
+  private getNoPropertyValue(type: EType): string | number {
+    if (type === EType.Number) {
+      return NaN;
     }
+    return this.noPropValue;
   }
 
   /**
@@ -644,7 +655,7 @@ export class DataAccessMsdsService {
 
     return http.get(url, { headers: httpHeaders }).pipe(
       map((data: any) => {
-        const result = {
+        return {
           data: data.data,
           nextParams: {
             url,
@@ -654,7 +665,6 @@ export class DataAccessMsdsService {
             httpHeaders
           }
         };
-        return result;
       })
     );
   }
