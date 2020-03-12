@@ -150,7 +150,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   itemClicked(item: any, event) {
     let selectedItem = this.itemsSource.find(x => x.id === item.key);
-    if (this.isHierarchyAvailable && (selectedItem && selectedItem.costCenters.length > 0)) {
+    if (this.isHierarchyAvailable && (selectedItem && selectedItem[this.hierarchy].length > 0)) {
       event.stopPropagation();
       this.parent_Selected = item;
       this._selectedItem = this.parent_Selected;
@@ -260,7 +260,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     if (value && this.items && this.items.length > 0) {
       let key = this.keyPath ? value[this.keyPath] : value;
 
-      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i.costCenters) { i.costCenters.find(y => y.key == value) } })
+      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } })
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -272,7 +272,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
-      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i.costCenters) { i.costCenters.find(y => y.key == value) } }) || undefined;
+      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } }) || undefined;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
