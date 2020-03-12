@@ -204,7 +204,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     if (type === 'ok') {
       let items: TakeOffItem = event as TakeOffItem;
 
-      if (items) {
+      if (items && items.TakeOffItems) {
         let gridData = items.TakeOffItems.map(item => {
           let estimateItem = new EstimateItem();
           estimateItem.CLItemId = item.id;
