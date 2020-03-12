@@ -32,7 +32,7 @@ export class EstimatesComponent {
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
-    public readonly dateTimeFormats: DateTimeFormats,) {
+    public readonly dateTimeFormats: DateTimeFormats, ) {
   }
 
   ngOnInit() {
@@ -80,30 +80,61 @@ export class EstimatesComponent {
   }
 
   private fmtSortIcon(): string {
-    return 'ticons-' + (this.sortAscending? 'arrow_upward' : 'arrow_downward');
+    return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
   }
 
   private sortByColumn() {
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.name == null || b.name == null) {
+              return -1;
+            }
+            return a.name.localeCompare(b.name);
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.name == null || b.name == null) {
+              return -1;
+            }
+            return b.name.localeCompare(a.name)
+          });
         }
         break;
       case nameof<EstimateDto>('estimatorName'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.estimatorName.localeCompare(b.estimatorName));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.estimatorName == null || b.estimatorName == null) {
+              return -1;
+            }
+            return a.estimatorName.localeCompare(b.estimatorName);
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.estimatorName.localeCompare(a.estimatorName));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.estimatorName == null || b.estimatorName == null) {
+              return -1;
+            }
+            return b.estimatorName.localeCompare(a.estimatorName);
+          });
         }
+
         break;
       case nameof<EstimateDto>('modifiedDate'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => (new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime()));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.modifiedDate == null || b.modifiedDate == null) {
+              return -1;
+            }
+            return new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime();
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => (new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime()));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.modifiedDate == null || b.modifiedDate == null) {
+              return -1;
+            }
+            return new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime();
+          });
         }
         break;
     }
@@ -155,7 +186,7 @@ export class EstimatesComponent {
     data.width = "520px";
 
     data.title = this.translation.translate('estimates.deleteEstimate.title');
-    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1', {'estimateName': this.estimates.mustFind(es => es.id == this.idRemoving).name})];
+    data.paragraphs = [this.translation.translate('estimates.deleteEstimate.para1', { 'estimateName': this.estimates.mustFind(es => es.id == this.idRemoving).name })];
 
     data.inputLabel = this.translation.translate('estimates.deleteEstimate.label');
     data.okText = this.translation.translate('delete');
@@ -164,8 +195,8 @@ export class EstimatesComponent {
     data.cancelText = this.translation.translate('cancel');
 
     data.validatorBlur = (logic): boolean => {
-        logic.value = logic.value.trim();
-        return true;
+      logic.value = logic.value.trim();
+      return true;
     }
 
     this.confirmModal.init(data);
