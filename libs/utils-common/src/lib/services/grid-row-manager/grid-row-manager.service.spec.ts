@@ -1035,27 +1035,51 @@ describe('Grid Row Manager Service', () => {
   });
 
   describe('Grid Export', () => {
-    it('should remove the auto inserted row when exporting the grid to Excel', fakeAsync(() => {
+    it('should remove the auto inserted row at bottom when exporting the grid to Excel', () => {
       const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
-      dataGridStub.instance.exportToExcel = jasmine.createSpy('exportToExcel');
 
       newRowOptionsStub.newRowData = { description: null };
       newRowOptionsStub.autoAddNewRow = true;
-      subject.initialize(<any>dataGridStub, newRowOptionsStub, [
-        { id: '1', description: 'item a', price: 5, quantity: 1, total: 0 },
-        { id: '2', description: 'item b', price: 10, quantity: 1, total: 0 },
-      ]);
+      newRowOptionsStub.newRowPosition = 'bottom';
+      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
 
       // Act
-      spyOn(subject, 'deleteRow');
-      spyOn(subject, 'addRow');
-      subject.exportToExcel();
-      tick(300);
+      subject.dataGrid.customizeExportData(undefined, rows);
 
       // Assert
-      expect(subject.deleteRow).toHaveBeenCalled();
-      expect(subject.dataGrid.instance.exportToExcel).toHaveBeenCalled();
-      expect(subject.addRow).toHaveBeenCalled();
-    }));
+      expect(rows).toEqual([{ id: '1' }, { id: '2' }]);
+    });
+
+    it('should remove the auto inserted row at top when exporting the grid to Excel', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      newRowOptionsStub.newRowData = { description: null };
+      newRowOptionsStub.autoAddNewRow = true;
+      newRowOptionsStub.newRowPosition = 'top';
+      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
+
+      // Act
+      subject.dataGrid.customizeExportData(undefined, rows);
+
+      // Assert
+      expect(rows).toEqual([{ id: '2' }, { id: '3' }]);
+    });
+
+    it('should not remove any rows if the auto insert flag is false when exporting the grid to Excel', () => {
+      const subject: GridRowManagerService<any> = TestBed.get(GridRowManagerService);
+
+      newRowOptionsStub.newRowData = { description: null };
+      newRowOptionsStub.autoAddNewRow = false;
+      const rows = [{ id: '1' }, { id: '2' }, { id: '3' }];
+      subject.initialize(<any>dataGridStub, newRowOptionsStub, rows);
+
+      // Act
+      subject.dataGrid.customizeExportData(undefined, rows);
+
+      // Assert
+      expect(rows).toEqual([{ id: '1' }, { id: '2' }, { id: '3' }]);
+    });
   });
 });
