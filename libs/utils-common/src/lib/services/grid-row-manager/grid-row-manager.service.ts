@@ -70,6 +70,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
+    this.dataGrid.customizeExportData = this.customizeExportData;
 
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
@@ -196,22 +197,10 @@ export class GridRowManagerService<T extends { id: string }> {
   }
 
   /**
-   * Export grid to Excel, excluding inserted row.
+   * Export grid to Excel (excludes auto-inserted row).
    */
   exportToExcel() {
-    const saveAutoAddNewRow = this.config.autoAddNewRow;
-    this.config.autoAddNewRow = false;
-    const newItem = this.gridItems.find(item => (<any>item).inserted ? true : false);
-    if (newItem) {
-      this.deleteRow(newItem.id);
-    }
-    setTimeout(() => {  // Delay to allow row delete to finish.
-      this.dataGrid.instance.exportToExcel(false);
-      if (saveAutoAddNewRow) {
-        this.config.autoAddNewRow = true;
-        this.addRow();
-      }
-    }, 200);
+    this.dataGrid.instance.exportToExcel(false);
   }
 
   private onOptionChanged = (e) => {
@@ -238,6 +227,20 @@ export class GridRowManagerService<T extends { id: string }> {
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: false });
+      }
+    }
+  }
+
+  /**
+   * Prevent the auto inserted row being exported.
+   */
+  private customizeExportData = (columns, rows) => {
+    if (this.config.autoAddNewRow) {
+      if (this.config.newRowPosition === 'top') {
+        rows.shift();
+      }
+      else {
+        rows.pop();
       }
     }
   }
