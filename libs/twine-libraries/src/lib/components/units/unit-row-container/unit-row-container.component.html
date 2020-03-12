@@ -2,7 +2,7 @@
   (focusout)="onUnitRowFocusOut($event)" (focus)="onUnitRowFocus($event, true)" (mousedown)="onUnitRowMouseDown($event)"
   #unitRowContainer>
   <div class="col">
-    <div class="row align-items-center p-2 text-center" style="min-height:52px;"
+    <div id="unit-row" class="row align-items-center p-2 text-center" style="min-height:52px;"
       [style.border-left]="unit?.isExpanded ? '5px solid #009AD9' : '5px solid transparent'">
       <div class="col-auto" style="width:40px;">
         <i id="unit-expand-collapse-icon" [ngClass]="unit?.isExpanded ? 'ticons ticons-chevron_down' : 'ticons ticons-chevron_right'"
