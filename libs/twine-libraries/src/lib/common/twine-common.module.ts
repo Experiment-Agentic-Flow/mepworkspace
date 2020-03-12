@@ -60,7 +60,6 @@ import { SpinnerComponent } from './spinner/spinner.component';
 import { BsComponentModalComponent } from './modals/bs-component-modal.component';
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
 import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent-combobox.component';
-import { HierarchicalBsComboboxComponent } from './hierarchical-bs-combobox/hierarchical-bs-combobox.component';
 
 @NgModule({
   imports: [
@@ -126,9 +125,8 @@ import { HierarchicalBsComboboxComponent } from './hierarchical-bs-combobox/hier
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    BscomponentComboboxComponent,
-    HierarchicalBsComboboxComponent
-  ],
+    BscomponentComboboxComponent
+   ],
   exports: [
     ChipLiteModule,
     TwineCommonDirectivesModule,

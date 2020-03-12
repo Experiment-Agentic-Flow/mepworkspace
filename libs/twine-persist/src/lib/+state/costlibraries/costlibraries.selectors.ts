@@ -12,7 +12,7 @@ const getAllCostlibraries = createSelector(getCostlibrariesState, getLoaded, (st
   return isLoaded ? state.costLibraryList : [];
 });
 const getSelectedSpreadsheet = createSelector(getCostlibrariesState, (state: CostLibrariesState) => state.spreadsheet);
-const CostlibrariesWithCostCenters = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
+const costlibrariesWithCostCenters = createSelector(getCostlibrariesState, getLoaded, (state: CostLibrariesState, isLoaded) => {
   return isLoaded ? state.costLibraryList : [];
 });
 
@@ -22,5 +22,5 @@ export const costLibrariesQuery = {
   getAllCostlibraries,
   getSelectedSpreadsheet,
   getCreatedId,
-  CostlibrariesWithCostCenters
+  costlibrariesWithCostCenters
 };
