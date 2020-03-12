@@ -143,7 +143,7 @@ describe('ProductListHelper', () => {
   using
     .cases(
       ['12', '12 mm'],
-      ["12''", '12 in'],
+      ['12\'\'', '12 in'],
       ['DN12', 'DN 12'],
       [undefined, noPropValue],
       [stringEmpty, noPropValue],
@@ -164,7 +164,7 @@ describe('ProductListHelper', () => {
       [2, 'Wheel', { enumTypeOf: ControlType }, undefined, 1, 1],
       ['2', 'Wheel', { enumTypeOf: ControlType }, undefined, 1, 1],
       ['2', '2 mm', { diameterType: true }, undefined, 1, 1],
-      ["2''", '2 in', { diameterType: true }, undefined, 1, 1],
+      ['2\'\'', '2 in', { diameterType: true }, undefined, 1, 1],
       [100, '100', undefined, undefined, 1, 0],
       ['100', '100', undefined, undefined, 1, 0],
 
