@@ -3,7 +3,7 @@ import { SystemwbsesFacade, CostLibrariesFacade, CostLibraryDto, WbsTypeEntities
 import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest, identity } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem,TakeOffItem } from './add-estimate-item';
+import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem, TakeOffItem } from './add-estimate-item';
 import { Key } from 'wijmo/wijmo';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
@@ -59,16 +59,11 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     combineLatest([
-      this.costLibraryFacade.CostlibrariesWithCostCenters$,
+      this.costLibraryFacade.costlibrariesWithCostCenters$,
       this.systemWbsesFacade.allSystemWbses$
     ]).pipe(takeUntil(this.unsubscribe)).subscribe(([result1, result2]) => {
       if (this.loaded && result1 && result2 && result1.length > 0 && result2.length > 0) {
         this.costLibraries = result1.filter(oc => oc.isOnline === true).sort((a, b) => a.name.localeCompare(b.name));
-        this.costLibraries.forEach((x, i) => {
-          if (i == 0) {
-            
-          }
-        });
         this.allWbsTypes = result2;
         const selectedCostLibrary = this.costLibraries.find(scl => scl.isDefault === true);
         if (selectedCostLibrary != null) {
@@ -145,7 +140,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     });
 
     this.systemWbsesFacade.loadAllSystemWbses();
-    this.costLibraryFacade.loadAll();
+    //this.costLibraryFacade.loadAll();
     this.costLibraryFacade.costLibrariesWithCostCenters();
     this.loaded = true;
   }
@@ -199,7 +194,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
     if (Id.includes('@')) {
       let selectedId = Id.split('@');
       costLibraryId = selectedId[0];
-      this.selectedCostCenterId=selectedId[1];
+      this.selectedCostCenterId = selectedId[1];
     }
     else
       costLibraryId = Id;
@@ -485,9 +480,9 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
   onAddTakeOffItems(event) {
     if (this.takeOffList && this.takeOffList.length > 0) {
-      let takeoffItemsList:TakeOffItem = new TakeOffItem();
-      takeoffItemsList.CostCenterId=this.selectedCostCenterId;
-      takeoffItemsList.TakeOffItems=this.takeOffList;
+      let takeoffItemsList: TakeOffItem = new TakeOffItem();
+      takeoffItemsList.CostCenterId = this.selectedCostCenterId;
+      takeoffItemsList.TakeOffItems = this.takeOffList;
       this.okClicked.emit(takeoffItemsList);
       this.takeOffList = [];
     }

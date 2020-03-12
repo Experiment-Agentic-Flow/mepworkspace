@@ -12,11 +12,11 @@
         <div class="row pb-3 align-items-center" (click)="clearSelection()">
           <div class="col"></div>
           <div class="col-auto dropdown pr-2">
-            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true" [hierarchy]="'costCenters'"
-              [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId" [isHierarchyAvailable]="true"
-              (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%" menuWidth="auto"
-              menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'"
-              iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
+            <bs-combo-box #costLibraryComboBox [id]="'addEstimateItemCostLibraries'" [inheritBackground]="true"
+              [hierarchy]="'costCenters'" [itemsSource]="costLibraries" [selectedValue]="selectedCostLibraryId"
+              [isHierarchyAvailable]="true" (onItem)="estimateCostLibraryChanged($event)" height="24px" width="100%"
+              menuWidth="auto" menuHeight="auto" fontIcon="true" fontSize="12px" itemFontSize="12px"
+              [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px" isCssNoBorder="true">
             </bs-combo-box>
           </div>
           <div class="col-auto dropdown">

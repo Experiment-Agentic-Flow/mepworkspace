@@ -82,13 +82,7 @@ export class HierarchicalItem extends BsBaseItem {
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
       let type = typeof first;
-      //console.log(`sourceToItems: type=${type}, textPath=${this.textPath}`);
-
-      // if (type == 'string' || type == 'number' || first instanceof Date) {
-      //   itemsSource.forEach(item => items.push(HierarchicalItem.createHierarchichalItem(itemCreator, item, item, hierarchy, hierarchyTextPath, hierarchyKeyPath)));
-      //   return items;
-      // }
-
+      
       if (!textPath || !keyPath) throw 'textPath and keyPath are required';
       if (!first.hasOwnProperty(textPath) || !first.hasOwnProperty(keyPath))
         throw `Properties ${textPath} and ${keyPath} not found`;
