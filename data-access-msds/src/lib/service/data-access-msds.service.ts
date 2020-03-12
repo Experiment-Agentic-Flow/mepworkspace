@@ -177,22 +177,20 @@ export class DataAccessMsdsService {
     discipline: string,
     fittings: string[]
   ): Observable<Array<Manufacturer>> {
-    const sheetsCollection = 0;
-    const manufacturersCollection = 1;
-    const productLinesCollection = 2;
+    const sheetsIndex = 0;
+    const manufacturersIndex = 1;
+    const productLinesIndex = 2;
     return forkJoin([
       this.getBatchData(this.sheetUrl(this.baseUrl, discipline, fittings)),
       this.getBatchData(this.manufacturerUrl(this.baseUrl)),
       this.getBatchData(this.productLineUrl(this.baseUrl))
     ]).pipe(
       map(resultColection => ({
-        sheets: resultColection[sheetsCollection],
+        sheets: resultColection[sheetsIndex],
         manufacturers: this.mapManufacturers(
-          resultColection[manufacturersCollection]
+          resultColection[manufacturersIndex]
         ),
-        productLines: this.mapProductLines(
-          resultColection[productLinesCollection]
-        )
+        productLines: this.mapProductLines(resultColection[productLinesIndex])
       })),
       map(resultColection => {
         // filter the manufacturers by discipline and fitting (using the sheets)
