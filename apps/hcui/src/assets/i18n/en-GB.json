@@ -500,6 +500,7 @@
     "assemblyLibrary": "Assembly Library"
   },
   "eula": {
+    "decline": "Decline",
     "accept": "Accept",
     "tosTitle": "Terms of Service",
     "tosSubtitle": "You must agree to the terms of service to use TruEst."
