@@ -101,7 +101,7 @@ export class FiltersService {
   translateCategories(rawCategories: Array<string>): Array<FilterItem> {
     const categories = new Array<FilterItem>();
     if (!rawCategories || rawCategories.length === 0) {
-      return;
+      return [];
     }
 
     this.translateService

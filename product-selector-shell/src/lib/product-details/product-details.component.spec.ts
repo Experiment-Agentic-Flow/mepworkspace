@@ -18,13 +18,7 @@ import {
 import { Store } from '@ngrx/store';
 import { stringEmpty, Product } from '@contentselectorworkspacenew/ps/util';
 import { DataAccessMsdsService } from '@contentselectorworkspacenew/shared/data-access-msds';
-import { HttpClient } from '@angular/common/http';
-import { WebglViewer } from '@technology/webgl-viewer/dist/esnext/Viewer/WebglViewer';
-import {
-  WebglViewerPlugin,
-  LoadOptions
-} from '@technology/webgl-viewer/dist/esnext/interfaces';
-import { of } from 'rxjs/internal/observable/of';
+import { LoadOptions } from '@technology/webgl-viewer/dist/esnext/interfaces';
 import { using } from 'jasmine-test-cases';
 import { ElementRef } from '@angular/core';
 import { cold, hot } from 'jasmine-marbles';

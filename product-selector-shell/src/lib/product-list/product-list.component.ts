@@ -12,11 +12,6 @@ import { Store, select } from '@ngrx/store';
 import * as fromPSState from '../+state/ps-shell.reducer';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
 import CustomStore from 'devextreme/data/custom_store';
-
-import {
-  pumpBaseCategory,
-  Product
-} from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
@@ -60,11 +55,11 @@ export class ProductListComponent implements OnInit {
     firstTimeEdit: true,
     isNextPage: false
   };
-  private editProduct: Product;
+  private editProduct: util.Product;
   private middleAditionalIndex: number;
 
   ngOnInit() {
-    this.isPumpSelector = UserConfig.Category === pumpBaseCategory;
+    this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
 
     this.middleAditionalIndex = Math.floor(
       this.availableElementsDisplayedNumber / 2
@@ -73,19 +68,19 @@ export class ProductListComponent implements OnInit {
     this.properties = [
       {
         propertyName: 'type',
-        productProperty: nameof<Product>('type')
+        productProperty: nameof<util.Product>('type')
       },
       {
         propertyName: 'manufacturer',
-        productProperty: nameof<Product>('manufacturerName')
+        productProperty: nameof<util.Product>('manufacturerName')
       },
       {
         propertyName: 'specification',
-        productProperty: nameof<Product>('specification')
+        productProperty: nameof<util.Product>('specification')
       },
       {
         propertyName: 'articleNumber',
-        productProperty: nameof<Product>('articleNumber')
+        productProperty: nameof<util.Product>('articleNumber')
       }
     ];
     this.setEditProduct();
@@ -266,17 +261,17 @@ export class ProductListComponent implements OnInit {
     selectedDiameter: string,
     searchedWord: string,
     manufacturersList: Manufacturer[],
-    editProd: Product,
+    editProd: util.Product,
     validationLoadData: any,
     getParsedProducts: any,
     midlleIndex: number,
-    resetPage: boolean = false,
+    resetPage = false,
     store = this.productsStore
   ) {
     this.customStore = new CustomStore({
       key: 'id',
       async load() {
-        let entities = new Array<Product>();
+        let entities = new Array<util.Product>();
         let shouldLoadPage = true;
 
         if (editProd && validationLoadData.firstTimeEdit) {
