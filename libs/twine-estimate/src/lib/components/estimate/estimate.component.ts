@@ -263,6 +263,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   initializeGrid(flex: FlexGrid) {
+    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+
+
+    this._gridWrapper = new FlexGridUpdatableWrapper(
+      flex
+      /*, this._selectionManager,
+      this._multiUserManager*/
+    );
+
+    this._viewState.initialize(this._gridWrapper);
+
+    this.menu.setupGrid(this._gridWrapper);
+
     flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
       let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
       this.takeoffService.add(estimateItem.toTakeOffVM(this.estimate.id).toDto()).pipe(takeUntil(this.unsubscribe))
