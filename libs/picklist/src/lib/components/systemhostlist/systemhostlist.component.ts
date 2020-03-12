@@ -81,6 +81,7 @@ export class SystemhostlistComponent implements OnInit, OnDestroy {
 
   onDeleteSystem(id: string) {
     this.deleteSystemForEstimate.emit(id);
+    this.anySystemUpdating = false;
   }
 
   isValid = (systemName: string, id: string) => {

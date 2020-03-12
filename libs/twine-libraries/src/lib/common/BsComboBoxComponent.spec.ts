@@ -54,8 +54,8 @@ describe(BsComboBoxComponent.name, () => {
     // .spec (or ChromeHeadless) calls OnInit, but not OnChanges, so do it here
     if (!component.items)
       component.items = BsBaseItem.sourceToItems(component.itemsSource, (text: string) => new BsBaseItem(text), component.textPath, component.keyPath);
-
-    component.itemClicked(component.items[1]);
+    event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
+    component.itemClicked(component.items[1],event);
     fixture.detectChanges();
 
     expect(component.selectedItem).toBeDefined();
