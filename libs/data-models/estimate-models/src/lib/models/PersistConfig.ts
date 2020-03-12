@@ -20,7 +20,7 @@ export interface PersistConfig {
     productSKU: string;
     drawingsURI: string;
     closeoutURI: string;
-    productSKUsv2: string[];
+    productSKUs: string[];
     trialproductSKUs: string[];
     licenseURIv2: string;
     authenticationURIv2: string;
