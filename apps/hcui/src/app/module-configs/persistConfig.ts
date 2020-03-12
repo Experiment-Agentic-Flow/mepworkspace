@@ -22,7 +22,7 @@ export const persistConfig: PersistConfig = {
     productSKU: environment.honeycombProductSKU,
     closeoutURI: environment.closeoutURI,
     drawingsURI: environment.drawingsURI,
-    productSKUsv2: environment.productSKUs,
+    productSKUs: environment.productSKUs,
     trialproductSKUs: environment.trialproductSKUs,
     licenseURIv2: environment.licenseURIv2,
     authenticationURIv2: environment.authenticationURIv2,

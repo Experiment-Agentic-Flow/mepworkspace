@@ -34,8 +34,9 @@ export const environment = {
   authenticationURIv2 : "https://stg-services.trimbleplatform.ninja/authentications/v2",
   featureFlagURI : "https://stg-services.trimbleplatform.ninja/featureflags",
 
-  productSKU : "SUB-TRUEST-12M",
-  trialproductSKU : "SOF-TRUEST-TRIAL",
+  productSKUs: ["SUB-TRUEST-12M"],
+  trialproductSKUs: ["SOF-TRUEST-TRIAL"],
+
 
   luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
