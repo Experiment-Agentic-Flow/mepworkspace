@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { TwineCommonModule } from './common/twine-common.module';
 
 import './components/extensions/ExtensionsModule';
-import { AuthguardService } from '@hcworkspace/authenticate';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { ChipComponent } from './components/costlibraries/chip/ChipComponent';
 import { ChipPanelComponent } from './components/costlibraries/chip-panel/chip-panel.component';
 import { ChipWbsBoxComponent } from './components/costlibraries/chip-wbsbox/ChipWbsBoxComponent';
@@ -47,16 +47,16 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
 
 export const librariesRoutes: Route[] = [
-  { path: '', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'cost', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'costs/create', component: CreateComponent, canActivate: [AuthguardService] },
-  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [AuthguardService] },
-  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [AuthguardService] },
-  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [AuthguardService] },
-  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [AuthguardService] },
-  { path: 'wbsType', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'units', component: LibrariesComponent, canActivate: [AuthguardService] },
-  { path: 'units/unitstable', component: UnitComponent, canActivate: [AuthguardService] }
+  { path: '', component: LibrariesComponent, canActivate: [MepAuthGuard] },
+  { path: 'cost', component: LibrariesComponent, canActivate: [MepAuthGuard] },
+  { path: 'costs/create', component: CreateComponent, canActivate: [MepAuthGuard] },
+  { path: 'costs/:costLibraryId', component: CostLibraryComponent, canActivate: [MepAuthGuard] },
+  { path: 'cost/costtypetable', component: CostTypeTableComponent, canActivate: [MepAuthGuard] },
+  { path: 'wbs/create', component: WbsCreateComponent, canActivate: [MepAuthGuard] },
+  { path: 'wbs/:wbsId', component: WbsComponent, canActivate: [MepAuthGuard] },
+  { path: 'wbsType', component: LibrariesComponent, canActivate: [MepAuthGuard] },
+  { path: 'units', component: LibrariesComponent, canActivate: [MepAuthGuard] },
+  { path: 'units/unitstable', component: UnitComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({
