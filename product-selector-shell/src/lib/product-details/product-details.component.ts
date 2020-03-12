@@ -28,6 +28,7 @@ export class ProductDetailsComponent implements OnInit {
   tabs = [{ name: 'image', disabled: false }, { name: '3D', disabled: false }];
   readonly index3D = 1;
   readonly indexImage = 0;
+  readonly timeOutTime = 50;
   readonly whiteColorHexaDecimal = '#FFFFFF';
   readonly trimBimName = 'model.trb';
   readonly blobType = 'blob';
@@ -240,7 +241,7 @@ export class ProductDetailsComponent implements OnInit {
           setTimeout(() => {
             this.unloadWebGlViewer();
             this.loadWebGlViewer();
-          }, 50);
+          }, this.timeOutTime);
         } else {
           if (!this.entity) {
             // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet

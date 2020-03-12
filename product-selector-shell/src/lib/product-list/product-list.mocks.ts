@@ -227,11 +227,7 @@ export class ProductListMocks {
         attributeSets: {
           item: {
             data: {
-              name:
-                'Thermostatic regulating valveTA-Therm, with measuring nipple 3/4' +
-                inchesDataBaseExtension +
-                '-3/4' +
-                inchesDataBaseExtension,
+              name: `Thermostatic regulating valveTA-Therm, with measuring nipple 3/4${inchesDataBaseExtension}-3/4${inchesDataBaseExtension}`,
               manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
               productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
               sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
@@ -246,7 +242,7 @@ export class ProductListMocks {
               MinimumMediumTemperature: 0,
               PressureStage: 10,
               Diameter1: 26.9,
-              Diameter1Description: '3/4' + inchesDataBaseExtension,
+              Diameter1Description: `3/4${inchesDataBaseExtension}`,
               ArticleProviderName: 'IMI Hydronic Engineering',
               GTIN: '7318793784001',
               ManufacturerArtNo: '52 720-820',
@@ -277,11 +273,7 @@ export class ProductListMocks {
         attributeSets: {
           item: {
             data: {
-              name:
-                'Pressure regulator, Inside thread 20-80 kPaSTAP 1 1/2' +
-                inchesDataBaseExtension +
-                '-1 1/2' +
-                inchesDataBaseExtension,
+              name: `Pressure regulator, Inside thread 20-80 kPaSTAP 1 1/2${inchesDataBaseExtension}-1 1/2${inchesDataBaseExtension}`,
               manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
               productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
               sheet: '6db4e024-f0c8-40e8-b2c8-8d6e584edb26',
@@ -295,7 +287,7 @@ export class ProductListMocks {
               MinimumMediumTemperature: 0,
               PressureStage: 16,
               Diameter1: 48.3,
-              Diameter1Description: '1 1/2' + inchesDataBaseExtension,
+              Diameter1Description: `1 1/2${inchesDataBaseExtension}`,
               GTIN: '7318793623904',
               ManufacturerArtNo: '52 265-040',
               ManufacturerUrl:
@@ -330,7 +322,7 @@ export class ProductListMocks {
         productLineId: '',
         id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
         name: '',
-        diameter1Description: '3/4' + inchesDataBaseExtension,
+        diameter1Description: `3/4${inchesDataBaseExtension}`,
         diameter1DisplayingValue: '3/4 in',
         diameter1: '26.9',
         diameter2Description: 'unknown',
@@ -366,7 +358,7 @@ export class ProductListMocks {
         productLineId: '',
         id: 'be57ec39-dfc1-47da-90bc-c2c16eb84116',
         name: '',
-        diameter1Description: '1 1/2' + inchesDataBaseExtension,
+        diameter1Description: `1 1/2${inchesDataBaseExtension}`,
         diameter1DisplayingValue: '1 1/2 in',
         diameter1: '48.3',
         diameter2Description: 'unknown',
@@ -427,7 +419,7 @@ export class ProductListMocks {
   static getEvent(
     eventExist: boolean,
     componentExist: boolean,
-    rowIndexByKey: number = -1
+    rowIndexByKey = -1
   ) {
     if (!eventExist) {
       return undefined;
