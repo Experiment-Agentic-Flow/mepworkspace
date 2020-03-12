@@ -14,7 +14,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
 
-  static timeout = 60000;
+  static timeout = 80000;
 
   wizardTitle = element(by.id("wizard1-title"));
   createButton = element(by.id('createButton'));
