@@ -7,7 +7,6 @@ import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/e
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
-import { WaitingTextLogic } from 'libs/twine-libraries/src/lib/common/WaitingTextLogic';
 import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarService';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TranslocoService } from '@ngneat/transloco';
@@ -29,15 +28,11 @@ export class EstimatesComponent {
   arrowIcon: string;
   estimatesLoaded: boolean = false;
 
-  readonly loadingEstimates: WaitingTextLogic;
-
   constructor(private readonly router: Router,
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
     public readonly dateTimeFormats: DateTimeFormats,) {
-    // TODO: Use MEP spinner
-    this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
 
   ngOnInit() {
@@ -45,9 +40,7 @@ export class EstimatesComponent {
     //this.loadingEstimates.start();
 
     this.estimateService.get().subscribe(
-      data => {
-        this.init(data);
-      },
+      data => this.init(data),
       error => console.log("Error getting estimates", error)
     );
 
