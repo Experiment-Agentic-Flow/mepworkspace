@@ -68,3 +68,8 @@ export class EstimateTakeOffItem extends ItemDto {
   }
 
 }
+
+export class TakeOffItem {
+    CostCenterId:string;
+    TakeOffItems:EstimateTakeOffItem[];
+}
