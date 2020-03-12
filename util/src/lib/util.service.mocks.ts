@@ -20,7 +20,7 @@ export class UtilServiceMocks {
 
   static get diameter1Description(): SelectableProperties {
     return {
-      Diameter1Description: [
+      diameter1Description: [
         this.generateDiameter({ value: '16', sortingValue: undefined }),
         this.generateDiameter({ value: '50', sortingValue: '50' }),
         this.generateDiameter({ value: '60', sortingValue: undefined }),
@@ -47,8 +47,8 @@ export class UtilServiceMocks {
 
   static get category() {
     return {
-      propertyName: 'Diameter1Description',
-      sortingPropertyName: 'Diameter1',
+      propertyName: 'diameter1Description',
+      sortingPropertyName: 'diameter1',
       translationKey: 'diameter'
     };
   }
@@ -56,19 +56,19 @@ export class UtilServiceMocks {
   static get properties() {
     return [
       {
-        propertyName: 'Type',
+        propertyName: 'type',
         translationKey: typeTranslateKey,
         searchMode: searchModeContains
       },
       {
-        propertyName: 'Diameter1Description',
+        propertyName: 'diameter1Description',
         translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
+        sortingPropertyName: 'diameter1'
       },
       {
-        propertyName: 'Diameter2Description',
+        propertyName: 'diameter2Description',
         translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
+        sortingPropertyName: 'diameter2'
       }
     ];
   }
@@ -122,10 +122,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: '16',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: undefined,
+              diameter1Description: '16',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -135,10 +135,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: '89',
-              Diameter1Description: '89',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: '89',
+              diameter1Description: '89',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -148,10 +148,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: 'Pipe',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: undefined,
+              diameter1Description: 'Pipe',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -161,10 +161,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: 'Flexible Pipe',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: undefined,
+              diameter1Description: 'Flexible Pipe',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -174,10 +174,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: undefined,
-              Diameter1Description: '60',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: undefined,
+              diameter1Description: '60',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -187,10 +187,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: '50',
-              Diameter1Description: '50',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: '50',
+              diameter1Description: '50',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -200,10 +200,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: '15',
-              Diameter1Description: 'DN15',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: '15',
+              diameter1Description: 'DN15',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -213,10 +213,10 @@ export class UtilServiceMocks {
         attributeSets: {
           catalogArticle: {
             data: {
-              Diameter1: '1',
-              Diameter1Description: '1mm',
-              Subcategory: 'ROUNDED',
-              Type: 'Cover'
+              diameter1: '1',
+              diameter1Description: '1mm',
+              subcategory: 'ROUNDED',
+              type: 'Cover'
             }
           }
         }
@@ -234,7 +234,7 @@ export class UtilServiceMocks {
   static get selectableItems() {
     return {
       selectableItems: {
-        Type: [
+        type: [
           {
             disabled: false,
             displayValue: 'Cover',
@@ -244,8 +244,8 @@ export class UtilServiceMocks {
             value: 'Cover'
           }
         ],
-        Diameter1Description:
-          UtilServiceMocks.diameter1Description.Diameter1Description
+        diameter1Description:
+          UtilServiceMocks.diameter1Description.diameter1Description
       }
     };
   }
@@ -300,14 +300,14 @@ export class UtilServiceMocks {
 
   static get itemWithDiameter1Description() {
     return {
-      Diameter1Description: [
-        UtilServiceMocks.diameter1Description.Diameter1Description[0]
+      diameter1Description: [
+        UtilServiceMocks.diameter1Description.diameter1Description[0]
       ]
     };
   }
 
   static get mockedSelectableProperty() {
-    return UtilServiceMocks.diameter1Description.Diameter1Description[0];
+    return UtilServiceMocks.diameter1Description.diameter1Description[0];
   }
 
   static get itemWithOneComponentWithUndefinedData() {
@@ -326,7 +326,7 @@ export class UtilServiceMocks {
 
   static get itemWithEmptyDiameter1Description() {
     return {
-      Diameter1Description: [new SelectableItem()]
+      diameter1Description: [new SelectableItem()]
     };
   }
 
