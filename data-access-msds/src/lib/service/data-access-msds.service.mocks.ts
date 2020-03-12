@@ -164,16 +164,16 @@ export class DataAccessMSDSServiceMocks {
   static get diametersQueryResult() {
     return [
       {
-        'attributeSets.catalogArticle.data.Diameter1': 48.3,
-        'attributeSets.catalogArticle.data.Diameter1Description': '48.3',
+        'attributeSets.catalogArticle.data.diameter1': 48.3,
+        'attributeSets.catalogArticle.data.diameter1Description': '48.3',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
         'item.data.productLine': '18c3912b-e437-41d2-8566-5e6d654ee1df'
       },
       {
-        'attributeSets.catalogArticle.data.Diameter1': 20,
-        'attributeSets.catalogArticle.data.Diameter1Description': '20',
+        'attributeSets.catalogArticle.data.diameter1': 20,
+        'attributeSets.catalogArticle.data.diameter1Description': '20',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c1934',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
