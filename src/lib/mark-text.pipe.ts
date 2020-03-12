@@ -19,7 +19,7 @@ export class MarkTextPipe implements PipeTransform {
 
     // if there's no match, just return the original value.
     return match
-      ? value.replace(re, '<strong>' + match[0] + '</strong>')
+      ? value.replace(re, `<strong>${match[0].toString()}</strong>`)
       : value;
   }
 }
