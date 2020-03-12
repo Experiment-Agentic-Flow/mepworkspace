@@ -15,7 +15,7 @@ import { TakeoffVM } from "apps/twineui/src/app/viewModel/takeoff-vm";
 import { TakeoffService } from "libs/twine-persist/src/lib/takeoff/services/takeoff.service";
 import { TakeoffDto } from "apps/twineui/src/app/dto/takeoff-dto";
 import * as $ from "jquery";
-import { FlexGrid, Row } from "wijmo/wijmo.grid";
+import { FlexGrid, Row, CellEditEndingEventArgs } from "wijmo/wijmo.grid";
 import { Menu } from "wijmo/wijmo.input";
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter";
@@ -262,6 +262,31 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   }
 
+  initializeGrid(flex: FlexGrid) {
+    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
+
+
+    this._gridWrapper = new FlexGridUpdatableWrapper(
+      flex
+      /*, this._selectionManager,
+      this._multiUserManager*/
+    );
+
+    this._viewState.initialize(this._gridWrapper);
+
+    this.menu.setupGrid(this._gridWrapper);
+
+    flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
+      let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
+      this.takeoffService.add(estimateItem.toTakeOffVM(this.estimate.id).toDto()).pipe(takeUntil(this.unsubscribe))
+        .subscribe(result => {
+          console.log(result);
+        }, error => {
+          console.error(error);
+        })
+    });
+  }
+
   // getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
   //   estimateItem.SerialNo = index + 1;
   //   return estimateItem;
@@ -274,6 +299,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.binding = 'SerialNo';
     column.headerName = '';
     column.width = 2;
+    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
@@ -286,6 +312,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.hovering = false;
     column.headerTextAlign = 'left';
     column.cellTextAlign = 'left';
+    column.readonly = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('single');
     column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
@@ -294,24 +321,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.binding = 'TakeoffQuantity';
     column.headerName = 'Takeoff Quantity';
     column.width = 10;
+    column.readonly = false;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
-    
+
     column = new EstimateItemColumn();
     column.binding = 'Unit';
     column.headerName = 'Unit';
     column.width = 10;
+    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     // TODO: Use estimate's
     column.footer = new EstimateItemColumnFooter('pair', 'Unit', new EstimateItemColumnFooterValue('sqft'));
-    
+
     column = new EstimateItemColumn();
     column.binding = 'LaborHours';
     column.headerName = 'Labor Hours';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.readonly = false;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
@@ -321,6 +351,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Labor Total';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
@@ -330,15 +361,17 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
     column.headerName = 'Material Price';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.readonly = false;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
-    
+
     column = new EstimateItemColumn();
     column.binding = 'MaterialTotal';
     column.headerName = 'Material Total';
     column.cellTextAlign = 'right';
     column.width = 15;
+    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
@@ -348,6 +381,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 }
 
 export class EstimateItem {
+  id: string;
   CLItemId: string;
   ItemDescription: string;
   TakeoffQuantity: number = 0;
@@ -363,6 +397,7 @@ export class EstimateItem {
 
   static fromTakeOffVM(vm: TakeoffVM): EstimateItem {
     let estimateItem = new EstimateItem();
+    estimateItem.id = vm.itemId;
     estimateItem.CLItemId = vm.clItemId;
     estimateItem.ItemDescription = vm.clItemDescription;
     estimateItem.LaborHours = vm.clItemLaborUnitCost;
@@ -375,7 +410,7 @@ export class EstimateItem {
   toTakeOffVM(estimateId: string): TakeoffVM {
     let vm = new TakeoffVM();
     vm.groupId = estimateId;
-    vm.itemId = uuidv4();
+    vm.itemId = this.id ? this.id : uuidv4();
     vm.clItemId = this.CLItemId;
     vm.clItemDescription = this.ItemDescription;
     vm.clItemLaborUnitCost = this.LaborHours;
@@ -400,10 +435,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
+      {
+        ...costType,
+        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+      }
 
     return estimateCostType;
   }
