@@ -41,10 +41,10 @@ export class DataAccessMsdsService {
   private readonly nameAttr = 'name';
   private readonly manufacturerAttr = 'manufacturer';
   private readonly d1Description =
-    'attributeSets.catalogArticle.data.Diameter1Description';
-  private readonly d1 = 'attributeSets.catalogArticle.data.Diameter1';
+    'attributeSets.catalogArticle.data.diameter1Description';
+  private readonly d1 = 'attributeSets.catalogArticle.data.diameter1';
   private readonly category = 'item.data.category';
-  private readonly mepInformationCategory = 'MEPInformation.data.category';
+  private readonly mepInformationCategory = 'mepInformation.data.category';
 
   private currentPage = 1;
 
@@ -63,10 +63,8 @@ export class DataAccessMsdsService {
   /**
    * Manufacturer url of msds service
    */
-  private readonly manufacturerUrl = (
-    baseUrl: string
-  ) => `${baseUrl}ManufacturerCollections/list?CurrentPage=
-                                      ${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+  private readonly manufacturerUrl = (baseUrl: string) =>
+    `${baseUrl}ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
 
   /**
    * Product line url of msds service
@@ -82,8 +80,7 @@ export class DataAccessMsdsService {
     discipline: string,
     categories: string[]
   ) => {
-    let newUrl = `${baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}
-                  &&ItemsOnPage=${this.maxStep}&&Fields=item.data.manufacturer,MEPInformation.data.category`;
+    let newUrl = `${baseUrl}SheetCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}&Fields=item.data.manufacturer,mepInformation.data.category`;
 
     let filterUrl = this.stringEmpty;
     if (categories && categories.length > 0) {
@@ -100,7 +97,7 @@ export class DataAccessMsdsService {
       const opperator = filterUrl ? '&&' : '';
       filterUrl += `${opperator}MEPInformation.data.module="${discipline}"`;
     }
-    newUrl += `&&Filters=${encodeURIComponent(filterUrl)}`;
+    newUrl += `&Filters=${encodeURIComponent(filterUrl)}`;
 
     return newUrl;
     // tslint:disable-next-line: semicolon
@@ -296,9 +293,7 @@ export class DataAccessMsdsService {
       return EMPTY;
     }
     const url = `${this.baseUrl}${modelUrl}/${id}`;
-    return this.httpClient.get(url, {
-      headers: this.getHttpHeadersWithBearer()
-    });
+    return this.httpGetWithBearer(url);
   }
 
   /**
@@ -428,10 +423,11 @@ export class DataAccessMsdsService {
     }
     return this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
-      http: this.httpClient,
+      httpClient: this.httpClient,
+      httpGetWithBearer: this.httpGetWithBearer,
+      getHttpHeadersWithBearer: this.getHttpHeadersWithBearer,
       pageToken: false,
-      pageNumber: this.currentPage,
-      httpHeaders: this.getHttpHeadersWithBearer()
+      pageNumber: this.currentPage
     }).pipe(
       map(batch => ({
         data: batch && batch.data ? batch.data : [],
@@ -445,8 +441,14 @@ export class DataAccessMsdsService {
     categories: string[],
     manufacturers: string[]
   ): Observable<Array<Value>> {
-    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
-    &Fields=attributeSets.catalogArticle.data.Diameter1,attributeSets.catalogArticle.data.Diameter1Description,item.data.category,item.data.manufacturer,item.data.productLine&Filters=`;
+    let url =
+      this.baseUrl +
+      'ComponentCollections/list?CurrentPage=' +
+      this.firstPage +
+      '&&ItemsOnPage=' +
+      this.maxStep +
+      '&&Fields=attributeSets.catalogArticle.data.diameter1,attributeSets.catalogArticle.data.diameter1Description,' +
+      'item.data.category,item.data.manufacturer,item.data.productLine&&Filters=';
 
     let filters = this.stringEmpty;
 
@@ -487,9 +489,7 @@ export class DataAccessMsdsService {
       }ComponentCollections/suggestions?phrase=${encodeURIComponent(
         searchedWord
       )}`;
-      return this.httpClient.get(url, {
-        headers: this.getHttpHeadersWithBearer()
-      });
+      return this.httpGetWithBearer(url);
     }
     return EMPTY;
   }
@@ -549,10 +549,11 @@ export class DataAccessMsdsService {
   private getBatchData(url: string): Observable<any> {
     return this.batchGet(this.getOnePage, {
       url,
-      http: this.httpClient,
+      httpClient: this.httpClient,
+      httpGetWithBearer: this.httpGetWithBearer,
+      getHttpHeadersWithBearer: this.getHttpHeadersWithBearer,
       pageToken: false,
-      pageNumber: this.firstPage,
-      httpHeaders: this.getHttpHeadersWithBearer()
+      pageNumber: this.firstPage
     }).pipe(
       map(batch => ({
         data: batch.data
@@ -617,32 +618,49 @@ export class DataAccessMsdsService {
   }
 
   /**
+   * Http get with bearer
+   * @param url request
+   * @returns http response
+   */
+  httpGetWithBearer(
+    url: string,
+    httpClient: HttpClient = this.httpClient,
+    getHttpHeadersWithBearer = this.getHttpHeadersWithBearer
+  ) {
+    return httpClient.get(url, {
+      headers: getHttpHeadersWithBearer()
+    });
+  }
+
+  /**
    * Gets one page
    * @param url, http, pageToken, pageNumber
    * @returns one page
    */
   getOnePage({
     url,
-    http,
+    httpClient,
+    httpGetWithBearer,
+    getHttpHeadersWithBearer,
     pageToken,
-    pageNumber,
-    httpHeaders
+    pageNumber
   }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
-    url = url.replace(regex, `CurrentPage=${pageNumber}`);
+    url = url.replace(regex, 'CurrentPage=' + pageNumber);
 
-    return http.get(url, { headers: httpHeaders }).pipe(
+    return httpGetWithBearer(url, httpClient, getHttpHeadersWithBearer).pipe(
       map((data: any) => {
         ++pageNumber;
         return {
           data: data.data,
           nextParams: {
             url,
-            http,
+            httpClient,
+            httpGetWithBearer,
+            getHttpHeadersWithBearer,
             pageToken: data.moreItems,
-            pageNumber,
-            httpHeaders
+            pageNumber
           }
         };
       })
