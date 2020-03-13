@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ViewChild, ElementRef } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { EstimateTakeOffItem } from '../add-estimate-item';
 import { TextInputComponent } from 'libs/twine-libraries/src/lib/common/textinput/TextInputComponent';
 

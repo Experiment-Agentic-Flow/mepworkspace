@@ -9,7 +9,7 @@ import {
   EventEmitter,
   ChangeDetectorRef
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties

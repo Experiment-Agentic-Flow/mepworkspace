@@ -49,6 +49,7 @@
     "@aspnet/signalr": "1.1.4",
     "@fortawesome/fontawesome-free": "^5.3.1",
     "@grapecity/wijmo.angular2.grid": "^5.20193.646",
+    "@grapecity/wijmo.angular2.input": "^5.20193.646",
     "@iconfu/svg-inject": "^1.2.1",
     "@ng-bootstrap/ng-bootstrap": "^5.3.0",
     "@ng-select/ng-select": "^3.0.5",
@@ -102,7 +103,6 @@
     "ts-key-enum": "^2.0.0",
     "tslib": "^1.10.0",
     "webdriver-manager": "^12.1.7",
-    "wijmo": "5.20192.624",
     "zone.js": "^0.10.1"
   },
   "devDependencies": {
