@@ -23,7 +23,7 @@ export class MessageAlertComponent implements OnInit, OnDestroy {
   keyError: any;
   keyWarning: { [key: string]: any } = {};
 
-  constructor(private service: ErrorHandlerService) {}
+  constructor(private readonly service: ErrorHandlerService) {}
 
   /**
    * on init
