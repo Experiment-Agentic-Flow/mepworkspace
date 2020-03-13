@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate } from './estimates.actions';
-import { BehaviorSubject } from 'rxjs';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { BehaviorSubject, of } from 'rxjs';
 import { Estimate, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
@@ -36,9 +36,7 @@ export class EstimatesFacade {
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
-  isErrorOnEstimateTransfer$ = this.store.select(estimatesQuery.getIsErrorOnEstimateTransfer);
-
-  isSuccessOnEstimateTransfer$ = this.store.select(estimatesQuery.getIsSuccessOnEstimateTransfer);
+  currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
@@ -117,5 +115,9 @@ export class EstimatesFacade {
 
   transferWonEstimate(estimateId: string) {
     this.store.dispatch(new TransferWonEstimate(estimateId));
+  }
+
+  reloadEstimate(estimate: Estimate) {
+    this.store.dispatch(new ReloadEstimate(estimate));
   }
 }

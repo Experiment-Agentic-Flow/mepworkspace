@@ -179,16 +179,16 @@ describe('RestEstimateService', () => {
 
       config.contractManagementURI = 'https://contractManagement';
 
-      let tranferStatus: boolean;
+      let transferStatus: boolean;
 
-      service.transferEstimateToContractManagement(estimateId).subscribe(result => tranferStatus = result);
+      service.transferEstimateToContractManagement(estimateId).subscribe(result => transferStatus = result);
 
       const testRequest = httpTestingController.expectOne(config.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
 
       const expected = <any>{ status: true };
 
       testRequest.flush(expected);
-      expect(tranferStatus).toEqual(expected);
+      expect(transferStatus).toEqual(expected);
     });
   });
 });

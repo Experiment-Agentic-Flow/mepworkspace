@@ -39,7 +39,26 @@
                   </div>
                 </div>
               </div>
-              <mep-edit-estimate-status [estimateViewModel]="estimate"></mep-edit-estimate-status>
+              <div id="edit-status">
+                <div class="dx-field-label status-label">{{ 'statusLabel' | transloco }}:</div>
+                <dx-drop-down-button
+                  #statusDropDown
+                  [items]="statusList"
+                  keyExpr="statusKey"
+                  displayExpr="localisedStatus"
+                  (onSelectionChanged)="onStatusChanged($event, estimate)"
+                  [splitButton]="true"
+                  [useSelectMode]="true"
+                  itemTemplate="statusTemplate"
+                  [selectedItemKey]="(estimatesFacade.currentStatus$ | async) (estimate.id)"
+                >
+                  <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
+                    <div class="custom-status">
+                      {{ data.localisedStatus }}
+                    </div>
+                  </div>
+                </dx-drop-down-button>
+              </div>
           </div>
         </div>
       </div>
@@ -71,5 +90,41 @@
     <dx-scroll-view [useNative]='false'>
       <mep-dupestimate *ngIf="isDuplicateEstimatePopupVisible$ | async" [model]="dupEstimateViewModel" (duplicateComplete)="onEstimateDuplicate($event)" (canceled)="onEstimateDuplicateCanceled()"></mep-dupestimate>
     </dx-scroll-view>
+  </div>
+</dx-popup>
+
+<dx-popup
+  *ngIf="isPopupTransferVisible"
+  [width]="394"
+  [height]="200"
+  [visible]="isPopupTransferVisible"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [closeOnOutsideClick]="false"
+  (onContentReady)="onContentReady($event)"
+>
+  <div class="title-popup">{{ 'estimates.contractManagementTransfer' | transloco }}</div>
+  <div class="transfer-message">
+    "{{ 'estimates.contractManagementTransferMessage' | transloco }}"
+  </div>
+  <div class="transfer-buttons">
+    <div class="no-transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.noTransferButton' | transloco }}"
+        type="normal"
+        stylingMode="contained"
+        (onClick)="setPreviousStatus()"
+      ></dx-button>
+    </div>
+    <div class="transfer-button">
+      <dx-button
+        itemtype="button"
+        text="{{ 'estimates.transferButton' | transloco }}"
+        type="default"
+        stylingMode="contained"
+        (onClick)="transferWonEstimate()"
+      ></dx-button>
+    </div>
   </div>
 </dx-popup>

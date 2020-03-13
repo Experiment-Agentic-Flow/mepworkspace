@@ -32,8 +32,8 @@ import {
   FetchThumbNails,
   ThumbNailsLoaded,
   TransferWonEstimate,
-  EstimateTransferError,
-  EstimateTransferred
+  ReloadEstimate,
+  EstimateTransferError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -190,22 +190,33 @@ export class EstimatesEffects {
 
   @Effect()
   transferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.TransferWonEstimate, {
-    run: (action: TransferWonEstimate) =>
-      this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
-        take(1),
+    run: (action: TransferWonEstimate, state: any) => {
+      return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
         map(result => {
-          if(result) {
+          const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+          if (result) {
             this.toastService.success('The estimate has been successfully transferred');
+            estimate.status = 'Won';
+            return new EditEstimate(estimate);
           } else {
             this.toastService.error('The estimate has not been transferred');
+            return new ReloadEstimate(estimate);
           }
-          return new EstimateTransferred(result);
         })
-      ),
-    onError: (action: TransferWonEstimate, error) => {
+      );
+    },
+    onError: (action: TransferWonEstimate, error: any) => {
       console.error('Error', error);
+      return new EstimateTransferError(error, action.estimateId);
+    }
+  });
+
+  @Effect()
+  errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
+    run: (action: EstimateTransferError, state: any) => {
+      const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
       this.toastService.error('The estimate has not been transferred');
-      return new EstimateTransferError(error);
+      return new ReloadEstimate(estimate);
     }
   });
 

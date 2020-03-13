@@ -1,4 +1,3 @@
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Component, OnInit, Input, ViewChild, OnDestroy } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/persist';
 import { custom } from 'devextreme/ui/dialog';
@@ -9,8 +8,9 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
 import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
-import { takeWhile } from 'rxjs/operators';
-import { Estimate, EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/data-models/estimate-models';
+import { takeWhile, take } from 'rxjs/operators';
+import { Estimate, EstimateViewModel, DuplicateEstimateViewModel, estimateStatus } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-view',
@@ -45,10 +45,21 @@ export class ViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private licenseFacade: LicenseFacade) {
+  statusList: Array<{ statusKey: estimateStatus; localisedStatus: string }> = [
+    { statusKey: 'Draft', localisedStatus: this.translocoService.translate('status.draft') },
+    { statusKey: 'Pending', localisedStatus: this.translocoService.translate('status.pending') },
+    { statusKey: 'Lost', localisedStatus: this.translocoService.translate('status.lost') },
+    { statusKey: 'Won', localisedStatus: this.translocoService.translate('status.won') }
+  ];
+
+  isUKLicense = false;
+  isPopupTransferVisible = false;
+  wonStatus: estimateStatus = 'Won';
+
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
+    private translocoService: TranslocoService, private stateService: StateService) {
     this.translationEstimates = translocoService.translateObject('estimates');
-    this.licenseFacade.featureScheduleItems$.pipe(
+    this.stateService.featureScheduleItems$.pipe(
       takeWhile( () => this.alive) ).subscribe( flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
@@ -59,6 +70,8 @@ export class ViewComponent implements OnInit, OnDestroy {
     // estimates being loaded via resolver service, page should not render if load fails therefore show message
     this.logsFacade.saveLog('Estimates Loaded', 'success');
     this.isPopupCreated = false;
+
+    this.stateService.isUkLicense$.pipe(take(1)).subscribe(result => (this.isUKLicense = result));
   }
 
   selectEstimate(id: string) {
@@ -154,8 +167,39 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.isPopupCreated = false;
   }
 
+  onStatusChanged(event, estimate: Estimate) {
+    this.estimateViewModel = estimate;
+
+    //if status is Won and is UK license, show transfer popup
+    if (event.item.statusKey === this.wonStatus && this.isUKLicense) {
+      this.isPopupTransferVisible = true;
+    }
+
+    //if status is different from the current one and transfer popup is not visible, edit estimate
+    if (estimate.status !== event.item.statusKey && this.isPopupTransferVisible === false) {
+      this.estimateViewModel.status = event.item.statusKey;
+      this.estimatesFacade.editEstimate(this.estimateViewModel);
+    }
+  }
+
+  transferWonEstimate() {
+    this.isPopupTransferVisible = false;
+    this.estimatesFacade.transferWonEstimate(this.estimateViewModel.id);
+  }
+
+  setPreviousStatus() {
+    this.isPopupTransferVisible = false;
+    this.estimatesFacade.reloadEstimate(this.estimateViewModel);
+  }
+
+  //called when the dx-popup is shown
+  onContentReady(e) {
+    //set padding to 0 for content element - this is a devextreme property
+    const contentElement = e.component.content();
+    contentElement.style.padding = '0px';
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

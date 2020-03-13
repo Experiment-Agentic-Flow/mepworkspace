@@ -24,8 +24,6 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
-  successOnEstimateTransfer: boolean;
-  errorOnEstimateTransfer: boolean;
 }
 
 export const initialStateEst: EstimatesState = {
@@ -35,9 +33,7 @@ export const initialStateEst: EstimatesState = {
   selectedEstimateLoaded: false,
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
-  estimatesNavigationList: {},
-  successOnEstimateTransfer: false,
-  errorOnEstimateTransfer: false
+  estimatesNavigationList: {}
 };
 
 export function estimatesReducer(
@@ -61,7 +57,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false,
+        loaded: false
       };
       break;
     };
@@ -209,28 +205,19 @@ export function estimatesReducer(
       break;
     };
 
-    case EstimatesActionTypes.TransferWonEstimate: {
+    case EstimatesActionTypes.ReloadEstimate: {
       state = {
         ...state,
-        successOnEstimateTransfer: false,
-        errorOnEstimateTransfer: false
-      };
-      break;
-    }
+        estimateList: [...state.estimateList].map(item => {
+          if (item.id !== action.estimate.id) {
+            return item;
+          }
 
-    case EstimatesActionTypes.EstimateTransferError: {
-      state = {
-        ...state,
-        errorOnEstimateTransfer: true
-      };
-      break;
-    }
-
-    case EstimatesActionTypes.EstimateTransferred: {
-      state = {
-        ...state,
-        successOnEstimateTransfer: action.isEstimateTransferred,
-        errorOnEstimateTransfer: !action.isEstimateTransferred
+          return {
+            ...item,
+            ...action.estimate
+          };
+        })
       };
       break;
     }

@@ -36,8 +36,8 @@ export enum EstimatesActionTypes {
   FetchThumbNails = "[Estimates]  FetchThumbNails",
   ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
   TransferWonEstimate = "[Estimates] TransferWonEstimate",
-  EstimateTransferred = "[Estimates] EstimateTransferred",
-  EstimateTransferError = "[Estimates] EstimateTransferError"
+  EstimateTransferError = "[Estimates] EstimateTransferError",
+  ReloadEstimate = "[Estimates] ReloadEstimate"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -57,10 +57,6 @@ export class ThumbNailsLoaded implements Action {
   readonly type = EstimatesActionTypes.ThumbNailsLoaded;
   constructor(public payload: DrawingView[]) { }
 }
-
-
-
-
 
 export class EstimateLaborUpdated implements Action {
   readonly type = EstimatesActionTypes.EstimateLaborUpdated;
@@ -189,14 +185,14 @@ export class TransferWonEstimate implements Action {
   constructor(public estimateId: string) {}
 }
 
-export class EstimateTransferred implements Action {
-  readonly type = EstimatesActionTypes.EstimateTransferred;
-  constructor(public isEstimateTransferred: boolean) {}
-}
-
 export class EstimateTransferError implements Action {
   readonly type = EstimatesActionTypes.EstimateTransferError;
-  constructor(public payload: any) {}
+  constructor(public payload: any, public estimateId: string) {}
+}
+
+export class ReloadEstimate implements Action {
+  readonly type = EstimatesActionTypes.ReloadEstimate;
+  constructor(public estimate: Estimate) {}
 }
 
 export type EstimatesAction =
@@ -228,8 +224,8 @@ export type EstimatesAction =
   | FetchThumbNails
   | ThumbNailsLoaded
   | TransferWonEstimate
-  | EstimateTransferred
   | EstimateTransferError
+  | ReloadEstimate
   ;
 
 export const fromEstimatesActions = {
@@ -260,6 +256,6 @@ export const fromEstimatesActions = {
   FetchThumbNails,
   ThumbNailsLoaded,
   TransferWonEstimate,
-  EstimateTransferred,
-  EstimateTransferError
+  EstimateTransferError,
+  ReloadEstimate
 };
