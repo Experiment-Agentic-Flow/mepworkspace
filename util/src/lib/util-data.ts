@@ -41,33 +41,52 @@ export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
 const typeProperty = {
-  propertyName: 'Type',
+  propertyName: 'type',
   translationKey: typeTranslateKey,
   searchMode: searchModeContains
 };
 
 const incomingD1Description = {
-  propertyName: 'Diameter1Description',
+  propertyName: 'diameter1Description',
   translationKey: incomingDiameterTranslateKey,
-  sortingPropertyName: 'Diameter1'
+  sortingPropertyName: 'diameter1'
 };
 
 const translateD1Description = {
-  propertyName: 'Diameter1Description',
+  propertyName: 'diameter1Description',
   translationKey: diameterTranslateKey,
-  sortingPropertyName: 'Diameter1'
+  sortingPropertyName: 'diameter1'
+};
+
+const diameter2Description = {
+  propertyName: 'diameter2Description',
+  translationKey: branchTranslateKey,
+  sortingPropertyName: 'diameter2'
 };
 
 const outgoingD2Description = {
-  propertyName: 'Diameter2Description',
+  propertyName: 'diameter2Description',
   translationKey: outgoingDiameterTranslateKey,
-  sortingPropertyName: 'Diameter2'
+  sortingPropertyName: 'diameter2'
 };
 
 const diameter3Description = {
-  propertyName: 'Diameter3Description',
+  propertyName: 'diameter3Description',
   translationKey: branchTranslateKey,
-  sortingPropertyName: 'Diameter3'
+  sortingPropertyName: 'diameter3'
+};
+
+const diameter4Description = {
+  propertyName: 'diameter4Description',
+  translationKey: secondBranchTranslateKey,
+  sortingPropertyName: 'diameter4'
+};
+
+const d1NominalDescription = {
+  propertyName: 'diameter1Description',
+  translationKey: diameterTranslateKey,
+  sortingPropertyName: 'diameter1',
+  flexiblePropertyName: 'diameter1Nominal'
 };
 
 /**
@@ -86,26 +105,14 @@ export const categories: Map<string, Property[]> = new Map([
       incomingD1Description,
       outgoingD2Description,
       diameter3Description,
-      {
-        propertyName: 'Diameter4Description',
-        translationKey: secondBranchTranslateKey,
-        sortingPropertyName: 'Diameter4'
-      }
+      diameter4Description
     ]
   ],
   ['endpiece', [typeProperty, translateD1Description]],
   ['reducer', [typeProperty, incomingD1Description, outgoingD2Description]],
   [
     'saddleroundround',
-    [
-      typeProperty,
-      translateD1Description,
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
+    [typeProperty, translateD1Description, diameter2Description]
   ],
   [
     'tee',
@@ -119,18 +126,7 @@ export const categories: Map<string, Property[]> = new Map([
 ]);
 
 export const pipeCategories: Map<string, Property[]> = new Map([
-  [
-    'flowpath',
-    [
-      typeProperty,
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1',
-        flexiblePropertyName: 'Diameter1Nominal'
-      }
-    ]
-  ]
+  ['flowpath', [typeProperty, d1NominalDescription]]
 ]);
 
 /**
