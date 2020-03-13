@@ -6,47 +6,47 @@ export const readId = 'id';
 export const readName = 'attributeSets.item.data.name';
 export const readManufacturerId = 'attributeSets.item.data.manufacturer';
 export const readCategory = 'attributeSets.item.data.category';
-export const readCatalogType = 'attributeSets.catalogArticle.data.Type';
+export const readCatalogType = 'attributeSets.catalogArticle.data.type';
 export const readConnectionType =
-  'attributeSets.catalogArticle.data.ConnectionType1';
+  'attributeSets.catalogArticle.data.connectionType1';
 export const readArticleNumber =
-  'attributeSets.catalogArticle.data.ManufacturerArtNo';
+  'attributeSets.catalogArticle.data.manufacturerArtNo';
 export const readD1Description =
-  'attributeSets.catalogArticle.data.Diameter1Description';
-export const readD1 = 'attributeSets.catalogArticle.data.Diameter1';
+  'attributeSets.catalogArticle.data.diameter1Description';
+export const readD1 = 'attributeSets.catalogArticle.data.diameter1';
 export const readD2Description =
-  'attributeSets.catalogArticle.data.Diameter2Description';
-export const readD2 = 'attributeSets.catalogArticle.data.Diameter2';
-export const readValveAngle = 'attributeSets.catalogArticle.data.ValveAngle';
+  'attributeSets.catalogArticle.data.diameter2Description';
+export const readD2 = 'attributeSets.catalogArticle.data.diameter2';
+export const readValveAngle = 'attributeSets.catalogArticle.data.valveAngle';
 export const readPressureStage =
-  'attributeSets.catalogArticle.data.PressureStage';
+  'attributeSets.catalogArticle.data.pressureStage';
 export const readMaxPressureDiff =
-  'attributeSets.catalogArticle.data.MaximumPressureDifference';
+  'attributeSets.catalogArticle.data.maximumPressureDifference';
 export const readMinTem =
-  'attributeSets.catalogArticle.data.MinimumMediumTemperature';
+  'attributeSets.catalogArticle.data.minimumMediumTemperature';
 export const readMaxTem =
-  'attributeSets.catalogArticle.data.MaximumMediumTemperature';
+  'attributeSets.catalogArticle.data.maximumMediumTemperature';
 export const readManufacturerName = 'attributeSets.item.data.name';
-export const readGTIN = 'attributeSets.catalogArticle.data.GTIN';
-export const readETIM = 'attributeSets.catalogArticle.data.ETIMArticleClass';
+export const readGTIN = 'attributeSets.catalogArticle.data.gtin';
+export const readETIM = 'attributeSets.catalogArticle.data.etimArticleClass';
 export const readSpecification =
-  'attributeSets.catalogArticle.data.Specification';
-export const readControlType = 'attributeSets.catalogArticle.data.ControlType';
-export const readLength1 = 'attributeSets.catalogArticle.data.Length1';
+  'attributeSets.catalogArticle.data.specification';
+export const readControlType = 'attributeSets.catalogArticle.data.controlType';
+export const readLength1 = 'attributeSets.catalogArticle.data.length1';
 export const readExternalLength1 =
-  'attributeSets.catalogArticle.data.ExternalLength1';
-export const readLength2 = 'attributeSets.catalogArticle.data.Length2';
+  'attributeSets.catalogArticle.data.externalLength1';
+export const readLength2 = 'attributeSets.catalogArticle.data.length2';
 export const readExternalLength2 =
-  'attributeSets.catalogArticle.data.ExternalLength2';
-export const readMotorPower = 'attributeSets.catalogArticle.data.MotorPower';
+  'attributeSets.catalogArticle.data.externalLength2';
+export const readMotorPower = 'attributeSets.catalogArticle.data.motorPower';
 export const readNominalVolumeFlowRate =
-  'attributeSets.catalogArticle.data.NominalVolumeFlowRate';
+  'attributeSets.catalogArticle.data.nominalVolumeFlowRate';
 export const readDischargeHead =
-  'attributeSets.catalogArticle.data.DischargeHead';
+  'attributeSets.catalogArticle.data.dischargeHead';
 
-export const readImage = 'binaries.Icon.url';
+export const readImage = 'binaries.icon.url';
 
-export const readTrimbimUrl = 'binaries.ModelGeometryTrimBim.url';
+export const readTrimbimUrl = 'binaries.modelGeometryTrimBim.url';
 
 export const noImage = 'assets/no-image.png';
 export const pumpBaseCategory = 'pump';
