@@ -1,4 +1,4 @@
-import { Catalog } from "@hcworkspace/data-models/estimate-models";
+import { Catalog, LaborUnits } from "@hcworkspace/data-models/estimate-models";
 
 export interface AuditTrailRecord {
   takeoffId?: string;
@@ -36,6 +36,7 @@ export interface AuditTrailRecord {
   unitLaborManuallyChanged?: boolean;
   netPriceManuallyChanged?: boolean;
   catalog?: Catalog;
+  laborUnits?: LaborUnits;
 }
 
 export interface RunIncludes {

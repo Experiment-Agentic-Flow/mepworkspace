@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterSource, FilterItem } from "./filter-source";
 import * as fc from "./filter-conditions"
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 @Component({
     selector: "filter-combobox",
