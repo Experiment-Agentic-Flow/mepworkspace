@@ -22,6 +22,8 @@ export class SystemsPage {
     cancelSystemButton = browser.element(by.id('btnCancelSystem'));
        
     beginTakeoffButton = browser.element(by.id('btnBeginTakeoff'));
+
+    nextSystemsButton = browser.element(by.id('btnNextSystems'));
         
     selectSystemInputBox = browser.element(by.id('systemSelect')).element(by.css('div[class="ng-select-container"]')).element(by.css('div[class="ng-input"]')).element(by.tagName('input'));
     addSystemLink = browser.element(by.cssContainingText('span.ng-tag-label', 'Add system'));
