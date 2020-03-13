@@ -68,7 +68,8 @@ export class NavigationService {
             estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
           }
           estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-          estimateSetupMenu.push({ text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
+          // adding 'id' property to facilitate matching when generating button(s) in component(s)
+          estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         }
         return estimateSetupMenu;
       })

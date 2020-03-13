@@ -38,6 +38,8 @@ export class EstimatesFacade {
 
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
+  selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
+
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
   estimateCreatePopupVisibleStatus$ = this.EstimateCreatePopupVisible.asObservable();
 
