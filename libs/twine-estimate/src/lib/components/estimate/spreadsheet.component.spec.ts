@@ -4,7 +4,6 @@ import { SpreadsheetComponent } from './spreadsheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from "wijmo/wijmo.angular2.input";
 import { EstimateItem } from './estimate.component';
 
 describe('EstimateComponent', () => {
@@ -17,8 +16,7 @@ describe('EstimateComponent', () => {
         MatIconModule,
         TranslocoModule,
         TranslocoLocaleModule.init(),
-        WjGridModule,
-        WjInputModule
+        WjGridModule
       ],
       declarations: [SpreadsheetComponent]
     }).compileComponents();
