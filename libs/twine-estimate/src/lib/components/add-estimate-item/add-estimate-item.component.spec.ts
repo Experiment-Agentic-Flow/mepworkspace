@@ -17,7 +17,7 @@ import { of } from 'rxjs';
 import { CostLibrariesFacade, SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from '../../../../../twine-persist/src/lib/costlibraries/services/costlibrary.service';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { EstimateWbsItem, EstimateTakeOffItem, AddEstimateItem } from './add-estimate-item';
 import { ElementRef } from '@angular/core';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';

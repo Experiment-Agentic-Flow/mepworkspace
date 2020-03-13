@@ -1,4 +1,4 @@
-import { DataType } from 'wijmo/wijmo';
+import { DataType } from '@grapecity/wijmo';
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { CostTypeVM as CostType } from "apps/twineui/src/app/viewModel/costtype";
 
