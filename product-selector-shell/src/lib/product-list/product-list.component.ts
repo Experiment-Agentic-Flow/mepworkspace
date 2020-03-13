@@ -60,9 +60,9 @@ export class ProductListComponent implements OnInit {
 
   ngOnInit() {
     this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
-
+    const halfDivider = 2;
     this.middleAditionalIndex = Math.floor(
-      this.availableElementsDisplayedNumber / 2
+      this.availableElementsDisplayedNumber / halfDivider
     );
     // Variable to determine which product properties are displayed for which product. Order in array determines appearance order.
     this.properties = [
