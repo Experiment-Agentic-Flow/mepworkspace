@@ -22,19 +22,10 @@ import {
   styleUrls: ['./element-selector-shell.component.scss']
 })
 export class ElementSelectorShellComponent implements OnInit {
-  constructor(
-    private readonly handlerService: ErrorHandlerService,
-    private readonly storeError: Store<fromESState.ErrorState>,
-    private readonly storeFilters: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly storeSelProps: Store<
-      fromESState.SelectablePropertiesState
-    >,
-    private readonly storeEditComponent: Store<fromESState.EditComponentState>,
-    private readonly identifyService: IdentifyService
-  ) {}
-
   static readonly totalColumnsNumberRef = 4;
+  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly secondaryButtonTextName = 'cancel';
 
   primaryButtonTextName: string;
   enablePrimaryButton = true;
@@ -46,9 +37,18 @@ export class ElementSelectorShellComponent implements OnInit {
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
-  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
-  readonly boundMethodNameSecondaryButton = 'closeWindow';
-  readonly secondaryButtonTextName = 'cancel';
+
+  constructor(
+    private readonly handlerService: ErrorHandlerService,
+    private readonly storeError: Store<fromESState.ErrorState>,
+    private readonly storeFilters: Store<fromESState.FiltersState>,
+    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly storeSelProps: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private readonly storeEditComponent: Store<fromESState.EditComponentState>,
+    private readonly identifyService: IdentifyService
+  ) {}
 
   /**
    * on init

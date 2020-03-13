@@ -35,20 +35,9 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
     return this.dxListComponents;
   }
 
-  constructor(
-    private readonly storeSelectableProperties: Store<
-      fromESState.SelectablePropertiesState
-    >,
-    private readonly filterStore: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly editComponentStore: Store<fromESState.EditComponentState>,
-    private readonly handlerService: ErrorHandlerService,
-    private readonly service: DataAccessMsdsService,
-    private readonly utilService: util.UtilsService,
-    private readonly translate: TranslocoService
-  ) {}
-
   static readonly totalColumnsNumberRef = 3;
+  readonly diameterSign = 'Ø';
+  readonly diameter = 'Diameter';
 
   @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
@@ -74,8 +63,19 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private countPreselect = 0;
   private editcomponentId: any;
   private editElement: any;
-  readonly diameterSign = 'Ø';
-  readonly diameter = 'Diameter';
+
+  constructor(
+    private readonly storeSelectableProperties: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private readonly filterStore: Store<fromESState.FiltersState>,
+    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly editComponentStore: Store<fromESState.EditComponentState>,
+    private readonly handlerService: ErrorHandlerService,
+    private readonly service: DataAccessMsdsService,
+    private readonly utilService: util.UtilsService,
+    private readonly translate: TranslocoService
+  ) {}
 
   ngOnInit() {
     this.storeSelectableProperties
