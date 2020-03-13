@@ -31,11 +31,26 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
   styleUrls: ['./properties-table.component.scss']
 })
 export class PropertiesTableComponent implements OnInit, AfterViewInit {
-  @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
-
   get DxListComponents() {
     return this.dxListComponents;
   }
+
+  constructor(
+    private readonly storeSelectableProperties: Store<
+      fromESState.SelectablePropertiesState
+    >,
+    private readonly filterStore: Store<fromESState.FiltersState>,
+    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
+    private readonly editComponentStore: Store<fromESState.EditComponentState>,
+    private readonly handlerService: ErrorHandlerService,
+    private readonly service: DataAccessMsdsService,
+    private readonly utilService: util.UtilsService,
+    private readonly translate: TranslocoService
+  ) {}
+
+  static readonly totalColumnsNumberRef = 3;
+
+  @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
   showLoadingScreenOnSelectableProperties = false;
   url: string;
@@ -59,23 +74,8 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private countPreselect = 0;
   private editcomponentId: any;
   private editElement: any;
-
-  readonly totalColumnsNumberRef = 3;
   readonly diameterSign = 'Ø';
   readonly diameter = 'Diameter';
-
-  constructor(
-    private readonly storeSelectableProperties: Store<
-      fromESState.SelectablePropertiesState
-    >,
-    private readonly filterStore: Store<fromESState.FiltersState>,
-    private readonly storeTrimbleId: Store<fromESState.TrimbleIdState>,
-    private readonly editComponentStore: Store<fromESState.EditComponentState>,
-    private readonly handlerService: ErrorHandlerService,
-    private readonly service: DataAccessMsdsService,
-    private readonly utilService: util.UtilsService,
-    private readonly translate: TranslocoService
-  ) {}
 
   ngOnInit() {
     this.storeSelectableProperties

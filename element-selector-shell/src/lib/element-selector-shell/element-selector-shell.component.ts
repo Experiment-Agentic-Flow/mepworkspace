@@ -22,22 +22,6 @@ import {
   styleUrls: ['./element-selector-shell.component.scss']
 })
 export class ElementSelectorShellComponent implements OnInit {
-  primaryButtonTextName: string;
-  enablePrimaryButton = true;
-  foundTrimbleId = '';
-  serializedOutput = '';
-  boundObjectName: string;
-  trimbleIdSub: Subscription;
-  selPropsSub: Subscription;
-  numberOfColumns: number;
-  currentError: string;
-  parsedValue: string;
-
-  readonly totalColumnsNumberRef = 4;
-  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
-  readonly boundMethodNameSecondaryButton = 'closeWindow';
-  readonly secondaryButtonTextName = 'cancel';
-
   constructor(
     private readonly handlerService: ErrorHandlerService,
     private readonly storeError: Store<fromESState.ErrorState>,
@@ -49,6 +33,22 @@ export class ElementSelectorShellComponent implements OnInit {
     private readonly storeEditComponent: Store<fromESState.EditComponentState>,
     private readonly identifyService: IdentifyService
   ) {}
+
+  static readonly totalColumnsNumberRef = 4;
+
+  primaryButtonTextName: string;
+  enablePrimaryButton = true;
+  foundTrimbleId = '';
+  serializedOutput = '';
+  boundObjectName: string;
+  trimbleIdSub: Subscription;
+  selPropsSub: Subscription;
+  numberOfColumns: number;
+  currentError: string;
+  parsedValue: string;
+  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly secondaryButtonTextName = 'cancel';
 
   /**
    * on init

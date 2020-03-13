@@ -40,95 +40,52 @@ export const secondBranchTranslateKey = 'secondBranchDiameter';
 export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
+const typeProperty = {
+  propertyName: 'Type',
+  translationKey: typeTranslateKey,
+  searchMode: searchModeContains
+};
+
+const incomingD1Description = {
+  propertyName: 'Diameter1Description',
+  translationKey: incomingDiameterTranslateKey,
+  sortingPropertyName: 'Diameter1'
+};
+
+const translateD1Description = {
+  propertyName: 'Diameter1Description',
+  translationKey: diameterTranslateKey,
+  sortingPropertyName: 'Diameter1'
+};
+
+const outgoingD2Description = {
+  propertyName: 'Diameter2Description',
+  translationKey: outgoingDiameterTranslateKey,
+  sortingPropertyName: 'Diameter2'
+};
+
+const diameter3Description = {
+  propertyName: 'Diameter3Description',
+  translationKey: branchTranslateKey,
+  sortingPropertyName: 'Diameter3'
+};
+
 /**
  *  categories map
  */
 export const categories: Map<string, Property[]> = new Map([
-  [
-    'bend',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
+  ['bend', [typeProperty, incomingD1Description, outgoingD2Description]],
 
-  [
-    'connection',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
+  ['connection', [typeProperty, incomingD1Description, outgoingD2Description]],
 
-  [
-    'coupling',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
+  ['coupling', [typeProperty, incomingD1Description, outgoingD2Description]],
   [
     'doubletee',
     [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      },
-      {
-        propertyName: 'Diameter3Description',
-        translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter3'
-      },
+      typeProperty,
+      incomingD1Description,
+      outgoingD2Description,
+      diameter3Description,
       {
         propertyName: 'Diameter4Description',
         translationKey: secondBranchTranslateKey,
@@ -136,54 +93,13 @@ export const categories: Map<string, Property[]> = new Map([
       }
     ]
   ],
-  [
-    'endpiece',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      }
-    ]
-  ],
-  [
-    'reducer',
-    [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      }
-    ]
-  ],
+  ['endpiece', [typeProperty, translateD1Description]],
+  ['reducer', [typeProperty, incomingD1Description, outgoingD2Description]],
   [
     'saddleroundround',
     [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: diameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
+      typeProperty,
+      translateD1Description,
       {
         propertyName: 'Diameter2Description',
         translationKey: branchTranslateKey,
@@ -194,26 +110,10 @@ export const categories: Map<string, Property[]> = new Map([
   [
     'tee',
     [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
-      {
-        propertyName: 'Diameter1Description',
-        translationKey: incomingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter1'
-      },
-      {
-        propertyName: 'Diameter2Description',
-        translationKey: outgoingDiameterTranslateKey,
-        sortingPropertyName: 'Diameter2'
-      },
-      {
-        propertyName: 'Diameter3Description',
-        translationKey: branchTranslateKey,
-        sortingPropertyName: 'Diameter3'
-      }
+      typeProperty,
+      incomingD1Description,
+      outgoingD2Description,
+      diameter3Description
     ]
   ]
 ]);
@@ -222,11 +122,7 @@ export const pipeCategories: Map<string, Property[]> = new Map([
   [
     'flowpath',
     [
-      {
-        propertyName: 'Type',
-        translationKey: typeTranslateKey,
-        searchMode: searchModeContains
-      },
+      typeProperty,
       {
         propertyName: 'Diameter1Description',
         translationKey: diameterTranslateKey,
