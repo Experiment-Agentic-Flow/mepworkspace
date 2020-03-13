@@ -1,5 +1,5 @@
 import { Component, Output, EventEmitter } from "@angular/core"
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BsBaseModal, BaseModalData } from "./bs-base-modal"
 
 export class ConfirmModalData extends BaseModalData

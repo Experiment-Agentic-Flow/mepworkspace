@@ -1,5 +1,5 @@
 import { Component, OnInit, Input } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { AddEstimateItem, EstimateWbsItem } from '../../add-estimate-item';
 
 @Component({

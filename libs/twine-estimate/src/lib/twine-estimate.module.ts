@@ -20,7 +20,8 @@ import { TakeoffItemsComponent } from './components/add-estimate-item/takeoff-it
 import { SpreadsheetComponent } from './components/estimate/spreadsheet.component';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from "wijmo/wijmo.angular2.input";
+
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const estimatingRoutes: Route[] = [
