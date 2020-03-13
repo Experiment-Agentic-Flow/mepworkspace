@@ -99,11 +99,10 @@ export class DataAccessMsdsService {
       // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
       filterUrl += opperator + `MEPInformation.data.module="${discipline}"`;
     }
-    newUrl += `&Filters=` + encodeURIComponent(filterUrl);
+    newUrl += `&Filters=${encodeURIComponent(filterUrl)}`;
 
     return newUrl;
-    // tslint:disable-next-line: semicolon
-  };
+  }
 
   mapDiameters(queryResult: any): Array<Value> {
     const list: Array<Value> = new Array<Value>();
@@ -167,7 +166,7 @@ export class DataAccessMsdsService {
     discipline: string,
     fittings: string[]
   ): Observable<Array<Manufacturer>> {
-    const filteredManufacturers$ = forkJoin([
+    return forkJoin([
       this.getBatchData(this.sheetUrl(this.baseUrl, discipline, fittings)),
       this.getBatchData(this.manufacturerUrl(this.baseUrl)),
       this.getBatchData(this.productLineUrl(this.baseUrl))
@@ -204,7 +203,6 @@ export class DataAccessMsdsService {
         return manufacturers;
       })
     );
-    return filteredManufacturers$;
   }
 
   /**
@@ -275,11 +273,11 @@ export class DataAccessMsdsService {
    */
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
-      const url =
-        `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}&Filters=` +
-        encodeURIComponent(
-          `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
-        );
+      const url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${
+        this.firstPage
+      }&ItemsOnPage=${this.maxStep}&Filters=${encodeURIComponent(
+        `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
+      )}`;
       return this.getBatchData(url);
     }
     return EMPTY;
@@ -370,17 +368,14 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -393,7 +388,7 @@ export class DataAccessMsdsService {
       const array = searchedWord.split(' ');
       array.forEach(word => {
         if (word) {
-          searchTerm += word + ',';
+          searchTerm += `${word},`;
         }
       });
       // trim the last ',' from searchTerm
@@ -402,11 +397,11 @@ export class DataAccessMsdsService {
     }
     currentPage = this.currentPage;
     if (filters) {
-      return (
-        `${this.baseUrl}ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=` +
-        encodeURIComponent(filters) +
-        searchTerm
-      );
+      return `${
+        this.baseUrl
+      }ComponentCollections/list?CurrentPage=${currentPage}&&ItemsOnPage=${itemsOnPage}&&Filters=${encodeURIComponent(
+        filters
+      )}${searchTerm}`;
     }
     return `${this.baseUrl}ComponentCollections/list`;
   }
@@ -420,14 +415,14 @@ export class DataAccessMsdsService {
     manufacturers: string[],
     diameter: string,
     searchedWord: string,
-    resetPage: boolean = false
+    resetPage = false
   ): Observable<any> {
     if (resetPage) {
       this.currentPage = 1;
     } else {
       this.currentPage++;
     }
-    const products$ = this.batchGetOnePage(this.getOnePage, {
+    return this.batchGetOnePage(this.getOnePage, {
       url: this.productsUrl(manufacturers, categories, diameter, searchedWord),
       httpClient: this.httpClient,
       httpGetWithBearer: this.httpGetWithBearer,
@@ -441,7 +436,6 @@ export class DataAccessMsdsService {
           batch && batch.nextParams ? batch.nextParams.pageToken : false
       }))
     );
-    return products$;
   }
 
   getDiameters(
@@ -462,17 +456,14 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -482,13 +473,11 @@ export class DataAccessMsdsService {
 
     url += encodeURIComponent(filters);
 
-    const diameters = this.getBatchData(url).pipe(
+    return this.getBatchData(url).pipe(
       map(queryResult => {
         return this.mapDiameters(queryResult);
       })
     );
-
-    return diameters;
   }
 
   /**
@@ -663,7 +652,8 @@ export class DataAccessMsdsService {
 
     return httpGetWithBearer(url, httpClient, getHttpHeadersWithBearer).pipe(
       map((data: any) => {
-        const result = {
+        ++pageNumber;
+        return {
           data: data.data,
           nextParams: {
             url,
@@ -671,10 +661,9 @@ export class DataAccessMsdsService {
             httpGetWithBearer,
             getHttpHeadersWithBearer,
             pageToken: data.moreItems,
-            pageNumber: ++pageNumber
+            pageNumber
           }
         };
-        return result;
       })
     );
   }
