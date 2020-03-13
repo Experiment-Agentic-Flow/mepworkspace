@@ -85,6 +85,7 @@ export class DataAccessMsdsService {
     let filterUrl = this.stringEmpty;
     if (categories && categories.length > 0) {
       categories.forEach(category => {
+        // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
         filterUrl += `MEPInformation.data.category="${category.toUpperCase()}"||`;
       });
     }
@@ -95,6 +96,7 @@ export class DataAccessMsdsService {
 
     if (discipline) {
       const opperator = filterUrl ? '&&' : '';
+      // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
       filterUrl += opperator + `MEPInformation.data.module="${discipline}"`;
     }
     newUrl += `&Filters=` + encodeURIComponent(filterUrl);
