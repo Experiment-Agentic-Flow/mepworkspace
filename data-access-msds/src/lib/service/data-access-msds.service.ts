@@ -106,7 +106,7 @@ export class DataAccessMsdsService {
     if (discipline) {
       const opperator = filterUrl ? '&&' : '';
       // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
-      filterUrl += opperator + `MEPInformation.data.module="${discipline}"`;
+      filterUrl += `${opperator}MEPInformation.data.module="${discipline}"`;
     }
     newUrl += `&Filters=${encodeURIComponent(filterUrl)}`;
 
