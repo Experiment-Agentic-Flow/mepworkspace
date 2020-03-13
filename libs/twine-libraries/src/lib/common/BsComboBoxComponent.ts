@@ -150,7 +150,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   itemClicked(item: any, event) {
     let selectedItem = this.items.find(x => x.key === item.key);
-    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList.length > 0)) {
+    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList && selectedItem.childList.length > 0)) {
       event.stopPropagation();
       this.parent_Selected = item;
       this._selectedItem = this.parent_Selected;
