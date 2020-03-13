@@ -372,17 +372,14 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -456,17 +453,14 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      'item.data.manufacturer'
+      this.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(
-      categories,
-      'item.data.category'
-    );
+    const categoriesUrl = this.setUrlAttribute(categories, this.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -640,13 +634,14 @@ export class DataAccessMsdsService {
 
     return http.get(url, { headers: httpHeaders }).pipe(
       map((data: any) => {
+        ++pageNumber;
         return {
           data: data.data,
           nextParams: {
             url,
             http,
             pageToken: data.moreItems,
-            pageNumber: ++pageNumber,
+            pageNumber,
             httpHeaders
           }
         };
