@@ -70,13 +70,13 @@ export class DataAccessMsdsService {
    * Manufacturer url of msds service
    */
   private readonly manufacturerUrl = (baseUrl: string) =>
-    `${baseUrl}ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+    `${baseUrl}ManufacturerCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Product line url of msds service
    */
   private readonly productLineUrl = (baseUrl: string) =>
-    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+    `${baseUrl}ProductLineCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`
 
   /**
    * Sheet url of msds service
@@ -421,7 +421,7 @@ export class DataAccessMsdsService {
       )}${searchTerm}`;
     }
     return `${this.baseUrl}ComponentCollections/list`;
-  };
+  }
 
   /**
    * Gets data from MS DS
