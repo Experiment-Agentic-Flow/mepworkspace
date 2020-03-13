@@ -11,8 +11,8 @@ export class DataAccessMSDSServiceMocks {
   static mepSchemaComponentCollectionsBaseUrl =
     'https://stg-mepschemadataservice.mepdevelopment.com/api/v1/ComponentCollections/list';
   static mepSchemaUrlGenericDanfoss = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22)%26%26(item.data.category%3D%22danfoss%22)`;
-  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
-  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.Diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
+  static mepSchemaUrlDanfossSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.diameter1Description%3D%2225%22%26%26(item.data.category%3D%22danfoss%22)&SearchTerm=danfoss`;
+  static mepSchemaUrlGeneric = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=attributeSets.catalogArticle.data.diameter1Description%3D%2225%22%26%26(item.data.manufacturer%3D%22generic%22)`;
   static mepSchemaUrlGenericValveSearchTerm = `${DataAccessMSDSServiceMocks.mepSchemaComponentCollectionsBaseUrl}?CurrentPage=1&&ItemsOnPage=11&&Filters=(item.data.manufacturer%3D%22generic%22%7C%7Citem.data.manufacturer%3D%22spirax%22)%26%26(item.data.category%3D%22valve%22%7C%7Citem.data.category%3D%22ballValve%22)&SearchTerm=Spirax`;
   static productUrl = 'Component';
 
@@ -62,7 +62,7 @@ export class DataAccessMSDSServiceMocks {
       {
         ...this.testManufacturer,
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               provider: 'Generic'
             }
@@ -101,7 +101,7 @@ export class DataAccessMSDSServiceMocks {
       {
         ...this.testProductLine,
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               productLine: DataAccessMSDSServiceMocks.hydronicProductLine
             }
@@ -151,7 +151,7 @@ export class DataAccessMSDSServiceMocks {
         id: 'd8ad9697-b742-4e8d-9d0f-1ce61a969818',
         'item.data.manufacturer':
           DataAccessMSDSServiceMocks.danfossManufacturerTrimbeId,
-        'MEPInformation.data.category': 'BALLVALVE'
+        'mepInformation.data.category': 'BALLVALVE'
       }
     ];
   }
@@ -172,8 +172,8 @@ export class DataAccessMSDSServiceMocks {
   static get diametersQueryResult() {
     return [
       {
-        'attributeSets.catalogArticle.data.Diameter1': 48.3,
-        'attributeSets.catalogArticle.data.Diameter1Description': '48.3',
+        'attributeSets.catalogArticle.data.diameter1': 48.3,
+        'attributeSets.catalogArticle.data.diameter1Description': '48.3',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c19a4',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer':
@@ -182,8 +182,8 @@ export class DataAccessMSDSServiceMocks {
           DataAccessMSDSServiceMocks.danfossProductLineTrimbeId
       },
       {
-        'attributeSets.catalogArticle.data.Diameter1': 20,
-        'attributeSets.catalogArticle.data.Diameter1Description': '20',
+        'attributeSets.catalogArticle.data.diameter1': 20,
+        'attributeSets.catalogArticle.data.diameter1Description': '20',
         id: 'fc9eb459-b5ad-430a-abd4-6db97d1c1934',
         'item.data.category': 'THREEWAYVALVE',
         'item.data.manufacturer': '610d77e2-bf5f-4254-a8ce-1f13cc78fb3f99',
@@ -225,7 +225,7 @@ export class DataAccessMSDSServiceMocks {
     return [
       {
         attributeSets: {
-          MEPInformation: {
+          mepInformation: {
             data: {
               module: 'Piping',
               productLine: 'Danfoss'
@@ -283,41 +283,41 @@ export class DataAccessMSDSServiceMocks {
       },
       catalogArticle: {
         data: {
-          Angle: 90,
-          InternalLength1: 0,
-          InternalLength2: 0,
-          ConnectionType2: 28,
-          Diameter2: 12,
-          Diameter2Description: '12',
-          Length2: 15,
-          ExternalLength2: 16,
-          OuterDiameter2: 0,
-          OuterDiameterLength2: 0,
-          ConnectionType1: 28,
-          Diameter1: 12,
-          Diameter1Description: '12',
-          Length1: 15,
-          ExternalLength1: 16,
-          OuterDiameter1: 0,
-          OuterDiameterLength1: 0,
-          BodyOuterDiameter: 0,
-          InsulationThickness: 0,
-          ArticleProviderName: 'test',
-          NullProperty: null,
-          UndefinedProperty: undefined,
-          EmptyStringProperty: '',
-          ETIMArticleClass: 'EC003024',
-          GTIN: '4021343326127',
-          ManufacturerArtNo: '124002A12',
-          ManufacturerUrl:
+          angle: 90,
+          internalLength1: 0,
+          internalLength2: 0,
+          connectionType2: 28,
+          diameter2: 12,
+          diameter2Description: '12',
+          length2: 15,
+          externalLength2: 16,
+          outerDiameter2: 0,
+          outerDiameterLength2: 0,
+          connectionType1: 28,
+          diameter1: 12,
+          diameter1Description: '12',
+          length1: 15,
+          externalLength1: 16,
+          outerDiameter1: 0,
+          outerDiameterLength1: 0,
+          bodyOuterDiameter: 0,
+          insulationThickness: 0,
+          articleProviderName: 'test',
+          nullProperty: null,
+          undefinedProperty: undefined,
+          emptyStringProperty: '',
+          etimArticleClass: 'EC003024',
+          gtin: '4021343326127',
+          manufacturerArtNo: '124002A12',
+          manufacturerUrl:
             'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-          Runner: 0,
-          Source: 0,
-          Subcategory: 'STANDARD',
-          Type: '90° Bend F/F',
-          Language: 'EN-EN',
-          ProductSeries: 'FF',
-          NormId: 0
+          runner: 0,
+          source: 0,
+          subcategory: 'STANDARD',
+          type: '90° Bend F/F',
+          language: 'EN-EN',
+          productSeries: 'FF',
+          normId: 0
         }
       }
     }
@@ -325,7 +325,7 @@ export class DataAccessMSDSServiceMocks {
 
   private static readonly testManufacturer = {
     attributeSets: {
-      MEPInformation: {
+      mepInformation: {
         data: {
           gln: '5790001082253',
           provider: 'Danfoss'
@@ -344,7 +344,7 @@ export class DataAccessMSDSServiceMocks {
 
   private static readonly testProductLine = {
     attributeSets: {
-      MEPInformation: {
+      mepInformation: {
         data: {
           module: 'Piping',
           productLine: 'Danfoss'
