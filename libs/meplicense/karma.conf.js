@@ -10,7 +10,13 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/meplicense')
+      dir: join(__dirname, '../../coverage/libs/meplicense'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          branches: 70,
+        }
+      }
     }
   });
 };
