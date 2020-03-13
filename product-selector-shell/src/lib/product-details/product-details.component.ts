@@ -26,11 +26,12 @@ import { take, map } from 'rxjs/operators';
 })
 export class ProductDetailsComponent implements OnInit {
   tabs = [{ name: 'image', disabled: false }, { name: '3D', disabled: false }];
-  readonly index3D = 1;
-  readonly indexImage = 0;
-  readonly whiteColorHexaDecimal = '#FFFFFF';
-  readonly trimBimName = 'model.trb';
-  readonly blobType = 'blob';
+  private readonly index3D = 1;
+  private readonly indexImage = 0;
+  private readonly timeOutTime = 50;
+  private readonly whiteColorHexaDecimal = '#FFFFFF';
+  private readonly trimBimName = 'model.trb';
+  private readonly blobType = 'blob';
   // selectedIndex is index3D because we want on first startup to be 3D used.
   selectedIndex = this.index3D;
   defaultIndex = this.index3D;
@@ -240,7 +241,7 @@ export class ProductDetailsComponent implements OnInit {
           setTimeout(() => {
             this.unloadWebGlViewer();
             this.loadWebGlViewer();
-          }, 50);
+          }, this.timeOutTime);
         } else {
           if (!this.entity) {
             // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet

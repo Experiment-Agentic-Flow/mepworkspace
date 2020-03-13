@@ -67,8 +67,8 @@ describe('FiltersService', () => {
         ],
         1
       ],
-      [undefined, undefined, undefined, 0],
-      [[], [], undefined, 0]
+      [undefined, undefined, [], 0],
+      [[], [], [], 0]
     )
     .it(
       'translate categories',

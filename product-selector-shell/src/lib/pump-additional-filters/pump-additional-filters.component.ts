@@ -7,7 +7,7 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'app-pump-additional-filters',
   templateUrl: './pump-additional-filters.component.html',
-  styleUrls: ['./pump-additional-filters.component.scss']
+  styleUrls: []
 })
 export class PumpAdditionalFiltersComponent implements OnInit {
   constructor() {}
