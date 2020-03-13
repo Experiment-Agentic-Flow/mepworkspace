@@ -684,7 +684,7 @@ describe('TreeViewComponent', () => {
     component.selectLast();
 
     expect(component.selectedRowElement).toEqual({
-      itemElement: TreeViewComponentMocks.getCollectionMock.item(0)
+      itemElement: TreeViewComponentMocks.getCollectionMock.item()
     });
   });
 
