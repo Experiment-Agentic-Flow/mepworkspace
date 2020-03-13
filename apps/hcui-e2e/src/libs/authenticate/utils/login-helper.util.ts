@@ -37,12 +37,12 @@ export async function login() {
     await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
 }
 
-export async function loginWithoutRegion(customerName: string) {
+export async function loginWithoutRegion(customerName: string,secondCustFlag:boolean=false) {
     await loginHoneyComb();
     await browser.sleep(10000);
     await resetRegionSettings(customerName);
     await acceptEula();
-    await selectCustomer();
+    await selectCustomer(secondCustFlag);
 }
 
 
@@ -54,11 +54,15 @@ export async function acceptEula(): Promise<void> {
     }
 }
 
-export async function selectCustomer(): Promise<void> {
+export async function selectCustomer(selectCustomerName: boolean = false): Promise<void> {
     const customersPage = new CustomersPage();
 
     if (await browserWaitUntilUrlIs(CustomersPage.pageUrl, 8000).catch(() => false)) {
-        await customersPage.selectCustomer(browser.params.login.customerName);
+        if(selectCustomerName === true){
+            await customersPage.selectCustomer(browser.params.login.customerName1);
+        }else {
+            await customersPage.selectCustomer(browser.params.login.customerName);
+        }
     }
 }
 

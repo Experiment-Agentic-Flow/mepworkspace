@@ -126,7 +126,7 @@ import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent
     BsComponentModalComponent,
     CreationWizardComponent,
     BscomponentComboboxComponent
-  ],
+   ],
   exports: [
     ChipLiteModule,
     TwineCommonDirectivesModule,
