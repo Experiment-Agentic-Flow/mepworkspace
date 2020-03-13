@@ -8,63 +8,63 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 
 export class ProductListMocks {
-  static get type() {
+  private static get type() {
     return 'Thermostatic regulating valve';
   }
 
-  static get type2() {
+  private static get type2() {
     return 'Pressure regulator, Inside thread 20-80 kPa';
   }
 
-  static get manufacturerId() {
+  private static get manufacturerId() {
     return '7c7b6415-eb1b-47f4-8bda-a2616e64de56';
   }
 
-  static get manufacturerId2() {
+  private static get manufacturerId2() {
     return 'ba72fe46-6b27-476b-a602-0880f9a4f501';
   }
 
-  static get manufacturerId3() {
+  private static get manufacturerId3() {
     return '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99';
   }
 
-  static get manufacturerName() {
+  private static get manufacturerName() {
     return 'IMI Hydronic Engineering';
   }
 
-  static get productId() {
+  private static get productId() {
     return 'd70c1e78-9153-4419-bff1-4ce6f7829e88';
   }
 
-  static get productId2() {
+  private static get productId2() {
     return '34e842a2-ff96-42f1-a06d-e6a366b6e89e';
   }
 
-  static get productLineId() {
+  private static get productLineId() {
     return 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac';
   }
 
-  static get imageUrl() {
+  private static get imageUrl() {
     return 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon';
   }
 
-  static get noImageUrl() {
+  private static get noImageUrl() {
     return 'assets/no-image.png';
   }
 
-  static get categories() {
+  private static get categories() {
     return ['VALVE, BALANCINGVALVE'];
   }
 
-  static get temperatureRange() {
+  private static get temperatureRange() {
     return '0 °C - 0 °C';
   }
 
-  static get articleNumber() {
+  private static get articleNumber() {
     return '52 720-820';
   }
 
-  static get trimbimUrl() {
+  private static get trimbimUrl() {
     return 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim';
   }
 
