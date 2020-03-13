@@ -15,7 +15,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
-import { Key } from 'wijmo/wijmo';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 

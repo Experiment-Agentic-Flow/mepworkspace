@@ -13,6 +13,7 @@ export const environment = {
   consumerKey: "VbUjqLHYdCYuLf6ArBW1bWXDOaga",
   productId: "94ca3ebb-5fe6-41dd-a0a2-9e47505a0d4c",
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
+  closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff",

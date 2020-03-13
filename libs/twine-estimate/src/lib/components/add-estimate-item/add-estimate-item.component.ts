@@ -4,7 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest, identity } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem, TakeOffItem } from './add-estimate-item';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 
