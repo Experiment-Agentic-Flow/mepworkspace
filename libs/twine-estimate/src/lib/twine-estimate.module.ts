@@ -6,8 +6,6 @@ import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries'
 
-import { AuthguardService } from '@hcworkspace/authenticate';
-
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
 import { CreateEstimateComponent } from './components/create/create-estimate.component';
@@ -23,11 +21,12 @@ import { SpreadsheetComponent } from './components/estimate/spreadsheet.componen
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { WjInputModule } from "wijmo/wijmo.angular2.input";
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const estimatingRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [AuthguardService] },
-  { path: 'create', component: CreateEstimateComponent, canActivate: [AuthguardService] },
-  { path: ':estimateId', component: EstimateComponent, canActivate: [AuthguardService] }
+  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard] },
+  { path: 'create', component: CreateEstimateComponent, canActivate: [MepAuthGuard] },
+  { path: ':estimateId', component: EstimateComponent, canActivate: [MepAuthGuard] }
 ];
 
 @NgModule({

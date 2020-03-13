@@ -20,7 +20,10 @@ import {
   CostLibraryDeleteError,
   UpdateCostLibrary,
   CostLibraryUpdated,
-  CostLibraryUpdateError
+  CostLibraryUpdateError,
+  LoadCostLibrariesWithCostCenters,
+  CostLibrariesLoadedWithCostCenters,
+  CostLibrariesLoadErrorWithCostCenters
 } from './costlibraries.actions';
 import { CostLibraryService } from '../../costlibraries/services/costlibrary.service';
 
@@ -97,6 +100,21 @@ export class CostLibrariesEffects {
     onError: (action: UpdateCostLibrary, error) => {
       console.error('Error', error);
       return new CostLibraryUpdateError(error);
+    }
+  });
+
+  @Effect()
+  loadCostlibrariesWithCostCenters$ = this.dataPersistence.fetch(CostLibrariesActionTypes.LoadCostLibrariesWithCostCenters, {
+    run: (action: LoadCostLibrariesWithCostCenters, state: CostLibrariesPartialState) => {
+      return this.costLibrariesService.getCostLibrariesWithCostCenters().pipe(
+        map(data => {
+          return new CostLibrariesLoadedWithCostCenters(data);
+        })
+      );
+    },
+    onError: (action: LoadCostLibrariesWithCostCenters, error) => {
+      console.error('Error', error);
+      return new CostLibrariesLoadErrorWithCostCenters(error);
     }
   });
 

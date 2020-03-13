@@ -207,7 +207,8 @@
     "loadError": "Schedule items could not be loaded",
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
-    "enterOrTabToCreate": "Enter or tab to create"
+    "enterOrTabToCreate": "Enter or tab to create",
+    "nextSystems": "Next: Systems"
   },
   "closeout": {
     "totalHours": "Total Hours",
