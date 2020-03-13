@@ -10,20 +10,15 @@ import {
 } from '@contentselectorworkspacenew/shared/data-access-msds';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
-import {
-  ConnectionType,
-  ControlType,
-  PropertyDataOptions,
-  AdditionalString,
-  Product
-} from '@contentselectorworkspacenew/ps/util';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 export class ProductHelper {
-  private static readonly controlTypeEnum: typeof ControlType = ControlType;
-  private static readonly connectionTypeEnum: typeof ConnectionType = ConnectionType;
+  private static readonly controlTypeEnum: typeof util.ControlType =
+    util.ControlType;
+  private static readonly connectionTypeEnum: typeof util.ConnectionType =
+    util.ConnectionType;
   private static readonly unknown = 'unknown';
   private static readonly noPropValue = '-';
 
@@ -59,7 +54,7 @@ export class ProductHelper {
     elementQueryResult: any,
     manufacturersList: Array<Manufacturer>,
     dataService: DataAccessMsdsService
-  ): Observable<Product> {
+  ): Observable<util.Product> {
     if (!elementQueryResult) {
       return of(null);
     }
@@ -241,27 +236,26 @@ export class ProductHelper {
         util.readControlType,
         { enumTypeOf: this.controlTypeEnum, dataType: EType.Number }
       ),
-      portToPortLength:
-        dataService.getJsonProperty(
-          elementQueryResult,
-          util.readLength1,
-          EType.Number
-        ) +
+      portToPortLength: ((((((dataService.getJsonProperty(
+        elementQueryResult,
+        util.readLength1,
+        EType.Number
+      ) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
           util.readLength2,
           EType.Number
-        ) +
+        )) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
           util.readExternalLength1,
           EType.Number
-        ) +
+        )) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
           util.readExternalLength2,
           EType.Number
-        ),
+        )) as number,
       portToPortLengthDisplayingValue: undefined,
       nominalVolumeFlowRate: this.getParsedProductProperty(
         dataService,
@@ -330,9 +324,7 @@ export class ProductHelper {
   private static parseTemperatureRange(entity: util.Product): string {
     return entity.minimumMediumTemperature !== this.unknown &&
       entity.maximumMediumTemperature !== this.unknown
-      ? entity.minimumMediumTemperature +
-          ' - ' +
-          entity.maximumMediumTemperature
+      ? `${entity.minimumMediumTemperature} - ${entity.maximumMediumTemperature}`
       : this.unknown;
   }
 
@@ -344,7 +336,7 @@ export class ProductHelper {
   private static parsePortToPortLength(entity: util.Product): string {
     return isNaN(entity.portToPortLength)
       ? this.unknown
-      : entity.portToPortLength + ' mm';
+      : `${entity.portToPortLength.toString()} mm`;
   }
 
   /**
@@ -371,8 +363,8 @@ export class ProductHelper {
     dataService: DataAccessMsdsService,
     element: any,
     jsonAccessPath: string,
-    propertyDataOptions?: PropertyDataOptions,
-    additionalString?: AdditionalString
+    propertyDataOptions?: util.PropertyDataOptions,
+    additionalString?: util.AdditionalString
   ): any {
     if (!!propertyDataOptions === false) {
       const stringValue = dataService.getJsonProperty(element, jsonAccessPath);
@@ -403,7 +395,7 @@ export class ProductHelper {
    * @returns  combined property:string
    */
   private static combineStrings(
-    additionalElement: AdditionalString,
+    additionalElement: util.AdditionalString,
     currentValue: string
   ): string {
     return additionalElement && additionalElement.value
@@ -420,7 +412,7 @@ export class ProductHelper {
    * @returns  property on unkonwn
    */
   private static evaluatePropertyOption(
-    propertyDataOptions: PropertyDataOptions,
+    propertyDataOptions: util.PropertyDataOptions,
     value: any
   ) {
     let returnValue: string;

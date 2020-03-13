@@ -21,7 +21,6 @@ import { FiltersService } from './filters.service';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
-import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 
 @Component({
   selector: 'app-filters',
@@ -47,9 +46,9 @@ export class FiltersComponent implements OnInit {
   firstTimeToEdit = true;
 
   searchModeOption = 'contains';
-  searchExprOption: any = 'name';
-  searchTimeoutOption = 200;
-  minSearchLengthOption = 0;
+  searchExprOption = 'name';
+  readonly searchTimeoutOption = 200;
+  readonly minSearchLengthOption = 0;
 
   showCategoriesLoadingScreen: boolean;
   showManufacturersLoadingScreen: boolean;
@@ -188,7 +187,7 @@ export class FiltersComponent implements OnInit {
    * Resets search text on close dropdowns
    */
   resetSearchTextOnCloseDropdown(element: any) {
-    element.text = stringEmpty;
+    element.text = util.stringEmpty;
     if (element.instance.element() === this.currentElement) {
       this.inputContains = true;
       this.removeMarginDropdown();
