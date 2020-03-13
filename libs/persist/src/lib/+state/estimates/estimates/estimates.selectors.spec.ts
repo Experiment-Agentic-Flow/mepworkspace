@@ -225,17 +225,16 @@ describe('Estimates Selectors', () => {
       expect(results).toBe(Currency.USD);
     });
 
-
-    it('getIsSuccessOnEstimateTransfer() should return the successOnEstimateTransfer', () => {
-      const results = estimatesQuery.getIsSuccessOnEstimateTransfer(storeState);
-
-      expect(results).toEqual(true);
+    it('getCurrentStatus() should return the currentStatus', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('PRODUCT-AAA');
+      expect(result).toEqual(draft);
     });
 
-    it('getIsErrorOnEstimateTransfer() should return the errorOnEstimateTransfer', () => {
-      const results = estimatesQuery.getIsErrorOnEstimateTransfer(storeState);
-
-      expect(results).toEqual(false);
+    it('getCurrentStatus() should return empty string in case the estimate is not found', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('id112');
+      expect(result).toEqual('');
     });
   });
 });

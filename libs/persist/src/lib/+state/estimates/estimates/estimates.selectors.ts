@@ -118,17 +118,11 @@ const getEstimateSetupNavigationUrl = createSelector(
   }
 );
 
-const getIsSuccessOnEstimateTransfer = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => {
-    return state.successOnEstimateTransfer;
-  }
-);
-
-const getIsErrorOnEstimateTransfer = createSelector(
-  getEstimatesState,
-  (state: EstimatesState) => {
-    return state.errorOnEstimateTransfer;
+const getCurrentStatus = createSelector(
+  getAllEstimates,
+  (estimates: Estimate[]) => (id:string) => {
+    const estimate = estimates.find(estimate => estimate.id === id);
+    return estimate ? estimate.status : '';
   }
 );
 
@@ -148,6 +142,5 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
-  getIsSuccessOnEstimateTransfer,
-  getIsErrorOnEstimateTransfer
+  getCurrentStatus
 };
