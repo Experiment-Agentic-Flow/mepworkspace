@@ -49,7 +49,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from "wijmo/wijmo.angular2.input";
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 
 import * as wijmo from '@grapecity/wijmo';
 import { environment } from '../environments/environment'

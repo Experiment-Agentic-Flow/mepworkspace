@@ -8,7 +8,7 @@ import { ItemRow } from "../ItemRowContainer/item-row";
 import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { ItemDto, ItemFieldNames } from "apps/twineui/src/app/dto/item";
 
-import { DataType } from 'wijmo/wijmo'
+import { DataType } from '@grapecity/wijmo'
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
