@@ -459,8 +459,23 @@ export class DataAccessMsdsService {
     categories: string[],
     manufacturers: string[]
   ): Observable<Array<Value>> {
-    let url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}
-    &Fields=${this.d1},${this.d1Description},${this.category},${this.manufacturerItemData},item.data.productLine&Filters=`;
+    let url =
+      this.baseUrl +
+      'ComponentCollections/list?CurrentPage=' +
+      this.firstPage +
+      '&' +
+      'ItemsOnPage=' +
+      this.maxStep +
+      '&Fields=' +
+      this.d1 +
+      ',' +
+      this.d1Description +
+      ',' +
+      this.category +
+      ',' +
+      this.manufacturerItemData +
+      ',' +
+      'item.data.productLine&Filters=';
 
     let filters = this.stringEmpty;
 
