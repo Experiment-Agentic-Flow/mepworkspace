@@ -40,93 +40,82 @@ export const secondBranchTranslateKey = 'secondBranchDiameter';
 export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
-const typeProperty = {
+const type = {
   propertyName: 'type',
   translationKey: typeTranslateKey,
   searchMode: searchModeContains
 };
 
-const incomingD1Description = {
+const incomingDiameter = {
   propertyName: 'diameter1Description',
   translationKey: incomingDiameterTranslateKey,
   sortingPropertyName: 'diameter1'
 };
 
-const translateD1Description = {
+const diameter = {
   propertyName: 'diameter1Description',
   translationKey: diameterTranslateKey,
   sortingPropertyName: 'diameter1'
 };
 
-const diameter2Description = {
-  propertyName: 'diameter2Description',
-  translationKey: branchTranslateKey,
-  sortingPropertyName: 'diameter2'
-};
-
-const outgoingD2Description = {
-  propertyName: 'diameter2Description',
-  translationKey: outgoingDiameterTranslateKey,
-  sortingPropertyName: 'diameter2'
-};
-
-const diameter3Description = {
-  propertyName: 'diameter3Description',
-  translationKey: branchTranslateKey,
-  sortingPropertyName: 'diameter3'
-};
-
-const diameter4Description = {
-  propertyName: 'diameter4Description',
-  translationKey: secondBranchTranslateKey,
-  sortingPropertyName: 'diameter4'
-};
-
-const d1NominalDescription = {
+const nominalDiameter = {
   propertyName: 'diameter1Description',
   translationKey: diameterTranslateKey,
   sortingPropertyName: 'diameter1',
   flexiblePropertyName: 'diameter1Nominal'
 };
 
+const branchDiameter2 = {
+  propertyName: 'diameter2Description',
+  translationKey: branchTranslateKey,
+  sortingPropertyName: 'diameter2'
+};
+
+const outgoingDiameter = {
+  propertyName: 'diameter2Description',
+  translationKey: outgoingDiameterTranslateKey,
+  sortingPropertyName: 'diameter2'
+};
+
+const branchDiameter3 = {
+  propertyName: 'diameter3Description',
+  translationKey: branchTranslateKey,
+  sortingPropertyName: 'diameter3'
+};
+
+const secondBranchDiameter = {
+  propertyName: 'diameter4Description',
+  translationKey: secondBranchTranslateKey,
+  sortingPropertyName: 'diameter4'
+};
+
 /**
  *  categories map
  */
 export const categories: Map<string, Property[]> = new Map([
-  ['bend', [typeProperty, incomingD1Description, outgoingD2Description]],
+  ['bend', [type, incomingDiameter, outgoingDiameter]],
 
-  ['connection', [typeProperty, incomingD1Description, outgoingD2Description]],
+  ['connection', [type, incomingDiameter, outgoingDiameter]],
 
-  ['coupling', [typeProperty, incomingD1Description, outgoingD2Description]],
+  ['coupling', [type, incomingDiameter, outgoingDiameter]],
   [
     'doubletee',
     [
-      typeProperty,
-      incomingD1Description,
-      outgoingD2Description,
-      diameter3Description,
-      diameter4Description
+      type,
+      incomingDiameter,
+      outgoingDiameter,
+      branchDiameter3,
+      secondBranchDiameter
     ]
   ],
-  ['endpiece', [typeProperty, translateD1Description]],
-  ['reducer', [typeProperty, incomingD1Description, outgoingD2Description]],
-  [
-    'saddleroundround',
-    [typeProperty, translateD1Description, diameter2Description]
-  ],
-  [
-    'tee',
-    [
-      typeProperty,
-      incomingD1Description,
-      outgoingD2Description,
-      diameter3Description
-    ]
-  ]
+  ['endpiece', [type, diameter]],
+  ['reducer', [type, incomingDiameter, outgoingDiameter]],
+  ['saddleroundround', [type, diameter, branchDiameter2]],
+  ['tee', [type, incomingDiameter, outgoingDiameter, branchDiameter3]]
 ]);
 
 export const pipeCategories: Map<string, Property[]> = new Map([
-  ['flowpath', [typeProperty, d1NominalDescription]]
+  ['flowpath', [type, nominalDiameter]]
 ]);
 
 /**
