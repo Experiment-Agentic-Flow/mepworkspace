@@ -8,6 +8,66 @@ import {
 } from '@contentselectorworkspacenew/ps/util';
 
 export class ProductListMocks {
+  static get type() {
+    return 'Thermostatic regulating valve';
+  }
+
+  static get type2() {
+    return 'Pressure regulator, Inside thread 20-80 kPa';
+  }
+
+  static get manufacturerId() {
+    return '7c7b6415-eb1b-47f4-8bda-a2616e64de56';
+  }
+
+  static get manufacturerId2() {
+    return 'ba72fe46-6b27-476b-a602-0880f9a4f501';
+  }
+
+  static get manufacturerId3() {
+    return '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99';
+  }
+
+  static get manufacturerName() {
+    return 'IMI Hydronic Engineering';
+  }
+
+  static get productId() {
+    return 'd70c1e78-9153-4419-bff1-4ce6f7829e88';
+  }
+
+  static get productId2() {
+    return '34e842a2-ff96-42f1-a06d-e6a366b6e89e';
+  }
+
+  static get productLineId() {
+    return 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac';
+  }
+
+  static get imageUrl() {
+    return 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon';
+  }
+
+  static get noImageUrl() {
+    return 'assets/no-image.png';
+  }
+
+  static get categories() {
+    return ['VALVE, BALANCINGVALVE'];
+  }
+
+  static get temperatureRange() {
+    return '0 °C - 0 °C';
+  }
+
+  static get articleNumber() {
+    return '52 720-820';
+  }
+
+  static get trimbimUrl() {
+    return 'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim';
+  }
+
   static get componentResults() {
     return this.ballancingValve;
   }
@@ -53,11 +113,11 @@ export class ProductListMocks {
   static get parsedValve() {
     return {
       category: 'VALVE',
-      type: 'Thermostatic regulating valve',
-      manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-      manufacturerName: 'IMI Hydronic Engineering',
+      type: this.type,
+      manufacturerId: this.manufacturerId,
+      manufacturerName: this.manufacturerName,
       productLineId: '',
-      id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+      id: this.productId,
       name: '',
       diameter1Description: '3/4',
       diameter1DisplayingValue: '3/4 mm',
@@ -67,16 +127,14 @@ export class ProductListMocks {
       diameter2: '26.9',
       valveAngle: '45',
       pressureStage: 'PN 10',
-      image:
-        'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+      image: this.imageUrl,
       maximumPressureDifference: '0 bar',
       minimumMediumTemperature: '0 °C',
       maximumMediumTemperature: '0 °C',
-      temperatureRange: '0 °C - 0 °C',
-      articleNumber: '52 720-820',
+      temperatureRange: this.temperatureRange,
+      articleNumber: this.articleNumber,
       gtin: '7318793784001',
-      trimbimUrl:
-        'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+      trimbimUrl: this.trimbimUrl,
       specification: 'TA-Therm, with measuring nipple',
       etim: 'EC011516',
       controlType: 'unknown',
@@ -92,10 +150,10 @@ export class ProductListMocks {
   static get parsedProduct() {
     return {
       category: 'PUMP',
-      type: 'Pressure regulator, Inside thread 20-80 kPa',
-      manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
+      type: this.type2,
+      manufacturerId: this.manufacturerId2,
       productLineId: '',
-      id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+      id: this.productId2,
       name: '',
       diameter2Description: 'unknown',
       diameter2DisplayingValue: 'unknown',
@@ -121,7 +179,7 @@ export class ProductListMocks {
       diameter1: '12',
       valveAngle: 'unknown',
       pressureStage: 'unknown',
-      image: 'assets/no-image.png',
+      image: this.noImageUrl,
       maximumPressureDifference: 'unknown'
     };
   }
@@ -129,7 +187,7 @@ export class ProductListMocks {
   static get filterStoreMockWithNullSelectedDiameter() {
     return {
       selectedCategory: undefined,
-      categories: ['VALVE, BALANCINGVALVE'],
+      categories: this.categories,
       selectedManufacturers: [],
       selectedDiameter: undefined,
       searchedWord: ''
@@ -139,7 +197,7 @@ export class ProductListMocks {
   static get filterStoreMockWithNullSelectedCategory() {
     return {
       selectedCategory: undefined,
-      categories: ['VALVE, BALANCINGVALVE'],
+      categories: this.categories,
       selectedManufacturers: [],
       selectedDiameter: 12,
       searchedWord: ''
@@ -149,7 +207,7 @@ export class ProductListMocks {
   static get filterStoreMockWithSelectedCategory() {
     return {
       selectedCategory: 'VALVE',
-      categories: ['VALVE, BALANCINGVALVE'],
+      categories: this.categories,
       selectedManufacturers: [],
       selectedDiameter: 12,
       searchedWord: ''
@@ -159,24 +217,24 @@ export class ProductListMocks {
   static get manufacturersList() {
     return [
       {
-        id: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        id: this.manufacturerId3,
         name: 'Danfoss',
         productLineList: [
           {
             id: '18c3912b-e437-41d2-8566-5e6d654ee1df',
             name: 'Danfoss',
-            manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99'
+            manufacturerId: this.manufacturerId3
           }
         ]
       },
       {
-        id: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-        name: 'IMI Hydronic Engineering',
+        id: this.manufacturerId,
+        name: this.manufacturerName,
         productLineList: [
           {
-            id: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
-            name: 'IMI Hydronic Engineering',
-            manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56'
+            id: this.productLineId,
+            name: this.manufacturerName,
+            manufacturerId: this.manufacturerId
           }
         ]
       }
@@ -186,10 +244,10 @@ export class ProductListMocks {
   static get expectedResultForComponentResultsWithData() {
     return new Array<Product>({
       category: 'BALANCINGVALVE',
-      manufacturerId: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
+      manufacturerId: this.manufacturerId2,
       manufacturerName: '-',
       productLineId: '',
-      id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+      id: this.productId2,
       name: '',
       diameter1Description: '12',
       diameter1DisplayingValue: '12 mm',
@@ -200,12 +258,12 @@ export class ProductListMocks {
       valveAngle: 'unknown',
       portToPortLength: NaN,
       portToPortLengthDisplayingValue: 'unknown',
-      type: 'Pressure regulator, Inside thread 20-80 kPa',
+      type: this.type2,
       etim: 'unknown',
       controlType: 'unknown',
       specification: 'unknown',
       pressureStage: 'unknown',
-      image: 'assets/no-image.png',
+      image: this.noImageUrl,
       maximumPressureDifference: 'unknown',
       minimumMediumTemperature: 'unknown',
       maximumMediumTemperature: 'unknown',
@@ -223,13 +281,13 @@ export class ProductListMocks {
   static get manufacturerQueryResult() {
     return [
       {
-        id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+        id: this.productId,
         attributeSets: {
           item: {
             data: {
               name: `Thermostatic regulating valveTA-Therm, with measuring nipple 3/4${inchesDataBaseExtension}-3/4${inchesDataBaseExtension}`,
-              manufacturer: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
-              productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+              manufacturer: this.manufacturerId3,
+              productLine: this.productLineId,
               sheet: 'e07f56da-ebfe-4aef-9b7e-6821006e2b9f',
               category: 'VALVE'
             }
@@ -243,11 +301,11 @@ export class ProductListMocks {
               PressureStage: 10,
               Diameter1: 26.9,
               Diameter1Description: `3/4${inchesDataBaseExtension}`,
-              ArticleProviderName: 'IMI Hydronic Engineering',
+              ArticleProviderName: this.manufacturerName,
               GTIN: '7318793784001',
-              ManufacturerArtNo: '52 720-820',
+              ManufacturerArtNo: this.articleNumber,
               ManufacturerUrl: 'http://www.imi-hydronic.com',
-              Type: 'Thermostatic regulating valve',
+              Type: this.type,
               Specification: 'BPV',
               ETIMArticleClass: 'EC011490',
               Length1: 10,
@@ -259,12 +317,10 @@ export class ProductListMocks {
         },
         binaries: {
           ModelGeometryTrimBim: {
-            url:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim'
+            url: this.trimbimUrl
           },
           Icon: {
-            url:
-              'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon'
+            url: this.imageUrl
           }
         }
       },
@@ -274,8 +330,8 @@ export class ProductListMocks {
           item: {
             data: {
               name: `Pressure regulator, Inside thread 20-80 kPaSTAP 1 1/2${inchesDataBaseExtension}-1 1/2${inchesDataBaseExtension}`,
-              manufacturer: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-              productLine: 'e8c78c32-0a5a-4d14-b5f9-7aec66c6c1ac',
+              manufacturer: this.manufacturerId,
+              productLine: this.productLineId,
               sheet: '6db4e024-f0c8-40e8-b2c8-8d6e584edb26',
               category: 'BALANCINGVALVE'
             }
@@ -292,7 +348,7 @@ export class ProductListMocks {
               ManufacturerArtNo: '52 265-040',
               ManufacturerUrl:
                 'https://www.imi-hydronic.com/sites/nl/nl-nl/producten/inregeling-regeling-en-motoren-(aandrijvingen)/drukverschilregelaars/drukverschilregelaars/Pages/default.aspx',
-              Type: 'Pressure regulator, Inside thread 20-80 kPa',
+              Type: this.type2,
               Specification: 'BPV2',
               ETIMArticleClass: 'EC01190',
               ControlType: 2,
@@ -317,10 +373,10 @@ export class ProductListMocks {
     return new Array<Product>(
       {
         category: 'VALVE',
-        manufacturerId: '610d77e2-bf5f-4254-a8ce-1f1cc78fbf99',
+        manufacturerId: this.manufacturerId3,
         manufacturerName: 'Danfoss',
         productLineId: '',
-        id: 'd70c1e78-9153-4419-bff1-4ce6f7829e88',
+        id: this.productId,
         name: '',
         diameter1Description: `3/4${inchesDataBaseExtension}`,
         diameter1DisplayingValue: '3/4 in',
@@ -329,23 +385,21 @@ export class ProductListMocks {
         diameter2DisplayingValue: 'unknown',
         diameter2: 'unknown',
         valveAngle: '45',
-        type: 'Thermostatic regulating valve',
+        type: this.type,
         etim: 'EC011490',
         controlType: 'unknown',
         specification: 'BPV',
         portToPortLength: NaN,
         portToPortLengthDisplayingValue: 'unknown',
         pressureStage: 'PN 10',
-        image:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/Icon',
+        image: this.imageUrl,
         maximumPressureDifference: '0 bar',
         minimumMediumTemperature: '0 °C',
         maximumMediumTemperature: '0 °C',
-        temperatureRange: '0 °C - 0 °C',
+        temperatureRange: this.temperatureRange,
         gtin: '7318793784001',
-        articleNumber: '52 720-820',
-        trimbimUrl:
-          'https://topaz-stg.mepdevops.com/v1.0/binaries/d70c1e78-9153-4419-bff1-4ce6f7829e88/ModelGeometryTrimBim',
+        articleNumber: this.articleNumber,
+        trimbimUrl: this.trimbimUrl,
         nominalVolumeFlowRate: 'unknown',
         connectionType: 'unknown',
         motorPower: 'unknown',
@@ -353,8 +407,8 @@ export class ProductListMocks {
       },
       {
         category: 'BALANCINGVALVE',
-        manufacturerId: '7c7b6415-eb1b-47f4-8bda-a2616e64de56',
-        manufacturerName: 'IMI Hydronic Engineering',
+        manufacturerId: this.manufacturerId,
+        manufacturerName: this.manufacturerName,
         productLineId: '',
         id: 'be57ec39-dfc1-47da-90bc-c2c16eb84116',
         name: '',
@@ -365,18 +419,18 @@ export class ProductListMocks {
         diameter2DisplayingValue: 'unknown',
         diameter2: 'unknown',
         valveAngle: 'unknown',
-        type: 'Pressure regulator, Inside thread 20-80 kPa',
+        type: this.type2,
         etim: 'EC01190',
         controlType: 'Wheel',
         specification: 'BPV2',
         portToPortLength: 76,
         portToPortLengthDisplayingValue: '76 mm',
         pressureStage: 'PN 16',
-        image: 'assets/no-image.png',
+        image: this.noImageUrl,
         maximumPressureDifference: '15 bar',
         minimumMediumTemperature: '0 °C',
         maximumMediumTemperature: '0 °C',
-        temperatureRange: '0 °C - 0 °C',
+        temperatureRange: this.temperatureRange,
         gtin: '7318793623904',
         articleNumber: '52 265-040',
         trimbimUrl:
@@ -390,12 +444,12 @@ export class ProductListMocks {
   }
 
   private static readonly ballancingValve = {
-    id: '34e842a2-ff96-42f1-a06d-e6a366b6e89e',
+    id: ProductListMocks.productId2,
     attributeSets: {
       item: {
         data: {
-          name: 'Pressure regulator, Inside thread 20-80 kPa',
-          manufacturer: 'ba72fe46-6b27-476b-a602-0880f9a4f501',
+          name: ProductListMocks.type2,
+          manufacturer: ProductListMocks.manufacturerId2,
           productLine: '164801ba-e098-43ce-bff4-34fc279fbee1',
           sheet: '6d95ecb9-6fb5-4a0c-9b11-fd79b22c6be1',
           category: 'BALANCINGVALVE'
@@ -409,7 +463,7 @@ export class ProductListMocks {
           ManufacturerArtNo: '124002A12',
           ManufacturerUrl:
             'https://www.sanha.com/en/about-sanha/downloads/brochures/',
-          Type: 'Pressure regulator, Inside thread 20-80 kPa'
+          Type: ProductListMocks.type2
         }
       }
     }
@@ -435,7 +489,8 @@ export class ProductListMocks {
           return rowIndexByKey;
         },
         getRowElement(index: number) {
-          return index < 0 || index % 3 === 0
+          const thirdDivider = 3;
+          return index < 0 || index % thirdDivider === 0
             ? undefined
             : [{ classList: { add(cssClass: string) {} } }];
         },
@@ -445,7 +500,8 @@ export class ProductListMocks {
         getDataSource() {
           return {
             items() {
-              return rowIndexByKey === 11
+              const elementsOnAPage = 11;
+              return rowIndexByKey === elementsOnAPage
                 ? [this.ballancingValve]
                 : [this.ballancingValve, this.ballancingValve];
             }
