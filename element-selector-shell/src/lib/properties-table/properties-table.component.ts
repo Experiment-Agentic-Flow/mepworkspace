@@ -31,15 +31,11 @@ import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
   styleUrls: ['./properties-table.component.scss']
 })
 export class PropertiesTableComponent implements OnInit, AfterViewInit {
+  @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
+
   get DxListComponents() {
     return this.dxListComponents;
   }
-
-  static readonly totalColumnsNumberRef = 3;
-  readonly diameterSign = 'Ø';
-  readonly diameter = 'Diameter';
-
-  @ViewChildren(DxListComponent) dxListComponents: QueryList<DxListComponent>;
 
   showLoadingScreenOnSelectableProperties = false;
   url: string;
@@ -63,6 +59,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   private countPreselect = 0;
   private editcomponentId: any;
   private editElement: any;
+
+  readonly totalColumnsNumberRef = 3;
+  readonly diameterSign = 'Ø';
+  readonly diameter = 'Diameter';
 
   constructor(
     private readonly storeSelectableProperties: Store<
