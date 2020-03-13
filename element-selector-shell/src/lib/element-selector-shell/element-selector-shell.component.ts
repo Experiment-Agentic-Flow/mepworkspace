@@ -22,11 +22,6 @@ import {
   styleUrls: ['./element-selector-shell.component.scss']
 })
 export class ElementSelectorShellComponent implements OnInit {
-  static readonly totalColumnsNumberRef = 4;
-  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
-  readonly boundMethodNameSecondaryButton = 'closeWindow';
-  readonly secondaryButtonTextName = 'cancel';
-
   primaryButtonTextName: string;
   enablePrimaryButton = true;
   foundTrimbleId = '';
@@ -37,6 +32,11 @@ export class ElementSelectorShellComponent implements OnInit {
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
+
+  readonly totalColumnsNumberRef = 4;
+  readonly boundMethodNamePrimaryButton = 'getSelectionResult';
+  readonly boundMethodNameSecondaryButton = 'closeWindow';
+  readonly secondaryButtonTextName = 'cancel';
 
   constructor(
     private readonly handlerService: ErrorHandlerService,
