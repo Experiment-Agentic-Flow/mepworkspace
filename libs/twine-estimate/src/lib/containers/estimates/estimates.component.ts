@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';

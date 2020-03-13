@@ -156,7 +156,8 @@ describe('TakeoffTicksheetComponent', () => {
 
 
   estimatesStub = <any>{
-    selectedEstimates$: of(['123'])
+    selectedEstimates$: of(['123']),
+    selectedEstimateLabor$: of('Trimble Labor')
   };
 
   drawingsFacadeStub = <any>{

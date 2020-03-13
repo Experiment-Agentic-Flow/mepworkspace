@@ -31,7 +31,7 @@ import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
 import { PricingViewModel, CustomSizeData, TakeoffPartView, FlatSystemsView, NewJobItemViewModel,
-  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
+  CustomSizeViewModel, CreateJobItemModel, Catalog, AuditTrailRecord, CanvasCommand, CanvasCommandRequest, COMMAND, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -100,6 +100,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   pendingRunId = null;
   pendingRunRowIdx = null;
   userQuantityEdit = false;
+  laborUnit: LaborUnits;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
@@ -178,6 +179,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     this.onloadPicklistParts();
     this.spyCustomItemAvailable();
     this.spySearchPopupVisible();
+    this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
 
     this.isManageDrawingsAllowed$ = this.drawingsFacade.allDrawings$.pipe(
@@ -455,6 +457,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(searchPopupVisible => {
         this.searchItemStatus = searchPopupVisible;
       });
+  }
+
+  spyEstimateLaborUnits() {
+    this.estimatesService.selectedEstimateLabor$.pipe( takeWhile( () => this.alive), watch('labor units') ).subscribe( laborUnit => {
+      this.laborUnit = laborUnit;
+    });
   }
 
   onloadPriceAndLabor() {
@@ -783,6 +791,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       newRecord.userQuantityEdit = this.userQuantityEdit;
 
       newRecord.catalog = selectedFitting.catalog;
+      newRecord.laborUnits = this.laborUnit;
 
       const index = this.activeAuditTrail.indexOf(updateItem);
       if (index > 0) this.activeAuditTrail[index] = newRecord;
@@ -1127,7 +1136,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         jobItem: this.activeAuditTrail[activeAuditTrialLength].jobItem
           ? this.activeAuditTrail[activeAuditTrialLength].jobItem
           : false,
-        picklistName: ''
+        picklistName: '',
+        laborUnits: this.laborUnit
       };
 
       this.systems.forEach(x => {
@@ -1160,7 +1170,8 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       picklistId: null,
       picklistName: null,
       jobItem: null,
-      fittingEntryId: null
+      fittingEntryId: null,
+      laborUnits: null
     };
 
     if (material) {
@@ -1175,6 +1186,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
       this.picklistFacade.selectTakeoffPicklist(material.picklistId);
     }
+    options.laborUnits = this.laborUnit;
 
     if (options.systemId) {
       this.takeoffFacade.updateRun(options, null, this.isUKLicense);

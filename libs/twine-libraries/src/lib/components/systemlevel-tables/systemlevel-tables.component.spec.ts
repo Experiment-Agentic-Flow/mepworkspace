@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { BsConfirmModalComponent, ConfirmModalData } from '../../common/modals/bs-confirm-modal.component';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from '../../common/modals/bs-base-modal';
 import { WbsTypeDto } from 'apps/twineui/src/app/dto/wbstype';
 import { WbsDto } from 'apps/twineui/src/app/dto/wbs';

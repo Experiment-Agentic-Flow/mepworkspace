@@ -18,6 +18,7 @@ export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
     estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
     saveEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Create estimate'));
+    duplicateEstimateButton = browser.element(by.cssContainingText('span.dx-button-text', 'Duplicate'));
     saveEstimateAfterEditButton = browser.element(by.cssContainingText('span.dx-button-text', 'Save estimate'));
     createEstimatePopup = browser.element(by.xpath('//div[@class="dx-toolbar dx-widget dx-visibility-change-handler dx-collection dx-popup-title"][@role="toolbar"]'));
     createEstimateForm = browser.element(by.id('formEstimate'));

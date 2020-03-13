@@ -1,4 +1,4 @@
-import { DateTime } from "wijmo/wijmo";
+import { DateTime } from "@grapecity/wijmo";
 import { CostCenterDto } from "apps/twineui/src/app/dto/costcenter";
 
 export interface CostLibraryDto {
