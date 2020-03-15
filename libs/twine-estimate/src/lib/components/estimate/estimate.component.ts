@@ -1,20 +1,16 @@
 import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
 import { BsComponentModalComponent } from "libs/twine-libraries/src/lib/common/modals/bs-component-modal.component";
 import { AddEstimateItemComponent } from "../add-estimate-item/add-estimate-item.component";
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
-import { EstimateService } from "libs/twine-persist/src/lib/estimates/services/estimate.service";
-import { ActivatedRoute, ParamMap } from "@angular/router";
-import { AppconfigFacade, CosttypesFacade } from "@hcworkspace/twine-persist";
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
+import { ActivatedRoute, Params } from "@angular/router";
+import { AppconfigFacade, CosttypesFacade, EstimatesFacade, EstimateItemsFacade } from "@hcworkspace/twine-persist";
 import { TakeOffItem } from "../add-estimate-item/add-estimate-item";
-import { switchMap, takeUntil, take } from "rxjs/operators";
-import { EstimateTakeOffItem } from "../add-estimate-item/add-estimate-item";
+import { takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { CostTypeDto } from "apps/twineui/src/app/dto/costtype";
 import { CostTypeTemplate, CostTypeTemplates } from "libs/twine-libraries/src/lib/components/cost-types/cost-type-row/cost-type-templates";
-import { TakeoffVM } from "apps/twineui/src/app/viewModel/takeoff-vm";
-import { TakeoffService } from "libs/twine-persist/src/lib/takeoff/services/takeoff.service";
-import { TakeoffDto } from "apps/twineui/src/app/dto/takeoff-dto";
-import * as $ from "jquery";
+import { EstimateItemVM } from "apps/twineui/src/app/viewModel/estimate-item";
+import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 import { FlexGrid, Row, CellEditEndingEventArgs } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
 import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
@@ -31,7 +27,7 @@ import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
     "./estimate.component.css"
   ]
 })
-export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class EstimateComponent implements OnInit, OnDestroy {
   estimate: EstimateDto;
   //_itemCount: number = 500;
   data: EstimateItem[] = [];
@@ -40,81 +36,86 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateColumns: EstimateItemColumn[] = [];
   estimateviews: string[] = ["All Details View"];
   selctedEstimateView: string;
-  takeoffItems: TakeoffDto[];
+  takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
 
   @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
-  constructor(private readonly estimateService: EstimateService,
-    private route: ActivatedRoute,
+  constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
     private costtypefacade: CosttypesFacade,
     private _viewState: ViewState,
     private _commandRouter: CommandRouter,
     private _commandInfo: CommandInfo,
-    private readonly takeoffService: TakeoffService) {
+    private readonly estimatesFacade: EstimatesFacade,
+    private readonly estimateItemsFacade: EstimateItemsFacade) {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
   }
 
   ngOnInit() {
-    this.route.paramMap.pipe(takeUntil(this.unsubscribe), switchMap((params: ParamMap) => {
-      this.takeoffLoading = true;
-      return this.estimateService.getById(params.get('estimateId'));
-    }))
+    this.estimatesFacade.seletedEstimate$.pipe(takeUntil(this.unsubscribe)).subscribe(estimate => {
+      if (estimate) {
+        this.estimate = estimate;
+      }
+    });
+
+    this.estimateItemsFacade.selectedEstimateItems$.pipe(takeUntil(this.unsubscribe)).subscribe(result => {
+      this.data = [];
+      this.takeoffLoading = false;
+      if (result) {
+        this.takeoffItems = result.auditList;
+        if (this.takeoffItems) {
+          this.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(EstimateItemVM.fromDto(item)));
+        }
+      }
+    })
+
+    this.estimatesFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+      if (error) {
+        if (error.type === 'select') {
+          console.log("Error occured while select estimate", error.message)
+        }
+      }
+    });
+
+    this.estimateItemsFacade.error$.pipe(takeUntil(this.unsubscribe)).subscribe(error => {
+      if (error) {
+        if (error.type === 'select') {
+          this.takeoffLoading = false;
+          console.log("Error occured while select estimate items", error.message)
+        }
+        else if (error.type === 'add') {
+          console.log("Error occured while adding estimate item", error.message);
+        }
+      }
+    });
+
+    this.route.params
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(data => {
-        // TODO: Restore props from customPayload
-        this.estimate = data;
-        this.appconfigFacade.setNavMenuExpand(false);
-        this.getTakeoffItems()
-      },
-        error => console.log("Error getting estimate", error)
-      );
+      .subscribe((params: Params) => {
+        this.takeoffLoading = true;
+        let estimateId = params['estimateId'];
+        this.estimatesFacade.selectEstimate(estimateId);
+        this.estimateItemsFacade.selectEstimateItems(estimateId);
+      });
 
     this.costtypefacade.allCosttypes$.pipe(takeUntil(this.unsubscribe)).subscribe(allCostTypes => {
       this.costTypes = allCostTypes.map(costType => EstimateCostType.fromDto(costType));
     });
 
     this.costtypefacade.loadAllCostTypes();
+    this.appconfigFacade.setNavMenuExpand(false);
     this.estimateColumns = this.getEstimateColumns();
     this.selctedEstimateView = this.estimateviews[0];
-  }
-
-  getTakeoffItems() {
-    this.takeoffService.getById(this.estimate.id).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
-      this.data = [];
-      this.takeoffLoading = false;
-      if (result) {
-        this.takeoffItems = result.auditList;
-        if (this.takeoffItems) {
-          this.data = this.takeoffItems.map(item => EstimateItem.fromTakeOffVM(TakeoffVM.fromDto(item)));
-        }
-      }
-    }, error => {
-      console.log(error);
-      this.takeoffLoading = false;
-    })
   }
 
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
-  }
-
-
-
-  ngAfterViewChecked() {
-    // let element = $("a[href$='https://www.grapecity.com/licensing/wijmo']");
-
-    // if (element && element.length > 0) {
-    //   let parentElement = element[0].parentElement;
-
-    //   if (parentElement) {
-    //     parentElement.remove();
-    //   }
-    // }
+    this.estimatesFacade.clearEstimatesState();
+    this.estimateItemsFacade.clearEstimateItemsState();
   }
 
   ngAfterViewInit(): void {
@@ -240,13 +241,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
 
         gridData.forEach(item => {
-          this.takeoffService.add(item.toTakeOffVM(this.estimate.id).toDto())
-            .pipe(takeUntil(this.unsubscribe))
-            .subscribe(result => {
-              console.log(result);
-            }, error => {
-              console.error(error);
-            })
+          this.estimateItemsFacade.addEstimateItem(item.toTakeOffVM(this.estimate.id).toDto());
         })
       }
     }
@@ -278,19 +273,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     flex.cellEditEnded.addHandler((s: FlexGrid, e: CellEditEndingEventArgs) => {
       let estimateItem = e.panel.grid.rows[e.row].dataItem as EstimateItem;
-      this.takeoffService.add(estimateItem.toTakeOffVM(this.estimate.id).toDto()).pipe(takeUntil(this.unsubscribe))
-        .subscribe(result => {
-          console.log(result);
-        }, error => {
-          console.error(error);
-        })
+      this.estimateItemsFacade.addEstimateItem(estimateItem.toTakeOffVM(this.estimate.id).toDto());
     });
   }
-
-  // getSerialNo(estimateItem: EstimateItem, index: number): EstimateItem {
-  //   estimateItem.SerialNo = index + 1;
-  //   return estimateItem;
-  // }
 
   getEstimateColumns(): EstimateItemColumn[] {
     let columns: EstimateItemColumn[] = [];
@@ -395,7 +380,7 @@ export class EstimateItem {
     return this.MaterialPrice * this.TakeoffQuantity
   }
 
-  static fromTakeOffVM(vm: TakeoffVM): EstimateItem {
+  static fromTakeOffVM(vm: EstimateItemVM): EstimateItem {
     let estimateItem = new EstimateItem();
     estimateItem.id = vm.itemId;
     estimateItem.CLItemId = vm.clItemId;
@@ -407,8 +392,8 @@ export class EstimateItem {
     return estimateItem;
   }
 
-  toTakeOffVM(estimateId: string): TakeoffVM {
-    let vm = new TakeoffVM();
+  toTakeOffVM(estimateId: string): EstimateItemVM {
+    let vm = new EstimateItemVM();
     vm.groupId = estimateId;
     vm.itemId = this.id ? this.id : uuidv4();
     vm.clItemId = this.CLItemId;
@@ -435,10 +420,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-      {
-        ...costType,
-        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-      }
+    {
+      ...costType,
+      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+    }
 
     return estimateCostType;
   }
