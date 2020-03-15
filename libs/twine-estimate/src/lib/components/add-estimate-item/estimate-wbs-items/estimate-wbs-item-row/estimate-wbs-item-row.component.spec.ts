@@ -1,8 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { EstimateWbsItemRowComponent } from './estimate-wbs-item-row.component';
-import { Key } from 'wijmo/wijmo';
-import { WbsDto } from '../../../../../../../../apps/twineui/src/app/dto/wbs';
+import { Key } from '@grapecity/wijmo';
 import { EstimateWbsItem, AddEstimateItem } from '../../add-estimate-item';
 
 describe('EstimateWbsItemRowComponent', () => {

@@ -34,7 +34,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common'
 // TEMP fix for blocking issue of NullInjectorError for McaaAuthService
 // HCUI TODO: Put in the right fix
 import { AuthConfig } from "libs/authenticate/src/lib/config/auth.config";
-import { MepauthenticateModule, MepAuthConfig } from '@hcworkspace/mepauthenticate';
+import { MepauthenticateModule, MepAuthApi } from '@hcworkspace/mepauthenticate';
 
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { MepFeatureApi, MepfeatureModule } from '@hcworkspace/mepfeature';
@@ -49,10 +49,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TwineHttpInterceptService } from './services/TwineHttpIntercept.Service';
 
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
-import { WjInputModule } from "wijmo/wijmo.angular2.input";
+import { WjInputModule } from '@grapecity/wijmo.angular2.input';
 
 import * as wijmo from '@grapecity/wijmo';
 import { environment } from '../environments/environment'
+import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { authConfig } from './module-configs/authConfig';
+import { mepAuthConfig } from './module-configs/mepAuthConfig';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {}
@@ -62,6 +65,7 @@ const env = browserWindow['__environment'] || {}
   declarations: [AppComponent, TwineLocComponent],
   providers: [
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepAuthApi, useExisting: MepAuthApiService},
     {
       provide: HTTP_INTERCEPTORS,
       useClass: TwineHttpInterceptService,
@@ -79,7 +83,7 @@ const env = browserWindow['__environment'] || {}
     HttpClientModule,
     DxPopoverModule,
     NxModule.forRoot(),
-    AuthenticateModule.forRoot(<AuthConfig>{}),
+    AuthenticateModule.forRoot(authConfig),
     MatIconModule,
     PersistModule.forRoot(persistConfig),
     LoggerModule.forRoot(loggerConfig),
@@ -97,7 +101,7 @@ const env = browserWindow['__environment'] || {}
     TwineCommonModule,
     UiCommonModule,
     FeatureToggleModule,
-    MepauthenticateModule.forRoot(<MepAuthConfig>{}),
+    MepauthenticateModule.forRoot(mepAuthConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
     TranslocoModule,
     TranslocoLocaleModule.init(),

@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 import { CostLibrariesPartialState, CostLibrary } from './costlibraries.reducer';
 import { CostLibraryCreateDto } from '@hcworkspace/twine-persist';
 import { costLibrariesQuery } from './costlibraries.selectors';
-import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary } from './costlibraries.actions';
+import { LoadCostLibraries, CreateCostLibrary, GetLibraryForSpreadsheet, DeleteCostLibrary, UpdateCostLibrary, LoadCostLibrariesWithCostCenters } from './costlibraries.actions';
 import { JsonPatch } from '../../CrudService';
 
 // Facade to hide details of actions, effects, reducer and selectors
@@ -16,6 +16,7 @@ export class CostLibrariesFacade {
   selectedSpreadsheet$ = this.store.pipe(select(costLibrariesQuery.getSelectedSpreadsheet));
   createdId$ = this.store.pipe(select(costLibrariesQuery.getCreatedId));
   error$ = this.store.pipe(select(costLibrariesQuery.getError));
+  costlibrariesWithCostCenters$ = this.store.pipe(select(costLibrariesQuery.costlibrariesWithCostCenters));
 
   constructor(private store: Store<CostLibrariesPartialState>) {}
 
@@ -37,5 +38,9 @@ export class CostLibrariesFacade {
 
   updateCostLibrary(id: string, patch: JsonPatch){
     this.store.dispatch(new UpdateCostLibrary(id, patch));
+  }
+
+  costLibrariesWithCostCenters() {
+    this.store.dispatch(new LoadCostLibrariesWithCostCenters());
   }
 }

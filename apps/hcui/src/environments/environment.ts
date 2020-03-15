@@ -36,10 +36,10 @@ export const environment = {
     //closeoutURI: "http://localhost:49792/closeouts",
     //authenicationURI : "http://localhost:5000/authentications",
     //licenseURI : "http://localhost:5000/licenses",
-    //estimateURI : "http://localhost:49791/estimates/estimate",
-    //consumerURI: "http://localhost:49791/estimates/consumer",
-    //picklistURI: "http://localhost:49791/estimates/picklist",
-    //systemURI: "http://localhost:49791/estimates/system",
+    // estimateURI : "http://localhost:49791/estimates/estimate",
+    // consumerURI: "http://localhost:49791/estimates/consumer",
+    // picklistURI: "http://localhost:49791/estimates/picklist",
+    // systemURI: "http://localhost:49791/estimates/system",
     //takeoffURI : "http://localhost:49792/takeoffs",
     // takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
     //luckinsURI : "http://localhost:49792",
@@ -64,6 +64,6 @@ export const environment = {
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: true,
     companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
-    contractManagementAppURI: "http://test.mep-jasper.com",
-    contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api"
+    contractManagementAppURI: "https://test.mep-jasper.com",
+    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
 };

@@ -1,5 +1,5 @@
 import { Component, Output, EventEmitter, ViewEncapsulation } from "@angular/core"
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { ChipLiteComponent } from "./chip-lite.component";
 
 /**
