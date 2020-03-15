@@ -1,3 +1,4 @@
+import { Title } from '@angular/platform-browser';
 import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { NavigationService } from './services/navigation.service';
 import { TestBed, async, ComponentFixture } from '@angular/core/testing';
@@ -6,7 +7,7 @@ import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { Router, Routes} from '@angular/router';
+import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
 import { AuthFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/nx';
@@ -22,7 +23,7 @@ class MepParentNavStubComponent {
 }
 
 @Component({ selector: 'mep-settings-menu', template: '' })
-class SettingsMenuStubComponent {}
+class SettingsMenuStubComponent { }
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -31,10 +32,10 @@ class BusyStubDirective {
 }
 
 @Component({ selector: 'hotkeys-cheatsheet', template: '' })
-class CheatSheetStubComponent {}
+class CheatSheetStubComponent { }
 
 @Component({ template: '' })
-class StubComponent {}
+class StubComponent { }
 
 describe('AppComponent', () => {
   let subject: AppComponent;
@@ -42,27 +43,31 @@ describe('AppComponent', () => {
   let routes: Routes;
 
   beforeEach(async(() => {
-  // let subject = new Subject();
-  // let events = subject.asObservable();
-  // const routerStub = {
-  //    events : events
-  // }
+    // let subject = new Subject();
+    // let events = subject.asObservable();
+    // const routerStub = {
+    //    events : events
+    // }
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent },
-      { path: 'region', component: StubComponent }
+      { path: 'eula', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'region', component: StubComponent, data: { title: 'Trimble' } },
+      { path: 'customers', component: StubComponent, data: { title: 'Trimble' } }
     ];
 
     const storeStub = {
       select: () => of(),
-      dispatch: () => {},
+      dispatch: () => { },
       pipe: () => of()
     };
     const navigationServiceStub: NavigationService = <any>{
       get menuItems$() {
         return;
       }
+    };
+    const titleServiceStub: Title = <any>{
+      setTitle() { }
     };
     const authFacadeStub: AuthFacade = <any>{
       get sessionToken$() {
@@ -76,7 +81,6 @@ describe('AppComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule.withRoutes(routes),
-        RouterTestingModule,
         HttpClientModule,
         FeatureToggleModule,
         TranslocoTestingModule,
@@ -92,15 +96,25 @@ describe('AppComponent', () => {
       ],
       providers: [
         DataPersistence,
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: NavigationService, useFactory: () => navigationServiceStub },       
+        { provide: NavigationService, useFactory: () => navigationServiceStub },
+        { provide: Title, useFactory: () => titleServiceStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: MepAuthConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} }
       ]
     }).compileComponents();
   }));
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const linkElement = document.createElement('link');
+    document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(linkElement);
+  });
 
   it('should create the app', () => {
     fixture = TestBed.createComponent(AppComponent);
@@ -147,68 +161,55 @@ describe('AppComponent', () => {
     });
   });
 
-//   it('should toggle a busy indicator when app navigation is taking longer than the specified duration', () => {
+  it('should set "Trimble" title and icon when route url is /region', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
 
-//     const router = TestBed.get(Router);
+    router.navigate(['/region']).then(() => {
+      expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      done();
+    });
+  });
 
-//     const scheduler = new TestScheduler((actual, expected) => {
-//       expect(actual).toEqual(expected);
-//     });
+  it('should set "Trimble" title and icon when route url is /eula', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
 
-//     // tslint:disable-next-line:no-shadowed-variable
-//     scheduler.run(({ hot, expectObservable }) => {
+    router.navigate(['/eula']).then(() => {
+      expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      done();
+    });
+  });
 
-//       // emit navigation start, wait 300ms and then emit navigation end.
-//       spyOnProperty(router, 'events').and.returnValue(hot('a 300ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
+  it('should set "Trimble" title and icon when route url is /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
 
-//       const fixture = TestBed.createComponent(AppComponent);
-//       fixture.detectChanges();
+    router.navigate(['/customers']).then(() => {
+      expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      done();
+    });
+  });
 
-//       expectObservable(fixture.componentInstance.showBusy$).toBe('250ms a 50ms b', { a: true, b: false })
-//     });
-//   });
+  it('should set "TruEst" title and icon when route url is not /region, /eula or /customers', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
 
-//   it('should NOT display a busy indicator if app navigation completes within the specified duration', () => {
-//     const router = TestBed.get(Router);
-
-//     const scheduler = new TestScheduler((actual, expected) => {
-//       expect(actual).toEqual(expected);
-//     });
-//     // tslint:disable-next-line:no-shadowed-variable
-//     scheduler.run(({ hot, expectObservable }) => {
-
-//       // emit navigation start, wait 100ms and then emit navigation end.
-//       spyOnProperty(router, 'events').and.returnValue(hot('a 100ms b', { a: new NavigationStart(1, ''), b: new NavigationEnd(1, '', '') }));
-
-//       const fixture = TestBed.createComponent(AppComponent);
-//       fixture.componentInstance.ngOnInit();
-
-//       expectObservable(fixture.componentInstance.showBusy$).toBe('- 100ms (a)', { a: false})
-//     });
-
-//   });
-
-//   it('main content div should have margin-top: 50px when menu is hidden', () => {
-//     const fixture = TestBed.createComponent(AppComponent);
-
-//     const subject: AppComponent = fixture.debugElement.componentInstance;
-//     subject.hideMenu = true;
-//     fixture.detectChanges();
-
-//     const mainContent = fixture.debugElement.query(By.css('#main-content'));
-
-//     expect(mainContent.styles['margin-top']).toBe('50px');
-//   });
-
-//   it('main content div should have margin-top: 100px when menu is visable', () => {
-//     const fixture = TestBed.createComponent(AppComponent);
-
-//     const subject: AppComponent = fixture.debugElement.componentInstance;
-//     subject.hideMenu = false;
-//     fixture.detectChanges();
-
-//     const mainContent = fixture.debugElement.query(By.css('#main-content'));
-
-//     expect(mainContent.styles['margin-top']).toBe('100px');
-//   });
+    router.navigate(['/takeoff']).then(() => {
+      expect(titleServiceSpy).toHaveBeenCalledWith('TruEst');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      done();
+    });
+  });
 });

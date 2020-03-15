@@ -3,6 +3,7 @@ import { ItemsPageGlobals } from "../../globals/items-page-global";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait-helper.util";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
+import { CostTypeTableGlobals } from "../../globals/cost-type-table-global";
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonItems = require('../../itemsPage/testData/data.json');
@@ -489,12 +490,12 @@ export class ItemsPage {
     }
   };
 
-  public async enterNewItemCode(itemCode: string = generateUniqueName()) {
+  public async enterNewItemCode(itemCode: string = generateUniqueName(4)) {
     await this.newItemCodeInputText.sendKeys(itemCode);
 
   };
 
-  public async editItemCode(indexNumber: number, itemCode: string = generateUniqueName()) {
+  public async editItemCode(indexNumber: number, itemCode: string = generateUniqueName(4)) {
     await this.clearTheItemCodeField(indexNumber);
     await this.itemCodeInputText.get(indexNumber).sendKeys(itemCode);
   };
@@ -509,11 +510,11 @@ export class ItemsPage {
     }
   };
 
-  public async enterNewDescription(indexNumber: number, itemDescription: string = generateUniqueName()) {
+  public async enterNewDescription(indexNumber: number, itemDescription: string = generateUniqueName(4)) {
     await this.itemDescriptionInputText.get(indexNumber).sendKeys(itemDescription);
   };
 
-  public async editDescription(indexNumber: number, itemDescription: string = generateUniqueName()) {
+  public async editDescription(indexNumber: number, itemDescription: string = generateUniqueName(4)) {
     await this.clearTheDescriptionField(indexNumber);
     await this.enterNewDescription(indexNumber, itemDescription);
   };
@@ -529,7 +530,7 @@ export class ItemsPage {
   public async getCostCategoryComboBoxValue(indexNumber: number): Promise<string[]> {
     ItemsPageGlobals.costCategoryComboboxValue = await new Array();
     const costCategory = await this.costCategoryComboboxValue.get(indexNumber).getAttribute("title");
-    let result  = await costCategory.split(', ');
+    let result = await costCategory.split(', ');
     ItemsPageGlobals.costCategoryComboboxValue = await result;
     return await ItemsPageGlobals.costCategoryComboboxValue;
   };
@@ -550,7 +551,7 @@ export class ItemsPage {
     return ItemsPageGlobals.wbsTabFieldLabeltexts;
   };
 
-  public async addItem(indexNumber: number, itemCode: string = generateUniqueName()) {
+  public async addItem(indexNumber: number, itemCode: string = generateUniqueName(4)) {
     await this.clickAddItemButton();
     await browserWaitUntilVisibilityOf(this.newItemCodeInputText, ItemsPage.timeout);
     await this.enterNewItemCode(itemCode);
@@ -574,14 +575,22 @@ export class ItemsPage {
     return ItemsPageGlobals.costCategoryDropdownListItems;
   };
 
+  public async assignUnassignCostCategoryToAnItem(indexNumber: number): Promise<any> {
+    await browser.sleep(2000);
+    await this.clickCostCategoryCombobox(indexNumber);
+    await browser.actions().mouseMove(this.costCategoryDropdownListItem.last()).perform();
+    await this.costCategoryDropdownListItem.last().click();
+    await this.clickItemCodeField(indexNumber);
+  };
+
   public async getCostCategoryDropdownListItemTexts(): Promise<any> {
     ItemsPageGlobals.costCategoryDropdownListItems = await new Array();
     await this.costCategoryDropdownListItem.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
-      const costCategory = await item.getAttribute("title");
+      const costCategory = await item.getText();
       await ItemsPageGlobals.costCategoryDropdownListItems.push(costCategory);
     });
-    return ItemsPageGlobals.costCategoryDropdownListItems;
+    return await ItemsPageGlobals.costCategoryDropdownListItems;
   };
 
   public async getUnitsDropdownListItemTexts(): Promise<any> {
@@ -624,6 +633,21 @@ export class ItemsPage {
     await chipDeleteIcon.click();
     await browserWaitUntilVisibilityOf(this.removeConfDialog, ItemsPage.timeout);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.remove, protractor.Key.ENTER);
+  };
+
+  public async selectTheNewlyCreatedCCFromTheDropdown() {
+    if (await this.getItemRowCount() <= 0) {
+      await this.addItem(0);
+    }
+    await this.clickCostCategoryCombobox(0);
+    await this.selectDesiredCostCategory(CostTypeTableGlobals.costCategoryName);
+  }
+
+  public async selectDesiredCostCategory(costType) {
+    await this.costCategoryDropdownListItem.filter(async (item) => {
+      const text = await item.getText();
+      return text === costType;
+    }).click();
   };
 
 }

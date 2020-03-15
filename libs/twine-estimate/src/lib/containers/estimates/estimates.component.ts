@@ -1,13 +1,12 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
-import { WaitingTextLogic } from 'libs/twine-libraries/src/lib/common/WaitingTextLogic';
 import { SnackbarService } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarService';
 import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localization/DateTimeFormats';
 import { TranslocoService } from '@ngneat/transloco';
@@ -27,16 +26,13 @@ export class EstimatesComponent {
   sortColumn: string = nameof<EstimateDto>('modifiedDate');
   sortAscending: boolean = false;
   arrowIcon: string;
-
-  readonly loadingEstimates: WaitingTextLogic;
+  estimatesLoaded: boolean = false;
 
   constructor(private readonly router: Router,
     private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
     public readonly dateTimeFormats: DateTimeFormats,) {
-    // TODO: Use MEP spinner
-    this.loadingEstimates = new WaitingTextLogic("Loading Estimates list");
   }
 
   ngOnInit() {
@@ -44,9 +40,7 @@ export class EstimatesComponent {
     //this.loadingEstimates.start();
 
     this.estimateService.get().subscribe(
-      data => {
-        this.init(data);
-      },
+      data => this.init(data),
       error => console.log("Error getting estimates", error)
     );
 
@@ -64,6 +58,7 @@ export class EstimatesComponent {
     });
     this.arrowIcon = this.fmtSortIcon();
     this.sortByColumn();
+    this.estimatesLoaded = true;
     //console.log("init: Got estimates", this.estimates)
   }
 
@@ -72,7 +67,7 @@ export class EstimatesComponent {
       this.sort(columnName);
     }
   }
-  
+
   showSortIcon(columnName: string): boolean {
     return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
   }
@@ -167,7 +162,7 @@ export class EstimatesComponent {
     data.confirmText = data.okText.toLocaleLowerCase();
 
     data.cancelText = this.translation.translate('cancel');
-    
+
     data.validatorBlur = (logic): boolean => {
         logic.value = logic.value.trim();
         return true;

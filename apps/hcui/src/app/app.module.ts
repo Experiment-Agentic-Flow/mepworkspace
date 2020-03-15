@@ -77,6 +77,7 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import { StateService as TakeoffStateServiceInterface} from '@hcworkspace/takeoff';
 import { ItemManagerModule } from '@hcworkspace/item-manager';
+import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -94,6 +95,10 @@ import { ItemManagerModule } from '@hcworkspace/item-manager';
     { provide: MepAuthApi, useExisting: MepAuthApiService},
     { provide: MepLicenseApi, useExisting: MepLicenseApiService},
     { provide: MepFeatureApi, useExisting: MepFeatureApiService},
+    {
+      provide: ScheduleItemsNavigationService,
+      useExisting: NavigationService
+    },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService

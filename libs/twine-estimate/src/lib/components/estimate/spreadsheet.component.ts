@@ -1,6 +1,6 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
-import { Menu } from "wijmo/wijmo.input";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "@grapecity/wijmo.grid";
+import { Menu } from "@grapecity/wijmo.input";
 
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
@@ -155,7 +155,7 @@ export class SpreadsheetComponent {
     this.menu.setupGrid(this._gridWrapper);
   }
 
-  columnFooterHtml(fieldName: string): string {
+  /*columnFooterHtml(fieldName: string): string {
     let html = "";
     switch (fieldName) {
       case 'ItemDescription':
@@ -170,7 +170,7 @@ export class SpreadsheetComponent {
           break;
     }
     return html;
-  }
+  }*/
 
   // the "binding" is not required to be a simple property name.  We are not using the grid's native access of record values, 
   // we are using angular.  So from that perspective, the binding couild be anything, actually.  "1", "2", "3", "4" if you wanted.

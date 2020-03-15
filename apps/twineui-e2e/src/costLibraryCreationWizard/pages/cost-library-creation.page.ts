@@ -14,7 +14,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
 
-  static timeout = 60000;
+  static timeout = 80000;
 
   wizardTitle = element(by.id("wizard1-title"));
   createButton = element(by.id('createButton'));
@@ -166,7 +166,7 @@ export class CostLibraryCreationPage {
     await this.escButton.click();
   };
 
-  public async isMultiDimensionalPricingToggleEnabled(): Promise<boolean> {
+  public async isMultiDimensionalPricingToggleEnabled(): Promise<boolean> { 
     let result = await this.multiPricingToggleButton.getAttribute('class');
 
     if (result === "ticons ticons-toggle_on") {
