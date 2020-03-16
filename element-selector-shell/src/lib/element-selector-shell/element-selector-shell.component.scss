@@ -17,6 +17,7 @@
     flex: 1 1 auto;
     display: flex;
     height: inherit;
+    max-height: calc(100% - 87px);
 
     .tree-view {
       height: inherit;
