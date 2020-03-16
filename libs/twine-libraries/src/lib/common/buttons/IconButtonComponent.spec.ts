@@ -4,7 +4,7 @@ import { MatIconModule, MatIcon } from "@angular/material/icon";
 import { TestHelper, MockMatIconComponent } from "../../../test/TestHelper"
 import { IconButtonComponent } from "./IconButtonComponent"
 import { BaseButton } from "./BaseButton";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 
 describe(IconButtonComponent.name, () => {
   let component: IconButtonComponent;

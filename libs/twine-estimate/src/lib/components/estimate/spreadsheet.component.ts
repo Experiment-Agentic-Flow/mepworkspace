@@ -1,6 +1,6 @@
 import { Component, ElementRef, Input, ViewChild } from "@angular/core";
-import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "wijmo/wijmo.grid";
-import { Menu } from "wijmo/wijmo.input";
+import { CellRangeEventArgs, Column, FlexGrid, FormatItemEventArgs, Row } from "@grapecity/wijmo.grid";
+import { Menu } from "@grapecity/wijmo.input";
 
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
