@@ -220,6 +220,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (items && items.TakeOffItems) {
         let gridData = items.TakeOffItems.map(item => {
           let estimateItem = new EstimateItem();
+          estimateItem.id = uuidv4();
           estimateItem.CLItemId = item.id;
           estimateItem.ItemDescription = item.description;
           estimateItem.Unit = item.takeOffUnit;
@@ -306,6 +307,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.headerTextAlign = 'left';
     column.cellTextAlign = 'left';
     column.readonly = false;
+    column.maxLength = 300;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('single');
     column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
@@ -403,7 +405,7 @@ export class EstimateItem {
   toTakeOffVM(estimateId: string): EstimateItemVM {
     let vm = new EstimateItemVM();
     vm.groupId = estimateId;
-    vm.itemId = this.id ? this.id : uuidv4();
+    vm.itemId = this.id;
     vm.clItemId = this.CLItemId;
     vm.clItemDescription = this.ItemDescription;
     vm.clItemLaborUnitCost = this.LaborHours;
@@ -449,6 +451,7 @@ export class EstimateItemColumn {
   footer: EstimateItemColumnFooter;
   hovering: boolean;
   allowSorting: boolean = false;
+  maxLength: number;
 
   constructor() {
     this.headerTextAlign = 'center';
