@@ -34,8 +34,7 @@
       </div>
       <!-- Scrolling performance is still good even w/ 300 rows (perhaps because each's controls are simple), hence no need for virtualization -->
       <div class="container" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="estimatesLoaded">
-        <ng-container *ngFor="let est of estimates">
-          <div id="estimate-row" class="est-row centerVertical" *ngIf="!est.isDeleted" tabindex="0">
+          <div id="estimate-row" class="est-row centerVertical" *ngFor="let est of estimates | nonDeleted" tabindex="0">
             <!-- TODO: Use a unique estimate icon-->
             <div style="width: 52px; text-align: center; font-size: 24px; height: 56px" class="centerVertical"
               (keyup)="onKeyUpEstimate($event, est.id)" (click)="navigateToEstimate(est.id)">
@@ -57,7 +56,6 @@
               <more-menu [items]="menuItems" (onItem)="moreClicked(est.id)"></more-menu>
             </div>
           </div>
-        </ng-container>
       </div>
     </div>
   </div>
