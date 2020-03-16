@@ -39,9 +39,6 @@ import { WbsSettingsLevelComponent } from './components/wbses/wbs-settings/wbs-s
 import { UnitComponent } from './containers/units/unit.component';
 import { UnitRowContainerComponent } from './components/units/unit-row-container/unit-row-container.component';
 import { UnitRowExpandedComponent } from './components/units/unit-row-expanded/unit-row-expanded.component';
-
-import { NonDeletedPipe } from 'apps/twineui/src/app/viewModel/unit';
-import { NonCostTypesDeletedPipe } from './components/cost-types/cost-type-row/editing-cost-type-row';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ModalUrlService } from './utils/modal-url-service';
@@ -99,9 +96,7 @@ export const librariesRoutes: Route[] = [
     WbsSettingsLevelComponent,
     UnitComponent,
     UnitRowContainerComponent,
-    UnitRowExpandedComponent,
-    NonDeletedPipe,
-    NonCostTypesDeletedPipe
+    UnitRowExpandedComponent
   ],
   providers: [CreateComponent]
 })

@@ -37,8 +37,8 @@ export const environment = {
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
     featureFlagURI : "https://services.trimbleplatform.com/featureflags",
 
-    productSKU : "SUB-TRUEST-12M",
-    trialproductSKU : "SOF-TRUEST-TRIAL",
+    productSKUs : ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
+    trialproductSKUs : ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
 
     luckinsURI : "https://services.trimbleplatform.com/luckinsservice",
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",

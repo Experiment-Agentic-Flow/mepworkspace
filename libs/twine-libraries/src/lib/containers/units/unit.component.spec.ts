@@ -10,16 +10,15 @@ import { UnitsFacade, UnittypesFacade, UnitsystemsFacade } from '@hcworkspace/tw
 import { of } from 'rxjs';
 import { UnitRowContainerComponent } from '../../components/units/unit-row-container/unit-row-container.component';
 import { UnitRowExpandedComponent } from '../../components/units/unit-row-expanded/unit-row-expanded.component';
-import { NonDeletedPipe, EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
+import { EditingUnitRow, UnitVM } from 'apps/twineui/src/app/viewModel/unit';
 import { UnitDto } from 'apps/twineui/src/app/dto/unit-dto';
 import { UnitSystemDto } from 'apps/twineui/src/app/dto/unitsystem';
 import { UnitTypeDto } from 'apps/twineui/src/app/dto/unittype';
-import { SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarEntry } from '../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
-import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { ChangeDetectorRef } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -135,7 +134,7 @@ describe('UnitComponent', () => {
         return of(undefined);
       },
       loadAllUnits: () => { },
-      restoreUnit: (id: string) => { },
+      restoreUnit: () => { },
       clearDeletedUnit: () => { },
       clearUnitsError: () => { },
       clearRestoredUnit: () => { },
@@ -176,7 +175,7 @@ describe('UnitComponent', () => {
         TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
-      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent, NonDeletedPipe],
+      declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent],
       providers: [SnackbarService, { provide: Store },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnittypesFacade, useFactory: () => unitTypesFacadeStub },

@@ -21,7 +21,7 @@
     "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
-    "idNumberJob": "ID number for job (optional)",
+    "idNumberJob": "ID number for job",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
     "scheduleItems": "Schedule Items",
@@ -58,6 +58,7 @@
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
+    "estimateIdRequired": "Estimate ID is required",
     "noTransferButton": "Don't transfer",
     "transferButton": "Transfer",
     "contractManagementTransfer": "Contract Management transfer",
@@ -503,5 +504,11 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use this product."
   }
 }
