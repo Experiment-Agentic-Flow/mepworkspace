@@ -206,18 +206,14 @@ export function estimatesReducer(
     };
 
     case EstimatesActionTypes.ReloadEstimate: {
+      const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
       state = {
         ...state,
-        estimateList: [...state.estimateList].map(item => {
-          if (item.id !== action.estimate.id) {
-            return item;
-          }
-
-          return {
-            ...item,
-            ...action.estimate
-          };
-        })
+        estimateList: [
+          ...state.estimateList.slice(0, index),
+          Object.assign({}, action.estimate),
+          ...state.estimateList.slice(index + 1)
+        ]
       };
       break;
     }

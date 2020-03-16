@@ -189,7 +189,7 @@ export class EstimatesEffects {
   });
 
   @Effect()
-  transferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.TransferWonEstimate, {
+  transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
     run: (action: TransferWonEstimate, state: any) => {
       return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
         map(result => {
