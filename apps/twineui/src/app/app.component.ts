@@ -4,7 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
@@ -13,6 +13,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import * as wijmo from '@grapecity/wijmo';
 
 @Component({
   selector: 'twine-root',
@@ -115,13 +116,7 @@ export class AppComponent implements OnInit {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.menuItems = [
-      //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-      //{ text: 'Estimates', link: '/estimates', icon: 'projects', selected: false },
-      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, featureName: '' },
-      //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-    ];
+    this.menuItems = [];
 
     this.menuData = [
       { text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }
@@ -140,7 +135,7 @@ export class AppComponent implements OnInit {
         this.loadMenuItems();
       });
 
-    //TODO: Fix it once feature flag ready
+    // //TODO: Fix it once feature flag ready
     // this.featureFacade.featureFlagData$
     // .pipe(takeUntil(this.unsubscribe))
     // .subscribe(data => {
@@ -156,6 +151,8 @@ export class AppComponent implements OnInit {
         this.navMenuWidth();
       }
     });
+
+    wijmo.setLicenseKey("Trimble Information Technology,dev-twine.trimbleplatform.ninja,586478718625317#B0MlbTxQUW6kUYHVzUwVGOGtydSxmcD3meydUaNZmMUdkMvEENihTRMhURwdDcy8UR0VWbkpmZRRmWopkTWlmZ4siQx56MixmV73EOw5mQsV7NH3CbVRGOwsENKplTtJUZkZTWDlGW9w6dih6bNhkTnhDOykWMJV5SBxkSFJDbR3mYZJWeP3EOmhnaQJEMKNUVBpFWmh6L4d6TnVHcrJWatJ6N4QUZGFnNTVXdBdDVxgmUtdUUqdnZ9dWSIF7UCBVWMVFcGtWZplGdvclcxY5NsN7ThdTMvdHayMlVMR5KWRUZUFXdoRDVw5GdKdjS8NGR9hkd5BVMzpWcUpncNp5MYVkI0IyUiwiIFVENxcTMCZjI0ICSiwCM4ATO7AjNxEjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICO4AjMxEDIzEzMwAjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLl9Wa7RXL6VGZiojIz5GRiwiI9d6bs3mboNWZUBibvlGdh5mcvZmbJBSZsJWbpJHViojIh94QiwiI7EzM5IjN8EzN8cDN6gTNiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34TUSVFNIp5MWJ7KtN4RShHbwZlcQpnVxNjRXhzTI54USF7Q8E4d6Fnb8I4QM5GTNhjdGZHNlVEOJN5V6lmV9hVQwFkVPd5YqhTWkN4dyMTTIR5LeJTU");
   }
 
   ngOnDestroy() {
@@ -165,28 +162,21 @@ export class AppComponent implements OnInit {
   }
 
   loadMenuItems() {
+    this.menuItems = [
+      { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
+    ];
 
-    if (this.env.env === 'dev') {
-      this.menuItems = [
-        //{ text: 'Dashboard', link: '/dashboard', icon: 'projects', selected: false },
-        //{ text: 'Projects', link: '/dashboard', icon: 'projects', selected: false },
-        { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, id: 'left-nav-menu-item-estimate' },
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-        //{ text: 'Settings', link: '/dashboard', icon: 'projects', selected: false },
-      ];
-    } else {
-      this.menuItems = [
-        { text: this.translation.translate('libraries.costLibraries.title'), link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' },
-      ];
-    }
+    this.featureMenuItems = [
+      { text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
+    ];
   }
 
-  private addEstimateToFeatureMenu() {
-    if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
-      // TODO: Use a unique estimate icon
-      this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
-    }
-  }
+  // private addEstimateToFeatureMenu() {
+  //   if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
+  //     // TODO: Use a unique estimate icon
+  //     this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
+  //   }
+  // }
 
   clickMenu(menuText) {
     let match = this.menuItems.firstOrDefault(mi => mi.text == menuText);

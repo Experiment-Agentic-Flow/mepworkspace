@@ -16,7 +16,7 @@ export const environment = {
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
-  takeoffURI: "http://localhost:49792/takeoffs/v2/takeoff",
+  takeoffURI: "https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff",
   toolsURI: "toolsuri-goes-here",
   settingsURI: "settingsuri-goes-here",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
@@ -44,14 +44,19 @@ export const environment = {
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
   ipServiceURI: "https://api.ipify.org?format=json",
+  ampURI: "https://ecom-stg.trimblepaas.com/account",
 
   costLibraryURI: "http://localhost:49992/costlibraries",
   unitURI: "http://localhost:49991/units",
   wbsURI: "http://localhost:60888/workbreakdowns",
+  // costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
+  // unitURI: "https://dev-services.trimbleplatform.ninja/units",
+  // wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
+
   logRocketProjectId: "4ozw0m/twine-localhost",
   companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",
   contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api",
-
+  contractManagementAppURI: "https://test.mep-jasper.com",
   useWijmo: false,
   wijmoLIC: ""
 };
