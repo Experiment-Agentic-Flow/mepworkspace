@@ -220,6 +220,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
       if (items && items.TakeOffItems) {
         let gridData = items.TakeOffItems.map(item => {
           let estimateItem = new EstimateItem();
+          estimateItem.id = uuidv4();
           estimateItem.CLItemId = item.id;
           estimateItem.ItemDescription = item.description;
           estimateItem.Unit = item.takeOffUnit;
@@ -306,6 +307,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.headerTextAlign = 'left';
     column.cellTextAlign = 'left';
     column.readonly = false;
+    column.maxLength = 300;
+    column.inputType = "text";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('single');
     column.footer.value = new EstimateItemColumnFooterValue('Totals', { 'font-size': '18px', 'line-height': '24px' });
@@ -316,6 +319,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.width = 10;
     column.readonly = false;
     column.hovering = false;
+    column.inputType = "number";
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Takeoff Quantity', new EstimateItemColumnFooterValue('0'));
 
@@ -335,6 +339,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.cellTextAlign = 'right';
     column.width = 15;
     column.readonly = false;
+    column.inputType = "number";
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Hours', new EstimateItemColumnFooterValue('0'));
@@ -355,6 +360,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.cellTextAlign = 'right';
     column.width = 15;
     column.readonly = false;
+    column.inputType = "number";
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Price', new EstimateItemColumnFooterValue('0'));
@@ -403,7 +409,7 @@ export class EstimateItem {
   toTakeOffVM(estimateId: string): EstimateItemVM {
     let vm = new EstimateItemVM();
     vm.groupId = estimateId;
-    vm.itemId = this.id ? this.id : uuidv4();
+    vm.itemId = this.id;
     vm.clItemId = this.CLItemId;
     vm.clItemDescription = this.ItemDescription;
     vm.clItemLaborUnitCost = this.LaborHours;
@@ -449,6 +455,8 @@ export class EstimateItemColumn {
   footer: EstimateItemColumnFooter;
   hovering: boolean;
   allowSorting: boolean = false;
+  maxLength: number;
+  inputType: string;
 
   constructor() {
     this.headerTextAlign = 'center';
