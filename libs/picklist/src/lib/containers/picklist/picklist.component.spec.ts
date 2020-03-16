@@ -90,6 +90,10 @@ describe('PicklistComponent', () => {
             creating$: of(false),
             allPicklists$: of([]),
             allPicklistsForTenant$: of([]),
+            isModifyingSystem$: new BehaviorSubject(false),
+            setIsModifyingSystem( arg: boolean ) {
+              this.isModifyingSystem$.next(arg);
+            },
             createSystem() {}
           }
         },
