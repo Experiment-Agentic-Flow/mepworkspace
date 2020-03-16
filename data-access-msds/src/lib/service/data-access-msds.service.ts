@@ -13,6 +13,7 @@ import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import '@contentselectorworkspacenew/shared/set-extend';
+import * as attributes from '../service/msds.attributes';
 
 @Injectable({
   providedIn: 'root'
@@ -37,21 +38,8 @@ export class DataAccessMsdsService {
   private readonly urlLengthAdjust = 2;
 
   /**
-   * Tags used to get data from json response
+   * Current page of msds service
    */
-
-  private readonly attributeSetsItemData = 'attributeSets.item.data';
-  private readonly manufacturerItemData = 'item.data.manufacturer';
-  private readonly attributeSetsCatalogData =
-    'attributeSets.catalogArticle.data';
-  private readonly idAttr = 'id';
-  private readonly nameAttr = 'name';
-  private readonly manufacturerAttr = 'manufacturer';
-  private readonly d1Description = `${this.attributeSetsCatalogData}.diameter1Description`;
-  private readonly d1 = `${this.attributeSetsCatalogData}.diameter1`;
-  private readonly category = 'item.data.category';
-  private readonly mepInformationCategory = 'mepInformation.data.category';
-
   private currentPage = 1;
 
   /**
@@ -121,8 +109,8 @@ export class DataAccessMsdsService {
     }
 
     queryResult.forEach(entry => {
-      const d1SortingValue = entry[this.d1];
-      const d1Value = entry[this.d1Description];
+      const d1SortingValue = entry[attributes.d1];
+      const d1Value = entry[attributes.d1Description];
       if (d1SortingValue && d1Value) {
         const element: Value = {
           sortingValue: d1SortingValue,
@@ -131,8 +119,8 @@ export class DataAccessMsdsService {
           disabled: false,
           dictionary: [
             {
-              category: entry[this.category],
-              manufacturer: entry[this.manufacturerItemData]
+              category: entry[attributes.category],
+              manufacturer: entry[attributes.manufacturerItemData]
             }
           ]
         };
@@ -195,7 +183,7 @@ export class DataAccessMsdsService {
         const manufacturers = resultColection.manufacturers.filter(
           (manufacturer: { id: string }) =>
             resultColection.sheets
-              .map(item => item[this.manufacturerItemData])
+              .map(item => item[attributes.manufacturerItemData])
               .includes(manufacturer.id)
         );
 
@@ -207,10 +195,12 @@ export class DataAccessMsdsService {
           );
           resultColection.sheets.forEach(sheet => {
             if (
-              manufacturer.id === sheet[this.manufacturerItemData] &&
-              sheet[this.mepInformationCategory]
+              manufacturer.id === sheet[attributes.manufacturerItemData] &&
+              sheet[attributes.mepInformationCategory]
             ) {
-              manufacturer.categories.add(sheet[this.mepInformationCategory]);
+              manufacturer.categories.add(
+                sheet[attributes.mepInformationCategory]
+              );
             }
           });
         });
@@ -232,12 +222,18 @@ export class DataAccessMsdsService {
     }
 
     for (const entry of queryResult) {
-      const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
+      const itemData = this.getJsonProperty(
+        entry,
+        attributes.attributeSetsItemData
+      );
       if (itemData !== this.noPropValue) {
         const element: ProductLine = {
-          id: this.getJsonProperty(entry, this.idAttr),
-          name: this.getJsonProperty(itemData, this.nameAttr),
-          manufacturerId: this.getJsonProperty(itemData, this.manufacturerAttr)
+          id: this.getJsonProperty(entry, attributes.id),
+          name: this.getJsonProperty(itemData, attributes.name),
+          manufacturerId: this.getJsonProperty(
+            itemData,
+            attributes.manufacturer
+          )
         };
         if (
           element.id !== this.noPropValue &&
@@ -262,11 +258,14 @@ export class DataAccessMsdsService {
     }
 
     for (const entry of queryResult) {
-      const itemData = this.getJsonProperty(entry, this.attributeSetsItemData);
+      const itemData = this.getJsonProperty(
+        entry,
+        attributes.attributeSetsItemData
+      );
       if (itemData !== this.noPropValue) {
         const element: Manufacturer = {
-          id: this.getJsonProperty(entry, this.idAttr),
-          name: this.getJsonProperty(itemData, this.nameAttr),
+          id: this.getJsonProperty(entry, attributes.id),
+          name: this.getJsonProperty(itemData, attributes.name),
           productLineList: [],
           disabled: false,
           categories: new Set<string>()
@@ -376,20 +375,20 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `${this.d1Description}="${diameter}"&&`;
+      filters += `${attributes.d1DescriptionUpperCase}="${diameter}"&&`;
     }
 
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      this.manufacturerItemData
+      attributes.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(categories, this.category);
+    const categoriesUrl = this.setUrlAttribute(categories, attributes.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -468,13 +467,13 @@ export class DataAccessMsdsService {
       'ItemsOnPage=' +
       this.maxStep +
       '&Fields=' +
-      this.d1 +
+      attributes.d1 +
       ',' +
-      this.d1Description +
+      attributes.d1Description +
       ',' +
-      this.category +
+      attributes.category +
       ',' +
-      this.manufacturerItemData +
+      attributes.manufacturerItemData +
       ',' +
       'item.data.productLine&Filters=';
 
@@ -483,14 +482,14 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      this.manufacturerItemData
+      attributes.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(categories, this.category);
+    const categoriesUrl = this.setUrlAttribute(categories, attributes.category);
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }

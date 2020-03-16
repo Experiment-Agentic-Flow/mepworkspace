@@ -11,3 +11,4 @@ export * from './lib/models/property';
 export * from './lib/enums/eType';
 export * from './lib/set-extend/value.entity';
 export * from './lib/service/data-access-msds.service';
+export * from './lib/service/msds.attributes';
