@@ -1,6 +1,7 @@
 import { SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/persist';
 import { Component, Input, EventEmitter, Output, OnInit, AfterContentChecked } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ContextSetting } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -38,7 +39,7 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
     return this.systemForEstimate.pickLists.filter(x => x.jobItem);
   };
 
-  constructor() {
+  constructor(private aptrinsicService: AptrinsicService) {
     //devnote: neeeded so devextreme callback method can see the component properties
     this.validateCallBackSystemNotTaken = this.validateCallBackSystemNotTaken.bind(this);
     this.isPicklistNameValid = this.isPicklistNameValid.bind(this);
@@ -196,11 +197,20 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
   }
 
   moveSelectedScheduleItems(event) {
+    let aptrinsicAction: string = null;
     if(event instanceof MouseEvent) { // comes from click
+      aptrinsicAction = "Click";
       event.stopPropagation();
     }
     else { // Comes from drag drop
+      aptrinsicAction = "Drag";
     }
+
+    this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
+    {
+      [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
+      [this.aptrinsicService.Action] : aptrinsicAction
+    });
 
     this.moveScheduleItems.emit(this.systemForEstimate);
   }
