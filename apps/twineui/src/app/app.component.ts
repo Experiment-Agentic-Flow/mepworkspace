@@ -4,7 +4,7 @@ import { Storage, AppState } from './+state/app.reducer';
 import { filter, takeWhile, withLatestFrom, takeUntil } from 'rxjs/operators';
 import { NavigationEnd, Router } from '@angular/router';
 import { Observable, Subject } from 'rxjs';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { CredentialService, AuthFacade } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import { watch } from 'rxjs-watcher';
@@ -13,6 +13,7 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ModalUrlService } from 'libs/twine-libraries/src/lib/utils/modal-url-service';
+import * as wijmo from '@grapecity/wijmo';
 
 @Component({
   selector: 'twine-root',
@@ -150,6 +151,8 @@ export class AppComponent implements OnInit {
         this.navMenuWidth();
       }
     });
+
+    wijmo.setLicenseKey("Trimble Information Technology,dev-twine.trimbleplatform.ninja,586478718625317#B0MlbTxQUW6kUYHVzUwVGOGtydSxmcD3meydUaNZmMUdkMvEENihTRMhURwdDcy8UR0VWbkpmZRRmWopkTWlmZ4siQx56MixmV73EOw5mQsV7NH3CbVRGOwsENKplTtJUZkZTWDlGW9w6dih6bNhkTnhDOykWMJV5SBxkSFJDbR3mYZJWeP3EOmhnaQJEMKNUVBpFWmh6L4d6TnVHcrJWatJ6N4QUZGFnNTVXdBdDVxgmUtdUUqdnZ9dWSIF7UCBVWMVFcGtWZplGdvclcxY5NsN7ThdTMvdHayMlVMR5KWRUZUFXdoRDVw5GdKdjS8NGR9hkd5BVMzpWcUpncNp5MYVkI0IyUiwiIFVENxcTMCZjI0ICSiwCM4ATO7AjNxEjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICO4AjMxEDIzEzMwAjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLl9Wa7RXL6VGZiojIz5GRiwiI9d6bs3mboNWZUBibvlGdh5mcvZmbJBSZsJWbpJHViojIh94QiwiI7EzM5IjN8EzN8cDN6gTNiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34TUSVFNIp5MWJ7KtN4RShHbwZlcQpnVxNjRXhzTI54USF7Q8E4d6Fnb8I4QM5GTNhjdGZHNlVEOJN5V6lmV9hVQwFkVPd5YqhTWkN4dyMTTIR5LeJTU");
   }
 
   ngOnDestroy() {
