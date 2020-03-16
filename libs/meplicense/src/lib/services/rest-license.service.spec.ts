@@ -1,21 +1,28 @@
 import { MepLicenseConfigService } from './../config/MepLicenseConfigService';
 import { TestBed, inject } from '@angular/core/testing';
 import { RestLicenseService } from './rest-license.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { MepLicenseConfig } from '../config/MepLicenseConfig';
+import { HttpClient } from '@angular/common/http';
 
 
 describe('RestLicenseService', () => {
 
+  const configStub: MepLicenseConfig = <any>{
+    get licenseURIv2() {
+      return '';
+    },
+    get productSKUs() {
+      return ["SUB-TRUEST-12M","SUB-TRIMMET-BR-12M"]
+    },
+    get trialproductSKUs() {
+      return ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"]
+    }
+  };
+
   beforeEach(() => {
-
-    const configStub = <any>{
-
-      get licenseURIv2() {
-        return '';
-      },
-    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -41,4 +48,37 @@ describe('RestLicenseService', () => {
       expect(subject.addCustomerClaim).toHaveBeenCalled();
     });
   });
+
+  describe('getCustomers', () => {
+    it('should get customers', () => {
+      const restService: RestLicenseService = TestBed.get(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      restService.getCustomers().subscribe();
+
+      const testRequest = httpTestingController.expectOne(configStub.licenseURIv2 + `/customer/activations?${restService.queryString}`);
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(configStub.licenseURIv2 + `/customer/activations?${restService.queryString}`);
+    });
+  });
+
+  it('should populate queryString', () => {
+    const restService: RestLicenseService = TestBed.get(RestLicenseService);
+
+    const query = `sku=${configStub.productSKUs[0]}&sku=${configStub.productSKUs[1]}&trialSku=${configStub.trialproductSKUs[0]}&trialSku=${configStub.trialproductSKUs[1]}`;
+
+    expect(restService.queryString).toBeDefined();
+    expect(restService.queryString).toEqual(query.toString());
+  });
+
+  // https://www.saninnsalas.com/spyon-service-method-called-in-the-constructor/
+  it('should call buildQuery in the constructor ', () => {
+    const httpClient: HttpClient = TestBed.get(HttpClient);
+    spyOn(RestLicenseService.prototype,'buildQuery');
+
+    const restService = new RestLicenseService(configStub,httpClient);
+
+    expect(restService.buildQuery).toHaveBeenCalledTimes(2);
+  });
+
 });

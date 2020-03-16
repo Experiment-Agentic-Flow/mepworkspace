@@ -1,8 +1,8 @@
-import { TakeoffDto } from "../dto/takeoff-dto";
+import { EstimateItemDto } from "../dto/estimate-item";
 
 //TODO: These are initial properties for Save Takeoff Item. We will add more field in this.
 
-export class TakeoffVM {
+export class EstimateItemVM {
   groupId: string;
   itemId: string;
   itemTakeoffQuantity: number;
@@ -12,7 +12,7 @@ export class TakeoffVM {
   clItemLaborUnitCost: number;
   clItemMaterialUnitCost: number;
 
-  loadFromDto(dto: TakeoffDto) {
+  loadFromDto(dto: EstimateItemDto) {
     this.groupId = dto.groupId;
     this.itemId = dto.itemId;
 
@@ -21,8 +21,8 @@ export class TakeoffVM {
     }
   }
 
-  toDto(): TakeoffDto {
-    let dto = new TakeoffDto();
+  toDto(): EstimateItemDto {
+    let dto = new EstimateItemDto();
 
     dto.groupId = this.groupId;
     dto.itemId = this.itemId;
@@ -31,8 +31,8 @@ export class TakeoffVM {
     return dto
   }
 
-  static fromDto(dto: TakeoffDto): TakeoffVM {
-    let vm = new TakeoffVM();
+  static fromDto(dto: EstimateItemDto): EstimateItemVM {
+    let vm = new EstimateItemVM();
     vm.loadFromDto(dto);
     return vm;
   }
