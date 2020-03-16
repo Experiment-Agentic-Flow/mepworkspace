@@ -1008,7 +1008,7 @@ export class TreeViewComponentMocks {
           }
         }
       ],
-      item: index => {
+      item: () => {
         return TreeViewComponentMocks.elementMock;
       },
       namedItem: () => {
