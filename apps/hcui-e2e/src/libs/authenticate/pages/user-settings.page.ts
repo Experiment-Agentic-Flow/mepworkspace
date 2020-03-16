@@ -34,6 +34,7 @@ async verifyContractManagementLink(): Promise<boolean> {
         return true;
         }
       });
+      browser.driver.close();
       browser.driver.switchTo().window(handles[0]);
     });
     });
