@@ -51,6 +51,7 @@
                   [useSelectMode]="true"
                   itemTemplate="statusTemplate"
                   [selectedItemKey]="(estimatesFacade.currentStatus$ | async) (estimate.id)"
+                  [disabled]="(estimatesFacade.currentStatus$ | async) (estimate.id) === 'Won' && isUKLicense ? true : false"
                 >
                   <div *dxTemplate="let data of 'statusTemplate'" class="custom-status-dropdown">
                     <div class="custom-status">
