@@ -21,11 +21,9 @@ import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
 
 // = Old TWINE's PageComponent
 @Component({
-  selector: "twine-estimate",
-  templateUrl: "./estimate.component.html",
-  styleUrls: [
-    "./estimate.component.css"
-  ]
+  selector: 'twine-estimate',
+  templateUrl: './estimate.component.html',
+  styleUrls: ['./estimate.component.css']
 })
 export class EstimateComponent implements OnInit, OnDestroy {
   estimate: EstimateDto;
@@ -34,12 +32,15 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private unsubscribe = new Subject<void>();
   costTypes: EstimateCostType[] = [];
   estimateColumns: EstimateItemColumn[] = [];
-  estimateviews: string[] = ["All Details View"];
-  selctedEstimateView: string;
+  estimateviews: EstimateView[] = [
+    new EstimateView(Views.TakeOffView, 'Take Off View'),
+    new EstimateView(Views.AllDetailsView, 'All Details View')
+  ];
+  selctedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
 
-  @ViewChild("flex", { static: false }) flexGrid: FlexGrid;
+  @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
 
@@ -108,7 +109,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.appconfigFacade.setNavMenuExpand(false);
     this.estimateColumns = this.getEstimateColumns();
-    this.selctedEstimateView = this.estimateviews[0];
+    this.selctedEstimateView = Views.TakeOffView;
   }
 
   ngOnDestroy() {
@@ -126,7 +127,17 @@ export class EstimateComponent implements OnInit, OnDestroy {
   private menu: TwineContextMenu;
 
   get menuItems(): Array<ContextMenuCommand> {
-    return this.menu.items;
+    return this.menu.items.filter(it => {
+      if(this.selctedEstimateView === 1){
+        return !(it.name==="SortColumnA-Z"   || it.name==="SortColumnZ-A")
+      }
+      return true;
+    });
+  }
+
+  comboChange(value){
+    this.selctedEstimateView = value;
+    this.estimateColumns.forEach(column => column.allowSorting = this.selctedEstimateView != Views.TakeOffView)
   }
 
   menuInit(sender: Menu) {
@@ -134,7 +145,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   menuItemClicked(sender: Menu) {
-    console.log("menuItemClicked", sender.selectedItem.name)
+    console.log('menuItemClicked', sender.selectedItem.name);
     this.menu.itemClicked(sender);
   }
 
@@ -154,22 +165,23 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMoreClicked(event: MouseEvent) {
-    this.flexGrid.hostElement.dispatchEvent(new MouseEvent("contextmenu", {
-      bubbles: true,
-      cancelable: false,
-      view: window,
-      button: 2,
-      buttons: 0,
-      clientX: event.x,
-      clientY: event.y
-    }));
+    this.flexGrid.hostElement.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: false,
+        view: window,
+        button: 2,
+        buttons: 0,
+        clientX: event.x,
+        clientY: event.y
+      })
+    );
   }
 
   private _gridWrapper: FlexGridUpdatableWrapper;
 
   initialize(flexGrid: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-
 
     this._gridWrapper = new FlexGridUpdatableWrapper(
       flexGrid
@@ -234,9 +246,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
         });
 
         if (this.data && this.data.length > 0) {
-          this.data = [...this.data, ...gridData]
-        }
-        else {
+          this.data = [...this.data, ...gridData];
+        } else {
           this.data = [...gridData];
         }
 
@@ -253,13 +264,10 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsSourceChangedHandler() {
-
-  }
+  itemsSourceChangedHandler() {}
 
   initializeGrid(flex: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-
 
     this._gridWrapper = new FlexGridUpdatableWrapper(
       flex
@@ -361,7 +369,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
-    return columns
+    return columns;
   }
 }
 
@@ -373,11 +381,11 @@ export class EstimateItem {
   Unit: string;
   LaborHours: number = 0;
   get LaborTotal(): number {
-    return this.LaborHours * this.TakeoffQuantity
+    return this.LaborHours * this.TakeoffQuantity;
   }
   MaterialPrice: number = 0;
   get MaterialTotal(): number {
-    return this.MaterialPrice * this.TakeoffQuantity
+    return this.MaterialPrice * this.TakeoffQuantity;
   }
 
   static fromTakeOffVM(vm: EstimateItemVM): EstimateItem {
@@ -440,6 +448,7 @@ export class EstimateItemColumn {
   readonly: boolean = true;
   footer: EstimateItemColumnFooter;
   hovering: boolean;
+  allowSorting: boolean = false;
 
   constructor() {
     this.headerTextAlign = 'center';
@@ -448,17 +457,33 @@ export class EstimateItemColumn {
 }
 
 function uuidv4() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
-    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+    var r = (Math.random() * 16) | 0,
+      v = c == 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
 }
 
 // TODO: Load/update and format values; may use estimate item or appropriate structure instead
 class EstimateItemColumnFooter {
-  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
+  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
 }
 
 class EstimateItemColumnFooterValue {
-  constructor(public text: string, public style?: object) { }
+  constructor(public text: string, public style?: object) {}
+}
+
+enum Views {
+  TakeOffView = 1,
+  AllDetailsView = 2
+}
+
+class EstimateView {
+  viewName: string;
+  viewId: Views;
+
+  constructor(_viewId: Views, _viewName: string) {
+    this.viewId = _viewId;
+    this.viewName = _viewName;
+  }
 }
