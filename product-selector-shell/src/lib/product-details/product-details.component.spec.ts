@@ -162,39 +162,39 @@ describe('ProductDetailsComponent', () => {
 
   it('onComponentCreate', () => {
     expect(component.entity).toBe(null);
-    expect(component.tabs[component.index3D].disabled).toBe(false);
-    expect(component.selectedIndex).toEqual(component.index3D);
+    expect(component.tabs[(component as any).index3D].disabled).toBe(false);
+    expect(component.selectedIndex).toEqual((component as any).index3D);
     expect(component.showImage).toBe(false);
   });
 
   it('tabPanelSectionChanged when 3D tab is enabled', () => {
     component.tabs[1].disabled = true;
     component.tabPanelSectionChanged();
-    expect(component.defaultIndex).toEqual(component.index3D);
+    expect(component.defaultIndex).toEqual((component as any).index3D);
   });
 
   it('tabPanelSectionChanged when 3D tab is disabled - selected tab 3D', () => {
-    component.selectedIndex = component.index3D;
+    component.selectedIndex = (component as any).index3D;
     component.tabs[1].disabled = false;
     spyOn(component, 'view3D');
     component.hideWebGlViewer = true;
 
     component.tabPanelSectionChanged();
 
-    expect(component.defaultIndex).toEqual(component.index3D);
+    expect(component.defaultIndex).toEqual((component as any).index3D);
     expect(component.view3D).toHaveBeenCalledTimes(1);
     expect(component.hideWebGlViewer).toBe(false);
   });
 
   it('tabPanelSectionChanged when 3D tab is disabled - selected tab image', () => {
-    component.selectedIndex = component.indexImage;
+    component.selectedIndex = (component as any).indexImage;
     component.tabs[1].disabled = false;
     spyOn(component, 'viewImage');
     component.hideWebGlViewer = false;
 
     component.tabPanelSectionChanged();
 
-    expect(component.defaultIndex).toEqual(component.indexImage);
+    expect(component.defaultIndex).toEqual((component as any).indexImage);
     expect(component.viewImage).toHaveBeenCalledTimes(1);
     expect(component.hideWebGlViewer).toBe(true);
   });
@@ -213,7 +213,7 @@ describe('ProductDetailsComponent', () => {
       hot('a', { a: new Blob() })
     );
     expect((component as any).getGeometryAsFile('url')).toBeObservable(
-      cold('a', { a: new File([new Blob()], component.trimBimName) })
+      cold('a', { a: new File([new Blob()], (component as any).trimBimName) })
     );
     expect((component as any).geoViewerBlob).toHaveBeenCalledWith('url');
   });
@@ -308,7 +308,7 @@ describe('ProductDetailsComponent', () => {
         spyOn(component as any, 'unloadWebGlViewer');
         spyOn(component, 'viewImage');
         spyOn(component, 'view3D');
-        component.tabs[component.index3D].disabled = tab3DStatus;
+        component.tabs[(component as any).index3D].disabled = tab3DStatus;
 
         (component as any).setEntityAndSelectTab();
 
@@ -322,7 +322,7 @@ describe('ProductDetailsComponent', () => {
             unloadWebGlCalledTimes
           );
         }, 100);
-        expect(component.tabs[component.index3D].disabled).toBe(
+        expect(component.tabs[(component as any).index3D].disabled).toBe(
           tab3DExpectedStatus
         );
         expect(component.selectedIndex).toBe(expectedSelectedindex);
