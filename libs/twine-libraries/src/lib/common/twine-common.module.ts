@@ -60,6 +60,7 @@ import { SpinnerComponent } from './spinner/spinner.component';
 import { BsComponentModalComponent } from './modals/bs-component-modal.component';
 import { CreationWizardComponent } from './creation-wizard/creation-wizard.component';
 import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent-combobox.component';
+import { NonDeletedPipe } from './pipes/pipe';
 
 @NgModule({
   imports: [
@@ -125,7 +126,8 @@ import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    BscomponentComboboxComponent
+    BscomponentComboboxComponent,
+    NonDeletedPipe
    ],
   exports: [
     ChipLiteModule,
@@ -181,7 +183,8 @@ import { BscomponentComboboxComponent } from './bscomponent-combobox/bscomponent
     SpinnerComponent,
     BsComponentModalComponent,
     CreationWizardComponent,
-    BscomponentComboboxComponent
+    BscomponentComboboxComponent,
+    NonDeletedPipe
   ],
   // If a component is dynamically placed and NOT in the HTML, it needs to be listed here as well as declarations.
   entryComponents: [

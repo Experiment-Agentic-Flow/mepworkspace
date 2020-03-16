@@ -95,6 +95,12 @@ export class FilterComboBoxComponent {
         }
     }
 
+    onKeyUpFilterChecked(event: KeyboardEvent, filter: FilterItem) {
+        if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
+            this.filterChecked(filter);
+        }
+    }
+
     /* What is it for?
     searchfunction(x: any, filter: FilterItem) {
         return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
