@@ -46,12 +46,12 @@ export const environment = {
   ipServiceURI: "https://api.ipify.org?format=json",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
 
-  // costLibraryURI: "http://localhost:49992/costlibraries",
-  // unitURI: "http://localhost:49991/units",
-  // wbsURI: "http://localhost:60888/workbreakdowns",
-  costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
-  unitURI: "https://dev-services.trimbleplatform.ninja/units",
-  wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
+  costLibraryURI: "http://localhost:49992/costlibraries",
+  unitURI: "http://localhost:49991/units",
+  wbsURI: "http://localhost:60888/workbreakdowns",
+  // costLibraryURI: "https://dev-services.trimbleplatform.ninja/costlibraries",
+  // unitURI: "https://dev-services.trimbleplatform.ninja/units",
+  // wbsURI: "https://dev-services.trimbleplatform.ninja/workbreakdowns",
 
   logRocketProjectId: "4ozw0m/twine-localhost",
   companySettingsURI:  "https://dev-services.trimbleplatform.ninja/companysettings",

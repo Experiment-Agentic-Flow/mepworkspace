@@ -1,4 +1,4 @@
-export class TakeoffDto {
+export class EstimateItemDto {
   groupId: string;
   groupOrder: number = 0;
   itemId: string;
