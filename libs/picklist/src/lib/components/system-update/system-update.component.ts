@@ -206,11 +206,13 @@ export class SystemUpdateComponent implements OnInit, AfterContentChecked {
       aptrinsicAction = "Drag";
     }
 
-    this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
-    {
-      [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
-      [this.aptrinsicService.Action] : aptrinsicAction
-    });
+    if(this.selectedScheduleItems) {
+      this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.SI_MoveScheduleItems,
+      {
+        [this.aptrinsicService.ListNum] : this.selectedScheduleItems.length,
+        [this.aptrinsicService.Action] : aptrinsicAction
+      });
+    }
 
     this.moveScheduleItems.emit(this.systemForEstimate);
   }
