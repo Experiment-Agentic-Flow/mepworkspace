@@ -13,6 +13,7 @@
   "retry": "OPNIEUW",
   "settings": "Instellingen",
   "filterIcon": "Filter",
+  "somethingWentWrong": "nl - Something Went Wrong",
   "add": "NL - ADD",
   "app": {
     "signOut": "Afmelden",

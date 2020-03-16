@@ -1,5 +1,5 @@
 // TODO: Should replace these with grid-agnostic classes.
-import { Column, Row } from 'wijmo/wijmo.grid'
+import { Column, Row } from '@grapecity/wijmo.grid'
 
 // TODO: Happy copying from Old TWINE + UT
 // NOTE: (ED - 110917) I added this interface so that I could test out another grid (not flexgid)

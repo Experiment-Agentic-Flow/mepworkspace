@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffItemsComponent } from './takeoff-items.component';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { EstimateTakeOffItem } from '../add-estimate-item';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';

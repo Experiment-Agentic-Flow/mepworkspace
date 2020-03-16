@@ -1,6 +1,6 @@
 import { Component, Input } from "@angular/core";
 import { BaseRibbonCommand, RibbonButtonCommand } from "./RibbonCommands"
-import { Tooltip } from "wijmo/wijmo"
+import { Tooltip } from "@grapecity/wijmo"
 //import { WindowProvider } from "../../../../../../apps/oldtwine/src/common/utilities/WindowProvider";
 
 // TODO: Tab support?
