@@ -37,7 +37,7 @@
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)">
-          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding"
+          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
             [header]="column.headerName" [allowSorting]="column.allowSorting" [width]="((column.width > 0) ? (column.width + '*') : '*')">
 
             <!-- Column headers -->
