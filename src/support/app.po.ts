@@ -63,9 +63,7 @@ export class AppPage {
   }
 
   getSelectedLabelText() {
-    return element(by.className('selected-label'))
-      .element(by.tagName('label'))
-      .getText();
+    return element(by.className('selected-label'));
   }
 
   getSelectedLabel() {
@@ -79,9 +77,7 @@ export class AppPage {
   getTabTitleText(i: number) {
     return element
       .all(by.id('tab-title'))
-      .get(i)
-      .element(by.tagName('span'))
-      .getText();
+      .get(i);
   }
 
   getOkButton() {
@@ -92,7 +88,7 @@ export class AppPage {
   }
 
   getNoSelectText() {
-    return element(by.className('no-select-text')).getText();
+    return element(by.className('no-select-text'));
   }
 
   getTexteditorInputs() {
@@ -162,17 +158,13 @@ export class AppPage {
   getImageTabText() {
     return element
       .all(by.className('dx-tab-content'))
-      .get(0)
-      .element(by.tagName('span'))
-      .getText();
+      .get(0);
   }
 
   get3DTabText() {
     return element
       .all(by.className('dx-tab-content'))
-      .get(1)
-      .element(by.tagName('span'))
-      .getText();
+      .get(1);
   }
 
   getImageTab() {

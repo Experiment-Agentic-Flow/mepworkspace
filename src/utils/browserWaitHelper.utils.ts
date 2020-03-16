@@ -18,7 +18,7 @@ export class BrowserWaitHelper {
     );
   }
 
-  async verifyElementVisibility(element: ElementFinder) {
+  async verifyElementVisibility(element: any) {
     const id = await element.getId();
     const tagName = await element.getTagName();
     await browser.wait(
