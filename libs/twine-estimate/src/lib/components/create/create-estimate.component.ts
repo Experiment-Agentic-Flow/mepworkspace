@@ -1,27 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { forkJoin, throwError } from 'rxjs';
-import { catchError } from "rxjs/operators";
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
-import { UnitDto } from "apps/twineui/src/app/dto/unit-dto";
-import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { takeUntil } from "rxjs/operators";
+import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { TranslocoService } from '@ngneat/transloco';
 import { TextInputLogic, TextInputValidator } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { UnitSearchProvider, SuggestionSelection } from 'libs/twine-libraries/src/lib/common/autoComplete/SearchProviders';
 import { AuthFacade } from '@hcworkspace/persist';
+import { UnitsFacade } from '@hcworkspace/twine-persist';
+import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'hcworkspace-create-estimate',
   templateUrl: './create-estimate.component.html',
   styleUrls: ['./create-estimate.component.css']
 })
-export class CreateEstimateComponent {
+export class CreateEstimateComponent implements OnInit, OnDestroy {
   consts = {
     name: { minLength: EstimateDto.constraints.name.minLength, maxLength: EstimateDto.constraints.name.maxLength },
     projectSize: { maxLength: EstimateDto.constraints.size.maxLength }
   };
- 
+
   name: TextInputLogic = new TextInputLogic();
   // Uncomment when ready
   size: TextInputLogic = new TextInputLogic(/*TextInputLogicMode.FloatingPoint*/);
@@ -30,13 +29,14 @@ export class CreateEstimateComponent {
   unitSearchProvider: UnitSearchProvider = new UnitSearchProvider();
   unitEscapeKeyReverts: boolean = true;
   creating: boolean = false;
+  ngUnSubscribe = new Subject();
 
   constructor(
     authFacade: AuthFacade,
     private readonly router: Router,
-    private readonly estimateService: EstimateService,
-    private readonly unitService: UnitService,
-    private readonly translation: TranslocoService
+    private readonly translation: TranslocoService,
+    private readonly unitsFacade: UnitsFacade,
+    private readonly estimatesFacade: EstimatesFacade
   ) {
     this.name.validatorKey = () => this.validateNameKey();
     this.name.validatorBlur = () => this.validateNameBlur();
@@ -58,45 +58,72 @@ export class CreateEstimateComponent {
     this.name.value = `${this.untitled} 1`;
     this.unitLogic.value = 'sqft';
 
-    forkJoin([this.estimateService.get(), this.unitService.get<UnitDto[]>()])
-    .pipe(
-      catchError(error => {
-        console.log("Error getting estimates and units", error);
-        return throwError(error);
-      })
-    )
-    .subscribe(
-      ([estimates, units]) => {
-        this.init(this.untitled, estimates, units);
+    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+      if (estimates) {
+        this.estimates = estimates;
+
+        let temp: string;
+        for (let i = 1; ; i++) {
+          temp = `${this.untitled} ${i}`;
+          if (!this.estimates.any(est => est.name === temp)) {
+            break;
+          }
+        }
+        this.name.value = temp;
+
+        const elem = document.getElementById("estimate-name");
+        if (elem) {
+          elem.focus();
+        }
       }
-    );
+    })
+
+    this.unitsFacade.allUnits$.subscribe(units => {
+      if (units) {
+        this.unitSearchProvider.setItems(units);
+        this.unitSearchProvider.reloadSuggestions();
+
+        const sqft = units.firstOrDefault(u => u.unit == "sqft");
+        if (sqft) {
+          this.unitLogic.value = sqft.unit;
+        }
+      }
+    })
+
+    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+      if (error) {
+        if (error.type === 'load') {
+          console.log("Error getting estimates", error.message)
+        }
+        else if (error.type === 'create') {
+          this.creating = false;
+
+          if (error.message === 'estimateAlreadyExists') {
+            this.name.errorCode = 'estimateAlreadyExists';
+          }
+          else {
+            console.log("Error occured while creating estimate", error.message);
+          }
+        }
+      }
+    });
+
+    this.estimatesFacade.createdEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimateId => {
+      if (estimateId) {
+        this.creating = false;
+        this.router.navigate([`/estimates/${estimateId}`]);
+      }
+    })
+
+    this.estimatesFacade.loadAll();
+    this.unitsFacade.loadAllUnits();
   }
 
-  init(untitled: string, estimates: EstimateDto[], units: UnitDto[]) {
-    this.estimates = estimates;
-
-    this.unitSearchProvider.setItems(units);
-    this.unitSearchProvider.reloadSuggestions();
-
-    const sqft = units.firstOrDefault(u => u.unit == "sqft");
-    if (sqft) {
-      this.unitLogic.value = sqft.unit;
-    }
-
-    // Find untitled name
-    let temp: string;
-    for (let i = 1; ; i++) {
-      temp = `${untitled} ${i}`;
-      if (!this.estimates.any(est => est.name === temp)) {
-        break;
-      }
-    }
-    this.name.value = temp;
-
-    const elem = document.getElementById("estimate-name");
-    if (elem) {
-      elem.focus();
-    }
+  ngOnDestroy() {
+    this.estimatesFacade.clearEstimatesState();
+    this.unitsFacade.clearUnits();
+    this.ngUnSubscribe.next();
+    this.ngUnSubscribe.complete();
   }
 
   get toolTipEstimateName() {
@@ -111,34 +138,13 @@ export class CreateEstimateComponent {
     return !this.name.hasValue || this.name.hasError || this.size.hasError || this.unitLogic.hasError;
   }
 
-  // For suppressing below during unit test
-  // Error: Cannot match any routes. URL Segment: 'estimates/12345'
-  testing = false;
-
   onOk() {
     this.creating = true;
     // TODO: Use oldtwine's size = LocaleFormats.parseFloat(this.size.value)
     // Since TIL isn't ready for parsing, let API does it
     const unit = this.unitLogic.value; // It's UnitDto.unit
     const createDto = new CreateEstimateDto(this.userName, this.name.value, this.size.value, unit);
-    this.estimateService.add(createDto)
-    .subscribe(
-      data => {
-        this.creating = false;
-        if (data) {
-          if (!this.testing) {
-            this.router.navigate([`/estimates/${data.id}`]);
-          }
-        } else {
-          // Back-end returns null for duplicate
-          this.name.errorCode = 'estimateAlreadyExists';
-        }
-      },
-      error => {
-        this.creating = false;
-        console.log("Error adding estimate", error);
-      }
-    );
+    this.estimatesFacade.createEstimate(createDto);
   }
 
   onSuggestionSelected(selected: SuggestionSelection) {
@@ -150,7 +156,7 @@ export class CreateEstimateComponent {
     if (this.unitLogic.hasValue) {
       const value = this.unitSearchProvider.getEnteredValue(this.unitLogic.value);
       if (!value) {
-          this.unitLogic.errorCode = "noMatchesFound"
+        this.unitLogic.errorCode = "noMatchesFound"
       }
     }
   }

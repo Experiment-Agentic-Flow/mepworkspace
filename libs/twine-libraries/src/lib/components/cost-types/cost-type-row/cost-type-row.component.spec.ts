@@ -12,17 +12,14 @@ import { Store, StoreModule } from '@ngrx/store';
 import { CostTypeTableComponent } from '../../../containers/cost-type/cost-type.component';
 import { TestHelper } from '../../../../test/TestHelper';
 import { DropdownItem } from '../../../common/BaseDropdown';
-import { LocalizationManager } from '../../../common/localization/LocalizationManager';
 import { CostTypeSettingsComponent } from '../../cost-types/cost-type-settings/cost-type-settings.component'
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { NonCostTypesDeletedPipe, EditingCostTypeRow } from './editing-cost-type-row';
+import { EditingCostTypeRow } from './editing-cost-type-row';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
-import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
-import { CostTypeTemplate, CostTypeTemplates } from './cost-type-templates';
-import { BaseModalData } from '../../../common/modals/bs-base-modal';
+import { CostTypeTemplates } from './cost-type-templates';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
@@ -53,25 +50,24 @@ describe('CostTypeRowComponent', () => {
         return of([]);
       },
       loadAllCostTypes() { },
-      createCostType: (costType: CostTypeDto) => { },
+      createCostType: () => { },
       editCostType: () => { },
       clearCostTypeEditError: () => { },
-      deleteCostType: (id: string) => { },
-      duplicateCostType: (costType: CostTypeDto) => { },
-      restoreCostType: (id: string) => { },
-      hardDeleteCostType: (id: string) => { },
+      deleteCostType: () => { },
+      duplicateCostType: () => { },
+      restoreCostType: () => { },
+      hardDeleteCostType: () => { },
     };
 
     const costTypeServiceStub = <any>{
-      getExisitingCostTypeData(costType: any) { return of([]); }
+      getExisitingCostTypeData() { return of([]); }
     }
 
     TestBed.configureTestingModule({
       declarations: [
         CostTypeRowComponent,
         CostTypeSettingsComponent,
-        CostTypeTableComponent,
-        NonCostTypesDeletedPipe
+        CostTypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
       providers: [
@@ -295,7 +291,6 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
 
-    let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
@@ -339,7 +334,6 @@ describe('CostTypeRowComponent', () => {
     component.costType.costType.id = undefined;
     component.costType.nameLogic.value = 'Labor';
 
-    let costTypeFacade = TestBed.get<CosttypesFacade>(CosttypesFacade);
     const newService = spyOn(costTypeService, 'getExisitingCostTypeData').and.returnValue(of(template));
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
@@ -368,13 +362,11 @@ describe('CostTypeRowComponent', () => {
   });
 
   it('showCostTypeCantChangeModal', () => {
-    const data = new BaseModalData();
     component.showCostTypeCantChangeModal();
     expect(component.costTypeCantChangeModal.show).toBeTruthy();
   });
 
   it('showCostCategoryCantChangeModal', () => {
-    const data = new BaseModalData();
     component.showCostCategoryCantChangeModal();
     expect(component.costCategoryCantChangeModal.show).toBeTruthy();
   });
