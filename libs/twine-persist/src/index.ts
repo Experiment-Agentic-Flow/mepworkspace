@@ -31,3 +31,6 @@ export * from './lib/costcenters/models/costcenter';
 export * from './lib/costlibraries/models/costlibrary';
 export * from './lib/config/models/TwinePersistConfig';
 export * from './lib/wbses/services/wbs.service';
+export * from './lib/+state/estimates/estimates.facade';
+export * from './lib/+state/estimate-items/estimate-items.facade';
+

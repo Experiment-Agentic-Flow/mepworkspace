@@ -1,8 +1,8 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
-import { EstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
 import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
@@ -12,13 +12,16 @@ import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localizatio
 import { TranslocoService } from '@ngneat/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from 'libs/twine-libraries/src/lib/common/snackbar/SnackbarEntry';
 import { MoreKeys } from "libs/twine-libraries/src/lib/common/MoreMenuComponent";
+import { EstimatesFacade } from 'libs/twine-persist/src/lib/+state/estimates/estimates.facade';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.css', '../../../../../twine-libraries/src/lib/common/modals/bs-modal.css']
 })
-export class EstimatesComponent {
+export class EstimatesComponent implements OnInit, OnDestroy {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
 
   menuItems: DropdownItem[] = [];
@@ -27,25 +30,62 @@ export class EstimatesComponent {
   sortAscending: boolean = false;
   arrowIcon: string;
   estimatesLoaded: boolean = false;
+  private ngUnSubscribe = new Subject();
 
   constructor(private readonly router: Router,
-    private readonly estimateService: EstimateService,
     private readonly snackbarService: SnackbarService,
     private readonly translation: TranslocoService,
-    public readonly dateTimeFormats: DateTimeFormats, ) {
+    public readonly dateTimeFormats: DateTimeFormats,
+    private readonly estimatesFacade: EstimatesFacade) {
   }
 
   ngOnInit() {
     // TODO: Uncomment when ready
     //this.loadingEstimates.start();
 
-    this.estimateService.get().subscribe(
-      data => this.init(data),
-      error => console.log("Error getting estimates", error)
-    );
+    // this.estimateService.get().subscribe(
+    //   data => this.init(data),
+    //   error => console.log("Error getting estimates", error)
+    // );
+
+    this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
+      this.init(estimates);
+    });
+
+    this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(id => {
+      if (id && id === this.idRemoving) {
+        const estimate = this.estimates.mustFind(est => est.id === id);
+        this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
+        this.idRemoving = undefined;
+      }
+
+      this.estimatesFacade.clearDeletedEstimate();
+    })
+
+    this.estimatesFacade.error$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(error => {
+      if (error) {
+        if (error.type === 'load') {
+          console.log("Error getting estimates", error.message)
+        }
+        else if (error.type === 'delete') {
+          console.log("Error occured while deleting estimate", error.message)
+        }
+        else if (error.type === 'update') {
+          console.log("Error occured while restoring estimate", error.message)
+        }
+      }
+    });
 
     this.menuItems.push(new DropdownItem(this.translation.translate('delete')));
     // TODO: Rename item
+
+    this.estimatesFacade.loadAll();
+  }
+
+  ngOnDestroy() {
+    this.estimatesFacade.clearEstimatesState();
+    this.ngUnSubscribe.next();
+    this.ngUnSubscribe.complete();
   }
 
   init(estimates: EstimateDto[]) {
@@ -205,24 +245,13 @@ export class EstimatesComponent {
 
   private removeEstimate() {
     const estimate = this.estimates.mustFind(est => est.id === this.idRemoving);
-    this.estimateService.delete(estimate.id).subscribe(
-      () => {
-        estimate.isDeleted = true;
-        // And do this upon success
-        this.showSnackbar(this.translation.translate('estimates.deleteEstimate.success'), SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: estimate });
-        this.idRemoving = undefined;
-      },
-      error => console.log("Error deleting estimate", error)
-    );
+    this.estimatesFacade.deleteEstimate(estimate.id);
   }
 
   onSnackbarUndo(data: any) {
     const estimate = data.item;
     estimate.isDeleted = false;
-    this.estimateService.update(estimate).subscribe(
-      data => estimate.modifiedDate = data.modifiedDate,
-      error => console.log("Error updating estimate", error)
-    );
+    this.estimatesFacade.updateEstimate(estimate);
   }
 
   private confirmWhat: ModalOps;

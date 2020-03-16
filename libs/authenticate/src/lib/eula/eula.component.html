@@ -1,16 +1,12 @@
-<div id="eula" class="container">
-  <div class="row py-2">
+<div id="eula" class="container" *transloco="let t; read:'eula'">
+  <div class="row tos_outer">
     <div class="col-2"></div>
     <div class="col-8">
-      <div class="card">
-        <h2 class="card-header text-center">
-          TRIMBLE TERMS OF SERVICE
-          <p class="revised-text">[Revised March 05, 2020]</p>
-          <button class="btn btn-link float-right mt" (click)="scroll(eulaFooter)">
-            <i class="fas fa-angle-down"></i>
-          </button>
-        </h2>
-        <div class="card-body">
+      <div class="card tos_inner">
+        <h1 class="text-center tos-title">{{ t('tosTitle') }}</h1>
+        <h2 class="text-center tos-subtitle">{{ t('tosSubtitle') }}</h2>
+        <div class="card-body tos_text">
+
           <p class="card-text">
             These Terms of Service (this “Agreement”) are entered into as of the Effective Date between Trimble Inc. or
             the Trimble affiliate identified on the Order Form (“Trimble”) and you (“Customer” or “you”), an entity
@@ -174,13 +170,21 @@
             or unauthorized access.  Uploading, or otherwise making available, files that contain text, images,
             photographs, software or other materials owned by others that are protected by intellectual property laws
             (e.g., copyright, trademark, rights of privacy or publicity) and for which Customer has not received all
-            necessary and legal consents for their use. Using any information, images or other materials available
-            through the Service in any manner that infringes any copyright, trademark, patent, trade secret or other
-            proprietary right of any party.  Advertising, offering to sell or buy goods, or using the Service for
-            business promotional purposes.  Violating any code of conduct associated with the Service, or any
-            applicable laws or regulations.  Taking any action that imposes an unreasonable or disproportionately large
-            load on the Service infrastructure; or uploading files that contain viruses, Trojan horses, worms, or other
-            similar software or programs that cause damage to computers or property of others.
+            <<<<<<< HEAD necessary and legal consents for their use. Using any information, images or other materials
+              available through the Service in any manner that infringes any copyright, trademark, patent, trade secret
+              or other proprietary right of any party.  Advertising, offering to sell or buy goods, or using the
+              Service for business promotional purposes.  Violating any code of conduct associated with the Service, or
+              any applicable laws or regulations.  Taking any action that imposes an unreasonable or disproportionately
+              large load on the Service infrastructure; or uploading files that contain viruses, Trojan horses, worms,
+              or other similar software or programs that cause damage to computers or property of
+              others.=======necessary and legal consents for their use. Using any information, images or other materials
+              available through the Service in any manner that infringes any copyright, trademark, patent, trade secret
+              or other proprietary right of any party.  Advertising, offering to sell or buy goods, or using the
+              Service for business promotional purposes.  Violating any code of conduct associated with the Service, or
+              any applicable laws or regulations.  Taking any action that imposes an unreasonable or disproportionately
+              large load on the Service infrastructure; or uploading files that contain viruses, Trojan horses, worms,
+              or other similar software or programs that cause damage to computers or property of others.>>>>>>>
+              736dd8ce05c3a63cda8486fce493be2dbeda247c
           </p>
           <p class="card-text">
             2.5. Indemnification by Customer. Customer will indemnify, defend and hold harmless Trimble and its
@@ -686,10 +690,13 @@
             TRIMBLE NOR ANY ITS SUPPLIERS OFFER ANY WARRANTY IN CONNECTION WITH ANY THIRD-PARTY MATERIALS AND NEITHER
             TRIMBLE NOR ITS SUPPLIERS WILL BE LIABLE TO YOU FOR SUCH THIRD-PARTY MATERIALS.
           </p>
-          <div #eulaFooter class="text-center">
-            <button class="btn btn-default" (click)="decline()">Decline</button>
-            <button class="btn btn-primary" (click)="accept()">Accept</button>
-          </div>
+        </div>
+
+        <div id="eulaFooter">
+          <dx-button id="cancelBtn" class="btn btn-secondary --small" itemType="button" text="{{ t('decline') }}"
+            (onClick)="decline()"></dx-button>
+          <dx-button id="acceptBtn" class="btn btn-primary --small" itemType="button" text="{{ t('accept') }}"
+            (onClick)="accept()"></dx-button>
         </div>
       </div>
     </div>
