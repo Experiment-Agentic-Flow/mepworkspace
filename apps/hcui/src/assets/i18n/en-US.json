@@ -207,7 +207,8 @@
     "loadError": "Schedule items could not be loaded",
     "saveError": "Schedule item could not be saved",
     "exportScheduleItems": "Export schedule items",
-    "enterOrTabToCreate": "Enter or tab to create"
+    "enterOrTabToCreate": "Enter or tab to create",
+    "nextSystems": "Next: Systems"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -498,5 +499,11 @@
   "sidebar": {
     "itemLibrary": "Item Library",
     "assemblyLibrary": "Assembly Library"
+  },
+  "eula": {
+    "decline": "Decline",
+    "accept": "Accept",
+    "tosTitle": "Terms of Service",
+    "tosSubtitle": "You must agree to the terms of service to use this product."
   }
 }

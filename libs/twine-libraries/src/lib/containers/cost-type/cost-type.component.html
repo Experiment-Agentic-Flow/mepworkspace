@@ -41,7 +41,7 @@
     </div>
     <div class="contanier" [style.height]="'calc(100vh - 280px)'" style="overflow:auto;" *ngIf="costTypesLoaded">
       <div #divCostTypeRow class="row align-items-center w-100 cost-type-rows m-0"
-        *ngFor="let costType of allCostTypes | nonCostTypesDeleted">
+        *ngFor="let costType of allCostTypes | nonDeleted:'costType.isDeleted'">
         <hcworkspace-cost-type-row class="w-100" id="costcategory" [costType]="costType" [allCostTypes]="allCostTypes"
           [divCostTypeRow]="divCostTypeRow" (onNewRowDelete)="onNewRowDelete($event)">
         </hcworkspace-cost-type-row>

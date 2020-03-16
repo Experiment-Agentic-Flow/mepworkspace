@@ -78,13 +78,3 @@ export class EditingCostTypeRow {
     }
   }
 }
-
-@Pipe({
-  name: 'nonCostTypesDeleted'
-})
-export class NonCostTypesDeletedPipe implements PipeTransform {
-  transform(items: EditingCostTypeRow[]): EditingCostTypeRow[] {
-    if (!items) return [];
-    return items.filter(item => item.costType.isDeleted !== true);
-  }
-}

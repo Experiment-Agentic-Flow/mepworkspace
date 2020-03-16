@@ -1,5 +1,5 @@
 import { Input, Output, EventEmitter } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 
 export class BaseButton {
     // Optional
