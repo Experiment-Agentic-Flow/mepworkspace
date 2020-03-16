@@ -17,4 +17,5 @@ export class DxDropDownButtonTestDoubleComponent {
   @Input() itemTemplate;
   @Input() onSelectionChanged;
   @Input() selectedItemKey;
+  @Input() disabled;
 }
