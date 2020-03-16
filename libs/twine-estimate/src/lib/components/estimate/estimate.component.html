@@ -2,7 +2,6 @@
   <div class="col row-header h-100">
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <div class="col-auto dropdown ml-4" style="width:200px;">
-        {{selctedEstimateView}}
         <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" (onItem)="comboChange($event)"
           [selectedValue]="selctedEstimateView" height="43px" width="100%" menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'" 
           fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96"
