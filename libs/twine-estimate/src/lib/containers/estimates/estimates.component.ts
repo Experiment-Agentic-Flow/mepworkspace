@@ -127,23 +127,54 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.name.localeCompare(b.name));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.name == null || b.name == null) {
+              return -1;
+            }
+            return a.name.localeCompare(b.name);
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.name.localeCompare(a.name));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.name == null || b.name == null) {
+              return -1;
+            }
+            return b.name.localeCompare(a.name)
+          });
         }
         break;
       case nameof<EstimateDto>('estimatorName'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => a.estimatorName.localeCompare(b.estimatorName));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.estimatorName == null || b.estimatorName == null) {
+              return -1;
+            }
+            return a.estimatorName.localeCompare(b.estimatorName);
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => b.estimatorName.localeCompare(a.estimatorName));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.estimatorName == null || b.estimatorName == null) {
+              return -1;
+            }
+            return b.estimatorName.localeCompare(a.estimatorName);
+          });
         }
+
         break;
       case nameof<EstimateDto>('modifiedDate'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.sort((a, b) => (new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime()));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.modifiedDate == null || b.modifiedDate == null) {
+              return -1;
+            }
+            return new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime();
+          });
         } else {
-          this.estimates = this.estimates.sort((a, b) => (new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime()));
+          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+            if (a.modifiedDate == null || b.modifiedDate == null) {
+              return -1;
+            }
+            return new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime();
+          });
         }
         break;
     }
