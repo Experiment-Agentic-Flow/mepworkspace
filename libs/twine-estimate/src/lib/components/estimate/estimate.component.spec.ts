@@ -18,11 +18,11 @@ import { SystemwbsesFacade, CostLibrariesFacade } from '@hcworkspace/twine-persi
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { EstimateService } from '../../../../../twine-persist/src/lib/estimates/services/estimate.service';
-import { EstimateDto } from 'apps/twineui/src/app/dto/estimate-dto';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { WjGridModule } from '@grapecity/wijmo.angular2.grid';
 import { BscomponentComboboxComponent } from 'libs/twine-libraries/src/lib/common/bscomponent-combobox/bscomponent-combobox.component';
 
+//TODO: VJ changed service calls to ngrx state management methodology need time to pass unit test
 xdescribe('EstimateComponent', () => {
   let component: EstimateComponent;
   let fixture: ComponentFixture<EstimateComponent>;
