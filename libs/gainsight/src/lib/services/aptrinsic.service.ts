@@ -31,6 +31,9 @@ export class AptrinsicService {
   RowNum: string;
   NewName: string;
 
+  SI_MoveScheduleItems: string;
+  Action: string;
+  ListNum: string;
 
   constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
     this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
@@ -56,6 +59,10 @@ export class AptrinsicService {
     this.CL_ChangeCalcLaborName = constants.CL_ChangeCalcLaborName;
     this.RowNum = constants.RowNum;
     this.NewName = constants.NewName;
+
+    this.SI_MoveScheduleItems = constants.SI_MoveScheduleItems;
+    this.Action = constants.Action;
+    this.ListNum = constants.ListNum;
    }
 
   aptrinsicTrack(event, parameters) {
