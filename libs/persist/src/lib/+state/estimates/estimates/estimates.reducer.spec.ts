@@ -199,11 +199,12 @@ describe('Estimates Reducer', () => {
   });
 
   it('should reload estimateList on ReloadEstimate', () => {
+    const estimate = <any>{ id: 'id1', status: 'Pending' };
     const previousState = <any>{
-      estimateList: [{ id: 'id1', status: 'Won' }, { id: 'id2', name: 'Lost' }]
+      estimateList: [estimate, { id: 'id2', status: 'Lost' }]
     };
 
-    const result = estimatesReducer(previousState, new ReloadEstimate(<any>{ id: 'id1' }));
+    const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
 
     expect(result.estimateList).toEqual(previousState.estimateList);
   });
