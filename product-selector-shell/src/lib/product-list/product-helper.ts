@@ -13,6 +13,7 @@ import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
+import * as msdsAttributes from '@contentselectorworkspacenew/shared/data-access-msds';
 
 export class ProductHelper {
   private static readonly controlTypeEnum: typeof util.ControlType =
@@ -108,99 +109,99 @@ export class ProductHelper {
       category: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readCategory
+        msdsAttributes.itemCategory
       ),
       type: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readCatalogType
+        msdsAttributes.catalogType
       ),
       manufacturerId: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readManufacturerId
+        msdsAttributes.itemManufacturerId
       ),
       manufacturerName: manufacturer ? manufacturer.name : util.noPropValue,
       productLineId: util.stringEmpty,
       id: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readId
+        msdsAttributes.id
       ),
       name: util.stringEmpty,
       diameter1Description: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD1Description,
+        msdsAttributes.d1Description,
         { dataType: EType.Number }
       ),
       diameter1DisplayingValue: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD1Description,
+        msdsAttributes.d1Description,
         { diameterType: true }
       ),
       diameter1: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD1,
+        msdsAttributes.d1,
         { dataType: EType.Number }
       ),
       diameter2Description: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD2Description,
+        msdsAttributes.d2Description,
         { dataType: EType.Number }
       ),
       diameter2DisplayingValue: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD2Description,
+        msdsAttributes.d2Description,
         { diameterType: true }
       ),
       diameter2: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readD2,
+        msdsAttributes.d2,
         { dataType: EType.Number }
       ),
       valveAngle: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readValveAngle,
+        msdsAttributes.valveAngle,
         { dataType: EType.Number }
       ),
       pressureStage: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readPressureStage,
+        msdsAttributes.pressureStage,
         { dataType: EType.Number },
         { value: 'PN ', frontPosition: true }
       ),
       image: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readImage,
+        msdsAttributes.imageUrl,
         { defaultValue: util.noImage }
       ),
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readMaxPressureDiff,
+        msdsAttributes.maxPressureDiff,
         { dataType: EType.Number },
         { value: ' bar', frontPosition: false }
       ),
       minimumMediumTemperature: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readMinTem,
+        msdsAttributes.minTem,
         { dataType: EType.Number },
         { value: ' °C', frontPosition: false }
       ),
       maximumMediumTemperature: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readMaxTem,
+        msdsAttributes.maxTem,
         { dataType: EType.Number },
         { value: ' °C', frontPosition: false }
       ),
@@ -208,79 +209,79 @@ export class ProductHelper {
       articleNumber: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readArticleNumber
+        msdsAttributes.articleNumber
       ),
       gtin: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readGTIN
+        msdsAttributes.gtin
       ),
       trimbimUrl: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readTrimbimUrl
+        msdsAttributes.trimbimUrl
       ),
       specification: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readSpecification
+        msdsAttributes.specification
       ),
       etim: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readETIM
+        msdsAttributes.etim
       ),
       controlType: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readControlType,
+        msdsAttributes.controlType,
         { enumTypeOf: this.controlTypeEnum, dataType: EType.Number }
       ),
       portToPortLength: ((((((dataService.getJsonProperty(
         elementQueryResult,
-        util.readLength1,
+        msdsAttributes.length1,
         EType.Number
       ) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
-          util.readLength2,
+          msdsAttributes.length2,
           EType.Number
         )) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
-          util.readExternalLength1,
+          msdsAttributes.externalLength1,
           EType.Number
         )) as number) +
         dataService.getJsonProperty(
           elementQueryResult,
-          util.readExternalLength2,
+          msdsAttributes.externalLength2,
           EType.Number
         )) as number,
       portToPortLengthDisplayingValue: undefined,
       nominalVolumeFlowRate: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readNominalVolumeFlowRate,
+        msdsAttributes.nominalVolumeFlowRate,
         { dataType: EType.Number },
         { value: ' m³/h', frontPosition: false }
       ),
       connectionType: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readConnectionType,
+        msdsAttributes.connectionType,
         { enumTypeOf: this.connectionTypeEnum, dataType: EType.Number }
       ),
       motorPower: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readMotorPower,
+        msdsAttributes.motorPower,
         { dataType: EType.Number },
         { value: ' watt', frontPosition: false }
       ),
       dischargeHead: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        util.readDischargeHead,
+        msdsAttributes.dischargeHead,
         { dataType: EType.Number },
         { value: ' m', frontPosition: false }
       )
@@ -311,7 +312,10 @@ export class ProductHelper {
       manufacturer = manufacturersList.find(
         e =>
           e.id ===
-          dataService.getJsonProperty(queryResult, util.readManufacturerId)
+          dataService.getJsonProperty(
+            queryResult,
+            msdsAttributes.itemManufacturerId
+          )
       );
     }
     return manufacturer;
