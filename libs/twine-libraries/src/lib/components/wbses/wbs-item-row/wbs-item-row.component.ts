@@ -5,7 +5,7 @@ import { WbsDto } from 'apps/twineui/src/app/dto/wbs';
 import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { WbsItemsFacade, WbsService } from '@hcworkspace/twine-persist';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
@@ -544,7 +544,7 @@ export class WbsItemRowComponent implements OnInit {
         }
       },
       error => {
-        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }
@@ -561,7 +561,7 @@ export class WbsItemRowComponent implements OnInit {
         this.deleteWbs();
       },
       error => {
-        this.showSnackbar(this.translation.translate('systemLevelTables.modalPopup.deleteError'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
+        this.showSnackbar(this.translation.translate('somethingWentWrong'), SnackbarEntryActionType.None, SnackbarEntryMessageType.Error);
       }
     );
   }

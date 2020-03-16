@@ -15,6 +15,7 @@ import { SCHEDULEITEMS_FEATURE_KEY, scheduleItemsReducer } from './+state/schedu
 import { ScheduleItemsService } from './services/schedule-items.service';
 import { ScheduleItemsConfig } from './config/schedule-items.config';
 import { ScheduleItemsResolverService } from './services/schedule-items-resolver.service';
+import { RouterModule } from '@angular/router';
 
 export const scheduleItemsRoutes: Route[] = [
   { 
@@ -24,6 +25,7 @@ export const scheduleItemsRoutes: Route[] = [
 
 @NgModule({
   imports: [
+    RouterModule,
     CommonModule,
     TranslocoModule,
     UtilsCommonModule,

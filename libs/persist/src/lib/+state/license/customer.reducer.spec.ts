@@ -1,4 +1,10 @@
-import { CustomerLoaded, CompanySettingsLoaded, LoadCompanySettings, CustomerLoadError } from './customer.actions';
+import {
+  CustomerLoaded,
+  CompanySettingsLoaded,
+  LoadCompanySettings,
+  CustomerLoadError,
+  CustomerSelected
+} from './customer.actions';
 import { initialStateCust, customerReducer } from './customer.reducer';
 import { CompanySettings, UKSettings, Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
 
@@ -41,16 +47,21 @@ describe('Customer Reducer', () => {
 
   it('should return the companySettings and set isCompanySettingsPending to false on CompanySettingsLoaded', () => {
     const ukSettings: UKSettings = {
-      luckinsIdentifier: "123444444",
+      luckinsIdentifier: '123444444',
       contractManagementEnabled: true
-    }
+    };
     const settings: CompanySettings = <any>{
       region: 'UK',
       regionSettings: ukSettings,
       tenant: '123'
     };
     const action = new CompanySettingsLoaded(settings);
-    const initialState = <any>{ loaded: true, customer: <any>{}, companySettings: <any>{ region: null }, isCompanySettingsPending: true };
+    const initialState = <any>{
+      loaded: true,
+      customer: <any>{},
+      companySettings: <any>{ region: null },
+      isCompanySettingsPending: true
+    };
 
     const result: CustomerState = customerReducer(initialState, action);
 
@@ -63,7 +74,12 @@ describe('Customer Reducer', () => {
 
   it('should set isCompanySettingsPending to true on LoadCompanySettings', () => {
     const action = new LoadCompanySettings(<any>{});
-    const state = <any>{ loaded: false, customer: <any>{}, companySettings: <any>{ region: null }, isCompanySettingsPending: false };
+    const state = <any>{
+      loaded: false,
+      customer: <any>{},
+      companySettings: <any>{ region: null },
+      isCompanySettingsPending: false
+    };
 
     const result: CustomerState = customerReducer(state, action);
 
@@ -90,5 +106,47 @@ describe('Customer Reducer', () => {
     const result: CustomerState = customerReducer(state, action);
 
     expect(result.isCompanySettingsPending).toEqual(false);
+  });
+
+  it('should reset companySettings object when a CustomerSelected action is dispatched and selectedId is different than previous', () => {
+    const action = new CustomerSelected(<any>{ accountId: '1000' });
+    const state = <any>{ selectedId: '2000', loaded: true, customer: <any>{}, isCompanySettingsPending: false };
+
+    const result: CustomerState = customerReducer(state, action);
+
+    expect(result.loaded).toEqual(state.loaded);
+    expect(result.customer).toEqual(action.payload);
+    expect(result.selectedId).toEqual(action.payload.accountId);
+    expect(result.isCompanySettingsPending).toBeFalsy();
+    expect(result.companySettings).toEqual(<any>{ region: null });
+  });
+
+  it('should NOT reset companySettings object when a CustomerSelected action is dispatched and selectedId is the same as previous', () => {
+    const currentId = '20000';
+    const ukSettings: UKSettings = {
+      luckinsIdentifier: '1111111111111111111',
+      contractManagementEnabled: true
+    };
+    const settings: CompanySettings = <any>{
+      region: 'UK',
+      regionSettings: ukSettings,
+      tenant: currentId
+    };
+    const state = <any>{
+      selectedId: currentId,
+      loaded: true,
+      customer: <any>{},
+      isCompanySettingsPending: false,
+      companySettings: settings
+    };
+
+    const action = new CustomerSelected(<any>{ accountId: currentId });
+    const result: CustomerState = customerReducer(state, action);
+
+    expect(result.loaded).toEqual(state.loaded);
+    expect(result.customer).toEqual(action.payload);
+    expect(result.selectedId).toEqual(action.payload.accountId);
+    expect(result.isCompanySettingsPending).toBeFalsy();
+    expect(result.companySettings).toEqual(state.companySettings);
   });
 });

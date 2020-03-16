@@ -60,4 +60,12 @@ async verifyContractManagementLink(): Promise<boolean> {
   async clickSignOutPromptButton(): Promise<void> {
     await this.signOutPromptButton.click();
   }
+
+  async isMcaaTokenButtonDisplayed(): Promise<boolean> {
+    return await this.mcaaTokenButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
+  }
 }

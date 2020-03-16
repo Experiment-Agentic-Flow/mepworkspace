@@ -6,7 +6,7 @@ import { ItemRow } from "../ItemRowContainer/item-row";
 import { WbsVM as WbsItem } from "apps/twineui/src/app/viewModel/wbs";
 //import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { Observable, Subscription } from "rxjs";
-import { DataType } from 'wijmo/wijmo';
+import { DataType } from '@grapecity/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 //import { NameSearchType, SearchProvider, SuggestionSelection } from "../common/components/autoComplete/SearchProviders"
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
