@@ -10,7 +10,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MatIconModule } from '@angular/material/icon';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CostTypeSettingsComponent.name, () => {
@@ -39,7 +39,9 @@ describe(CostTypeSettingsComponent.name, () => {
           InputLabelComponent,
           TextInputErrorComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({})],
-      providers: [{ provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: Store }, { provide: CosttypesettingsFacade, useFactory: () => costtypeSettingsFacadeStub }]
     })
       .compileComponents();
   }));

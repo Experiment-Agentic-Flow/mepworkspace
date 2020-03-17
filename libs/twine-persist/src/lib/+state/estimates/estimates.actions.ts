@@ -1,0 +1,144 @@
+import { Action } from '@ngrx/store';
+import { EstimateDto, CreateEstimateDto } from 'apps/twineui/src/app/dto/estimate';
+
+export enum EstimatesActionTypes {
+  LoadEstimates = '[Estimates] Load Estimates',
+  EstimatesLoaded = '[Estimates] Estimates Loaded',
+  EstimatesLoadError = '[Estimates] Estimates Load Error',
+  ClearEstimatesState = '[Estimates] Clear Estimates State',
+
+  SelectEstimate = '[Estimate] Select Estimate',
+  EstimateSelected = '[Estimate] Estimate Selected',
+  SelectEstimateError = '[Estimate] Select Estimate Error',
+  CreateEstimate = '[Estimate] Create Estimate',
+  EstimateCreated = '[Estimate] Estimate Created',
+  CreateEstimateError = '[Estimate] Create Estimate Error',
+  UpdateEstimate = '[Estimate] Update Estimate',
+  EstimateUpdated = '[Estimate] Estimate Updated',
+  UpdateEstimateError = '[Estimate] Update Estimate Error',
+  DeleteEstimate = '[Estimate] Delete Estimate',
+  EstimateDeleted = '[Estimate] Estimate Deleted',
+  ClearDeletedEstimate = '[Estimate] Clear Deleted Estimate',
+  DeleteEstimateError = '[Estimate] Delete Estimate Error'
+}
+
+export class LoadEstimates implements Action {
+  readonly type = EstimatesActionTypes.LoadEstimates;
+}
+
+export class EstimatesLoadError implements Action {
+  readonly type = EstimatesActionTypes.EstimatesLoadError;
+  constructor(public payload: any) { }
+}
+
+export class EstimatesLoaded implements Action {
+  readonly type = EstimatesActionTypes.EstimatesLoaded;
+  constructor(public payload: EstimateDto[]) { }
+}
+
+export class SelectEstimate implements Action {
+  readonly type = EstimatesActionTypes.SelectEstimate;
+  constructor(public payload: string) { }
+}
+
+export class SelectEstimateError implements Action {
+  readonly type = EstimatesActionTypes.SelectEstimateError;
+  constructor(public payload: any) { }
+}
+
+export class EstimateSelected implements Action {
+  readonly type = EstimatesActionTypes.EstimateSelected;
+  constructor(public payload: EstimateDto) { }
+}
+
+export class CreateEstimate implements Action {
+  readonly type = EstimatesActionTypes.CreateEstimate;
+  constructor(public payload: CreateEstimateDto) { }
+}
+
+export class EstimateCreated implements Action {
+  readonly type = EstimatesActionTypes.EstimateCreated;
+  constructor(public payload: EstimateDto) { }
+}
+
+export class CreateEstimateError implements Action {
+  readonly type = EstimatesActionTypes.CreateEstimateError;
+  constructor(public payload: any) { }
+}
+
+export class UpdateEstimate implements Action {
+  readonly type = EstimatesActionTypes.UpdateEstimate;
+  constructor(public payload: EstimateDto) { }
+}
+
+export class EstimateUpdated implements Action {
+  readonly type = EstimatesActionTypes.EstimateUpdated;
+  constructor(public payload: EstimateDto) { }
+}
+
+export class UpdateEstimateError implements Action {
+  readonly type = EstimatesActionTypes.UpdateEstimateError;
+  constructor(public payload: any) { }
+}
+
+export class DeleteEstimate implements Action {
+  readonly type = EstimatesActionTypes.DeleteEstimate;
+  constructor(public payload: string) { }
+}
+
+export class EstimateDeleted implements Action {
+  readonly type = EstimatesActionTypes.EstimateDeleted;
+  constructor(public payload: string) { }
+}
+
+export class ClearDeletedEstimate implements Action {
+  readonly type = EstimatesActionTypes.ClearDeletedEstimate;
+}
+
+export class DeleteEstimateError implements Action {
+  readonly type = EstimatesActionTypes.DeleteEstimateError;
+  constructor(public payload: any) { }
+}
+
+export class ClearEstimatesState implements Action {
+  readonly type = EstimatesActionTypes.ClearEstimatesState;
+}
+
+export type EstimatesAction = 
+LoadEstimates | 
+EstimatesLoaded | 
+EstimatesLoadError |
+SelectEstimate |
+EstimateSelected |
+SelectEstimateError |
+CreateEstimate|
+EstimateCreated|
+CreateEstimateError |
+UpdateEstimate |
+EstimateUpdated |
+UpdateEstimateError |
+DeleteEstimate |
+EstimateDeleted |
+DeleteEstimateError |
+ClearDeletedEstimate |
+ClearEstimatesState;
+
+export const fromEstimatesActions = {
+  LoadEstimates,
+  EstimatesLoaded,
+  EstimatesLoadError,
+  SelectEstimate,
+  EstimateSelected,
+  SelectEstimateError,
+  CreateEstimate,
+  EstimateCreated,
+  CreateEstimateError,
+  UpdateEstimate,
+  EstimateUpdated,
+  UpdateEstimateError,
+  DeleteEstimate,
+  EstimateDeleted,
+  DeleteEstimateError,
+  ClearDeletedEstimate,
+  ClearEstimatesState
+};
