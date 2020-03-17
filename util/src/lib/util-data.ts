@@ -4,16 +4,17 @@
 
 import {
   FilterItem,
-  Property
+  Property,
+  diameter1,
+  diameter1Nominal,
+  diameter1Description,
+  diameter2,
+  diameter2Description,
+  diameter3,
+  diameter3Description,
+  diameter4,
+  diameter4Description
 } from '@contentselectorworkspacenew/shared/data-access-msds';
-
-/**
- *  read data for components consts
- */
-export const readId = 'id';
-export const readAttributeSets = 'attributeSets';
-export const readCatalogArticle = 'catalogArticle';
-export const readData = 'data';
 
 /**
  *  translation key for placeholder labels
@@ -41,52 +42,52 @@ export const pressureStageTranslateKey = 'pressureStage';
 export const searchModeContains = 'contains';
 
 const type = {
-  propertyName: 'type',
+  propertyName: typeTranslateKey,
   translationKey: typeTranslateKey,
   searchMode: searchModeContains
 };
 
 const incomingDiameter = {
-  propertyName: 'diameter1Description',
+  propertyName: diameter1Description,
   translationKey: incomingDiameterTranslateKey,
-  sortingPropertyName: 'diameter1'
+  sortingPropertyName: diameter1
 };
 
 const diameter = {
-  propertyName: 'diameter1Description',
+  propertyName: diameter1Description,
   translationKey: diameterTranslateKey,
-  sortingPropertyName: 'diameter1'
+  sortingPropertyName: diameter1
 };
 
 const nominalDiameter = {
-  propertyName: 'diameter1Description',
+  propertyName: diameter1Description,
   translationKey: diameterTranslateKey,
-  sortingPropertyName: 'diameter1',
-  flexiblePropertyName: 'diameter1Nominal'
+  sortingPropertyName: diameter1,
+  flexiblePropertyName: diameter1Nominal
 };
 
 const branchDiameter2 = {
-  propertyName: 'diameter2Description',
+  propertyName: diameter2Description,
   translationKey: branchTranslateKey,
-  sortingPropertyName: 'diameter2'
+  sortingPropertyName: diameter2
 };
 
 const outgoingDiameter = {
-  propertyName: 'diameter2Description',
+  propertyName: diameter2Description,
   translationKey: outgoingDiameterTranslateKey,
-  sortingPropertyName: 'diameter2'
+  sortingPropertyName: diameter2
 };
 
 const branchDiameter3 = {
-  propertyName: 'diameter3Description',
+  propertyName: diameter3Description,
   translationKey: branchTranslateKey,
-  sortingPropertyName: 'diameter3'
+  sortingPropertyName: diameter3
 };
 
 const secondBranchDiameter = {
-  propertyName: 'diameter4Description',
+  propertyName: diameter4Description,
   translationKey: secondBranchTranslateKey,
-  sortingPropertyName: 'diameter4'
+  sortingPropertyName: diameter4
 };
 
 /**
