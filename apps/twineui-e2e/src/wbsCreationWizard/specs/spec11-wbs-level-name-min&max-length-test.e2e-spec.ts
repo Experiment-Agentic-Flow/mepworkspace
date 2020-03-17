@@ -3,6 +3,7 @@ import { SystemLevelTablePage } from "../../systemLevelTable/pages/system-level-
 import { async } from "q";
 import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { browser, protractor } from "protractor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -23,17 +24,17 @@ describe("WBS level name text input field min and max length validations", () =>
 
   it("Test01 - Make sure that WBS level name text input field has no min length restrictions", async () => {
     await browser.sleep(3000);
-    await wbsCreationPage.editAWBSLevelNameTextInputField(0, jsonCommon.textInput.singleChar);
+    await wbsCreationPage.editAWBSLevelNameTextInputField(0, generateUniqueName(1));
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(false);
   });
 
   it("Test02 - WBS level name text input field has to accept upto 35 characters", async () => {
-    await wbsCreationPage.enterWBSLevelNameValue(0, jsonCommon.textInput.input35Characters);
+    await wbsCreationPage.enterWBSLevelNameValue(0, generateUniqueName(35));
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });
 
   it("Test03 - WBS level name text input field must be no more than 35 characters long", async () => {
-    await wbsCreationPage.enterWBSLevelNameValue(0, jsonCommon.textInput.input200Characters);
+    await wbsCreationPage.enterWBSLevelNameValue(0, generateUniqueName(200));
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomRed(0)).toBe(true);
   });
 

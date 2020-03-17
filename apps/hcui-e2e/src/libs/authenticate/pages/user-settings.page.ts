@@ -34,6 +34,7 @@ async verifyContractManagementLink(): Promise<boolean> {
         return true;
         }
       });
+      browser.driver.close();
       browser.driver.switchTo().window(handles[0]);
     });
     });
@@ -59,5 +60,13 @@ async verifyContractManagementLink(): Promise<boolean> {
 
   async clickSignOutPromptButton(): Promise<void> {
     await this.signOutPromptButton.click();
+  }
+
+  async isMcaaTokenButtonDisplayed(): Promise<boolean> {
+    return await this.mcaaTokenButton.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    })
   }
 }

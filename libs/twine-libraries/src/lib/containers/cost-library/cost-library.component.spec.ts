@@ -29,7 +29,7 @@ import { ItemVM } from 'apps/twineui/src/app/viewModel/item';
 import { NoneCondition, StartWithCondition } from "../../common/filters/filter-conditions"
 import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe(CostLibraryComponent.name, () => {
@@ -48,6 +48,7 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: TwinePersistConfigService, useValue:
           {
             costLibraryURI:"http://localhost:49792/costlibraries",

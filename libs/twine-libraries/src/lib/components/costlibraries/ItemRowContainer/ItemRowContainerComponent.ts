@@ -12,7 +12,7 @@ import { MoreKeys } from '../../../common/MoreMenuComponent';
 //import { ItemRowService } from '../../../utils/row-helper/row-helper';
 import { RowHelper, RowHelperColors } from '../../../utils/row-helper/row-helper';
 import { Subject, Observable, Subscription } from "rxjs";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 import { WbsTypeVM } from "apps/twineui/src/app/viewModel/wbstype";
 import { ItemUpdate } from "../ItemRowContainer/item-row";
 import { nameof } from "../../../utils/nameof";

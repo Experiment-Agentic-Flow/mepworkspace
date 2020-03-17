@@ -16,13 +16,21 @@ export class EstimatesPage {
     selectedEstimateName = browser.element(by.id('estimate-name-header')).element(by.css('[data-test="selected-estimate-name"]'));
     labourUnitsDropDown = browser.element(by.css(".dx-selectbox"));
     measurementUnitsRadioButtons = browser.element(by.css(".dx-radiogroup"));
+    estimateStatus = browser.element(by.id("edit-status"));
+    estimateStatusDraft = browser.element.all(by.css(".custom-status")).get(0);
+    estimateStatusPending = browser.element.all(by.css(".custom-status")).get(1);
+    estimateStatusLost = browser.element.all(by.css(".custom-status")).get(2);
+    estimateStatusWon = browser.element.all(by.css(".custom-status")).get(3);
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
     getEstimateMenuLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('dropdownMenuLink')) }
     getDeleteEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[data-test="estimate-delete"]')) }
     getEditEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('editEstimateKebabMenu')) }
+    getDuplicateEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('copyEstimateKebabMenu')) }
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
+    getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[aria-label="spindown"]')) }
+    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[displayexpr="localisedStatus"]')).getAttribute("ng-reflect-selected-item") }
 
     private async hasPageLoaded() {
         const ec = browser.ExpectedConditions;
@@ -43,6 +51,37 @@ export class EstimatesPage {
         }, () => {
             return false;
         })
+    }
+
+    async isEstimateStatusDisplayed(): Promise<boolean> {
+        return this.estimateStatus.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async clickEstimateStatusOptions(estimateName): Promise<void> {
+        await this.getEstimateStatusLinkElement(estimateName).click();
+    }
+
+    async setEstimateStatusOptions(estimateStatus): Promise<void> {
+        switch(estimateStatus){
+            case 'Submitted':
+                await this.estimateStatusPending.click();
+            break;
+            case 'Pending':
+                await this.estimateStatusPending.click();
+            break;
+            case 'Lost':
+                await this.estimateStatusLost.click();
+            break;
+            case 'Won':
+                await this.estimateStatusWon.click();
+            break;
+            default:
+                await this.estimateStatusDraft.click();
+        }
     }
 
     async isConstructionHelmetDisplayed(estimateName): Promise<boolean> {
@@ -87,6 +126,10 @@ export class EstimatesPage {
 
     async clickEditEstimate(estimateName): Promise<void> {
         await this.getEditEstimateButtonElement(estimateName).click();
+    }
+
+    async clickDuplicateEstimate(estimateName): Promise<void> {
+        await this.getDuplicateEstimateButtonElement(estimateName).click();
     }
 
     async inputTextInEstimateSearchBox(searchText, sendEnterKey: boolean = false): Promise<void> {

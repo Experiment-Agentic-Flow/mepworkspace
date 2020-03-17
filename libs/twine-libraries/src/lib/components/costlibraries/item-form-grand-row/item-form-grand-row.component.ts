@@ -3,7 +3,7 @@ import { ItemVM as Item } from "apps/twineui/src/app/viewModel/item";
 import { CostCenterVM as CostCenter } from "apps/twineui/src/app/viewModel/costcenter";
 import { throwError, Observable, Subscription } from "rxjs";
 import { catchError } from "rxjs/operators";
-import { DataType } from 'wijmo/wijmo';
+import { DataType } from '@grapecity/wijmo';
 import { FieldUtils } from '../../../utils/fieldutils/fieldutils'
 import { DataEntryLogic, DataEntryInfo, DataEntryMode } from "../../../common/DataEntryLogic";
 import { GrandCostItem} from "../ItemRowContainer/item-row";
