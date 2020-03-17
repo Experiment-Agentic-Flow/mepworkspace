@@ -6,7 +6,7 @@ import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-describe('Product Selector - valve category', () => {
+fdescribe('Product Selector - valve category', () => {
   let page: AppPage;
   let index = 0;
   const noValvesFound = 'No valves found';
@@ -231,10 +231,9 @@ describe('Product Selector - valve category', () => {
   it('Test should check if reset button works', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      await page
-        .getTexteditorInputs()
-        .get(i)
-        .sendKeys(wrongString);
+      const textEditorInputs = await page.getTexteditorInputs().get(i);
+
+      textEditorInputs.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
       const resetButtons = await page.getResetButtons().get(i);
       await browserWaitHelper.waitForElementToBeClickable(resetButtons);
@@ -242,7 +241,6 @@ describe('Product Selector - valve category', () => {
       await resetButtons.click();
       await browser.driver.sleep(sleepTime);
 
-      const textEditorInputs = await page.getTexteditorInputs().get(i);
       await browserWaitHelper.verifyElementTextPresence(textEditorInputs, page.stringEmpty);
 
       await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
@@ -278,10 +276,9 @@ describe('Product Selector - valve category', () => {
   it('Test should check if reset icon disappears after click on it', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      await page
-        .getTexteditorInputs()
-        .get(i)
-        .sendKeys(wrongString);
+      const textEditorInputs = await page.getTexteditorInputs().get(i);
+
+      textEditorInputs.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
     const resetButtons = await page.getResetButtons().get(i);
     await browserWaitHelper.waitForElementToBeClickable(resetButtons);
@@ -289,12 +286,8 @@ describe('Product Selector - valve category', () => {
     await resetButtons.click();
     await browser.driver.sleep(sleepTime);
       expect(
-        await page
-          .getResetButtons()
-          .get(i)
-          .isDisplayed()
+        resetButtons.isDisplayed()
       ).toBe(false);
-      const textEditorInputs = await page.getTexteditorInputs().get(i);
       await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
       await textEditorInputs.click();
@@ -354,7 +347,7 @@ describe('Product Selector - valve category', () => {
 
      await selectedBoxInput.click();
      await browser.driver.sleep(sleepTime);
-      await page.getSelectBoxInput(i).sendKeys(wrongString);
+      await selectedBoxInput.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
 
       const noResultMessage = await page.getEmptyMessages().get(i);
@@ -370,13 +363,13 @@ describe('Product Selector - valve category', () => {
 
       await selectedBoxInput.click();
       await browser.driver.sleep(sleepTime);
-      await page.getSelectBoxInput(i).sendKeys(wrongString);
+      await selectedBoxInput.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
       expect(
         await page
-          .getSelectBoxes()
-          .get(i)
-          .getAttribute(classAttribute)
+        .getSelectBoxes()
+        .get(i)
+        .getAttribute(classAttribute)
       ).toContain(borderRedClass);
     }
   });
@@ -394,15 +387,15 @@ describe('Product Selector - valve category', () => {
       await browser.driver.sleep(sleepTime);
       expect(
         await page
-          .getTexteditorInputs()
-          .get(i)
-          .getAttribute(ariaExpanded)
+        .getTexteditorInputs()
+        .get(i)
+        .getAttribute(ariaExpanded)
       ).toEqual('true');
     }
   });
 });
 
-describe('Product Selector - pump category', () => {
+fdescribe('Product Selector - pump category', () => {
   let page: AppPage;
   const sleepTime = 500;
   const searchPumps = 'Search pumps';
