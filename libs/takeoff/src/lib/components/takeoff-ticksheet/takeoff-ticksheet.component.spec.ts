@@ -24,7 +24,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -208,7 +208,8 @@ describe('TakeoffTicksheetComponent', () => {
     get searchItemStatus$() {
       return of(false);
     },
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    setNoDataGridText: () => {}
   };
 
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -323,6 +324,7 @@ describe('TakeoffTicksheetComponent', () => {
         BusyStubDirective
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => store },
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },
@@ -1473,5 +1475,39 @@ describe('TakeoffTicksheetComponent', () => {
     component.mouseUp(mockEvent);
 
     expect(component.saveData).not.toHaveBeenCalled();
+  });
+
+  it('createCustomItem should call setNoDataGridText with specific Luckins text for UK users', () => {
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
+
+    component.createCustomItem('', 'picklistId');
+
+    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search the LUCKINSlive database");
+  });
+
+  it('createCustomItem should call setNoDataGridText with specific Truest text for US users', () => {
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
+
+    component.createCustomItem('', 'picklistId');
+
+    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
   });
 });

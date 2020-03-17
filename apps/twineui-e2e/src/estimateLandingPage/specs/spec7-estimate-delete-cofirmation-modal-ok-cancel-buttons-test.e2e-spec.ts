@@ -72,6 +72,8 @@ describe("Estimate Confirm Delete modal Button validations", () => {
   });
 
   it("Test08 - Snackbar should be displayed upon deleting an existing Estimate", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     expect(await estimateLandingPage.getSnackBarText()).toBe(jsonEstimateItemsData.snackbarText.delete);
   });
 });

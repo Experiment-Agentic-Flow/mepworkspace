@@ -361,6 +361,10 @@ export class CostLibraryCreationPage {
     await this.addCostCenterOption.click();
   };
 
+  public async clickCostCenterBoundingBox() {
+    await this.costCenterInputText.click();
+  };
+
   public async getCCTextInputBar(): Promise<string> {
     return CLCreationGlobals.costCenterTextInputBar = await this.costCenterInputText.getAttribute('title');
   };

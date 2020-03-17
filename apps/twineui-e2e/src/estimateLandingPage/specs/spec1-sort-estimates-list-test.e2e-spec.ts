@@ -3,16 +3,19 @@ import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
 import { SortTableGlobals } from '../../globals/sort-table-global';
+import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
+const deleteAllEstimatesUtil = new DeleteAllEstimatesUtil();
 
 describe("Sort Estimate List", () => {
 
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await leftNavigationPage.selectEstimatesFromLeftNav();
+    await deleteAllEstimatesUtil.deleteAllExistingEstimates();
     await createEstimateUtil.createMultipleEstimates();
   });
 
