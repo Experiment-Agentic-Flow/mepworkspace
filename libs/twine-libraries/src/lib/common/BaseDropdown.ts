@@ -1,6 +1,6 @@
 // TODO: Move this and related files to folder bootstrap?
 import { Input, Output, EventEmitter, HostListener } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 // Base class for Bootstrap 4 menu item
 export class BsBaseItem {

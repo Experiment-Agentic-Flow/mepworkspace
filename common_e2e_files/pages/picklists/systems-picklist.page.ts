@@ -20,6 +20,7 @@ export class SystemsPicklistPage {
     addPicklistButton = element(by.id('btnAddMaterialNew'));
     createNewSystemButton = element(by.css('[class="system-select-create"]'));
     nextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
+    nextSystemsButton = element(by.id('btnNextSystems'));
     removeThisSystemButton = element(by.id('btnRemoveSystemNew'));
     removeSystemOnPopupButton = element(by.css('[aria-label="Remove"]')).element(by.css('[class="dx-button-text"]'));
     cancelRemoveSystemOnPopupButton = element(by.css('[aria-label="Cancel"]')).element(by.css('[class="dx-button-text"]'));

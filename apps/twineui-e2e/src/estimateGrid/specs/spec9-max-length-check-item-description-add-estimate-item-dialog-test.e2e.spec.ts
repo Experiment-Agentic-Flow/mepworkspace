@@ -60,12 +60,13 @@ describe("Max length check takeoff item description", () => {
     expect(await estimateGridPage.getTakeoffPaneItemCodeDesc(1)).toBe(EstimateGridGlobals.selectedWBSMinorCode + ":" + EstimateGridGlobals.clItemSelectedThroughDoubleClick);
   });
 
-  it("Test06 - Existing max length error has to retained even after adding a new CL item to the takeoff pane from the middle pane", async () => {
+  it("Test06 - Existing max length error has to be retained even after adding a new CL item to the takeoff pane from the middle pane", async () => {
     expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomRed(0)).toBe(true);
   });
 
   it("Test07 - On clearing the 301st character max length error message has to disappear", async () => {
-    await estimateGridPage.clearItemDescriptionFieldTakeoffPane(0);
+    await estimateGridPage.clickIntoATakeoffItemDescriptionField(0);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(await estimateGridPage.isTakeoffItemsPaneDescriptionFieldBorderBottomBlue(0)).toBe(true);
   });
 

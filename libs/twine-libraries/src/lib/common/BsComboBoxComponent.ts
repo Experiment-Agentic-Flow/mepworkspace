@@ -9,7 +9,7 @@ import {
   EventEmitter,
   ChangeDetectorRef
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
@@ -149,8 +149,8 @@ export class BsComboBoxComponent extends BaseDropdown {
   }
 
   itemClicked(item: any, event) {
-    let selectedItem = this.itemsSource.find(x => x.id === item.key);
-    if (this.isHierarchyAvailable && (selectedItem && selectedItem.costCenters.length > 0)) {
+    let selectedItem = this.items.find(x => x.key === item.key);
+    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList && selectedItem.childList.length > 0)) {
       event.stopPropagation();
       this.parent_Selected = item;
       this._selectedItem = this.parent_Selected;
@@ -185,10 +185,6 @@ export class BsComboBoxComponent extends BaseDropdown {
         }
       }
     }
-
-  }
-
-  childItemClicked(item: HierarchicalItem, child: BsBaseItem, event) {
 
   }
 
@@ -260,7 +256,7 @@ export class BsComboBoxComponent extends BaseDropdown {
     if (value && this.items && this.items.length > 0) {
       let key = this.keyPath ? value[this.keyPath] : value;
 
-      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i.costCenters) { i.costCenters.find(y => y.key == value) } })
+      let selectedItem = this.items.find(i => i.key == key) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } })
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -272,7 +268,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   private findSelectedValue(value: any) {
     if (value && this.items && this.items.length > 0) {
-      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i.costCenters) { i.costCenters.find(y => y.key == value) } }) || undefined;
+      let selectedItem = this.items.find(i => i.key == value) || this.items.find(i => { if (i[this.hierarchy]) { i[this.hierarchy].find(y => y.key == value) } }) || undefined;
 
       if (selectedItem) {
         this._selectedItem = { ...selectedItem };
@@ -284,11 +280,11 @@ export class BsComboBoxComponent extends BaseDropdown {
   private assignSelectedItem(value: any) {
     if (value.indexOf('@') != -1) {
       let selected = value.split('@');
-      this.parent_Selected = this.itemsSource.find(x => x.id === selected[0]);
+      this.parent_Selected = this.items.find(x => x.key === selected[0]);
       this.child_Selected = this.items.find(x => x.childList.indexOf(selected[1]) != -1);
     }
     else {
-      this.parent_Selected = this.itemsSource.find(x => x.id === value);;
+      this.parent_Selected = this.items.find(x => x.key === value);;
     }
   }
 

@@ -22,7 +22,7 @@ import { PersistConfigService } from '../../../config/services/persist-config.se
 import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, Estimate, draft, UniqueTakeoffs, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
 
 
@@ -51,7 +51,7 @@ describe('EstimatesFacade', () => {
       projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
       dueDate: dueDate,
       createdDate: new Date(),
-      laborUnits: null,
+      laborUnits: LaborUnits.TrimbleLabor,
       priceUpdateAvailable: null,
       datePriceUpdateAvailable: new Date(),
       physicalDrawings: [],
@@ -142,6 +142,26 @@ describe('EstimatesFacade', () => {
         expect(emits[0]).toBe('selected-id');
       });
     });
+
+    describe('selectedEstimateLabor$', () => {
+      it('should provide the labor units for the selected estimate from state', () => {
+        spyOn(store, 'select').and.callFake((selector) => {
+          if(selector === estimatesQuery.getCurrentLaborUnits) {
+            return of(LaborUnits.TrimbleLabor);
+          };
+
+          return EMPTY
+        });
+
+        const subject = new EstimatesFacade(store);
+
+        const emits = [];
+        subject.selectedEstimateLabor$.subscribe(val => {
+          emits.push(val);
+        });
+        expect(emits[0]).toBe(LaborUnits.TrimbleLabor);
+      });
+    })
 
     describe('selectedEstimatePhysicalDrawings$', () => {
       it('should provide the selected estimate physical Drawings from state', () => {
