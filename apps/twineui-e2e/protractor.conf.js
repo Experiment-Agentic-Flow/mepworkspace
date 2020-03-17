@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 220000,
     directConnect: true,
     params: {
-        username: 'twine@poovin.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -31,7 +31,7 @@ exports.config = {
         // './src/**/specs/spec1-wbs-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/specs/spec2-wbs-name-default-test.e2e-spec.ts',
         // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
-        //'./src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-wbs-name-test.e2e-spec.ts',
         // './src/**/specs/spec4-wbs-name-min&max-length-test.e2e-spec.ts',
         // './src/**/specs/spec5-wbs-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec6-duplicate-WBS-name-validations-test.e2e-spec.ts',
@@ -151,20 +151,20 @@ exports.config = {
         // './src/**/specs/spec14-item-undo-validations-test.e2e-spec.ts',
         // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
-        // './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
+        './src/**/specs/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
         // './src/**/specs/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec5-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec6-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec7-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/spec8-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/spec9-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
-        // './src/**/specs/spec10-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
-        // './src/**/specs/spec12-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
-        // './src/**/specs/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
-        './src/**/specs/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts'
+        './src/**/specs/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec5-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec6-cl-items-non-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec7-edit-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/spec8-blank-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/spec9-max-length-check-item-description-add-estimate-item-dialog-test.e2e.spec.ts',
+        './src/**/specs/spec10-description-allowed-characters-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec11-remove-item-which-is-displaying-its-edit-status-in-takeoff-pane-test.e2e.spec.ts',
+        './src/**/specs/spec12-remove-takeoff-item-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
+        './src/**/specs/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
         
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -177,7 +177,7 @@ exports.config = {
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
 
-        './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
+        // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
         // './src/**/spec2-units-table-add-button-test.e2e-spec.ts'
     ],
 

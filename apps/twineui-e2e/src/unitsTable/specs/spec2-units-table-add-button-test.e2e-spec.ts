@@ -72,4 +72,8 @@ describe("Add new unit button", () => {
     it("Test12 - Convert from text input field should be blank for the newly added unit row", async () => {
       expect(await unitsTablePage.getConvertFromUnitValue()).toBe('');
     });
+
+    it("Test13 - Without defining the newly added unit row user should not be allowed to add another new unit", async () => {
+      
+    });
 });
