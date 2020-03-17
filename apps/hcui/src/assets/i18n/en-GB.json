@@ -88,6 +88,7 @@
     "laborGreater": "Labour must be a value of 0.0 or greater",
     "laborNumber": "Labour must be a number",
     "laborARequiredValue": "Labour is a required value",
+    "template": "Hello,\n\nI would like to request a quote for parts for an estimate I am working on. Please review the attached Excel document for the parts we would need for this job.\n\nPlease contact me if you have any questions,\n\n{{name}}\n\n{{email}}",
     "warningBox": {
       "viewDetails": "View Details",
       "hideDetails": "Hide Details",

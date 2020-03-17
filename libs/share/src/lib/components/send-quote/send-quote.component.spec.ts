@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
 import { Directive, forwardRef, Input } from '@angular/core';
 import { By } from '@angular/platform-browser';
@@ -26,10 +27,26 @@ describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {},
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ SendQuoteComponent, UniqueQuoteNameValidatorStubDirective ],
-      imports: [ FormsModule ]
+      imports: [ FormsModule, TranslocoTestingModule ],
+      providers: [
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+      ]
     })
     .compileComponents();
   }));
@@ -117,6 +134,33 @@ describe('SendQuoteComponent', () => {
     expect(component.sendQuoteModel.vendors.length).toEqual(1);
     component.deleteVendor(100);
     component.deleteVendor(-2);
+  });
+
+  it('startEditSubject should call translateTemplate', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.startEditSubject();
+
+    expect(translationSpy).toHaveBeenCalled();
+  });
+
+  it('nameChanged should call translateTemplate', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.nameChanged(null);
+    
+    expect(translationSpy).toHaveBeenCalled();
+  });
+
+  it('emailChanged should call translateTemplate', () => {
+    const translocoService = TestBed.get(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    component.emailChanged(null);
+    
+    expect(translationSpy).toHaveBeenCalled();
   });
 
   it('startEditSubject should change editingSubject to true', () => {
