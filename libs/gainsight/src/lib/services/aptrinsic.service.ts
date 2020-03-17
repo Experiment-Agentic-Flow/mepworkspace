@@ -6,7 +6,6 @@ import { GainsightConfig } from '@hcworkspace/gainsight';
   providedIn: 'root'
 })
 export class AptrinsicService {
-
   CL_ChangeDirectLaborType: string;
   NewType: string;
   WasOldFilledIn: string;
@@ -31,6 +30,10 @@ export class AptrinsicService {
   RowNum: string;
   NewName: string;
 
+  // Grid row service variables
+  GridSuffix_Added: string;
+  GridSuffix_Changed: string;
+  Trigger: string;
 
   constructor(@Inject(GainsightConfigService) private constants: GainsightConfig) {
     this.CL_ChangeDirectLaborType = constants.CL_ChangeDirectLaborType;
@@ -56,10 +59,14 @@ export class AptrinsicService {
     this.CL_ChangeCalcLaborName = constants.CL_ChangeCalcLaborName;
     this.RowNum = constants.RowNum;
     this.NewName = constants.NewName;
-   }
 
-  aptrinsicTrack(event, parameters) {
-    window['aptrinsic']("track", event, parameters );
+    // Grid row service variables
+    this.GridSuffix_Added = constants.GridSuffix_Added;
+    this.GridSuffix_Changed = constants.GridSuffix_Changed;
+    this.Trigger = constants.Trigger;
   }
 
+  aptrinsicTrack(event, parameters) {
+    window['aptrinsic']('track', event, parameters);
+  }
 }

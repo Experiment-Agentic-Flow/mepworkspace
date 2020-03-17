@@ -22,4 +22,9 @@ export interface GainsightConfig {
   CL_ChangeCalcLaborName: string;
   RowNum: string;
   NewName: string;
+
+  // Grid row service variables
+  GridSuffix_Added: string;
+  GridSuffix_Changed: string;
+  Trigger: string;
 }
