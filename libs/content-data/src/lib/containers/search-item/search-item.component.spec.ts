@@ -7,6 +7,7 @@ import { Component, Input } from '@angular/core';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DevExtremeModule } from 'devextreme-angular';
 import { LuckinsFittingViewModel } from '../../models/luckins-fitting-view.model';
+import { ContentDataService } from '@hcworkspace/content-data';
 
 describe('SearchItemComponent', () => {
   let component: SearchItemComponent;
@@ -28,6 +29,12 @@ describe('SearchItemComponent', () => {
   const licenseFacadeStub = {
     get featureFlagData$() {
       return of(featureToggleData);
+    }
+  };
+
+  const contentDataService: ContentDataService = <any>{
+    showNoItemDetails() {
+      return of();
     }
   };
 
@@ -57,6 +64,7 @@ describe('SearchItemComponent', () => {
       ],
       providers: [
         { provide: TicksheetService, useFactory: () => ticksheetService },
+        { provide: ContentDataService, useFactory: () => contentDataService },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     }).compileComponents();
@@ -90,13 +98,29 @@ describe('SearchItemComponent', () => {
     expect(itemDetailsComponent).not.toBe(null);
   });
 
-  it('should set selectedItemDetails when showItemDetailsis called ', () => {
+  it('should set selectedItemDetails and set showNoItemDetails to false when showItemDetails is called ', () => {
     expect(component.selectedItemDetails).toBeUndefined;
 
-    const intialItem: LuckinsFittingViewModel = <any>{ tSIItemCode: 'code123' };
+    const intialItem: LuckinsFittingViewModel = <any>{ tsiItemCode: 'code123' };
+    const service = TestBed.get(ContentDataService);
+    const noItemDetailsSpy = spyOn(service, "showNoItemDetails");
+
     component.showItemDetails(intialItem);
 
     expect(component.selectedItemDetails).toBeDefined();
     expect(component.selectedItemDetails).toEqual(intialItem);
+    expect(noItemDetailsSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('should set showNoItemDetails to true when showItemDetails is called and tsiItemCode is null', () => {
+    expect(component.selectedItemDetails).toBeUndefined;
+
+    const intialItem: LuckinsFittingViewModel = <any>{ tsiItemCode: null };
+    const service = TestBed.get(ContentDataService);
+    const noItemDetailsSpy = spyOn(service, "showNoItemDetails");
+
+    component.showItemDetails(intialItem);
+
+    expect(noItemDetailsSpy).toHaveBeenCalledWith(true);
   });
 });
