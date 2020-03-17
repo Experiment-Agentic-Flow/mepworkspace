@@ -32,6 +32,7 @@ export class ElementSelectorShellComponent implements OnInit {
   numberOfColumns: number;
   currentError: string;
   parsedValue: string;
+  isPipeSelector: boolean;
 
   readonly totalColumnsNumberRef = 4;
   readonly boundMethodNamePrimaryButton = 'getSelectionResult';
@@ -56,6 +57,7 @@ export class ElementSelectorShellComponent implements OnInit {
   ngOnInit() {
     const url = new URL(window.location.href);
     this.boundObjectName = UserConfig.setBoundObject(url);
+    this.isPipeSelector = UserConfig.Category === UserConfig.PipesCategory;
 
     this.setPrimaryButtonText();
     this.setTrimbleId();
@@ -166,7 +168,7 @@ export class ElementSelectorShellComponent implements OnInit {
     if (UserConfig.TrimbleIdForEdit) {
       this.primaryButtonTextName = 'edit';
     } else {
-      if (UserConfig.Category === UserConfig.PipesCategory) {
+      if (this.isPipeSelector) {
         this.primaryButtonTextName = 'draw';
       } else {
         this.primaryButtonTextName = 'place';

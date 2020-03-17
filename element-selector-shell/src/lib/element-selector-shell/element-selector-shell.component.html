@@ -1,6 +1,8 @@
 <div class="body-class">
   <app-filters class="filter-list"></app-filters>
-  <div class="selectable-properties">
+  <div class="selectable-properties"
+       [ngClass]="{ 'height-bend': !this.isPipeSelector, 'height-flowpath': this.isPipeSelector }"
+  >
     <app-tree-view
       class="minw-250 tree-view no-padding-left no-padding-right"
       [ngClass]="{
