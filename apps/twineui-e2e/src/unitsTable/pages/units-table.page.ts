@@ -2,6 +2,7 @@ import { element, by, browser, protractor } from "protractor";
 import { browserWaitUntilVisibilityOf } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 
 const jsonCommon = require('../../common/testData/data.json');
 
@@ -14,6 +15,7 @@ export class UnitsTablePage {
   unitRows = element.all(by.className("row align-items-center p-2 text-center"));
   unitField = element.all(by.id("unit-name"));
   undefinedUnitBar = element(by.id("unit-undefinedBar"));
+  undefinedUnitError = element(by.id("unit-undefinedError"));
   aliasesField = element.all(by.id("unit-aliases"));
   descriptionField = element.all(by.id("unit-description"));
   unitTextInput = element(by.css("div[id='unit-name'] text-input div input[id*='unit-']"));
@@ -48,10 +50,13 @@ export class UnitsTablePage {
   public async getUnitsNameList(): Promise<any> {
     await browser.sleep(4000);
     UnitsTableGlobals.unitsNameList = await new Array();
-    await this.unitField.each(async (unit) => {
-      let unitName = await unit.getAttribute('title');
+    await this.expandCollapseIcon.each(async (icon) => {
+      await browser.sleep(1000);
+      await icon.click();
+      let unitName = await this.unitTextInput.getAttribute('title');
       await UnitsTableGlobals.unitsNameList.push(unitName.toLocaleLowerCase());
     })
+    await pageScrollTop();
     return await UnitsTableGlobals.unitsNameList.sort();
   };
 
@@ -59,18 +64,21 @@ export class UnitsTablePage {
   public async getUnitsAliasesList(): Promise<any> {
     await browser.sleep(4000);
     UnitsTableGlobals.unitsAliasesList = await new Array();
-    await this.aliasesField.each(async (aliases) => {
-      let listOfAliases = await aliases.getAttribute('title');
-      if (listOfAliases !== '') {
-        if (listOfAliases.includes(', ')) {
-          let eachAlias = await listOfAliases.split(', ');
+    await this.expandCollapseIcon.each(async (icon) => {
+      await browser.sleep(1000);
+      await browser.actions().mouseMove(icon);
+      await icon.click();
+      let aliases = await this.aliasesTextInput.getAttribute('title');
+      if (aliases !== '') {
+        if (aliases.includes(', ')) {
+          let eachAlias = await aliases.split(', ');
           let arrLength = await eachAlias.length;
           for (let i = 0; i < arrLength; i++) {
             await UnitsTableGlobals.unitsAliasesList.push(eachAlias[i].toLocaleLowerCase());
           }
         }
         else {
-          await UnitsTableGlobals.unitsAliasesList.push(listOfAliases.toLocaleLowerCase());
+          await UnitsTableGlobals.unitsAliasesList.push(aliases.toLocaleLowerCase());
         }
       }
     })
@@ -81,7 +89,12 @@ export class UnitsTablePage {
     await this.getUnitsNameList();
     await this.getUnitsAliasesList();
     UnitsTableGlobals.unitsList = await UnitsTableGlobals.unitsNameList.concat(UnitsTableGlobals.unitsAliasesList);
+    await console.log(UnitsTableGlobals.unitsList.sort());
     return await UnitsTableGlobals.unitsList.sort();
+  };
+
+  public async clickUnitField(indexNumber: number) {
+    await this.unitField.get(indexNumber).click();
   };
 
   public async clickAliasesField(indexNumber: number) {
@@ -189,8 +202,16 @@ export class UnitsTablePage {
     });
   };
 
+  public async isAnExistingUnitRowInEditState(): Promise<boolean> {
+    return await this.aliasesTextInput.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
   public async isUndefinedUnitFieldBorderBottomBlue(): Promise<boolean> {
-  let result = await this.undefinedUnitBar.getCssValue("border-bottom-color");
+    let result = await this.undefinedUnitBar.getCssValue("border-bottom-color");
 
     if (result === jsonCommon.borderBottomRgb.blueBorderBottom) {
       return true;
@@ -203,6 +224,26 @@ export class UnitsTablePage {
     else {
       return false;
     };
+  };
+
+  public async isUndefinedUnitFieldBorderBottomRed(): Promise<boolean> {
+    let result = await this.undefinedUnitBar.getCssValue("border-bottom-color");
+
+    if (result === jsonCommon.borderBottomRgb.redBorderBottom) {
+      return true;
+    }
+
+    else if (result === jsonCommon.borderBottomRgba.redBorderBottom) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  };
+
+  public async getUndefinedUnitErrorString(): Promise<string> {
+    return await this.undefinedUnitError.getText();
   };
 
   public async getUnitRowsCount(): Promise<number> {
@@ -263,7 +304,7 @@ export class UnitsTablePage {
 
   public async isAllTheFieldsExceptForAliasAndDesDisabledForABaseUnit(): Promise<boolean> {
     const results = await this.getTheStateOfEachBaseUnitRowDOMElement();
-    return results.every(result => (result === false))
+    return results.every(result => !result)
   };
 
 }

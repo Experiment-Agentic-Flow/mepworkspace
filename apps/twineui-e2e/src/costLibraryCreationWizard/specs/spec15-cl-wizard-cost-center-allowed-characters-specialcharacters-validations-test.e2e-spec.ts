@@ -3,6 +3,7 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -26,7 +27,7 @@ describe("Allowed characters check", () => {
   });
 
   it("Test02 - Cost center name field should accept alphanumeric characters", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.inputAlphanumeric);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30, "alphanumeric"));
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
