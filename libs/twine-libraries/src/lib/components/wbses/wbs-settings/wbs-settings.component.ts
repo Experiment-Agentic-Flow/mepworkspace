@@ -3,7 +3,7 @@ import { DateTimeFormats } from 'libs/twine-libraries/src/lib/common/localizatio
 import { TextInputLogic, TextInputLogicMode } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
 import { SystemwbsesFacade, WbsItemsFacade } from '@hcworkspace/twine-persist';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { PlusMinusTextInputComponent } from 'libs/twine-libraries/src/lib/common/PlusMinusTextInputComponent';
 import { TextInputComponent } from '../../../common/textinput/TextInputComponent';

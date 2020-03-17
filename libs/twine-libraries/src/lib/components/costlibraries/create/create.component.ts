@@ -1,6 +1,6 @@
 import { Component, OnInit, AfterViewChecked } from '@angular/core';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { Guid } from 'guid-typescript';
 import { FilterChipConfig, InputChipConfig, ChipItem } from '../chip/ChipComponent';
 import { ChipWbsBoxComponent } from '../chip-wbsbox/ChipWbsBoxComponent';
@@ -58,7 +58,7 @@ export class CreateComponent implements OnInit, AfterViewChecked {
   public key = CostLibraryCreationComponentConsts.key;
   public selectedWbsIds: string[] = [];
   public focusHelper = new FocusHelper();
-  hasCostCenterError: boolean = false;
+  hasCostCenterError: boolean = false;  
   private Id: number;
 
   nomenclature = {

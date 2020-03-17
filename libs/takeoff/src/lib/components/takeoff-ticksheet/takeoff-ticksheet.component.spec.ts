@@ -24,7 +24,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent } from 'ng-mocks';
 import { hot, getTestScheduler } from '@nrwl/nx/testing';
 import { ToolsService } from '@hcworkspace/canvas';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AddTakeoffComponent } from '../add-takeoff/add-takeoff.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -156,7 +156,8 @@ describe('TakeoffTicksheetComponent', () => {
 
 
   estimatesStub = <any>{
-    selectedEstimates$: of(['123'])
+    selectedEstimates$: of(['123']),
+    selectedEstimateLabor$: of('Trimble Labor')
   };
 
   drawingsFacadeStub = <any>{
@@ -322,6 +323,7 @@ describe('TakeoffTicksheetComponent', () => {
         BusyStubDirective
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store, useFactory: () => store },
         DataPersistence,
         { provide: PersistConfigService, useValue: {} },

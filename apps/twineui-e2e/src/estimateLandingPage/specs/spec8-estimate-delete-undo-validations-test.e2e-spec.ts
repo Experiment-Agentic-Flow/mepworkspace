@@ -2,7 +2,7 @@ import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper
 import { EstimateLandingPage } from "../pages/estimate-landing-page.page";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { browser } from "protractor";
+import { browser, protractor } from "protractor";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
 import { DeleteAllEstimatesUtil } from "../utils/delete-all-estimate-helper.util";
 
@@ -24,7 +24,7 @@ describe("Estimate Confirm Delete modal Button validations", () => {
     await estimateLandingPage.clickEstimateMoreButton(0);
     await estimateLandingPage.clickEstimateMoreDeleteOption(0);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
-    await estimateLandingPage.clickEstimateDeleteConfModalDeleteButton();
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
   });
 
   it("Test01 - Clicking Undo from the snackbar should restore the deleted Estimate", async () => {

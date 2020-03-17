@@ -37,8 +37,8 @@ export const environment = {
     authenticationURIv2 : "https://stg-services.trimbleplatform.ninja/authentications/v2",
     featureFlagURI : "https://stg-services.trimbleplatform.ninja/featureflags",
 
-    productSKU : "SUB-TRUEST-12M",
-    trialproductSKU : "SOF-TRUEST-TRIAL",
+    productSKUs : ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
+    trialproductSKUs : ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
 
     luckinsURI : "https://stg-services.trimbleplatform.ninja/luckinsservice",
     trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
@@ -46,6 +46,6 @@ export const environment = {
     companySettingsURI:  "https://stg-services.trimbleplatform.ninja/companysettings",
     ampURI: "https://ecom-stg.trimblepaas.com/account",
     useTakeoffV2: true,
-    contractManagementAppURI: "http://test.mep-jasper.com",
-    contractManagementURI: "http://test.mep-jasper.com/jasper/legacy/estimating/api"
+    contractManagementAppURI: "https://test.mep-jasper.com",
+    contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
 };

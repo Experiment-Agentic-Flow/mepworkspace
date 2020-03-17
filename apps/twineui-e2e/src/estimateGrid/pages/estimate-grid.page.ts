@@ -42,7 +42,8 @@ export class EstimateGridPage {
   takeoffItemDescription = element.all(by.css("div[class='col-auto h-100 pl-2 pr-5']"));
   takeoffItemDescriptionBar = element.all(by.css("div[class='text-input-div-medium text-input-div-flat-border']"));
   descriptionError = element.all(by.css("span[id*='Error']"));
-  estimateAddItemButton = element(by.id("estimate-add-item-add-buttonButton"));
+  addButtonAddEstItemDialog = element(by.id("estimate-add-item-add-buttonButton"));
+  itemDescriptionEstGrid = element.all(by.id("cellItemDescription"));
 
   public async clickAddItemsButton() {
     await this.addItems.click();
@@ -354,6 +355,16 @@ export class EstimateGridPage {
     return EstimateGridGlobals.listOfTakeoffItems;
   };
 
+  public async getListOfTakeOffItemDescriptions(): Promise<string[]> {
+    EstimateGridGlobals.listOfTakeoffItemDescription = await [];
+    await this.takeoffItemDescription.each(async (item) => {
+      const text = await item.getText();
+      // const result = await text.replace(/\n/g, " ").trim();
+      await EstimateGridGlobals.listOfTakeoffItemDescription.push(text)
+    });
+    return EstimateGridGlobals.listOfTakeoffItemDescription;
+  };
+
   public async isXIconDisplayedForEveryTakeoffItem(): Promise<boolean> {
     const results: boolean[] = await [];
     await this.takeoffItemsXIcon.each(async (icon) => {
@@ -405,13 +416,17 @@ export class EstimateGridPage {
     }
   };
 
+  public async clickIntoATakeoffItemDescriptionField(indexNumber: number) {
+    await this.takeoffItemDescription.get(indexNumber).click();
+  };
+
   public async editItemDescriptionInTheTakeoffPane(indexNumber: number, name: string = generateUniqueName(4)) {
     try {
 
       let result = await this.takeoffItemDescription.get(indexNumber).isDisplayed();
 
       if (result === true) {
-        await this.takeoffItemDescription.get(indexNumber).click();
+        await this.clickIntoATakeoffItemDescriptionField(indexNumber);
         await this.clearItemDescriptionFieldTakeoffPane(indexNumber);
         await this.enterItemDescriptionForACLItemInTheTakeoffPane(name, indexNumber);
       }
@@ -455,7 +470,7 @@ export class EstimateGridPage {
 
   public async clearItemDescriptionFieldTakeoffPane(indexNumber: number) {
 
-    await this.takeoffItemDescription.get(indexNumber).click();
+    await this.clickIntoATakeoffItemDescriptionField(indexNumber);
 
     for (let i = 301; i > 0; i--) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
@@ -467,8 +482,12 @@ export class EstimateGridPage {
     return await this.descriptionError.get(indexNumber).getText();
   };
 
-  public async isAddItemButtonEnabled(): Promise<boolean> {
-    return await this.estimateAddItemButton.isEnabled();
+  public async isAddButtonAddEstimateItemDialogEnabled(): Promise<boolean> {
+    return await this.addButtonAddEstItemDialog.isEnabled();
+  };
+
+  public async clickAddButtonAddEstimateItemDialog() {
+    await this.addButtonAddEstItemDialog.click();
   };
   
   public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
@@ -478,6 +497,16 @@ export class EstimateGridPage {
   public async enterItemDescriptionForACLItemInTheTakeoffPane(name: string = generateUniqueName(4), indexNumber) {
     await browser.driver.switchTo().activeElement().sendKeys(name);
     await this.getItemDescriptionFromTakeoffPane(indexNumber);
+  };
+
+  public async getListOfItemDescriptionFromEstGrid(): Promise<string[]> {
+    EstimateGridGlobals.listOfItemDescriptionEstGrid = await [];
+    await this.itemDescriptionEstGrid.each(async (item) => {
+      await browser.actions().mouseMove(item);
+      const text = await item.getText();
+      await EstimateGridGlobals.listOfItemDescriptionEstGrid.push(text)
+    });
+    return EstimateGridGlobals.listOfItemDescriptionEstGrid;
   };
   
 };

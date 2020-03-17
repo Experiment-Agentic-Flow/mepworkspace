@@ -14,7 +14,7 @@ const systemLevelTablePage = new SystemLevelTablePage();
 
 export class CostLibraryCreationPage {
 
-  static timeout = 60000;
+  static timeout = 80000;
 
   wizardTitle = element(by.id("wizard1-title"));
   createButton = element(by.id('createButton'));
@@ -359,6 +359,10 @@ export class CostLibraryCreationPage {
 
   public async clickAddCostCenterOption() {
     await this.addCostCenterOption.click();
+  };
+
+  public async clickCostCenterBoundingBox() {
+    await this.costCenterInputText.click();
   };
 
   public async getCCTextInputBar(): Promise<string> {

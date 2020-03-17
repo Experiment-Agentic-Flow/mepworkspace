@@ -8,7 +8,7 @@ import { TextInputComponent } from '../../../common/textinput/TextInputComponent
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { UnitSystemVM } from '../../../../../../../apps/twineui/src/app/viewModel/unitsystem';
 import { UnitTypeVM } from '../../../../../../../apps/twineui/src/app/viewModel/unittype';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { SnackbarService } from '../../../common/snackbar/SnackbarService';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from '../../../common/snackbar/SnackbarEntry';
 import { TranslocoService } from '@ngneat/transloco';

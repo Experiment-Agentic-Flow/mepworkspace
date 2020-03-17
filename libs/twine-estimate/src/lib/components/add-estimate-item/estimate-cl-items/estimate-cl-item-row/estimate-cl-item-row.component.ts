@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { EstimateTakeOffItem } from '../../add-estimate-item';
-import { Key } from 'wijmo/wijmo';
 
 @Component({
   selector: 'hcworkspace-estimate-cl-item-row',

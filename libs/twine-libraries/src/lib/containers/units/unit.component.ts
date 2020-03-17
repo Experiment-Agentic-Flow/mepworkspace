@@ -36,7 +36,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     private unitSystemsFacade: UnitsystemsFacade,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.unitsFacade.allUnits$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
@@ -118,6 +118,9 @@ export class UnitComponent implements OnInit, OnDestroy {
         if (unit && !unit.unit.isDeleted) {
           unit.pendingRestore = false;
           unit.applyVMChanges(this.allUnitsDto, true);
+          setTimeout(() => {
+            unit.divUnitRow.scrollIntoView();
+          }, 0)
         }
         this.unitsFacade.clearRestoredUnit();
       }
@@ -126,7 +129,7 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.unitsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;
-        
+
         this.unitTypesFacade.loadAllUnitTypes();
         this.unitSystemsFacade.loadAllUnitSystems();
       }
@@ -169,22 +172,22 @@ export class UnitComponent implements OnInit, OnDestroy {
     this.translation.langChanges$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-          if(this.unitsLoaded){
-            this.unitTypesFacade.loadAllUnitTypes();
-            this.unitSystemsFacade.loadAllUnitSystems();
-          }
+        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+        if (this.unitsLoaded) {
+          this.unitTypesFacade.loadAllUnitTypes();
+          this.unitSystemsFacade.loadAllUnitSystems();
+        }
       });
 
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
-          this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
-          if(this.unitsLoaded){
-            this.unitTypesFacade.loadAllUnitTypes();
-            this.unitSystemsFacade.loadAllUnitSystems();
-          }
+        this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
+        if (this.unitsLoaded) {
+          this.unitTypesFacade.loadAllUnitTypes();
+          this.unitSystemsFacade.loadAllUnitSystems();
+        }
       });
   }
 
