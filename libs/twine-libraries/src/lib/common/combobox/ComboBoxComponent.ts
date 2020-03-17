@@ -1,5 +1,5 @@
 import { Component, Input, Output, AfterViewInit, AfterContentChecked, EventEmitter, HostListener, OnChanges, SimpleChanges, ChangeDetectorRef } from "@angular/core";
-import { Key } from "wijmo/wijmo";
+import { Key } from "@grapecity/wijmo";
 import { ComboHelper } from "./BaseComboComponent";
 
 export class BaseComboComponent {

@@ -126,6 +126,15 @@ const getEstimateSetupNavigationUrl = createSelector(
   }
 );
 
+const getCurrentLaborUnits = createSelector(
+  getAllEstimates,
+  getSelectedId,
+  (estimates, id) => {
+    const target = estimates.find(pkp => pkp['id'] === id);
+    return target ? target.laborUnits : undefined;
+  }
+);
+
 export const estimatesQuery = {
   getLoaded,
   getError,
@@ -142,5 +151,6 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
-  getTakeoffList
+  getTakeoffList,
+  getCurrentLaborUnits
 };

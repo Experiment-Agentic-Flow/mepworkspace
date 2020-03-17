@@ -3,6 +3,7 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -24,12 +25,12 @@ describe("Max length validations - Cost center", () => {
   it("Test01 - Cost Center name field has to accept upto 30 characters", async () => {
     await browser.sleep(5000);
     await costLibraryCreationPage.clearCostCenterName();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input30Characters);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(30));
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test02 - Cost Center name field must be no more than 30 characters long", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
@@ -43,7 +44,7 @@ describe("Max length validations - Cost center", () => {
 
   it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
     await costLibraryCreationPage.clearCostCenterName();
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input200Characters);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(200));
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOneInCostCenter()).toBe(true);
   });
 
@@ -53,6 +54,7 @@ describe("Max length validations - Cost center", () => {
   });
 
   it("Test07 - Ensure that the create button is enabled once the user rectifies the max length error", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(true);
   });
   

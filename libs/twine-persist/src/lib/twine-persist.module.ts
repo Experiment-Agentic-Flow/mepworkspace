@@ -62,6 +62,12 @@ import { FeatureFacade } from './+state/feature/feature.facade';
 import * as fromAppconfig from './+state/appconfig/appconfig.reducer';
 import { AppconfigEffects } from './+state/appconfig/appconfig.effects';
 import { AppconfigFacade } from './+state/appconfig/appconfig.facade';
+import { EstimatesEffects } from './+state/estimates/estimates.effects';
+import { EstimatesFacade } from './+state/estimates/estimates.facade';
+import { EstimateItemsEffects } from './+state/estimate-items/estimate-items.effects';
+import { EstimateItemsFacade } from './+state/estimate-items/estimate-items.facade';
+import { ESTIMATES_FEATURE_KEY, estimatesReducer, initialEstimatesState } from './+state/estimates/estimates.reducer';
+import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsState } from './+state/estimate-items/estimate-items.reducer';
 
 @NgModule({
   imports: [
@@ -86,11 +92,14 @@ import { AppconfigFacade } from './+state/appconfig/appconfig.facade';
     EffectsModule.forFeature([UnittypesEffects]),
     StoreModule.forFeature(UNITSYSTEMS_FEATURE_KEY, unitSystemReducer, { initialState: unitSystemInitialState }),
     EffectsModule.forFeature([UnitsystemsEffects]),
-    EffectsModule.forFeature([UnitsystemsEffects]),
     StoreModule.forFeature(fromFeature.FEATURE_FEATURE_KEY, fromFeature.featureReducer),
     EffectsModule.forFeature([FeatureEffects]),
     StoreModule.forFeature(fromAppconfig.APPCONFIG_FEATURE_KEY, fromAppconfig.reducer),
-    EffectsModule.forFeature([AppconfigEffects])
+    EffectsModule.forFeature([AppconfigEffects]),
+    EffectsModule.forFeature([EstimatesEffects]),
+    StoreModule.forFeature(ESTIMATES_FEATURE_KEY, estimatesReducer, { initialState: initialEstimatesState }),
+    EffectsModule.forFeature([EstimateItemsEffects]),
+    StoreModule.forFeature(ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, { initialState: initialEstimateItemsState })
   ],
   providers: [
     CostLibrariesFacade,
@@ -101,7 +110,9 @@ import { AppconfigFacade } from './+state/appconfig/appconfig.facade';
     UnittypesFacade,
     UnitsystemsFacade,
     FeatureFacade,
-    AppconfigFacade
+    AppconfigFacade,
+    EstimatesFacade,
+    EstimateItemsFacade
   ]
 })
 export class TwinePersistModule {
