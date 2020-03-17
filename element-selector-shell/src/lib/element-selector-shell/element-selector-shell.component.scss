@@ -13,14 +13,20 @@
     padding-bottom: 16px;
   }
 
+  .height-bend{
+    max-height: calc(100% - 108px);
+  }
+
+  .height-flowpath{
+    max-height: calc(100% - 84px);
+  }
+
   .selectable-properties {
-    flex: 1 1 auto;
+    flex: 1 1 100%;
     display: flex;
-    height: inherit;
-    max-height: calc(100% - 87px);
 
     .tree-view {
-      height: inherit;
+      height: 100%;
       ::ng-deep.dx-treeview-toggle-item-visibility {
         left: 0px;
       }
@@ -39,7 +45,7 @@
     }
 
     .properties-table {
-      height: inherit;
+      height: 100%;
     }
   }
 
