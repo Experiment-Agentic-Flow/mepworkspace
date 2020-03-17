@@ -3,6 +3,7 @@ import { WBSCreationPage } from "../pages/wbs-creation.page";
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { browser } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const wbsCreationPage = new WBSCreationPage();
@@ -28,7 +29,8 @@ describe("WBS level name text input field allowed characters check", () => {
   });
 
   it("Test02 - WBS level name text input field should accept alphanumeric characters", async () => {
-    await wbsCreationPage.enterWBSLevelNameValue(0, jsonCommon.textInput.inputAlphanumeric);
+    await wbsCreationPage.enterWBSLevelNameValue(0, generateUniqueName(35, "alphanumeric"));
+    await console.log(wbsCreationPage.getWBSLevelNameValue(0));
     expect(await wbsCreationPage.isWBSLevelNameTextInputFieldBorderBottomBlue(0)).toBe(true);
   });
 

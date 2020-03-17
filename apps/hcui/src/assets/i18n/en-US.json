@@ -21,7 +21,7 @@
     "jobNameIsRequired": "Job name is required",
     "nameUsed": "This is in use. Enter a unique Estimate name.",
     "estimateID": "Estimate ID",
-    "idNumberJob": "ID number for job (optional)",
+    "idNumberJob": "ID number for job",
     "idUsed": "This is in use. Enter a unique Estimate ID.",
     "whatToCopy": "What to copy",
     "scheduleItems": "Schedule Items",
