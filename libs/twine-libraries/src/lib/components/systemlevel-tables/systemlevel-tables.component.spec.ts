@@ -23,7 +23,7 @@ import { DropdownItem } from '../../common/BaseDropdown';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { concatMap } from 'rxjs/operators';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 export const systemWbsesFacadeStub = <any>{
@@ -126,7 +126,9 @@ describe('SystemlevelTablesComponent', () => {
         TranslocoLocaleModule.init(),
         StoreModule.forRoot({})
       ],
-      providers: [{ provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, 
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }, 
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
       ]
     }).compileComponents();
