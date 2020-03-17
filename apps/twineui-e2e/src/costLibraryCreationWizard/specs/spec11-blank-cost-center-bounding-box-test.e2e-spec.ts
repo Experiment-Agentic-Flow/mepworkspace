@@ -28,7 +28,7 @@ describe("Blank cost center validation", () => {
   });
 
   it("Test02 - Verify the mandatory field error string", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await costLibraryCreationPage.clickCostCenterBoundingBox();
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCommon.errorString.requiredField);
   });
 

@@ -416,13 +416,17 @@ export class EstimateGridPage {
     }
   };
 
+  public async clickIntoATakeoffItemDescriptionField(indexNumber: number) {
+    await this.takeoffItemDescription.get(indexNumber).click();
+  };
+
   public async editItemDescriptionInTheTakeoffPane(indexNumber: number, name: string = generateUniqueName(4)) {
     try {
 
       let result = await this.takeoffItemDescription.get(indexNumber).isDisplayed();
 
       if (result === true) {
-        await this.takeoffItemDescription.get(indexNumber).click();
+        await this.clickIntoATakeoffItemDescriptionField(indexNumber);
         await this.clearItemDescriptionFieldTakeoffPane(indexNumber);
         await this.enterItemDescriptionForACLItemInTheTakeoffPane(name, indexNumber);
       }
@@ -466,7 +470,7 @@ export class EstimateGridPage {
 
   public async clearItemDescriptionFieldTakeoffPane(indexNumber: number) {
 
-    await this.takeoffItemDescription.get(indexNumber).click();
+    await this.clickIntoATakeoffItemDescriptionField(indexNumber);
 
     for (let i = 301; i > 0; i--) {
       await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
