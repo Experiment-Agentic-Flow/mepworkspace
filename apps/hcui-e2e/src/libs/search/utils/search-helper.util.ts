@@ -26,3 +26,14 @@ export async function addSystemAndNavigateToTakeOff(): Promise<void> {
   await systemsPage.clickBeginTakeoffButton();
   await takeoffPage.hasPageLoaded();
 }
+
+export async function addItemsToPicklist(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void> {
+  for(let i=0;i<pickListContent.length;i++){
+    await ticksheetPage.clickStartTakeoffButton();
+    await searchPage.openSearchWindowAfterSelectingPicklist(pickListContent[i]);
+    await searchPage.addItemToPicklist(itemsContent[i]);
+    await ticksheetPage.selectSize(itemSizeContent[i]);
+    await ticksheetPage.enterQuantity(itemQuanContent[i]);
+  }
+}
+
