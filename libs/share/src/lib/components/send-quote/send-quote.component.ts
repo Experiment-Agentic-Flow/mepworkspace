@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild }
 import { MantaEmailRequest } from '../../models/send-quote.model';
 import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-send-quote',
@@ -22,10 +23,10 @@ export class SendQuoteComponent implements OnInit {
 
   vendorList;
 
-  constructor() { }
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
-
+    this.translateTemplate();
   }
 
   cancelSendQuote(){
@@ -61,6 +62,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   startEditSubject() {
+    this.translateTemplate();
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
@@ -84,5 +86,36 @@ export class SendQuoteComponent implements OnInit {
   // https://github.com/angular/angular/issues/10423 (<-- link which helped)
   indexTracker(index: number, value: any) {
     return index;
+  }
+
+  translateTemplate() {
+    this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
+  }
+
+  nameChanged(event) {
+    this.translateTemplate();
+  }
+
+  emailChanged(event) {
+    this.translateTemplate();
+  }
+
+  // Complex fix for weird textarea enter issue. Shift-enter works, but isn't a good option for our users.
+  // Code below forcibly injects newline upon pressing enter. If you are able to resolve this, please feel free.
+  textAreaKeyUp(event) {
+    let keyEvent = event as KeyboardEvent;
+    if(keyEvent.keyCode == 13 && !keyEvent.shiftKey) {
+      let textArea = document.getElementById("send-quote-message") as HTMLInputElement;
+
+      let newText = "\n";
+      let start = textArea.selectionStart;
+      let end = textArea.selectionEnd;
+      let text = textArea.value;
+      let before = text.substring(0, start);
+      let after  = text.substring(end, text.length);
+      textArea.value = (before + newText + after);
+      textArea.selectionStart = textArea.selectionEnd = start + newText.length;
+      textArea.focus();
+    }    
   }
 }

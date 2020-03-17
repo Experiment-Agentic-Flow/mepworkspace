@@ -9,7 +9,7 @@ subject, enforcing unuiqueness w/directive-->
     </div>
     
     <div [hidden]="!editingSubject" class="send-quote-title-edit-holder">
-      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title"
+      <input id="send-quote-title-edit" required [(ngModel)]="sendQuoteModel.subject" name="send-quote-title" (focusin)="startEditSubject()"
         (focusout)="endEditSubject()" (keyup.enter)="endEditSubject()" type="text" #sendquotetitleedit="ngModel" [uniqueQuoteName]="sendquotetitleedit" />
       <div class="t-input-error-message" *ngIf="(sendquotetitleedit.invalid)">
         <div *ngIf="sendquotetitleedit.errors.required">
@@ -36,14 +36,14 @@ subject, enforcing unuiqueness w/directive-->
     <div class="estimator-info">
       <div class="field-label">Estimator Name</div>
       <input id="estimator-name" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromName" 
-        required maxlength="255" name="estimator-name" #estimatorname="ngModel" />
+        required maxlength="255" name="estimator-name" #estimatorname="ngModel" (ngModelChange)="nameChanged($event)"/>
       <div class="t-input-error-message" *ngIf="estimatorname.invalid && submitQuoteForm.submitted">
         Estimator name is required
       </div>
 
       <div class="field-label">Estimator Email</div>
       <input id="estimator-email" type="text" class="t-input" [(ngModel)]="sendQuoteModel.fromAddress"
-        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" />
+        required email maxlength="255" name="estimator-email" #estimatoremail="ngModel" (ngModelChange)="emailChanged($event)"/>
       <div class="t-input-error-message" *ngIf="estimatoremail.invalid && submitQuoteForm.submitted">
         <div *ngIf="estimatoremail.errors.required">
             Estimator email is required
@@ -109,9 +109,9 @@ subject, enforcing unuiqueness w/directive-->
       Removing these for now as we only have Excel implemented -->
     </div>
 
-    <div class="message-holder">
+    <div class="message-holder" *transloco="let t; read: 'summary'">
       <div class="field-label">Message</div>
-      <textarea placeholder="Type your message here" id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent"></textarea>
+      <textarea id="send-quote-message" name="send-quote-message" [(ngModel)]="sendQuoteModel.htmlContent" (keyup)="textAreaKeyUp($event)"></textarea>
     </div>
 
     <!-- <div class="additional-attachments">
