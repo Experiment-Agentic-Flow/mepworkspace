@@ -6,7 +6,7 @@ import { browser, protractor } from 'protractor';
 import { AppPage } from '../support/app.po';
 import { BrowserWaitHelper } from '../utils/browserWaitHelper.utils';
 
-fdescribe('Product Selector - valve category', () => {
+describe('Product Selector - valve category', () => {
   let page: AppPage;
   let index = 0;
   const noValvesFound = 'No valves found';
@@ -395,7 +395,7 @@ fdescribe('Product Selector - valve category', () => {
   });
 });
 
-fdescribe('Product Selector - pump category', () => {
+describe('Product Selector - pump category', () => {
   let page: AppPage;
   const sleepTime = 500;
   const searchPumps = 'Search pumps';
