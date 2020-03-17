@@ -47,7 +47,7 @@ export function estimatesReducer(
         state = {
           ...state,
           estimatesNavigationList: {
-            ...state.estimatesNavigationList, 
+            ...state.estimatesNavigationList,
             [state.selectedId]: action.payload.routerState.url
           }
         }
@@ -57,7 +57,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false,
+        loaded: false
       };
       break;
     };
@@ -151,7 +151,7 @@ export function estimatesReducer(
       };
       break;
     };
-    
+
     case EstimatesActionTypes.EstimateEdited: {
       const targetEstimateIndex = state.estimateList.findIndex(x => x.id === action.payload.id);
       const estimate = state.estimateList[targetEstimateIndex];
@@ -204,6 +204,19 @@ export function estimatesReducer(
       state.estimateList.splice(index, 1, action.payload);
       break;
     };
+
+    case EstimatesActionTypes.ReloadEstimate: {
+      const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
+      state = {
+        ...state,
+        estimateList: [
+          ...state.estimateList.slice(0, index),
+          Object.assign({}, action.estimate),
+          ...state.estimateList.slice(index + 1)
+        ]
+      };
+      break;
+    }
   }
   return state;
 }
