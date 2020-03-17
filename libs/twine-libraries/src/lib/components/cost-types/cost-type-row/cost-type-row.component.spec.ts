@@ -20,7 +20,7 @@ import { EditingCostTypeRow } from './editing-cost-type-row';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostTypeDto } from 'apps/twineui/src/app/dto/costtype';
 import { CostTypeTemplates } from './cost-type-templates';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeRowComponent', () => {
@@ -70,9 +70,11 @@ describe('CostTypeRowComponent', () => {
         CostTypeTableComponent
       ],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule, TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
-      { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
-      { provide: CosttypeService, useFactory: () => costTypeServiceStub }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: Store }, { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
+        { provide: TwinePersistConfigService, useValue: { costLibraryURI: "http://localhost:49792/costtypes" } },
+        { provide: CosttypeService, useFactory: () => costTypeServiceStub }]
     }).compileComponents();
   }));
 

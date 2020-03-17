@@ -17,10 +17,11 @@
     <div *transloco="let t; read:'estimates'">
       <dxi-item dataField="estimateid" cssClass="form-row" [label]="{text: t('estimateID')}"
         [editorOptions]="{ placeholder: t('idNumberJob') }">
+        <!-- It is required only for UK. It doesn't work with [isRequired] property -->
+        <dxi-validation-rule *ngIf="isUkLicense" type="required" message="{{'estimates.estimateIdRequired' | transloco}}"></dxi-validation-rule>
         <dxi-validation-rule type="custom" [validationCallback]="validateCallBackEstimateIdNotTaken"
-          message="{{t('idUsed')}}">
-        </dxi-validation-rule>
-      </dxi-item>
+          message="{{t('idUsed')}}"></dxi-validation-rule>
+    </dxi-item>
 
       <dxi-item dataField="estimatorName" cssClass="form-row" [editorOptions]="{ readOnly: true }"
         [label]="{text: t('estimatorName')}">
