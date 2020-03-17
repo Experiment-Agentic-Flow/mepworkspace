@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
-import { MantaEmailRequest } from '../../models/send-quote.model';
+import { MantaEmailRequest, AttachedFile } from '../../models/send-quote.model';
 import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
 
@@ -25,7 +25,7 @@ export class SendQuoteComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-
+    console.log("Initiating send quote");
   }
 
   cancelSendQuote(){
@@ -84,5 +84,53 @@ export class SendQuoteComponent implements OnInit {
   // https://github.com/angular/angular/issues/10423 (<-- link which helped)
   indexTracker(index: number, value: any) {
     return index;
+  }
+
+  uploadedFilesChange(event) {
+    var eventFiles: File[] = event.srcElement.files;
+    for(var i = 0; i < eventFiles.length; i++){
+      this.processFileForModel(eventFiles[i]);
+    }
+  }
+
+  async processFileForModel(file: File) {
+    // Check if file already exists, if not add it
+    var exists = false;
+    for(var i = 0; i < this.sendQuoteModel.attachments.length; i++) {
+      if(this.sendQuoteModel.attachments[i].fileName == file.name) {
+        exists = true;
+        i = this.sendQuoteModel.attachments.length;
+      }
+    }
+
+    if(exists) {
+      console.log("Duplicate file '" + file.name + "' already attached to quote request");
+      return; // Maybe add some sort of message?
+    }
+    else {
+      this.convertToBase64String(file).then(result => {
+        this.sendQuoteModel.attachments.push({
+          fileName: file.name,
+          fileData: <string>result }
+          );
+      });
+    }
+  }
+
+  deleteAttachment(fileIndex: number) {
+    this.sendQuoteModel.attachments.splice(fileIndex, 1)
+  }
+
+  convertToBase64String(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file); // This converts to base64 string (with some extra stuff in front)
+      reader.onload = () => {
+        let stringResult = (<string>reader.result);
+        stringResult = stringResult.substring(stringResult.indexOf(',') + 1); // Strips out preceding info in base64 string
+        resolve(stringResult);
+      }
+      reader.onerror = error => reject(error);
+    });
   }
 }
