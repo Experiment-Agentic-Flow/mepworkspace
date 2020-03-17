@@ -7,7 +7,7 @@ import { Guid } from 'guid-typescript';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
 import { CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 import { CosttypeSettingsDto } from 'libs/twine-persist/src/lib/costtypesettings/models/costtypesettings';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 export const costTypeHeaderConsts = {
   maxLengths: {

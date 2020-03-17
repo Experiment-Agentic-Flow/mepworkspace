@@ -6,23 +6,20 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
-import { TestHelper } from '../../../test/TestHelper';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
-import { CostTypeVM as CostType, CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
+import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
 import { TwineCommonModule } from '../../common/twine-common.module';
 import { SnackbarService } from '../../common/snackbar/SnackbarService';
 import {
-  NonCostTypesDeletedPipe,
   EditingCostTypeRow
 } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
-import { SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeTableComponent', () => {
@@ -165,8 +162,8 @@ describe('CostTypeTableComponent', () => {
       clearDeletedCostType() {},
       clearRestoredCostType() {},
       clearCostType() {},
-      deleteCostType: (id: string) => {},
-      duplicateCostType: (costType: CostTypeDto) => {},
+      deleteCostType: () => {},
+      duplicateCostType: () => {},
       restoreCostType: () => {},
       clearDuplicatedCostType: () => {},
       clearCreatedCostType: () => {}
@@ -178,7 +175,7 @@ describe('CostTypeTableComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [CostTypeTableComponent, CostTypeRowComponent, NonCostTypesDeletedPipe],
+      declarations: [CostTypeTableComponent, CostTypeRowComponent],
       imports: [
         TwineCommonModule,
         RouterTestingModule,
@@ -190,6 +187,7 @@ describe('CostTypeTableComponent', () => {
         StoreModule.forRoot({})
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },

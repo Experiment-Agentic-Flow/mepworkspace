@@ -10,7 +10,7 @@ import { CostLibraryCreationComponentConsts, CostLibraryNameValidator } from "..
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { FocusHelper } from '../../../utils/focus-helper/focus-helper';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseModalData } from "../../../common/modals/bs-base-modal"
 import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
 import { BsConfirmModalComponent, ConfirmModalData } from "../../../common/modals/bs-confirm-modal.component"

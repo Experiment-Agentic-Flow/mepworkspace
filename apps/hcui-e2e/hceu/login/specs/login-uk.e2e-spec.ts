@@ -10,6 +10,8 @@ import { UserSettingsPage } from '../../../src/libs/authenticate/pages/user-sett
 import { HoneycombIndexPage } from '../../../src/app/pages/honeycomb-index.page';
 import { CreateEstimatePopUpPage,EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const estimatesPage = new EstimatesPage();
@@ -20,6 +22,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const userSettingsPage = new UserSettingsPage();
   const honeycombIndexPage = new HoneycombIndexPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   
   beforeAll(async (done) => {
     await login();
@@ -49,7 +52,6 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
     await searchPage.cancelButton.click();
-    await deleteEstimate(estimateName);
   }); 
 
   it('Test05 Ensure Contract Management Link is available for UK user', async () => {
@@ -57,10 +59,42 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     expect(await userSettingsPage.isContractManagementDisplayed()).toBe(true);
   });
 
-  it('Test06 Ensure Contract Management Link takes us to respective URL', async () => {
+  it('Test06 Ensure TruEst Logo and browser title are removed in EULA page', async () => {
+    await navigateToEULAPage();
+    expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
+    expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
+  });
+
+  it('Test07 Ensure TruEst Logo and browser title are removed in Customer page', async () => {
+    await navigateToCustomerPage();
+    expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
+    expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
+  });
+
+  it('Test08 Ensure TruEst Logo and browser title are removed in Region page', async () => {
+    await navigateToRegionPage();
+    expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
+    expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
+  });
+
+  it('Test09 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {
+    await navigateToEstimatesPage();
+    expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(true);
+    expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("TruEst");
+  });
+
+  it('Test10 Ensure Contract Management Link takes us to respective URL', async () => {
     await honeycombIndexPage.clickUserSettingsButton();
     await userSettingsPage.clickContractManagementLink();
     expect(await userSettingsPage.verifyContractManagementLink()).toBe(true);
+  });
+
+  afterAll(async (done) => {
+    await browser.refresh();
+    await logout();
+    await login();
+    await deleteEstimate(estimateName);
+    done();
   });
 
 }); 
