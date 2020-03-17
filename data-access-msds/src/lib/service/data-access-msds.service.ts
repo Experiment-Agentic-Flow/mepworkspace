@@ -13,7 +13,7 @@ import { EType } from '../enums/eType';
 import { Value } from '../set-extend/value.entity';
 import { UserConfig } from '@contentselectorworkspacenew/shared/utils/user-config';
 import '@contentselectorworkspacenew/shared/set-extend';
-import * as attributes from '../service/msds.attributes';
+import * as msdsAttributes from '../service/msds.attributes';
 
 @Injectable({
   providedIn: 'root'
@@ -109,8 +109,8 @@ export class DataAccessMsdsService {
     }
 
     queryResult.forEach(entry => {
-      const d1SortingValue = entry[attributes.d1];
-      const d1Value = entry[attributes.d1Description];
+      const d1SortingValue = entry[msdsAttributes.d1];
+      const d1Value = entry[msdsAttributes.d1Description];
       if (d1SortingValue && d1Value) {
         const element: Value = {
           sortingValue: d1SortingValue,
@@ -119,8 +119,8 @@ export class DataAccessMsdsService {
           disabled: false,
           dictionary: [
             {
-              category: entry[attributes.category],
-              manufacturer: entry[attributes.manufacturerItemData]
+              category: entry[msdsAttributes.category],
+              manufacturer: entry[msdsAttributes.manufacturerItemData]
             }
           ]
         };
@@ -183,7 +183,7 @@ export class DataAccessMsdsService {
         const manufacturers = resultColection.manufacturers.filter(
           (manufacturer: { id: string }) =>
             resultColection.sheets
-              .map(item => item[attributes.manufacturerItemData])
+              .map(item => item[msdsAttributes.manufacturerItemData])
               .includes(manufacturer.id)
         );
 
@@ -195,11 +195,11 @@ export class DataAccessMsdsService {
           );
           resultColection.sheets.forEach(sheet => {
             if (
-              manufacturer.id === sheet[attributes.manufacturerItemData] &&
-              sheet[attributes.mepInformationCategory]
+              manufacturer.id === sheet[msdsAttributes.manufacturerItemData] &&
+              sheet[msdsAttributes.mepInformationCategory]
             ) {
               manufacturer.categories.add(
-                sheet[attributes.mepInformationCategory]
+                sheet[msdsAttributes.mepInformationCategory]
               );
             }
           });
@@ -224,15 +224,15 @@ export class DataAccessMsdsService {
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(
         entry,
-        attributes.attributeSetsItemData
+        msdsAttributes.attributeSetsItemData
       );
       if (itemData !== this.noPropValue) {
         const element: ProductLine = {
-          id: this.getJsonProperty(entry, attributes.id),
-          name: this.getJsonProperty(itemData, attributes.name),
+          id: this.getJsonProperty(entry, msdsAttributes.id),
+          name: this.getJsonProperty(itemData, msdsAttributes.name),
           manufacturerId: this.getJsonProperty(
             itemData,
-            attributes.manufacturer
+            msdsAttributes.manufacturer
           )
         };
         if (
@@ -260,12 +260,12 @@ export class DataAccessMsdsService {
     for (const entry of queryResult) {
       const itemData = this.getJsonProperty(
         entry,
-        attributes.attributeSetsItemData
+        msdsAttributes.attributeSetsItemData
       );
       if (itemData !== this.noPropValue) {
         const element: Manufacturer = {
-          id: this.getJsonProperty(entry, attributes.id),
-          name: this.getJsonProperty(itemData, attributes.name),
+          id: this.getJsonProperty(entry, msdsAttributes.id),
+          name: this.getJsonProperty(itemData, msdsAttributes.name),
           productLineList: [],
           disabled: false,
           categories: new Set<string>()
@@ -375,20 +375,23 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `${attributes.d1DescriptionUpperCase}="${diameter}"&&`;
+      filters += `${msdsAttributes.d1DescriptionUpperCase}="${diameter}"&&`;
     }
 
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      attributes.manufacturerItemData
+      msdsAttributes.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(categories, attributes.category);
+    const categoriesUrl = this.setUrlAttribute(
+      categories,
+      msdsAttributes.category
+    );
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
@@ -467,13 +470,13 @@ export class DataAccessMsdsService {
       'ItemsOnPage=' +
       this.maxStep +
       '&Fields=' +
-      attributes.d1 +
+      msdsAttributes.d1 +
       ',' +
-      attributes.d1Description +
+      msdsAttributes.d1Description +
       ',' +
-      attributes.category +
+      msdsAttributes.category +
       ',' +
-      attributes.manufacturerItemData +
+      msdsAttributes.manufacturerItemData +
       ',' +
       'item.data.productLine&Filters=';
 
@@ -482,14 +485,17 @@ export class DataAccessMsdsService {
     // set manufacturer filter
     const manufacturersUrl = this.setUrlAttribute(
       manufacturers,
-      attributes.manufacturerItemData
+      msdsAttributes.manufacturerItemData
     );
     if (manufacturersUrl) {
       filters += `${manufacturersUrl}&&`;
     }
 
     // set categories filter
-    const categoriesUrl = this.setUrlAttribute(categories, attributes.category);
+    const categoriesUrl = this.setUrlAttribute(
+      categories,
+      msdsAttributes.category
+    );
     if (categoriesUrl) {
       filters += `${categoriesUrl}`;
     }
