@@ -3,6 +3,7 @@ import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -24,8 +25,8 @@ describe("Max length check upon editing a cost center chip", () => {
 
   it("Test01 - Upon editing cost center field must be no more than 30 characters long", async () => {
     await costLibraryCreationPage.doubleClickCostCenterChip(0);
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-    browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input31Characters);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.CONTROL, protractor.Key.SHIFT, protractor.Key.ARROW_LEFT), protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(31));
     expect(await costLibraryCreationPage.isCCEditBarRedInColor()).toBe(true);
   });
 
@@ -38,14 +39,14 @@ describe("Max length check upon editing a cost center chip", () => {
   });
 
   it("Test04 - Keystroke should be stopped upon reaching the max length plus one while editing a cost center", async () => {
-    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.CONTROL, "a", protractor.Key.BACK_SPACE);
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.input200Characters);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.CONTROL, protractor.Key.SHIFT, protractor.Key.ARROW_LEFT), protractor.Key.BACK_SPACE);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(200));
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOneInCCEditBar()).toBe(true);
   });
 
   it("Test05 - While editing a cost center chip, max length error message has to disappear on clearing the 31st character", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
+    expect(await costLibraryCreationPage.isCCEditBarBlueInColor()).toBe(true);
   });
 
   it("Test06 - Ensure that the create button is enabled once the user rectifies the max length error upon editing a chip", async () => {
