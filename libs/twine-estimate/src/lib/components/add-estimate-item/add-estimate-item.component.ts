@@ -84,10 +84,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
           this.flatWbses = [];
           let parentWbsIds: string[] = [];
-          this.wbsHierarchies
+          let wbsHierarchies = this.wbsHierarchies
             .filter(t => t.wbses != null && t.wbses.length > 0)
-            .sort((a, b) => b.order - a.order)
-            .forEach(t => {
+            .sort((a, b) => b.order - a.order);
+
+          if (wbsHierarchies[0].id === this.leafWbsHierarchyId) {
+            wbsHierarchies.forEach(t => {
               let t_wbses = t.wbses;
 
               if (parentWbsIds && parentWbsIds.length > 0) {
@@ -103,6 +105,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
                 }
               });
             });
+          }
+
           if (this.flatWbses.length > 0) {
             this.wbses = this.formWbses(this.flatWbses);
           } else {
