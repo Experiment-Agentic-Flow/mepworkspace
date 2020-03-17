@@ -21,8 +21,11 @@ import * as util from '@contentselectorworkspacenew/es/util';
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import {
   Property,
-  DataAccessMsdsService
+  DataAccessMsdsService,
+  id,
+  attributeSetsCatalogData
 } from '@contentselectorworkspacenew/shared/data-access-msds';
+
 import { ErrorHandlerService } from '@contentselectorworkspacenew/shared/error';
 
 @Component({
@@ -495,10 +498,11 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       );
     }
     for (const dataList of this.dataLists) {
-      const catalogArticle =
-        dataList[util.readAttributeSets][util.readCatalogArticle][
-          util.readData
-        ];
+      const catalogArticle = this.service.getJsonProperty(
+        dataList,
+        attributeSetsCatalogData
+      );
+
       const validDataList = this.validateDataListForUnselectedColumns(
         catalogArticle
       );
@@ -538,10 +542,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       for (const selectedProperty of this.selectedProperties) {
         this.disableSelectedProperties(selectedProperty);
         for (const dataList of this.dataLists) {
-          const catalogArticle =
-            dataList[util.readAttributeSets][util.readCatalogArticle][
-              util.readData
-            ];
+          const catalogArticle = this.service.getJsonProperty(
+            dataList,
+            attributeSetsCatalogData
+          );
           const validDataList = this.validateDataListForSelectedColumns(
             catalogArticle,
             selectedProperty
@@ -661,10 +665,10 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
   ): string {
     let validTrimbleId = util.emptyString;
     for (const dataList of this.dataLists) {
-      const catalogArticle =
-        dataList[util.readAttributeSets][util.readCatalogArticle][
-          util.readData
-        ];
+      const catalogArticle = this.service.getJsonProperty(
+        dataList,
+        attributeSetsCatalogData
+      );
 
       const validDataList = this.validateDataListForTrimbleId(
         catalogArticle,
@@ -672,10 +676,7 @@ export class PropertiesTableComponent implements OnInit, AfterViewInit {
       );
 
       if (validDataList) {
-        const foundTrimbleId = this.service.getJsonProperty(
-          dataList,
-          util.readId
-        );
+        const foundTrimbleId = this.service.getJsonProperty(dataList, id);
         validTrimbleId =
           foundTrimbleId !== util.noPropValue
             ? foundTrimbleId
