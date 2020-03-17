@@ -57,7 +57,7 @@
                             [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
                             href="javascript:void(0)" (click)="itemClicked(item,$event)"
                             (keyup)="onTabSelectItem($event, item)" (keypress)="onKeyPress($event)"
-                            style="height: 100% !important">
+                            style="height: 100% !important; color: #363545 !important;">
                             <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
                                 <i [ngClass]="'ticons ticons-' + item.icon"></i>
                             </div>{{item.text}} <span *ngIf="item?.childList?.length > 0">:</span>
