@@ -3,6 +3,7 @@ import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitU
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 
 export class SecondaryNavigationPage {
+    truestLogo = browser.element(by.id("logo"));
     estimateLink = browser.element(by.id('btnBackEstimates'));
     drawingsLink = browser.element(by.css('[data-test="drawings-link"]'));
     systemsLink = browser.element(by.css('[data-test="systems-link"]'));
@@ -13,6 +14,18 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     estimateSetUpLink = browser.element(by.id('Estimate Setup'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
+
+    async isTruEstLogoDisplayed(): Promise<boolean> {
+        return await this.truestLogo.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async getBrowserTitle(): Promise<string> {
+        return await browser.getTitle();
+    }
 
     async isEstimateSetUpLinkDisplayed(): Promise<boolean> {
         return await this.estimateSetUpLink.isDisplayed().then(() => {
