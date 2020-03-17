@@ -19,7 +19,7 @@ import { UnitTypeVM } from 'apps/twineui/src/app/viewModel/unittype';
 import { UnitSystemVM } from 'apps/twineui/src/app/viewModel/unitsystem';
 import { TextInputComponent } from '../../common/textinput/TextInputComponent';
 import { ChangeDetectorRef } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('UnitComponent', () => {
@@ -176,7 +176,9 @@ describe('UnitComponent', () => {
         StoreModule.forRoot({})
       ],
       declarations: [UnitComponent, UnitRowContainerComponent, UnitRowExpandedComponent],
-      providers: [SnackbarService, { provide: Store },
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        SnackbarService, { provide: Store },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnittypesFacade, useFactory: () => unitTypesFacadeStub },
         { provide: UnitsystemsFacade, useFactory: () => unitSystemsFacadeStub }]
