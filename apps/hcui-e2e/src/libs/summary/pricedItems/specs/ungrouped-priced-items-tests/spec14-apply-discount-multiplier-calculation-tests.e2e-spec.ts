@@ -180,7 +180,7 @@ describe('Spec14 - Ungrouped Priced Items - Apply discount multiplier calculatio
     it('Test06 ensure that when bulk update discount multiplier is not applied to 0 priced items and total price is not changed and discount multiplier is blank', async () => {
         await pricedItemsPage.selectRows(3);
         await pricedItemsPage.applyDiscountMultiplierButton.click();
-        await pricedItemsPage.enterNewDiscountMultiplier('11.00');
+        await pricedItemsPage.enterNewDiscountMultiplier(11.00);
         await pricedItemsPage.changeMultiplierButton.click();
 
         const rolledUpQuantityForRow4 = dataArray[4].quantity + dataArray[5].quantity;
