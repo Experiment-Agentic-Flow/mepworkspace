@@ -15,11 +15,11 @@ import { EditingWbsRow, WbsVM } from 'apps/twineui/src/app/viewModel/wbs';
 import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { WbsTypeDto } from 'libs/twine-persist/src/lib/wbses/models/wbstype.model';
-import { DropDown } from 'wijmo/wijmo.input';
-import { Key } from 'wijmo/wijmo';
+import { DropDown } from '@grapecity/wijmo.input';
+import { Key } from '@grapecity/wijmo';
 import { MoreKeys } from '../../../common/MoreMenuComponent';
 import { CostLibraryItemService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibraryitem.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('WbsItemsRowComponent', () => {
@@ -66,6 +66,7 @@ describe('WbsItemsRowComponent', () => {
         WbsSettingsLevelComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store },
         { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: WbsService },

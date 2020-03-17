@@ -3,7 +3,7 @@ import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +15,11 @@ export class EstimateService {
   }
   
   get(): Observable<EstimateDto[]> {
-    return this.client.get<EstimateDto[]>(this.apiUri + 'list', { headers: this.getHeaders });
+    return this.client.get<EstimateDto[]>(`${this.apiUri}list`, { headers: this.getHeaders });
   }
 
   getById(id: string): Observable<EstimateDto> {
-    return this.client.get<EstimateDto>(this.apiUri + id, { headers: this.getHeaders });
+    return this.client.get<EstimateDto>(`${this.apiUri}${id}`, { headers: this.getHeaders });
   }
 
   add(value: CreateEstimateDto): Observable<EstimateDto> {
@@ -27,7 +27,7 @@ export class EstimateService {
   }
 
   delete(id: string): Observable<boolean> {
-    return this.client.delete<boolean>(this.apiUri + id, { headers: this.getHeaders });
+    return this.client.delete<boolean>(`${this.apiUri}${id}`, { headers: this.getHeaders });
   }
 
   // EstimateProcessor uses add for update!

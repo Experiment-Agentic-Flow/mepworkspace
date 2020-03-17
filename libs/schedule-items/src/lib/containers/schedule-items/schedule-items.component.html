@@ -24,4 +24,9 @@
   <button *ngIf="(showExportOption$ | async)" type="button" class="btn btn-export" (click)="exportToExcel()" id="export-button" data-test="export-button">
     {{ t('exportScheduleItems') }}
   </button>
+  <div class="next-button">
+    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default"
+      class="btn float-right" id="btnNextSystems">
+    </dx-button>
+  </div>
 </div>

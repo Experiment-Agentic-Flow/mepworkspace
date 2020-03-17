@@ -17,7 +17,6 @@ import { Title } from '@angular/platform-browser';
 })
 export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
-  isLogoHidden = false;
   itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
@@ -38,23 +37,21 @@ export class AppComponent implements OnInit, OnDestroy {
   ) {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd),
-      map(() => this.activatedRoute),
-      map((route: any) => {
-        while(route.firstChild) {
-           route = route.firstChild;
-        }
-        return route;
-      }),
-      mergeMap((route) => route.data))
-      .subscribe((event:any) => {
-        this.showVerticalMenu = false;
-        if(event && event.title) {
-          this.isLogoHidden = true;
-          this.titleService.setTitle(event['title']);
-          } else {
-            this.titleService.setTitle("TruEst");
-            this.isLogoHidden = false;
+        map(() => this.activatedRoute),
+        map((route: any) => {
+          while (route.firstChild) {
+            route = route.firstChild;
           }
+          return route;
+        }),
+        mergeMap((route) => route.data))
+      .subscribe((event: any) => {
+        this.showVerticalMenu = false;
+        if (event && event.title) {
+          this.titleService.setTitle(event['title']);
+        } else {
+          this.titleService.setTitle("TruEst");
+        }
         this.setTheIconTab();
       });
 
@@ -113,7 +110,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu =  this.isMenuHidden(route);
+    this.hideMenu = this.isMenuHidden(route);
     this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
@@ -131,16 +128,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  isMenuHidden(route: string){
-    //show menu only on takeoff and ticksheet pages
+  isMenuHidden(route: string) {
+    // Show menu only on takeoff and ticksheet pages
     return !(route === '/takeoff' || route === '/ticksheet');
   }
 
   setTheIconTab() {
-    if(this.isLogoHidden) {
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
-    } else {
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
-    }
+    this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
   }
 }
