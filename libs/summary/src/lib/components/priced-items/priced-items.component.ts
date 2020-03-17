@@ -147,7 +147,12 @@ export class PricedItemsComponent implements OnDestroy {
 
     this.pickedGroups$.pipe(takeWhile(() => this.alive)).subscribe(columns => {
       if (!this.dataGrid || !this.dataGrid.instance) { return; }
-
+      if(columns[0] === "sendQuoteModelSubject"){
+        this.applyMissingQuoteRequestFilter(); 
+      }
+      else { 
+        this.clearFilter();//remove the suppress of non quote request records
+      }
       this.dataGrid.instance.clearGrouping();
 
       for (let i = 0; i < columns.length; i++) {
@@ -492,6 +497,13 @@ export class PricedItemsComponent implements OnDestroy {
       ['!', ['netPrice', '>', 0]],
       'or',
       ['!', ['laborHours', '>', 0]]
+    ];
+    this.dataGrid.instance.filter(this.currentFilter);
+  }
+
+  applyMissingQuoteRequestFilter() {
+    this.currentFilter = [
+      ['!', ['sendQuoteModelSubject', '=', null]] 
     ];
     this.dataGrid.instance.filter(this.currentFilter);
   }

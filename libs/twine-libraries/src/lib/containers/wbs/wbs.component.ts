@@ -6,6 +6,7 @@ import { WbsSettingsVM, WbsSettingsComponent } from '../../components/wbses/wbs-
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
+import { SnackbarService } from '../../common/snackbar/SnackbarService';
 
 @Component({
   selector: 'hcworkspace-wbs',
@@ -28,7 +29,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   @ViewChild('settingsPanel', { static: false }) settingsPanel: SidePanelComponent;
   @ViewChild('wbsSettingsPanel', { static: false }) wbsSettingsPanel: WbsSettingsComponent;
 
-  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService) {}
+  constructor(private systemWbsesFacade: SystemwbsesFacade, private translation: TranslocoService, private readonly _snackbarService: SnackbarService) {}
 
   ngOnInit() {
     EditingWbsRow.errorId = '';
@@ -84,6 +85,7 @@ export class WbsComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe.next();
     this.unsubscribe.complete();
+    this._snackbarService.clearEntry();
   }
 
   get hasWbsError(): boolean {
