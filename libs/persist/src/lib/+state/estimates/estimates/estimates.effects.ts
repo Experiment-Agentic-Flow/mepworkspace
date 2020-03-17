@@ -194,7 +194,7 @@ export class EstimatesEffects {
       return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
         map(result => {
           const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
-          if (result) {
+          if (result === true) {
             this.toastService.success('The estimate has been successfully transferred');
             estimate.status = 'Won';
             return new EditEstimate(estimate);
