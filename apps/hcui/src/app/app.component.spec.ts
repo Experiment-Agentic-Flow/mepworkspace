@@ -161,52 +161,56 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should set "Trimble" title and icon when route url is /region', async done => {
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /region', async done => {
     const router: Router = TestBed.get(Router);
     const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
     const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     router.navigate(['/region']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
       done();
     });
   });
 
-  it('should set "Trimble" title and icon when route url is /eula', async done => {
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /eula', async done => {
     const router: Router = TestBed.get(Router);
     const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
     const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     router.navigate(['/eula']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
       done();
     });
   });
 
-  it('should set "Trimble" title and icon when route url is /customers', async done => {
+  it('should set isLogoHidden true, "Trimble" title and icon when route url is /customers', async done => {
     const router: Router = TestBed.get(Router);
     const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
     const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     router.navigate(['/customers']).then(() => {
+      expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
       done();
     });
   });
 
-  it('should set "TruEst" title and icon when route url is not /region, /eula or /customers', async done => {
+  it('should set isLogoHidden false, "TruEst" title and icon when route url is not /region, /eula or /customers', async done => {
     const router: Router = TestBed.get(Router);
     const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
     const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     router.navigate(['/takeoff']).then(() => {
+      expect(subject.isLogoHidden).toBe(false);
       expect(titleServiceSpy).toHaveBeenCalledWith('TruEst');
       expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
       done();
