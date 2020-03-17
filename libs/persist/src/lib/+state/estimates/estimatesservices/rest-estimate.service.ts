@@ -14,6 +14,7 @@ import { Estimate, DuplicateEstimateViewModel, PersistConfig, DrawingView, Uniqu
 
 export class RestEstimateService {
   private useV2: boolean = this.env.useTakeoffV2;
+  private isUkLicense: boolean;
 
   constructor(@Inject(PersistConfigService) private env: PersistConfig, private httpClient: HttpClient,
     private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
@@ -69,11 +70,15 @@ export class RestEstimateService {
     );
   }
 
-  getUniqueTakeoff(estimateId: string): Observable<UniqueTakeoffs[]> {
-    if(this.useV2) {
-      return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
-    } else {
-      return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+  getUniqueTakeoffForUkEstimate(estimateId: string): Observable<UniqueTakeoffs[]> {
+    this.licenseFacade.isUkLicenseFlag$.pipe(take(1)).subscribe(result => this.isUkLicense = result);
+
+    if(this.isUkLicense) {
+      if(this.useV2) {
+        return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffV2_URI + '/takeoff/getuniquetakeoff/' + estimateId);
+      } else {
+        return this.httpClient.get<UniqueTakeoffs[]>(this.env.takeoffURI + '/takeoff/getuniquetakeoff/' + estimateId);
+      }
     }
   }
 }

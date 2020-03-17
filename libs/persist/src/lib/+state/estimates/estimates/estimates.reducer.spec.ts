@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, AddNewTakeoffItemToState } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, NewTakeoffItemAdded } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -214,14 +214,14 @@ describe('Estimates Reducer', () => {
     ]));
   });
 
-  it('should add new item in takeoffList on AddNewTakeoffItemToState', () => {
+  it('should add new item in takeoffList on NewTakeoffItemAdded', () => {
     const state = {
       takeoffList: [
         { fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }
       ]
     };
 
-    const result = estimatesReducer(<any>state, new AddNewTakeoffItemToState(<UniqueTakeoffs>{
+    const result = estimatesReducer(<any>state, new NewTakeoffItemAdded(<UniqueTakeoffs>{
          fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
     }));
 

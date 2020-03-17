@@ -37,7 +37,8 @@ export enum EstimatesActionTypes {
   ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
   LoadTakeoffList = "[Estimates] Load Takeoff List",
   TakeoffListLoaded = "[Estimates] TakeoffList Loaded",
-  AddNewTakeoffItemToState = "[Estimates] Add New Item To State"
+  AddNewTakeoffItem = "[Estimates] Add New Item",
+  NewTakeoffItemAdded = "[Estimates] New Takeoff Item Added"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -68,8 +69,8 @@ export class TakeoffListLoaded implements Action {
   constructor(public takeoffList: UniqueTakeoffs[]) { }
 }
 
-export class AddNewTakeoffItemToState implements Action {
-  readonly type = EstimatesActionTypes.AddNewTakeoffItemToState;
+export class AddNewTakeoffItem implements Action {
+  readonly type = EstimatesActionTypes.AddNewTakeoffItem;
   constructor(public takeoffItem: UniqueTakeoffs) { }
 }
 
@@ -195,6 +196,11 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
+export class NewTakeoffItemAdded implements Action {
+  readonly type = EstimatesActionTypes.NewTakeoffItemAdded;
+  constructor(public takeoffItem: UniqueTakeoffs) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -225,7 +231,8 @@ export type EstimatesAction =
   | ThumbNailsLoaded
   | LoadTakeoffList
   | TakeoffListLoaded
-  | AddNewTakeoffItemToState
+  | AddNewTakeoffItem
+  | NewTakeoffItemAdded
   ;
 
 export const fromEstimatesActions = {
@@ -257,5 +264,6 @@ export const fromEstimatesActions = {
   ThumbNailsLoaded,
   LoadTakeoffList,
   TakeoffListLoaded,
-  AddNewTakeoffItemToState
+  AddNewTakeoffItem,
+  NewTakeoffItemAdded
 };

@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadTakeoffList, AddNewTakeoffItemToState } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadTakeoffList, AddNewTakeoffItem } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -307,7 +307,7 @@ describe('EstimatesFacade', () => {
       expect(action).toEqual(jasmine.any(LoadTakeoffList));
     });
 
-    it('addNewItemToState should dispatch a AddNewItemToState action', () => {
+    it('addNewItem should dispatch a AddNewItemToState action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       const newItem: UniqueTakeoffs = {
         fittingEntryId: '123',
@@ -315,10 +315,10 @@ describe('EstimatesFacade', () => {
         unitLabor: 1
       };
 
-      facade.addNewTakeoffItemToState(newItem);
+      facade.addNewTakeoffItem(newItem);
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(AddNewTakeoffItemToState));
+      expect(action).toEqual(jasmine.any(AddNewTakeoffItem));
     });
   });
 });

@@ -195,13 +195,6 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       })
     );
 
-    this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
-      result => {
-        this.estimateId = result;
-        this.estimatesService.loadTakeoffList(this.estimateId);
-      }
-    );
-
     //devnote: fetch the autoAssignedSize which sees if size on previous row
     //exists in the new item's array
     this.picklistFacade.autoAssignedSize$
@@ -289,11 +282,13 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         });
 
         //get new takeoff item added and map to UniqueTakeoffs for saving into state
-        this.estimatesService.addNewTakeoffItemToState(<UniqueTakeoffs>{
-          fittingEntryId: result.tsiItemCode,
-          unitPrice: result.price,
-          unitLabor: result.labor
-        });
+        if(this.isUKLicense) {
+          this.estimatesService.addNewTakeoffItem(<UniqueTakeoffs>{
+            fittingEntryId: result.tsiItemCode,
+            unitPrice: result.price,
+            unitLabor: result.labor
+          });
+        }
       }
     });
 
@@ -320,6 +315,15 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
           this.picklistFacade.selectTakeoffItem(this.currentTarget);
         }
       });
+
+      if(this.isUKLicense) {
+        this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
+          result => {
+            this.estimateId = result;
+            this.estimatesService.loadTakeoffList(this.estimateId);
+          }
+        );
+      }
   }
 
   bindHotkeys() {
@@ -1093,14 +1097,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
     this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
       if(result != null) {
-        let isExistingTakeoff: boolean = this.isExistingTakeoff(result.fittingEntryId);
         if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-          if(!isExistingTakeoff) {
-            console.log('fetching price for Luckins items..');
-            this.fetchPriceForLuckinsItems(result.fittingEntryId);
-          } else {
-            this.getPriceAndLaborForSelectedTakeoff(result.fittingEntryId);
-          }
+          this.isExistingTakeoff(result.fittingEntryId)
+          .pipe(takeWhile(() => this.alive)).subscribe(isExisting => {
+            if(!isExisting) {
+              console.log('fetching price for Luckins items..');
+              this.fetchPriceForLuckinsItems(result.fittingEntryId);
+            } else {
+              this.getPriceAndLaborForUkItem(result.fittingEntryId);
+            }
+          });
         } else {
           this.picklistFacade.selectItemSize(sizeId, rowIndex);
         }
@@ -1108,10 +1114,9 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  getPriceAndLaborForSelectedTakeoff(id: string) {
+  getPriceAndLaborForUkItem(id: string) {
     this.estimatesService.takeoffList$.pipe(
-      take(1),
-      distinct()).subscribe(takeoff => {
+      takeWhile(() => this.alive)).subscribe(takeoff => {
         if(!(takeoff === null)) {
           const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
           if(!(usedTakeoff === null)) {
@@ -1121,18 +1126,16 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  isExistingTakeoff(id: string) {
-    let isExisting: boolean;
-    this.estimatesService.takeoffList$.pipe(take(1)).subscribe(
-      (result: UniqueTakeoffs[]) => {
-      if(result !== null && result.some(x => x.fittingEntryId === id)) {
-        isExisting = true;
-      } else {
-        isExisting = false;
-      }
-    });
-
-    return isExisting;
+  isExistingTakeoff(id: string): Observable<boolean> {
+   return this.estimatesService.takeoffList$.pipe(
+      take(1),
+      map((result: UniqueTakeoffs[]) => {
+        if(!(result == null) && result.some(x => x.fittingEntryId === id)) {
+          return true;
+        } else {
+          return false;
+        }
+    }));
   }
 
   isManuallyChanged(cell) {
