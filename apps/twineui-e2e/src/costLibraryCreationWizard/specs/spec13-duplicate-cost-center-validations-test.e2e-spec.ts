@@ -43,7 +43,7 @@ describe("Duplicate cost center validations", () => {
 
   it("Test05 - Cost Center name should be case insensitive", async () => {
     await costLibraryCreationPage.clearCostCenterName();
-    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar.toLocaleLowerCase());
+    await costLibraryCreationPage.addNewCC(CLCreationGlobals.costCenterTextInputBar.toLocaleUpperCase());
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
