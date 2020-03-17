@@ -524,4 +524,17 @@ describe('ContentDataService', () => {
     expect(luckinsServiceSpy).toHaveBeenCalled();
     expect(handleErrorSpy).toHaveBeenCalledWith(`get fetchDataPrice failed: ${errorMessage.message}`, 'error');
   });
+
+  it('should set value to showNoItemDetails$ when showNoItemDetails is called', () => {
+    const service: ContentDataService = TestBed.get(ContentDataService);
+    const ITEM = true;
+
+    service.showNoItemDetails(ITEM);
+
+    const emits = [];
+    service.showNoItemDetails$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(ITEM);
+  });
 });
