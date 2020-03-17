@@ -12,13 +12,14 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates, AddNewTakeoffItem, NewTakeoffItemAdded } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { Estimate } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/utils-common';
+import { provideMockStore } from '@ngrx/store/testing';
 
-describe('EstimatesEffects', () => { 
+describe('EstimatesEffects', () => {
   let actions$: Observable<any>;
   let subject: EstimatesEffects;
 
@@ -30,8 +31,17 @@ describe('EstimatesEffects', () => {
       getEstimates() { },
       getFirstDrawingForEstimate() { },
       get loadEstimates$() {return;},
-      getUniqueTakeoff() { }
-    }
+      getUniqueTakeoffForUkEstimate() { }
+    };
+
+    const initialState = <any>{
+      estimates: {
+        takeoffList: [
+          { fittingEntryId: '222', unitPrice: 1, unitLabor: 1 },
+          { fittingEntryId: '236', unitPrice: 1, unitLabor: 1 }
+        ]
+      }
+    };
 
     const toastServiceStub = <any>{
       success(message: string) { }
@@ -51,6 +61,7 @@ describe('EstimatesEffects', () => {
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
+        provideMockStore({initialState})
       ]
     });
 
@@ -193,7 +204,7 @@ describe('EstimatesEffects', () => {
                         { fittingEntryId: '345', unitPrice: 2, unitLabor: 0} ];
 
       const takeoffListResponse = cold('a', { a: takeoffList });
-      spyOn(restEstimateServiceStub, 'getUniqueTakeoff').and.returnValue(takeoffListResponse);
+      spyOn(restEstimateServiceStub, 'getUniqueTakeoffForUkEstimate').and.returnValue(takeoffListResponse);
 
       actions$ = hot('-a', { a: new LoadTakeoffList('estimate-id') });
       expect(subject.getTakeoffList$).toBeObservable(hot('-a', { a: new TakeoffListLoaded(takeoffList) }));
@@ -203,9 +214,19 @@ describe('EstimatesEffects', () => {
       actions$ = hot('a', { a: new LoadTakeoffList(<any>{}) });
 
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
-      spyOn(restEstimateServiceStub, 'getUniqueTakeoff').and.returnValue(cold('#', {}, 'error!'));
+      spyOn(restEstimateServiceStub, 'getUniqueTakeoffForUkEstimate').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.getTakeoffList$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
+    });
+  });
+
+  describe('addNewTakeoffItem$', () => {
+    it('should return a NewTakeoffItemAdded action with the payload that include a takeoff item', () => {
+      const takeoffItem: UniqueTakeoffs = { fittingEntryId: '1235', unitPrice: 1, unitLabor: 1 };
+
+      actions$ = hot('-a', { a: new AddNewTakeoffItem(takeoffItem) });
+
+      expect(subject.addNewTakeoffItem$).toBeObservable(hot('-a', { a: new NewTakeoffItemAdded(takeoffItem) }));
     });
   });
 

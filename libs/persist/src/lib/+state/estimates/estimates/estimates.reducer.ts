@@ -215,7 +215,7 @@ export function estimatesReducer(
       break;
     };
 
-    case EstimatesActionTypes.AddNewTakeoffItemToState: {
+    case EstimatesActionTypes.NewTakeoffItemAdded: {
       state = {
         ...state,
         takeoffList: [...state.takeoffList, action.takeoffItem]

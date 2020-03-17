@@ -162,7 +162,7 @@ describe('TakeoffTicksheetComponent', () => {
       return of(<any> [{fittingEntryId: '123', unitPrice: 2, unitLabor: 0}] );
     },
     loadTakeoffList() {},
-    addNewTakeoffItemToState() {},
+    addNewTakeoffItem() {},
     selectedEstimateLabor$: of('Trimble Labor')
   };
 

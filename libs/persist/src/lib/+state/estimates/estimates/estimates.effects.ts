@@ -32,7 +32,9 @@ import {
   ThumbNailsLoaded,
   LoadTakeoffList,
   TakeoffListLoaded,
-  ApiErrorEstimates
+  ApiErrorEstimates,
+  AddNewTakeoffItem,
+  NewTakeoffItemAdded
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -190,7 +192,7 @@ export class EstimatesEffects {
   @Effect()
   getTakeoffList$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadTakeoffList, {
     run: (action: LoadTakeoffList) => {
-      return this.restestimateService.getUniqueTakeoff(action.estimateId).pipe(
+      return this.restestimateService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
         map(data => {
           return new TakeoffListLoaded(data);
         })
@@ -200,6 +202,16 @@ export class EstimatesEffects {
       console.error('Error', error);
       this.apiErrorRaise(error, 'Load Takeoff List');
       return new ApiErrorEstimates(error);
+    }
+  });
+
+  @Effect()
+  addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewTakeoffItem, {
+    run: (action: AddNewTakeoffItem, state: any) => {
+      const isExistingItem = state.estimates.takeoffList.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
+      if(!isExistingItem) {
+        return new NewTakeoffItemAdded(action.takeoffItem);
+      }
     }
   });
 
