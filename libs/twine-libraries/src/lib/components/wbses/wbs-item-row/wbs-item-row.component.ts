@@ -142,7 +142,6 @@ export class WbsItemRowComponent implements OnInit {
     this.unsubscribe.complete();
     this.wbsItemsFacade.clearCreatedWbsItem();
     this.wbsItemsFacade.clearUpdatedWbsItem();
-    this._snackbarService.clearEntry();
   }
 
   loadMoreMenu() {
