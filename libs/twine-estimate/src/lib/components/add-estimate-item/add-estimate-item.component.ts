@@ -4,7 +4,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject, combineLatest, identity } from 'rxjs';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { AddEstimateItem, EstimateWbsItem, EstimateTakeOffItem, TakeOffItem } from './add-estimate-item';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { TextInputLogic } from 'libs/twine-libraries/src/lib/common/textinput/TextInputLogic';
 import { CostCenterDto } from 'apps/twineui/src/app/dto/costcenter';
 
@@ -84,10 +84,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
           this.flatWbses = [];
           let parentWbsIds: string[] = [];
-          this.wbsHierarchies
+          let wbsHierarchies = this.wbsHierarchies
             .filter(t => t.wbses != null && t.wbses.length > 0)
-            .sort((a, b) => b.order - a.order)
-            .forEach(t => {
+            .sort((a, b) => b.order - a.order);
+
+          if (wbsHierarchies[0].id === this.leafWbsHierarchyId) {
+            wbsHierarchies.forEach(t => {
               let t_wbses = t.wbses;
 
               if (parentWbsIds && parentWbsIds.length > 0) {
@@ -103,6 +105,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
                 }
               });
             });
+          }
+
           if (this.flatWbses.length > 0) {
             this.wbses = this.formWbses(this.flatWbses);
           } else {

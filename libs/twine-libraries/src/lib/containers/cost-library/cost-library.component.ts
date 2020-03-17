@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 // TODO: Add common to paths
 import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { LibraryDataDto } from "apps/twineui/src/app/dto/librarydata";

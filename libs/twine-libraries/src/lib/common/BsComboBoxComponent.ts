@@ -9,7 +9,7 @@ import {
   EventEmitter,
   ChangeDetectorRef
 } from '@angular/core';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from './BaseDropdown';
 
 // Declarative combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
@@ -150,7 +150,7 @@ export class BsComboBoxComponent extends BaseDropdown {
 
   itemClicked(item: any, event) {
     let selectedItem = this.items.find(x => x.key === item.key);
-    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList.length > 0)) {
+    if (this.isHierarchyAvailable && (selectedItem && selectedItem.childList && selectedItem.childList.length > 0)) {
       event.stopPropagation();
       this.parent_Selected = item;
       this._selectedItem = this.parent_Selected;
