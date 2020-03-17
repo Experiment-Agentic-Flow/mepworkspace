@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -296,6 +296,44 @@ describe('EstimatesFacade', () => {
       });
 
       expect(emits).toEqual([Currency.USD]);
+    });
+
+    it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.transferWonEstimate('estimateId');
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(TransferWonEstimate));
+    });
+
+    it('reloadEstimate should dispatch a ReloadEstimate action', () => {
+      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+      facade.reloadEstimate(<any>{ id: 'estimateId' });
+
+      const action = dispatchSpy.calls.first().args[0];
+
+      expect(action).toEqual(jasmine.any(ReloadEstimate));
+    });
+
+    it('currentStatus$ should return the status for the specified estimate id', () => {
+      spyOn(store, 'select').and.callFake(selector => {
+        if (selector === estimatesQuery.getCurrentStatus) {
+          return of('Draft');
+        }
+        return EMPTY;
+      });
+
+      const subject = new EstimatesFacade(store);
+      const emits = [];
+
+      subject.currentStatus$.subscribe(result => {
+        emits.push(result);
+      });
+
+      expect(emits[0]).toEqual('Draft');
     });
   });
 });
