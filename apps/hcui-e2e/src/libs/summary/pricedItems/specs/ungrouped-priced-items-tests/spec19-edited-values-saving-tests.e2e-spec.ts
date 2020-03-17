@@ -164,7 +164,7 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
     it('Test04 ensure that discount multiplier applied by bulk is saved after reloading the summary page', async () => { 
         await pricedItemsPage.selectRows(3,4);
         await pricedItemsPage.clickApplyDiscountMultiplierButton();
-        await pricedItemsPage.enterNewDiscountMultiplier('2.333');
+        await pricedItemsPage.enterNewDiscountMultiplier(2.333);
         await pricedItemsPage.clickChangeDiscountMultiplierButton();
         await reloadSummary();
         
