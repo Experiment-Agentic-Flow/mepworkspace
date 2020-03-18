@@ -11,6 +11,7 @@ export class EstimateItemVM {
   clItemUnit: string;
   clItemLaborUnitCost: number;
   clItemMaterialUnitCost: number;
+  createdDate: Date;
 
   loadFromDto(dto: EstimateItemDto) {
     this.groupId = dto.groupId;
@@ -19,6 +20,7 @@ export class EstimateItemVM {
     if (dto.secondaryPayload && dto.secondaryPayload.trim().length > 0) {
       this.parsePayload(dto.secondaryPayload);
     }
+    this.createdDate = this.createdDate == null ? new Date() : this.createdDate;
   }
 
   toDto(): EstimateItemDto {

@@ -36,7 +36,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     new EstimateView(Views.TakeOffView, 'Take Off View'),
     new EstimateView(Views.AllDetailsView, 'All Details View')
   ];
-  selctedEstimateView: Views;
+  selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
 
@@ -109,7 +109,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.costtypefacade.loadAllCostTypes();
     this.appconfigFacade.setNavMenuExpand(false);
     this.estimateColumns = this.getEstimateColumns();
-    this.selctedEstimateView = Views.TakeOffView;
+    this.selectedEstimateView = Views.TakeOffView;
   }
 
   ngOnDestroy() {
@@ -128,16 +128,21 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   get menuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
-      if(this.selctedEstimateView === 1){
-        return !(it.name==="SortColumnA-Z"   || it.name==="SortColumnZ-A")
+      if (this.selectedEstimateView === Views.TakeOffView) {
+        return !(it.name === "SortColumnA-Z" || it.name === "SortColumnZ-A")
       }
       return true;
     });
   }
 
-  comboChange(value){
-    this.selctedEstimateView = value;
-    this.estimateColumns.forEach(column => column.allowSorting = this.selctedEstimateView != Views.TakeOffView)
+  changeView(value: Views) {
+    this.selectedEstimateView = value;
+    if (this.selectedEstimateView == Views.TakeOffView) {
+      let data = this.data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime()
+      )
+      this.data = [...data];
+    }
+    this.estimateColumns.forEach(column => column.allowSorting = this.selectedEstimateView != Views.TakeOffView)
   }
 
   menuInit(sender: Menu) {
@@ -225,6 +230,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
           estimateItem.ItemDescription = item.description;
           estimateItem.Unit = item.takeOffUnit;
           estimateItem.TakeoffQuantity = 1;
+          estimateItem.createdDate = new Date();
           //TODO(VJ): Below needs to be change. For initial push i am doing like this. Appropriate calculation needed.
           //TODO(VJ): Need to consider CostCenter for calculation. Now i am summing up all costtype unitcost.
           if (item.costs && this.costTypes && this.costTypes.length > 0) {
@@ -265,7 +271,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  itemsSourceChangedHandler() {}
+  itemsSourceChangedHandler() { }
 
   initializeGrid(flex: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
@@ -386,6 +392,7 @@ export class EstimateItem {
   TakeoffQuantity: number = 0;
   Unit: string;
   LaborHours: number = 0;
+  createdDate: Date;
   get LaborTotal(): number {
     return this.LaborHours * this.TakeoffQuantity;
   }
@@ -403,6 +410,7 @@ export class EstimateItem {
     estimateItem.Unit = vm.clItemUnit;
     estimateItem.MaterialPrice = vm.clItemMaterialUnitCost;
     estimateItem.TakeoffQuantity = vm.itemTakeoffQuantity;
+    estimateItem.createdDate = vm.createdDate;
     return estimateItem;
   }
 
@@ -416,6 +424,7 @@ export class EstimateItem {
     vm.clItemUnit = this.Unit;
     vm.clItemMaterialUnitCost = this.MaterialPrice;
     vm.itemTakeoffQuantity = this.TakeoffQuantity;
+    vm.createdDate = this.createdDate;
     return vm;
   }
 
@@ -434,10 +443,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
+      {
+        ...costType,
+        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+      }
 
     return estimateCostType;
   }
@@ -457,6 +466,7 @@ export class EstimateItemColumn {
   allowSorting: boolean = false;
   maxLength: number;
   inputType: string;
+  isRequired: boolean = true;
 
   constructor() {
     this.headerTextAlign = 'center';
@@ -465,7 +475,7 @@ export class EstimateItemColumn {
 }
 
 function uuidv4() {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
     var r = (Math.random() * 16) | 0,
       v = c == 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
@@ -474,11 +484,11 @@ function uuidv4() {
 
 // TODO: Load/update and format values; may use estimate item or appropriate structure instead
 class EstimateItemColumnFooter {
-  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) {}
+  constructor(public type: string = 'empty', public label?: string, public value?: EstimateItemColumnFooterValue) { }
 }
 
 class EstimateItemColumnFooterValue {
-  constructor(public text: string, public style?: object) {}
+  constructor(public text: string, public style?: object) { }
 }
 
 enum Views {
