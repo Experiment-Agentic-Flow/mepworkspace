@@ -33,6 +33,45 @@ export class CommandInfo {
 
         return "";
     }
+
+    createEntries() {
+        this.entries = [{
+            commandName: "estimateItems.InsertColumnLeft",
+            menuLabel: "Insert Column Left",
+            buttonLabel: "Insert Column Left",
+            tooltip: ""
+        },
+        {
+            commandName: "estimateItems.InsertColumnRight",
+            menuLabel: "Insert Column Right",
+            buttonLabel: "Insert Column Right",
+            tooltip: ""
+        },
+        {
+            commandName: "estimateItems.HideColumn",
+            menuLabel: "Hide Column",
+            buttonLabel: "Hide Column",
+            tooltip: ""
+        },
+        {
+            commandName: "estimateItems.RemoveColumn",
+            menuLabel: "Remove Column",
+            buttonLabel: "Remove Column",
+            tooltip: ""
+        },
+        {
+            commandName: "estimateItems.SortColumnAZ",
+            menuLabel: "Sort Column A-Z",
+            buttonLabel: "Sort Column A-Z",
+            tooltip: ""
+        },
+        {
+            commandName: "estimateItems.SortColumnZA",
+            menuLabel: "Sort Column Z-A",
+            buttonLabel: "Sort Column Z-A",
+            tooltip: ""
+        }];
+    }
 }
 
 class CommandInfoEntry {
