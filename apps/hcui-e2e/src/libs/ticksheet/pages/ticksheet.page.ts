@@ -269,7 +269,8 @@ export class TicksheetPage {
     await this.newTakeoffItemQuantityInputBox.clear();
     await this.newTakeoffItemQuantityInputBox.sendKeys(quantity);
     await this.newTakeoffItemQuantityInputBox.sendKeys(protractor.Key.ENTER);
-    await browser.sleep(2500)
+    await browser.sleep(2500);
+    await this.clickCancelTakeoffButton();
   }
 
   async isStartTakeoffButtonDisplayed(): Promise<boolean> {
