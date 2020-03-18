@@ -116,7 +116,7 @@ fdescribe('ProductListComponent', () => {
   });
   using
     .cases(['pump', true], ['valve', false])
-    .it('ngOnInit method', (category: string, isPump: boolean) => {
+    .fit('ngOnInit method', (category: string, isPump: boolean) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue(category);
       spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
       spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
@@ -134,7 +134,7 @@ fdescribe('ProductListComponent', () => {
       [undefined, 0],
       [null, 0]
     )
-    .fit('setManufacturersList', (manufacturersList, getEntitiesCalls) => {
+    .it('setManufacturersList', (manufacturersList, getEntitiesCalls) => {
       spyOn(component as any, 'getEntities');
 
       store.setState({
