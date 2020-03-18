@@ -208,7 +208,7 @@ fdescribe('ProductListComponent', () => {
         0
       ]
     )
-    .it(
+    .fit(
       'getEntities with selectedCategory',
       (
         filterStore,
@@ -265,7 +265,7 @@ fdescribe('ProductListComponent', () => {
         1
       ]
     )
-    .fit(
+    .it(
       'setCustomStore',
       (
         parsedProducts,
