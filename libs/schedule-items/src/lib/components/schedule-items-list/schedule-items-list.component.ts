@@ -215,7 +215,7 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   exportToExcel() {
-    this.scheduleItemsGrid.instance.exportToExcel(false);
+    this.gridService.exportToExcel();
   }
 
   onExporting(e) {
