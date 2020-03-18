@@ -19,6 +19,8 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { provideMockStore } from '@ngrx/store/testing';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { PicklistsFacade } from './picklists.facade';
 
 describe('PicklistsEffects', () => {
   let actions$: Observable<any>;
@@ -40,6 +42,8 @@ describe('PicklistsEffects', () => {
       takeoffPicklistId: 'takeoffPick123'
     }
   };
+  const scheduleItemsFacade = {};
+  const pickListsFacade = {};
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
@@ -49,6 +53,8 @@ describe('PicklistsEffects', () => {
         { provide: ItemService, useFactory: () => itemServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: TicksheetService, useFactory: () => ticksheetServiceStub },
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade },
+        { provide: PicklistsFacade, useFactory: () => pickListsFacade },
         provideMockStore({ initialState }),
         provideMockActions(() => actions$)
       ]
