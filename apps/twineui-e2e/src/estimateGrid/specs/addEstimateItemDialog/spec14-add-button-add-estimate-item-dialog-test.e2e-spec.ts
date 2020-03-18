@@ -21,7 +21,7 @@ describe("Add button - Add Estimate Dialog", () => {
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
   });
 
   afterAll(async () => {

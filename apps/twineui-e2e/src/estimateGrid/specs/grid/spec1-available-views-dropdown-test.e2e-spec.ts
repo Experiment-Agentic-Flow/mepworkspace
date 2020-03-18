@@ -23,7 +23,7 @@ describe("Available views dropdown validations", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Takeoff view should be the default view", async () => {

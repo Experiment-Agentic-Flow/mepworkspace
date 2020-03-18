@@ -15,9 +15,11 @@ export class EstimateGridPage {
   availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
   availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
   availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
-  availableViewsCount = element(by.className("row available-views pl-3 mt-2 mb-2"));
-  systemViewsSection = element(by.className(" dropdown-list-li"));
+  availableViewsCount = element(by.id("available-views"));
+  systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
+  itemDescriptionColHeader = element(by.id("headerItemDescription"));
+  contextMenuColumnHeader = element.all(by.css("div[id='_dropdown'] div"));
   addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
   addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
   addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
@@ -89,12 +91,41 @@ export class EstimateGridPage {
     return EstimateGridGlobals.availableSystemViews;
   };
 
+  public async selectAnyOfTheSystemViewsFromAvailableViewsComboboxList(indexNumber: number) {
+    await this.systemViewsOptions.get(indexNumber).click();
+  };
+
   public async isSystemViewsSectionDisplayedOnTheAvailableViewsList(): Promise<boolean> {
     return await this.systemViewsSection.isDisplayed().then(() => {
       return true;
     }, () => {
       return false;
     });
+  };
+
+  public async clickItemDescriptionColumnHeader() {
+    await this.itemDescriptionColHeader.click();
+  };
+
+  public async rightClickOnItemDescriptionColumnHeader() {
+    await browser.actions().mouseMove(this.itemDescriptionColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async getContextMenuOptions(): Promise<string[]> {
+    const arr = await [];
+    await this.contextMenuColumnHeader.each(async (item) => {
+      const text = await item.getText();
+      await arr.push(text);
+    });
+    return await arr;
+  };
+
+  public async pushAddedItemsToTheTakeoffOrderList() {
+    for (let i = 0; i <= EstimateGridGlobals.listOfTakeoffItemDescription.length - 1; i++) {
+      await EstimateGridGlobals.listOfItemsInTheTakeoffOrder.push(EstimateGridGlobals.listOfTakeoffItemDescription[i]);
+    };
+    return await EstimateGridGlobals.listOfItemsInTheTakeoffOrder;
   };
 
   public async getSelectedCLNameAddEstItemDialog(): Promise<string> {
@@ -552,7 +583,18 @@ export class EstimateGridPage {
       const text = await item.getText();
       await EstimateGridGlobals.listOfItemDescriptionEstGrid.push(text)
     });
-    return EstimateGridGlobals.listOfItemDescriptionEstGrid;
+    return await EstimateGridGlobals.listOfItemDescriptionEstGrid;
+  };
+
+  public async addSampleCostLibraryItemsToEstimateGrid(indexNumber: number) {
+    await this.clickAddItemsButton();
+    await this.clickExpandCollapseIconWBSPane(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    await this.getClItemsCountFromTheMiddlePane();
+    await this.shiftClickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane - 1);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
+    await this.getListOfTakeOffItemDescriptions();
+    await this.clickAddButtonAddEstimateItemDialog();
   };
   
 };
