@@ -14,6 +14,9 @@ describe('ItemDetailsComponent', () => {
     },
     get showDetailsSpinner$() {
       return;
+    },
+    get showNoItemDetails$() {
+      return;
     }
   };
 
@@ -40,6 +43,7 @@ describe('ItemDetailsComponent', () => {
 
     spyOnProperty(service, 'showItemDetails$').and.returnValue(of(false));
     spyOnProperty(service, 'showDetailsSpinner$').and.returnValue(of(false));
+    spyOnProperty(service, 'showNoItemDetails$').and.returnValue(of(false));
 
     fixture = TestBed.createComponent(ItemDetailsComponent);
     component = fixture.componentInstance;
