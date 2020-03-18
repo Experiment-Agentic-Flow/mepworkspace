@@ -28,7 +28,6 @@ import { MepFeatureGuard } from '@hcworkspace/mepfeature';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { EditEstimateStatusComponent } from './components/edit-estimate-status/edit-estimate-status.component';
 
 export const estimatesRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, EulaGuardService, MepcustomerGuard, MepEmsLicenseGuard, MepFeatureGuard, RegionGuardService],
@@ -61,8 +60,7 @@ export const estimatesRoutes: Route[] = [
     EstimatesComponent, CreateComponent, EstimatesnavComponent,
     ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
     EstimateNameComponent,
-    DupestimateComponent,
-    EditEstimateStatusComponent
+    DupestimateComponent
   ],
   providers: [EstimatesResolverService, UserResolverService]
 })

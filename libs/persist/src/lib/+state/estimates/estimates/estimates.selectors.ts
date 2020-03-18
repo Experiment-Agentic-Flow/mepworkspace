@@ -90,7 +90,7 @@ const getSelectedPhysicalDrawingId = createSelector(
 );
 
 const getSelectedPhysicalDrawing = createSelector(
-  getSelectedEstimatePhysicalDrawings, 
+  getSelectedEstimatePhysicalDrawings,
   getSelectedPhysicalDrawingId, (physicalDrawings, selectedPhysicalDrawingId) => {
   if (physicalDrawings){
     //No drawing not saved as in the future takeoff will be against the estimate when no drawing selected
@@ -115,6 +115,14 @@ const getEstimateSetupNavigationUrl = createSelector(
   (estimatesNavigationList, estimateId) => {
     const result = estimatesNavigationList[estimateId];
     return result ? result : '/estimate-setup';
+  }
+);
+
+const getCurrentStatus = createSelector(
+  getAllEstimates,
+  (estimates: Estimate[]) => (id:string) => {
+    const estimate = estimates.find(estimate => estimate.id === id);
+    return estimate ? estimate.status : '';
   }
 );
 
@@ -143,5 +151,6 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
+  getCurrentStatus,
   getCurrentLaborUnits
 };

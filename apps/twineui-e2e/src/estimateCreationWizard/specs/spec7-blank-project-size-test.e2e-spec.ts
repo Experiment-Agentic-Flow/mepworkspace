@@ -5,6 +5,7 @@ import { DeleteAllEstimatesUtil } from "../../estimateLandingPage/utils/delete-a
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { async } from "q";
 import { browser, protractor } from "protractor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -33,7 +34,7 @@ describe("Blank project size validations", () => {
   });
 
   it("Test02 - Upon clearing the Project Size no error message should be displayed", async () => {
-    estimateCreationPage.enterProjectSize(jsonCommon.textInput.inputNumeric);
+    estimateCreationPage.enterProjectSize(generateUniqueName(4, "numeric"));
     estimateCreationPage.clearProjectSize();
     expect(await estimateCreationPage.isCreateButtonEnabled()).toBe(true);
   });
