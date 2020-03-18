@@ -14,7 +14,6 @@ const estimateGridPage = new EstimateGridPage();
 export class CreateEstimateUtil {
 
   public async createNewEstimate() {
-    // await browserWaitUntilElementIsClickable(estimateLandingPage.createEstimateButton, 5000);
     await estimateLandingPage.clickCreateEstimateButton();
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
