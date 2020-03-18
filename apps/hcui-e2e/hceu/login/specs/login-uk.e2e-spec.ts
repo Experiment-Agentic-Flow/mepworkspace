@@ -12,6 +12,7 @@ import { CreateEstimatePopUpPage,EstimateMeasurementUnits,EstimateLaborUnits } f
 import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
+import { searchData } from "../../../test-data/search-data/search-data";
 
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const estimatesPage = new EstimatesPage();
@@ -46,11 +47,12 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
   });
 
-  it('Test04 Ensure US building data search (Imperial) is not displayed in Search screen', async () => {
+  it('Test04 Ensure default text message and US building data search (Imperial) is not displayed in Search screen', async () => {
     await addSystemAndNavigateToTakeOff();
     await openSearchWindow();
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
+    expect(await searchPage.defaultTextMessages.getText()).toContain(searchData.defaultTextMessages.defaultGridText);
     await searchPage.cancelButton.click();
   }); 
 
