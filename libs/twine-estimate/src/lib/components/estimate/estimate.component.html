@@ -2,8 +2,8 @@
   <div class="col row-header h-100">
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <div class="col-auto dropdown ml-4" style="width:200px;">
-        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" (onItem)="comboChange($event)"
-          [selectedValue]="selctedEstimateView" height="43px" width="100%" menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'"
+        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" (onItem)="changeView($event)"
+          [selectedValue]="selectedEstimateView" height="43px" width="100%" menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'"
           fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96"
           iconSize="24px" isCssNoBorder="true">
         </hcworkspace-bscomponent-combobox>
@@ -37,7 +37,7 @@
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)">
-          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
+          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength" [isRequired]="column?.isRequired"
             [header]="column.headerName" [allowSorting]="column.allowSorting" [width]="((column.width > 0) ? (column.width + '*') : '*')" [inputType]="column?.inputType">
 
             <!-- Column headers -->
