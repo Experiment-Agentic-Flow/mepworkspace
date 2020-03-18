@@ -52,7 +52,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await openSearchWindow();
     await searchPage.hasPageLoaded();
     expect(await searchPage.isImperialItemDisplayed()).toBe(false);
-    expect(await searchPage.defaultTextMessages).toContain(searchData.defaultTextMessages.defaultGridText);
+    expect(await searchPage.defaultTextMessages.getText()).toContain(searchData.defaultTextMessages.defaultGridText);
     await searchPage.cancelButton.click();
   }); 
 

@@ -35,12 +35,12 @@ export class SearchPage {
 
   async hasResultsDataGridLoaded() {
     const ec = browser.ExpectedConditions;
-    await <any>browser.wait(ec.presenceOf(this.pagination), 30000);
+    await <any>browser.wait(ec.presenceOf(this.firstItemInResultGrid), 30000);
     if (this.defaultTextMessages.isPresent()) {
       const message = this.defaultTextMessages.getText();
       if (await message === searchData.defaultTextMessages.errorOccurredText) {
         await this.searchButton.click();
-        await <any>browser.wait(ec.presenceOf(this.pagination), 30000);
+        await <any>browser.wait(ec.presenceOf(this.firstItemInResultGrid), 30000);
       }
       else if (await message === searchData.defaultTextMessages.noResultsText) {
         await this.clearButton.click();
