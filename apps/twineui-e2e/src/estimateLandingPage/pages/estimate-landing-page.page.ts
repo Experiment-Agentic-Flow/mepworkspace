@@ -64,7 +64,7 @@ export class EstimateLandingPage {
 
   public async clickEstimateDeleteConfModalDeleteButton() {
     await this.estDeleteConfModalDeleteButton.click();
-    // await browser.sleep(4000);
+    await browser.sleep(4000);
   };
 
 
@@ -176,7 +176,7 @@ export class EstimateLandingPage {
   public async deleteEstimateByPressingEnterKeyAfterTypingInDeleteText() {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    // await browser.sleep(4000);
+    await browser.sleep(4000);
   };
 
   public async sortEstimatesListBasedOnEstimateName(sortOrder?: string) {
@@ -209,6 +209,7 @@ export class EstimateLandingPage {
 
   public async clickUndo() {
     await this.estSnackbarUndo.click();
+    await browser.sleep(3000);
   }
 
 };

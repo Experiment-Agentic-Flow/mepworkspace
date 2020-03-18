@@ -17,6 +17,7 @@ import { Title } from '@angular/platform-browser';
 })
 export class AppComponent implements OnInit, OnDestroy {
   hideMenu = false;
+  isLogoHidden = false;
   itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
@@ -48,9 +49,11 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe((event: any) => {
         this.showVerticalMenu = false;
         if (event && event.title) {
+          this.isLogoHidden = true;
           this.titleService.setTitle(event['title']);
         } else {
           this.titleService.setTitle("TruEst");
+          this.isLogoHidden = false;
         }
         this.setTheIconTab();
       });
@@ -134,6 +137,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   setTheIconTab() {
-    this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
+    if(this.isLogoHidden) {
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
+    } else {
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
+    }
   }
 }
