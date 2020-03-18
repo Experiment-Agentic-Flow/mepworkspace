@@ -23,7 +23,7 @@ export class CreateNewItemPopUpPage {
   sizeThreeCombo = browser.element(by.css("input[id$='_sizeThree']"));
   itemIsLengthBasedCheckBox = browser.element(by.css('.dx-checkbox-icon'));
   validationText = browser.element(by.css('.dx-validationsummary-item-content'));
-  cancelCreateNewItem = browser.element(by.css('buttonCancelJobItemSave'));
+  cancelCreateNewItem = browser.element(by.id('buttonCancelJobItemSave'));
 
   async getField(requiredField: CreateNewItemFormFields): Promise<ElementFinder> {
     return await this.allFieldsOnJobItemForm.filter(async (fieldOnJobItemForm) => {
@@ -93,10 +93,11 @@ export class CreateNewItemPopUpPage {
     }
   }
 
-  async getValidationMessage(): Promise<string> {
+  async clickCreateNewButtonAndValidateText(): Promise<string> {
+    await this.createNewItemButton.click();
     return await this.validationText.getText();
   }
-
+  
   async clickCancelCreateNewItemButton(): Promise<void> {
     await this.cancelCreateNewItem.click();
   }

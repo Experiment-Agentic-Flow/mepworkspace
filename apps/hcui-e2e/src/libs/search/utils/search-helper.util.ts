@@ -1,3 +1,4 @@
+import { browser } from 'protractor';
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { DrawingsPage } from '../../drawings/pages/drawings.page';
 import { SystemsPage } from '../../systems/pages/systems.page';
@@ -7,6 +8,7 @@ import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
 import { SearchAndCreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
+import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../src/libs/common/utils/navigation-helper.util";
 
 const drawingsPage = new DrawingsPage();
 const systemsPage = new SystemsPage();
@@ -56,6 +58,9 @@ export async function createNewCustomItem(dataArray):Promise<void>{
 }
 
 export async function addCustomItemToTakeoff(dataArray):Promise<void>{
+  browser.sleep(5000);
   await ticksheetPage.selectSize(dataArray.size);
   await ticksheetPage.enterQuantity(dataArray.quantity);
+  await navigateToSummaryPage();
+  await navigateToTicksheetPage();
 }
