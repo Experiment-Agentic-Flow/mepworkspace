@@ -81,6 +81,10 @@ export class RestEstimateService {
       }
     }
   }
+
+  transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
+    return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
+  }
 }
 
 export class UOMLookups {

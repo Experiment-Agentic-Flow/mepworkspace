@@ -59,7 +59,7 @@ export function estimatesReducer(
     case EstimatesActionTypes.LoadEstimates: {
       state = {
         ...state,
-        loaded: false,
+        loaded: false
       };
       break;
     };
@@ -219,6 +219,18 @@ export function estimatesReducer(
       state = {
         ...state,
         takeoffList: [...state.takeoffList, action.takeoffItem]
+      };
+      break;
+    };
+    case EstimatesActionTypes.ReloadEstimate: {
+      const index = state.estimateList.map(item => item.id).indexOf(action.estimate.id);
+      state = {
+        ...state,
+        estimateList: [
+          ...state.estimateList.slice(0, index),
+          Object.assign({}, action.estimate),
+          ...state.estimateList.slice(index + 1)
+        ]
       };
       break;
     }

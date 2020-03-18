@@ -63,7 +63,9 @@ describe('Estimates Selectors', () => {
         takeoffList: [
           createTakeoff('123', 1, 2),
           createTakeoff('456', 5, 0)
-        ]
+        ],
+        successOnEstimateTransfer: true,
+        errorOnEstimateTransfer: false
       }
     };
   });
@@ -248,6 +250,18 @@ describe('Estimates Selectors', () => {
       const results = estimatesQuery.getCurrency(storeState);
 
       expect(results).toBe(Currency.USD);
+    });
+
+    it('getCurrentStatus() should return the currentStatus', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('PRODUCT-AAA');
+      expect(result).toEqual(draft);
+    });
+
+    it('getCurrentStatus() should return empty string in case the estimate is not found', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('id112');
+      expect(result).toEqual('');
     });
 
     it('getCurrentLaborUnits should return labor units', () => {

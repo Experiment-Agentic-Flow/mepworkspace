@@ -26,9 +26,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
   hasUnassignedScheduleItems: boolean;
 
   selectedScheduleItems: PickListSetupViewModel[];
-
-  private isModifyingSystem$ = new BehaviorSubject(false);
-
   
   constructor(private picklistFacade: PicklistsFacade, navService: PicklistNavigationService, public router: Router, private colorSelectorService: ColorSelectorService,
     private scheduleItemsFacade: ScheduleItemsFacade) {
@@ -45,7 +42,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
       distinctUntilChanged(), 
       map(creating => !creating),
     );
-    const hasUserCancelled$ = this.isModifyingSystem$.pipe(   
+    const hasUserCancelled$ = this.picklistFacade.isModifyingSystem$.pipe(   
       map(modifying => !modifying)
     );
 
@@ -75,17 +72,17 @@ export class PicklistComponent implements OnInit, OnDestroy {
 
   addSystem() {
     this.newSystemAddVisible = true;
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
   }
 
   onCancelNewSystem() {
     this.newSystemAddVisible = false;
-    this.isModifyingSystem$.next(false);
+    this.picklistFacade.setIsModifyingSystem(false);
   }
 
   onDeleteNewSystemForEstimate(system: SystemSetupViewModel) {
     this.newSystemAddVisible = false;
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
     this.onSaveSystem(system);
   }
 
@@ -139,7 +136,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   onDeleteSystemForEstimate(id: string) {
-    this.isModifyingSystem$.next(true);
+    this.picklistFacade.setIsModifyingSystem(true);
     const deleteSystemIndex = this.systemSetupViewModelsForEstimateCopy.findIndex(x => x.id === id);
     this.systemSetupViewModelsForEstimateCopy[deleteSystemIndex].delete = true;
     this.picklistFacade.deleteSystem(this.systemSetupViewModelsForEstimateCopy);
@@ -149,7 +146,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     if (this.newSystemAddVisible) {
       this.systemSetupViewModelsForEstimateCopy.forEach(x => x.update = false);
     }
-    this.isModifyingSystem$.next(isUpdate);
+    this.picklistFacade.setIsModifyingSystem(isUpdate);
   }
 
   onMoveScheduleItems(indexOfSystem: number) {

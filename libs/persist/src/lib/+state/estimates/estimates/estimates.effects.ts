@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/nx';
 import { combineLatest } from 'rxjs'
-import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
+import { map, mergeMap, mapTo, tap, take } from 'rxjs/operators'
 import { EstimatesState } from './estimates.reducer';
 import { RestEstimateService } from '../../estimates/estimatesservices/rest-estimate.service';
 
@@ -34,7 +34,10 @@ import {
   TakeoffListLoaded,
   ApiErrorEstimates,
   AddNewTakeoffItem,
-  NewTakeoffItemAdded
+  NewTakeoffItemAdded,
+  TransferWonEstimate,
+  ReloadEstimate,
+  EstimateTransferError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -205,6 +208,28 @@ export class EstimatesEffects {
     }
   });
 
+  transferWonEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.TransferWonEstimate, {
+    run: (action: TransferWonEstimate, state: any) => {
+      return this.restestimateService.transferEstimateToContractManagement(action.estimateId).pipe(
+        map(result => {
+          const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+          if (result === true) {
+            this.toastService.success('The estimate has been successfully transferred');
+            estimate.status = 'Won';
+            return new EditEstimate(estimate);
+          } else {
+            this.toastService.error('The estimate has not been transferred');
+            return new ReloadEstimate(estimate);
+          }
+        })
+      );
+    },
+    onError: (action: TransferWonEstimate, error: any) => {
+      console.error('Error', error);
+      return new EstimateTransferError(error, action.estimateId);
+    }
+  });
+
   @Effect()
   addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewTakeoffItem, {
     run: (action: AddNewTakeoffItem, state: any) => {
@@ -215,6 +240,13 @@ export class EstimatesEffects {
     }
   });
 
+  errorOnTransferWonEstimate$ = this.dataPersistence.fetch(EstimatesActionTypes.EstimateTransferError, {
+    run: (action: EstimateTransferError, state: any) => {
+      const estimate = state.estimates.estimateList.find(estimate => estimate.id === action.estimateId);
+      this.toastService.error('The estimate has not been transferred');
+      return new ReloadEstimate(estimate);
+    }
+  });
 
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
