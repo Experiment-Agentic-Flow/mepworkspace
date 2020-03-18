@@ -8,6 +8,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { of } from 'rxjs';
 import { ContextSetting, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 
 @Component({ selector: 'mep-materialinstall', template: '' })
 class MepMaterialInstallTestDoubleComponent {
@@ -76,6 +77,11 @@ const scheduleItemsFacade: ScheduleItemsFacade = <any> {
 describe('SystemUpdateComponent', () => {
   let component: SystemUpdateComponent;
   let fixture: ComponentFixture<SystemUpdateComponent>;
+  let mockAptrinsic: AptrinsicService;
+
+  mockAptrinsic = <any> {
+    aptrinsicTrack(event, params) {}
+  };
 
   beforeEach(async(() => {
 
@@ -91,6 +97,7 @@ describe('SystemUpdateComponent', () => {
       ],
       providers: [
         {provide: ScheduleItemsFacade, useValue: scheduleItemsFacade },
+        {provide: AptrinsicService, useFactory: () => mockAptrinsic},
         {
           provide: DomSanitizer, useValue: {
             sanitize: () => 'safeString',
