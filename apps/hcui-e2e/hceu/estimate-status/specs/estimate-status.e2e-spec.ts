@@ -78,7 +78,7 @@ describe('Verify Estimate Status for UK specific user', () => {
 
   it('Test 009 Ensure UK user clicking Dont Transfer does not transfer Estimate to Contract Management', async () => {
     await estimatesPage.clickEstimateDontTransferButton();
-    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Draft");
+    expect(await estimatesPage.getEstimateStatusValue(estimateName)).toContain("Lost");
   });
 
   it('Test 010 Ensure UK user clicking Transfer transfers Estimate to Contract Management', async () => {

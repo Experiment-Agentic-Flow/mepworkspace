@@ -39,7 +39,7 @@ export class EstimatesPage {
     getDuplicateEstimateButtonElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.id('copyEstimateKebabMenu')) }
     getImageElementDisplayedOnEstimateCard(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('img')) }
     getEstimateStatusLinkElement(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[aria-label="spindown"]')) }
-    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('[displayexpr="localisedStatus"]')).getAttribute("ng-reflect-selected-item") }
+    getEstimateStatusValue(estimateName) { return this.getEstimateCardElement(estimateName).element(by.css('.dx-button-text')).getText() }
 
     async navigate(): Promise<void> {
         await browser.get(EstimatesPage.pageUrl);
