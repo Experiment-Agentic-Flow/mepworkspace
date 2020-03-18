@@ -330,7 +330,7 @@ fdescribe('ProductListComponent', () => {
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
   });
 
-  it('selectItem with selectedRowItem null', () => {
+  fit('selectItem with selectedRowItem null', () => {
     component.selectedRowItem = null;
     const list = document.getElementById('gridContainer').classList;
     const event = {
@@ -401,7 +401,7 @@ fdescribe('ProductListComponent', () => {
       [ProductListMocks.componentWithDataNode, 1, 1],
       [{ data: [], pageToken: false }, 0, 0]
     )
-    .fit(
+    .it(
       'get parsed products',
       async (
         resultedEntities: any,
