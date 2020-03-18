@@ -25,7 +25,6 @@ export class SendQuoteComponent implements OnInit {
   constructor() { }
 
   ngOnInit() {
-    console.log("Initiating send quote");
   }
 
   cancelSendQuote(){
@@ -104,8 +103,8 @@ export class SendQuoteComponent implements OnInit {
     }
 
     if(exists) {
-      console.log("Duplicate file '" + file.name + "' already attached to quote request");
-      return; // Maybe add some sort of message?
+      //console.log("Duplicate file '" + file.name + "' already attached to quote request");
+      return;
     }
     else {
       this.convertToBase64String(file).then(result => {
