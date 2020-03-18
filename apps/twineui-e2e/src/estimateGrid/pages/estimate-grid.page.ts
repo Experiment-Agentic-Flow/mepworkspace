@@ -12,6 +12,12 @@ export class EstimateGridPage {
   static timeout = 30000;
 
   addItems = element(by.xpath("//span[contains(text(),'+ ADD ITEMS')]"));
+  availableViewsCombobox = element(by.id("allDetailsViewComboboxButton"));
+  availableViewsComboboxSel = element(by.id("allDetailsViewComboboxSel"));
+  availableViewsComboboxList = element(by.id("allDetailsViewComboboxList"));
+  availableViewsCount = element(by.className("row available-views pl-3 mt-2 mb-2"));
+  systemViewsSection = element(by.className(" dropdown-list-li"));
+  systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
   addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
   addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
   addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
@@ -49,6 +55,46 @@ export class EstimateGridPage {
     await this.addItems.click();
     await browserWaitUntilVisibilityOf(this.wbsItemCodeDesLeftPane.last(), EstimateGridPage.timeout);
     await browser.sleep(5000);
+  };
+
+  public async getAvailableViewsComboboxSelectedValue(): Promise<string> {
+    return await this.availableViewsComboboxSel.getText();
+  };
+
+  public async clickAvailableViewsCombobox() {
+    await this.availableViewsCombobox.click();
+  };
+
+  public async isAvailableViewsDropdownListDisplayed(): Promise<boolean> {
+    return await this.availableViewsComboboxList.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
+  public async getAvailableViewsCount(): Promise<number> {
+    const retrievedText = await this.availableViewsCount.getText();
+    const resultantText = await retrievedText.replace(/\n/g, " ");
+    const results = await resultantText.split(":");
+    return await Number.parseInt(results[1].trim());
+  };
+
+  public async getListOfSystemViewsOptions(): Promise<string[]> {
+    EstimateGridGlobals.availableSystemViews = [];
+    await this.systemViewsOptions.each(async (option) => {
+      const text = await option.getText();
+      await EstimateGridGlobals.availableSystemViews.push(text);
+    })
+    return EstimateGridGlobals.availableSystemViews;
+  };
+
+  public async isSystemViewsSectionDisplayedOnTheAvailableViewsList(): Promise<boolean> {
+    return await this.systemViewsSection.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
   };
 
   public async getSelectedCLNameAddEstItemDialog(): Promise<string> {
