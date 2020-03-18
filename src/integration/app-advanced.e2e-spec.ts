@@ -76,10 +76,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Categories contains empty items', async () => {
-    const textEditorInputSecond = await page.getTexteditorInputs().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(textEditorInputSecond);
+    const secondTextEditorInput  = await page.getTexteditorInputs().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondTextEditorInput );
 
-    await textEditorInputSecond.click();
+    await secondTextEditorInput .click();
     await browser.driver.sleep(sleepTime);
     const index = await page.getItems().count();
     for (let i = 0; i < index; i++) {
@@ -93,13 +93,13 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Manufacturers checkbox has aria checked after click on it', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
-    const firstItem = await page.getItems().get(0);
+    const firstItem = page.getItems().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstItem);
 
     await firstItem.click();
@@ -113,13 +113,13 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Manufacturers checkbox has not aria checked after click on it', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
-    const firstItem = await page.getItems().get(0);
+    const firstItem = page.getItems().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstItem);
 
     await firstItem.click();
@@ -137,10 +137,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check that manufacturer is added in the input', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
@@ -148,10 +148,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check that manufacturer is removed from the input', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
@@ -161,26 +161,26 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check Manufacturers remove button per item appears', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
-    const dxTagRemoveButoon = await page.getDxTagRemoveButoon().get(0);
+    const dxTagRemoveButoon = page.getDxTagRemoveButoon().get(0);
     await browserWaitHelper.verifyElementVisibility(dxTagRemoveButoon);
   });
 
   it('Test should check Manufacturers remove button for item works', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
     
-    const dxTagRemoveButoon = await page.getDxTagRemoveButoon().get(0);
+    const dxTagRemoveButoon = page.getDxTagRemoveButoon().get(0);
     await browserWaitHelper.waitForElementToBeClickable(dxTagRemoveButoon);
 
     await dxTagRemoveButoon.click();
@@ -203,10 +203,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check Manufacturers multiple selection', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await page.clickListItem(1);
@@ -215,10 +215,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check Manufacturer focus on item', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await page.clickListItem(1);
@@ -240,33 +240,33 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Diameters filter has 3 headers', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     expect(await page.getDiameterHeaders().count()).toBe(3);
   });
 
   it('Test should check if Diameters filter first header is Milimeter', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
-    const diameterHeaders = await page.getDiameterHeaders().get(0);
+    const diameterHeaders = page.getDiameterHeaders().get(0);
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'Milimeter');
   });
 
   it('Test should check if Diameters filter second header is Inch', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     
-    const diameterHeaders = await page.getDiameterHeaders().get(1);
+    const diameterHeaders = page.getDiameterHeaders().get(1);
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'Inch');
 
     // await page
@@ -283,28 +283,28 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Diameters filter third header is DN', async () => {
-    const selectedSecondBox = await page.getSelectBoxes().get(1);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    const secondSelectedBox = page.getSelectBoxes().get(1);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedSecondBox);
+    await browserWaitHelper.waitForElementToBeClickable(secondSelectedBox);
 
-    await selectedSecondBox.click();
+    await secondSelectedBox.click();
     await browser.driver.sleep(sleepTime);
 
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     // scroll to DN
     await browser
       .actions()
       .mouseMove(page.getDiameterHeaders().get(2))
       .perform();
-    const diameterHeaders = await page.getDiameterHeaders().get(2);
+    const diameterHeaders = page.getDiameterHeaders().get(2);
     await browserWaitHelper.verifyElementTextPresence(diameterHeaders, 'DN');
   });
 
@@ -367,10 +367,10 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      const textEditorInputThird = await page.getTexteditorInputs().get(2);
-      await browserWaitHelper.waitForElementToBeClickable(textEditorInputThird);
+      const thirdTextEditorInput  = page.getTexteditorInputs().get(2);
+      await browserWaitHelper.waitForElementToBeClickable(thirdTextEditorInput);
 
-      await textEditorInputThird.click();
+      await thirdTextEditorInput.click();
       await browser.driver.sleep(sleepTime);
       await page.sendKeyEvent(wrongSearchValue);
 
@@ -382,15 +382,15 @@ describe('Product Selector Advanced - valve category', async () => {
       );
 
       // close
-      await browserWaitHelper.waitForElementToBeClickable(textEditorInputThird);
+      await browserWaitHelper.waitForElementToBeClickable(thirdTextEditorInput);
 
-      await textEditorInputThird.click();
+      await thirdTextEditorInput.click();
       await browser.driver.sleep(sleepTime);
 
       // open and check
-      await browserWaitHelper.waitForElementToBeClickable(textEditorInputThird);
+      await browserWaitHelper.waitForElementToBeClickable(thirdTextEditorInput);
 
-      await textEditorInputThird.click();
+      await thirdTextEditorInput.click();
       await browser.driver.sleep(sleepTime);
 
       expect(
@@ -470,27 +470,27 @@ describe('Product Selector Advanced - valve category', async () => {
   // AVAILABLE AREA
 
   it('Test if Type label appears in the available area', async () => {
-    const secondPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(1);
+    const secondPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(1);
     await browserWaitHelper.verifyElementTextPresence(secondPropertieFromGridContainer, type);
   });
 
   it('Test if Manufacturer label appears in the available area', async () => {
-    const fourthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(3);
+    const fourthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(3);
     await browserWaitHelper.verifyElementTextPresence(fourthPropertieFromGridContainer, manufacturer);
   });
 
   it('Test if Specification label appears in the available area', async () => {
-    const sixthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(5);
+    const sixthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(5);
     await browserWaitHelper.verifyElementTextPresence(sixthPropertieFromGridContainer, specification);
   });
 
   it('Test if Article number label appears in the available area', async () => {
-    const eighthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(7);
+    const eighthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(7);
     await browserWaitHelper.verifyElementTextPresence(eighthPropertieFromGridContainer, articleNumber);
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browser
       .actions()
       .mouseMove(firstGridElement)
@@ -500,7 +500,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -509,7 +509,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -522,12 +522,12 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
-    const secondGridElement = await page.getElementFromGridContainer().get(1);
+    const secondGridElement = page.getElementFromGridContainer().get(1);
     await browserWaitHelper.waitForElementToBeClickable(secondGridElement);
 
     await secondGridElement.click();
@@ -543,7 +543,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if deselect an element Select valve to preview message will apper in detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -556,20 +556,20 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if the correct properties show on the detail part after clicking on a valve', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      const labelsFromDetailArea = await page.getLabelsFromDetailArea().get(i);
+      const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
       await browserWaitHelper.verifyElementTextPresence(labelsFromDetailArea, valveProperties[i]);
     }
   });
 
   it('Test if Type from available area matches the one from the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -589,7 +589,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if Manufacturer from available area matches the one from the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -609,7 +609,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if Specification from available area matches the one from the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -629,7 +629,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if Article number from available area matches the one from the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -649,7 +649,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test of image shows up in the valve detail area', async () => {
-    const thridGridElement = await page.getElementFromGridContainer().get(2);
+    const thridGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(thridGridElement);
 
     await thridGridElement.click();
@@ -658,7 +658,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if Unknown from valve detail area is light gray', async () => {
-    const secondGridElement = await page.getElementFromGridContainer().get(1);
+    const secondGridElement = page.getElementFromGridContainer().get(1);
     await browserWaitHelper.waitForElementToBeClickable(secondGridElement);
 
     await secondGridElement.click();
@@ -673,7 +673,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test the number of groups in the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -684,7 +684,7 @@ describe('Product Selector Advanced - valve category', async () => {
   it('Test if properties from first group in the detail area are correct', async () => {
     const beginIndex = 0;
     const endIndex = 4;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -703,7 +703,7 @@ describe('Product Selector Advanced - valve category', async () => {
   it('Test if properties from second group in the detail area are correct', async () => {
     const beginIndex = 4;
     const endIndex = 8;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -722,7 +722,7 @@ describe('Product Selector Advanced - valve category', async () => {
   it('Test if properties from third group in the detail area are correct', async () => {
     const beginIndex = 8;
     const endIndex = 11;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -741,7 +741,7 @@ describe('Product Selector Advanced - valve category', async () => {
   it('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 14;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -760,7 +760,7 @@ describe('Product Selector Advanced - valve category', async () => {
   it('Test if scroll displays in the detail area when window is resized', async () => {
     const width = 1087;
     const height = 636;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -802,10 +802,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if reset filters button is enabled when we select something from filters', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
@@ -826,7 +826,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
     const index = await page.getTexteditorInputs().count();
     for (let i = 0; i < index; i++) {
-      const textEditorInputs = await page.getTexteditorInputs().get(i);
+      const textEditorInputs = page.getTexteditorInputs().get(i);
       await browserWaitHelper.verifyElementTextPresence(textEditorInputs, page.stringEmpty);
     }
 
@@ -854,7 +854,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   // 3D TAB
   it('Test if we see the 3D container when we select an element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -871,10 +871,10 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if we do not see the 3D container when we have not selected an elemen', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
@@ -884,7 +884,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if we see the 3D container when we switch from 3d tab to image tab', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -931,7 +931,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if we see the 3D container when we switch from 3d tab to image tab and back to 3D', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1035,7 +1035,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test the number of labels in the detail area for pumps', async () => {
-    const fifthGridElement = await page.getElementFromGridContainer().get(4);
+    const fifthGridElement = page.getElementFromGridContainer().get(4);
     await browserWaitHelper.waitForElementToBeClickable(fifthGridElement);
 
     await fifthGridElement.click();
@@ -1046,7 +1046,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if it turns light blue when mouse is over', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browser
       .actions()
       .mouseMove(fisrtGridElement)
@@ -1056,7 +1056,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if it turns dark blue after we click on the element', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1065,7 +1065,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if it turns light blue when deselect an element', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1076,13 +1076,13 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if background color turns back to white after clicking on another element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
     await browser.driver.sleep(sleepTime);
 
-    const secondGridElement = await page.getElementFromGridContainer().get(1);
+    const secondGridElement = page.getElementFromGridContainer().get(1);
     await browserWaitHelper.waitForElementToBeClickable(secondGridElement);
 
     await secondGridElement.click();
@@ -1091,22 +1091,22 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Type label appears in the available area', async () => {
-    const secondPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(1);
+    const secondPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(1);
     await browserWaitHelper.verifyElementTextPresence(secondPropertieFromGridContainer, type);
   });
 
   it('Test if Manufacturer label appears in the available area', async () => {
-    const fourthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(3);
+    const fourthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(3);
     await browserWaitHelper.verifyElementTextPresence(fourthPropertieFromGridContainer, manufacturer);
   });
 
   it('Test if Specification label appears in the available area', async () => {
-    const sixthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(5);
+    const sixthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(5);
     await browserWaitHelper.verifyElementTextPresence(sixthPropertieFromGridContainer, specification);
   });
 
   it('Test if Article number appears in the available area', async () => {
-    const eighthPropertieFromGridContainer = await page.getPropertiesFromGridContainer().get(7);
+    const eighthPropertieFromGridContainer = page.getPropertiesFromGridContainer().get(7);
     await browserWaitHelper.verifyElementTextPresence(eighthPropertieFromGridContainer, articleNumber);
   });
 
@@ -1119,7 +1119,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Type from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1139,7 +1139,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Manufacturer from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1159,7 +1159,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Specification from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1179,7 +1179,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if Article number from available area matches the one from the detail area - pumps', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
@@ -1199,20 +1199,20 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if correct properties show on detail part after clicking on a pump', async () => {
-    const fisrtGridElement = await page.getElementFromGridContainer().get(0);
+    const fisrtGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(fisrtGridElement);
 
     await fisrtGridElement.click();
     await browser.driver.sleep(sleepTime);
     const index = await page.getLabelsFromDetailArea().count();
     for (let i = 0; i < index; i++) {
-      const labelsFromDetailArea = await page.getLabelsFromDetailArea().get(i);
+      const labelsFromDetailArea = page.getLabelsFromDetailArea().get(i);
       await browserWaitHelper.verifyElementTextPresence(labelsFromDetailArea, pumpProperties[i]);
     }
   });
 
   it('Test if Unknown from pump detail area is light gray', async () => {
-    const fourthGridElement = await page.getElementFromGridContainer().get(3);
+    const fourthGridElement = page.getElementFromGridContainer().get(3);
     await browserWaitHelper.waitForElementToBeClickable(fourthGridElement);
 
     await fourthGridElement.click();
@@ -1227,7 +1227,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if the image appears in the detail area for pumps', async () => {
-    const thridGridElement = await page.getElementFromGridContainer().get(2);
+    const thridGridElement = page.getElementFromGridContainer().get(2);
     await browserWaitHelper.waitForElementToBeClickable(thridGridElement);
 
     await thridGridElement.click();
@@ -1236,7 +1236,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test the number of labels in the detail area for pumps', async () => {
-    const fifthGridElement = await page.getElementFromGridContainer().get(4);
+    const fifthGridElement = page.getElementFromGridContainer().get(4);
     await browserWaitHelper.waitForElementToBeClickable(fifthGridElement);
 
     await fifthGridElement.click();
@@ -1247,7 +1247,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test the number of groups in the detail area', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1258,7 +1258,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from first group in the detail area are correct', async () => {
     const beginIndex = 0;
     const endIndex = 4;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1277,7 +1277,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from second group in the detail area are correct', async () => {
     const beginIndex = 4;
     const endIndex = 8;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1296,7 +1296,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from third group in the detail area are correct', async () => {
     const beginIndex = 8;
     const endIndex = 11;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1315,7 +1315,7 @@ describe('Product Selector Advanced - pump category', async () => {
   it('Test if properties from fourth group in the detail area are correct', async () => {
     const beginIndex = 11;
     const endIndex = 17;
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1332,7 +1332,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if we see the 3D container when we select an element', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1349,10 +1349,10 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if we do not see the 3D container when we have not selected an elemen', async () => {
-    const selectedThirdBox = await page.getSelectBoxes().get(2);
-    await browserWaitHelper.waitForElementToBeClickable(selectedThirdBox);
+    const thirdSelectedBox = page.getSelectBoxes().get(2);
+    await browserWaitHelper.waitForElementToBeClickable(thirdSelectedBox);
 
-    await selectedThirdBox.click();
+    await thirdSelectedBox.click();
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
@@ -1362,7 +1362,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if we see the 3D container when we switch from 3d tab to image tab', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
@@ -1385,7 +1385,7 @@ describe('Product Selector Advanced - pump category', async () => {
   });
 
   it('Test if we see the 3D container when we switch from 3d tab to image tab and back to 3D', async () => {
-    const firstGridElement = await page.getElementFromGridContainer().get(0);
+    const firstGridElement = page.getElementFromGridContainer().get(0);
     await browserWaitHelper.waitForElementToBeClickable(firstGridElement);
 
     await firstGridElement.click();
