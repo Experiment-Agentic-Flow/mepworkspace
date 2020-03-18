@@ -23,13 +23,13 @@
               [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}</span>
           </div>
 
-          <div *ngIf="hasError && isBubbleErrorToolTip" style="cursor: pointer; padding-right: 8px; padding-top: 4px">
+          <div id="error-icon" *ngIf="hasError && isBubbleErrorToolTip" style="cursor: pointer; padding-right: 8px; padding-top: 4px">
             <i class="ticons ticons-info" style="color: #CE3C44; font-size: 20px;" (mouseover)="hoverErrorIcon = true;"
               (mouseout)="hoverErrorIcon = false;"></i>
           </div>
 
           <!-- Right icon -->
-          <div [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''">
+          <div id="tick-icon" [style.color]="iconColor" [style.cursor]="!disabled? 'pointer' : ''">
             <mat-icon *ngIf="!fontIcon" [svgIcon]="icon" [style.width]="iconSize" [style.height]="iconSize">
             </mat-icon>
             <div *ngIf="fontIcon" [style.font-size]="iconSize" class="centerVertical">
@@ -43,24 +43,24 @@
       <ul id="{{id}}List" class="dropdown-menu dropdown-list-ul" [ngClass]="{'dropdown-menu-right': alignMenuRight}"
         [style.width]="menuWidth" [style.height]="menuHeight" style="max-height: 201px">
 
-        <div *ngIf="isCreateView" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;">
+        <div id="create-view" *ngIf="isCreateView" class="row align-items-center" style="height: 40px; border-bottom: 1px solid #D8D8D8;">
           <div class="col-auto pl-3 pr-2"><i class="ticons ticons-add"
               style="font-size: 24px; color: #6A6976;line-height:inherit !important;"></i></div>
           <div class="col" style="color: #363545;	font-family: Open Sans;	font-size: 14px;	line-height: 19px;">Create
             View</div>
         </div>
 
-        <div class="row available-views pl-3 mt-2 mb-2">
+        <div id="available-views" class="row available-views pl-3 mt-2 mb-2">
           <span style="font-weight: 600;">Available Views: </span>
           <span>{{visibleItems?.length}}</span>
         </div>
 
-        <div class=" dropdown-list-li">
-          <div class="row align-items-center" style="height: 30px; padding-left: 14px;"> 
+        <div id="views-dropdown-list" class=" dropdown-list-li">
+          <div id="system-views" class="row align-items-center" style="height: 30px; padding-left: 14px;"> 
             <div class="col-auto pr-2"><i class="ticons ticons-computer item-icon"></i></div>
             <div class="col">System Views</div>
           </div>
-          <li *ngFor="let item of visibleItems;" class="dropdown-Row" tabindex="-1">
+          <li id="{{item.key}}-view" *ngFor="let item of visibleItems;" class="dropdown-Row" tabindex="-1">
             <!-- Default implementation -->
             <ng-container *ngIf="!useTemplate">
               <!-- Combo item doesn't have url for router link -->
