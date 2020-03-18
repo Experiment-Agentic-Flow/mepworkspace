@@ -227,7 +227,7 @@ input {
   padding: 7px;
 }
 
-.ctx-menu{
+.ctx-menu {
   padding: 10px 0px;
   min-width: 194;
 }
@@ -235,7 +235,7 @@ input {
 .ctx-menu .wj-listbox-item {
   padding: 4px 12px;
   color: #363545;
-  font-family: "Open Sans";
+  font-family: 'Open Sans';
   font-size: 14px;
   line-height: 19px;
   height: 26.38px;
@@ -243,7 +243,16 @@ input {
 }
 
 .ctx-menu .wj-state-selected {
-  background-color: #CFE1EE;
+  background-color: #cfe1ee;
 }
 
-
+.wj-colheaders {
+  .wj-cell.wj-header {
+    padding: 0px;
+  }
+  div {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+  }
+}
