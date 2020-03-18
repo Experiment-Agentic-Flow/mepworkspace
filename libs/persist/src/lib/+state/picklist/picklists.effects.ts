@@ -15,6 +15,8 @@ import { LoadPicklists, PicklistsLoaded, PicklistsLoadError, PicklistsActionType
 import { TicksheetService } from '../../ticksheet/services/ticksheet.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as ScheduleItemActions from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.actions';
+import { PicklistsFacade } from './picklists.facade';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 @Injectable()
 export class PicklistsEffects {
@@ -57,15 +59,12 @@ export class PicklistsEffects {
           context: ContextSetting.Estimate,
           systems: action.payload
         }
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
-          // map(data => {
-          //   return new CreateSystemCreated(data);
-          // })
-          switchMap(data => [
-            new CreateSystemCreated(data),
-            ScheduleItemActions.loadUnassignedScheduleItems()
-          ])
+          map(data => {
+            this.scheduleItemsFacade.loadUnassignedScheduleItems();
+            this.picklistsFacade.setIsModifyingSystem(false);
+            return new CreateSystemCreated(data);
+          })
         );
       },
 
@@ -86,7 +85,6 @@ export class PicklistsEffects {
           context:  ContextSetting.Estimate,
           systems: action.payload
         }
-        // Your custom REST 'load' logic goes here. For now just return an empty list...
         return this.itemService.saveEstimateSystemSetup(systemSetupPayloadRec).pipe(
           switchMap( () => [
             new DeleteSystemDeleted (systemSetupPayloadRec.systems),
@@ -232,5 +230,8 @@ export class PicklistsEffects {
   constructor(private tickSheetService: TicksheetService,
     private logsFacade: LogsFacade,
     private itemService: ItemService,
-    private dataPersistence: DataPersistence<PicklistsPartialState>) {}
+    private dataPersistence: DataPersistence<PicklistsPartialState>,
+    private scheduleItemsFacade: ScheduleItemsFacade,
+    private picklistsFacade: PicklistsFacade
+    ) {}
 }
