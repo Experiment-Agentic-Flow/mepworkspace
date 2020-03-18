@@ -13,12 +13,12 @@ import { EstimateItemVM } from "apps/twineui/src/app/viewModel/estimate-item";
 import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 import { FlexGrid, Row, CellEditEndingEventArgs } from "@grapecity/wijmo.grid";
 import { Menu } from "@grapecity/wijmo.input";
-import { TwineContextMenu, ContextMenuCommand, EstimateItemsCommandNames } from "./view/TwineContextMenu";
+import { TwineContextMenu, ContextMenuCommand } from "./view/TwineContextMenu";
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter";
 import { ViewState } from "./view/ViewState";
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
-import { EstimateItemsExecuter } from "./services/EstimateItemsCommandExecuter";
+import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
 import * as wijmo from '@grapecity/wijmo';
 
 // = Old TWINE's PageComponent
@@ -140,7 +140,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
-      if (this.selctedEstimateView === Views.TakeOffView) {
+      if (this.selectedEstimateView === Views.TakeOffView) {
         return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
       }
       return true;
@@ -148,19 +148,18 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   changeView(value) {
-    this.selctedEstimateView = value;
+    this.selectedEstimateView = value;
     this.estimateColumns.forEach(column => {
-      column.allowSorting = this.selctedEstimateView != Views.TakeOffView;
+      column.allowSorting = this.selectedEstimateView != Views.TakeOffView;
       column.hidden = false;
     });
     this.menuItems = this.getMenuItems();
     this.currentSort = {};
-if (this.selectedEstimateView == Views.TakeOffView) {
+    if (this.selectedEstimateView == Views.TakeOffView) {
       let data = this.data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime()
       )
       this.data = [...data];
     }
-
   }
 
   menuInit(sender: Menu) {
@@ -220,7 +219,7 @@ if (this.selectedEstimateView == Views.TakeOffView) {
   }
 
   onContextMenu(index: number) {
-    if (this.selctedEstimateView != Views.TakeOffView) {
+    if (this.selectedEstimateView != Views.TakeOffView) {
       this.estimateColumns[index].allowSorting = true;
     }
   }
@@ -293,10 +292,7 @@ if (this.selectedEstimateView == Views.TakeOffView) {
   initializeGrid(flex: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flex,
-      undefined
-    );
+    this._gridWrapper = new FlexGridUpdatableWrapper(flex);
 
     this._viewState.initialize(this._gridWrapper);
 
@@ -488,10 +484,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-      {
-        ...costType,
-        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-      }
+    {
+      ...costType,
+      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+    }
 
     return estimateCostType;
   }

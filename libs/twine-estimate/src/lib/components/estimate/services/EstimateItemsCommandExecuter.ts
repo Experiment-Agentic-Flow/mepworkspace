@@ -1,5 +1,4 @@
 import { CommandExecuter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandExecuter";
-import { EstimateComponent } from "../estimate.component";
 
 export class EstimateItemsCommandNames {
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
@@ -12,7 +11,7 @@ export class EstimateItemsCommandNames {
 
 export class EstimateItemsExecuter extends CommandExecuter {
     constructor(
-        private estimateComponent: EstimateComponent) {
+        private estimateComponent: any) {
         super("estimateItems", EstimateItemsCommandNames);
     }
 
