@@ -208,7 +208,8 @@ describe('TakeoffTicksheetComponent', () => {
     get searchItemStatus$() {
       return of(false);
     },
-    setIsSearchingStatus() {}
+    setIsSearchingStatus() {},
+    setNoDataGridText: () => {}
   };
 
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -1474,5 +1475,39 @@ describe('TakeoffTicksheetComponent', () => {
     component.mouseUp(mockEvent);
 
     expect(component.saveData).not.toHaveBeenCalled();
+  });
+
+  it('createCustomItem should call setNoDataGridText with specific Luckins text for UK users', () => {
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
+
+    component.createCustomItem('', 'picklistId');
+
+    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search the LUCKINSlive database");
+  });
+
+  it('createCustomItem should call setNoDataGridText with specific Truest text for US users', () => {
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(false);
+
+    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const service: ContentDataService = TestBed.get(ContentDataService);
+
+    const setNoDataTextSpy = spyOn(service, 'setNoDataGridText');
+
+    component.createCustomItem('', 'picklistId');
+
+    expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
   });
 });

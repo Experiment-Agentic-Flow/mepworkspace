@@ -44,7 +44,7 @@
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
               <div class="row" [id]="'header' + column.binding" (mouseenter)="onMouseEnterColumnHeader(column.binding)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div [ngClass]="['col', 'headerText', 'centerVertical']"
+                <div [id]="'headerName' + column.binding" [ngClass]="['col', 'headerText', 'centerVertical']"
                   [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign}">
                   {{ column?.headerName }}
                 </div>
