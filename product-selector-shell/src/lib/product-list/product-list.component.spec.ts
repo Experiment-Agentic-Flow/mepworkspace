@@ -360,7 +360,7 @@ fdescribe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
-    .it(
+    .fit(
       'preselect element in Edit mode',
       (
         editProduct: Product,
