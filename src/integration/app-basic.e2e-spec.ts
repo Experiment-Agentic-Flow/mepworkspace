@@ -43,7 +43,7 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if search icon is displayed for "Search valves"', async () => {
-    const searchIcon = await page.getSearchIcons().get(0);
+    const searchIcon = page.getSearchIcons().get(0);
     await browserWaitHelper.verifyElementVisibility(searchIcon);
   });
 
@@ -78,22 +78,22 @@ describe('Product Selector - valve category', () => {
   });
 
   it('Test should check if "Search valves" input is displayed', async () => {
-    const searchInput = await page.getTexteditorInputs().get(0);
+    const searchInput = page.getTexteditorInputs().get(0);
     await browserWaitHelper.verifyElementVisibility(searchInput);
   });
 
   it('Test should check if "Category" dropdown is displayed', async () => {
-    const categoryDropdown = await page.getDropDowns().get(0);
+    const categoryDropdown = page.getDropDowns().get(0);
     await browserWaitHelper.verifyElementVisibility(categoryDropdown);
   });
 
   it('Test should check if "Manufacturers" dropdown is displayed', async () => {
-    const manufacturerDropdown = await page.getDropDowns().get(1);
+    const manufacturerDropdown = page.getDropDowns().get(1);
     await browserWaitHelper.verifyElementVisibility(manufacturerDropdown);
   });
 
   it('Test should check if "Diameter" dropdown is displayed', async () => {
-    const diameterDropdown = await page.getDropDowns().get(2);
+    const diameterDropdown = page.getDropDowns().get(2);
     await browserWaitHelper.verifyElementVisibility(diameterDropdown);
   });
 
@@ -201,7 +201,7 @@ describe('Product Selector - valve category', () => {
   it('Test should check if dropdowneditor icon appears', async () => {
     index = await page.getDropdowneditorIcons().count();
     for (let i = 0; i < index; i++) {
-      const dropdownEditorIcon = await page.getDropdowneditorIcons().get(i);
+      const dropdownEditorIcon = page.getDropdowneditorIcons().get(i);
       await browserWaitHelper.verifyElementVisibility(dropdownEditorIcon);
     }
   });
@@ -223,7 +223,7 @@ describe('Product Selector - valve category', () => {
         .getTexteditorInputs()
         .get(i)
         .sendKeys(wrongString);
-      const resetIcon = await page.getResetButtons().get(i);
+      const resetIcon = page.getResetButtons().get(i);
       await browserWaitHelper.verifyElementVisibility(resetIcon);
     }
   });
@@ -231,11 +231,11 @@ describe('Product Selector - valve category', () => {
   it('Test should check if reset button works', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      const textEditorInputs = await page.getTexteditorInputs().get(i);
+      const textEditorInputs = page.getTexteditorInputs().get(i);
 
       textEditorInputs.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-      const resetButtons = await page.getResetButtons().get(i);
+      const resetButtons = page.getResetButtons().get(i);
       await browserWaitHelper.waitForElementToBeClickable(resetButtons);
 
       await resetButtons.click();
@@ -276,11 +276,11 @@ describe('Product Selector - valve category', () => {
   it('Test should check if reset icon disappears after click on it', async () => {
     index = await page.getResetButtons().count();
     for (let i = 0; i < index; i++) {
-      const textEditorInputs = await page.getTexteditorInputs().get(i);
+      const textEditorInputs = page.getTexteditorInputs().get(i);
 
       textEditorInputs.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
-    const resetButtons = await page.getResetButtons().get(i);
+    const resetButtons = page.getResetButtons().get(i);
     await browserWaitHelper.waitForElementToBeClickable(resetButtons);
 
     await resetButtons.click();
@@ -350,7 +350,7 @@ describe('Product Selector - valve category', () => {
       await selectedBoxInput.sendKeys(wrongString);
       await browser.driver.sleep(sleepTime);
 
-      const noResultMessage = await page.getEmptyMessages().get(i);
+      const noResultMessage = page.getEmptyMessages().get(i);
       await browserWaitHelper.verifyElementVisibility(noResultMessage);
     }
   });
@@ -377,7 +377,7 @@ describe('Product Selector - valve category', () => {
   it('Test should check if tab working', async () => {
     index = await page.getTexteditorInputs().count();
     await browser.driver.sleep(sleepTime);
-    const textEditorInputs = await page.getTexteditorInputs().get(0);
+    const textEditorInputs = page.getTexteditorInputs().get(0);
     await browserWaitHelper.waitForElementToBeClickable(textEditorInputs);
 
     await textEditorInputs.click();
@@ -464,19 +464,19 @@ describe('Product Selector - pump category', () => {
     await diameterSelectBox.sendKeys(wrongString);
     await browser.driver.sleep(sleepTime);
 
-    const textEditorInputSecond = await page.getTexteditorInputs().get(1);
+    const textEditorInputSecond = page.getTexteditorInputs().get(1);
     await browserWaitHelper.waitForElementToBeClickable(textEditorInputSecond);
 
     await textEditorInputSecond.click();
     await browser.driver.sleep(sleepTime);
 
-    const getItems = await page.getItems().get(0);
+    const getItems = page.getItems().get(0);
     await browserWaitHelper.waitForElementToBeClickable(getItems);
 
     await getItems.click();
     await browser.driver.sleep(sleepTime);
 
-    const textEditorInputFourth = await page.getTexteditorInputs().get(3);
+    const textEditorInputFourth = page.getTexteditorInputs().get(3);
     await browserWaitHelper.verifyElementTextPresence(textEditorInputFourth, '');
   });
 
