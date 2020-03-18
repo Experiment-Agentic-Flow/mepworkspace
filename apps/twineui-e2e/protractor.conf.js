@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 220000,
     directConnect: true,
     params: {
-        username: 'twine@poovin.mxtest.pro',
-        password: 'Welcome@123',
+        username: '',
+        password: '',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -166,8 +166,9 @@ exports.config = {
         // './src/**/specs/addEstimateItemDialog/spec13-persistance-check-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec14-add-button-add-estimate-item-dialog-test.e2e-spec.ts',
 
-        './src/**/specs/grid/spec1-available-views-dropdown-default-validations-test.e2e-spec.ts'
-        
+        './src/**/specs/grid/spec1-available-views-dropdown-test.e2e-spec.ts',
+        './src/**/specs/grid/spec2-different-views-and-its-impact-on-the-estimate-grid-test.e2e-spec.ts'
+
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
         // './src/**/spec3-blank-estimate-name-test.e2e-spec.ts',

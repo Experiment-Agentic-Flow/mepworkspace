@@ -57,5 +57,22 @@
       "Takeoff View",
       "All Details View"
     ]
+  },
+
+  "contextMenu": {
+    "takeoffView": [
+      "Insert Column Left",
+      "Insert Column Right",
+      "Hide Column",
+      "Remove Column"
+    ],
+    "otherViews": [
+      "Insert Column Left",
+      "Insert Column Right",
+      "Hide Column",
+      "Remove Column",
+      "Sort Column A-Z",
+      "Sort Column Z-A"
+    ]
   }
 }
