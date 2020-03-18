@@ -360,7 +360,7 @@ fdescribe('ProductListComponent', () => {
       [ProductListMocks.parsedProduct, true, true, true, 4, 16, 1, 1],
       [ProductListMocks.parsedProduct, true, true, true, 4, 17, 1, 1]
     )
-    .fit(
+    .it(
       'preselect element in Edit mode',
       (
         editProduct: Product,
@@ -401,7 +401,7 @@ fdescribe('ProductListComponent', () => {
       [ProductListMocks.componentWithDataNode, 1, 1],
       [{ data: [], pageToken: false }, 0, 0]
     )
-    .it(
+    .fit(
       'get parsed products',
       async (
         resultedEntities: any,
