@@ -18,6 +18,8 @@ import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/s
 import { ViewState } from "./view/ViewState";
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo";
 import { FlexGridUpdatableWrapper } from "./view/FlexGridUpdatableWrapper";
+import { EstimateItemsExecuter, EstimateItemsCommandNames } from "./services/EstimateItemsCommandExecuter";
+import * as wijmo from '@grapecity/wijmo';
 
 // = Old TWINE's PageComponent
 @Component({
@@ -39,10 +41,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
+  private commandExecuter: EstimateItemsExecuter;
+  menuItems: Array<ContextMenuCommand> = [];
+  currentSort: any = {};
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+
 
   constructor(private route: ActivatedRoute,
     private appconfigFacade: AppconfigFacade,
@@ -53,6 +59,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     private readonly estimatesFacade: EstimatesFacade,
     private readonly estimateItemsFacade: EstimateItemsFacade) {
     this.menu = new TwineContextMenu(this._commandRouter, this._commandInfo);
+    this.commandExecuter = new EstimateItemsExecuter(this);
   }
 
   ngOnInit() {
@@ -120,33 +127,44 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
+    this._commandInfo.createEntries();
     this.menu.createItems();
+    if (this._commandRouter) {
+      this._commandRouter.addCommandExecuter(this.commandExecuter)
+    }
+    this.menuItems = this.getMenuItems();
   }
 
   ///////////////////////////////// Context menu////////////////////////////////////////////
   private menu: TwineContextMenu;
 
-  get menuItems(): Array<ContextMenuCommand> {
+  getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
       if (this.selectedEstimateView === Views.TakeOffView) {
-        return !(it.name === "SortColumnA-Z" || it.name === "SortColumnZ-A")
+        return (it.name !== EstimateItemsCommandNames.SortColumnAZ && it.name !== EstimateItemsCommandNames.SortColumnZA)
       }
       return true;
     });
   }
 
-  changeView(value: Views) {
+  changeView(value) {
     this.selectedEstimateView = value;
+    this.estimateColumns.forEach(column => {
+      column.allowSorting = this.selectedEstimateView != Views.TakeOffView;
+      column.hidden = false;
+    });
+    this.menuItems = this.getMenuItems();
+    this.currentSort = {};
     if (this.selectedEstimateView == Views.TakeOffView) {
       let data = this.data.sort((a, b) => new Date(a.createdDate as Date).getTime() - new Date(b.createdDate as Date).getTime()
       )
       this.data = [...data];
     }
-    this.estimateColumns.forEach(column => column.allowSorting = this.selectedEstimateView != Views.TakeOffView)
   }
 
   menuInit(sender: Menu) {
     this.menu.initialize(sender);
+    console.log(sender);
   }
 
   menuItemClicked(sender: Menu) {
@@ -156,7 +174,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
   onMouseEnterColumnHeader(fieldName: string) {
     const col = this.estimateColumns.mustFind(c => c.binding === fieldName);
-    col.hovering = true;
+    col.hovering = col.allowContextMenu;
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
@@ -170,6 +188,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMoreClicked(event: MouseEvent) {
+
     this.flexGrid.hostElement.dispatchEvent(
       new MouseEvent('contextmenu', {
         bubbles: true,
@@ -183,32 +202,29 @@ export class EstimateComponent implements OnInit, OnDestroy {
     );
   }
 
+  sortColumn(colIndex: number, ascending = true) {
+    let collectionView = new wijmo.CollectionView(this.data);
+    let desc = new wijmo.SortDescription(this.estimateColumns[colIndex].binding, ascending);
+    collectionView.sortDescriptions.push(desc);
+    this.flexGrid.itemsSource = collectionView;
+    this.onSortedColumn({ col: colIndex });
+  }
+
+  onSortedColumn(event: any) {
+    let column = this.flexGrid.columns[event.col];
+    if (column.currentSort) {
+      this.currentSort = {};
+      this.currentSort[column.binding] = (column.currentSort !== '-');
+    }
+  }
+
+  onContextMenu(index: number) {
+    if (this.selectedEstimateView != Views.TakeOffView) {
+      this.estimateColumns[index].allowSorting = true;
+    }
+  }
+
   private _gridWrapper: FlexGridUpdatableWrapper;
-
-  initialize(flexGrid: FlexGrid) {
-    this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
-
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flexGrid
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
-
-    this._viewState.initialize(this._gridWrapper);
-
-    this.menu.setupGrid(this._gridWrapper);
-  }
-
-  contextMenu(flexGrid: FlexGrid) {
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flexGrid
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
-
-    this._viewState.initialize(this._gridWrapper);
-    this.menu.setupGrid(this._gridWrapper);
-  }
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
@@ -276,11 +292,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   initializeGrid(flex: FlexGrid) {
     this.flexGrid.columnFooters.rows.push(new Row(new EstimateItem()));
 
-    this._gridWrapper = new FlexGridUpdatableWrapper(
-      flex
-      /*, this._selectionManager,
-      this._multiUserManager*/
-    );
+    this._gridWrapper = new FlexGridUpdatableWrapper(flex);
 
     this._viewState.initialize(this._gridWrapper);
 
@@ -299,8 +311,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.binding = 'SerialNo';
     column.headerName = '';
     column.width = 2;
-    column.readonly = true;
     column.hovering = false;
+    column.allowDragging = false;
+    column.allowContextMenu = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
 
@@ -333,7 +346,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.binding = 'Unit';
     column.headerName = 'Unit';
     column.width = 10;
-    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     // TODO: Use estimate's
@@ -355,7 +367,6 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.headerName = 'Labor Total';
     column.cellTextAlign = 'right';
     column.width = 15;
-    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Labor Total', new EstimateItemColumnFooterValue('$0'));
@@ -376,12 +387,42 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.headerName = 'Material Total';
     column.cellTextAlign = 'right';
     column.width = 15;
-    column.readonly = true;
     column.hovering = false;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter('pair', 'Material Total', new EstimateItemColumnFooterValue('$0'));
 
     return columns;
+  }
+
+  hideColumn(colIndex: number) {
+    this.estimateColumns[colIndex].hidden = true;
+  }
+
+  removeColumn(colIndex: number) {
+    this.estimateColumns.removeAtIndex(colIndex);
+  }
+
+  draggedColumn(event: any) {
+    console.log(event);
+    if (this._gridWrapper &&
+      this._gridWrapper.grid &&
+      this._gridWrapper.grid.columns &&
+      this._gridWrapper.grid.columns.length > 0) {
+      let estimateItemColumns: EstimateItemColumn[] = [];
+      console.log(this._gridWrapper.grid.columns.map(c => c.binding));
+      this._gridWrapper.grid.columns.forEach(c => {
+        let column = this.estimateColumns.find(ec => ec.binding === c.binding);
+        if (column) {
+          estimateItemColumns.push(column);
+        }
+      })
+
+      this.estimateColumns = estimateItemColumns;
+    }
+  }
+
+  contextMenuOpen(event: any) {
+    console.log(event);
   }
 }
 
@@ -443,10 +484,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-      {
-        ...costType,
-        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-      }
+    {
+      ...costType,
+      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+    }
 
     return estimateCostType;
   }
@@ -463,9 +504,12 @@ export class EstimateItemColumn {
   readonly: boolean = true;
   footer: EstimateItemColumnFooter;
   hovering: boolean;
+  allowContextMenu: boolean = true;
   allowSorting: boolean = false;
   maxLength: number;
   inputType: string;
+  hidden: boolean = false;
+  allowDragging: boolean = true;
   isRequired: boolean = true;
 
   constructor() {
