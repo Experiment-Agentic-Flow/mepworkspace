@@ -265,7 +265,7 @@ fdescribe('ProductListComponent', () => {
         1
       ]
     )
-    .it(
+    .fit(
       'setCustomStore',
       (
         parsedProducts,
@@ -297,7 +297,7 @@ fdescribe('ProductListComponent', () => {
       }
     );
 
-  fit('selectItem when rowElement equals selectedRowItem', () => {
+  it('selectItem when rowElement equals selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;
     component.selectedRowItem = { classList: list };
     const event = {
