@@ -26,6 +26,10 @@ export class EstimatesPage {
     estimateStatusPending = browser.element.all(by.css(".custom-status")).get(1);
     estimateStatusLost = browser.element.all(by.css(".custom-status")).get(2);
     estimateStatusWon = browser.element.all(by.css(".custom-status")).get(3);
+    estimateTransferButton = browser.element(by.css(".transfer-button"));
+    estimateDontTransferButton = browser.element(by.css(".no-transfer-button"));
+    estimateTransferPopUpMessage = browser.element(by.css(".transfer-message"));
+    estimateTransferPopUpTitle = browser.element(by.css(".title-popup"));
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
@@ -64,6 +68,24 @@ export class EstimatesPage {
         }, () => {
             return false;
         })
+    }
+
+    async isEstimateTransferPopUpDisplayed(): Promise<boolean> {
+        return this.estimateTransferPopUpMessage.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async clickEstimateTransferButton(): Promise<void> {
+        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
+        await this.estimateTransferButton.click();
+    }
+
+    async clickEstimateDontTransferButton(): Promise<void> {
+        await browserWaitUntilVisibilityOf(this.estimateTransferPopUpTitle, 1000);
+        await this.estimateDontTransferButton.click();
     }
 
     async clickEstimateStatusOptions(estimateName): Promise<void> {
