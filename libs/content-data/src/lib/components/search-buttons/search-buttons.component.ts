@@ -60,6 +60,7 @@ export class SearchButtonsComponent implements OnInit {
     this.contentDataService.showGridSpinner(false);
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
+    this.contentDataService.showNoItemDetails(false);
     this.btnSelectItem.disabled = true;
   }
 }
