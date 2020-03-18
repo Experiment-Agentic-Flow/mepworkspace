@@ -16,11 +16,11 @@ export const customItemData =
     "sizeOne": "1/4",
     "sizeTwo": "1/2",
     "sizeThree": "2",
-    "price": "100",
-    "labour": "200",
+    "price": "5",
+    "labour": "10",
     "lengthBased": true,
     "quantity":2,
-    "size":"1/4x1/2x3/4"
+    "size":"1/4x1/2x2"
   },
   "test3": {
     "itemName": "Test3",
