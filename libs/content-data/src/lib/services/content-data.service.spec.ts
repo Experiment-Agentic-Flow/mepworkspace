@@ -527,14 +527,14 @@ describe('ContentDataService', () => {
 
   it('should set value to showNoItemDetails$ when showNoItemDetails is called', () => {
     const service: ContentDataService = TestBed.get(ContentDataService);
-    const ITEM = true;
+    const item = true;
 
-    service.showNoItemDetails(ITEM);
+    service.showNoItemDetails(item);
 
     const emits = [];
     service.showNoItemDetails$.subscribe(message => {
       emits.push(message);
     });
-    expect(emits[0]).toEqual(ITEM);
+    expect(emits[0]).toEqual(item);
   });
 });
