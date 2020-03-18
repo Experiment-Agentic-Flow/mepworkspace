@@ -181,7 +181,7 @@ export class EstimateGridPage {
     } catch (error) {
 
     }
-    
+
   };
 
   public async getWBSTreeItemCodeAndDesInCollapsedStateFromLeftPane() {
@@ -283,7 +283,7 @@ export class EstimateGridPage {
 
   public async multiSelectNonContiguousCLItemsFromTheMiddlePane(fromIndex: number, toIndex: number, incrementByValue: number = 2) {
     if (EstimateGridGlobals.clItemRowCountMiddlePane > 2) {
-      for(let i = fromIndex; i <= toIndex; i += incrementByValue) {
+      for (let i = fromIndex; i <= toIndex; i += incrementByValue) {
         await this.ctrlClickACLItemFromTheMiddlePane(i);
       }
     }
@@ -336,8 +336,8 @@ export class EstimateGridPage {
 
   public async upArrowSelection(key) {
     await this.getClItemsCountFromTheMiddlePane();
-    await this.clickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane-1);
-    for(let i = EstimateGridGlobals.clItemRowCountMiddlePane-1; i >= 0; i--) {
+    await this.clickACLItemFromTheMiddlePane(EstimateGridGlobals.clItemRowCountMiddlePane - 1);
+    for (let i = EstimateGridGlobals.clItemRowCountMiddlePane - 1; i >= 0; i--) {
       await this.clItemRowMiddlePane.get(i).sendKeys(protractor.Key.chord(key, protractor.Key.ARROW_UP))
     }
   };
@@ -566,7 +566,7 @@ export class EstimateGridPage {
   public async clickAddButtonAddEstimateItemDialog() {
     await this.addButtonAddEstItemDialog.click();
   };
-  
+
   public async getItemDescriptionFromTakeoffPane(indexNumber: number): Promise<string> {
     return EstimateGridGlobals.takeoffItemdescription = await this.takeoffItemDescription.get(indexNumber).getText();
   };
@@ -596,5 +596,28 @@ export class EstimateGridPage {
     await this.getListOfTakeOffItemDescriptions();
     await this.clickAddButtonAddEstimateItemDialog();
   };
-  
+
+  public async doubleClickOnAItemDescriptionEstGrid(indexNumber: number) {
+    await browser.actions().doubleClick(this.itemDescriptionEstGrid.get(indexNumber)).perform();
+  };
+
+  public async clickItemDescriptionCell(indexNumber: number) {
+    await this.itemDescriptionEstGrid.get(indexNumber).click();
+  };
+
+  public async getAnItemDescriptionFromTheEstGrid(indexNumber: number): Promise<string> {
+    return await this.itemDescriptionEstGrid.get(indexNumber).getText();
+  };
+
+  public async iskeystrokeStopsUponReaching300CharactersInItemDescriptionCell(indexNumber: number): Promise<boolean> {
+    const text = await this.itemDescriptionEstGrid.get(indexNumber).getText();
+    if (text.length === 300) {
+      return true;
+    }
+
+    else {
+      return false;
+    }
+  }
+
 };
