@@ -162,7 +162,7 @@ fdescribe('ProductListComponent', () => {
 
   using
     .cases([ProductListMocks.parsedValve], [undefined])
-    .it('setEditProduct', editProduct => {
+    .fit('setEditProduct', editProduct => {
       spyOn(component as any, 'setManufacturersList');
 
       store.setState({
@@ -208,7 +208,7 @@ fdescribe('ProductListComponent', () => {
         0
       ]
     )
-    .fit(
+    .it(
       'getEntities with selectedCategory',
       (
         filterStore,
