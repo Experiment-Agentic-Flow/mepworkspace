@@ -148,21 +148,23 @@ fdescribe('ProductListComponent', () => {
       );
     });
 
-  using.cases([true], [false]).it('setShowLoadingScreen', showLoadingScreen => {
-    store.setState({
-      ...mockedState,
-      Products: {
-        ...mockedState.Products,
-        showProductListLoadingScreen: showLoadingScreen
-      }
+  using
+    .cases([true], [false])
+    .fit('setShowLoadingScreen', showLoadingScreen => {
+      store.setState({
+        ...mockedState,
+        Products: {
+          ...mockedState.Products,
+          showProductListLoadingScreen: showLoadingScreen
+        }
+      });
+      // when show loading screen boolean is changed in state, the subscribe from setShowLoadingScreen will be triggerd
+      expect(component.showLoadingScreen).toBe(showLoadingScreen);
     });
-    // when show loading screen boolean is changed in state, the subscribe from setShowLoadingScreen will be triggerd
-    expect(component.showLoadingScreen).toBe(showLoadingScreen);
-  });
 
   using
     .cases([ProductListMocks.parsedValve], [undefined])
-    .fit('setEditProduct', editProduct => {
+    .it('setEditProduct', editProduct => {
       spyOn(component as any, 'setManufacturersList');
 
       store.setState({
