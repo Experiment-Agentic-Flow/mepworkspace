@@ -283,7 +283,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
         //get new takeoff item added and map to UniqueTakeoffs for saving into state
         if(this.isUKLicense) {
-          this.estimatesService.addNewTakeoffItem(<UniqueTakeoffs>{
+          this.estimatesService.addNewTakeoffItem(<UniqueTakeoffs> {
             fittingEntryId: result.tsiItemCode,
             unitPrice: result.price,
             unitLabor: result.labor
