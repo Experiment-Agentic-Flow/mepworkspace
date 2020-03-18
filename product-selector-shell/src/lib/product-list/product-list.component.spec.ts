@@ -311,7 +311,7 @@ fdescribe('ProductListComponent', () => {
     expect(component.selectedRowItem).toBeUndefined();
   });
 
-  it('selectItem when rowElement not equal with selectedRowItem', () => {
+  fit('selectItem when rowElement not equal with selectedRowItem', () => {
     const list = document.getElementById('gridContainer').classList;
 
     component.selectedRowItem = { classList: list };
@@ -330,7 +330,7 @@ fdescribe('ProductListComponent', () => {
     expect(component.selectedRowItem.classList.add).toHaveBeenCalledTimes(1);
   });
 
-  fit('selectItem with selectedRowItem null', () => {
+  it('selectItem with selectedRowItem null', () => {
     component.selectedRowItem = null;
     const list = document.getElementById('gridContainer').classList;
     const event = {
