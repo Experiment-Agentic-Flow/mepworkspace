@@ -25,7 +25,7 @@ export class SearchPage {
   itemResultsDataGrid = browser.element(by.css('#bdGridView .dx-datagrid-rowsview'));
   pagination = browser.element(by.css('.dx-datagrid-pager .dx-pages'));
   itemResultDetailsContent = browser.element.all(by.css('mep-item-details div[_ngcontent-xsy-c33] strong[_ngcontent-xsy-c33]')).get(3);
-  noResultsFoundOrErrorOccurredText = browser.element(by.css('#bdGridView span.dx-datagrid-nodata'));
+  defaultTextMessages = browser.element(by.css('#bdGridView span.dx-datagrid-nodata'));
   firstItemInResultGrid = browser.element(by.css('#bdGridView [aria-rowindex="1"]'));
 
   async hasPageLoaded() {
@@ -36,8 +36,8 @@ export class SearchPage {
   async hasResultsDataGridLoaded() {
     const ec = browser.ExpectedConditions;
     await <any>browser.wait(ec.presenceOf(this.pagination), 30000);
-    if (this.noResultsFoundOrErrorOccurredText.isPresent()) {
-      const message = this.noResultsFoundOrErrorOccurredText.getText();
+    if (this.defaultTextMessages.isPresent()) {
+      const message = this.defaultTextMessages.getText();
       if (await message === searchData.defaultTextMessages.errorOccurredText) {
         await this.searchButton.click();
         await <any>browser.wait(ec.presenceOf(this.pagination), 30000);
@@ -86,14 +86,6 @@ export class SearchPage {
     const attributeValue = await this.useSelectedItemButton.getAttribute('aria-disabled');
     return attributeValue;
   }
-
-  /*async isUseSelectedItemButtonDisabled() {
-    return expect (await this.useSelectedItemButton.getAttribute('aria-disabled')).toContain('true').then(() => {
-      return true;
-    }, () => {
-      return false;
-    })
-  }*/
 
   async openSearchWindowBeforeSelectingPicklist() {
     const ticksheetPage = new TicksheetPage();
@@ -166,7 +158,7 @@ export class SearchPage {
   async clearSearchResults() {
     await this.hasResultsDataGridLoaded();
     await this.clearButton.click();
-    return await this.noResultsFoundOrErrorOccurredText.isPresent().then(() => {
+    return await this.defaultTextMessages.isPresent().then(() => {
       return true;
     }, () => {
       return false;
