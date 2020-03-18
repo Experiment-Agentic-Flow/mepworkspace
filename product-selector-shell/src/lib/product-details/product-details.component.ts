@@ -54,8 +54,7 @@ export class ProductDetailsComponent implements OnInit {
 
   constructor(
     private readonly productsStore: Store<fromPSState.ProductsState>,
-    private readonly httpClient: HttpClient,
-    private readonly dataService: DataAccessMsdsService
+    private readonly httpClient: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -238,10 +237,8 @@ export class ProductDetailsComponent implements OnInit {
           this.tabs[this.index3D].disabled = false;
           // based on what tab was previously selected, we keep it selected for the new entity
           this.toggleView();
-          setTimeout(() => {
-            this.unloadWebGlViewer();
-            this.loadWebGlViewer();
-          }, this.timeOutTime);
+          this.unloadWebGlViewer();
+          this.loadWebGlViewer();
         } else {
           if (!this.entity) {
             // if entity is null/ undefined (when no selection is made in the product list), we don't load the 3D viewer plugin yet
@@ -326,7 +323,6 @@ export class ProductDetailsComponent implements OnInit {
    */
   private geoViewerBlob(trimBimUrl: string): Observable<Blob> {
     return this.httpClient.get(trimBimUrl, {
-      headers: this.dataService.getHttpHeadersWithBearer(),
       responseType: this.blobType
     });
   }
