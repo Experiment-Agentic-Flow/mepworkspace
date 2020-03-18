@@ -38,7 +38,10 @@ export enum EstimatesActionTypes {
   LoadTakeoffList = "[Estimates] Load Takeoff List",
   TakeoffListLoaded = "[Estimates] TakeoffList Loaded",
   AddNewTakeoffItem = "[Estimates] Add New Item",
-  NewTakeoffItemAdded = "[Estimates] New Takeoff Item Added"
+  NewTakeoffItemAdded = "[Estimates] New Takeoff Item Added",
+  TransferWonEstimate = "[Estimates] TransferWonEstimate",
+  EstimateTransferError = "[Estimates] EstimateTransferError",
+  ReloadEstimate = "[Estimates] ReloadEstimate"
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -201,6 +204,21 @@ export class NewTakeoffItemAdded implements Action {
   constructor(public takeoffItem: UniqueTakeoffs) {}
 }
 
+export class TransferWonEstimate implements Action {
+  readonly type = EstimatesActionTypes.TransferWonEstimate;
+  constructor(public estimateId: string) {}
+}
+
+export class EstimateTransferError implements Action {
+  readonly type = EstimatesActionTypes.EstimateTransferError;
+  constructor(public payload: any, public estimateId: string) {}
+}
+
+export class ReloadEstimate implements Action {
+  readonly type = EstimatesActionTypes.ReloadEstimate;
+  constructor(public estimate: Estimate) {}
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -233,6 +251,9 @@ export type EstimatesAction =
   | TakeoffListLoaded
   | AddNewTakeoffItem
   | NewTakeoffItemAdded
+  | TransferWonEstimate
+  | EstimateTransferError
+  | ReloadEstimate
   ;
 
 export const fromEstimatesActions = {
@@ -265,5 +286,8 @@ export const fromEstimatesActions = {
   LoadTakeoffList,
   TakeoffListLoaded,
   AddNewTakeoffItem,
-  NewTakeoffItemAdded
+  NewTakeoffItemAdded,
+  TransferWonEstimate,
+  EstimateTransferError,
+  ReloadEstimate
 };

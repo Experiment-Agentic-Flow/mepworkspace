@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadTakeoffList, AddNewTakeoffItem } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadTakeoffList, AddNewTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -37,6 +37,9 @@ export class EstimatesFacade {
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
   takeoffList$ = this.store.select(estimatesQuery.getTakeoffList);
+
+  currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
+
   selectedEstimateLabor$ = this.store.select(estimatesQuery.getCurrentLaborUnits);
 
   private EstimateCreatePopupVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -121,4 +124,11 @@ export class EstimatesFacade {
     this.store.dispatch(new AddNewTakeoffItem(newTakeoff));
   }
 
+  transferWonEstimate(estimateId: string) {
+    this.store.dispatch(new TransferWonEstimate(estimateId));
+  }
+
+  reloadEstimate(estimate: Estimate) {
+    this.store.dispatch(new ReloadEstimate(estimate));
+  }
 }

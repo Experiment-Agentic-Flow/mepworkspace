@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, NewTakeoffItemAdded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, NewTakeoffItemAdded, ReloadEstimate } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -233,5 +233,16 @@ describe('Estimates Reducer', () => {
         fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
       }
     ]));
+  });
+
+  it('should reload estimateList on ReloadEstimate', () => {
+    const estimate = <any>{ id: 'id1', status: 'Pending' };
+    const previousState = <any>{
+      estimateList: [estimate, { id: 'id2', status: 'Lost' }]
+    };
+
+    const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
+
+    expect(result.estimateList).toEqual(previousState.estimateList);
   });
 });

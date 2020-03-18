@@ -126,6 +126,14 @@ const getEstimateSetupNavigationUrl = createSelector(
   }
 );
 
+const getCurrentStatus = createSelector(
+  getAllEstimates,
+  (estimates: Estimate[]) => (id:string) => {
+    const estimate = estimates.find(estimate => estimate.id === id);
+    return estimate ? estimate.status : '';
+  }
+);
+
 const getCurrentLaborUnits = createSelector(
   getAllEstimates,
   getSelectedId,
@@ -152,5 +160,6 @@ export const estimatesQuery = {
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
   getTakeoffList,
+  getCurrentStatus,
   getCurrentLaborUnits
 };

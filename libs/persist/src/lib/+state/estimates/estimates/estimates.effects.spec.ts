@@ -12,7 +12,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates, AddNewTakeoffItem, NewTakeoffItemAdded } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates, AddNewTakeoffItem, NewTakeoffItemAdded, TransferWonEstimate, ReloadEstimate, EstimateTransferError } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
@@ -31,20 +31,23 @@ describe('EstimatesEffects', () => {
       getEstimates() { },
       getFirstDrawingForEstimate() { },
       get loadEstimates$() {return;},
-      getUniqueTakeoffForUkEstimate() { }
+      getUniqueTakeoffForUkEstimate() { },
+      transferEstimateToContractManagement() {}
     };
 
-    const initialState = <any>{
+    const toastServiceStub = <any>{
+      success() { },
+      error() { }
+    }
+
+    const initialState = {
       estimates: {
+        estimateList: [<any>{ id: 'id112', status: 'Pending' }],
         takeoffList: [
           { fittingEntryId: '222', unitPrice: 1, unitLabor: 1 },
           { fittingEntryId: '236', unitPrice: 1, unitLabor: 1 }
         ]
       }
-    };
-
-    const toastServiceStub = <any>{
-      success(message: string) { }
     }
 
     TestBed.configureTestingModule({
@@ -61,7 +64,7 @@ describe('EstimatesEffects', () => {
         EstimatesEffects,
         DataPersistence,
         provideMockActions(() => actions$),
-        provideMockStore({initialState})
+        provideMockStore({ initialState })
       ]
     });
 
@@ -85,6 +88,8 @@ describe('EstimatesEffects', () => {
       const createdEstimateResponse = cold('a', { a: data });
 
       spyOn(restEstimateServiceStub, 'getEstimates').and.returnValue( createdEstimateResponse );
+
+
       actions$ = hot('-a', { a: new LoadEstimates() });
 
       expect(subject.loadEstimates$).toBeObservable(hot('-a', { a: new EstimatesLoaded(<any>data) }));
@@ -230,4 +235,45 @@ describe('EstimatesEffects', () => {
     });
   });
 
+  describe('transferWonEstimate$', () => {
+    it('should return EditEstimate action with estimate object and Won status when the estimate is successfully transferred', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: true }));
+
+      const estimateId = 'id112';
+      actions$ = hot('a', { a: new TransferWonEstimate(estimateId) });
+
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EditEstimate(<any>{ id: estimateId, status: 'Won' }) }));
+    });
+
+    it('should return ReloadEstimate action with estimate object when the estimate is not successfully transferred', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('a', { a: false }));
+
+      const estimateId = 'id112';
+      actions$ = hot('a', { a: new TransferWonEstimate(estimateId) });
+
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(<any>{ id: estimateId, status: 'Pending' }) }));
+    });
+
+    it('should emit an error action when there has been error on transferring', () => {
+      const restEstimateServiceStub = TestBed.get(RestEstimateService);
+
+      spyOn(restEstimateServiceStub, 'transferEstimateToContractManagement').and.returnValue(cold('#', {}, 'error'));
+
+      const estimateId = 'id112';
+      actions$ = hot('a', { a: new TransferWonEstimate(estimateId) });
+
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferError('error', estimateId) }));
+    });
+  });
+
+  describe('errorOnTransferWonEstimate$', () => {
+    it('should return ReloadEstimate action with estimate object', () => {
+      const estimateId = 'id112';
+      actions$ = hot('a', { a: new EstimateTransferError('error', estimateId) });
+
+      expect(subject.errorOnTransferWonEstimate$).toBeObservable(hot('a', { a: new ReloadEstimate(<any>{ id: estimateId, status: 'Pending' }) }));
+    });
+  });
 });
