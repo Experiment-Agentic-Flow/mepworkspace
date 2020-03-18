@@ -1,21 +1,16 @@
 import { async } from "q";
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { CreateNewLibraryUtil } from "../../costLibraryCreationWizard/utils/create-new-library-helper.util";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
-import { EstimateGridPage } from "../pages/estimate-grid.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
+import { NavigateToAnEstimateUtil } from "../../../estimateLandingPage/utils/navigation-helper.util";
+import { EstimateGridPage } from "../../pages/estimate-grid.page";
 import { browser, protractor } from "protractor";
-import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
-import { DeleteAllLibrariesUtil } from "../../costLibraryCards/utils/delete-all-libraries-helper.util";
-import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
+import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
 
-const createNewLibraryUtil = new CreateNewLibraryUtil();
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
 const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
-const deleteAllLibrariesUtil = new DeleteAllLibrariesUtil();
 
 const jsonCommon = require('../../common/testData/data.json');
 const jsonEstimateGridData = require('../testData/data.json');
