@@ -7,9 +7,13 @@ import {
 } from './picklists.actions';
 import { picklistsQuery } from './picklists.selectors';
 import { CustomSizeData, PricingViewModel, CreateJobItemModel } from '@hcworkspace/data-models/estimate-models';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable()
 export class PicklistsFacade {
+
+  private isModifyingSystem: BehaviorSubject<boolean> = new BehaviorSubject(false); // Used to indicate if a system is being modified
+  isModifyingSystem$ = this.isModifyingSystem.asObservable();
 
   loaded$ = this.store.pipe(select(picklistsQuery.getLoaded));
   creating$ = this.store.pipe(select(picklistsQuery.getPicklistCreating));
@@ -112,5 +116,9 @@ export class PicklistsFacade {
 
   startGettingPricing() {
     this.store.dispatch(new StartGettingPricing());
+  }
+
+  setIsModifyingSystem(isModifyingSystem: boolean) {
+    this.isModifyingSystem.next(isModifyingSystem);
   }
 }
