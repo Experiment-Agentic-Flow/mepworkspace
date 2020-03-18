@@ -5,12 +5,16 @@ import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper.util";
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
+import { CreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/createNewItemPopUp.page';
+import { SearchAndCreateNewItemPopUpPage } from '../../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 
 const drawingsPage = new DrawingsPage();
 const systemsPage = new SystemsPage();
 const takeoffPage = new TakeoffPage();
 const ticksheetPage = new TicksheetPage();
 const searchPage = new SearchPage();
+const createNewItemPopUpPage = new CreateNewItemPopUpPage();
+const searchAndCreateNewItemPopUp = new SearchAndCreateNewItemPopUpPage();
 
 // This method is to Open Search Window after selecting Picklist
 export async function openSearchWindow(): Promise<void> {
@@ -37,3 +41,21 @@ export async function addItemsToPicklist(pickListContent: string[],itemsContent:
   }
 }
 
+export async function createNewCustomItem(dataArray):Promise<void>{
+  await openSearchWindow();
+  await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
+  await createNewItemPopUpPage.enterItemName(dataArray.itemName);
+  await createNewItemPopUpPage.enterSizeOneValue(dataArray.sizeOne);
+  await createNewItemPopUpPage.enterSizeTwoValue(dataArray.sizeTwo);
+  await createNewItemPopUpPage.enterSizeThreeValue(dataArray.sizeThree);
+  await createNewItemPopUpPage.enterPrice(dataArray.price);
+  await createNewItemPopUpPage.enterLabour(dataArray.labour);
+  await createNewItemPopUpPage.clickItemIsLengthBasedCB(dataArray.lengthBased);
+  await createNewItemPopUpPage.clickCreateNewButton();
+  await searchPage.hasItemLoadedToPicklist();
+}
+
+export async function addCustomItemToTakeoff(dataArray):Promise<void>{
+  await ticksheetPage.selectSize(dataArray.size);
+  await ticksheetPage.enterQuantity(dataArray.quantity);
+}
