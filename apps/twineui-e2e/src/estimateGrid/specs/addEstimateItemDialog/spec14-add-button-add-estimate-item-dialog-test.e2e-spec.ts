@@ -1,11 +1,11 @@
-import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
-import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
-import { CreateEstimateUtil } from "../../estimateCreationWizard/utils/create-estimate-helper.util";
-import { NavigateToAnEstimateUtil } from "../../estimateLandingPage/utils/navigation-helper.util";
-import { EstimateGridPage } from "../pages/estimate-grid.page";
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../../common/utils/login-helper.util";
+import { LeftNavigationPage } from "../../../leftNavigationPanel/pages/left-navigation.page";
+import { CreateEstimateUtil } from "../../../estimateCreationWizard/utils/create-estimate-helper.util";
+import { NavigateToAnEstimateUtil } from "../../../estimateLandingPage/utils/navigation-helper.util";
+import { EstimateGridPage } from "../../pages/estimate-grid.page";
 import { browser, protractor } from "protractor";
 import { async } from "q";
-import { EstimateGridGlobals } from "../../globals/estimate-grid-globals";
+import { EstimateGridGlobals } from "../../../globals/estimate-grid-globals";
 
 const leftNavigationPage = new LeftNavigationPage();
 const createEstimateUtil = new CreateEstimateUtil();
@@ -21,7 +21,7 @@ describe("Add button - Add Estimate Dialog", () => {
     await navigateToAnEstimateUtil.navigateToAnEstimate(0);
     await estimateGridPage.clickAddItemsButton();
     await estimateGridPage.clickExpandCollapseIconWBSPane(0);
-    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB, protractor.Key.TAB, protractor.Key.ENTER, protractor.Key.TAB, protractor.Key.ENTER);
   });
 
   afterAll(async () => {
