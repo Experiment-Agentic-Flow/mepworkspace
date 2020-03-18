@@ -59,7 +59,7 @@ const mockedState = {
   }
 };
 
-describe('ProductListComponent', () => {
+fdescribe('ProductListComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
     Products: ProductsState;
