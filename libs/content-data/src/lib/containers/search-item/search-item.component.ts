@@ -20,10 +20,11 @@ export class SearchItemComponent implements OnInit {
   showItemDetails(itemDetails: any) {
     if((itemDetails && !(itemDetails.tsiItemCode == null))) {
       this.contentDataService.showNoItemDetails(false);
-      this.selectedItemDetails = itemDetails;
     } else {
       this.contentDataService.showNoItemDetails(true);
       this.contentDataFacade.clearSelectedId();
     }
+
+    this.selectedItemDetails = itemDetails;
   }
 }
