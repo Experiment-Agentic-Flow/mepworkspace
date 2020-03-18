@@ -33,7 +33,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   costTypes: EstimateCostType[] = [];
   estimateColumns: EstimateItemColumn[] = [];
   estimateviews: EstimateView[] = [
-    new EstimateView(Views.TakeOffView, 'Take Off View'),
+    new EstimateView(Views.TakeOffView, 'Takeoff View'),
     new EstimateView(Views.AllDetailsView, 'All Details View')
   ];
   selectedEstimateView: Views;
