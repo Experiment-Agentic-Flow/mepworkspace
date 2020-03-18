@@ -9,7 +9,6 @@ import { CreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/create
 import { SearchAndCreateNewItemPopUpPage } from '../../../src/libs/ticksheet/pages/searchAndCreateNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 
-
 describe('Verify Adding Custom Item to Takeoff', () => {
   const estimateName = generateUniqueName('Custom Item e2e');
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -35,7 +34,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await addCustomItemToTakeoff(customItemData.test2);
   });
 
-  it('Test03 Verify ability to add new custom item to takeoff with same size and different item name', async () => {
+  it('Test03 Verify ability to add new custom item to takeoff with different size and same item name', async () => {
     await createNewCustomItem(customItemData.test3);
     await addCustomItemToTakeoff(customItemData.test3);
   });
@@ -49,8 +48,7 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await tickSheetPage.clickStartTakeoffButton();
     await tickSheetPage.clickSearchAndCreateItemLink();
     await searchAndCreateNewItemPopUp.clickCreateNewItemButton();
-    await createNewItemPopUpPage.clickCreateNewButton();
-    expect(await createNewItemPopUpPage.getValidationMessage()).toContain(customItemData.validationMessage);
+    expect(await createNewItemPopUpPage.clickCreateNewButtonAndValidateText()).toContain(customItemData.validationMessage);
     await createNewItemPopUpPage.clickCancelCreateNewItemButton();
   });
 
