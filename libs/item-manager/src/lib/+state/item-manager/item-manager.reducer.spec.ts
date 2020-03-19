@@ -1,40 +1,85 @@
-import { ItemManagerState, Entity, initialState, itemManagerReducer } from './item-manager.reducer';
+import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
+import { ItemManagerObject } from '../../models/item-manager.model';
 
 describe('Item Manager Reducer', () => {
-
-  let createManagedItems;
+  let testFolder: ItemManagerObject;
 
   beforeEach(() => {
-    createManagedItems = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
-    });
+  testFolder = {
+      id: 'abc123', 
+      name: 'name', 
+      parentId: null,
+      sortOrder: 1,
+      isItemList: false,
+      partList: [],
+      parentFolders: [],
+      childFolders: []
+    };
   });
 
-  describe('Managed Items', () => {
+  describe('Item Manager Reducer', () => {
 
-    describe('managedItemsLoadSuccess', () => {
-      it('should update the managed items to be a new list using the payload as the source', () => {
-        const initialState: ItemManagerState = <any>{};
-        const payload = [{id: "abc-123", name: "name-abc-123"}];
-        const action = ItemManagerActions.managedItemsLoadSuccess(payload);
+    describe('Load Folder', () => {
+      it('should load the contents for a given folder id', () => {
+        const folderId = "temp-folder-id";
+        const action = ItemManagerActions.loadFolder(folderId);
+
+        // let testFolder = {id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false};
+        let testFolder2 = {...testFolder, id: 'def456'};
+        const initialState : ItemManagerState = <any>{
+          id: folderId,
+          childFolders: [testFolder, testFolder2]
+        }
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.childFolders.length).toBe(2);
+        expect(newState.childFolders).toEqual([testFolder, testFolder2]);
+      });
+    });
+
+    describe('Save Folder', () => {
+      it('should add a folder to the list of child folders', () => {
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+        };
+        const action = ItemManagerActions.saveFolderSuccess(testFolder);
+
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
-        expect(newState.managedItems).not.toBe(payload);
-        expect(newState.managedItems).toEqual([{id: "abc-123", name: "name-abc-123"}]);
-        expect(newState.managedItemsLoaded).toBe(true);
+        // Assert
+        expect(newState.childFolders.length).toBe(1);
+        expect(newState.childFolders[0]).toEqual(testFolder);
       });
-    })
-
-  });
-
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
-      const result = itemManagerReducer(initialState, action);
-
-      expect(result).toBe(initialState);
     });
+
+    describe('Edit Folder', () => {
+      it('should rename a folder in the list of child folders', () => {
+        let initialState: ItemManagerState = <any>{
+          childFolders: [],
+        };
+        const initialAction = ItemManagerActions.saveFolderSuccess(testFolder);
+        initialState = itemManagerReducer(initialState, initialAction);
+
+        testFolder.name = "new name";
+        const secondAction = ItemManagerActions.editFolderSuccess(testFolder);
+        const newState: ItemManagerState = itemManagerReducer(initialState, secondAction);
+
+        // Assert
+        expect(newState.childFolders.length).toBe(1);
+        expect(newState.childFolders[0]).toEqual(testFolder);
+        expect(newState.childFolders[0].name === "new name");
+      });
+    });
+
+    describe('Unknown Action', () => {    
+      it('should return the initial state', () => {
+        const initialState: ItemManagerState = <any>{};
+        const action = {} as any;
+        const newState = itemManagerReducer(initialState, action);
+        expect(newState).toBe(initialState);
+      });
+    });
+
   });
 });

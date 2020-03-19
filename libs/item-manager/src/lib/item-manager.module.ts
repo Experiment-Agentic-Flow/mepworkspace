@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -10,25 +10,35 @@ import { ItemManagerFacade } from './+state/item-manager/item-manager.facade';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ItemListComponent } from './components/item-list/item-list.component';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+import { ShareModule } from '@hcworkspace/share';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { ModalAddNewComponent } from './components/modal-add-new/modal-add-new.component';
-import { NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
-
+import { ItemManagerConfig } from './config/item-manager.config'
+import { ItemManagerService } from './services/item-manager.service';
+import { FormsModule } from '@angular/forms';
+import { ModalService, ModalComponent } from '@hcworkspace/modal';
+import { ModalTemplateComponent } from '../../../modal/src/lib/templates/confirmdenyinput/confirmdenyinputmodal.template';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromItemManager.ITEMMANAGER_FEATURE_KEY, fromItemManager.itemManagerReducer),
-    UiCommonModule,
+    ShareModule,
     AuthenticateModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
-    NgbModalModule
+    FormsModule
   ],
-  providers: [ItemManagerFacade],
-  entryComponents: [ModalAddNewComponent],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ModalAddNewComponent]
+  providers: [ItemManagerFacade, ModalService, ItemManagerService],
+  entryComponents: [ModalComponent, ModalTemplateComponent],
+  declarations: [ItemManagerComponent, ContentPaneComponent, ModalTemplateComponent, ItemListComponent, ModalComponent]
 })
-export class ItemManagerModule {}
+export class ItemManagerModule {
+
+  static forRoot(config: ItemManagerConfig): ModuleWithProviders {
+    return {
+      ngModule: ItemManagerModule,
+      providers: [{ provide: ItemManagerConfig, useValue: config }]
+    };
+}
+}
