@@ -54,7 +54,7 @@
                   style="width: 3px; background-color: rgb(0, 95, 158);">
                 </div>
                 <div [id]="'headerName' + column.binding"
-                  [ngClass]="['col', 'headerText', 'centerVertical', 'h-100', 'align-items-center']"
+                  [ngClass]="['col', 'headerText', 'centerVertical', 'align-items-center']"
                   [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign, 'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px')}">
                   {{ column?.headerName }}<span *ngIf="currentSort[column.binding]!=undefined" style="left:10px;"
                     [ngClass]="'ticons ticons-'+ (currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
