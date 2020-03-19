@@ -222,6 +222,14 @@ div.field-label:not(:first-of-type){
   font-size: 24px;
 }
 
+.additional-attachments > div.t-input-error-message {
+  margin-top: -8px;
+}
+
+.additional-attachments div.t-input-error-message {
+  padding: 0 8px 8px 8px;
+}
+
 .additional-attachments input.upload-multiple {
   // Can't have display: none because it won't be included in form POST. This keeps it hidden while including in form
   width: 0.1px;

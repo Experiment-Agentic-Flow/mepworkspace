@@ -24,7 +24,11 @@ export class SendQuoteComponent implements OnInit {
   sender: {name: string, email: string};
 
   vendorList;
+  attachedFiles: File[] = []; // Separate array of the raw (pre-base64 conversion) "File" types so we can keep track of their size
+  totalFileSizeMB;
 
+
+  constructor() { }
   constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
@@ -37,7 +41,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   submitForm(form: NgForm){
-    if(form.valid){
+    if(form.valid && this.totalFileSizeMB < 25 && this.allFilesUnderLimit()){
       this.sendQuote();
       return true;
     }
@@ -121,12 +125,16 @@ export class SendQuoteComponent implements OnInit {
           fileName: file.name,
           fileData: <string>result }
           );
+        this.attachedFiles.push(file); 
+        this.updateTotalFileSize();
       });
     }
   }
 
   deleteAttachment(fileIndex: number) {
-    this.sendQuoteModel.attachments.splice(fileIndex, 1)
+    this.sendQuoteModel.attachments.splice(fileIndex, 1);
+    this.attachedFiles.splice(fileIndex, 1);
+    this.updateTotalFileSize();
   }
 
   convertToBase64String(file) {
@@ -141,6 +149,36 @@ export class SendQuoteComponent implements OnInit {
       reader.onerror = error => reject(error);
     });
   }
+
+  checkFileSizeLimit(file: File) {
+    let sizeMB = this.convertToMB(file.size);
+    return sizeMB;
+  }
+
+  convertToMB(bytes: number) {
+    var sizeKB = (bytes / 1024);
+    var sizeMB = (sizeKB / 1024);
+    return sizeMB;
+  }
+
+  updateTotalFileSize(): number {
+    let accumulatedVal = 0;
+
+    for(var i = 0; i < this.attachedFiles.length; i++) {
+      accumulatedVal += this.attachedFiles[i].size;
+    }
+
+    this.totalFileSizeMB = this.convertToMB(accumulatedVal);
+    return accumulatedVal;
+  }
+
+  allFilesUnderLimit() {
+    for(var file of this.attachedFiles) {
+      if(this.checkFileSizeLimit(file) > 10) return false;
+    }
+    return true;
+  }
+
 
   translateTemplate() {
     if(this.isTranslationNeeded) {
