@@ -510,4 +510,18 @@ export class ProductListMocks {
       }
     };
   }
+
+  static get dataGrid() {
+    return {
+      instance: {
+        getScrollable() {
+          return {
+            scrollTo(index: number) {
+              return;
+            }
+          };
+        }
+      }
+    };
+  }
 }

@@ -59,7 +59,7 @@ const mockedState = {
   }
 };
 
-fdescribe('ProductListComponent', () => {
+describe('ProductListComponent', () => {
   let store: MockStore<{
     Error: ErrorState;
     Products: ProductsState;
@@ -116,7 +116,7 @@ fdescribe('ProductListComponent', () => {
   });
   using
     .cases(['pump', true], ['valve', false])
-    .fit('ngOnInit method', (category: string, isPump: boolean) => {
+    .it('ngOnInit method', (category: string, isPump: boolean) => {
       spyOnProperty(UserConfig, 'Category').and.returnValue(category);
       spyOn(component as any, 'setManufacturersList').and.callFake(() => {});
       spyOn(component as any, 'setShowLoadingScreen').and.callFake(() => {});
@@ -228,7 +228,9 @@ fdescribe('ProductListComponent', () => {
         );
         (component as any).editProduct = editProduct;
 
-        component.dataGrid = isDataGridNull ? null : component.dataGrid;
+        (component as any).dataGrid = isDataGridNull
+          ? null
+          : ProductListMocks.dataGrid;
 
         (component as any).getEntities();
 
