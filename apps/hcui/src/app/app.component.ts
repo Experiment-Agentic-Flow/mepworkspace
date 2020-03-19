@@ -1,4 +1,4 @@
-import { AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
@@ -16,8 +16,8 @@ import { Title } from '@angular/platform-browser';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent implements OnInit, OnDestroy {
-  hideMenu = false;
-  isLogoHidden = false;
+  isMenuHidden = false;
+  isLogoHidden = true;
   itemManager = false;
   showTopNav = false;
   showVerticalMenu = false;
@@ -27,6 +27,8 @@ export class AppComponent implements OnInit, OnDestroy {
   menuItems$: Observable<{ text: string, link: string, dataTest: string }[]>;
   userName: string;
   userEmail: string;
+  headerIcon$: Observable<string>;
+
   constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
@@ -34,32 +36,37 @@ export class AppComponent implements OnInit, OnDestroy {
     public navigationService: NavigationService,
     @Inject(DOCUMENT) private document: HTMLDocument,
     private titleService: Title,
-    private activatedRoute: ActivatedRoute
+    private customerFacade: CustomerFacade
   ) {
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((navEvent: NavigationEnd) => {
+      this.showVerticalMenu = false;
+      if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
+        this.isLogoHidden = true;
+      } else {
+        this.isLogoHidden = false;
+      }
+    });
+
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd),
-        map(() => this.activatedRoute),
-        map((route: any) => {
-          while (route.firstChild) {
-            route = route.firstChild;
-          }
-          return route;
+      .pipe(
+        filter(event => event instanceof NavigationStart),
+        map(event => {
+          const navEvent: NavigationStart = <any>event;
+          return navEvent;
         }),
-        mergeMap((route) => route.data))
-      .subscribe((event: any) => {
-        this.showVerticalMenu = false;
-        if (event && event.title) {
-          this.isLogoHidden = true;
-          this.titleService.setTitle(event['title']);
+        withLatestFrom(customerFacade.sku$)
+      )
+      .subscribe(([navEvent, sku]) => {
+        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
+          this.titleService.setTitle('Trimble');
+          this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
         } else {
-          this.titleService.setTitle("TruEst");
-          this.isLogoHidden = false;
+          this.setTheIconTab(sku);
         }
-        this.setTheIconTab();
       });
 
     this.menuItems$ = navigationService.menuItems$;
-    this.hideMenu = this.isMenuHidden(this.router.url);
+    this.isMenuHidden = this.hideMenu(this.router.url);
   }
 
   ngOnInit() {
@@ -110,10 +117,12 @@ export class AppComponent implements OnInit, OnDestroy {
     this.renderer.listen('window', 'storage', event => {
       this.store.dispatch(new Storage(event.key));
     });
+
+    this.headerIcon$ = this.getHeaderIcon();
   }
 
   onCurrentRouteChanged(route) {
-    this.hideMenu = this.isMenuHidden(route);
+    this.isMenuHidden = this.hideMenu(route);
     this.itemManager = route.startsWith('/itemmanager');
     this.showTopNav = (route === '/drawings' || route === '/picklist' || route === '/summary' ||
       route.startsWith('/closeout') || route.startsWith('/estimate-setup') || route === '/systems' || route === '/scheduleitems');
@@ -131,16 +140,33 @@ export class AppComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  isMenuHidden(route: string) {
+  hideMenu(route: string) {
     // Show menu only on takeoff and ticksheet pages
     return !(route === '/takeoff' || route === '/ticksheet');
   }
 
-  setTheIconTab() {
-    if(this.isLogoHidden) {
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
-    } else {
+  setTheIconTab(sku: string) {
+    if (sku === 'SUB-TRUEST-12M' || sku === 'SOF-TRUEST-TRIAL') {
+      this.titleService.setTitle("TruEst");
       this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
     }
+    if (sku === 'SUB-TRIMMET-BR-12M' || sku === 'SOF-TRIMMET-BR-TRIAL') {
+      this.titleService.setTitle('Estimation');
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
+    }
+  }
+
+  getHeaderIcon(): Observable<string> {
+    return this.customerFacade.sku$.pipe(
+      map(sku => {
+        if (sku === 'SUB-TRUEST-12M' || sku === 'SOF-TRUEST-TRIAL') {
+          return this.isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
+        }
+        if (sku === 'SUB-TRIMMET-BR-12M' || sku === 'SOF-TRIMMET-BR-TRIAL') {
+          return './assets/favicons/trimbleLogo.svg';
+        }
+        return '';
+      })
+    );
   }
 }

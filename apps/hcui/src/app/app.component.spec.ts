@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { AuthFacade } from '@hcworkspace/persist';
+import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/nx';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -43,17 +43,12 @@ describe('AppComponent', () => {
   let routes: Routes;
 
   beforeEach(async(() => {
-    // let subject = new Subject();
-    // let events = subject.asObservable();
-    // const routerStub = {
-    //    events : events
-    // }
     routes = [
       { path: 'takeoff', component: StubComponent },
       { path: 'ticksheet', component: StubComponent },
-      { path: 'eula', component: StubComponent, data: { title: 'Trimble' } },
-      { path: 'region', component: StubComponent, data: { title: 'Trimble' } },
-      { path: 'customers', component: StubComponent, data: { title: 'Trimble' } }
+      { path: 'eula', component: StubComponent },
+      { path: 'region', component: StubComponent },
+      { path: 'customers', component: StubComponent }
     ];
 
     const storeStub = {
@@ -75,6 +70,11 @@ describe('AppComponent', () => {
       },
       get isLogRocketEnabled$() {
         return of(true);
+      }
+    };
+    const customerFacadeStub: CustomerFacade = <any>{
+      get sku$() {
+        return of(null);
       }
     };
 
@@ -102,7 +102,8 @@ describe('AppComponent', () => {
         { provide: Title, useFactory: () => titleServiceStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: MepAuthConfigService, useValue: {} },
-        { provide: LoggerConfigService, useValue: {} }
+        { provide: LoggerConfigService, useValue: {} },
+        { provide: CustomerFacade, useFactory: () => customerFacadeStub }
       ]
     }).compileComponents();
   }));
@@ -122,7 +123,7 @@ describe('AppComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should set hideMenu false when route url is /takeoff', async done => {
+  it('should set isMenuHidden false when route url is /takeoff', async done => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/takeoff']).then(() => {
@@ -130,12 +131,12 @@ describe('AppComponent', () => {
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(subject.hideMenu).toBe(false);
+      expect(subject.isMenuHidden).toBe(false);
       done();
     });
   });
 
-  it('should set hideMenu false when route url is /ticksheet', async done => {
+  it('should set isMenuHidden false when route url is /ticksheet', async done => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/ticksheet']).then(() => {
@@ -143,12 +144,12 @@ describe('AppComponent', () => {
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(subject.hideMenu).toBe(false);
+      expect(subject.isMenuHidden).toBe(false);
       done();
     });
   });
 
-  it('should set hideMenu true when route url is not /ticksheet or /takeoff', async done => {
+  it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
     const router: Router = TestBed.get(Router);
 
     router.navigate(['/region']).then(() => {
@@ -156,7 +157,7 @@ describe('AppComponent', () => {
       subject = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(subject.hideMenu).toBe(true);
+      expect(subject.isMenuHidden).toBe(true);
       done();
     });
   });
@@ -203,11 +204,18 @@ describe('AppComponent', () => {
     });
   });
 
-  it('should set isLogoHidden false, "TruEst" title and icon when route url is not /region, /eula or /customers', async done => {
+  it('should set isLogoHidden false, "TruEst" title and icon when route url is not /region, /eula or /customers and sku is SUB-TRUEST-12M', async done => {
     const router: Router = TestBed.get(Router);
     const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
     const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
+
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SUB-TRUEST-12M'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
 
     router.navigate(['/takeoff']).then(() => {
       expect(subject.isLogoHidden).toBe(false);
@@ -215,5 +223,140 @@ describe('AppComponent', () => {
       expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
       done();
     });
+  });
+
+  it('should set isLogoHidden false, "TruEst" title and icon when route url is not /region, /eula or /customers and sku is SOF-TRUEST-TRIAL', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SOF-TRUEST-TRIAL'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.isLogoHidden).toBe(false);
+      expect(titleServiceSpy).toHaveBeenCalledWith('TruEst');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/truestFavicon-32.png');
+      done();
+    });
+  });
+
+  it('should set isLogoHidden false, "Estimation" title and trimble icon when route url is not /region, /eula or /customers and sku is SUB-TRIMMET-BR-12M', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SUB-TRIMMET-BR-12M'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.isLogoHidden).toBe(false);
+      expect(titleServiceSpy).toHaveBeenCalledWith('Estimation');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      done();
+    });
+  });
+
+  it('should set isLogoHidden false, "Estimation" title and trimble icon when route url is not /region, /eula or /customers and sku is SOF-TRIMMET-BR-TRIAL', async done => {
+    const router: Router = TestBed.get(Router);
+    const iconTabSpy = spyOn(document.getElementById("appIcon"), 'setAttribute');
+    const title: Title = TestBed.get(Title);
+    const titleServiceSpy = spyOn(title, 'setTitle');
+
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SOF-TRIMMET-BR-TRIAL'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    router.navigate(['/takeoff']).then(() => {
+      expect(subject.isLogoHidden).toBe(false);
+      expect(titleServiceSpy).toHaveBeenCalledWith('Estimation');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      done();
+    });
+  });
+
+  it('should return TrueEst logo only when sku is SUB-TRUEST-12M and isMenuHidden is false', () => {
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SUB-TRUEST-12M'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    subject.isMenuHidden = false;
+    subject.getHeaderIcon().subscribe(logo => result.push(logo));
+
+    expect(result[0]).toEqual('../assets/images/blueMidBkg_logoOnly.svg');
+  });
+
+  it('should return TrueEst logo when sku is SOF-TRUEST-TRIAL and isMenuHidden is true', () => {
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SOF-TRUEST-TRIAL'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    subject.isMenuHidden = true;
+    subject.getHeaderIcon().subscribe(logo => result.push(logo));
+
+    expect(result[0]).toEqual('../assets/images/blueMidBkg_hrz.svg');
+  });
+
+  it('should return trimble logo when sku is SUB-TRIMMET-BR-12M', () => {
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SUB-TRIMMET-BR-12M'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    subject.getHeaderIcon().subscribe(logo => result.push(logo));
+
+    expect(result[0]).toEqual('./assets/favicons/trimbleLogo.svg');
+  });
+
+  it('should return trimble logo when sku is SOF-TRIMMET-BR-TRIAL', () => {
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('SOF-TRIMMET-BR-TRIAL'));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    subject.getHeaderIcon().subscribe(logo => result.push(logo));
+
+    expect(result[0]).toEqual('./assets/favicons/trimbleLogo.svg');
+  });
+
+  it('should return empty string when sku is null', () => {
+    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of(null));
+
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const result = [];
+    subject.getHeaderIcon().subscribe(logo => result.push(logo));
+
+    expect(result[0]).toEqual('');
   });
 });
