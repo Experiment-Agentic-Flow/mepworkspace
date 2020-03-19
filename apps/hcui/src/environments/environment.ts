@@ -76,4 +76,4 @@ export const environment = {
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api",
     itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder"
-}
+};
