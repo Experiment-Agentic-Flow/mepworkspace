@@ -150,7 +150,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   changeView(value) {
     this.selectedEstimateView = value;
     this.estimateColumns.forEach(column => {
-      column.allowSorting = this.selectedEstimateView != Views.TakeOffView;
+      column.allowSorting = (!column.disableSorting && this.selectedEstimateView != Views.TakeOffView);
       column.hidden = false;
     });
     this.menuItems = this.getMenuItems();
@@ -219,9 +219,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onContextMenu(index: number) {
-    if (this.selectedEstimateView != Views.TakeOffView) {
-      this.estimateColumns[index].allowSorting = true;
-    }
+    this.estimateColumns[index].allowSorting = (!this.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
   }
 
   private _gridWrapper: FlexGridUpdatableWrapper;
@@ -314,6 +312,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     column.hovering = false;
     column.allowDragging = false;
     column.allowContextMenu = false;
+    column.disableSorting = true;
     columns.push(column);
     column.footer = new EstimateItemColumnFooter();
 
@@ -506,6 +505,7 @@ export class EstimateItemColumn {
   hovering: boolean;
   allowContextMenu: boolean = true;
   allowSorting: boolean = false;
+  disableSorting: boolean = false;
   maxLength: number;
   inputType: string;
   hidden: boolean = false;
