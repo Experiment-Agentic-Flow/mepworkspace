@@ -1,0 +1,53 @@
+<!-- Case where we show all folders -->
+<div *ngIf="maxFoldersShown >= breadcrumbList.length" class="navigation-breadcrumbs"> 
+  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
+
+    <div *ngIf="i < (breadcrumbList.length - 1)" class="breadcrumb-inactive">
+      <a (click)="navigateToPath(crumb.path)">{{crumb.name}}</a> 
+      <div class="breadcrumb-separator"> 
+        <img src="assets\images\breadcrumbArrow.svg" />
+      </div>
+    </div>
+
+    <div *ngIf="i == (breadcrumbList.length - 1)" class="breadcrumb-active">
+      {{crumb.name}}
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Case where we have too many folders to show -->
+<div *ngIf="maxFoldersShown < breadcrumbList.length" class="navigation-breadcrumbs">
+  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
+
+    <div *ngIf="i == 0 || ((i > breadcrumbList.length - maxFoldersShown) && (i != breadcrumbList.length - 1))" class="breadcrumb-inactive">
+      <a (click)="navigateToPath(crumb.path)">{{crumb.name}}</a> 
+      <div class="breadcrumb-separator"> 
+        <img src="assets\images\breadcrumbArrow.svg" />
+      </div>
+    </div>
+
+    <div *ngIf="i == (breadcrumbList.length - maxFoldersShown)" class="breadcrumb-ellipsis"> 
+      <div class="breadcrumb-ellipsis-content">
+        ...
+        <div class="breadcrumb-ellipsis-dropdown">
+          <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
+          <div class="breadcrumb-ellipsis-folder" *ngFor="let hiddenFolder of breadcrumbList | slice:1:(breadcrumbList.length - maxFoldersShown + 1)">
+            <a (click)="navigateToPath(hiddenFolder.path)">{{hiddenFolder.name}}</a> 
+          </div>
+        </div>
+      </div>
+      
+
+      <div class="breadcrumb-separator"> 
+        <img src="assets\images\breadcrumbArrow.svg" />
+      </div>
+    </div>
+
+    <div *ngIf="i == (breadcrumbList.length - 1)" class="breadcrumb-active">
+      {{crumb.name}}
+    </div>
+
+  </div>
+</div>

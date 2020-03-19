@@ -1,8 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { ItemManagerViewModel } from '../../models/item-manager.model';
+import { ItemManagerObject } from './../../models/item-manager.model';
+import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
+import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { takeWhile, takeUntil } from 'rxjs/operators';
+import * as _ from 'lodash';
 import { ContentPaneComponent } from '../../components/content-pane/content-pane.component';
-import { NgbModal, ModalDismissReasons, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
-import { ModalAddNewComponent } from '../../components/modal-add-new/modal-add-new.component';
+import { ModalService } from '@hcworkspace/modal';
+import { TranslocoService } from '@ngneat/transloco';
+import { ModalTemplateComponent } from '../../../../../modal/src/lib/templates/confirmdenyinput/confirmdenyinputmodal.template';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -15,77 +22,311 @@ export class ItemManagerComponent implements OnInit {
   activeElement: string;
   activeElementUpdated: boolean;
   benignClick: boolean;
-  modalOptions: NgbModalOptions;
-  folders: ItemManagerViewModel[];
-  itemLists: ItemManagerViewModel[];
-
-  constructor(private modalService: NgbModal) {
-    this.modalOptions = {
-      centered: true,
-      windowClass: 'modalAddNewContainer'
+  windowClick: boolean;
+  currentFolderId: string;
+  hasNewElement: boolean; // controls auto-scrolling when new element is present
+  
+  modalWindow: ModalService;
+  folders: ItemManagerObject[];
+  itemLists: ItemManagerObject[];
+  createdItemIdentifier: string;
+  editedItemIdentifier: string;
+  folderIdFromRoute: string = null;
+  listIdFromRoute: string = null;
+  navData = [
+    {
+      path: "/itemmanager",
+      name: "Item Library"
     }
+  ]
+
+  breadcrumbArray = [];
+
+  constructor(private modal: ModalService, 
+    private itemManagerFacade: ItemManagerFacade,
+    private translocoService: TranslocoService,
+    private router: Router,
+    private route: ActivatedRoute) {
+      this.hasNewElement = false;
+      this.modalWindow = modal;
   }
 
   ngOnInit() {
-    //Test data to be replaced once the API in hooked up
-    this.folders = [];
-    this.folders[0] = {name: "Pipe & Tubing", id: "0", parentId: ""};
-    this.folders[1] = {name: "Fittings", id: "1", parentId: ""};
-    this.folders[2] = {name: "Valves", id: "2", parentId: ""};
-    this.folders[3] = {name: "Nipples", id: "3", parentId: ""};
-    this.folders[4] = {name: "Flanges", id: "4", parentId: ""};
-    this.folders[5] = {name: "Hangers", id: "5", parentId: ""};
-    this.folders[6] = {name: "Consumables", id: "6", parentId: ""};
+    this.itemManagerFacade.currentFolderInfo$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(ItemManagerObject => {
+        this.currentFolderId = ItemManagerObject.id;
+        this.populateChildFolders(ItemManagerObject);
+        this.populateBreadcrumbs(ItemManagerObject);
+      });
 
-    this.itemLists = [];
-    this.itemLists[0] = {name: "Wyes", id: "7", parentId: ""};
-    this.itemLists[1] = {name: "1/8 Bends", id: "8", parentId: ""};
-    this.itemLists[2] = {name: "1/4 Bends", id: "9", parentId: ""};
-    this.itemLists[3] = {name: "Combinations", id: "10", parentId: ""};
-    this.itemLists[4] = {name: "Other Parts", id: "11", parentId: ""};
+    this.route.paramMap.subscribe(pMap => { 
+      this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
+      this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
 
-    if(this.itemLists)
-      this.itemLists.sort((a,b) => (a.name > b.name) ? 1 : -1);
-
-    if(this.folders)
-      this.folders.sort((a,b) => (a.name > b.name) ? 1 : -1);
+      if(this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.folderIdFromRoute);
+      }
+      else if(this.listIdFromRoute != null && this.listIdFromRoute != "") {
+        this.itemManagerFacade.loadFolder(this.listIdFromRoute);
+      }
+      else {
+        this.itemManagerFacade.loadFolder("");
+      }
+    })
+    
+    window.addEventListener("click", this.handleWindowClick)
   }
 
   ngOnDestroy() {
     this.alive = false;
+    window.removeEventListener("click", this.handleWindowClick);
   }
 
-  setActiveElement(id: string) {
+  handleWindowClick = (event) => {
+    this.windowClick = true;
+    this.resetActiveElement();
+    event.stopPropagation();
+  }
+
+  populateChildFolders(ItemManagerObject: ItemManagerObject) {
+    let childFolders = _.cloneDeep(ItemManagerObject.childFolders);
+
+    // Determine the folders vs item lists
+    this.folders = childFolders.filter(folder => !folder.isItemList);
+    if (this.folders) {
+      this.folders.sort((a, b) => (a.sortOrder > b.sortOrder) ? 1 : -1);
+    }
+
+    this.itemLists = childFolders.filter(itemList => itemList.isItemList);
+    if (this.itemLists) {
+      this.itemLists.sort((a, b) => (a.sortOrder > b.sortOrder) ? 1 : -1);
+    }
+
+    // Look for a newly created item and set it to active
+    let tmpFolder = childFolders.find( folder =>  { 
+      let tmpIdentifier = folder.name + folder.sortOrder;
+      return tmpIdentifier == this.createdItemIdentifier;
+    });
+
+    if ( tmpFolder && tmpFolder.id ) {
+      this.setHasNewElement(true);
+      this.setActiveElement(tmpFolder.id, false);
+    }
+    else {
+      this.setHasNewElement(false);
+    }
+  }
+
+  populateBreadcrumbs(ItemManagerObject: ItemManagerObject) {
+    let crumbs = [];
+    for(let i = ItemManagerObject.parentFolders.length - 1; i >=0; i--) {
+      crumbs.push({
+        name: ItemManagerObject.parentFolders[i].name,
+        path: (i == ItemManagerObject.parentFolders.length - 1) ? '/itemmanager/' : '/itemmanager/' + ItemManagerObject.parentFolders[i].id // Path to root uses base path instead of id path
+      })
+    }
+
+      this.breadcrumbArray = crumbs;
+  }
+
+  setHasNewElement(hasNewElement: boolean) {
+    this.hasNewElement = hasNewElement;
+  }
+
+  setActiveElement(id: string, isClick: boolean = true) {
+    if (this.windowClick) {
+      this.benignClick = true;
+    }
+    if (isClick) { 
+
+      if(this.activeElement === id) {
+        if(this.getActiveElementType() === "folder") {
+          this.resetActiveElement(true);
+          this.router.navigate(['/itemmanager/', id]);
+          return;
+        }
+        if(this.getActiveElementType() === "itemList") {
+          this.resetActiveElement(true);
+          this.router.navigate(['/itemmanager/lists', id]);
+          return;
+        }
+      }
+
+      this.activeElementUpdated = true; 
+    }
     this.activeElement = id;
-    this.activeElementUpdated = true;
   }
 
-  resetActiveElement() {
-    if(!this.activeElementUpdated && !this.benignClick)
+  resetActiveElement(force: boolean = false) {
+    if(this.windowClick) {
+      this.windowClick = false;
+    }
+    else {
+      this.createdItemIdentifier = "";
+    }
+    
+    if(force || !this.activeElementUpdated && !this.benignClick) {
       this.activeElement = undefined;
+    }
     this.activeElementUpdated = false;
     this.benignClick = false;
   }
 
+  getActiveElementName() {
+    if(!this.activeElement)
+      return null;
+    
+    return (this.folders || []).concat((this.itemLists || [])).filter(item => item.id === this.activeElement)[0].name;
+  }
+
+  getActiveElementSortOrder() {
+    if(!this.activeElement)
+      return null;
+    
+    return (this.folders || []).concat((this.itemLists || [])).filter(item => item.id === this.activeElement)[0].sortOrder;
+  }
+
+  getActiveElementType() {
+    if(!this.activeElement)
+      return null;
+
+    if(this.folders.filter(item => item.id === this.activeElement).length !== 0)
+      return "folder";
+    return "itemList";
+  }
+
   editButtonClick() {
-    this.benignClick = true;
+    this.updateElement(this.getActiveElementType());
   }
 
   deleteButtonClick() {
     this.benignClick = true;
   }
-
-  openModal(createType) {
-    const modalRef = this.modalService.open(ModalAddNewComponent, this.modalOptions);
-    modalRef.componentInstance.createType = createType;
-    modalRef.result.then(
-      (result) => {
-        console.log("result: ", result);
-      },
-      (reason) => {
-        console.log("reason: ", reason);
-      }
-    )
+  
+  newFolderButtonClick() {
+    this.createNewElement("folder");
   }
 
+  newItemListButtonClick() {
+    this.createNewElement("itemList");
+  }
+  
+  upsert(itemType, name, isEdit: boolean = false) {
+    let sfvm = new ItemManagerObject();
+    
+    sfvm = { ...sfvm, name: name }
+
+    if(this.activeElement && isEdit) {
+      sfvm.id = this.activeElement;
+      this.editedItemIdentifier = sfvm.id;
+    }
+
+    sfvm.isItemList = itemType === 'itemList';
+
+    if(!sfvm.id) {
+      sfvm.sortOrder = 1;
+
+      if(sfvm.isItemList && this.itemLists) {
+        sfvm.sortOrder = this.itemLists.length + 1;
+      }
+      else if(!sfvm.isItemList && this.folders) {
+        sfvm.sortOrder = this.folders.length + 1;
+      }
+    }
+    else {
+      sfvm.sortOrder = this.getActiveElementSortOrder();
+    }
+
+    sfvm.parentId = this.currentFolderId;
+
+    if(isEdit) {
+      this.itemManagerFacade.editFolder(sfvm);
+    }
+    else {
+      this.createdItemIdentifier = sfvm.name + sfvm.sortOrder;
+      this.itemManagerFacade.saveFolder(sfvm);
+    }
+  }
+
+  submitButtonIsEnabled(input: string) {
+    if(!input)
+      return false;
+    return input.trim().length > 0;      
+  }
+
+  createNewElement(elementType) {
+    this.benignClick = true;
+    let modalParameters;
+    if(elementType === "folder") {
+      modalParameters = {
+        title: this.translocoService.translate("itemManager.addFolder"),
+        label: this.translocoService.translate("itemManager.folderName"),
+        placeholder: this.translocoService.translate("itemManager.folderName"),
+        cancel: this.translocoService.translate("cancel"),
+        submit: this.translocoService.translate("itemManager.createFolder"),
+        submitButtonIsEnabled: this.submitButtonIsEnabled
+      };
+
+    }
+    else if(elementType === "itemList") {
+      modalParameters = {
+        title: this.translocoService.translate("itemManager.addItemList"),
+        label: this.translocoService.translate("itemManager.itemListName"),
+        placeholder: this.translocoService.translate("itemManager.itemListName"),
+        cancel: this.translocoService.translate("cancel"),
+        submit: this.translocoService.translate("itemManager.createItemList"),
+        submitButtonIsEnabled: this.submitButtonIsEnabled
+      };
+    }
+    else
+      return;
+    
+    let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
+
+    activeModal.afterClosed.subscribe(result => {
+      this.benignClick = true;
+      if(result) {
+        this.upsert(elementType, result);
+      }
+    });
+  }
+
+  updateElement(elementType) {
+    this.benignClick = true;
+    let modalParameters;
+    let elementName = this.getActiveElementName();
+    if(elementType === "folder") {
+      modalParameters = {
+        title: this.translocoService.translate("itemManager.editFolderName"),
+        label: this.translocoService.translate("itemManager.folderName"),
+        input: elementName,
+        cancel: this.translocoService.translate("cancel"),
+        submit: this.translocoService.translate("itemManager.editFolder"),
+        submitButtonIsEnabled: this.submitButtonIsEnabled
+      };
+
+    }
+    else if(elementType === "itemList") {
+      modalParameters = {
+        title: this.translocoService.translate("itemManager.editItemListName"),
+        label: this.translocoService.translate("itemManager.itemListName"),
+        input: elementName,
+        cancel: this.translocoService.translate("cancel"),
+        submit: this.translocoService.translate("itemManager.editItemList"),
+        submitButtonIsEnabled: this.submitButtonIsEnabled
+      };
+    }
+    else
+      return;
+    
+    let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
+
+    activeModal.afterClosed.subscribe(result => {
+      this.benignClick = true;
+      if(result) {
+        this.upsert(elementType, result, true);
+      }
+    });
+  }
 }

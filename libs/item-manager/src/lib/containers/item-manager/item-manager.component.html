@@ -1,25 +1,26 @@
-<div class="item-manager" (click)="resetActiveElement()">
+<div class="item-manager" *transloco="let t; read: 'itemManager'">
 
-  <div class="item-manager-action-bar" *transloco="let t; read: 'itemManager'">
+  <div class="item-manager-action-bar">
 
-    <div class="dropdown" id="itemMgrAddNewDropDown">
+    <div class="dropdown" id="itemMgrAddNewDropDown"  *ngIf="folderIdFromRoute != null">
       <button class="btn btn-primary add-new-button" type="button" data-toggle="dropdown">
         {{ t('addNew') }}
       </button>
 
       <div class="dropdown-menu">
-        <a class="dropdown-item" (click)="openModal('folder')">{{t('folder')}}</a>
-        <a class="dropdown-item" (click)="openModal('itemList')">{{t('itemList')}}</a>
+        <a class="dropdown-item" (click)="newFolderButtonClick()">{{t('folder')}}</a>
+        <a class="dropdown-item" (click)="newItemListButtonClick()">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
         <!-- <div class="dropdown-divider"></div> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
         <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
       </div>
     </div>
+    <div class="breadcrumbs">
+      <mep-navigation-breadcrumbs [breadcrumbList]="breadcrumbArray"></mep-navigation-breadcrumbs>
+    </div>
 
-    <mep-navigation-breadcrumbs></mep-navigation-breadcrumbs>
-
-    <div class="button-container" *ngIf="activeElement">
+    <div class="button-container" *ngIf="folderIdFromRoute != null && activeElement">
       <button class="t-button secondary-color" (click)="editButtonClick()">Edit Name</button>
       <button class="t-button delete-button" (click)="deleteButtonClick()">Delete</button>
     </div>
@@ -27,10 +28,14 @@
 
   <div class="item-manager-content">
     <div class="nav-sidebar">
-      <mep-navigation-sidebar></mep-navigation-sidebar>
+      <mep-navigation-sidebar [navData]="navData"></mep-navigation-sidebar>
     </div>
     <div class="nav-pane">
-      <itemmanager-content-pane [folders]="folders" [itemLists]="itemLists" (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"></itemmanager-content-pane>
+      <itemmanager-content-pane *ngIf="folderIdFromRoute != null" [folders]="folders" [itemLists]="itemLists" 
+        (onClickElement)="setActiveElement($event)" [activeElement]="activeElement" 
+        (setHasNewElement)="setHasNewElement($event)" [hasNewElement]="hasNewElement">
+      </itemmanager-content-pane>
+      <mep-item-list *ngIf="folderIdFromRoute == null"></mep-item-list>
     </div>
   </div>
   

@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ItemManagerViewModel } from '../../models/item-manager.model';
+import { ItemManagerObject } from '../../models/item-manager.model';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -8,13 +8,15 @@ import { Observable } from 'rxjs';
   templateUrl: './content-pane.component.html',
   styleUrls: ['./content-pane.component.scss']
 })
-export class ContentPaneComponent implements OnInit {
+export class ContentPaneComponent implements OnInit, AfterViewChecked {
 
   @Output() onClickElement = new EventEmitter<string>();
+  @Output() setHasNewElement = new EventEmitter<boolean>();
 
-  @Input() itemLists: ItemManagerViewModel[];
-  @Input() folders: ItemManagerViewModel[];
+  @Input() itemLists: ItemManagerObject[];
+  @Input() folders: ItemManagerObject[];
   @Input() activeElement: string;
+  @Input() hasNewElement: boolean;
 
   constructor() { 
 
@@ -22,6 +24,16 @@ export class ContentPaneComponent implements OnInit {
 
   ngOnInit() {
     
+  }
+
+  ngAfterViewChecked(){
+    if ( this.hasNewElement ) {
+      const newElement = document.getElementById(this.activeElement);
+      if ( newElement ) {
+        newElement.scrollIntoView({ behavior: "smooth" });
+      }
+      setTimeout( () => this.setHasNewElement.emit(false) );
+    }
   }
 
   setActiveElement(id) {
