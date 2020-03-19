@@ -29,6 +29,11 @@ export class AppComponent implements OnInit, OnDestroy {
   userEmail: string;
   headerIcon$: Observable<string>;
 
+  readonly truEstSku = 'SUB-TRUEST-12M';
+  readonly truEstTrialSku = 'SOF-TRUEST-TRIAL';
+  readonly trimmetSku = 'SUB-TRIMMET-BR-12M';
+  readonly trimmetTrialSku = 'SOF-TRIMMET-BR-TRIAL';
+
   constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
@@ -146,11 +151,11 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   setTheIconTab(sku: string) {
-    if (sku === 'SUB-TRUEST-12M' || sku === 'SOF-TRUEST-TRIAL') {
+    if (sku === this.truEstSku || sku === this.truEstTrialSku) {
       this.titleService.setTitle("TruEst");
       this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
     }
-    if (sku === 'SUB-TRIMMET-BR-12M' || sku === 'SOF-TRIMMET-BR-TRIAL') {
+    if (sku === this.trimmetSku || sku === this.trimmetTrialSku) {
       this.titleService.setTitle('Estimation');
       this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
     }
@@ -159,10 +164,10 @@ export class AppComponent implements OnInit, OnDestroy {
   getHeaderIcon(): Observable<string> {
     return this.customerFacade.sku$.pipe(
       map(sku => {
-        if (sku === 'SUB-TRUEST-12M' || sku === 'SOF-TRUEST-TRIAL') {
+        if (sku === this.truEstSku || sku === this.truEstTrialSku) {
           return this.isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
         }
-        if (sku === 'SUB-TRIMMET-BR-12M' || sku === 'SOF-TRIMMET-BR-TRIAL') {
+        if (sku === this.trimmetSku || sku === this.trimmetTrialSku) {
           return './assets/favicons/trimbleLogo.svg';
         }
         return '';
