@@ -27,21 +27,25 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   it('Test01 Verify ability to add new custom item to takeoff', async () => {
     await createNewCustomItem(customItemData.test1);
     await addCustomItemToTakeoff(customItemData.test1);
+    await tickSheetPage.verifyAddedCustomItem(0,customItemData.test1);
   });
 
   it('Test02 Verify ability to add another new custom item to takeoff', async () => {
     await createNewCustomItem(customItemData.test2);
     await addCustomItemToTakeoff(customItemData.test2);
+    await tickSheetPage.verifyAddedCustomItem(0,customItemData.test2);
   });
 
   it('Test03 Verify ability to add new custom item to takeoff with different size and same item name', async () => {
     await createNewCustomItem(customItemData.test3);
     await addCustomItemToTakeoff(customItemData.test3);
+    await tickSheetPage.verifyAddedCustomItem(0,customItemData.test3);
   });
 
   it('Test04 Verify ability to add new custom item to takeoff with same size and same item name', async () => {
     await createNewCustomItem(customItemData.test1);
     await addCustomItemToTakeoff(customItemData.test1);
+    await tickSheetPage.verifyAddedCustomItem(0,customItemData.test1);
   });
 
   it('Test05 Verify inability to create custom item leaving item name field blank', async () => {
