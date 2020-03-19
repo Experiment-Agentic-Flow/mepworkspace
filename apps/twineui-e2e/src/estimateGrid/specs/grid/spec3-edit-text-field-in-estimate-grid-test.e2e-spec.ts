@@ -33,14 +33,14 @@ describe("Edit text field in the estimate grid", async () => {
     await estimateGridPage.doubleClickOnAItemDescriptionEstGrid(0);
     const desc = await generateUniqueName(8);
     await browser.driver.switchTo().activeElement().sendKeys(desc, protractor.Key.TAB);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(0)).toBe(desc);
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(0)).toBe(desc);
   });
 
   it("Test02 - User should be able to over write an existing item description value when the respective cell has the tab focus", async () => {
     await estimateGridPage.clickItemDescriptionCell(1);
     const desc = await generateUniqueName(8);
     await browser.driver.switchTo().activeElement().sendKeys(desc, protractor.Key.ENTER);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(1)).toBe(desc);
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(1)).toBe(desc);
   });
 
   it("Test03 - Clicking away from the item description cell after editing the description should save the changes", async () => {
@@ -48,19 +48,19 @@ describe("Edit text field in the estimate grid", async () => {
     const desc = await generateUniqueName(8);
     await browser.driver.switchTo().activeElement().sendKeys(desc);
     await estimateGridPage.clickItemDescriptionColumnHeader();
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(2)).toBe(desc);
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(2)).toBe(desc);
   });
 
   it("Test04 - User should be able to clear an existing item description value by pressing delete key when the respective cell has the tab focus", async () => {
     await estimateGridPage.clickItemDescriptionCell(3);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.DELETE);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(3)).toBe('');
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(3)).toBe('');
   });
 
   it("Test04 - User should be able to clear an existing item description value by pressing backspace key when the respective cell has the tab focus", async () => {
     await estimateGridPage.clickItemDescriptionCell(4);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(4)).toBe('');
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(4)).toBe('');
   });
 
   it("Test05 - Item description cell must be no more than 300 characters long upon editing", async () => {
@@ -73,20 +73,20 @@ describe("Edit text field in the estimate grid", async () => {
   it("Test06 - Item description cell should accept a blank value upon editing", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(" ");
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(4)).toBe(" ");
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(4)).toBe(" ");
   });
 
   it("Test07 - Item description cell should accept alphanumeric values upon editing", async () => {
     await estimateGridPage.clickItemDescriptionCell(4);
     const desc = await generateUniqueName(15, "alphanumericCharacters");
     await browser.driver.switchTo().activeElement().sendKeys(desc, protractor.Key.TAB);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(4)).toBe(desc);
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(4)).toBe(desc);
   });
 
   it("Test08 - Item description cell should accept all the special characters upon editing", async () => {
     await estimateGridPage.clickItemDescriptionCell(4);
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.specialCharacters, protractor.Key.TAB);
-    expect(await estimateGridPage.getAnItemDescriptionFromTheEstGrid(4)).toBe(jsonCommon.textInput.specialCharacters);
+    expect(await estimateGridPage.getAnItemDescriptionOfAnEstItem(4)).toBe(jsonCommon.textInput.specialCharacters);
   });
 
   it("Test09 - Make sure that the changes are saved to the estimate grid", async () => {

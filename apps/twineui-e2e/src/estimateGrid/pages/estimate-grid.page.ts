@@ -19,7 +19,14 @@ export class EstimateGridPage {
   systemViewsSection = element(by.id("views-dropdown-list"));
   systemViewsOptions = element.all(by.className("dropdown-item useEllipses centerVertical justify-content-between"));
   itemDescriptionColHeader = element(by.id("headerItemDescription"));
-  contextMenuColumnHeader = element.all(by.css("div[id='_dropdown'] div"));
+  takeoffQuantityColHeader = element(by.id("headerTakeoffQuantity"));
+  contextMenu = element(by.id("_dropdown"));
+  contextMenuItems = element.all(by.css("div[id='_dropdown'] div"));
+  takeoffQuantityItem = element.all(by.id("cellTakeoffQuantity"));
+  laborHoursItem = element.all(by.id("cellLaborHours"));
+  materialPriceItem = element.all(by.id("cellMaterialPrice"));
+  materialTotalItem = element.all(by.id("cellMaterialTotal"));
+  laborTotalItem = element.all(by.id("cellLaborTotal"));
   addEstimateItemDialog = element(by.id("dialog-add-item-estimate-modal"));
   addEstimateItemDialogTitle = element(by.id("add-estimate-items-title"));
   addEstimateItemDialogCancelButton = element(by.id("estimate-add-item-cancel-buttonButton"));
@@ -112,16 +119,29 @@ export class EstimateGridPage {
     await browser.actions().click(protractor.Button.RIGHT).perform();
   };
 
+  public async rightClickOnTakeoffQuantityColumnHeader() {
+    await browser.actions().mouseMove(this.takeoffQuantityColHeader).perform();
+    await browser.actions().click(protractor.Button.RIGHT).perform();
+  };
+
+  public async isContextMenuDisplayed(): Promise<boolean> {
+    return await this.contextMenu.isDisplayed().then(() => {
+      return true;
+    }, () => {
+      return false;
+    });
+  };
+
   public async getContextMenuOptions(): Promise<string[]> {
     const arr = await [];
-    await this.contextMenuColumnHeader.each(async (item) => {
+    await this.contextMenuItems.each(async (item) => {
       const text = await item.getText();
       await arr.push(text);
     });
     return await arr;
   };
 
-  public async pushAddedItemsToTheTakeoffOrderList() {
+  public async pushAddedItemsToTheTakeoffOrderList(): Promise<string[]> {
     for (let i = 0; i <= EstimateGridGlobals.listOfTakeoffItemDescription.length - 1; i++) {
       await EstimateGridGlobals.listOfItemsInTheTakeoffOrder.push(EstimateGridGlobals.listOfTakeoffItemDescription[i]);
     };
@@ -601,12 +621,74 @@ export class EstimateGridPage {
     await browser.actions().doubleClick(this.itemDescriptionEstGrid.get(indexNumber)).perform();
   };
 
+  public async doubleClickOnAtakeoffQuantityCell(indexNumber: number) {
+    await browser.actions().doubleClick(this.takeoffQuantityItem.get(indexNumber)).perform();
+  };
+
+  public async doubleClickOnMaterialPriceOfEstItem(indexNumber: number) {
+    await browser.actions().doubleClick(this.materialPriceItem.get(indexNumber)).perform();
+  };
+
   public async clickItemDescriptionCell(indexNumber: number) {
     await this.itemDescriptionEstGrid.get(indexNumber).click();
   };
 
-  public async getAnItemDescriptionFromTheEstGrid(indexNumber: number): Promise<string> {
+  public async clicklaborHoursCell(indexNumber: number) {
+    await this.laborHoursItem.get(indexNumber).click();
+  };
+
+  public async clickMaterialPriceCell(indexNumber: number) {
+    await this.materialPriceItem.get(indexNumber).click();
+  };
+
+  public async getAnItemDescriptionOfAnEstItem(indexNumber: number): Promise<string> {
     return await this.itemDescriptionEstGrid.get(indexNumber).getText();
+  };
+
+  public async getTakeoffQuantityValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.takeoffQuantityItem.get(indexNumber).getText();
+    EstimateGridGlobals.takeoffQuantityItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.takeoffQuantityItemValue;
+  };
+
+  public async getLaborHoursValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.laborHoursItem.get(indexNumber).getText();
+    EstimateGridGlobals.laborHoursItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.laborHoursItemValue;
+  };
+
+  public async getLaborTotalValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.laborTotalItem.get(indexNumber).getText();
+    EstimateGridGlobals.laborTotalItemValue = await Number.parseInt(text);
+    return await EstimateGridGlobals.laborTotalItemValue;
+  };
+
+  public async getMaterialTotalValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.materialTotalItem.get(indexNumber).getText();
+    EstimateGridGlobals.materialTotalItemValue = await Number.parseFloat(text);
+    return await EstimateGridGlobals.materialTotalItemValue;
+  };
+
+  public async getMaterialPriceValueOfAnEstItem(indexNumber: number): Promise<number> {
+    const text = await this.materialPriceItem.get(indexNumber).getText();
+    EstimateGridGlobals.materialPriceItemValue = await Number.parseFloat(text);
+    return await EstimateGridGlobals.materialPriceItemValue;
+  };
+
+  public async editTakeoffQuantityByDoubleClickingOnIt(indexNumber: number, newQuantity: number) {
+    await this.getLaborHoursValueOfAnEstItem(indexNumber);
+    await this.getMaterialPriceValueOfAnEstItem(indexNumber);
+    await this.doubleClickOnAtakeoffQuantityCell(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE, newQuantity, protractor.Key.TAB);
+    await this.getLaborTotalValueOfAnEstItem(indexNumber);
+    await this.getMaterialTotalValueOfAnEstItem(indexNumber);
+  };
+
+  public async editLaborHoursOfAnEstimateItemByClickingOnIt(indexNumber: number, laborHours: number) {
+    await this.getTakeoffQuantityValueOfAnEstItem(indexNumber);
+    await this.clicklaborHoursCell(indexNumber);
+    await browser.driver.switchTo().activeElement().sendKeys(laborHours, protractor.Key.ENTER);
+    await this.getLaborTotalValueOfAnEstItem(indexNumber);
   };
 
   public async iskeystrokeStopsUponReaching300CharactersInItemDescriptionCell(indexNumber: number): Promise<boolean> {
