@@ -14,7 +14,9 @@ if (result.error) {
 
 exports.config = {
   allScriptsTimeout: 60000,
-  specs: [ ],
+  specs: [
+    './src/**/spec01-navigation-header-estimate-name.e2e-spec.ts'
+  ],
 
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
