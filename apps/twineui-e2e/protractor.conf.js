@@ -168,7 +168,8 @@ exports.config = {
 
         // './src/**/specs/grid/spec1-available-views-dropdown-test.e2e-spec.ts',
         // './src/**/specs/grid/spec2-different-views-and-its-impact-on-the-estimate-grid-test.e2e-spec.ts',
-        './src/**/specs/grid/spec3-edit-text-field-in-estimate-grid-test.e2e-spec.ts'
+        // './src/**/specs/grid/spec3-edit-text-field-in-estimate-grid-test.e2e-spec.ts',
+        './src/**/specs/grid/spec4-edit-numeric-field-in-estimate-grid-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
