@@ -128,7 +128,7 @@
       "applyDiscount": "Apply discount multiplier to",
       "item": "item(s)",
       "downloadSelectedItems": "Download Selected Items",
-      "downloadBom": "Download Selected Items"
+      "downloadBom": "Download BOM"
     },
     "priceUpdate": {
       "pricingUpdate": "Pricing Update",
