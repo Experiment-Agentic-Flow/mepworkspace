@@ -147,6 +147,10 @@ export class TwineContextMenu {
 
             // apply a filter to show/hide items depending on the cell type
             this.menu.collectionView.filter = (item: ContextMenuCommand) => item.visible;
+
+            if(this.menu.collectionView.items.length === 0){
+                this.menu.hide();
+            }
         });
     }
 
