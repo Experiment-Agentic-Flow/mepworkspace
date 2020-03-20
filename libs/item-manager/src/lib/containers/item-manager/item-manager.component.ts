@@ -21,8 +21,8 @@ export class ItemManagerComponent implements OnInit {
   alive = true;
   activeElement: string;
   activeElementUpdated: boolean;
-  benignClick: boolean;
-  windowClick: boolean;
+  isBenignClick: boolean; // clicks that are "OK" that should not deactive items, folders, modals (like when click delete button etc)
+  isWindowClick: boolean; // track clicks that should trigger deactivate items, folders, modals, etc
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
   
@@ -84,7 +84,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   handleWindowClick = (event) => {
-    this.windowClick = true;
+    this.isWindowClick = true;
     this.resetActiveElement();
     event.stopPropagation();
   }
@@ -135,11 +135,11 @@ export class ItemManagerComponent implements OnInit {
   }
 
   setActiveElement(id: string, isClick: boolean = true) {
-    if (this.windowClick) {
-      this.benignClick = true;
+    if (this.isWindowClick) {
+      this.isBenignClick = true;
     }
     if (isClick) { 
-
+      // Activated by directly clicking the folder or item list
       if(this.activeElement === id) {
         if(this.getActiveElementType() === "folder") {
           this.resetActiveElement(true);
@@ -155,22 +155,22 @@ export class ItemManagerComponent implements OnInit {
 
       this.activeElementUpdated = true; 
     }
+    else { 
+      // Auto-activated after newly created folder or item list
+      this.createdItemIdentifier = "";
+    }
     this.activeElement = id;
   }
 
   resetActiveElement(force: boolean = false) {
-    if(this.windowClick) {
-      this.windowClick = false;
-    }
-    else {
-      this.createdItemIdentifier = "";
-    }
-    
-    if(force || !this.activeElementUpdated && !this.benignClick) {
+    if(this.isWindowClick) {
+      this.isWindowClick = false;
+    }    
+    if(force || !this.activeElementUpdated && !this.isBenignClick) {
       this.activeElement = undefined;
     }
     this.activeElementUpdated = false;
-    this.benignClick = false;
+    this.isBenignClick = false;
   }
 
   getActiveElementName() {
@@ -201,7 +201,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   deleteButtonClick() {
-    this.benignClick = true;
+    this.isBenignClick = true;
   }
   
   newFolderButtonClick() {
@@ -256,7 +256,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   createNewElement(elementType) {
-    this.benignClick = true;
+    this.isBenignClick = true;
     let modalParameters;
     if(elementType === "folder") {
       modalParameters = {
@@ -285,7 +285,7 @@ export class ItemManagerComponent implements OnInit {
     let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
 
     activeModal.afterClosed.subscribe(result => {
-      this.benignClick = true;
+      this.isBenignClick = true;
       if(result) {
         this.upsert(elementType, result);
       }
@@ -293,7 +293,7 @@ export class ItemManagerComponent implements OnInit {
   }
 
   updateElement(elementType) {
-    this.benignClick = true;
+    this.isBenignClick = true;
     let modalParameters;
     let elementName = this.getActiveElementName();
     if(elementType === "folder") {
@@ -323,7 +323,7 @@ export class ItemManagerComponent implements OnInit {
     let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
 
     activeModal.afterClosed.subscribe(result => {
-      this.benignClick = true;
+      this.isBenignClick = true;
       if(result) {
         this.upsert(elementType, result, true);
       }
