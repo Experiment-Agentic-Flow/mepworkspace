@@ -228,7 +228,9 @@ describe('ProductListComponent', () => {
         );
         (component as any).editProduct = editProduct;
 
-        component.dataGrid = isDataGridNull ? null : component.dataGrid;
+        (component as any).dataGrid = isDataGridNull
+          ? null
+          : ProductListMocks.dataGrid;
 
         (component as any).getEntities();
 
