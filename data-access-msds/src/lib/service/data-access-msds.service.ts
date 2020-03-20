@@ -79,8 +79,7 @@ export class DataAccessMsdsService {
     let filterUrl = this.stringEmpty;
     if (categories && categories.length > 0) {
       categories.forEach(category => {
-        // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
-        filterUrl += `MEPInformation.data.category="${category.toUpperCase()}"||`;
+        filterUrl += `mepInformation.data.category="${category.toUpperCase()}"||`;
       });
     }
 
@@ -93,8 +92,7 @@ export class DataAccessMsdsService {
 
     if (discipline) {
       const opperator = filterUrl ? '&&' : '';
-      // this filter - MEPInformation - must remain with pascalCase because topaz request it like this
-      filterUrl += `${opperator}MEPInformation.data.module="${discipline}"`;
+      filterUrl += `${opperator}mepInformation.data.module="${discipline}"`;
     }
     newUrl += `&Filters=${encodeURIComponent(filterUrl)}`;
 
@@ -375,7 +373,7 @@ export class DataAccessMsdsService {
     let filters = this.stringEmpty;
     // set diameter filter
     if (diameter) {
-      filters += `${msdsAttributes.d1DescriptionUpperCase}="${diameter}"&&`;
+      filters += `${msdsAttributes.d1Description}="${diameter}"&&`;
     }
 
     // set manufacturer filter
