@@ -17,6 +17,8 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundObjectName: string;
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
+  @Input() primaryMethod: () => {};
+  @Input() secondaryMethod: () => {};
 
   constructor() {}
 
@@ -26,6 +28,7 @@ export class OkCancelButtonsComponent implements OnInit {
    * Primarys bound method
    */
   primaryBoundMethod() {
+    this.primaryMethod();
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
       this.parsedValue
     );
@@ -35,6 +38,7 @@ export class OkCancelButtonsComponent implements OnInit {
    * Secondarys bound method
    */
   secondaryBoundMethod() {
+    this.secondaryMethod();
     window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
   }
 }
