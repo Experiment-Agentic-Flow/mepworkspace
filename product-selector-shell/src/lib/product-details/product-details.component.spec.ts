@@ -314,14 +314,12 @@ describe('ProductDetailsComponent', () => {
 
         expect(component.viewImage).toHaveBeenCalledTimes(viewImageCalledTimes);
         expect(component.view3D).toHaveBeenCalledTimes(view3DCalledTimes);
-        setTimeout(() => {
-          expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(
-            loadWebGlCalledTimes
-          );
-          expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(
-            unloadWebGlCalledTimes
-          );
-        }, 100);
+        expect((component as any).loadWebGlViewer).toHaveBeenCalledTimes(
+          loadWebGlCalledTimes
+        );
+        expect((component as any).unloadWebGlViewer).toHaveBeenCalledTimes(
+          unloadWebGlCalledTimes
+        );
         expect(component.tabs[(component as any).index3D].disabled).toBe(
           tab3DExpectedStatus
         );
