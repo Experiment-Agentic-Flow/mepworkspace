@@ -13,6 +13,7 @@ import {
   GainsightAccount,
   GainsightUser
 } from '@contentselectorworkspacenew/shared/gainsight';
+import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -38,7 +39,8 @@ export class ProductSelectorShellComponent implements OnInit {
     private readonly storeError: Store<fromPSState.ErrorState>,
     private readonly productStore: Store<fromPSState.ErrorState>,
     private readonly filterStore: Store<fromPSState.ErrorState>,
-    private readonly identifyService: IdentifyService
+    private readonly identifyService: IdentifyService,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   ngOnInit() {
@@ -68,6 +70,16 @@ export class ProductSelectorShellComponent implements OnInit {
     };
 
     this.identifyService.setupAptrinsic(userFields, accountFields);
+  }
+
+  primaryButtonClick() {
+    this.aptrinsicService.aptrinsicTrack(
+      this.primaryButtonTextName === this.aptrinsicService.tagPlaceButtonName ? this.aptrinsicService.PlaceButton : this.aptrinsicService.EditButton, {}
+    );
+  }
+
+  secondaryButtonClick() {
+    this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.CancelButton, {});
   }
 
   /**
