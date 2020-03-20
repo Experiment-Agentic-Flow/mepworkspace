@@ -23,7 +23,6 @@ export class LocalizedQuantityType {
   providers: [GridRowManagerService]
 })
 export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
-
   translator: any;
   alive = true;
   itemTypes: (ScheduleItemType & { isNew?: boolean })[] = [];
@@ -137,13 +136,21 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   }
 
   onRowPrepared(e) {
+    // Solely to show the trashcan as disabled; the cell styling is done by onCellPrepared()
     if (e.rowType === 'data' && e.data && e.data.isUsed) {
       e.rowElement.classList.add('disabledRow');
     }
   }
 
+  onCellPrepared(e) {
+    // Only Item Type & Quantity Is columns should be disabled for in use items
+    if (e.rowType === 'data' && e.data && e.data.isUsed && (e.column.dataField === 'itemTypeId' || e.column.dataField === 'quantityType')) {
+      e.cellElement.style.opacity = 0.5;
+    }
+  }
+
   onEditingStart(e) {
-    if (e.data && e.data.isUsed) {
+    if (e.data && e.data.isUsed && (e.column.dataField === 'itemTypeId' || e.column.dataField === 'quantityType')) {
       e.cancel = true;
     }
   }
