@@ -23,25 +23,10 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
-            fittingEntryId: '394648301',
-            systemName: 'Hot water - Uk',
-            itemType: 'Custom',
-            materialName: 'cable',
-            itemName: "Cablecraft ERK-S-1-B/Y Marker Kit B/Y",
-            sizeId: "No Size",
-            manufacturerName: 'Cablecraft Limited',
-            quantity: 56,
-            unitPrice: 11.54,
-            discountMultiplier: 1.000,
-            unitLabor: 0.045,
-            netPrice: 11.54,
-            catalog: 'e2e'
-        },
-        {
             fittingEntryId: '401468319',
             systemName: 'Hot water - Uk',
             itemType: 'Custom',
-            materialName: 'bend',
+            materialName: '',
             itemName: "Ansell ACONLED/FBEND Flexi Bend 200mm",
             sizeId: "200mm",
             manufacturerName: 'Metsec Cable Management',
@@ -50,13 +35,27 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.428,
             netPrice: 1.10,
-            catalog: 'e2e'
+            catalog: 'Luckins'
+        },
+        /*{
+            fittingEntryId: '394648301',
+            systemName: 'Hot water - Uk',
+            itemType: 'Custom',
+            materialName: '',
+            itemName: "Cablecraft ERK-S-1-B/Y Marker Kit B/Y",
+            sizeId: "No Size",
+            manufacturerName: 'Cablecraft Limited',
+            quantity: 56,
+            unitPrice: 11.54,
+            discountMultiplier: 1.000,
+            unitLabor: 0.045,
+            netPrice: 11.54,
         },
         {
             fittingEntryId: "386354315",
             systemName: 'Hot water - Uk',
             itemType: 'Custom',
-            materialName: 'switch',
+            materialName: '',
             itemName: "ABB 1SFA619210R1026 C3SS1-10B-20 Switch",
             sizeId: "No Size",
             manufacturerName: 'ABB Limited',
@@ -65,8 +64,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.510,
             netPrice: 263.90,
-            catalog: 'e2e'
-        },
+        },*/
     ]
 
     beforeAll(async (done) => {
@@ -76,8 +74,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '122.00');
-        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');
-        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
+        /*await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');*/
         done();
     })
 
