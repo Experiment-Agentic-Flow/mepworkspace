@@ -41,11 +41,11 @@ export const connectionType = `${attributeSetsCatalogData}.connectionType1`;
 export const articleNumber = `${attributeSetsCatalogData}.manufacturerArtNo`;
 export const valveAngle = `${attributeSetsCatalogData}.valveAngle`;
 export const pressureStage = `${attributeSetsCatalogData}.pressureStage`;
-export const maxPressureDiff = `${attributeSetsCatalogData}.maximumPressureDifference`;
-export const minTem = `${attributeSetsCatalogData}.minimumMediumTemperature`;
-export const maxTem = `${attributeSetsCatalogData}.maximumMediumTemperature`;
+export const maximumPressureDifference = `${attributeSetsCatalogData}.maximumPressureDifference`;
+export const minimumMediumTemperature = `${attributeSetsCatalogData}.minimumMediumTemperature`;
+export const maximumMediumTemperature = `${attributeSetsCatalogData}.maximumMediumTemperature`;
 export const gtin = `${attributeSetsCatalogData}.gtin`;
-export const etim = `${attributeSetsCatalogData}.etimArticleClass`;
+export const etimArticleClass = `${attributeSetsCatalogData}.etimArticleClass`;
 export const specification = `${attributeSetsCatalogData}.specification`;
 export const controlType = `${attributeSetsCatalogData}.controlType`;
 export const length1 = `${attributeSetsCatalogData}.length1`;
@@ -55,9 +55,6 @@ export const externalLength2 = `${attributeSetsCatalogData}.externalLength2`;
 export const motorPower = `${attributeSetsCatalogData}.motorPower`;
 export const nominalVolumeFlowRate = `${attributeSetsCatalogData}.nominalVolumeFlowRate`;
 export const dischargeHead = `${attributeSetsCatalogData}.dischargeHead`;
-
-// for filters
-export const d1DescriptionUpperCase = `${attributeSetsCatalogData}.Diameter1Description`;
 
 // binaries
 export const imageUrl = 'binaries.icon.url';
