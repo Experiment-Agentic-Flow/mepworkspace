@@ -68,6 +68,8 @@ export class TicksheetPage {
   deleteTakeoffItemImage = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.id('deleteTakeoffImage'));
   checkButtonToAcceptTakeoffItem = this.getGridCell(10, TicksheetGridColumns.DeleteRow).element(by.css('i[class^="fas fa-check"]'));
 
+  itemGridRow = element.all(by.css('.dx-data-row'));
+  
   getRequiredTakeoffListItem(takeoffListItem: string): ElementFinder {
     return browser.element(by.css('div[title="' + takeoffListItem + '"]'));
   }
@@ -269,7 +271,8 @@ export class TicksheetPage {
     await this.newTakeoffItemQuantityInputBox.clear();
     await this.newTakeoffItemQuantityInputBox.sendKeys(quantity);
     await this.newTakeoffItemQuantityInputBox.sendKeys(protractor.Key.ENTER);
-    await browser.sleep(2500)
+    await this.clickCancelTakeoffButton();
+    await browser.sleep(2500);
   }
 
   async isStartTakeoffButtonDisplayed(): Promise<boolean> {
@@ -395,6 +398,20 @@ export class TicksheetPage {
 
   async getTakeoffLabour(): Promise<string> {
     return await this.takeoffLabour.getText();
+  }
+
+  async verifyAddedCustomItem(rowFlag:number,dataArray){
+    let itemContent : ElementArrayFinder = this.itemGridRow.get(rowFlag).all(by.css('[role="gridcell"]'));
+    expect(itemContent.get(0).getText()).toContain(dataArray.picklist);
+    expect(itemContent.get(1).getText()).toContain(dataArray.itemName);
+    expect(itemContent.get(3).getText()).toContain(dataArray.size);
+    expect(itemContent.get(4).getText()).toContain(dataArray.quanValidate);
+    expect(itemContent.get(5).getText()).toContain(dataArray.priceValidate);
+    expect(itemContent.get(6).getText()).toContain(dataArray.discountMultiplier);
+    expect(itemContent.get(7).getText()).toContain(dataArray.netPrice);
+    expect(itemContent.get(8).getText()).toContain(dataArray.labourHrs);
+    expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
+    expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
   }
 }
 

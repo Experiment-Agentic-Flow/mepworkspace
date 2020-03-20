@@ -481,7 +481,7 @@
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
-    "description": "This impacts the way that you will be using TruEst.",
+    "description": "This setting ensures that items specific to your region are available for your estimates.",
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {
