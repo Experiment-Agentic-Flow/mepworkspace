@@ -40,10 +40,10 @@ export class AppComponent implements OnInit {
   private unsubscribe = new Subject<void>();
 
   clickMenuExpandCollapse() {
-    //toggle menu width
     this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
   }
 
+  //toggle menu width
   navMenuWidth() {
     if (this.isMenuExpanded)
       this.menuWidth = this.menuWidths[0];

@@ -1,4 +1,4 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed, async, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { Component, Input, Directive } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -23,19 +23,20 @@ import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/ser
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Key } from '@grapecity/wijmo';
 import { FeatureFacade } from 'libs/twine-persist/src/lib/+state/feature/feature.facade';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AppconfigFacade } from '@hcworkspace/twine-persist';
+import { Router } from "@angular/router";
 
 const featureToggleData: any = {
   Twine_Estimate: true
 };
 
 const menuItems: any = [
-  { text: 'Cost Libraries', link: '/libraries', icon: 'monetization_on', selected: true }
+  { text: 'en.libraries.costLibraries.title', link: '/libraries', icon: 'monetization_on', selected: true, id: 'left-nav-menu-item-cost-library' }
 ];
 const featureMenuItems: any = [
-  { text: 'Estimates', link: '/estimates', icon: 'projects', selected: false, featureName: 'Twine_Estimate' }
+  { text: 'en.estimates.title', link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' }
 ];
 const featureFacadeStub = {
   get featureFlagData$() {
@@ -46,7 +47,9 @@ const featureFacadeStub = {
 const appConfigFacadeStub = {
   get navMenuExpand$() {
     return of();
-  }
+  },
+
+  setNavMenuExpand(isMenuExpanded: boolean) { return of(); }
 };
 
 // tslint:disable-next-line:component-selector
@@ -79,6 +82,9 @@ class BusyStubDirective {
 }
 
 describe('AppComponent', () => {
+  let component: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+
   beforeEach(async(() => {
 
     const storeStub = {
@@ -92,23 +98,27 @@ describe('AppComponent', () => {
         MepParentNavStubComponent, DxTemplateStubDirective, BusyStubDirective, TwineLocComponent,
         SnackbarComponent, HeaderComponent, IconButtonComponent, UserAvatarComponent, PrimaryButtonComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {}},
-        { provide: TwinePersistConfigService, useValue: {logRocketProjectId: "4ozw0m/twine-localhost"}},
-        { provide: MepAuthConfigService, useValue: {}},
-        { provide: LoggerConfigService, useValue: {}},
+        { provide: PersistConfigService, useValue: {} },
+        { provide: TwinePersistConfigService, useValue: { logRocketProjectId: "4ozw0m/twine-localhost" } },
+        { provide: MepAuthConfigService, useValue: {} },
+        { provide: LoggerConfigService, useValue: {} },
         { provide: FeatureFacade, useFactory: () => featureFacadeStub },
         { provide: AppconfigFacade, useFactory: () => appConfigFacadeStub }
       ]
     }).compileComponents();
   }));
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
+    component.menuWidths = ['256px', '52px'];
+    fixture.detectChanges();
+  });
+
   it('should create the app', async(() => {
-
-    const fixture = TestBed.createComponent(AppComponent);
     const subject = fixture.debugElement.componentInstance;
-
     expect(subject).toBeTruthy();
   }));
 
@@ -128,4 +138,91 @@ describe('AppComponent', () => {
   //   expect(mepBusy.mepBusySize).toBe('large')
   //   expect(mepBusy.mepBusy).toBeTruthy();
   // }));
+
+  it('should expand menu', async(() => {
+    component.isMenuExpanded = true;
+    component.clickMenuExpandCollapse();
+
+    expect(component.isMenuExpanded).toBe(true);
+  }));
+
+  it('navigation menu expand width', async(() => {
+    component.isMenuExpanded = true;
+    component.navMenuWidth();
+
+    expect(component.menuWidth).toBe('256px');
+  }));
+
+  it('navigation menu collapsed width', async(() => {
+    component.isMenuExpanded = false;
+    component.navMenuWidth();
+
+    expect(component.menuWidth).toBe('52px');
+  }));
+
+  it('menu onKey press using enter key', async(() => {
+    let menuText = 'en.estimates.title';
+    let menuLink = 'estimates';
+    fixture.detectChanges();
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.onKeyMenu({ keyCode: Key.Enter } as KeyboardEvent, menuText, menuLink);
+    component.clickMenu(menuText);
+
+    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+  }));
+
+  it('menu onKey press using space key', async(() => {
+    let menuText = 'en.libraries.costLibraries.title';
+    let menuLink = 'estimates';
+    fixture.detectChanges();
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.onKeyMenu({ keyCode: Key.Space } as KeyboardEvent, menuText, menuLink);
+    component.clickMenu(menuText);
+
+    expect(routerSpy).toHaveBeenCalledWith([menuLink]);
+  }));
+
+  it('signout application', async(() => {
+    let externalRedirect = 'externalRedirect';
+    fixture.detectChanges();
+    const router = TestBed.get(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    component.signOut();
+
+    expect(routerSpy).toHaveBeenCalledWith([externalRedirect, { externalUrl: undefined }]);
+  }));
+
+  it('menu onKeyExpandCollapse press using enter key', async(() => {
+    component.onKeyExpandCollapse({ keyCode: Key.Enter } as KeyboardEvent);
+    component.isMenuExpanded = true;
+    component.clickMenuExpandCollapse();
+
+    expect(component.isMenuExpanded).toBe(true);
+  }));
+
+  it('menu onKeyExpandCollapse press using space key', async(() => {
+    component.onKeyExpandCollapse({ keyCode: Key.Space } as KeyboardEvent);
+    component.isMenuExpanded = true;
+    component.clickMenuExpandCollapse();
+
+    expect(component.isMenuExpanded).toBe(true);
+  }));
+
+  it('menu items', async(() => {
+    component.loadMenuItems();
+    expect(component.menuItems).toEqual(menuItems);
+    expect(component.featureMenuItems).toEqual(featureMenuItems);
+  }));
+
+  it('should check ngOnInit calls - navMenuExpand', () => {
+    let appConfigFacade = TestBed.get(AppconfigFacade);
+    let isMenuExpand = spyOnProperty(appConfigFacade, 'navMenuExpand$', 'get');
+    component.isMenuExpanded = false;
+    isMenuExpand.and.returnValue(of(false));
+    component.ngOnInit();
+    expect(component.isMenuExpanded).toBeFalsy();
+  });
+
 });
