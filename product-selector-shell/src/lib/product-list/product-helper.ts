@@ -187,21 +187,21 @@ export class ProductHelper {
       maximumPressureDifference: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        msdsAttributes.maxPressureDiff,
+        msdsAttributes.maximumPressureDifference,
         { dataType: EType.Number },
         { value: ' bar', frontPosition: false }
       ),
       minimumMediumTemperature: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        msdsAttributes.minTem,
+        msdsAttributes.minimumMediumTemperature,
         { dataType: EType.Number },
         { value: ' °C', frontPosition: false }
       ),
       maximumMediumTemperature: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        msdsAttributes.maxTem,
+        msdsAttributes.maximumMediumTemperature,
         { dataType: EType.Number },
         { value: ' °C', frontPosition: false }
       ),
@@ -229,7 +229,7 @@ export class ProductHelper {
       etim: this.getParsedProductProperty(
         dataService,
         elementQueryResult,
-        msdsAttributes.etim
+        msdsAttributes.etimArticleClass
       ),
       controlType: this.getParsedProductProperty(
         dataService,
