@@ -112,14 +112,6 @@ export function costLibrariesReducer(
       };
       break;
     }
-    case CostLibrariesActionTypes.CostLibrariesLoadedWithCostCenters: {
-      state = {
-        ...state,
-        costLibraryList: action.payload,
-        loaded: true
-      };
-      break;
-    }
   }
   return state;
 }
