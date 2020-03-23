@@ -7,6 +7,7 @@ import { EstimateCreationGlobals } from "../../globals/estimate-creation-global"
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
 import { async } from "q";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -37,12 +38,12 @@ describe("Project size allowed characters check", () => {
   });
 
   it("Test02 - Estimate project size field should accept numeric values", async () => {
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.inputNumeric);
+    await estimateCreationPage.enterProjectSize(generateUniqueName(4, "numeric"));
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomBlue()).toBe(true);
   });
 
   it("Test03 - Estimate project size field should not accept alphabets", async () => {
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.leadingTrailingSpace);
+    await estimateCreationPage.enterProjectSize(generateUniqueName(4));
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomRed()).toBe(true);
   });
 

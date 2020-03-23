@@ -14,7 +14,6 @@ import { CostLibraryComponent } from './containers/cost-library/cost-library.com
 import { CostLibrarySettingsComponent } from './components/costlibraries/cost-library-settings/cost-library-settings.component';
 import { CostTypeRowComponent } from './components/cost-types/cost-type-row/cost-type-row.component';
 import { CostTypeTableComponent } from './containers/cost-type/cost-type.component';
-import { CostTypeSettingsComponent } from './components/cost-types/cost-type-settings/cost-type-settings.component';
 import { CreateComponent } from './components/costlibraries/create/create.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { FormsModule } from '@angular/forms';
@@ -77,7 +76,6 @@ export const librariesRoutes: Route[] = [
     CostLibrarySettingsComponent,
     CostTypeRowComponent,
     CostTypeTableComponent,
-    CostTypeSettingsComponent,
     CreateComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,

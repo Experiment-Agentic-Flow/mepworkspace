@@ -14,12 +14,11 @@ const estimateGridPage = new EstimateGridPage();
 export class CreateEstimateUtil {
 
   public async createNewEstimate() {
-    // await browser.actions().mouseMove(estimateLandingPage.createEstimateButton);
-    await browserWaitUntilElementIsClickable(estimateLandingPage.createEstimateButton, 5000);
     await estimateLandingPage.clickCreateEstimateButton();
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
     await estimateGridPage.clickWijimoLicenseCloseButton();
+    await browser.sleep(4000);
     await leftNavigationPage.selectEstimatesFromLeftNav();
   };
 
@@ -30,6 +29,7 @@ export class CreateEstimateUtil {
           await estimateLandingPage.clickCreateEstimateButton();
           await estimateCreationPage.enterEstimateName();
           await estimateCreationPage.clickCreateButton();
+          await browser.sleep(4000);
           await leftNavigationPage.selectEstimatesFromLeftNav();
         };
       }
@@ -43,6 +43,7 @@ export class CreateEstimateUtil {
       await estimateCreationPage.getEstimateName();
       await EstimateCreationGlobals.newlyCreatedEstimatesList.push(EstimateCreationGlobals.estimateName);
       await estimateCreationPage.clickCreateButton();
+      await browser.sleep(4000);
       await leftNavigationPage.selectEstimatesFromLeftNav();
     };
     return EstimateCreationGlobals.newlyCreatedEstimatesList;

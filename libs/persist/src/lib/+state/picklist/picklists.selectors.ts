@@ -106,9 +106,9 @@ const getSelectedItemSize = createSelector(
 const getAutoAssignedSize = createSelector(
   getSelectedItemSize,
   getAllItemSizes,
-  (selecetedItemSize: string, allItemSizes: string[]) => {
+  (selectedItemSize: string, allItemSizes: string[]) => {
     if (allItemSizes.length > 0) {
-      const allItemSizesIndex = allItemSizes.indexOf(selecetedItemSize);
+      const allItemSizesIndex = allItemSizes.indexOf(selectedItemSize);
       if (allItemSizesIndex !== -1) {
         return allItemSizes[allItemSizesIndex];
       }

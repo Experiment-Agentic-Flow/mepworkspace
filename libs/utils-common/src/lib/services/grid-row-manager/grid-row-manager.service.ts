@@ -8,7 +8,6 @@ import { NewRowConfig } from './new-row.config';
 
 @Injectable() // Purposely not providing at root level, this service is not intended to be used as a singleton.
 export class GridRowManagerService<T extends { id: string }> {
-
   private isAlive = true;
   private gridItems: T[] = [];
   private newRowModel: NewRowModel<T>;
@@ -58,7 +57,7 @@ export class GridRowManagerService<T extends { id: string }> {
 
   initialize(dataGrid: DxDataGridComponent, config: NewRowConfig<T>, data: T[] = null) {
     if (!dataGrid || !dataGrid.instance) {
-      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit'});
+      throw ({ error: 'Grid has not been initialized. Check the that the grid has been provided within or after ngAfterViewInit' });
     }
 
     this._dataGrid = dataGrid;
@@ -71,6 +70,7 @@ export class GridRowManagerService<T extends { id: string }> {
     this.dataGrid.instance.on('keyDown', this.onKeyDown);
     this.dataGrid.instance.on('optionChanged', this.onOptionChanged);
     this.dataGrid.instance.on('rowPrepared', this.onRowPrepared);
+    this.dataGrid.customizeExportData = this.customizeExportData;
 
     this.dataGrid.editing.selectTextOnEditStart = true;
     this.dataGrid.scrolling.mode = 'virtual';
@@ -196,6 +196,13 @@ export class GridRowManagerService<T extends { id: string }> {
     return id;
   }
 
+  /**
+   * Export grid to Excel (excludes auto-inserted row).
+   */
+  exportToExcel() {
+    this.dataGrid.instance.exportToExcel(false);
+  }
+
   private onOptionChanged = (e) => {
     // Maintain "inserted" as the primary sort so that a newly added row always appear at the required position.
     if (e.fullName.indexOf('.sortOrder') > 1) {
@@ -208,7 +215,6 @@ export class GridRowManagerService<T extends { id: string }> {
    * Using this event to keep track of which row is currently being edited if any.
    */
   private onRowPrepared = (e) => {
-
     if (e.isEditing) {
       this.editingRowIndex = e.rowIndex;
       this.editingRowId = e.data.id;
@@ -221,6 +227,20 @@ export class GridRowManagerService<T extends { id: string }> {
       this.editingRowId = null;
       if (this.newRowModel.key && e.data && e.data.id === this.newRowModel.key.id) {
         this.newRowEditing.next({ id: e.data.id, isEditing: false });
+      }
+    }
+  }
+
+  /**
+   * Prevent the auto inserted row being exported.
+   */
+  private customizeExportData = (columns, rows) => {
+    if (this.config.autoAddNewRow) {
+      if (this.config.newRowPosition === 'top') {
+        rows.shift();
+      }
+      else {
+        rows.pop();
       }
     }
   }
@@ -276,8 +296,8 @@ export class GridRowManagerService<T extends { id: string }> {
       if (this.config.autoAddNewRow) this.addRow();
     }
     else {
-      const deleteIndex = this.gridItems.findIndex(x=> x.id === e.key.id);
-      if(deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
+      const deleteIndex = this.gridItems.findIndex(x => x.id === e.key.id);
+      if (deleteIndex !== -1) this.gridItems.splice(deleteIndex, 1);
       this.deletedRow.next(e.key);
     }
   }
@@ -289,15 +309,15 @@ export class GridRowManagerService<T extends { id: string }> {
       this.newRowModel.reset();
       this.gridItems.pop()
     }
-     // Editing a new row using the tab key to move between cells will when valid, create another new row. 
-     // The below is to start edit of that subsequent new row when the user presses enter.
-     if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
+    // Editing a new row using the tab key to move between cells will when valid, create another new row. 
+    // The below is to start edit of that subsequent new row when the user presses enter.
+    if (this.config.autoAddNewRow && e.event.key === 'Enter' && this.newRowModel.key && this.editingRowIndex !== -1) {
       const lastEditedIndex = this.editingRowIndex; // Grab the editing index as it stands, it would be -1 at the point of evaluation.
       setTimeout(() => { // Delay to allow cell edit to finish.
-        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex -1 : this.newRowModel.rowIndex + 1;
-        if(lastEditedIndex === adjacentRowIndex) {
+        const adjacentRowIndex = this.config.newRowPosition === 'bottom' ? this.newRowModel.rowIndex - 1 : this.newRowModel.rowIndex + 1;
+        if (lastEditedIndex === adjacentRowIndex) {
           this.focusCell(this.newRowModel.rowIndex, 0);
-          setTimeout(()=>this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
+          setTimeout(() => this.editCell(this.newRowModel.rowIndex, 0), 10); // Delay to allow focus to finish.
         }
       }, 200);
     }
@@ -404,6 +424,3 @@ export class GridRowManagerService<T extends { id: string }> {
       });
   }
 }
-
-
-

@@ -58,7 +58,11 @@
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
     "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
-    "estimateIdRequired": "Estimate ID is required"
+    "estimateIdRequired": "Estimate ID is required",
+    "noTransferButton": "Don't transfer",
+    "transferButton": "Transfer",
+    "contractManagementTransfer": "Contract Management transfer",
+    "contractManagementTransferMessage": "Because you've set the status to 'Won', you can now transfer the estimate to Contract Management"
   },
   "menu": {
     "drawings": "Drawings",
@@ -477,7 +481,7 @@
     "selectBoxText": "Please select your region",
     "selectBoxTextReadOnly": "Region already selected as ",
     "title": "Please select your region",
-    "description": "This impacts the way that you will be using TruEst.",
+    "description": "This setting ensures that items specific to your region are available for your estimates.",
     "validationMessage": "You need to select a region before starting!"
   },
   "itemManager": {

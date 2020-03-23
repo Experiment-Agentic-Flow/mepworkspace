@@ -40,7 +40,7 @@ describe("Spinner control text input area validations", () => {
 
   it("Test04 - User should not be allowed to decrement the WBS hierarchy levels below 1 upon editing", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(0);
-    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(1);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(5);
   });
 
   it("Test05 - Click into the WBS hierarchy levels text input area should change to display its edit status", async () => {
