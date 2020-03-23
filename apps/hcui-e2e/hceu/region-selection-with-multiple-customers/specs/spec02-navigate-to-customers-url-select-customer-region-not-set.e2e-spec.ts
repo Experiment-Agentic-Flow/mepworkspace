@@ -15,7 +15,7 @@ describe('Verify Region based on multiple customers', () => {
     await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'), 30000);
     done();
   });
-  it('Test01 Ensure direct navigation to cusomers screen through URL navigates to region screen', async () => {
+  it('Test01 Ensure direct navigation to customers screen through URL navigates to region screen', async () => {
     await browser.get(browser.baseUrl + '/customers');
     await selectCustomer(true);
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/region');
