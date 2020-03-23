@@ -1,0 +1,62 @@
+export const customItemData =
+{
+  "test1": {
+    "picklist":"Hot water picklist - UK",
+    "itemName": "Test1",
+    "sizeOne": "1",
+    "sizeTwo": "2",
+    "sizeThree": "3",
+    "price": "100",
+    "labour": "200",
+    "lengthBased": false,
+    "quantity":5,
+    "size":"1x2x3",
+    "quanValidate":"5.00",
+    "priceValidate":"100.00",
+    "discountMultiplier":"1.000",
+    "netPrice":"100.00",
+    "labourHrs":"200.000",
+    "totalPrice":"500.00",
+    "totalLabourHrs":"1,000.000"
+  },
+  "test2": {
+    "picklist":"Hot water picklist - UK",
+    "itemName": "Test2",
+    "sizeOne": "1/4",
+    "sizeTwo": "1/2",
+    "sizeThree": "2",
+    "price": "5",
+    "labour": "10",
+    "lengthBased": true,
+    "quantity":2,
+    "size":"1/4x1/2x2",
+    "quanValidate":"2.00",
+    "priceValidate":"5.00",
+    "discountMultiplier":"1.000",
+    "netPrice":"5.00",
+    "labourHrs":"10.000",
+    "totalPrice":"10.00",
+    "totalLabourHrs":"20.000"
+  },
+  "test3": {
+    "picklist":"Hot water picklist - UK",
+    "itemName": "Test3",
+    "sizeOne": "1",
+    "sizeTwo": "2",
+    "sizeThree": "3",
+    "price": "100",
+    "labour": "200",
+    "lengthBased": false,
+    "quantity":1,
+    "size":"1x2x3",
+    "quanValidate":"1.00",
+    "priceValidate":"100.00",
+    "discountMultiplier":"1.000",
+    "netPrice":"100.00",
+    "labourHrs":"200.000",
+    "totalPrice":"100.00",
+    "totalLabourHrs":"200.000"
+  },
+  "validationMessage":"Item name is required"
+}
+

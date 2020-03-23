@@ -1392,16 +1392,17 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spyCancelRun).toHaveBeenCalled();
     });
 
+    //per HON-3037 size reset on end run was breaking auto size detection for next run
     it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.enableOST = true;
       subject.activeDrawing = {id:'mockymockmock'}
       subject.ngOnInit();
       const spyEndRun = spyOn(subject.takeoffFacade, 'endNewRun');
-      const spyResetSize = spyOn(subject.picklistFacade, 'resetSelectedSize');
+     // const spyResetSize = spyOn(subject.picklistFacade, 'resetSelectedSize');
 
       subject.endNewTakeoff({drawingId: ''});
-      expect(spyResetSize).toHaveBeenCalled();
+      //expect(spyResetSize).toHaveBeenCalled();
       expect(spyEndRun).toHaveBeenCalled();
     });
   });
