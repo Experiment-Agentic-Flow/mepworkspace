@@ -88,7 +88,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
             .filter(t => t.wbses != null && t.wbses.length > 0)
             .sort((a, b) => b.order - a.order);
 
-          if (wbsHierarchies[0].id === this.leafWbsHierarchyId) {
+          if (wbsHierarchies && wbsHierarchies.length > 0 && wbsHierarchies[0].id === this.leafWbsHierarchyId) {
             wbsHierarchies.forEach(t => {
               let t_wbses = t.wbses;
 
