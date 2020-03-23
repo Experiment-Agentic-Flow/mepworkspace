@@ -13,6 +13,8 @@ import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/li
 import { navigateToEstimatesPage, navigateToCustomerPage, navigateToEULAPage, navigateToRegionPage } from "../../../src/libs/common/utils/navigation-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { searchData } from "../../../test-data/search-data/search-data";
+import { stringLocalisationData } from "../../../test-data/localisation/string-localisation-data";
+import { RegionPage } from '../../region-selection/pages/region.page';
 
 describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const estimatesPage = new EstimatesPage();
@@ -20,6 +22,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const searchPage = new SearchPage();
+  const regionPage = new RegionPage();
   const userSettingsPage = new UserSettingsPage();
   const honeycombIndexPage = new HoneycombIndexPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
@@ -77,6 +80,7 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await navigateToRegionPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
+    expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.region.description);
   });
 
   it('Test09 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {

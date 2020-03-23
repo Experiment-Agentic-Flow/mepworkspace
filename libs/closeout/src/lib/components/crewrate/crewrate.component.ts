@@ -115,6 +115,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
         if(flag) {
           this.dataGrid.instance.columnOption("burden", "visible", false);
           this.dataGrid.instance.columnOption("fringe", "visible", false);
+          this.dataGrid.instance.columnOption("total", "visible", false)
         }
       });
   }
