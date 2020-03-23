@@ -48,11 +48,17 @@ export const environment = {
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
     //drawingsURI: "http://localhost:49791/drawings",
     //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
-   
+
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
 
-    productSKUs: ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
-    trialproductSKUs: ["SOF-TRUEST-TRIAL", "SOF-TRIMMET-BR-TRIAL"],
+    productSKUs: [
+      { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    ],
+    trialproductSKUs: [
+      { sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
+      { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+    ],
 
     // productSKU : "HNYCMB-01",
     // trialproductSKU : "HNYCMB-01-TRIAL",
@@ -67,5 +73,5 @@ export const environment = {
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
-    
+
 };

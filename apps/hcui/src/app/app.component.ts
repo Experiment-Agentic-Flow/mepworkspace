@@ -9,6 +9,7 @@ import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
 import { DOCUMENT } from '@angular/common';
 import { Title } from '@angular/platform-browser';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'mep-root',
@@ -29,10 +30,8 @@ export class AppComponent implements OnInit, OnDestroy {
   userEmail: string;
   headerIcon$: Observable<string>;
 
-  readonly truEstSku = 'SUB-TRUEST-12M';
-  readonly truEstTrialSku = 'SOF-TRUEST-TRIAL';
-  readonly trimmetSku = 'SUB-TRIMMET-BR-12M';
-  readonly trimmetTrialSku = 'SOF-TRIMMET-BR-TRIAL';
+  readonly truEst = 'TRUEST';
+  readonly trimmet = 'TRIMMET';
 
   constructor(private authFacade: AuthFacade,
     private router: Router,
@@ -43,17 +42,23 @@ export class AppComponent implements OnInit, OnDestroy {
     private titleService: Title,
     private customerFacade: CustomerFacade
   ) {
-    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe((navEvent: NavigationEnd) => {
-      this.showVerticalMenu = false;
-      if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-        this.isLogoHidden = true;
-      } else {
-        this.isLogoHidden = false;
-      }
-    });
+    this.router.events
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(event => event instanceof NavigationEnd)
+      )
+      .subscribe((navEvent: NavigationEnd) => {
+        this.showVerticalMenu = false;
+        if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
+          this.isLogoHidden = true;
+        } else {
+          this.isLogoHidden = false;
+        }
+      });
 
     this.router.events
       .pipe(
+        takeWhile(() => this.alive),
         filter(event => event instanceof NavigationStart),
         map(event => {
           const navEvent: NavigationStart = <any>event;
@@ -64,7 +69,7 @@ export class AppComponent implements OnInit, OnDestroy {
       .subscribe(([navEvent, sku]) => {
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.titleService.setTitle('Trimble');
-          this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
+          this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.png');
         } else {
           this.setTheIconTab(sku);
         }
@@ -151,27 +156,36 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   setTheIconTab(sku: string) {
-    if (sku === this.truEstSku || sku === this.truEstTrialSku) {
-      this.titleService.setTitle("TruEst");
+    const product = this.getProduct(sku);
+    if (product === this.truEst) {
+      this.titleService.setTitle('TruEst');
       this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
     }
-    if (sku === this.trimmetSku || sku === this.trimmetTrialSku) {
+    if (product === this.trimmet) {
       this.titleService.setTitle('Estimation');
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.ico');
+      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.png');
     }
   }
 
   getHeaderIcon(): Observable<string> {
     return this.customerFacade.sku$.pipe(
       map(sku => {
-        if (sku === this.truEstSku || sku === this.truEstTrialSku) {
+        const product = this.getProduct(sku);
+        if (product === this.truEst) {
           return this.isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
         }
-        if (sku === this.trimmetSku || sku === this.trimmetTrialSku) {
-          return './assets/favicons/trimbleLogo.svg';
-        }
-        return '';
+        return './assets/images/trimbleLogo.svg';
       })
     );
+  }
+
+  getProduct(sku: string) {
+    let product = '';
+    if(sku != null) {
+      const allSku = environment.productSKUs.concat(environment.trialproductSKUs);
+      const item = allSku.find(item => item.sku === sku);
+      product = item ? item.product : '';
+    }
+    return product;
   }
 }
