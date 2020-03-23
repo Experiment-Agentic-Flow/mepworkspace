@@ -171,7 +171,7 @@ describe('AppComponent', () => {
     router.navigate(['/region']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.png');
       done();
     });
   });
@@ -185,7 +185,7 @@ describe('AppComponent', () => {
     router.navigate(['/eula']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.png');
       done();
     });
   });
@@ -199,7 +199,7 @@ describe('AppComponent', () => {
     router.navigate(['/customers']).then(() => {
       expect(subject.isLogoHidden).toBe(true);
       expect(titleServiceSpy).toHaveBeenCalledWith('Trimble');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.png');
       done();
     });
   });
@@ -262,7 +262,7 @@ describe('AppComponent', () => {
     router.navigate(['/takeoff']).then(() => {
       expect(subject.isLogoHidden).toBe(false);
       expect(titleServiceSpy).toHaveBeenCalledWith('Estimation');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.png');
       done();
     });
   });
@@ -283,7 +283,7 @@ describe('AppComponent', () => {
     router.navigate(['/takeoff']).then(() => {
       expect(subject.isLogoHidden).toBe(false);
       expect(titleServiceSpy).toHaveBeenCalledWith('Estimation');
-      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.ico');
+      expect(iconTabSpy).toHaveBeenCalledWith('href', './assets/favicons/trimbleFavicon.png');
       done();
     });
   });
@@ -329,7 +329,7 @@ describe('AppComponent', () => {
     const result = [];
     subject.getHeaderIcon().subscribe(logo => result.push(logo));
 
-    expect(result[0]).toEqual('./assets/favicons/trimbleLogo.svg');
+    expect(result[0]).toEqual('./assets/images/trimbleLogo.svg');
   });
 
   it('should return trimble logo when sku is SOF-TRIMMET-BR-TRIAL', () => {
@@ -343,10 +343,10 @@ describe('AppComponent', () => {
     const result = [];
     subject.getHeaderIcon().subscribe(logo => result.push(logo));
 
-    expect(result[0]).toEqual('./assets/favicons/trimbleLogo.svg');
+    expect(result[0]).toEqual('./assets/images/trimbleLogo.svg');
   });
 
-  it('should return empty string when sku is null', () => {
+  it('should return trimble logo when sku is null', () => {
     const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
     spyOnProperty(customerFacade, 'sku$').and.returnValue(of(null));
 
@@ -357,6 +357,6 @@ describe('AppComponent', () => {
     const result = [];
     subject.getHeaderIcon().subscribe(logo => result.push(logo));
 
-    expect(result[0]).toEqual('');
+    expect(result[0]).toEqual('./assets/images/trimbleLogo.svg');
   });
 });
