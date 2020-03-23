@@ -24,7 +24,7 @@ export interface EstimatesState {
   estimateLaborChangeSaving: boolean; //provices the busy spinner when user change labor units in editing estimate
   selectedPhysicalDrawingId?: string;
   estimatesNavigationList: {[estimateId: string] : string};
-  takeoffList: UniqueTakeoffs[];
+  uniqueLuckinsTakeoffItems: UniqueTakeoffs[];
 }
 
 export const initialStateEst: EstimatesState = {
@@ -35,7 +35,7 @@ export const initialStateEst: EstimatesState = {
   estimateLaborChangeSaving: false,
   selectedPhysicalDrawingId: null,
   estimatesNavigationList: {},
-  takeoffList: []
+  uniqueLuckinsTakeoffItems: []
 };
 
 export function estimatesReducer(
@@ -207,18 +207,18 @@ export function estimatesReducer(
       break;
     };
 
-    case EstimatesActionTypes.TakeoffListLoaded: {
+    case EstimatesActionTypes.UniqueLuckinsTakeoffItemsLoaded: {
       state = {
         ...state,
-        takeoffList: [...action.takeoffList]
+        uniqueLuckinsTakeoffItems: [...action.uniqueLuckinsTakeoffItems]
       };
       break;
     };
 
-    case EstimatesActionTypes.NewTakeoffItemAdded: {
+    case EstimatesActionTypes.NewLuckinsTakeoffItemAdded: {
       state = {
         ...state,
-        takeoffList: [...state.takeoffList, action.takeoffItem]
+        uniqueLuckinsTakeoffItems: [...state.uniqueLuckinsTakeoffItems, action.takeoffItem]
       };
       break;
     };

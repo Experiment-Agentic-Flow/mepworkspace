@@ -11,7 +11,7 @@ import { NxModule } from '@nrwl/nx';
 
 import { EstimatesEffects } from './estimates.effects';
 import { EstimatesFacade } from './estimates.facade';
-import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadTakeoffList, AddNewTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { EstimatesLoaded, LoadEstimate, SelectPhysicalDrawing, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
 
 import {
   EstimatesState,
@@ -298,16 +298,16 @@ describe('EstimatesFacade', () => {
       expect(emits).toEqual([Currency.USD]);
     });
 
-    it('loadTakeoffList should dispatch a LoadTakeoffList action', () => {
+    it('loadUniqueLuckinsTakeoffItems should dispatch a LoadUniqueLuckinsTakeoffItems action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.loadTakeoffList('123');
+      facade.loadUniqueLuckinsTakeoffItems('123');
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(LoadTakeoffList));
+      expect(action).toEqual(jasmine.any(LoadUniqueLuckinsTakeoffItems));
     });
 
-    it('addNewItem should dispatch a AddNewItemToState action', () => {
+    it('addUniqueLuckinsTakeoffItem should dispatch a AddNewLuckinsTakeoffItem action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       const newItem: UniqueTakeoffs = {
         fittingEntryId: '123',
@@ -315,10 +315,10 @@ describe('EstimatesFacade', () => {
         unitLabor: 1
       };
 
-      facade.addNewTakeoffItem(newItem);
+      facade.addUniqueLuckinsTakeoffItem(newItem);
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(AddNewTakeoffItem));
+      expect(action).toEqual(jasmine.any(AddNewLuckinsTakeoffItem));
     });
 
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {

@@ -13,8 +13,8 @@ import {
   ChangeDetectionStrategy
 } from '@angular/core';
 import DataSource from 'devextreme/data/data_source';
-import { takeWhile, map, withLatestFrom, switchMap, take, distinct } from 'rxjs/operators';
-import { combineLatest, Observable, of } from 'rxjs';
+import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/operators';
+import { combineLatest, Observable, of, EMPTY } from 'rxjs';
 import {
   EstimatesFacade,
   PicklistsFacade,
@@ -270,7 +270,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(result => (this.isUKLicense = result));
 
-    this.contentDataFacade.takeOffItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
+    this.contentDataFacade.luckinsItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
       if (result != null) {
         //get price result and map LuckinsPriceVM to PricingVM
         this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
@@ -283,10 +283,10 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
 
         //get new takeoff item added and map to UniqueTakeoffs for saving into state
         if(this.isUKLicense) {
-          this.estimatesService.addNewTakeoffItem(<UniqueTakeoffs> {
+          this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs> {
             fittingEntryId: result.tsiItemCode,
-            unitPrice: result.price,
-            unitLabor: result.labor
+            unitLabor: result.labor,
+            unitPrice: result.price
           });
         }
       }
@@ -316,11 +316,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
 
+      // load the takeoff list per estimate only for UK users
       if(this.isUKLicense) {
         this.estimatesService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(
           result => {
             this.estimateId = result;
-            this.estimatesService.loadTakeoffList(this.estimateId);
+            this.estimatesService.loadUniqueLuckinsTakeoffItems(this.estimateId);
           }
         );
       }
@@ -1099,27 +1100,32 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
-    this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-      if(result != null) {
-        if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-          this.isExistingTakeoff(result.fittingEntryId)
-          .pipe(takeWhile(() => this.alive)).subscribe(isExisting => {
-            if(!isExisting) {
-              console.log('fetching price for Luckins items..');
-              this.fetchPriceForLuckinsItems(result.fittingEntryId);
-            } else {
-              this.getPriceAndLaborForUkItem(result.fittingEntryId);
-            }
-          });
+    return this.picklistFacade.selectedTakeoffItem$.pipe(
+      take(1),
+      filter(result => result != null),
+      switchMap(result => {
+          if(this.isUKLicense && result.catalog === Catalog.Luckins) {
+            return this.isExistingTakeoff(result.fittingEntryId).pipe(
+              takeWhile(() => this.alive),
+              map(isExisting => ({ result, isExisting })));
+          } else {
+            this.picklistFacade.selectItemSize(sizeId, rowIndex);
+            return EMPTY;
+
+          }
+      }))
+      .subscribe(({ result, isExisting }) => {
+        if(isExisting) {
+          this.getPriceAndLaborForUkItem(result.fittingEntryId);
         } else {
-          this.picklistFacade.selectItemSize(sizeId, rowIndex);
+          console.log('fetching price for Luckins items..');
+          this.fetchPriceForLuckinsItems(result.fittingEntryId);
         }
-      }
     });
   }
 
   getPriceAndLaborForUkItem(id: string) {
-    this.estimatesService.takeoffList$.pipe(
+    this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
       takeWhile(() => this.alive)).subscribe(takeoff => {
         if(!(takeoff === null)) {
           const usedTakeoff: UniqueTakeoffs = takeoff.find(x => x.fittingEntryId === id);
@@ -1131,7 +1137,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   isExistingTakeoff(id: string): Observable<boolean> {
-   return this.estimatesService.takeoffList$.pipe(
+   return this.estimatesService.uniqueLuckinsTakeoffItems$.pipe(
       take(1),
       map((result: UniqueTakeoffs[]) => {
         if(!(result == null) && result.some(x => x.fittingEntryId === id)) {

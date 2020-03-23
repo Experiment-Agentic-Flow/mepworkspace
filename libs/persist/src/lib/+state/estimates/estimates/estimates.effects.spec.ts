@@ -12,7 +12,7 @@ import { DataPersistence } from '@nrwl/nx';
 import { hot, cold } from '@nrwl/nx/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadTakeoffList, TakeoffListLoaded, ApiErrorEstimates, AddNewTakeoffItem, NewTakeoffItemAdded, TransferWonEstimate, ReloadEstimate, EstimateTransferError } from './estimates.actions';
+import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, LoadUniqueLuckinsTakeoffItems, UniqueLuckinsTakeoffItemsLoaded, ApiErrorEstimates, AddNewLuckinsTakeoffItem, NewLuckinsTakeoffItemAdded, TransferWonEstimate, ReloadEstimate, EstimateTransferError } from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Estimate, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
@@ -43,7 +43,7 @@ describe('EstimatesEffects', () => {
     const initialState = {
       estimates: {
         estimateList: [<any>{ id: 'id112', status: 'Pending' }],
-        takeoffList: [
+        uniqueLuckinsTakeoffItems: [
           { fittingEntryId: '222', unitPrice: 1, unitLabor: 1 },
           { fittingEntryId: '236', unitPrice: 1, unitLabor: 1 }
         ]
@@ -205,33 +205,33 @@ describe('EstimatesEffects', () => {
     it('should return a TakeoffListLoaded action with the payload that include a takeoff list', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
 
-      const takeoffList = [{ fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
+      const uniqueLuckinsTakeoffItems = [{ fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
                         { fittingEntryId: '345', unitPrice: 2, unitLabor: 0} ];
 
-      const takeoffListResponse = cold('a', { a: takeoffList });
+      const takeoffListResponse = cold('a', { a: uniqueLuckinsTakeoffItems });
       spyOn(restEstimateServiceStub, 'getUniqueTakeoffForUkEstimate').and.returnValue(takeoffListResponse);
 
-      actions$ = hot('-a', { a: new LoadTakeoffList('estimate-id') });
-      expect(subject.getTakeoffList$).toBeObservable(hot('-a', { a: new TakeoffListLoaded(takeoffList) }));
+      actions$ = hot('-a', { a: new LoadUniqueLuckinsTakeoffItems('estimate-id') });
+      expect(subject.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('-a', { a: new UniqueLuckinsTakeoffItemsLoaded(uniqueLuckinsTakeoffItems) }));
     });
 
     it('should emit an ApiErrorEstimates when an error occurs', () => {
-      actions$ = hot('a', { a: new LoadTakeoffList(<any>{}) });
+      actions$ = hot('a', { a: new LoadUniqueLuckinsTakeoffItems(<any>{}) });
 
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       spyOn(restEstimateServiceStub, 'getUniqueTakeoffForUkEstimate').and.returnValue(cold('#', {}, 'error!'));
 
-      expect(subject.getTakeoffList$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
+      expect(subject.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
     });
   });
 
   describe('addNewTakeoffItem$', () => {
     it('should return a NewTakeoffItemAdded action with the payload that include a takeoff item', () => {
-      const takeoffItem: UniqueTakeoffs = { fittingEntryId: '1235', unitPrice: 1, unitLabor: 1 };
+      const takeoffLuckinsItem: UniqueTakeoffs = { fittingEntryId: '1235', unitPrice: 1, unitLabor: 1 };
 
-      actions$ = hot('-a', { a: new AddNewTakeoffItem(takeoffItem) });
+      actions$ = hot('-a', { a: new AddNewLuckinsTakeoffItem(takeoffLuckinsItem) });
 
-      expect(subject.addNewTakeoffItem$).toBeObservable(hot('-a', { a: new NewTakeoffItemAdded(takeoffItem) }));
+      expect(subject.addNewTakeoffItem$).toBeObservable(hot('-a', { a: new NewLuckinsTakeoffItemAdded(takeoffLuckinsItem) }));
     });
   });
 

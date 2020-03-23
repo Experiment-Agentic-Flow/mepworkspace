@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadTakeoffList, AddNewTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
+import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, LoadUniqueLuckinsTakeoffItems, AddNewLuckinsTakeoffItem, TransferWonEstimate, ReloadEstimate } from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { BehaviorSubject, of } from 'rxjs';
 
@@ -36,7 +36,7 @@ export class EstimatesFacade {
 
   currency$ = this.store.select(estimatesQuery.getCurrency);
 
-  takeoffList$ = this.store.select(estimatesQuery.getTakeoffList);
+  uniqueLuckinsTakeoffItems$ = this.store.select(estimatesQuery.getLuckinsTakeoffItems);
 
   currentStatus$ = this.store.select(estimatesQuery.getCurrentStatus);
 
@@ -116,12 +116,12 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
-  loadTakeoffList(estimateId: string) {
-    this.store.dispatch(new LoadTakeoffList(estimateId));
+  loadUniqueLuckinsTakeoffItems(estimateId: string) {
+    this.store.dispatch(new LoadUniqueLuckinsTakeoffItems(estimateId));
   }
 
-  addNewTakeoffItem(newTakeoff: UniqueTakeoffs) {
-    this.store.dispatch(new AddNewTakeoffItem(newTakeoff));
+  addUniqueLuckinsTakeoffItem(newTakeoff: UniqueTakeoffs) {
+    this.store.dispatch(new AddNewLuckinsTakeoffItem(newTakeoff));
   }
 
   transferWonEstimate(estimateId: string) {

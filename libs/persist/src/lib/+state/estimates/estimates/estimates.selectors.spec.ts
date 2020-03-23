@@ -60,7 +60,7 @@ describe('Estimates Selectors', () => {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
         },
-        takeoffList: [
+        uniqueLuckinsTakeoffItems: [
           createTakeoff('123', 1, 2),
           createTakeoff('456', 5, 0)
         ],
@@ -111,20 +111,20 @@ describe('Estimates Selectors', () => {
         expect(result).toEqual({ });
       });
 
-      it('getTakeoffList() should return the list of takeoffs', () => {
-        const results = estimatesQuery.getTakeoffList(storeState);
+      it('getLuckinsTakeoffItems() should return list of unique takeoff items for UK estimates across all drawings', () => {
+        const results = estimatesQuery.getLuckinsTakeoffItems(storeState);
 
         expect(results.length).toEqual(2);
       });
 
-      it('getTakeoffList() should return an empty list if the estimate is not loaded', () => {
+      it('getLuckinsTakeoffItems() should return an empty list if the estimate is not loaded', () => {
         const updatedState = {
           estimates: {
             loaded: false
           }
         };
 
-        const result = estimatesQuery.getTakeoffList(updatedState);
+        const result = estimatesQuery.getLuckinsTakeoffItems(updatedState);
         expect(result).toEqual([]);
       });
     });
