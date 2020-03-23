@@ -92,6 +92,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
           this.dataGrid.instance.columnOption("burden", "visible", false);
           this.dataGrid.instance.columnOption("fringe", "visible", false);
           this.dataGrid.instance.columnOption("total", "visible", false);
+          this.dataGrid.instance.columnOption("cost", "alignment", 'left');
         }
     });
   }
