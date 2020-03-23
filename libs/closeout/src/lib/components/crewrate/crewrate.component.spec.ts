@@ -151,13 +151,18 @@ describe('CrewrateComponent', () => {
 
   describe('ngAfterViewInit', () => {
     it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
+    });
+
+    it('should hide "Total" column for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
     });
 
     it('should display "Burden" and "Fringe" columns for US license', () => {
