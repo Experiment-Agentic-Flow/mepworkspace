@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 
-import { select, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 
 import { FeaturePartialState } from './feature.reducer';
-import { RequestFeatureFlags, FeatureFlagSuccess } from './feature.actions';
+import { FeatureFlagSuccess } from './feature.actions';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
 import { FeatureToggleData } from '../../feature/models/FeatureToggleData';
 import { featureQuery } from './feature.selectors';
