@@ -84,11 +84,11 @@ const getCurrency = createSelector(
   }
 );
 
-const getTakeoffList = createSelector(
+const getLuckinsTakeoffItems = createSelector(
   getEstimatesState,
   getLoaded,
   (state: EstimatesState, isLoaded) => {
-    return isLoaded ? state.takeoffList : [];
+    return isLoaded ? state.uniqueLuckinsTakeoffItems : [];
   }
 );
 
@@ -159,7 +159,7 @@ export const estimatesQuery = {
   getSelectedPhysicalDrawing,
   getEstimateSetupNavigationList,
   getEstimateSetupNavigationUrl,
-  getTakeoffList,
+  getLuckinsTakeoffItems,
   getCurrentStatus,
   getCurrentLaborUnits
 };

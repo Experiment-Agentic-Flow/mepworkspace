@@ -35,10 +35,10 @@ export enum EstimatesActionTypes {
   SelectPhysicalDrawing = '[Estimates] Select Physical Drawing',
   FetchThumbNails = "[Estimates]  FetchThumbNails",
   ThumbNailsLoaded = "[Estimates] ThumbNailsLoaded",
-  LoadTakeoffList = "[Estimates] Load Takeoff List",
-  TakeoffListLoaded = "[Estimates] TakeoffList Loaded",
-  AddNewTakeoffItem = "[Estimates] Add New Item",
-  NewTakeoffItemAdded = "[Estimates] New Takeoff Item Added",
+  LoadUniqueLuckinsTakeoffItems = "[Estimates] Load Unique Luckins Takeoff Items",
+  UniqueLuckinsTakeoffItemsLoaded = "[Estimates] Unique Luckins Takeoff Items Loaded",
+  AddNewLuckinsTakeoffItem = "[Estimates] Add New Luckins Takeoff Item",
+  NewLuckinsTakeoffItemAdded = "[Estimates] New Luckins Takeoff Item Added",
   TransferWonEstimate = "[Estimates] TransferWonEstimate",
   EstimateTransferError = "[Estimates] EstimateTransferError",
   ReloadEstimate = "[Estimates] ReloadEstimate"
@@ -62,18 +62,18 @@ export class ThumbNailsLoaded implements Action {
   constructor(public payload: DrawingView[]) { }
 }
 
-export class LoadTakeoffList implements Action {
-  readonly type = EstimatesActionTypes.LoadTakeoffList;
+export class LoadUniqueLuckinsTakeoffItems implements Action {
+  readonly type = EstimatesActionTypes.LoadUniqueLuckinsTakeoffItems;
   constructor(public estimateId: string) { }
 }
 
-export class TakeoffListLoaded implements Action {
-  readonly type = EstimatesActionTypes.TakeoffListLoaded;
-  constructor(public takeoffList: UniqueTakeoffs[]) { }
+export class UniqueLuckinsTakeoffItemsLoaded implements Action {
+  readonly type = EstimatesActionTypes.UniqueLuckinsTakeoffItemsLoaded;
+  constructor(public uniqueLuckinsTakeoffItems: UniqueTakeoffs[]) { }
 }
 
-export class AddNewTakeoffItem implements Action {
-  readonly type = EstimatesActionTypes.AddNewTakeoffItem;
+export class AddNewLuckinsTakeoffItem implements Action {
+  readonly type = EstimatesActionTypes.AddNewLuckinsTakeoffItem;
   constructor(public takeoffItem: UniqueTakeoffs) { }
 }
 
@@ -199,8 +199,8 @@ export class SelectPhysicalDrawing implements Action {
   constructor(public drawingId: string) {}
 }
 
-export class NewTakeoffItemAdded implements Action {
-  readonly type = EstimatesActionTypes.NewTakeoffItemAdded;
+export class NewLuckinsTakeoffItemAdded implements Action {
+  readonly type = EstimatesActionTypes.NewLuckinsTakeoffItemAdded;
   constructor(public takeoffItem: UniqueTakeoffs) {}
 }
 
@@ -247,10 +247,10 @@ export type EstimatesAction =
   | SelectPhysicalDrawing
   | FetchThumbNails
   | ThumbNailsLoaded
-  | LoadTakeoffList
-  | TakeoffListLoaded
-  | AddNewTakeoffItem
-  | NewTakeoffItemAdded
+  | LoadUniqueLuckinsTakeoffItems
+  | UniqueLuckinsTakeoffItemsLoaded
+  | AddNewLuckinsTakeoffItem
+  | NewLuckinsTakeoffItemAdded
   | TransferWonEstimate
   | EstimateTransferError
   | ReloadEstimate
@@ -283,10 +283,10 @@ export const fromEstimatesActions = {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  LoadTakeoffList,
-  TakeoffListLoaded,
-  AddNewTakeoffItem,
-  NewTakeoffItemAdded,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   EstimateTransferError,
   ReloadEstimate

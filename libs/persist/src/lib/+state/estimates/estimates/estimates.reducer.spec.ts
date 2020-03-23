@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, TakeoffListLoaded, NewTakeoffItemAdded, ReloadEstimate } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, UniqueLuckinsTakeoffItemsLoaded, NewLuckinsTakeoffItemAdded, ReloadEstimate } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft, UniqueTakeoffs } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -198,34 +198,34 @@ describe('Estimates Reducer', () => {
     });
   });
 
-  it('should set the takeoffList on TakeoffListLoaded', () => {
+  it('should set the uniqueLuckinsTakeoffItems on UniqueLuckinsTakeoffItemsLoaded', () => {
     const state = {
-      takeoffList: []
+      uniqueLuckinsTakeoffItems: []
     };
 
-    const result = estimatesReducer(<any>state, new TakeoffListLoaded(<UniqueTakeoffs[]>[{
+    const result = estimatesReducer(<any>state, new UniqueLuckinsTakeoffItemsLoaded(<UniqueTakeoffs[]>[{
          fittingEntryId: '123', unitPrice: 2, unitLabor: 1
     }]));
 
-    expect(result.takeoffList).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
       {
         fittingEntryId: '123', unitPrice: 2, unitLabor: 1
       }
     ]));
   });
 
-  it('should add new item in takeoffList on NewTakeoffItemAdded', () => {
+  it('should add new item in uniqueLuckinsTakeoffItems on NewLuckinsTakeoffItemAdded', () => {
     const state = {
-      takeoffList: [
+      uniqueLuckinsTakeoffItems: [
         { fittingEntryId: '123', unitPrice: 2, unitLabor: 1 }
       ]
     };
 
-    const result = estimatesReducer(<any>state, new NewTakeoffItemAdded(<UniqueTakeoffs>{
+    const result = estimatesReducer(<any>state, new NewLuckinsTakeoffItemAdded(<UniqueTakeoffs>{
          fittingEntryId: '1456', unitPrice: 3, unitLabor: 0
     }));
 
-    expect(result.takeoffList).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
+    expect(result.uniqueLuckinsTakeoffItems).toEqual(jasmine.arrayContaining(<UniqueTakeoffs[]>[
       {
         fittingEntryId: '123', unitPrice: 2, unitLabor: 1
       },

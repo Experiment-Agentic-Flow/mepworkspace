@@ -30,11 +30,11 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  LoadTakeoffList,
-  TakeoffListLoaded,
+  LoadUniqueLuckinsTakeoffItems,
+  UniqueLuckinsTakeoffItemsLoaded,
   ApiErrorEstimates,
-  AddNewTakeoffItem,
-  NewTakeoffItemAdded,
+  AddNewLuckinsTakeoffItem,
+  NewLuckinsTakeoffItemAdded,
   TransferWonEstimate,
   ReloadEstimate,
   EstimateTransferError
@@ -193,15 +193,15 @@ export class EstimatesEffects {
   });
 
   @Effect()
-  getTakeoffList$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadTakeoffList, {
-    run: (action: LoadTakeoffList) => {
+  getUniqueLuckinsTakeoffItems$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadUniqueLuckinsTakeoffItems, {
+    run: (action: LoadUniqueLuckinsTakeoffItems) => {
       return this.restestimateService.getUniqueTakeoffForUkEstimate(action.estimateId).pipe(
         map(data => {
-          return new TakeoffListLoaded(data);
+          return new UniqueLuckinsTakeoffItemsLoaded(data);
         })
       );
     },
-    onError: (action: LoadTakeoffList, error) => {
+    onError: (action: LoadUniqueLuckinsTakeoffItems, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'Load Takeoff List');
       return new ApiErrorEstimates(error);
@@ -231,11 +231,11 @@ export class EstimatesEffects {
   });
 
   @Effect()
-  addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewTakeoffItem, {
-    run: (action: AddNewTakeoffItem, state: any) => {
-      const isExistingItem = state.estimates.takeoffList.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
+  addNewTakeoffItem$ = this.dataPersistence.fetch(EstimatesActionTypes.AddNewLuckinsTakeoffItem, {
+    run: (action: AddNewLuckinsTakeoffItem, state: any) => {
+      const isExistingItem = state.estimates.uniqueLuckinsTakeoffItems.some(x => x.fittingEntryId === action.takeoffItem.fittingEntryId);
       if(!isExistingItem) {
-        return new NewTakeoffItemAdded(action.takeoffItem);
+        return new NewLuckinsTakeoffItemAdded(action.takeoffItem);
       }
     }
   });
