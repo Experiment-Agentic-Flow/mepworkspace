@@ -12,6 +12,14 @@
     flex: 0 1 auto;
     padding-bottom: 16px;
   }
+  
+  .height-fitting{
+    max-height: calc(100% - 108px);
+  }
+
+  .height-flowpath{
+    max-height: calc(100% - 84px);
+  }
 
   .selectable-properties {
     flex: 1 1 auto;
