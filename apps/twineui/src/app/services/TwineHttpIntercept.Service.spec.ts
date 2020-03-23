@@ -68,10 +68,10 @@ describe('TwineHttpInterceptService', () => {
     const nextHandlerStub = { handle: () => { return of(undefined) } };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 401 })));
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.get(TwineHttpInterceptService);
     subject.intercept(<any>{ clone() { } }, <any>nextHandlerStub).subscribe(() => { }, () => { });
 
-    expect(logSpy).not.toHaveBeenCalled();
+    expect(logSpy).toHaveBeenCalled();
   });
 
   it('should log all non authentication related http request failures', () => {
@@ -82,9 +82,9 @@ describe('TwineHttpInterceptService', () => {
     const logSpy = spyOn(logsFacade, 'saveLog')
 
     const nextHandlerStub = { handle: () => { } };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
+    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 500, error: new ErrorEvent('ERROR_HTTP_FAILURE') })));
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.get(TwineHttpInterceptService);
     subject.intercept(<any>{ clone() { } }, <any>nextHandlerStub).subscribe(() => { }, () => { });
 
     expect(logSpy).toHaveBeenCalled();
