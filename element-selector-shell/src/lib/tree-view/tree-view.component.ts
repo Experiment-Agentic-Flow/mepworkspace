@@ -28,6 +28,7 @@ import {
 import * as errorUtil from '@contentselectorworkspacenew/shared/utils/error-config';
 import { nameof } from '@contentselectorworkspacenew/shared/utils/nameof';
 import { sortObjectsArrayByProperties } from '@contentselectorworkspacenew/shared/utils/helpers';
+import { AptrinsicService } from '@contentselectorworkspacenew/es/gainsight';
 
 @Component({
   selector: 'app-tree-view',
@@ -39,7 +40,8 @@ export class TreeViewComponent implements OnInit {
     private readonly productsStore: Store<fromESState.TreeViewState>,
     private readonly handlerService: ErrorHandlerService,
     private readonly filtersStore: Store<fromESState.FiltersState>,
-    private readonly editCompStore: Store<fromESState.EditComponentState>
+    private readonly editCompStore: Store<fromESState.EditComponentState>,
+    private readonly aptrinsicService: AptrinsicService
   ) {}
 
   showLoadingScreenOnTreeView = false;
@@ -361,6 +363,24 @@ export class TreeViewComponent implements OnInit {
       if (elements && elements.length > 0) {
         elements.item(firstFocusedItem).classList.remove(stateFocused);
       }
+    }
+  }
+
+  /**
+   * On expending an item, sends data to gainsight regarding what kind of manufacturer is selected
+   * @param event any
+   */
+  onItemExpanded(event: any) {
+    if (event.itemData.name === AptrinsicService.genericManufacturer) {
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicService.selectGenericManufacturer,
+        {}
+      );
+    } else {
+      this.aptrinsicService.aptrinsicTrack(
+        AptrinsicService.selectManufacturer,
+        { [AptrinsicService.newManufacturer]: event.itemData.name }
+      );
     }
   }
 

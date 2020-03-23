@@ -137,10 +137,9 @@ export class FiltersComponent implements OnInit {
         })
       );
 
-      this.aptrinsicService.aptrinsicTrack(
-        this.aptrinsicService.ChangeFitting,
-        { [this.aptrinsicService.NewFitting]: this.currentFitting.name }
-      );
+      this.aptrinsicService.aptrinsicTrack(AptrinsicService.changeFitting, {
+        [AptrinsicService.newFitting]: this.currentFitting.name
+      });
     }
   }
 
