@@ -26,13 +26,6 @@ import { CosttypesFacade } from './+state/costtypes/costtypes.facade';
 import { TwinePersistConfig } from './config/models/TwinePersistConfig';
 import { TwinePersistConfigService } from './config/services/twine-persist-config.service';
 import {
-  COSTTYPESETTINGS_FEATURE_KEY,
-  initialCosttypeSettingsState as costtypesettingsInitialState,
-  costtypesettingsReducer
-} from './+state/costtypesettings/costtypesettings.reducer';
-import { CosttypesettingsEffects } from './+state/costtypesettings/costtypesettings.effects';
-import { CosttypesettingsFacade } from './+state/costtypesettings/costtypesettings.facade';
-import {
   WBSITEMS_FEATURE_KEY,
   initialStateWbsItems as wbsItemsInitialState,
   wbsItemsReducer
@@ -80,10 +73,6 @@ import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsSt
     EffectsModule.forFeature([CostLibrariesEffects]),
     StoreModule.forFeature(COSTTYPES_FEATURE_KEY, costtypesReducer, { initialState: costtypesInitialState }),
     EffectsModule.forFeature([CosttypesEffects]),
-    StoreModule.forFeature(COSTTYPESETTINGS_FEATURE_KEY, costtypesettingsReducer, {
-      initialState: costtypesettingsInitialState
-    }),
-    EffectsModule.forFeature([CosttypesettingsEffects]),
     StoreModule.forFeature(WBSITEMS_FEATURE_KEY, wbsItemsReducer, { initialState: wbsItemsInitialState }),
     EffectsModule.forFeature([WbsItemsEffects]),
     StoreModule.forFeature(UNITS_FEATURE_KEY, unitsReducer, { initialState: unitsInitialState }),
@@ -104,7 +93,6 @@ import { ESTIMATEITEMS_FEATURE_KEY, estimateItemsReducer, initialEstimateItemsSt
   providers: [
     CostLibrariesFacade,
     CosttypesFacade,
-    CosttypesettingsFacade,
     WbsItemsFacade,
     UnitsFacade,
     UnittypesFacade,

@@ -11,19 +11,20 @@ import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
 export class EstimateItemService {
   constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
     // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
-    this.apiUri = env.takeoffURI.endsWith('/') ? env.takeoffURI : env.takeoffURI + '/';
+    this.apiUri = env.takeoffURI;
   }
 
   getById(id: string): Observable<any> {
-    return this.client.get<any>(`${this.apiUri}records/${id}`, { headers: this.getHeaders });
+    return this.client.get<any>(`${this.apiUri}/records/${id}`, { headers: this.getHeaders });
   }
 
   add(value: EstimateItemDto): Observable<any> {
-    return this.client.put<EstimateItemDto>(`${this.apiUri}records`, value, { headers: this.getHeaders });
+    return this.client.put<EstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {
-    this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));
+    let languageId = localStorage.getItem('languageId');
+    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
     return this.headers;
   }
 

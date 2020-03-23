@@ -13,10 +13,10 @@ export const APPCONFIG_FEATURE_KEY = 'appconfig';
 export interface Entity { }
 
 export interface AppconfigState {
-  list: Entity[]; // list of Appconfig; analogous to a sql normalized table
-  selectedId?: string | number; // which Appconfig record has been selected
-  loaded: boolean; // has the Appconfig list been loaded
-  error?: any; // last none error (if any)
+  // list: Entity[]; // list of Appconfig; analogous to a sql normalized table
+  // selectedId?: string | number; // which Appconfig record has been selected
+  // loaded: boolean; // has the Appconfig list been loaded
+  // error?: any; // last none error (if any)
   isExpand: boolean; // has the app nav menu expand
 }
 
@@ -25,21 +25,21 @@ export interface AppconfigPartialState {
 }
 
 export const appConfigInitialState: AppconfigState = {
-  list: [],
-  loaded: false,
+  // list: [],
+  // loaded: false,
   isExpand: true
 };
 
 export function reducer(state: AppconfigState = appConfigInitialState, action: AppconfigAction): AppconfigState {
   switch (action.type) {
-    case AppconfigActionTypes.AppconfigLoaded: {
-      state = {
-        ...state,
-        list: action.payload,
-        loaded: true
-      };
-      break;
-    }
+    // case AppconfigActionTypes.AppconfigLoaded: {
+    //   state = {
+    //     ...state,
+    //     list: action.payload,
+    //     loaded: true
+    //   };
+    //   break;
+    // }
     case AppconfigActionTypes.SetNavMenuExpand: {
       state = {
         ...state,
