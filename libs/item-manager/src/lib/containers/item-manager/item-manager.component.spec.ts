@@ -193,6 +193,32 @@ describe('ItemManagerComponent', () => {
     });
   });
 
+  it('setActiveElement should make an element active if given valid id', () => {
+    component.activeElement = undefined;
+    component.setActiveElement('mockitem1');
+    expect(component.activeElement).toEqual('mockitem1');
+  });
+
+  it('setActiveElement should not make an element active if not given valid id', () => {
+    component.activeElement = undefined;
+    component.setActiveElement('invalid id');
+    expect(component.activeElement).toEqual(undefined);
+  });
+
+  it('setActiveElement should set activeElementUpdated if clicked and given valid id', () => {
+    component.activeElement = undefined;
+    component.activeElementUpdated = false;
+    component.setActiveElement('mockitem1');
+    expect(component.activeElementUpdated).toEqual(true);
+  });
+
+  it('setActiveElement should not set activeElementUpdated if isClick is false and given valid id', () => {
+    component.activeElement = undefined;
+    component.activeElementUpdated = false;
+    component.setActiveElement('mockitem1', false);
+    expect(component.activeElementUpdated).toEqual(false);
+  });
+
   it('setHasNewElement() should set hasNewElement to true if true', () => {
     component.hasNewElement = false;
     component.setHasNewElement(true);

@@ -27,6 +27,7 @@ export class ItemManagerComponent implements OnInit {
   hasNewElement: boolean; // controls auto-scrolling when new element is present
   
   modalWindow: ModalService;
+  childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
@@ -90,21 +91,21 @@ export class ItemManagerComponent implements OnInit {
   }
 
   populateChildFolders(ItemManagerObject: ItemManagerObject) {
-    let childFolders = _.cloneDeep(ItemManagerObject.childFolders);
+    this.childFolders = _.cloneDeep(ItemManagerObject.childFolders);
 
     // Determine the folders vs item lists
-    this.folders = childFolders.filter(folder => !folder.isItemList);
+    this.folders = this.childFolders.filter(folder => !folder.isItemList);
     if (this.folders) {
       this.folders.sort((a, b) => (a.sortOrder > b.sortOrder) ? 1 : -1);
     }
 
-    this.itemLists = childFolders.filter(itemList => itemList.isItemList);
+    this.itemLists = this.childFolders.filter(itemList => itemList.isItemList);
     if (this.itemLists) {
       this.itemLists.sort((a, b) => (a.sortOrder > b.sortOrder) ? 1 : -1);
     }
 
     // Look for a newly created item and set it to active
-    let tmpFolder = childFolders.find( folder =>  { 
+    let tmpFolder = this.childFolders.find( folder =>  { 
       let tmpIdentifier = folder.name + folder.sortOrder;
       return tmpIdentifier == this.createdItemIdentifier;
     });
@@ -138,6 +139,14 @@ export class ItemManagerComponent implements OnInit {
     if (this.isWindowClick) {
       this.isBenignClick = true;
     }
+
+    // Checks if this id exists in folders or itemLists
+    if((this.childFolders || [])
+      .filter(item => item.id === id).length === 0) {
+      this.activeElement = undefined;
+      return;
+    }
+
     if (isClick) { 
       // Activated by directly clicking the folder or item list
       if(this.activeElement === id) {
@@ -177,14 +186,14 @@ export class ItemManagerComponent implements OnInit {
     if(!this.activeElement)
       return null;
     
-    return (this.folders || []).concat((this.itemLists || [])).filter(item => item.id === this.activeElement)[0].name;
+    return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].name;
   }
 
   getActiveElementSortOrder() {
     if(!this.activeElement)
       return null;
     
-    return (this.folders || []).concat((this.itemLists || [])).filter(item => item.id === this.activeElement)[0].sortOrder;
+    return (this.childFolders || []).filter(item => item.id === this.activeElement)[0].sortOrder;
   }
 
   getActiveElementType() {
@@ -193,7 +202,10 @@ export class ItemManagerComponent implements OnInit {
 
     if(this.folders.filter(item => item.id === this.activeElement).length !== 0)
       return "folder";
-    return "itemList";
+    else if(this.itemLists.filter(item => item.id === this.activeElement).length !== 0)
+      return "itemList";
+    else
+      return null;
   }
 
   editButtonClick() {
