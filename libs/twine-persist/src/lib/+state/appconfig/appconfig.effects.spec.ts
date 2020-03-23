@@ -1,4 +1,4 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable } from 'rxjs';
 
@@ -7,10 +7,8 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule, DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
 
 import { AppconfigEffects } from './appconfig.effects';
-import { LoadAppconfig, AppconfigLoaded } from './appconfig.actions';
 
 describe('AppconfigEffects', () => {
   let actions: Observable<any>;

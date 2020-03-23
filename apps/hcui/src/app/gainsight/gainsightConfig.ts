@@ -23,5 +23,10 @@ export const gainsightConfig : GainsightConfig = {
 
   CL_ChangeCalcLaborName: "Closeout - Change Calculated Labor Name",
   RowNum: "Row #",
-  NewName: "New Name"
+  NewName: "New Name",
+
+  SI_MoveScheduleItems: "Schedule List Assign To System",
+  Action: "Action",
+  ListNum: "# Lists"
+
 }
