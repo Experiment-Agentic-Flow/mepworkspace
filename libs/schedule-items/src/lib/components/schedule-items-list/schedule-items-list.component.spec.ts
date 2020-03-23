@@ -44,7 +44,7 @@ describe('ScheduleItemsListComponent', () => {
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule],
       declarations: [ScheduleItemsListComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub },
@@ -117,7 +117,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '' , quantityType: QuantityType.countBased, quantityTypeName: 'Count Based'}]);
+    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]);
   });
 
   it('should add new rows with default data including display name lookups', () => {
@@ -252,7 +252,7 @@ describe('ScheduleItemsListComponent', () => {
       }
 
       // Act
-      subject.lookupColumnOptions.onSelectionChanged({ component: { _options: { opened: true }}});
+      subject.lookupColumnOptions.onSelectionChanged({ component: { _options: { opened: true } } });
 
       // Assert
       expect(subject.scheduleItemsGrid.instance.closeEditCell).toHaveBeenCalled();
@@ -283,7 +283,7 @@ describe('ScheduleItemsListComponent', () => {
 
       const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
       scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: 'item-id-1', itemTypeId: 'item-type-id-1', quantityType: QuantityType.countBased }]);
-      scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name'}]);
+      scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name' }]);
 
       const gridServiceStub = TestBed.get(GridRowManagerService);
       gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
@@ -295,14 +295,14 @@ describe('ScheduleItemsListComponent', () => {
 
       // Assert
       expect(gridServiceStub.setDataSource).toHaveBeenCalledWith([
-        { id: 'item-id-1', itemTypeId: 'item-type-id-1', itemTypeName: 'item type name', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based'}]
+        { id: 'item-id-1', itemTypeId: 'item-type-id-1', itemTypeName: 'item type name', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]
       );
     });
 
     it('should lookup the item type name and set the item id when an item type is selected or created', () => {
       const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
       scheduleitemsFacadeStub.scheduleItems$ = of([]);
-      scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name'}]);
+      scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
@@ -363,8 +363,9 @@ describe('ScheduleItemsListComponent', () => {
       expect(scheduleItemsFacadeSpy).toHaveBeenCalled();
     });
   });
+
   describe('rowPrepared', () => {
-    it('should set add rowDisabled to the css class list on the row element if isused is true', () => {
+    it('should set add rowDisabled to the CSS class list on the row element if isUsed is true', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
@@ -384,29 +385,71 @@ describe('ScheduleItemsListComponent', () => {
         },
         rowElement: {
           classList: classList
-        }
+        },
+        column: { dataField: 'quantityType' },
+        cellElement: { style: { opacity: 1 } }
       }
+
       // Act
-      subject.onRowPrepared(<any>eventData);
+      subject.onRowPrepared(eventData);
+      subject.onCellPrepared(eventData);
 
       // Assert
       expect(classList._cssClass).toEqual('disabledRow');
     });
-
-
   });
 
   describe('editingStart', () => {
-    it('should cancel the edit if the row is not editable because isused is true', () => {
+    it('should allow the edit if isUsed is true AND user is editing the Symbol', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
       const eventData = {
-        cancel:Boolean,
+        cancel: false,
         data: {
           isUsed: true
-        }
+        },
+        column: { dataField: 'symbol' }
       }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(false);
+    });
+
+    it('should allow the edit if isUsed is true AND user is editing the Description', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'description' }
+      }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(false);
+    });
+
+    it('should cancel the edit if the row is not editable because isUsed is true AND user is editing the Item Type', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'itemTypeId' }
+      }
+
       // Act
       subject.onEditingStart(<any>eventData);
 
@@ -414,54 +457,109 @@ describe('ScheduleItemsListComponent', () => {
       expect(eventData.cancel).toEqual(true);
     });
 
-    
+    it('should allow the edit if isUsed is true AND user is editing the Labor', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'laborHours' }
+      }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(false);
+    });
+
+    it('should allow the edit if isUsed is true AND user is editing the Price', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'unitPrice' }
+      }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(false);
+    });
+
+    it('should cancel the edit if the row is not editable because isUsed is true AND user is editing Quantity Type', () => {
+      const fixture = TestBed.createComponent(ScheduleItemsListComponent);
+      const subject = fixture.componentInstance;
+
+      const eventData = {
+        cancel: false,
+        data: {
+          isUsed: true
+        },
+        column: { dataField: 'quantityType' }
+      }
+
+      // Act
+      subject.onEditingStart(<any>eventData);
+
+      // Assert
+      expect(eventData.cancel).toEqual(true);
+    });
   });
 
-  
   describe('deleteRow', () => {
-    it('should not call gridService.deleteRow() if the row is not editable because isused is true', () => {
+    it('should not call gridService.deleteRow() if the row is not editable because isUsed is true', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
       const gridServiceStub = TestBed.get(GridRowManagerService);
-      gridServiceStub.deleteRow =  jasmine.createSpy('deleteRow');
-      
+      gridServiceStub.deleteRow = jasmine.createSpy('deleteRow');
+
       const eventData = {
         row: {
-          key:{
+          key: {
             isUsed: true,
             id: "12345"
           }
         }
       }
+
       // Act
       subject.deleteRow(<any>eventData);
 
       // Assert
       expect(gridServiceStub.deleteRow).not.toHaveBeenCalled();
     });
-    
-    it('should call gridService.deleteRow() if the row is editable because isused is false', () => {
+
+    it('should call gridService.deleteRow() if the row is editable because isUsed is false', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
       const gridServiceStub = TestBed.get(GridRowManagerService);
-      gridServiceStub.deleteRow =  jasmine.createSpy('deleteRow');
-      
+      gridServiceStub.deleteRow = jasmine.createSpy('deleteRow');
+
       const eventData = {
         row: {
-          key:{
+          key: {
             isUsed: false,
             id: "12345"
           }
         }
       }
+
       // Act
       subject.deleteRow(<any>eventData);
 
       // Assert
       expect(gridServiceStub.deleteRow).toHaveBeenCalledWith("12345");
     });
-
   });
 });

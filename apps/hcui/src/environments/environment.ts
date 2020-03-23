@@ -19,7 +19,7 @@ export const environment = {
     // consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
     // picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
     // systemURI: "https://dev-services.trimbleplatform.ninja/estimates/system",
-    // drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
+    drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
     drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
     honeycombProductSKU: "HON-LCC-PROD-D",
     drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
@@ -46,9 +46,9 @@ export const environment = {
     //companySettingsURI: "http://localhost:49793/companysettings",
     //summaryURI : "http://localhost:44074/summaries/summary",
     // summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
-    drawingsURI: "http://localhost:49791/drawings",
+    //drawingsURI: "http://localhost:49791/drawings",
     scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
-   
+
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
 
     productSKUs: ["SUB-TRUEST-12M", "SUB-TRIMMET-BR-12M"],
@@ -67,5 +67,4 @@ export const environment = {
     companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
     contractManagementAppURI: "https://test.mep-jasper.com",
     contractManagementURI: "https://test.mep-jasper.com/jasper/legacy/estimating/api"
-    
 };
