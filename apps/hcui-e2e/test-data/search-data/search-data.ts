@@ -20,7 +20,7 @@ export const searchData = {
     }
   },
   "defaultTextMessages": {
-      "defaultGridText": "Use keywords to search TruEst's item database",
+      "defaultGridText": "Use keywords to search the LUCKINSlive database",
       "noResultsText": "No results found",
       "errorOccurredText": "An error occurred with your search, please try again.",
       "defaultDetailsPaneText": "Please select an item to show more details"

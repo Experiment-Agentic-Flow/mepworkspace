@@ -17,6 +17,13 @@ export class CreateNewItemPopUpPage {
   createNewItemButton = browser.element(by.id('buttonJobItemSave'));
   jobItemForm = browser.element(by.id('jobItemForm'));
   allFieldsOnJobItemForm = this.jobItemForm.element(by.css('div[class^="dx-layout-manager"]')).element(by.css('[class^="dx-box-flex"]')).all(by.css('div[class="dx-item dx-box-item"]'));
+  sizeList = browser.element.all(by.css('.dx-list-item-content'));
+  sizeOneCombo = browser.element(by.css("input[id$='_sizeOne']"));
+  sizeTwoCombo = browser.element(by.css("input[id$='_sizeTwo']"));
+  sizeThreeCombo = browser.element(by.css("input[id$='_sizeThree']"));
+  itemIsLengthBasedCheckBox = browser.element(by.css('.dx-checkbox-icon'));
+  validationText = browser.element(by.css('.dx-validationsummary-item-content'));
+  cancelCreateNewItem = browser.element(by.id('buttonCancelJobItemSave'));
 
   async getField(requiredField: CreateNewItemFormFields): Promise<ElementFinder> {
     return await this.allFieldsOnJobItemForm.filter(async (fieldOnJobItemForm) => {
@@ -35,26 +42,63 @@ export class CreateNewItemPopUpPage {
     await field.click();
     await field.clear();
     await field.sendKeys(fieldValue);
-}
+  }
 
-async enterItemName(itemName: string): Promise < void> {
-  await this.enterFieldValue(CreateNewItemFormFields.ItemName, itemName);
-}
+  async enterItemName(itemName: string): Promise<void> {
+    await this.enterFieldValue(CreateNewItemFormFields.ItemName, itemName);
+  }
 
-async enterSizeOne(size1: string): Promise < void> {
-  await this.enterFieldValue(CreateNewItemFormFields.Size1, size1);
-}
+  async selectFieldValue(fieldValue: string): Promise<void> {
+    return await this.sizeList.filter(async (sizeContent) => {
+      const size = await sizeContent.getText();
+      return size === fieldValue;
+    }).first().click();
+  }
 
-async enterPrice(price: string): Promise < void> {
-  await this.enterFieldValue(CreateNewItemFormFields.Price, price);
-}
+  async enterSizeOne(size1: string): Promise<void> {
+    await this.enterFieldValue(CreateNewItemFormFields.Size1, size1);
+  }
 
-async enterLabour(labour: string): Promise < void> {
-  await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
-}
+  async enterSizeOneValue(size1: string): Promise<void> {
+    await this.sizeOneCombo.click();
+    await this.selectFieldValue(size1);
+  }
 
-async clickCreateNewButton(): Promise < void> {
-  await this.createNewItemButton.click();
-  await browserWaitUntilInvisibilityOf(this.createNewItemPopUp, 120000);
-}
+  async enterSizeTwoValue(size2: string): Promise<void> {
+    await this.sizeTwoCombo.click();
+    await this.selectFieldValue(size2);
+  }
+
+  async enterSizeThreeValue(size3: string): Promise<void> {
+    await this.sizeThreeCombo.click();
+    await this.selectFieldValue(size3);
+  }
+
+  async enterPrice(price: string): Promise<void> {
+    await this.enterFieldValue(CreateNewItemFormFields.Price, price);
+  }
+
+  async enterLabour(labour: string): Promise<void> {
+    await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
+  }
+
+  async clickCreateNewButton(): Promise<void> {
+    await this.createNewItemButton.click();
+    await browserWaitUntilInvisibilityOf(this.createNewItemPopUp, 120000);
+  }
+
+  async clickItemIsLengthBasedCB(flg: boolean): Promise<void> {
+    if (flg) {
+      await this.itemIsLengthBasedCheckBox.click();
+    }
+  }
+
+  async clickCreateNewButtonAndValidateText(): Promise<string> {
+    await this.createNewItemButton.click();
+    return await this.validationText.getText();
+  }
+  
+  async clickCancelCreateNewItemButton(): Promise<void> {
+    await this.cancelCreateNewItem.click();
+  }
 }

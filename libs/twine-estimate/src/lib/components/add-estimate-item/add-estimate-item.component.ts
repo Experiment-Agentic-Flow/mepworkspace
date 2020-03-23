@@ -59,7 +59,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     combineLatest([
-      this.costLibraryFacade.costlibrariesWithCostCenters$,
+      this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$
     ]).pipe(takeUntil(this.unsubscribe)).subscribe(([result1, result2]) => {
       if (this.loaded && result1 && result2 && result1.length > 0 && result2.length > 0) {

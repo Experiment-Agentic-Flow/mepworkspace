@@ -6,76 +6,44 @@ import { async } from 'q';
 
 export class SortTableUtil {
 
-  public async getDefaultOrder(listItems): Promise<string[]> {
-    SortTableGlobals.defaultOrder = await new Array();
+  public async getlistOfItemsInAColumn(listItems): Promise<string[]> {
+    SortTableGlobals.listOfItemsInAColumn = await new Array();
     await listItems.each(async (item) => {
       await browser.actions().mouseMove(item).perform();
       let text = await item.getText();
       if (moment(text, "MMM DD YYYY h:mm a", true).isValid()) {
         const convertedDate = await moment(text, "MMM DD YYYY h:mm a").format("MM DD YYYY HH:mm");
-        await console.log("I'm in Date" + convertedDate);
-        await SortTableGlobals.defaultOrder.push(convertedDate);
+        await SortTableGlobals.listOfItemsInAColumn.push(convertedDate);
       }
       else {
-        await SortTableGlobals.defaultOrder.push(text);
+        await SortTableGlobals.listOfItemsInAColumn.push(text);
       }
     })
-    console.log("base: " + SortTableGlobals.defaultOrder);
-    return await SortTableGlobals.defaultOrder;
+    return await SortTableGlobals.listOfItemsInAColumn;
   };
 
-  public async getListOfItemsSortedinAscendingOrder(listItems): Promise<string[]> {
-    SortTableGlobals.retrievedOrderAscending = await new Array();
-    await listItems.each(async (item) => {
-      await browser.actions().mouseMove(item).perform();
-      let text = await item.getText();
-      if (moment(text, "MMM DD YYYY h:mm a", true).isValid()) {
-        const convertedDate = await moment(text, "MMM DD YYYY h:mm a").format("MM DD YYYY HH:mm");
-        await console.log("I'm in Date" + convertedDate);
-        await SortTableGlobals.retrievedOrderAscending.push(convertedDate);
-      }
-      else {
-        await SortTableGlobals.retrievedOrderAscending.push(text);
-      }
-    })
-    console.log("baseAsc: " + SortTableGlobals.retrievedOrderAscending);
-    return await SortTableGlobals.retrievedOrderAscending;
+  public async sortAscending(): Promise<any[]> {
+    return SortTableGlobals.listItemsSortedInAscOrder = await SortTableGlobals.listOfItemsInAColumn.sort(function(a,b) { return a - b;});
   };
 
-  public async getListOfItemsSortedinDescendingOrder(listItems): Promise<string[]> {
-    SortTableGlobals.retrievedOrderDescending = await new Array();
-    await listItems.each(async (item) => {
-      await browser.actions().mouseMove(item).perform();
-      let text = await item.getText();
-      if (moment(text, "MMM DD YYYY h:mm a", true).isValid()) {
-        const convertedDate = await moment(text, "MMM DD YYYY h:mm a").format("MM DD YYYY HH:mm");
-        await console.log("I'm in Date" + convertedDate);
-        await SortTableGlobals.retrievedOrderDescending.push(convertedDate);
-      }
-      else {
-        await SortTableGlobals.retrievedOrderDescending.push(text);
-      }
-    })
-    console.log("baseDsc: " + SortTableGlobals.retrievedOrderDescending);
-    return await SortTableGlobals.retrievedOrderDescending;
+  public async sortDescending(): Promise<any[]> {
+    return SortTableGlobals.listItemsSortedInDesOrder = await SortTableGlobals.listOfItemsInAColumn.sort(function(a,b) { return b - a;});
   };
 
-  public async sortTable(listItems, columnHeader, sortorder?: string) {
-    if (sortorder === "asc") {
-      await this.getDefaultOrder(listItems);
-      await columnHeader.click();
-      await this.getListOfItemsSortedinAscendingOrder(listItems);
+  public async sortTheTable(listItems, sortOrder: string = 'asc') {
+    await this.getlistOfItemsInAColumn(listItems);
+
+    if (sortOrder === "asc") {
+      await this.sortAscending();
     }
-    else if (sortorder === "des") {
-      await this.getDefaultOrder(listItems);
-      await columnHeader.click();
-      await this.getListOfItemsSortedinDescendingOrder(listItems);
+
+    else if (sortOrder === "des") {
+      await this.sortDescending();
     }
+
     else {
-      await console.log("I'm in")
-      await this.getDefaultOrder(listItems);
-      await columnHeader.click();
-      await this.getListOfItemsSortedinAscendingOrder(listItems);
+      await this.sortAscending();
     }
-  };
+  }
+
 }
