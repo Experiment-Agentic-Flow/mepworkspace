@@ -638,6 +638,42 @@ describe('TreeViewComponent', () => {
       );
   });
 
+  fdescribe('onItemExpanded cases', () => {
+    afterEach(() => {
+      TestBed.resetTestingModule();
+    });
+
+    using
+      .cases(
+        [
+          TreeViewComponentMocks.selectGenericManufacturer,
+          TreeViewComponentMocks.genericManufacturerEvent,
+          {}
+        ],
+        [
+          TreeViewComponentMocks.selectNonGenericManufacturer,
+          TreeViewComponentMocks.nongenericManufacturerEvent,
+          TreeViewComponentMocks.nongenericManufacturerParameters
+        ]
+      )
+      .it(
+        'test sending gainsight, data according to specific manufacturer',
+        (input, expectedEvent, expectedParameters) => {
+          const aptrinsicService = (component as any).aptrinsicService;
+
+          spyOn(aptrinsicService, 'aptrinsicTrack');
+
+          component.onItemExpanded(input);
+
+          expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledTimes(1);
+          expect(aptrinsicService.aptrinsicTrack).toHaveBeenCalledWith(
+            expectedEvent,
+            expectedParameters
+          );
+        }
+      );
+  });
+
   // Test if deselection is made when component items list changes
   using
     .cases(
