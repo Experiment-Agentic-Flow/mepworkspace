@@ -8,7 +8,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { CosttypesFacade, CosttypesettingsFacade } from '@hcworkspace/twine-persist';
+import { CosttypesFacade } from '@hcworkspace/twine-persist';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../../../../../../apps/twineui/src/app/dto/costtype';
 import { CostTypeVM } from '../../../../../../apps/twineui/src/app/viewModel/costtype';
@@ -19,7 +19,7 @@ import {
 } from '../../components/cost-types/cost-type-row/editing-cost-type-row';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../../common/snackbar/SnackbarEntry';
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 describe('CostTypeTableComponent', () => {
@@ -187,11 +187,11 @@ describe('CostTypeTableComponent', () => {
         StoreModule.forRoot({})
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: Store },
         { provide: CosttypesFacade, useFactory: () => costtypeFacadeStub },
         { provide: TwinePersistConfigService, useValue: { costLibraryURI: 'http://localhost:49792/costtypes' } },
-        { provide: SnackbarService, useFactory: () => snackBarServiceStub },
-        { provide: CosttypesettingsFacade }
+        { provide: SnackbarService, useFactory: () => snackBarServiceStub }
       ]
     }).compileComponents();
   }));

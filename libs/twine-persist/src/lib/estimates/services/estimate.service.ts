@@ -10,16 +10,15 @@ import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimat
 })
 export class EstimateService {
   constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
-    // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
-    this.apiUri = env.estimateURI.endsWith('/')? env.estimateURI : env.estimateURI + '/';
+    this.apiUri = env.estimateURI;
   }
   
   get(): Observable<EstimateDto[]> {
-    return this.client.get<EstimateDto[]>(`${this.apiUri}list`, { headers: this.getHeaders });
+    return this.client.get<EstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
   }
 
   getById(id: string): Observable<EstimateDto> {
-    return this.client.get<EstimateDto>(`${this.apiUri}${id}`, { headers: this.getHeaders });
+    return this.client.get<EstimateDto>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
   add(value: CreateEstimateDto): Observable<EstimateDto> {
@@ -27,7 +26,7 @@ export class EstimateService {
   }
 
   delete(id: string): Observable<boolean> {
-    return this.client.delete<boolean>(`${this.apiUri}${id}`, { headers: this.getHeaders });
+    return this.client.delete<boolean>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
   // EstimateProcessor uses add for update!
@@ -36,7 +35,8 @@ export class EstimateService {
   }
 
   private get getHeaders(): HttpHeaders {
-    this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));
+    let languageId = localStorage.getItem('languageId');
+    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
     return this.headers;
   }
 

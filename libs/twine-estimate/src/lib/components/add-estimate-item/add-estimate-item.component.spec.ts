@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AddEstimateItemComponent } from './add-estimate-item.component';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from '@angular/router/testing';
 import { EstimateClItemRowComponent } from './estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
@@ -61,9 +61,6 @@ describe('AddEstimateItemComponent', () => {
       get allCostlibraries$() {
         return of([]);
       },
-      get costlibrariesWithCostCenters$() {
-        return of([]);
-      },
       updateCostLibrary: () => { },
       deleteCostLibrary: () => { },
       loadAll() { },
@@ -89,6 +86,7 @@ describe('AddEstimateItemComponent', () => {
         EstimateWbsItemContainerComponent
       ],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: Store },
         {
           provide: SystemwbsesFacade,
@@ -314,7 +312,7 @@ describe('AddEstimateItemComponent', () => {
     let wbs1 = new WbsTypeDto();
     wbs1.id = '2';
     wbses.push(wbs1);
-    spyOnProperty(costLibraryFacade, 'costlibrariesWithCostCenters$', 'get').and.returnValue(of(costLibraries));
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);

@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { Key } from '@grapecity/wijmo';
 
 import { EstimateDto } from "apps/twineui/src/app/dto/estimate";
-import { EstimateService } from 'libs/twine-persist/src/lib/estimates/services/estimate.service';
 import { BsConfirmModalComponent, ConfirmModalData } from 'libs/twine-libraries/src/lib/common/modals/bs-confirm-modal.component';
 import { DropdownItem } from 'libs/twine-libraries/src/lib/common/BaseDropdown';
 import { nameof } from 'libs/twine-libraries/src/lib/utils/nameof';
@@ -124,17 +123,18 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   private sortByColumn() {
+    let estimates = []
     switch (this.sortColumn) {
       case nameof<EstimateDto>('name'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.name == null || b.name == null) {
               return -1;
             }
             return a.name.localeCompare(b.name);
           });
         } else {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.name == null || b.name == null) {
               return -1;
             }
@@ -144,14 +144,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         break;
       case nameof<EstimateDto>('estimatorName'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.estimatorName == null || b.estimatorName == null) {
               return -1;
             }
             return a.estimatorName.localeCompare(b.estimatorName);
           });
         } else {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.estimatorName == null || b.estimatorName == null) {
               return -1;
             }
@@ -162,14 +162,14 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         break;
       case nameof<EstimateDto>('modifiedDate'):
         if (this.sortAscending) {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.modifiedDate == null || b.modifiedDate == null) {
               return -1;
             }
             return new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime();
           });
         } else {
-          this.estimates = this.estimates.filter(e => !e.isDeleted).sort((a, b) => {
+          estimates = this.estimates.sort((a, b) => {
             if (a.modifiedDate == null || b.modifiedDate == null) {
               return -1;
             }
@@ -178,6 +178,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         }
         break;
     }
+
+    this.estimates = [...estimates];
   }
 
   navToCreate() {

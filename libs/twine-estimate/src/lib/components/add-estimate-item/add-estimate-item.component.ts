@@ -59,7 +59,7 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   ngOnInit() {
 
     combineLatest([
-      this.costLibraryFacade.costlibrariesWithCostCenters$,
+      this.costLibraryFacade.allCostlibraries$,
       this.systemWbsesFacade.allSystemWbses$
     ]).pipe(takeUntil(this.unsubscribe)).subscribe(([result1, result2]) => {
       if (this.loaded && result1 && result2 && result1.length > 0 && result2.length > 0) {
@@ -84,10 +84,12 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
 
           this.flatWbses = [];
           let parentWbsIds: string[] = [];
-          this.wbsHierarchies
+          let wbsHierarchies = this.wbsHierarchies
             .filter(t => t.wbses != null && t.wbses.length > 0)
-            .sort((a, b) => b.order - a.order)
-            .forEach(t => {
+            .sort((a, b) => b.order - a.order);
+
+          if (wbsHierarchies && wbsHierarchies.length > 0 && wbsHierarchies[0].id === this.leafWbsHierarchyId) {
+            wbsHierarchies.forEach(t => {
               let t_wbses = t.wbses;
 
               if (parentWbsIds && parentWbsIds.length > 0) {
@@ -103,6 +105,8 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
                 }
               });
             });
+          }
+
           if (this.flatWbses.length > 0) {
             this.wbses = this.formWbses(this.flatWbses);
           } else {

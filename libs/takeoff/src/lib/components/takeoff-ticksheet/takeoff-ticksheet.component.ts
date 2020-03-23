@@ -385,6 +385,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   addNewCreateCustomItem(customItemInfo) {
+    this.autoAssignedSize = 'sizeNotFound'; //fix bug with race condition on autoassigned and create custom item, there's a better fix but need to add batch update to multiple newRun props
     this.createCustomItem(
       customItemInfo.itemName,
       customItemInfo.picklistId ? customItemInfo.picklistId : this.selectedPicklistId
@@ -413,7 +414,11 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       this.contentDataFacade.loadAll(catalogBody);
     } else {
       this.contentDataService.setIsSearchingStatus(false);
-      this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+      if(this.isUKLicense){
+        this.contentDataService.setNoDataGridText("Use keywords to search the LUCKINSlive database");
+      } else {
+        this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
+      }
     }
   }
 
@@ -442,6 +447,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
             type: customItem.type,
             fittingEntryId: customItem.fittingEntryId,
             itemId: customItem.fittingEntryId,
+            sizeId: '',
             customItem: customItem.catalog === Catalog.Custom ? true : false,
             catalog: customItem.catalog
           });
@@ -1290,7 +1296,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   endNewTakeoff(event) {
     event.drawingId = this.activeDrawing ? this.activeDrawing.id : this.selectedEstimateId;
 
-    this.picklistFacade.resetSelectedSize();
+   // this.picklistFacade.resetSelectedSize();
     this.takeoffFacade.endNewRun(true, event);
   }
 

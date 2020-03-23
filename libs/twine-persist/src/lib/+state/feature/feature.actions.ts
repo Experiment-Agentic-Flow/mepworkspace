@@ -1,30 +1,31 @@
 import { Action } from '@ngrx/store';
-import { Entity } from './feature.reducer';
 import { FeatureToggleData } from '../../feature/models/FeatureToggleData';
 
+//TODO: commented not used elsewhere. we can uncomment in future
 export enum FeatureActionTypes {
-  RequestFeatureFlags = "[Feature] RequestFeatureFlags",
+  //RequestFeatureFlags = "[Feature] RequestFeatureFlags",
   FeatureFlagSuccess = "[Feature] FeatureFlagSuccess",
-  FeatureFlagError = "[Feature] FeatureFlagError"
+  //FeatureFlagError = "[Feature] FeatureFlagError"
 }
 
-export class RequestFeatureFlags implements Action {
-  readonly type = FeatureActionTypes.RequestFeatureFlags;
-}
+// export class RequestFeatureFlags implements Action {
+//   readonly type = FeatureActionTypes.RequestFeatureFlags;
+// }
 
 export class FeatureFlagSuccess implements Action {
   readonly type = FeatureActionTypes.FeatureFlagSuccess;
   constructor(public payload: FeatureToggleData) { }
 }
 
-export class FeatureFlagError implements Action {
-  readonly type = FeatureActionTypes.FeatureFlagError;
-}
+// export class FeatureFlagError implements Action {
+//   readonly type = FeatureActionTypes.FeatureFlagError;
+// }
 
-export type FeatureAction =  RequestFeatureFlags | FeatureFlagSuccess | FeatureFlagError;
+//export type FeatureAction =  RequestFeatureFlags | FeatureFlagSuccess | FeatureFlagError;
+export type FeatureAction =   FeatureFlagSuccess;
 
 export const fromFeatureActions = {
-  RequestFeatureFlags,
+  //RequestFeatureFlags,
   FeatureFlagSuccess,
-  FeatureFlagError
+  //FeatureFlagError
 };

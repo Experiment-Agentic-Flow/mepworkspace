@@ -5,6 +5,7 @@ import { DeleteAllEstimatesUtil } from "../../estimateLandingPage/utils/delete-a
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { async } from "q";
 import { browser, protractor } from "protractor";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const estimateLandingPage = new EstimateLandingPage();
 const estimateCreationPage = new EstimateCreationPage();
@@ -29,18 +30,18 @@ describe("Min & Max length validations", () => {
 
   it("Test01 - Make sure that Estimate project size field has no min length restrictions", async () => {
     await browser.sleep(1000);
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.singleNumeric);
+    await estimateCreationPage.enterProjectSize(generateUniqueName(1, "numeric"));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomRed()).toBe(false);
   });
 
   it("Test02 - Estimate project size field has to accept upto 18 digits", async () => {
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.input18Digits);
+    await estimateCreationPage.enterProjectSize(generateUniqueName(18, "numeric"));
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomBlue()).toBe(true);
   })
 
   it("Test03 - Estimate project size field must be no more than 18 digits", async () => {
-    await estimateCreationPage.enterProjectSize(jsonCommon.textInput.input30Digits);
+    await estimateCreationPage.enterProjectSize(generateUniqueName(30, "numeric"));
     expect(await estimateCreationPage.isProjectSizeFieldBorderBottomRed()).toBe(true);
   });
 

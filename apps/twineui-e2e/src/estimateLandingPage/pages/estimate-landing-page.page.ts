@@ -64,7 +64,7 @@ export class EstimateLandingPage {
 
   public async clickEstimateDeleteConfModalDeleteButton() {
     await this.estDeleteConfModalDeleteButton.click();
-    // await browser.sleep(4000);
+    await browser.sleep(4000);
   };
 
 
@@ -176,23 +176,23 @@ export class EstimateLandingPage {
   public async deleteEstimateByPressingEnterKeyAfterTypingInDeleteText() {
     await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.delete);
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.ENTER);
-    // await browser.sleep(4000);
+    await browser.sleep(4000);
   };
 
+  public async clickOnTheColHeader(indexNumber: number) {
+    await this.columnHeaders.get(indexNumber).click();
+  }
+
   public async sortEstimatesListBasedOnEstimateName(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estNames, this.columnHeaders.get(0), sortOrder);
+    await sortTableUtil.sortTheTable(this.estNames, sortOrder);
   };
 
   public async sortEstimatesListBasedOnOwnerName(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estOwner, this.columnHeaders.get(1), sortOrder);
+    await sortTableUtil.sortTheTable(this.estOwner, sortOrder);
   };
 
   public async sortEstimatesListBasedOnLastModified(sortOrder?: string) {
-    await sortTableUtil.sortTable(this.estLastModified, this.columnHeaders.get(2), sortOrder);
-  };
-
-  public async getLastModifiedListDefaultOrder() {
-    await sortTableUtil.getDefaultOrder(this.estLastModified);
+    await sortTableUtil.sortTheTable(this.estLastModified, sortOrder);
   };
 
   public async isCreateEstimateButtonDisplayed(): Promise<boolean> {
@@ -209,6 +209,7 @@ export class EstimateLandingPage {
 
   public async clickUndo() {
     await this.estSnackbarUndo.click();
+    await browser.sleep(3000);
   }
 
 };

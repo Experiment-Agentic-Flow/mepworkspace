@@ -19,6 +19,7 @@ import { LoggerConfigService } from '@hcworkspace/logger';
 import { initialStateEst, estimatesReducer } from './../estimates/estimates/estimates.reducer';
 import { ItemService } from './../../item/services/item.service';
 import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 
 interface TestSchema {
   picklists: PicklistsState;
@@ -65,7 +66,8 @@ describe('PicklistsFacade', () => {
         { provide: ItemService, useFactory: () => itemServiceStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: LoggerConfigService, useValue: {} },
-        { provide: MepFeatureConfigService, useValue: {}}
+        { provide: MepFeatureConfigService, useValue: {}},
+        { provide: ScheduleItemsFacade, useValue: {} }
       ]
       })
       class CustomFeatureModule {}
