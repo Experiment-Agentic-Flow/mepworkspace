@@ -1,15 +1,13 @@
 import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
-import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
+import { Component, Renderer2, OnInit, HostListener, OnDestroy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
-import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map, mergeMap } from 'rxjs/operators';
-import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError, ActivatedRoute } from '@angular/router';
+import { filter, switchMapTo, mapTo, delay, distinct, takeWhile, withLatestFrom, map } from 'rxjs/operators';
+import { NavigationEnd, Router, NavigationStart, NavigationCancel, NavigationError } from '@angular/router';
 import { Observable, race, merge, of } from 'rxjs';
 import { NavigationService } from './services/navigation.service';
 import * as LogRocket from 'logrocket';
-import { DOCUMENT } from '@angular/common';
-import { Title } from '@angular/platform-browser';
-import { environment } from '../environments/environment';
+import { ProductSetupService } from './services/product-setup.service';
 
 @Component({
   selector: 'mep-root',
@@ -30,17 +28,13 @@ export class AppComponent implements OnInit, OnDestroy {
   userEmail: string;
   headerIcon$: Observable<string>;
 
-  readonly truEst = 'TRUEST';
-  readonly trimmet = 'TRIMMET';
-
   constructor(private authFacade: AuthFacade,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
     public navigationService: NavigationService,
-    @Inject(DOCUMENT) private document: HTMLDocument,
-    private titleService: Title,
-    private customerFacade: CustomerFacade
+    private customerFacade: CustomerFacade,
+    private productSetup: ProductSetupService
   ) {
     this.router.events
       .pipe(
@@ -68,10 +62,9 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([navEvent, sku]) => {
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
-          this.titleService.setTitle('Trimble');
-          this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.png');
+          this.productSetup.setGenericPage();
         } else {
-          this.setTheIconTab(sku);
+          this.productSetup.setFavicon(sku);
         }
       });
 
@@ -128,7 +121,9 @@ export class AppComponent implements OnInit, OnDestroy {
       this.store.dispatch(new Storage(event.key));
     });
 
-    this.headerIcon$ = this.getHeaderIcon();
+    this.headerIcon$ = this.customerFacade.sku$.pipe(
+      map(sku => this.productSetup.getHeaderIcon(sku, this.isMenuHidden))
+    );
   }
 
   onCurrentRouteChanged(route) {
@@ -153,39 +148,5 @@ export class AppComponent implements OnInit, OnDestroy {
   hideMenu(route: string) {
     // Show menu only on takeoff and ticksheet pages
     return !(route === '/takeoff' || route === '/ticksheet');
-  }
-
-  setTheIconTab(sku: string) {
-    const product = this.getProduct(sku);
-    if (product === this.truEst) {
-      this.titleService.setTitle('TruEst');
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/truestFavicon-32.png');
-    }
-    if (product === this.trimmet) {
-      this.titleService.setTitle('Estimation');
-      this.document.getElementById('appIcon').setAttribute('href', './assets/favicons/trimbleFavicon.png');
-    }
-  }
-
-  getHeaderIcon(): Observable<string> {
-    return this.customerFacade.sku$.pipe(
-      map(sku => {
-        const product = this.getProduct(sku);
-        if (product === this.truEst) {
-          return this.isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
-        }
-        return './assets/images/trimbleLogo.svg';
-      })
-    );
-  }
-
-  getProduct(sku: string) {
-    let product = '';
-    if(sku != null) {
-      const allSku = environment.productSKUs.concat(environment.trialproductSKUs);
-      const item = allSku.find(item => item.sku === sku);
-      product = item ? item.product : '';
-    }
-    return product;
   }
 }
