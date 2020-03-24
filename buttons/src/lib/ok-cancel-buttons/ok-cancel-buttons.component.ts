@@ -2,6 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved.
  */
 import { Component, OnInit, Input } from '@angular/core';
+import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 
 @Component({
   selector: 'app-ok-cancel-buttons',
@@ -20,7 +21,9 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() primaryMethod: () => {};
   @Input() secondaryMethod: () => {};
 
-  constructor() {}
+  constructor(
+    private readonly aptrinsicService: AptrinsicService
+  ) {}
 
   ngOnInit() {}
 
