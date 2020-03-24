@@ -53,3 +53,19 @@
   font-size: 12px;
   padding: 0;
 }
+
+::ng-deep .dx-overlay-wrapper.dx-popup-wrapper.dx-overlay-modal {
+  & .dx-overlay-content.dx-popup-normal.dx-resizable {
+    width: auto !important;
+    height: auto !important;
+    padding: 0px;
+    margin: 0px;
+
+    & .dx-popup-content {
+      width: auto !important;
+      height: auto !important;
+      padding: 0px;
+      margin: 0px;
+    }
+  }
+}
