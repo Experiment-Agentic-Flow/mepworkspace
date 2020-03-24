@@ -72,14 +72,28 @@ export class ProductSelectorShellComponent implements OnInit {
     this.identifyService.setupAptrinsic(userFields, accountFields);
   }
 
+  /**
+   * Primarys button click-used in shared buttons
+   */
   primaryButtonClick() {
-    this.aptrinsicService.aptrinsicTrack(
-      (this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName) ? AptrinsicService.tagPlaceButton : AptrinsicService.tagEditButton, {}
+    // Injected in shared buttons, don't modify
+    const aptrinsicString = 'aptrinsic';
+    window[aptrinsicString](
+      'track',
+      this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName
+        ? AptrinsicService.tagPlaceButton
+        : AptrinsicService.tagEditButton,
+      {}
     );
   }
 
+  /**
+   * Secondarys button click-used in shared buttons
+   */
   secondaryButtonClick() {
-    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagCancelButton, {});
+    // Injected in shared buttons, don't modify
+    const aptrinsicString = 'aptrinsic';
+    window[aptrinsicString]('track', AptrinsicService.tagCancelButton, {});
   }
 
   /**
