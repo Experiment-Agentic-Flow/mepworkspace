@@ -75,7 +75,8 @@ exports.config = {
       username: process.env.E2E_USER_NAME,
       password: process.env.E2E_USER_PWD,
       customerId: process.env.E2E_USER_CUSTOMER_ID,
-      customerName: process.env.E2E_USER_CUSTOMER_NAME
+      customerName: process.env.E2E_USER_CUSTOMER_NAME,
+      customerName1: process.env.E2E_USER_CUSTOMER_NAME1
     },
     seedLogin: {
       username: process.env.E2E_SEED_USER_NAME,

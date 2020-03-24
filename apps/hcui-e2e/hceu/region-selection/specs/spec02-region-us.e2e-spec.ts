@@ -10,7 +10,7 @@ describe('Verify Region Selection Screen US Functionalities', () => {
   const regionPage = new RegionPage();
   const estimateName = generateUniqueName('US Estimate Region');
   beforeAll(async (done) => {
-    await loginWithoutRegion('Honeycomb Romania Team');
+    await loginWithoutRegion(browser.params.login.customerName);
     done();
   });
   it('Test01 Ensure user without region gets landed to region selection screen', async () => {
@@ -36,7 +36,7 @@ describe('Verify Region Selection Screen US Functionalities', () => {
     expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/estimates');
   });
   it('Test06 Ensure estimate created with the region specific to the user', async () => {
-    await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
+    await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.MetricUnit);
     expect(await getEstimateRegion(estimateName)).toContain('US');
   });
   afterAll(async (done) => {
