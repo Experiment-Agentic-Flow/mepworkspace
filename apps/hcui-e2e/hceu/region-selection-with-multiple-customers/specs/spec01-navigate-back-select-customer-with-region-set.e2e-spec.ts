@@ -6,7 +6,7 @@ describe('Verify Region based on multiple customers', () => {
   const regionPage = new RegionPage();
 
   beforeAll(async (done) => {
-    await loginWithoutRegion('Honeycomb Romania Team');
+    await loginWithoutRegion(browser.params.login.customerName);
     await regionPage.selectRegion(Region.UK);
     await regionPage.clickContinueButton();
     await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),30000);
