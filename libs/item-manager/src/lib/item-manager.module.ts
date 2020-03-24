@@ -11,12 +11,12 @@ import { ItemManagerComponent } from './containers/item-manager/item-manager.com
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ItemListComponent } from './components/item-list/item-list.component';
 import { ShareModule } from '@hcworkspace/share';
+import { DxPopupModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { ItemManagerConfig } from './config/item-manager.config'
 import { ItemManagerService } from './services/item-manager.service';
 import { FormsModule } from '@angular/forms';
-import { ModalService, ModalComponent } from '@hcworkspace/modal';
-import { ModalTemplateComponent } from '../../../modal/src/lib/templates/confirmdenyinput/confirmdenyinputmodal.template';
+import { ItemManagerModalComponent } from './components/itemmanagermodal/itemmanagermodal.component';
 
 @NgModule({
   imports: [
@@ -25,13 +25,13 @@ import { ModalTemplateComponent } from '../../../modal/src/lib/templates/confirm
     ShareModule,
     AuthenticateModule,
     TranslocoModule,
+    DxPopupModule,
     TranslocoLocaleModule.init(),
     EffectsModule.forFeature([ItemManagerEffects]),
     FormsModule
   ],
-  providers: [ItemManagerFacade, ModalService, ItemManagerService],
-  entryComponents: [ModalComponent, ModalTemplateComponent],
-  declarations: [ItemManagerComponent, ContentPaneComponent, ModalTemplateComponent, ItemListComponent, ModalComponent]
+  providers: [ItemManagerFacade, ItemManagerService],
+  declarations: [ItemManagerComponent, ContentPaneComponent, ItemListComponent, ItemManagerModalComponent]
 })
 export class ItemManagerModule {
 

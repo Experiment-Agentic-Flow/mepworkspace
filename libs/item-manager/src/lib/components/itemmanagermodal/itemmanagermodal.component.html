@@ -15,14 +15,14 @@
         name="itemMgrInput"
         placeholder="{{ data.placeholder }}"
         value="{{ data.input }}"
-        [(ngModel)]="itemName"/> 
+        [(ngModel)]="data.input"/> 
       </div>
     </div>    
     <div id="modalFooter">
-      <button type="button" class="btn btn-secondary modalButton" (click)="onClickClose()">
+      <button type="button" class="btn btn-secondary modalButton" (click)="data.secondaryCallback(data)">
         {{ data.cancel }}
       </button>
-      <button type="submit" class="btn btn-primary modalButton" (click)="onClickSubmit()" [disabled]="!data.submitButtonIsEnabled(itemName)">
+      <button type="submit" class="btn btn-primary modalButton" (click)="data.primaryCallback(data)" [disabled]="!data.submitButtonIsEnabled(data.input)">
         {{ data.submit }}
       </button>  
     </div>

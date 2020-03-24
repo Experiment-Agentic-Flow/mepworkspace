@@ -1,15 +1,11 @@
 import { ItemManagerObject } from './../../models/item-manager.model';
 import { ItemManagerFacade } from './../../+state/item-manager/item-manager.facade';
-import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { takeWhile, takeUntil } from 'rxjs/operators';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { takeWhile } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { ContentPaneComponent } from '../../components/content-pane/content-pane.component';
-import { ModalService } from '@hcworkspace/modal';
+import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
-import { ModalTemplateComponent } from '../../../../../modal/src/lib/templates/confirmdenyinput/confirmdenyinputmodal.template';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -18,6 +14,8 @@ import { Subject } from 'rxjs';
 })
 export class ItemManagerComponent implements OnInit {
 
+  @ViewChild("ItemManagerModal", {static: false}) modal: DxPopupComponent;
+
   alive = true;
   activeElement: string;
   activeElementUpdated: boolean;
@@ -25,8 +23,8 @@ export class ItemManagerComponent implements OnInit {
   isWindowClick: boolean; // track clicks that should trigger deactivate items, folders, modals, etc
   currentFolderId: string;
   hasNewElement: boolean; // controls auto-scrolling when new element is present
+  modalParameters: any;
   
-  modalWindow: ModalService;
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
@@ -43,13 +41,12 @@ export class ItemManagerComponent implements OnInit {
 
   breadcrumbArray = [];
 
-  constructor(private modal: ModalService, 
+  constructor(
     private itemManagerFacade: ItemManagerFacade,
     private translocoService: TranslocoService,
     private router: Router,
     private route: ActivatedRoute) {
       this.hasNewElement = false;
-      this.modalWindow = modal;
   }
 
   ngOnInit() {
@@ -85,8 +82,10 @@ export class ItemManagerComponent implements OnInit {
   }
 
   handleWindowClick = (event) => {
-    this.isWindowClick = true;
-    this.resetActiveElement();
+    if(!this.modal.visible) {
+      this.isWindowClick = true;
+      this.resetActiveElement();
+    }
     event.stopPropagation();
   }
 
@@ -208,6 +207,10 @@ export class ItemManagerComponent implements OnInit {
       return null;
   }
 
+  onModalHidden(event) {
+    this.modalParameters.input = null;
+  }
+
   editButtonClick() {
     this.updateElement(this.getActiveElementType());
   }
@@ -225,120 +228,133 @@ export class ItemManagerComponent implements OnInit {
   }
   
   upsert(itemType, name, isEdit: boolean = false) {
-    let sfvm = new ItemManagerObject();
+    let itemManagerObject = new ItemManagerObject();
     
-    sfvm = { ...sfvm, name: name }
+    itemManagerObject = { ...itemManagerObject, name: name }
 
     if(this.activeElement && isEdit) {
-      sfvm.id = this.activeElement;
-      this.editedItemIdentifier = sfvm.id;
+      itemManagerObject.id = this.activeElement;
+      this.editedItemIdentifier = itemManagerObject.id;
     }
 
-    sfvm.isItemList = itemType === 'itemList';
+    itemManagerObject.isItemList = itemType === 'itemList';
 
-    if(!sfvm.id) {
-      sfvm.sortOrder = 1;
+    if(!itemManagerObject.id) {
+      itemManagerObject.sortOrder = 1;
 
-      if(sfvm.isItemList && this.itemLists) {
-        sfvm.sortOrder = this.itemLists.length + 1;
+      if(itemManagerObject.isItemList && this.itemLists) {
+        itemManagerObject.sortOrder = this.itemLists.length + 1;
       }
-      else if(!sfvm.isItemList && this.folders) {
-        sfvm.sortOrder = this.folders.length + 1;
+      else if(!itemManagerObject.isItemList && this.folders) {
+        itemManagerObject.sortOrder = this.folders.length + 1;
       }
     }
     else {
-      sfvm.sortOrder = this.getActiveElementSortOrder();
+      itemManagerObject.sortOrder = this.getActiveElementSortOrder();
     }
 
-    sfvm.parentId = this.currentFolderId;
+    itemManagerObject.parentId = this.currentFolderId;
 
     if(isEdit) {
-      this.itemManagerFacade.editFolder(sfvm);
+      this.itemManagerFacade.editFolder(itemManagerObject);
     }
     else {
-      this.createdItemIdentifier = sfvm.name + sfvm.sortOrder;
-      this.itemManagerFacade.saveFolder(sfvm);
+      this.createdItemIdentifier = itemManagerObject.name + itemManagerObject.sortOrder;
+      this.itemManagerFacade.saveFolder(itemManagerObject);
     }
   }
 
   submitButtonIsEnabled(input: string) {
-    if(!input)
+    if(!input) {
       return false;
+    }
     return input.trim().length > 0;      
   }
 
+  modalCallback(data) {
+    this.upsert(data.type, data.input, data.action == "edit");
+    this.modal.instance.hide();
+  }
+
+  modalHide(data) {
+    this.modal.instance.hide();
+  }
+
   createNewElement(elementType) {
+    this.modalParameters = null;
     this.isBenignClick = true;
-    let modalParameters;
     if(elementType === "folder") {
-      modalParameters = {
+      this.modalParameters = {
+        action: "create",
+        type: elementType,
         title: this.translocoService.translate("itemManager.addFolder"),
         label: this.translocoService.translate("itemManager.folderName"),
         placeholder: this.translocoService.translate("itemManager.folderName"),
         cancel: this.translocoService.translate("cancel"),
         submit: this.translocoService.translate("itemManager.createFolder"),
-        submitButtonIsEnabled: this.submitButtonIsEnabled
+        submitButtonIsEnabled: this.submitButtonIsEnabled,
+        primaryCallback: this.modalCallback.bind(this),
+        secondaryCallback: this.modalHide.bind(this),
+        sender: this
       };
 
     }
     else if(elementType === "itemList") {
-      modalParameters = {
+      this.modalParameters = {
+        action: "create",
+        type: elementType,
         title: this.translocoService.translate("itemManager.addItemList"),
         label: this.translocoService.translate("itemManager.itemListName"),
         placeholder: this.translocoService.translate("itemManager.itemListName"),
         cancel: this.translocoService.translate("cancel"),
         submit: this.translocoService.translate("itemManager.createItemList"),
-        submitButtonIsEnabled: this.submitButtonIsEnabled
+        submitButtonIsEnabled: this.submitButtonIsEnabled,
+        primaryCallback: this.modalCallback.bind(this),
+        secondaryCallback: this.modalHide.bind(this),
+        sender: this
       };
     }
     else
       return;
-    
-    let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
-
-    activeModal.afterClosed.subscribe(result => {
-      this.isBenignClick = true;
-      if(result) {
-        this.upsert(elementType, result);
-      }
-    });
   }
 
   updateElement(elementType) {
+    this.modalParameters = null;
     this.isBenignClick = true;
-    let modalParameters;
     let elementName = this.getActiveElementName();
     if(elementType === "folder") {
-      modalParameters = {
+      this.modalParameters = {
+        action: "edit",
+        type: elementType,
         title: this.translocoService.translate("itemManager.editFolderName"),
         label: this.translocoService.translate("itemManager.folderName"),
         input: elementName,
         cancel: this.translocoService.translate("cancel"),
         submit: this.translocoService.translate("itemManager.editFolder"),
-        submitButtonIsEnabled: this.submitButtonIsEnabled
+        submitButtonIsEnabled: this.submitButtonIsEnabled,
+        primaryCallback: this.modalCallback.bind(this),
+        secondaryCallback: this.modalHide.bind(this),
+        sender: this
       };
 
     }
     else if(elementType === "itemList") {
-      modalParameters = {
+      this.modalParameters = {
+        action: "edit",
+        type: elementType,
         title: this.translocoService.translate("itemManager.editItemListName"),
         label: this.translocoService.translate("itemManager.itemListName"),
         input: elementName,
         cancel: this.translocoService.translate("cancel"),
         submit: this.translocoService.translate("itemManager.editItemList"),
-        submitButtonIsEnabled: this.submitButtonIsEnabled
+        submitButtonIsEnabled: this.submitButtonIsEnabled,
+        primaryCallback: this.modalCallback.bind(this),
+        secondaryCallback: this.modalHide.bind(this),
+        sender: this
       };
     }
     else
       return;
-    
-    let activeModal = this.modalWindow.open(ModalTemplateComponent, modalParameters);
 
-    activeModal.afterClosed.subscribe(result => {
-      this.isBenignClick = true;
-      if(result) {
-        this.upsert(elementType, result, true);
-      }
-    });
   }
 }
