@@ -1,4 +1,4 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired, 
+import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired,
   AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken } from '../actions/actions';
 import { Injectable } from "@angular/core";
 import { Effect, Actions, ofType } from "@ngrx/effects";
@@ -56,11 +56,13 @@ export class AuthEffects {
       // don't have sign up date
       // userFields.plan = licenseState.license.productSku;
       userFields.subscriptionId = licenseState.license.productSku;
+      userFields.regionName = customerState.companySettings.region;
 
       const accountFields = new GainsightAccount();
       accountFields.id = customerState.customer.accountId;
       accountFields.name = customerState.customer.accountName;
       accountFields.Program = customerState.customer.sku;
+      accountFields.regionName = customerState.companySettings.region;
 
       window['aptrinsic']("identify", userFields, accountFields);
     },
