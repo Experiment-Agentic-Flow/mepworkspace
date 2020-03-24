@@ -1042,6 +1042,9 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('should call selectedItemSizeLoaded when there is a luckinsItemPrice$ returned from Luckins', () => {
     const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const ticksheetStateService: StateService = TestBed.get(StateService);
+    ticksheetStateService.isUkLicense$ = of(true);
+
     spyOnProperty(facade, 'luckinsItemPrice$').and.returnValue(
       of(<any>{
         price: {
