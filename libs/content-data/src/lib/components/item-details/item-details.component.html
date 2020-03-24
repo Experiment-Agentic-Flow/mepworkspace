@@ -1,12 +1,12 @@
 <dx-box height="100%">
   <dxi-item [ratio]="1">
     <div class="details" [mepBusy]="showDetailsSpinner$ | async" mepBusySize="small">
-      <p>
+      <p id="info-details">
         <span *ngIf="!((showDetailsSpinner$ | async) || (isItemDetailsVisible$ | async))">Please select an item to show more details</span>
         <span *ngIf="(showNoItemDetails$ | async)">No additional details available</span>
       </p>
       <div *ngIf="(isItemDetailsVisible$ | async) && !(showNoItemDetails$ | async)">
-        <div>
+        <div class="item-details">
           <p><strong>General info</strong></p>
           <h5>
             Install Type: <strong>{{ selectedItemDetails?.installType }}</strong>
@@ -18,7 +18,7 @@
             Material Schedule: <strong>{{ selectedItemDetails?.materialSchedule }}</strong>
           </h5>
           <h5>
-            FittingUnits Name: <strong>{{ selectedItemDetails?.fittingUnitsName }}</strong>
+            Fitting Units Name: <strong>{{ selectedItemDetails?.fittingUnitsName }}</strong>
           </h5>
           <h5>
             Component Group: <strong>{{ selectedItemDetails?.componentGroup }}</strong>
@@ -31,7 +31,7 @@
           </h5>
           <br />
           <div *ngFor="let size of selectedItemDetails?.sizes">
-            <h5><strong>Sizes:</strong></h5>
+            <h5><strong style="float:left">Sizes:</strong></h5><br/>
             <h5>
               Weight Imperial: <strong>{{ size?.weightImperial }}</strong>
             </h5>
@@ -48,7 +48,7 @@
               Weight Metric: <strong>{{ size?.weightMetric }}</strong>
             </h5>
             <h5>
-              DecimalSizes: <strong>{{ size?.decimalSizes }}</strong>
+              Decimal Sizes: <strong>{{ size?.decimalSizes }}</strong>
             </h5>
             <h5>
               SizeID: <strong>{{ size?.sizeID }}</strong>
@@ -57,28 +57,28 @@
               LaborID: <strong>{{ size?.stdLaborID }}</strong>
             </h5>
             <h5>
-              LaborHours: <strong>{{ size?.stdLaborHours }}</strong>
+              Labor Hours: <strong>{{ size?.stdLaborHours }}</strong>
             </h5>
             <div *ngFor="let decimalS of size?.decSizes">
               <h5>Decimal sizes:</h5>
               <h5>
-                WidthOrDiameter: <strong>{{ decimalS?.widthOrDiameter }}</strong>
+                Width Or Diameter: <strong>{{ decimalS?.widthOrDiameter }}</strong>
               </h5>
               <h5>
-                DepthOrZero: <strong>{{ decimalS?.depthOrZero }}</strong>
+                Depth Or Zero: <strong>{{ decimalS?.depthOrZero }}</strong>
               </h5>
             </div>
           </div>
           <br />
           <h5>
-            SizesString: <strong>{{ selectedItemDetails?.sizesString }}</strong>
+            Sizes String: <strong>{{ selectedItemDetails?.sizesString }}</strong>
           </h5>
           <h5>
             SubProductName: <strong>{{ selectedItemDetails?.subProductName }}</strong>
           </h5>
         </div>
         <br />
-        <div>
+        <div class="item-details">
           <p><strong>Basic details</strong></p>
           <h5>
             Description: <strong>{{ selectedItemDetails?.basicDetails?.luckinsLiveDescription }}</strong>
@@ -87,7 +87,7 @@
             Product: <strong>{{ selectedItemDetails?.basicDetails?.product }}</strong>
           </h5>
           <h5>
-            ShortDescription:<strong>{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
+            Short Description:<strong>{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
           </h5>
           <h5>
             Status: <strong>{{ selectedItemDetails?.basicDetails?.status }}</strong>
@@ -96,7 +96,7 @@
             Sortkey: <strong>{{ selectedItemDetails?.basicDetails?.sortkey }}</strong>
           </h5>
           <h5>
-            Supplier DiscountCode: <strong>{{ selectedItemDetails?.basicDetails?.supplierDiscountCode }}</strong>
+            Supplier Discount Code: <strong>{{ selectedItemDetails?.basicDetails?.supplierDiscountCode }}</strong>
           </h5>
           <h5>
             Brand Name: <strong>{{ selectedItemDetails?.basicDetails?.brandName }}</strong>
@@ -112,7 +112,7 @@
           </h5>
         </div>
         <br />
-        <div>
+        <div class="item-details">
           <p><strong>Supplier details</strong></p>
           <h5>
             Supplier Name: <strong>{{ selectedItemDetails?.supplierDetails?.supplierName }}</strong>
