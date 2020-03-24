@@ -35,7 +35,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.428,
             netPrice: 1.10,
-            catalog: 'Luckins'
+            catalog: 'luckins'
         },
         /*{
             fittingEntryId: '394648301',
@@ -69,7 +69,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     beforeAll(async (done) => {
         await login();
-        await seeder.createEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray);
+        await seeder.createEstimateWithNoDrawingUploadTakeoff(estimateName, dataArray,'luckins' );
         await browser.refresh();
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
