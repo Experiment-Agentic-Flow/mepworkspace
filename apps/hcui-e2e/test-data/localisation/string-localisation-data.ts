@@ -93,5 +93,9 @@ export const stringLocalisationData = {
   },
   "region": {
     "description": "This setting ensures that items specific to your region are available for your estimates."
+  },
+  "estimateValidationMessages": {
+    "estimateName": "Estimate name is required",
+    "estimateID": "Estimate ID is required"
   }
 }
