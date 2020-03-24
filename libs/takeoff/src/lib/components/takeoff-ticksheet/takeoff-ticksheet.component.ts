@@ -1307,13 +1307,14 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
     if(this.isEditing) {
       var targetRow = event.target.closest('.dx-data-row');
       var targetDropdown = event.target.closest('.dx-overlay-wrapper.dx-dropdowneditor-overlay.dx-popup-wrapper.dx-dropdownlist-popup-wrapper.dx-selectbox-popup-wrapper');
+      var targetNgSelect = event.target.closest('.ticksheetItemSelect.ng-select, .ng-dropdown-panel.ticksheetItemSelect');
       // make sure click is not in row or in one of the dropdowns in editable row
       if(!(targetRow != null && targetRow.getAttribute('aria-rowindex') == (this.editIndex + 1))
-        && targetDropdown == null && !(event.target.id == "delete-selected-row") ) {
+        && targetDropdown == null && targetNgSelect == null && !(event.target.id == "delete-selected-row") ) {
           if(this.isGettingPricing){
             this.cancelEdit({cancelBubble: false});
           } else{
-          this.saveData();
+            this.saveData();
           }
 
       }

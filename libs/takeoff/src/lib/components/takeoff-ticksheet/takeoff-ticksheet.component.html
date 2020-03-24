@@ -312,26 +312,33 @@
 
                   <div *dxTemplate="let ekp of 'barEditTemplate'">
                     <div *ngIf="ekp.data.customItem === false">
-                      <dx-select-box
-                        #sizesSelectBox
-                        [dataSource]="sizes$ | async"
-                        [value]="ekp.data.sizeId"
-                        [searchEnabled]="true"
-                        (onValueChanged)="itemSizeChanged($event, ekp, ekp.setValue)"
-                      >
-                      </dx-select-box>
-                    </div>
-                    <div *ngIf="ekp.data.customItem" style="width: 120px">
                       <ng-select
                         class="ticksheetItemSelect"
                         #sizesSelectBoxNg
                         [items]="sizes$ | async"
                         [addTag]="false"
                         addTagText="t('createNewSize')"
-                        appendTo="dx-data-grid"
+                        appendTo=".takeoff-ticksheet"
                         [(ngModel)]="ekp.data.sizeId"
                         (change)="itemSizeChanged($event, ekp, ekp.setValue)"
                         (keydown.enter)="sizeSearchEnterClick()"
+                        [clearable]="false"
+                        dropdownPosition="auto"
+                      >
+                      </ng-select>
+                    </div>
+                    <div *ngIf="ekp.data.customItem">
+                      <ng-select
+                        class="ticksheetItemSelect"
+                        #sizesSelectBoxNg
+                        [items]="sizes$ | async"
+                        [addTag]="false"
+                        addTagText="t('createNewSize')"
+                        appendTo=".takeoff-ticksheet"
+                        [(ngModel)]="ekp.data.sizeId"
+                        (change)="itemSizeChanged($event, ekp, ekp.setValue)"
+                        (keydown.enter)="sizeSearchEnterClick()"
+                        [clearable]="false"
                       >
                         <ng-template ng-footer-tmp let-search="searchTerm">
                           <div class="ng-tag-label" id="createNewSizeDiv" (click)="showCreateNewSize()">
