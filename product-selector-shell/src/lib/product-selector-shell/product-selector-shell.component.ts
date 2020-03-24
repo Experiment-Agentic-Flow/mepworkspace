@@ -74,12 +74,12 @@ export class ProductSelectorShellComponent implements OnInit {
 
   primaryButtonClick() {
     this.aptrinsicService.aptrinsicTrack(
-      this.primaryButtonTextName === this.aptrinsicService.tagPlaceButtonName ? this.aptrinsicService.PlaceButton : this.aptrinsicService.EditButton, {}
+      (this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName) ? AptrinsicService.tagPlaceButton : AptrinsicService.tagEditButton, {}
     );
   }
 
   secondaryButtonClick() {
-    this.aptrinsicService.aptrinsicTrack(this.aptrinsicService.CancelButton, {});
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagCancelButton, {});
   }
 
   /**
