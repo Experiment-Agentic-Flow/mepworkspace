@@ -15,7 +15,6 @@ describe('Verify Estimate Status for UK specific user', () => {
 
   beforeAll(async (done) => {
     await login();
-    await browser.refresh();    
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickEstimateLink(estimateName);
     done();
