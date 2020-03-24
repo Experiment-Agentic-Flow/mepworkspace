@@ -1,10 +1,33 @@
+$text_color: #363345;
+
 .details {
   overflow-y: auto;
-  text-align: center;
   height: 95%;
   border: 1px solid #d0d0d7;
   max-height: 100%;
   padding: 5px;
   padding-top: 15px;
   background-color: white;
+  padding-left: 8px;
+
+  & #info-details {
+    text-align: center;
+  }
+
+  & .item-details {
+    margin-top: -15px;
+
+    & h5 {
+      text-align: left;
+      color: $text_color;
+
+      & strong {
+        float: right;
+        padding-right: 8px;
+        color: $text_color;
+      }
+    }
+  }
 }
+
+
