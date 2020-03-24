@@ -5,14 +5,14 @@ import {
   PicklistsFacade
 } from '@hcworkspace/persist';
 import { DrawingsFacade } from '@hcworkspace/drawings';
-import { takeWhile, map, take, filter, tap, delay, takeUntil, distinct } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
 import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 
 import { ToolsService } from '@hcworkspace/canvas';
-import { combineLatest, Observable, merge, of } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TicksheetService } from '../../services/ticksheet.service';
 import { AuditTrailRecord, TakeoffViewModel, CanvasObject, CanvasCommandRequest, COMMAND } from '@hcworkspace/data-models/estimate-models';
@@ -46,6 +46,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   isCreatingJobItem$ = this.picklistFacade.isCreatingJobItem$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+  selectedEstimateId = "";
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
 
   constructor(
@@ -93,27 +94,32 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   }
 
   private streamDrawingSelected() {
-    const deactivate$ = this.estimatesFacade.selectedEstimateId$.pipe(filter(selectedId => !selectedId));
     
     combineLatest([
-      merge(this.drawingsFacade.selectedDrawing$, this.estimatesFacade.selectedPhysicalDrawing$),
+      this.drawingsFacade.selectedDrawing$,
+      this.estimatesFacade.selectedPhysicalDrawing$,
       this.estimatesFacade.selectedEstimateId$
     ])
-      .pipe(
-        // When the user logs out the root state is wiped which will result in all source observables emitting null.
-        // The problem lies in that one of the source observables will emit this null state first, causing combineLatest to execute and use the
-        // latest values from the other two, of which neither will have emitted the null state at that point, resulting in a race condition.
-        // The delay is to allow for all source obserables to catch up and emit the null state. We can then deactivate the stream using the takeUntil operator below.
-        delay(20),
-        takeUntil(deactivate$),
-        takeWhile(() => this.alive),
-        distinct(),
-        map(([selectedDrawing, selectedEstimateId]) => selectedDrawing || { id: selectedEstimateId, name: 'No Drawing' })
-      )
-      .subscribe(activeDrawing => {
-          this.activeDrawing = activeDrawing;
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([selectedDrawing, selectedPhysicalDrawing, selectedEstimateId]) => {
+        if (selectedPhysicalDrawing) {
+          this.activeDrawing = selectedPhysicalDrawing;
           this.takeoffFacade.unloadTakeoff();
-          this.takeoffFacade.loadAll(activeDrawing.id);
+          this.takeoffFacade.loadAll(selectedPhysicalDrawing.id);
+        } else if (selectedDrawing) {
+          this.activeDrawing = selectedDrawing;
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+        } else {
+          //Choose No drawing
+          this.selectedEstimateId = selectedEstimateId;
+          this.activeDrawing = {
+            id: selectedEstimateId,
+            name: 'No Drawing'
+          };
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedEstimateId);
+        }
       });
   }
 
