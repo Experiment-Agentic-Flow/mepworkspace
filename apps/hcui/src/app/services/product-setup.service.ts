@@ -1,0 +1,65 @@
+import { Product } from '@hcworkspace/data-models/estimate-models';
+import { Injectable, Inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Title } from '@angular/platform-browser';
+import { environment } from '../../environments/environment';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ProductSetupService {
+  readonly truEst = 'TRUEST';
+  readonly trimmet = 'TRIMMET';
+
+  readonly truEstProduct = 'truest';
+  readonly trimbleProduct = 'trimble';
+
+  constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
+
+  setFavicon(sku: string) {
+    const product = this.getProduct(sku);
+    if (product === this.truEst) {
+      this.titleService.setTitle('TruEst');
+      this.setFaviconByProduct(this.trimbleProduct, this.truEstProduct);
+    }
+    if (product === this.trimmet) {
+      this.titleService.setTitle('Estimation');
+      this.setFaviconByProduct(this.truEstProduct, this.trimbleProduct);
+    }
+  }
+
+  getHeaderIcon(sku: string, isMenuHidden: boolean): string {
+    const product = this.getProduct(sku);
+    if (product === this.truEst) {
+      return isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
+    }
+    return './assets/images/trimbleLogo.svg';
+  }
+
+  getProduct(sku: string) {
+    let product = '';
+    if (sku != null) {
+      const allSku: Product[] = environment.productSKUs.concat(environment.trialproductSKUs);
+      const item = allSku.find(item => item.sku === sku);
+      product = item ? item.product : '';
+    }
+    return product;
+  }
+
+  setGenericPage() {
+    this.titleService.setTitle('Trimble');
+    this.setFaviconByProduct(this.truEstProduct, this.trimbleProduct);
+  }
+
+  setFaviconByProduct(searchProduct: string, replaceProduct: string) {
+    const items = this.document.getElementsByClassName('appIcon');
+    for (let index = 0; index < items.length; index++) {
+      const element = <HTMLElement>items[index];
+      let path = element.getAttribute('href');
+      if (path.indexOf(searchProduct) !== -1) {
+        path = path.replace(searchProduct, replaceProduct);
+        element.setAttribute('href', path);
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { Product } from "@hcworkspace/data-models/estimate-models";
+
 export const environment = {
     production: false,
     isUnitTestEnvironment: false,
@@ -52,12 +54,12 @@ export const environment = {
     //licenseURIv2 : "http://localhost:5000/licenses/v2",
 
     productSKUs: [
-      { sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-      { sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
     ],
     trialproductSKUs: [
-      { sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
-      { sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: ' TRIAL', regions: ['US', 'CA'] },
+      <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: ' TRIAL', regions: ['UK', 'CH'] }
     ],
 
     // productSKU : "HNYCMB-01",
