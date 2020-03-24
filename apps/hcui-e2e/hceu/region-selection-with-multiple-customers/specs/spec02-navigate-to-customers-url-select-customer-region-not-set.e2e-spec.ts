@@ -9,7 +9,7 @@ describe('Verify Region based on multiple customers', () => {
     await loginWithoutRegion(browser.params.login.customerName1, true);
     await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/region'), 30000);
     await logout();
-    await loginWithoutRegion('Honeycomb Romania Team');
+    await loginWithoutRegion(browser.params.login.customerName);
     await regionPage.selectRegion(Region.UK);
     await regionPage.clickContinueButton();
     await browser.wait(ExpectedConditions.urlIs(browser.baseUrl + '/estimates'), 30000);
