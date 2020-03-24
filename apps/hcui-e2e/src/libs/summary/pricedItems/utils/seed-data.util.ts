@@ -210,7 +210,7 @@ export class SeedDataUtils {
     }
   }
 
-  async createEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems): Promise<void> {
+  async createEstimateWithNoDrawingUploadTakeoff(estimateName: string, takeoffItems, catalog: string = 'e2e'): Promise<void> {
     await this.setAuthorisationHeaders();
     const estimate = await this.createEstimate(estimateName, '0001');
 
@@ -219,7 +219,7 @@ export class SeedDataUtils {
     for (let i = 0; i < takeoffItems.length; i++) {
       takeoffItems[i].estimateId = estimate.id;
       takeoffItems[i].drawingName = 'No Drawing';
-      takeoffItems[i].catalog = 'e2e';
+      takeoffItems[i].catalog = catalog;
       takeoffItems[i].id = Guid.create().toString();
    
       await this.httpService.put<{ itemId: string }>(this.takeoffUrlV2 + '/records', {
