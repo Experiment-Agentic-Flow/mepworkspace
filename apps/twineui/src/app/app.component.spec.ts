@@ -241,8 +241,8 @@ describe('AppComponent', () => {
 
     store.dispatch(new AppBusy(true));
 
-    let authFacade = TestBed.get(AuthFacade);
-    spyOnProperty(authFacade, 'isLogRocketEnabled$', 'get').and.returnValue(of(true));
+    //let authFacade = TestBed.get(AuthFacade);
+    //spyOnProperty(authFacade, 'isLogRocketEnabled$', 'get').and.returnValue(of(true));
 
     component.ngOnInit();
     expect(component.isMenuExpanded).toBe(true);
