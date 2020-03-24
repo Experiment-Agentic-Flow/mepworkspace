@@ -14,6 +14,8 @@ import { PickListViewModel } from '../../models/picklist.model';
 export class ScheduleItemsFacade {
   private SelectedScheduleItems: BehaviorSubject<PickListViewModel[]> = new BehaviorSubject([]); // Maintains the UI list of which schedule items are selected
   SelectedScheduleItems$ = this.SelectedScheduleItems.asObservable();
+
+  savingScheduleItems = false; //!!! TEMPORARY FLAG
   
   optimisticUpdates$ = this.store.pipe(
     select(scheduleItemsQuery.getOptimisticUpdates),
