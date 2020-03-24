@@ -15,7 +15,7 @@
         </div>
       </div>
 
-      <mep-scheduleitems-list></mep-scheduleitems-list>
+      <mep-scheduleitems-list (setupLinks)="setupLinks($event)"></mep-scheduleitems-list>
     </div>
   </div>
 </div>
@@ -25,7 +25,7 @@
     {{ t('exportScheduleItems') }}
   </button>
   <div class="next-button">
-    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default"
+    <dx-button #btnNextSystems text="{{ t('nextSystems') }}" [routerLink]="nextLocation$ | async" type="default" [disabled]="disableNextBtn$ | async"
       class="btn float-right" id="btnNextSystems">
     </dx-button>
   </div>
