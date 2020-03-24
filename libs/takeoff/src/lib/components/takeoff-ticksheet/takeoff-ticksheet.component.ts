@@ -271,24 +271,21 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
       .subscribe(result => (this.isUKLicense = result));
 
     this.contentDataFacade.luckinsItemPrice$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-      if (result != null) {
-        //get price result and map LuckinsPriceVM to PricingVM
-        this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
-          fittingId: result.tsiItemCode,
-          price: result.price,
-          labor: result.labor,
-          itemSize: result.itemSize,
-          key: 0 // row index is always 0 (the first item from take-off list)
-        });
+      if(this.isUKLicense && result != null) {
+          //get price result and map LuckinsPriceVM to PricingVM
+          this.picklistFacade.selectedItemSizeLoaded(<PricingViewModel>{
+            fittingId: result.tsiItemCode,
+            price: result.price,
+            labor: result.labor,
+            itemSize: result.itemSize,
+            key: 0 // row index is always 0 (the first item from take-off list)
+          });
 
-        //get new takeoff item added and map to UniqueTakeoffs for saving into state
-        if(this.isUKLicense) {
           this.estimatesService.addUniqueLuckinsTakeoffItem(<UniqueTakeoffs> {
             fittingEntryId: result.tsiItemCode,
             unitLabor: result.labor,
             unitPrice: result.price
           });
-        }
       }
     });
 
@@ -1104,7 +1101,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
     return this.picklistFacade.selectedTakeoffItem$.pipe(
       take(1),
-      filter(result => result != null),
+      filter(result => result !== null),
       switchMap(result => {
           if(this.isUKLicense && result.catalog === Catalog.Luckins) {
             return this.isExistingTakeoff(result.fittingEntryId).pipe(
