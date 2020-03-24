@@ -231,4 +231,77 @@ describe('ItemManagerComponent', () => {
     expect(component.hasNewElement).toBeFalsy();
   });
 
+  it('should force reset active element', ()=>{
+    component.isWindowClick = true;
+    component.isBenignClick = true;
+    component.activeElementUpdated = true;
+    component.activeElement = 'something';
+    component.resetActiveElement(true);
+
+    expect(component.isWindowClick).toBeFalsy();
+    expect(component.activeElement).toBeUndefined();
+    expect(component.activeElementUpdated).toBeFalsy();
+    expect(component.isBenignClick).toBeFalsy();
+
+  });
+
+  it('should return null if getting an active element name is called without an active element', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = null;
+    let activeName = component.getActiveElementName();
+    expect(activeName).toBe(null);
+  });
+
+  it('should get an active elements name', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = 'mockchild1';
+    let activeName = component.getActiveElementName();
+    expect(activeName).toBe('Mock Child Folder 1');
+  });
+
+  it('should return null if getting an active elements sort order is called without an active element', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = null;
+    let activeSort = component.getActiveElementSortOrder();
+    expect(activeSort).toBe(null);
+  });
+
+  it('should get an active elements sort order', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = 'mockchild1';
+    let activeSort = component.getActiveElementSortOrder();
+    expect(activeSort).toBe(1);
+  });
+
+  it('should get active element type for itemLists', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = 'mockitem1';
+    let activeType = component.getActiveElementType();
+    expect(activeType).toBe('itemList');
+  });
+
+  it('should get active element type for folders', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = 'mockchild1';
+    let activeType = component.getActiveElementType();
+    expect(activeType).toBe('folder');
+  });
+
+  it('should return null if no active element', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = null;
+    let activeType = component.getActiveElementType();
+    expect(activeType).toBe(null);
+  });
+
+  it('should return null if no match', ()=>{
+    component.populateChildFolders(mockFolderInfo);
+    component.activeElement = 'whatwhat';
+    let activeType = component.getActiveElementType();
+    expect(activeType).toBe(null);
+  });
+
+
+  // it('should update element')
+
 });
