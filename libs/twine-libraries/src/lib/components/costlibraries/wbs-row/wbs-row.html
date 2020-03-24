@@ -23,15 +23,7 @@
                         (click)="clickWbsCell($event)"
                         -->
                     <div class="expandcollapse" (click)="expandOrCollapse($event, wbs?.wbsType?.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
-                    <!--
-                    <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
-                        (input)="filterWbs(wbs.wbsType.id)"
-                        (focus)="initDropDown(wbs.wbsType.id)"
-                        [value]="wbs.code + ' ' + wbs.name"
-                        (blur)="loseFocus(wbs.wbsType.id)"
-                        (keydown)="onkeydown($event)" />
-                    <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
-                    -->
+                   
                 </div>
                 <ul *ngIf="droplists && droplists[i]" [id]="'droplist' + wbs?.wbsType?.id" class="wbs-droplist-container" [style.bottom]="dropUpOrDown('wbs' + wbs?.wbsType?.id)">
                     <li *ngFor="let codeandname of droplists[i]; let isx = index" 
@@ -75,15 +67,7 @@
                             (click)="clickWbsCell($event)"
                             -->
                         <div class="expandcollapse" (click)="expandOrCollapse($event, wbs?.wbsType?.id)"><i class="ticons ticons-arrow_drop_down expandcollapse-icon"></i></div>
-                        <!--
-                        <input type="text" [id]="'wbs' + wbs.wbsType.id" class="wbs-cell-input" [style.width]="'300px'" 
-                            (input)="filterWbs(wbs.wbsType.id)"
-                            (focus)="initDropDown(wbs.wbsType.id)"
-                            [value]="wbs.code + ' ' + wbs.name"
-                            (blur)="loseFocus(wbs.wbsType.id)"
-                            (keydown)="onkeydown($event)" />
-                        <div class="wbs-cell expandcollapse" (click)="expandOrCollapse(wbs.wbsType.id)"><i class="ticons ticons-arrow_drop_down"></i></div>
-                        -->
+                        
                     </div>
                     <ul *ngIf="droplists && droplists[i]" [id]="'droplist' + wbs?.wbsType?.id" class="wbs-droplist-container" [style.bottom]="dropUpOrDown('wbs' + wbs?.wbsType?.id)">
                         <li *ngFor="let codeandname of droplists[i]; let isx = index" 
