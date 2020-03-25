@@ -1,7 +1,5 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/nx/testing';
-
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 
@@ -11,69 +9,112 @@ import { FeatureEffects } from './feature.effects';
 import { FeatureFacade } from './feature.facade';
 
 import { featureQuery } from './feature.selectors';
-import { RequestFeatureFlags, FeatureFlagSuccess } from './feature.actions';
 import { FeatureState, Entity, featureInitialState, featureReducer } from './feature.reducer';
 import { of } from 'rxjs';
 import { MepFeatureService } from '@hcworkspace/mepfeature';
-import { FeatureToggleData } from '../../feature/models/FeatureToggleData';
 
 interface TestSchema {
   feature: FeatureState;
 }
 
-describe('FeatureFacade', () => {
+describe('undefined mepFeatureFlag', () => {
   let facade: FeatureFacade;
   let store: Store<TestSchema>;
-  let createFeature;
 
   beforeEach(() => {
-    createFeature = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
-    });
+
+    const featureAPI: MepFeatureService = <any>{
+      get mepFeatureFlags$() { return of(undefined); }
+    }
+
+    @NgModule({
+      imports: [
+        StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
+        EffectsModule.forFeature([FeatureEffects])
+      ],
+      providers: [FeatureFacade,
+        { provide: MepFeatureService, useFactory: () => featureAPI },
+      ]
+    })
+    class CustomFeatureModule { }
+
+    @NgModule({
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+    })
+    class RootModule { }
+    TestBed.configureTestingModule({ imports: [RootModule] });
+
+    store = TestBed.get(Store);
+    facade = TestBed.get(FeatureFacade);
   });
 
-  describe('used in NgModule', () => {
-    beforeEach(() => {
+  it('featureFlagData$ should return undefined', async () => {
+    // const mockStore = TestBed.get(Store);
+    // spyOn(mockStore, 'select').and.callFake(selector => {
+    //   if (selector === featureQuery.featureFlagData) {
+    //     return of({ feature_flag: true });
+    //   }
+    // });
 
-      const featureAPI: MepFeatureService = <any>{
-        get mepFeatureFlags$() { return of(['Twine_System_Units', 'Twine_System_Wbs', 'Twine_System_General', 'Twine_Estimate']); }
-      }
+    // facade = TestBed.get(FeatureFacade);
 
-      @NgModule({
-        imports: [
-          StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
-          EffectsModule.forFeature([FeatureEffects])
-        ],
-        providers: [FeatureFacade,
-          { provide: MepFeatureService, useFactory: () => featureAPI },
-        ]
-      })
-      class CustomFeatureModule { }
+    const emits = [];
+    facade.featureFlagData$.subscribe(data => emits.push(data));
+    expect(emits.length).toEqual(1);
+    expect(emits[0]['Twine_System_Units']).toEqual(false);
+    expect(emits[0]['Twine_System_Wbs']).toEqual(false);
+    expect(emits[0]['Twine_System_General']).toEqual(false);
+    expect(emits[0]['Twine_Estimate']).toEqual(false);
+  });
+});
 
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
-      })
-      class RootModule { }
-      TestBed.configureTestingModule({ imports: [RootModule] });
+describe('used in NgModule', () => {
+  let facade: FeatureFacade;
+  let store: Store<TestSchema>;
 
-      store = TestBed.get(Store);
-      facade = TestBed.get(FeatureFacade);
-    });
+  beforeEach(() => {
 
-    it('featureFlagData$ should return an observable of the feature flags for the current user', async () => {
-      const mockStore = TestBed.get(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === featureQuery.featureFlagData) {
-          return of({ feature_flag: true });
-        }
-      });
+    const featureAPI: MepFeatureService = <any>{
+      get mepFeatureFlags$() { return of(['Twine_System_Units', 'Twine_System_Wbs', 'Twine_System_General', 'Twine_Estimate']); }
+    }
 
-      facade = TestBed.get(FeatureFacade);
+    @NgModule({
+      imports: [
+        StoreModule.forFeature('feature', featureReducer, { initialState: featureInitialState }),
+        EffectsModule.forFeature([FeatureEffects])
+      ],
+      providers: [FeatureFacade,
+        { provide: MepFeatureService, useFactory: () => featureAPI },
+      ]
+    })
+    class CustomFeatureModule { }
 
-      const emits = [];
-      facade.featureFlagData$.subscribe(data => emits.push(data));
-      expect(emits.length).toEqual(1);
-    });
+    @NgModule({
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+    })
+    class RootModule { }
+    TestBed.configureTestingModule({ imports: [RootModule] });
+
+    store = TestBed.get(Store);
+    facade = TestBed.get(FeatureFacade);
+  });
+
+  it('featureFlagData$ should return an observable of the feature flags for the current user', async () => {
+    // const mockStore = TestBed.get(Store);
+    // spyOn(mockStore, 'select').and.callFake(selector => {
+    //   if (selector === featureQuery.featureFlagData) {
+    //     return of({ feature_flag: true });
+    //   }
+    // });
+
+    // facade = TestBed.get(FeatureFacade);
+
+    const emits = [];
+    facade.featureFlagData$.subscribe(data => emits.push(data));
+    expect(emits.length).toEqual(1);
+    expect(emits[0]['Twine_System_Units']).toEqual(true);
+    expect(emits[0]['Twine_System_Wbs']).toEqual(true);
+    expect(emits[0]['Twine_System_General']).toEqual(true);
+    expect(emits[0]['Twine_Estimate']).toEqual(true);
   });
 });

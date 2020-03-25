@@ -40,10 +40,10 @@ export class AppComponent implements OnInit {
   private unsubscribe = new Subject<void>();
 
   clickMenuExpandCollapse() {
-    //toggle menu width
     this.appConfigFacade.setNavMenuExpand(!this.isMenuExpanded);
   }
 
+  //toggle menu width
   navMenuWidth() {
     if (this.isMenuExpanded)
       this.menuWidth = this.menuWidths[0];
@@ -112,9 +112,10 @@ export class AppComponent implements OnInit {
 
     this.showBusy$ = this.store.select(state => state.isBusy);
 
-    this.renderer.listen('window', 'storage', event => {
-      this.store.dispatch(new Storage(event.key));
-    });
+    // Uncomment if needed.
+    // this.renderer.listen('window', 'storage', event => {
+    //   this.store.dispatch(new Storage(event.key));
+    // });
 
     this.menuItems = [];
 
@@ -146,10 +147,8 @@ export class AppComponent implements OnInit {
     // });
 
     this.appConfigFacade.navMenuExpand$.pipe(takeUntil(this.unsubscribe)).subscribe(isMenuExpand => {
-      if (isMenuExpand != null) {
-        this.isMenuExpanded = isMenuExpand;
-        this.navMenuWidth();
-      }
+      this.isMenuExpanded = isMenuExpand;
+      this.navMenuWidth();
     });
 
     wijmo.setLicenseKey("Trimble Information Technology,dev-twine.trimbleplatform.ninja,586478718625317#B0MlbTxQUW6kUYHVzUwVGOGtydSxmcD3meydUaNZmMUdkMvEENihTRMhURwdDcy8UR0VWbkpmZRRmWopkTWlmZ4siQx56MixmV73EOw5mQsV7NH3CbVRGOwsENKplTtJUZkZTWDlGW9w6dih6bNhkTnhDOykWMJV5SBxkSFJDbR3mYZJWeP3EOmhnaQJEMKNUVBpFWmh6L4d6TnVHcrJWatJ6N4QUZGFnNTVXdBdDVxgmUtdUUqdnZ9dWSIF7UCBVWMVFcGtWZplGdvclcxY5NsN7ThdTMvdHayMlVMR5KWRUZUFXdoRDVw5GdKdjS8NGR9hkd5BVMzpWcUpncNp5MYVkI0IyUiwiIFVENxcTMCZjI0ICSiwCM4ATO7AjNxEjM0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsICO4AjMxEDIzEzMwAjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLl9Wa7RXL6VGZiojIz5GRiwiI9d6bs3mboNWZUBibvlGdh5mcvZmbJBSZsJWbpJHViojIh94QiwiI7EzM5IjN8EzN8cDN6gTNiojIklkIs4nIxYHMyAjMiojIyVmdiwSZzxWYmpjIyNHZisnOiwmbBJye0ICRiwiI34TUSVFNIp5MWJ7KtN4RShHbwZlcQpnVxNjRXhzTI54USF7Q8E4d6Fnb8I4QM5GTNhjdGZHNlVEOJN5V6lmV9hVQwFkVPd5YqhTWkN4dyMTTIR5LeJTU");
