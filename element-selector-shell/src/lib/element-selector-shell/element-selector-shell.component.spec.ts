@@ -35,6 +35,7 @@ import {
   EditComponentState
 } from '../+state/es-shell.reducer';
 import * as actions from '../+state/es-shell.actions';
+import { HttpErrorResponse } from '@angular/common/http';
 
 describe('ElementSelectorShellComponent', () => {
   let store: MockStore<{
@@ -205,14 +206,19 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases([null, true, 'draw'], [null, false, 'place'])
-    .it('Set Primary Button Text', (trimbleID: string, isPipeCategory: boolean, expectedResult: string) => {
-      spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(trimbleID);
-      component.isPipeSelector = isPipeCategory;
+    .it(
+      'Set Primary Button Text',
+      (trimbleID: string, isPipeCategory: boolean, expectedResult: string) => {
+        spyOnProperty(UserConfig, 'TrimbleIdForEdit').and.returnValue(
+          trimbleID
+        );
+        component.isPipeSelector = isPipeCategory;
 
-      (component as any).setPrimaryButtonText();
+        (component as any).setPrimaryButtonText();
 
-      expect(component.primaryButtonTextName).toEqual(expectedResult);
-    });
+        expect(component.primaryButtonTextName).toEqual(expectedResult);
+      }
+    );
 
   it('onInit', () => {
     spyOn(UserConfig, 'setBoundObject').and.callFake(() => '');
@@ -223,7 +229,9 @@ describe('ElementSelectorShellComponent', () => {
       () => {}
     );
     spyOn(component as any, 'loadEditComponent').and.callFake(() => {});
-    spyOnProperty(UserConfig, 'Category').and.returnValue(UserConfig.PipesCategory);
+    spyOnProperty(UserConfig, 'Category').and.returnValue(
+      UserConfig.PipesCategory
+    );
 
     component.ngOnInit();
 
@@ -255,7 +263,7 @@ describe('ElementSelectorShellComponent', () => {
       spyOn((component as any).storeEditComponent, 'dispatch').and.callFake(
         () => {}
       );
-      component.loadEditComponent();
+      (component as any).loadEditComponent();
       expect(
         (component as any).storeEditComponent.dispatch
       ).toHaveBeenCalledWith(parameterToHaveBeenCalledWith);
@@ -270,7 +278,7 @@ describe('ElementSelectorShellComponent', () => {
       });
       component.currentError = undefined;
 
-      component.setTrimbleId();
+      (component as any).setTrimbleId();
 
       expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
@@ -307,7 +315,7 @@ describe('ElementSelectorShellComponent', () => {
           SelectableProperties: selectablePropertiesState
         });
 
-        component.setNumberOfPropertyColumns();
+        (component as any).setNumberOfPropertyColumns();
 
         expect(component.numberOfColumns).toEqual(expectedNumberofColumns);
       }
@@ -315,37 +323,56 @@ describe('ElementSelectorShellComponent', () => {
 
   using
     .cases(
-      [null, null],
-      [undefined, null],
-      ['error', JSON.stringify('error')],
-      [{ errorMessage: 'error' }, JSON.stringify({ errorMessage: 'error' })]
+      [null, undefined, 0],
+      [undefined, undefined, 0],
+      ['error', undefined, 0],
+      [{ errorMessage: 'error' }, undefined, 0],
+      [
+        new HttpErrorResponse({ error: 'unauthorized', status: 401 }),
+        JSON.stringify(
+          new HttpErrorResponse({ error: 'unauthorized', status: 401 })
+        ),
+        1
+      ],
+      [
+        new HttpErrorResponse({ error: 'forbidden', status: 403 }),
+        JSON.stringify(
+          new HttpErrorResponse({ error: 'forbidden', status: 403 })
+        ),
+        1
+      ],
+      [new HttpErrorResponse({ error: 'not found', status: 404 }), undefined, 0]
     )
-    .it('setError', (mockedError, expectedCurrentError) => {
-      store.setState({
-        ...mockedState,
-        Error: { error: mockedError, warning: undefined }
-      });
-      component.boundObjectName = 'bndObjName';
-      window[component.boundObjectName] = {
-        setErrorCode(param: string) {
-          return param;
-        }
-      };
-      spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
-        () => {}
-      );
-      spyOn((component as any).handlerService, 'handleError').and.callFake(
-        () => {}
-      );
+    .it(
+      'setError',
+      (mockedError, expectedCurrentError, setErrorCodeCalledTimes) => {
+        store.setState({
+          ...mockedState,
+          Error: { error: mockedError, warning: undefined }
+        });
+        component.boundObjectName = 'bndObjName';
+        window[component.boundObjectName] = {
+          setErrorCode(param: string) {
+            return param;
+          }
+        };
+        spyOn(window[component.boundObjectName], 'setErrorCode').and.callFake(
+          () => {}
+        );
+        spyOn((component as any).handlerService, 'handleError').and.callFake(
+          () => {}
+        );
+        component.currentError = undefined;
 
-      component.setError();
+        (component as any).setError();
 
-      expect(component.currentError).toEqual(expectedCurrentError);
-      expect(
-        window[component.boundObjectName].setErrorCode
-      ).toHaveBeenCalledTimes(1);
-      expect(
-        (component as any).handlerService.handleError
-      ).toHaveBeenCalledTimes(1);
-    });
+        expect(component.currentError).toEqual(expectedCurrentError);
+        expect(
+          window[component.boundObjectName].setErrorCode
+        ).toHaveBeenCalledTimes(setErrorCodeCalledTimes);
+        expect(
+          (component as any).handlerService.handleError
+        ).toHaveBeenCalledTimes(1);
+      }
+    );
 });
