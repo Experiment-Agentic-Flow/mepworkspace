@@ -27,9 +27,6 @@ const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCommon = require('../../common/testData/data.json');
 const jsonEstimateGridData = require('../testData/data.json');
 
-// const jsonCommon = require('../../common/testData/data.json');
-// const jsonEstimateGridData = require('../testData/data.json');
-
 describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
 
   beforeAll(async () => {
