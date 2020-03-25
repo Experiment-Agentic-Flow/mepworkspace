@@ -37,7 +37,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             netPrice: 1.10,
             catalog: 'luckins'
         },
-        /*{
+        {
             fittingEntryId: '394648301',
             systemName: 'Hot water - Uk',
             itemType: 'Custom',
@@ -50,6 +50,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.045,
             netPrice: 11.54,
+            catalog: 'luckins'
         },
         {
             fittingEntryId: "386354315",
@@ -64,7 +65,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 0.510,
             netPrice: 263.90,
-        },*/
+            catalog: 'luckins'
+        },
     ]
 
     beforeAll(async (done) => {
@@ -74,8 +76,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await estimatesPage.clickOnEstimate(estimateName);
         await takeoffPage.navigateToSummaryPage();
         await pricedItemsPage.enterNewValueInGridCell(0, PricedItemsGridColumns.NetPrice, '122.00');
-        /*await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');
-        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');*/
+        await pricedItemsPage.enterNewValueInGridCell(1, PricedItemsGridColumns.DiscountMultiplier, '99.99');
+        await pricedItemsPage.enterNewValueInGridCell(2, PricedItemsGridColumns.Labor, '24.000');
         done();
     })
 
@@ -92,9 +94,9 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await pricingUpdatePage.clickShowDetailsLink();
         await pricingUpdatePage.clickUpdatePricesButton();
 
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.54']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['222.00']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['3.70']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['70.74']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['14.10']);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -105,7 +107,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['18.10']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['70.74']);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
