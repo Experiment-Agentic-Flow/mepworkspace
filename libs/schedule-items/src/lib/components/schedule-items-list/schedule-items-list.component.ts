@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit, OnDestroy, EventEmitter, Output } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ScheduleItem, QuantityType } from '../../models/schedule-item.model';
@@ -29,11 +29,8 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
   scheduleItems: ScheduleItem[];
   quantityTypes: LocalizedQuantityType[] = [];
   lookupColumnOptions;
-  rowSavingCount = 0;
 
   @ViewChild('scheduleItemsGrid', { static: false }) scheduleItemsGrid: DxDataGridComponent;
-
-  @Output() setupLinks = new EventEmitter<boolean>();
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, translocoService: TranslocoService, private gridService: GridRowManagerService<ScheduleItem>,
     private stateService: StateService) {
@@ -81,21 +78,12 @@ export class ScheduleItemsListComponent implements OnDestroy, AfterViewInit {
 
     this.gridService.rowUpdated$
       .subscribe(editedScheduleItem => {
-        this.scheduleItemsFacade.savingScheduleItems = true;  //!!! TEMPORARY FLAG
-        this.setupLinks.emit(false);
-        this.rowSavingCount++;
-
         const insertedItemType = this.itemTypes.find(type => type.id === editedScheduleItem.itemTypeId && type.isNew)
         if (insertedItemType) {
           const { isNew, ...newItemType } = insertedItemType;
           scheduleItemsFacade.saveScheduleItemType(newItemType);
         }
         this.scheduleItemsFacade.saveScheduleItem(editedScheduleItem);
-
-        setTimeout(() => { //!!!
-          this.scheduleItemsFacade.savingScheduleItems = --this.rowSavingCount > 0;  //!!! TEMPORARY FLAG
-          this.setupLinks.emit(!this.scheduleItemsFacade.savingScheduleItems);
-        }, 10000);
       });
 
     this.gridService.rowDeleted$.pipe(

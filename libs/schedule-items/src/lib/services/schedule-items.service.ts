@@ -5,6 +5,7 @@ import { ScheduleItem } from "../models/schedule-item.model";
 import { ScheduleItemsConfig } from "../config/schedule-items.config";
 import { ScheduleItemType } from "../models/schedule-item-type.model";
 import { PickListViewModel } from "../models/picklist.model";
+import { tap } from "rxjs/operators";
 
 @Injectable()
 export class ScheduleItemsService {

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
+import { CanActivate } from '@angular/router';
 import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.facade';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -8,11 +10,12 @@ import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.fac
 
 export class ScheduleItemsSavingGuard implements CanActivate {
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, private router: Router) { }
+  constructor(private scheduleItemsFacade: ScheduleItemsFacade) { }
 
-  canActivate() {
+  canActivate(): Observable<boolean> {
     // Return false if saving any schedule items
-    console.log('ScheduleItemsSavingGuard.canActivate', !this.scheduleItemsFacade.savingScheduleItems); //!!!
-    return !this.scheduleItemsFacade.savingScheduleItems; //!!! TEMPORARY FLAG
+    return this.scheduleItemsFacade.anyPendingOptimisticUpdates$.pipe(
+      map(pu => !pu)
+    );
   }
 }
