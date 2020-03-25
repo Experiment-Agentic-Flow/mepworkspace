@@ -11,7 +11,7 @@ import { of } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
-import { GainsightUser, GainsightAccount } from '@hcworkspace/gainsight';
+import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
 import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
 
 
@@ -64,7 +64,7 @@ export class AuthEffects {
       accountFields.Program = customerState.customer.sku;
       accountFields.regionName = customerState.companySettings.region;
 
-      window['aptrinsic']("identify", userFields, accountFields);
+      this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     },
     onError: (action: SessionAcquired, error) => {
       return new GetSessionError('gainsight error');
@@ -166,6 +166,7 @@ export class AuthEffects {
     private credentialSerivce: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private aptrinsicService: AptrinsicService
   ) { }
 }
