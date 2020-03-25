@@ -56,8 +56,8 @@ describe('CreateEstimateComponent', () => {
 
     const estimatesFacadeStub = <any>{
       get allEstimates$() { return of(null); },
-      get error$() {return of(null); },
-      get createdEstimate$() { return of(null);},
+      get error$() { return of(null); },
+      get createdEstimate$() { return of(null); },
       loadAll() { },
       clearEstimatesState() { },
       createEstimate() { }
@@ -132,10 +132,11 @@ describe('CreateEstimateComponent', () => {
     component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
     component.name.value = "Estimate 1";
     component.validateNameBlur();
-    expect(component.name.errorCode).toBeTruthy();  
+    expect(component.name.errorCode).toBeTruthy();
 
     component.estimates = [{ id: "1", name: "Estimate 1", estimatorName: "Joe Estimator", modifiedDate: new Date(2019, 7, 21), isDeleted: false } as EstimateDto];
     component.name.value = "test estimate";
+    component.size.value = "test estimate size";
     component.validateNameBlur();
     expect(component.name.errorCode).toBeFalsy();
     fixture.detectChanges();
@@ -220,7 +221,7 @@ describe('CreateEstimateComponent', () => {
 
     let unit = new UnitDto();
     unit.unit = "sqft";
-    let allUnits= [new UnitDto(), unit]
+    let allUnits = [new UnitDto(), unit]
     let allUnitsSpy = spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
     component.unitSearchProvider = new UnitSearchProvider();
     component.unitSearchProvider.reloadSuggestions();
@@ -240,7 +241,7 @@ describe('CreateEstimateComponent', () => {
 
     let unit = new UnitDto();
     unit.unit = "m";
-    let allUnits= [new UnitDto(), unit]
+    let allUnits = [new UnitDto(), unit]
     let allUnitsSpy = spyOnProperty(unitsFacade, 'allUnits$').and.returnValue(of(allUnits));
     component.unitSearchProvider = new UnitSearchProvider();
     component.unitSearchProvider.reloadSuggestions();
@@ -267,11 +268,17 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should create estimate with onOk()', () => {
-    const estimateFacade= TestBed.get(EstimatesFacade);
+    const estimateFacade = TestBed.get(EstimatesFacade);
     let createDto = new CreateEstimateDto('userName', 'name', 'size', 'sqft')
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto)
     component.onOk();
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('else part for estimate duplicate name on blur', () => {
+    component.estimates = undefined;
+    component.validateNameBlur();
+    expect(component.validateNameBlur()).toBe(true);
   });
 
 });

@@ -294,7 +294,7 @@ describe('EstimateComponent', () => {
 
     component.data = [];
     component.takeoffLoading = false;
-    let items = [new EstimateItemDto(), new EstimateItemDto()]
+    let items = [new EstimateItemDto(), new EstimateItemDto()];
     const estimateItemFacade = TestBed.get(EstimateItemsFacade);
     const spy2 = spyOnProperty(estimateItemFacade, 'selectedEstimateItems$').and.returnValue(of(items));
     component.takeoffItems = items;
