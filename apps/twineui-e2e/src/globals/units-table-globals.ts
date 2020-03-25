@@ -4,4 +4,7 @@ export class UnitsTableGlobals {
   static unitsAliasesList = new Array();
   static unitsList = new Array();
   static unitRowsCount: number;
+  static unit = "";
+  static aliases = "";
+  static unitDescription = "";
 }

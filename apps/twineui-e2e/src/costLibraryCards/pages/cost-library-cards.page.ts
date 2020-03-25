@@ -258,7 +258,7 @@ export class CostLibraryCardsPage {
       await waitForTextToBePresentInElement(this.costLibrarySnackbar, jsonCostLibraryCardsData.snackbarText.offline);
     }
 
-    await browser.sleep(2000);
+    await browser.sleep(5000);
   };
 
   public async deleteACostLibrary(indexNumber: number) {

@@ -22,5 +22,9 @@
       "Metric"
     ],
     "systemNone": "None"
+  },
+
+  "snackbarText": {
+    "addUnit": "Unit successfully added"
   }
 }
