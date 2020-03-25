@@ -4,6 +4,7 @@ import { CostTypeTablePage } from "../../costTypeTable/pages/cost-type-table.pag
 import { browser } from "protractor";
 import { WBSGlobals } from "../../globals/wbs-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
+import { get } from "https";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
@@ -12,14 +13,16 @@ const itemsPage = new ItemsPage();
 
 export class CreateNewLibraryUtil {
 
-  public async createNewLibraryWithDesiredWBSAndEnableLibrarySharing(wbsName: string = WBSGlobals.wbsName): Promise<void> {
+  public async createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing(wbsName: string = WBSGlobals.wbsName): Promise<void> {
 
     await costLibraryCardsPage.costLibraryCards.count().then(async (cardsCount) => {
-      if (cardsCount <= 1) {
-        for (let i = cardsCount; i < 2; i++) {
+      if (cardsCount <= 0) {
+        for (let i = cardsCount; i < 1; i++) {
           await costLibraryCardsPage.clickAddCostLibraryButton();
           await costLibraryCreationPage.getCostLibraryName();
           await costLibraryCreationPage.selectDeselectDesiredWBSChip(wbsName);
+          await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
+          await costLibraryCreationPage.addNewCC("DDDD");
           await costLibraryCreationPage.clickCostLibraryCreateButton();
           await itemsPage.clickBreadCrumb();
           await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);

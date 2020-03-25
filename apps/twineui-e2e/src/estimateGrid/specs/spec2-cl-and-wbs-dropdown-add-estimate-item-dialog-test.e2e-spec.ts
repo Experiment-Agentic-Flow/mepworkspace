@@ -27,6 +27,9 @@ const costLibraryCardsPage = new CostLibraryCardsPage();
 const jsonCommon = require('../../common/testData/data.json');
 const jsonEstimateGridData = require('../testData/data.json');
 
+// const jsonCommon = require('../../common/testData/data.json');
+// const jsonEstimateGridData = require('../testData/data.json');
+
 describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
 
   beforeAll(async () => {
@@ -35,7 +38,7 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
     await browser.navigate().refresh();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
     await costLibraryCardsPage.getListOfOnlineLibraries();
     await leftNavigationPage.selectEstimatesFromLeftNav();
     await createEstimateUtil.createNewEstimate();
@@ -50,13 +53,14 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
 
   it("Test01 - Clicking on the CL dropdown shows up the list of online cost libraries for selection", async () => {
     await estimateGridPage.clickCLDropdownAddEstItemDialog();
+    await console.log("List from landing page" + CLCardsGlobals.onlineLibraries)
     expect(await estimateGridPage.getCLDropdownListItemsAddEstItemDialog()).toEqual(CLCardsGlobals.onlineLibraries);
   });
 
   it("Test02 - The user can select any of the online cost libraries from the CL dropdown list", async () => {
     await estimateGridPage.clickCLDropdownAddEstItemDialog();
-    await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costLibraryName);
-    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName);
+    await estimateGridPage.selectACLFromCLDropDownListAddEstItemDialog(CLCreationGlobals.costCenterTextInputBar);
+    expect(await estimateGridPage.getSelectedCLNameAddEstItemDialog()).toBe(CLCreationGlobals.costLibraryName + " (" + CLCreationGlobals.costCenterTextInputBar +")");
   });
 
   it("Test03 - Clicking on the WBS dropdown shows up the list of online WBSes that are attributed to the selected CL", async () => {

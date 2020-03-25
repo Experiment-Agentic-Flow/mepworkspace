@@ -26,7 +26,7 @@ describe("Delete WBS which is in use by a cost library", () => {
 
   beforeEach(async () => {
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
   });
 
   afterAll(async () => {
