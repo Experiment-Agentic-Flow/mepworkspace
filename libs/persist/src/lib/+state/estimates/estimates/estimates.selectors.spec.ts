@@ -1,6 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { MeasurementSystem, PhysicalDrawing, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
+import { MeasurementSystem, PhysicalDrawing, Estimate, draft, LaborUnits } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -23,7 +23,7 @@ describe('Estimates Selectors', () => {
           name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
           projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
           dueDate: dueDate, createdDate: null,
-          laborUnits: null,
+          laborUnits: LaborUnits.TrimbleLabor,
           priceUpdateAvailable: null,
           datePriceUpdateAvailable: null,
           physicalDrawings: physicalDrawings,
@@ -52,7 +52,9 @@ describe('Estimates Selectors', () => {
         estimatesNavigationList: {
           estimate1: 'estimate1-id',
           estimate2: 'estimate2-id'
-        }
+        },
+        successOnEstimateTransfer: true,
+        errorOnEstimateTransfer: false
       }
     };
   });
@@ -222,5 +224,22 @@ describe('Estimates Selectors', () => {
 
       expect(results).toBe(Currency.USD);
     });
+
+    it('getCurrentStatus() should return the currentStatus', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('PRODUCT-AAA');
+      expect(result).toEqual(draft);
+    });
+
+    it('getCurrentStatus() should return empty string in case the estimate is not found', () => {
+      const currentStatus = estimatesQuery.getCurrentStatus(storeState);
+      const result = currentStatus('id112');
+      expect(result).toEqual('');
+    });
+
+    it('getCurrentLaborUnits should return labor units', () => {
+      const result = estimatesQuery.getCurrentLaborUnits(storeState);
+      expect(result).toBe(LaborUnits.TrimbleLabor);
+    })
   });
 });

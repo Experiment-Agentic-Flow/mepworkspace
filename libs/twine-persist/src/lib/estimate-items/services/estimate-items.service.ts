@@ -1,0 +1,33 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
+import { TwinePersistConfig } from '@hcworkspace/twine-persist';
+import { EstimateItemDto } from "apps/twineui/src/app/dto/estimate-item";
+
+@Injectable({
+  providedIn: 'root'
+})
+export class EstimateItemService {
+  constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
+    // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
+    this.apiUri = env.takeoffURI;
+  }
+
+  getById(id: string): Observable<any> {
+    return this.client.get<any>(`${this.apiUri}/records/${id}`, { headers: this.getHeaders });
+  }
+
+  add(value: EstimateItemDto): Observable<any> {
+    return this.client.put<EstimateItemDto>(`${this.apiUri}/records`, value, { headers: this.getHeaders });
+  }
+
+  private get getHeaders(): HttpHeaders {
+    let languageId = localStorage.getItem('languageId');
+    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
+    return this.headers;
+  }
+
+  private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'TWINE' });
+  private readonly apiUri: string;
+}

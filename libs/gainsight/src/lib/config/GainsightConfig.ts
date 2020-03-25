@@ -22,4 +22,8 @@ export interface GainsightConfig {
   CL_ChangeCalcLaborName: string;
   RowNum: string;
   NewName: string;
+
+  SI_MoveScheduleItems: string;
+  Action: string;
+  ListNum: string;
 }

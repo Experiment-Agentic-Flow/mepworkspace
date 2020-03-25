@@ -261,7 +261,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges {
   }
 
   addNewTakeoffSizeChanged(event) {
-    if (event) {
+    if (event && event.value) {
       this.onAddNewTakeoffSizeChanged.emit(event);
     }
   }

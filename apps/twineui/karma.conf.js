@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/twineui')
+      dir: join(__dirname, '../../coverage/apps/twineui'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 85,
+          branches: 85,
+          functions: 85,
+          lines: 85,
+        }
+      }
     }
   });
 };

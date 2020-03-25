@@ -1,0 +1,48 @@
+import { Injectable } from '@angular/core';
+
+import { select, Store } from '@ngrx/store';
+
+import { EstimatesPartialState } from './estimates.reducer';
+import { estimatesQuery } from './estimates.selectors';
+import { LoadEstimates, CreateEstimate, UpdateEstimate, DeleteEstimate, ClearDeletedEstimate, ClearEstimatesState, SelectEstimate } from './estimates.actions';
+import { EstimateDto, CreateEstimateDto } from 'apps/twineui/src/app/dto/estimate';
+
+@Injectable()
+export class EstimatesFacade {
+  loaded$ = this.store.pipe(select(estimatesQuery.getLoaded));
+  allEstimates$ = this.store.pipe(select(estimatesQuery.getAllEstimates));
+  error$ = this.store.pipe(select(estimatesQuery.getError));
+  seletedEstimate$ = this.store.pipe(select(estimatesQuery.getSelectedEstimate));
+  deletedEstimate$ = this.store.pipe(select(estimatesQuery.getDeletedEstimateId));
+  createdEstimate$ = this.store.pipe(select(estimatesQuery.getCreatedEstimateId));
+
+  constructor(private store: Store<EstimatesPartialState>) { }
+
+  loadAll() {
+    this.store.dispatch(new LoadEstimates());
+  }
+
+  createEstimate(estimate: CreateEstimateDto) {
+    this.store.dispatch(new CreateEstimate(estimate));
+  }
+
+  updateEstimate(estimate: EstimateDto) {
+    this.store.dispatch(new UpdateEstimate(estimate));
+  }
+
+  deleteEstimate(id: string) {
+    this.store.dispatch(new DeleteEstimate(id));
+  }
+
+  selectEstimate(id: string){
+    this.store.dispatch(new SelectEstimate(id));
+  }
+
+  clearDeletedEstimate(){
+    this.store.dispatch(new ClearDeletedEstimate());
+  }
+
+  clearEstimatesState(){
+    this.store.dispatch(new ClearEstimatesState());
+  }
+}

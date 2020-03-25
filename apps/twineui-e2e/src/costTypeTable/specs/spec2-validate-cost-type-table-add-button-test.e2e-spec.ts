@@ -19,16 +19,16 @@ describe("Validate cost type table add button", () => {
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - Clicking the add button should add a new row", async () => {
+  it("Test01 - A new row should get added upon clicking Add button", async () => {
     await costTypeTablePage.clickAddButton();
     expect(await costTypeTablePage.isNewlyAddedCostCategoryRowDisplayed()).toBe(true);
   });
 
-  it("Test02 - Default cursor focus should be in the cost category text input field", async () => {
+  it("Test02 - Default cursor focus should be on the cost category name field", async () => {
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test03 - ADD button should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test03 - ADD button should be in the disabled state until the user defines the newly added cost category - Case 1", async () => {
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(false);
   });
 

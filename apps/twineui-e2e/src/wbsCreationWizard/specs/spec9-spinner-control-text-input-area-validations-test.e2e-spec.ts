@@ -40,10 +40,10 @@ describe("Spinner control text input area validations", () => {
 
   it("Test04 - User should not be allowed to decrement the WBS hierarchy levels below 1 upon editing", async () => {
     await wbsCreationPage.editWBSHierarchyLevels(0);
-    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(1);
+    expect(await wbsCreationPage.getWBSLevelNamesTextInputFieldsCount()).toEqual(5);
   });
 
-  it("Test05 - Click into the WBS hierarchy levels text input area should change to display its edit status", async () => {
+  it("Test05 - Clicking into the WBS hierarchy levels text input area should change to display its edit status", async () => {
     await wbsCreationPage.clickWBSHierarchyLevelsTextInputArea();
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomBlue()).toBe(true);
   });
@@ -58,7 +58,7 @@ describe("Spinner control text input area validations", () => {
     expect(await wbsCreationPage.isWBSHierarchyLevelsSpinnerBorderBottomRed()).toBe(true);
   });
 
-  it("Test08 - Verify the max supported levels reached error string", async () => {
+  it("Test08 - Verify the max supported levels reached error string when the user tries to enter a numeric value above the maximum supported levels", async () => {
     expect(await wbsCreationPage.getWBSHierarchyLevelsSpinnerControlErrorString()).toBe(jsonWBSCreationData.errorString.maxSupportedLevels);
   });
 

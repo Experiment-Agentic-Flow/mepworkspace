@@ -40,6 +40,9 @@ export class ContentDataService {
   private showItemDetailsSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showItemDetails$ = this.showItemDetailsSource.asObservable();
 
+  private showNoDetailsPlaceholder: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showNoItemDetails$ = this.showNoDetailsPlaceholder.asObservable();
+
   private showDetailsSpinnerSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showDetailsSpinner$ = this.showDetailsSpinnerSource.asObservable();
 
@@ -86,6 +89,10 @@ export class ContentDataService {
         this.fittingIdSource.next(id);
       }
     }, catchError(error => this.handleError('setItemEntryId', error)));
+  }
+
+  showNoItemDetails(status: boolean) {
+    this.showNoDetailsPlaceholder.next(status);
   }
 
   showItemDetails(status: boolean) {
