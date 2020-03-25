@@ -207,21 +207,66 @@ div.field-label:not(:first-of-type){
   border: 1px solid $col_gray_1;
 }
 
-.additional-attachments {
+.additional-attachments label {
   border-top: 1px solid #E3DECF;
   height: 42px;
   display:flex;
   align-items: center;
   font-size: 12px;
   padding: 0px 8px;
+  cursor: pointer;
+  color: $col_trimble_gray;
 }
 
-.additional-attachments i {
+.additional-attachments label i {
   font-size: 24px;
 }
 
+.additional-attachments input.upload-multiple {
+  // Can't have display: none because it won't be included in form POST. This keeps it hidden while including in form
+  width: 0.1px;
+	height: 0.1px;
+	opacity: 0;
+	overflow: hidden;
+  position: absolute;
+  top: 0;
+	z-index: -1;
+}
+
+.additional-attachments .additional-attachment {
+  background-color: $col_gray_half;
+  padding: 0px 8px;
+  height: 40px;
+  line-height: 38px;
+  vertical-align: middle;
+  font-weight: 600;
+  border: 1px solid #E2E2E7;
+  margin: 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+
+  & span {
+    text-overflow: ellipsis;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+  }
+
+  & i.ticons-trash_outline {
+    float: right;
+    cursor: pointer;
+    margin-left: auto;
+  }
+}
+
+.additional-attachments .additional-attachment:first-of-type {
+  margin-top: -4px;
+}
+
+
 .send-quote-buttons {
-  border-top: 1px solid #E3DECF;
+  border-top: 1px solid $col_gray_1;
   padding: 8px;
   display: flex;
   position: absolute;

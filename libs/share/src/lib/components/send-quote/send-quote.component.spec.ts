@@ -166,4 +166,75 @@ describe('SendQuoteComponent', () => {
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   }); 
+
+  it('indexTracker should return the index (first argument)', () => {
+    var test1 = component.indexTracker(4, 'avnzvne');
+    expect(test1).toEqual(4);
+
+    var test2 = component.indexTracker(0, {});
+    expect(test2).toEqual(0);
+
+    var test3 = component.indexTracker(42, 'vmygcmcyk');
+    expect(test3).toEqual(42);
+  });
+
+  it('uploadedFilesChange should call processFileForModel for each file', () => {
+    let mockEvent = {
+      srcElement: {
+        files: [ {}, {}, {} ]
+      }
+    }
+
+    spyOn(component, 'processFileForModel');
+    component.uploadedFilesChange(mockEvent);
+
+    expect(component.processFileForModel).toHaveBeenCalledTimes(3);
+  });
+
+  it('processFileForModel should call convertToBase64 for each *new* file', async () => {
+    let mockFile1 = new File([], "mockFile1");
+    let mockFile2 = new File([], "mockFile2");
+    let mockFile3 = new File([], "mockFile3");
+
+    spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve("TestStringData"));
+
+    await component.processFileForModel(mockFile1);
+
+    expect(component.convertToBase64String).toHaveBeenCalled();
+    expect(component.sendQuoteModel.attachments.length).toEqual(1);
+
+    await component.processFileForModel(mockFile1); // File has the same name, it should still only have 1 attachment
+    expect(component.sendQuoteModel.attachments.length).toEqual(1);
+
+    await component.processFileForModel(mockFile2);
+    expect(component.sendQuoteModel.attachments.length).toEqual(2);
+
+    await component.processFileForModel(mockFile3);
+    expect(component.sendQuoteModel.attachments.length).toEqual(3);
+  });
+
+  it('deleteAttachment should remove the attachment at the index', async () => {
+    let mockFile1 = new File([], "mockFile1");
+    let mockFile2 = new File([], "mockFile2");
+    let mockFile3 = new File([], "mockFile3");
+
+    spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve("TestStringData"));
+
+    await component.processFileForModel(mockFile1);
+
+    expect(component.convertToBase64String).toHaveBeenCalled();
+    expect(component.sendQuoteModel.attachments.length).toEqual(1);
+
+    component.deleteAttachment(0);
+
+    expect(component.sendQuoteModel.attachments.length).toEqual(0);
+
+    await component.processFileForModel(mockFile2);
+    await component.processFileForModel(mockFile3);
+
+    expect(component.sendQuoteModel.attachments.length).toEqual(2);
+    
+    component.deleteAttachment(0);
+    expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
+  });
 });
