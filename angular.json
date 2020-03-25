@@ -104,7 +104,7 @@
               "vendorChunk": false,
               "buildOptimizer": true
             },
-            "prod.eu": {
+            "prod-eu": {
               "fileReplacements": [
                 {
                   "replace": "apps/hcui/src/index.html",
@@ -112,7 +112,7 @@
                 },
                 {
                   "replace": "apps/hcui/src/environments/environment.ts",
-                  "with": "apps/hcui/src/environments/environment.prod.eu.ts"
+                  "with": "apps/hcui/src/environments/environment.prod-eu.ts"
                 }
               ],
               "optimization": true,
@@ -142,8 +142,8 @@
             "prod": {
               "browserTarget": "hcui:build:prod"
             },
-            "prod.eu": {
-              "browserTarget": "hcui:build:prod.eu"
+            "prod-eu": {
+              "browserTarget": "hcui:build:prod-eu"
             }
           }
         },
