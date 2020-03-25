@@ -18,7 +18,7 @@ import { SystemwbsesFacade, CostLibrariesFacade, AppconfigFacade, CosttypesFacad
 import { TwinePersistConfigService } from 'libs/twine-persist/src/lib/config/services/twine-persist-config.service';
 import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
 import { EstimateService } from '../../../../../twine-persist/src/lib/estimates/services/estimate.service';
-import { SpreadsheetComponent } from './spreadsheet.component';
+// import { SpreadsheetComponent } from './spreadsheet.component';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@grapecity/wijmo.angular2.input';
 import { CommandRouter } from 'libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter';
@@ -131,7 +131,7 @@ describe('EstimateComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [EstimateComponent, AddEstimateItemComponent, TakeoffItemsComponent, EstimateClItemRowComponent, EstimateWbsItemRowComponent,
-        EstimateWbsItemContainerComponent, SpreadsheetComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
+        EstimateWbsItemContainerComponent, WjMenu, WjContextMenu, WjFlexGrid, WjFlexGridColumn,
         WjFlexGridCellTemplate],
       providers: [
         { provide: Store },
@@ -225,7 +225,7 @@ describe('EstimateComponent', () => {
     expect(spy).toHaveBeenCalled();
     expect(spy1).toHaveBeenCalled();
   });
-  
+
   it('onMouseEnterColumnHeader', () => {
     component.selectedEstimateView = 2;
     let column = new EstimateItemColumn();
@@ -288,7 +288,7 @@ describe('EstimateComponent', () => {
     let error = new EstimateError('select', 'error');
     const spy1 = spyOnProperty(estimateFacade, 'error$').and.returnValue(of(error));
     component.ngOnInit();
-    
+
     expect(spy1).toHaveBeenCalled();
     fixture.detectChanges();
 
@@ -372,8 +372,9 @@ describe('EstimateComponent', () => {
     expect(component._gridWrapper).toBeTruthy();
   });
 
-  //TODO: Fix it
-  xit('should hide estimate add item popup', () => {
+  it('should hide estimate add item popup', () => {
+    component.estimate = new EstimateDto();
+    component.estimate.id = "12";
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.estimateAddItemPopup.id = '1234'
     component.estimateAddItemPopup.hide();
@@ -396,7 +397,9 @@ describe('EstimateComponent', () => {
     expect(component.costTypes).toBeTruthy();
   });
 
-  xit('hideEstimateAddItemPopup', () => {
+  it('hideEstimateAddItemPopup', () => {
+    component.estimate = new EstimateDto();
+    component.estimate.id = "13";
     component.data = [new EstimateItem(), new EstimateItem()];
     let item = new TakeOffItem();
     item.TakeOffItems = [new EstimateTakeOffItem(), new EstimateTakeOffItem()];
@@ -411,7 +414,9 @@ describe('EstimateComponent', () => {
     expect(component.costTypes).toBeTruthy();
   })
 
-  xit('hideEstimateAddItemPopup1', () => {
+  it('hideEstimateAddItemPopup1', () => {
+    component.estimate = new EstimateDto();
+    component.estimate.id = "14";
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.estimateAddItemPopup.id = '1234'
     component.estimateAddItemPopup.hide();
