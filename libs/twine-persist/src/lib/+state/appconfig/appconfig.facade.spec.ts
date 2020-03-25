@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -10,9 +9,9 @@ import { NxModule } from '@nrwl/angular';
 import { AppconfigEffects } from './appconfig.effects';
 import { AppconfigFacade } from './appconfig.facade';
 
-import { appconfigQuery } from './appconfig.selectors';
-import { LoadAppconfig, AppconfigLoaded } from './appconfig.actions';
-import { AppconfigState, Entity, appConfigInitialState, reducer } from './appconfig.reducer';
+import { AppconfigState, appConfigInitialState, reducer } from './appconfig.reducer';
+import { SetNavMenuExpand } from './appconfig.actions';
+import { readFirst } from '@nrwl/nx/testing';
 
 interface TestSchema {
   appconfig: AppconfigState;
@@ -21,14 +20,7 @@ interface TestSchema {
 describe('AppconfigFacade', () => {
   let facade: AppconfigFacade;
   let store: Store<TestSchema>;
-  let createAppconfig;
-
-  beforeEach(() => {
-    createAppconfig = (id: string, name = ''): Entity => ({
-      id,
-      name: name || `name-${id}`
-    });
-  });
+  let dispatchSpy: jasmine.Spy;
 
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -49,6 +41,20 @@ describe('AppconfigFacade', () => {
 
       store = TestBed.get(Store);
       facade = TestBed.get(AppconfigFacade);
+      dispatchSpy = spyOn(store, 'dispatch');
+    });
+
+    it('clearRestoredUnit should dispatch appropriate action', async done => {
+      try {
+        facade.setNavMenuExpand(true);
+        expect(dispatchSpy).toHaveBeenCalledWith(new SetNavMenuExpand(true));
+        let isExpand = await readFirst(facade.navMenuExpand$);
+
+        expect(isExpand).toBe(true);
+        done();
+      } catch (err) {
+        done.fail(err);
+      }
     });
   });
 });

@@ -39,11 +39,12 @@
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
         <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu"
           (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
-          (draggedColumn)="draggedColumn($event)" (sortedColumn)="onSortedColumn($event)">
+          [autoRowHeights]="true" (draggedColumn)="draggedColumn($event)" (sortedColumn)="onSortedColumn($event)">
           <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;" [visible]="!column.hidden"
             [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
             [header]="column.headerName" [allowSorting]="column.allowSorting" [allowDragging]="column.allowDragging"
-            [width]="((column.width > 0) ? (column.width + '*') : '*')" [inputType]="column?.inputType">
+            [width]="((column.width > 0) ? (column.width + '*') : '*')" [maxWidth]="300"
+            [inputType]="column?.inputType">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
