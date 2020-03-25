@@ -87,7 +87,7 @@
             Product: <strong>{{ selectedItemDetails?.basicDetails?.product }}</strong>
           </h5>
           <h5>
-            Short Description:<strong>{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
+            Short Description:<strong title="{{selectedItemDetails?.basicDetails?.shortDescription}}">{{ selectedItemDetails?.basicDetails?.shortDescription }}</strong>
           </h5>
           <h5>
             Status: <strong>{{ selectedItemDetails?.basicDetails?.status }}</strong>
@@ -122,7 +122,7 @@
           </h5>
           <img [src]="selectedItemDetails?.supplierDetails?.thumbnailURL" />
           <h5>
-            Address Line: <strong>{{ selectedItemDetails?.supplierDetails?.addressLineList }}</strong>
+            Address Line: <strong  title="{{selectedItemDetails?.supplierDetails?.addressLineList}}">{{ selectedItemDetails?.supplierDetails?.addressLineList }}</strong>
           </h5>
           <br />
           <div *ngFor="let contact of selectedItemDetails?.supplierDetails?.contactDetailsList">

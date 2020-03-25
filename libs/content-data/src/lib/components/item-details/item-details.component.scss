@@ -25,6 +25,15 @@ $text_color: #363345;
         float: right;
         padding-right: 8px;
         color: $text_color;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+        width: 35%;
+        position: relative;
+      }
+
+      & strong[title]:hover {
+        cursor: pointer;
       }
     }
   }
