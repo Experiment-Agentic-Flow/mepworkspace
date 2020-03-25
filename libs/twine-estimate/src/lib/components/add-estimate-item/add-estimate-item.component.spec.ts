@@ -526,7 +526,7 @@ describe('AddEstimateItemComponent', () => {
     expect(component.selectedIndexes).toEqual([]);
   });
 
-  xit('onAddTakeOffItems', () => {
+  it('onAddTakeOffItems', () => {
     component.takeOffList = [];
     component.onAddTakeOffItems(event);
     fixture.detectChanges();

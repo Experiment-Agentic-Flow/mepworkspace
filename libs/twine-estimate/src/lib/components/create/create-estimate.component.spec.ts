@@ -51,7 +51,7 @@ describe('CreateEstimateComponent', () => {
     const unitsFacadeStub = <any>{
       get allUnits$() { return of(null); },
       loadAllUnits() { },
-      clearUnits$() { },
+      clearUnits() { },
     }
 
     const estimatesFacadeStub = <any>{
