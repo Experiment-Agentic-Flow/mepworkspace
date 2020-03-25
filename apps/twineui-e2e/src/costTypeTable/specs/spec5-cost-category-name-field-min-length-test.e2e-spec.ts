@@ -27,49 +27,49 @@ describe("Cost category name min length validations", () => {
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - On entering single character, Error message for minimum length has to be displayed", async () => {
+  it("Test01 - Make sure that Cost category name field has min length restrictions", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test02 - Verify the min length error string", async () => {
+  it("Test02 - Verify the min length error string on the cost category name field when the user enters a single character", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
     expect(await costTypeTablePage.getNameErrorStringForNewlyAddedCostCategory()).toBe(jsonCommon.errorString.minLength3Char);
   });
 
-  it("Test03 - Ensure that the add button is disabled when there is a min length error in the name field", async () => {
+  it("Test03 - Ensure that the add button is disabled when there is a min length error in the name field - Case 1", async () => {
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(false);
   });
 
-  it("Test04 - All the existing cost category fields should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test04 - All the existing cost category fields should be in the disabled state until the user rectifies the min length error in the cost category name field - Case 1", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
-  it("Test05 - All the existing cost type dropdowns should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test05 - All the existing cost type dropdowns should be in the disabled state until the user rectifies the min length error in the cost category name field - Case 1", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
-  it("Test06 - Ensure that the min length error message is retained until the user enters the third character", async () => {
+  it("Test06 - Ensure that the min length error message is retained in the cost category name field until the user enters the third character", async () => {
     await costTypeTablePage.enterCostCategoryNameForNewRow(generateUniqueName(1));
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test07 - Verify the min length error string", async () => {
+  it("Test07 - Verify the min length error string on the cost category name field when the user enters double character", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.SHIFT, protractor.Key.TAB);
     expect(await costTypeTablePage.getNameErrorStringForNewlyAddedCostCategory()).toBe(jsonCommon.errorString.minLength3Char);
   });
 
-  it("Test08 - Ensure that the add button is disabled when there is a min length error in the name field", async () => {
+  it("Test08 - Ensure that the add button is disabled when there is a min length error in the name field - Case 2", async () => {
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(false);
   });
 
-  it("Test09 - All the existing cost category fields should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test09 - All the existing cost category fields should be in the disabled state until the user rectifies the min length error in the cost category name field - Case 2", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(false);
   });
 
-  it("Test10 - All the existing cost type dropdowns should be in the disabled state until the user defines the newly added cost category", async () => {
+  it("Test10 - All the existing cost type dropdowns should be in the disabled state until the user rectifies the min length error in the cost category name field - Case 2", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(false);
   });
 
@@ -79,16 +79,16 @@ describe("Cost category name min length validations", () => {
     expect(await costTypeTablePage.isNewlyAddedCostCategoryFieldBorderBottomRed()).toBe(false);
   });
 
-  it("Test12 - Ensure that the add button is enabled when there is a no min length error in the name field", async () => {
+  it("Test12 - Ensure that the add button is enabled when there is no min length error in the cost category name field", async () => {
     await costTypeTablePage.isSnackbarDisplayed();
     expect(await costTypeTablePage.isAddButtonEnabled()).toBe(true);
   });
 
-  it("Test13 - All the existing cost category fields should be in the enabled state when the user defines the newly added cost category", async () => {
+  it("Test13 - All the existing cost category fields should be in the enabled state when the user rectifies the min length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostCategoryFieldsEnabled()).toBe(true);
   });
 
-  it("Test14 - All the existing cost type dropdowns should be in the enabled state when the user defines the newly added cost category", async () => {
+  it("Test14 - All the existing cost type dropdowns should be in the enabled state when the user rectifies the min length error in the cost category name field", async () => {
     expect(await costTypeTablePage.isAllTheExistingCostTypeComboBoxesEnabled()).toBe(true);
   });
   
