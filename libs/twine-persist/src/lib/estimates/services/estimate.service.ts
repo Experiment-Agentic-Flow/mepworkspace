@@ -3,23 +3,22 @@ import { HttpClient, HttpHeaders  } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TwinePersistConfigService } from '../../config/services/twine-persist-config.service';
 import { TwinePersistConfig } from '@hcworkspace/twine-persist';
-import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate-dto";
+import { EstimateDto, CreateEstimateDto } from "apps/twineui/src/app/dto/estimate";
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstimateService {
   constructor(protected client: HttpClient, @Inject(TwinePersistConfigService) public env: TwinePersistConfig) {
-    // estimateURL may be https://dev-services.trimbleplatform.ninja/estimates/estimate
-    this.apiUri = env.estimateURI.endsWith('/')? env.estimateURI : env.estimateURI + '/';
+    this.apiUri = env.estimateURI;
   }
   
   get(): Observable<EstimateDto[]> {
-    return this.client.get<EstimateDto[]>(this.apiUri + 'list', { headers: this.getHeaders });
+    return this.client.get<EstimateDto[]>(`${this.apiUri}/list`, { headers: this.getHeaders });
   }
 
   getById(id: string): Observable<EstimateDto> {
-    return this.client.get<EstimateDto>(this.apiUri + id, { headers: this.getHeaders });
+    return this.client.get<EstimateDto>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
   add(value: CreateEstimateDto): Observable<EstimateDto> {
@@ -27,7 +26,7 @@ export class EstimateService {
   }
 
   delete(id: string): Observable<boolean> {
-    return this.client.delete<boolean>(this.apiUri + id, { headers: this.getHeaders });
+    return this.client.delete<boolean>(`${this.apiUri}/${id}`, { headers: this.getHeaders });
   }
 
   // EstimateProcessor uses add for update!
@@ -36,7 +35,8 @@ export class EstimateService {
   }
 
   private get getHeaders(): HttpHeaders {
-    this.headers = this.headers.set('Accept-Language', localStorage.getItem('languageId'));
+    let languageId = localStorage.getItem('languageId');
+    this.headers = this.headers.set('Accept-Language', languageId? languageId:'en-US');
     return this.headers;
   }
 

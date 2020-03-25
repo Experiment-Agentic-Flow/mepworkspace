@@ -3,6 +3,8 @@ import { EstimateLandingPage } from "../../estimateLandingPage/pages/estimate-la
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 import { EstimateCreationGlobals } from "../../globals/estimate-creation-global";
 import { EstimateGridPage } from "../../estimateGrid/pages/estimate-grid.page";
+import { browser } from "protractor";
+import { browserWaitUntilElementIsClickable } from "../../../../../common_e2e_files/utils/browser-wait-helper.util";
 
 const estimateCreationPage = new EstimateCreationPage();
 const estimateLandingPage = new EstimateLandingPage();
@@ -16,6 +18,7 @@ export class CreateEstimateUtil {
     await estimateCreationPage.enterEstimateName();
     await estimateCreationPage.clickCreateButton();
     await estimateGridPage.clickWijimoLicenseCloseButton();
+    await browser.sleep(4000);
     await leftNavigationPage.selectEstimatesFromLeftNav();
   };
 
@@ -26,6 +29,7 @@ export class CreateEstimateUtil {
           await estimateLandingPage.clickCreateEstimateButton();
           await estimateCreationPage.enterEstimateName();
           await estimateCreationPage.clickCreateButton();
+          await browser.sleep(4000);
           await leftNavigationPage.selectEstimatesFromLeftNav();
         };
       }
@@ -39,6 +43,7 @@ export class CreateEstimateUtil {
       await estimateCreationPage.getEstimateName();
       await EstimateCreationGlobals.newlyCreatedEstimatesList.push(EstimateCreationGlobals.estimateName);
       await estimateCreationPage.clickCreateButton();
+      await browser.sleep(4000);
       await leftNavigationPage.selectEstimatesFromLeftNav();
     };
     return EstimateCreationGlobals.newlyCreatedEstimatesList;

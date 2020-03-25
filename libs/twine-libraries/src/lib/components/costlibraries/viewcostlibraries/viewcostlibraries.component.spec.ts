@@ -13,7 +13,7 @@ import { CostLibraryDto } from '@hcworkspace/twine-persist';
 import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 import { TwineCommonModule } from '@hcworkspace/twine-libraries';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 // Share w/ others
@@ -46,7 +46,8 @@ describe(ViewCostLibrariesComponent.name, () => {
       declarations: [ViewCostLibrariesComponent],
       imports: [RouterTestingModule, MatIconModule, FormsModule, HttpClientModule, TranslocoTestingModule,
         TranslocoLocaleModule.init(), StoreModule.forRoot({}), TwineCommonModule],
-      providers: [{ provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }, { provide: Router, useFactory: () => routerMock },
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: Store }, { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub }, { provide: Router, useFactory: () => routerMock },
       { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
   }));

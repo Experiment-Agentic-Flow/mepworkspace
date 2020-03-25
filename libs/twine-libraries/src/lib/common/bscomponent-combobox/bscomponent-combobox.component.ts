@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, ContentChild, TemplateRef, EventEmitter, Output, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { BsBaseItem, BaseDropdown } from '../BaseDropdown';
-import { Key } from 'wijmo/wijmo';
+import { Key } from '@grapecity/wijmo';
 
 @Component({
   selector: 'hcworkspace-bscomponent-combobox',

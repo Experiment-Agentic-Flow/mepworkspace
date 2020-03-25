@@ -1,5 +1,5 @@
 import { Component, Input, Output, AfterViewInit, EventEmitter } from "@angular/core"
-import { Key } from "wijmo/wijmo"
+import { Key } from "@grapecity/wijmo"
 import { TextInputLogic } from "./textinput/TextInputLogic"
 import { BaseComboComponent } from "./combobox/BaseComboComponent"
 import { ISearchType, SuggestionSelection, SearchProvider } from "./autoComplete/SearchProviders"

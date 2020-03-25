@@ -10,7 +10,13 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/gainsight')
+      dir: join(__dirname, '../../coverage/libs/gainsight'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          functions: 60,
+        }
+      }
     }
   });
 };

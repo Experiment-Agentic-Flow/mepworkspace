@@ -1,4 +1,4 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, ReloadEstimate } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '@hcworkspace/data-models/estimate-models';
 import { Currency } from '@hcworkspace/utils-common';
@@ -196,5 +196,16 @@ describe('Estimates Reducer', () => {
         <any>{ id: 'estimate-id-2', name: 'existing-estimate-2' }
       ]));
     });
+  });
+
+  it('should reload estimateList on ReloadEstimate', () => {
+    const estimate = <any>{ id: 'id1', status: 'Pending' };
+    const previousState = <any>{
+      estimateList: [estimate, { id: 'id2', status: 'Lost' }]
+    };
+
+    const result = estimatesReducer(previousState, new ReloadEstimate(estimate));
+
+    expect(result.estimateList).toEqual(previousState.estimateList);
   });
 });

@@ -58,6 +58,7 @@ export class SearchComponent implements OnInit {
     this.contentDataService.showGridSpinner(true);
     this.contentDataService.showItemDetails(false);
     this.contentDataService.showDetailsSpinner(false);
+    this.contentDataService.showNoItemDetails(false);
 
     const catalogBody: DataFilter = {
       searchWords: this.searchItem.searchTerm,
@@ -82,6 +83,7 @@ export class SearchComponent implements OnInit {
     this.searchForm.instance.resetValues();
     this.contentDataService.setIsSearchingStatus(false);
     this.contentDataService.showGridSpinner(false);
+    this.contentDataService.showNoItemDetails(false);
   }
 
   cancelRequests() {

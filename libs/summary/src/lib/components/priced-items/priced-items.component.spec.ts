@@ -1,3 +1,4 @@
+
 import { SummaryFacade } from "../../+state/summary.facade";
 import { of, BehaviorSubject } from "rxjs";
 import { TestBed, async } from "@angular/core/testing";
@@ -80,15 +81,15 @@ describe('Priced items component', () => {
       pricedItems$: of(),
       summaryLoaded$: of(),
       priceUpdateStatus$: of(),
-      applyPricingUpdate() {},
-      loadSummary() {},
+      applyPricingUpdate() { },
+      loadSummary() { },
       updatePricedItemDiscountMultiplier() { },
       updatePricedItemNetPrice() { },
       updatePricedItemLaborHours() { },
       updatePricedItemVendor() { },
       updateSelectedPricedItems() { },
       saveSummary() { },
-      saveAndRefreshPage() {}
+      saveAndRefreshPage() { }
     };
 
 
@@ -106,9 +107,9 @@ describe('Priced items component', () => {
       isLuckinsPriceUpdateFailed$: of(),
       isLuckinsPriceUpdatePending$: of(),
       isLuckinsPriceUpdateUndefined$: of(),
-      luckinsCheckForPriceUpdate() {},
-      luckinsCancelCheckForPriceUpdate() {},
-      applyPriceUpdateForLuckinsItems() {},
+      luckinsCheckForPriceUpdate() { },
+      luckinsCancelCheckForPriceUpdate() { },
+      applyPriceUpdateForLuckinsItems() { },
     }
 
     TestBed.configureTestingModule({
@@ -126,7 +127,7 @@ describe('Priced items component', () => {
       ],
       imports: [DevextremeTestDoublesModule, UiCommonTestDoublesModule, FormsModule, TranslocoModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         PricedItemsComponent,
         { provide: SummaryFacade, useFactory: () => summaryFacade },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -169,10 +170,10 @@ describe('Priced items component', () => {
 
   it('should display the busy indicator while the luckins price update status is pending and summary has not been loaded', () => {
     const summaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.saveSummary = ()=> {};
+    summaryFacade.saveSummary = () => { };
 
     summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
-    summaryFacade.priceUpdateStatus$ =  of(PriceUpdateStatus.Undefined);
+    summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
     const stateService = TestBed.get(StateService);
     stateService.isLuckinsPriceUpdatePending$ = new BehaviorSubject(true);
@@ -1289,6 +1290,22 @@ describe('Priced items component', () => {
     });
   });
 
+  describe('apply Missing QuoteRequest Filter', () => {
+    it('should filter the grid to show only rows that have a vendor quote', async () => {
+    const fixture = TestBed.createComponent(PricedItemsComponent)
+    fixture.detectChanges();
+
+    fixture.componentInstance.pickedGroups$.next(['sendQuoteModelSubject']);
+    const filterQuoteRequestSpy = spyOn(fixture.componentInstance, 'applyMissingQuoteRequestFilter').and.callThrough();
+    const filterSpy = spyOn(fixture.componentInstance.dataGrid.instance, 'filter');
+    fixture.componentInstance.applyMissingQuoteRequestFilter();
+    expect(filterQuoteRequestSpy).toHaveBeenCalled();
+    expect(filterSpy).toHaveBeenCalledWith([
+      ['!', ['sendQuoteModelSubject', '=', null]] 
+    ]);
+  });
+});
+
   describe('price update information box', () => {
     it('should request prices to be updated when the price update event is fired', async () => {
       const fixture = TestBed.createComponent(PricedItemsComponent)
@@ -1581,7 +1598,7 @@ describe('Priced items component', () => {
     stateService.isLuckinsPriceUpdateUndefined$ = of(true);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
+    summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;
@@ -1599,7 +1616,7 @@ describe('Priced items component', () => {
     stateService.isLuckinsPriceUpdateUndefined$ = of(false);
 
     const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
-    summaryFacade.summary$ = of(<any>{pricedItems: [<any>{fittingId: '1234', price: 12}]});
+    summaryFacade.summary$ = of(<any>{ pricedItems: [<any>{ fittingId: '1234', price: 12 }] });
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const component = fixture.componentInstance;

@@ -96,18 +96,23 @@ describe('BlendedrateComponent', () => {
 
   describe('ngAfterViewInit', () => {
     it('should hide "Burden" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("burden", "visible", false);
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("fringe", "visible", false);
     });
 
     it('should hide "Total" column for UK license', () => {
-      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(3);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
       expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("total", "visible", false);
+    });
+
+    it('should alignment "Cost" column to the left for UK license', () => {
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledTimes(4);
+      expect(component.dataGrid.instance.columnOption).toHaveBeenCalledWith("cost", "alignment", 'left');
     });
 
     it('should display "Burden", "Fringe" and "Total columns" for US license', () => {
