@@ -28,6 +28,7 @@ export class CreateEstimatePopUpPage {
     mcaaLaborUnit = browser.element(by.id(''));
     laborUnitsComboBox = browser.element(by.css("div[class^='dx-selectbox dx-textbox dx-texteditor dx-dropdowneditor']"));
     cancelEstimateButton = browser.element(by.id('btnCancelNewEstimate'));
+    cancelDuplicateEstimateButton = browser.element(by.css('[ng-reflect-text="Cancel"]'));
     measurementUnitsText = browser.element(by.cssContainingText('span.dx-field-item-label-text', 'Measurement Units'));
     submitBydateAndTimeLabel = browser.element.all(by.css('.dx-field-item-label-text')).get(3);
     submitByDateAndTimeInput = browser.element(by.css("input[id$='_dueDate']"));
@@ -169,10 +170,25 @@ export class CreateEstimatePopUpPage {
         
     }
 
+    async saveDuplicateEstimateWithoutData(): Promise<void> {
+        await this.estimateNameInput.click();
+        await this.estimateNameInput.clear();
+        await this.estimateIdInput.click();
+        await this.estimateIdInput.clear();
+        await this.duplicateEstimateButton.click();
+        await browserWaitUntilVisibilityOf(this.createEstimatePopup, 1200);
+        
+    }
+
     async switchToCancelEstimate(): Promise<void> {
         await this.submitByDateAndTimeInput.click();
         await this.submitByDateAndTimeInput.clear();
         await this.submitByDateAndTimeInput.sendKeys(protractor.Key.TAB);
+    }
+
+    async cancelDuplicateEstimate(): Promise<void> {
+        await this.cancelDuplicateEstimateButton.click();
+        await browserWaitUntilInvisibilityOf(this.createEstimatePopup, 120000);
     }
 }
 

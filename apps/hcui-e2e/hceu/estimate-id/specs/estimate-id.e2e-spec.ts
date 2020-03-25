@@ -1,14 +1,12 @@
-import { browser } from 'protractor';
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
-import { createNewEstimate, editEstimate, deleteEstimate, openDuplicateEstimate, duplicateEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
+import { createNewEstimate, editEstimate, deleteEstimate, openDuplicateEstimate, clickCreateEstimateOrCreateFirstEstimateButton } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
-import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { stringLocalisationData } from '../../../test-data/localisation/string-localisation-data';
 
 describe('Verify Estimate Status for UK specific user', () => {
-  const estimateName = generateUniqueName('UK Estimate');
+  const estimateName = generateUniqueName('UK Estimate ID');
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
@@ -47,6 +45,19 @@ describe('Verify Estimate Status for UK specific user', () => {
     expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateID);
     await createEstimatePopUpPage.switchToCancelEstimate();
     await createEstimatePopUpPage.cancelEstimate();
+  });
+
+  it('Test 005 Ensure Estimate Name, Estimate ID, Estimator Name are mandatory fields for UK user in Duplicate Estimate UI', async () => {
+    await openDuplicateEstimate(estimateName);
+    expect(await createEstimatePopUpPage.isEstimateNameMandatoryDisplayed()).toBe(true);
+    expect(await createEstimatePopUpPage.isEstimateIDMandatoryDisplayed()).toBe(true);
+  });
+
+  it('Test 006 Ensure Estimate Name and Estimate ID validation messages are shown properly for UK user in Duplicate Estimate UI', async () => {
+    await createEstimatePopUpPage.saveDuplicateEstimateWithoutData();
+    expect(await createEstimatePopUpPage.estimateNameValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.jobName);
+    expect(await createEstimatePopUpPage.estimateIDValidationMessage.getText()).toContain(stringLocalisationData.estimateValidationMessages.estimateID);
+    await createEstimatePopUpPage.cancelDuplicateEstimate();
   });
 
   afterAll(async (done) => {
