@@ -51,7 +51,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   attachments: [],
   id: null,
   estimateId: null,//this is the loosely defined value that end user can provided
-  dueDate: null //estimate due date
+  dueDate: null, //estimate due date
+  //attachedFiles: []
 };
 
 @Component({
