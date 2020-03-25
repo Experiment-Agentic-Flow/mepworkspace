@@ -13,6 +13,7 @@ import {
   GainsightAccount,
   GainsightUser
 } from '@contentselectorworkspacenew/shared/gainsight';
+import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -93,19 +94,24 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   private setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(error => {
-      // if an error occurs, the selector will emit the error, which will be handled by error handling service
-      this.currentError = error ? JSON.stringify(error) : null;
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId,
-        error_code: this.currentError
-      });
-      const boundObjectSetErrorMethod = 'setErrorCode';
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][boundObjectSetErrorMethod](
-          this.currentError
-        );
-      }
       this.handlerService.handleError(error);
+      if (!error || !error.status) {
+        return;
+      }
+      if (error.status === UNAUTHORIZED || error.status === FORBIDDEN) {
+        // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+        this.currentError = JSON.stringify(error);
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.foundTrimbleId,
+          error_code: this.currentError
+        });
+        const boundObjectSetErrorMethod = 'setErrorCode';
+        if (window[this.boundObjectName]) {
+          window[this.boundObjectName][boundObjectSetErrorMethod](
+            this.currentError
+          );
+        }
+      }
     });
 
     this.storeError.pipe(select(fromPSState.getWarning)).subscribe(warning => {
