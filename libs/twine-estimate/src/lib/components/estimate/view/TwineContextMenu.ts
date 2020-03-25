@@ -5,14 +5,17 @@ import { UiCommand } from "libs/twine-libraries/src/lib/common/ui-commands/UiCom
 import { CommandRouter } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandRouter"
 import { CommandInfo } from "libs/twine-libraries/src/lib/common/ui-commands/services/CommandInfo"
 import { FlexGridUpdatableWrapper } from '../view/FlexGridUpdatableWrapper';
+import { Key } from '@grapecity/wijmo'
 
-export class EstimateItemsCommandNames  {
+export class EstimateItemsCommandNames {
     static get InsertColumnLeft(): string { return "estimateItems.InsertColumnLeft"; }
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
     static get HideColumn(): string { return "estimateItems.HideColumn"; }
     static get RemoveColumn(): string { return "estimateItems.RemoveColumn"; }
     static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
     static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    // static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft";}
+    // static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight";}
 }
 
 export class ContextMenuCommand extends UiCommand {
@@ -97,7 +100,7 @@ export class TwineContextMenu {
 
     createItems() {
 
-       this.getColumnMenuCommands().forEach(name => {
+        this.getColumnMenuCommands().forEach(name => {
             let label = this._commandInfo.getMenuLabel(name);
 
             this.menuItems.push(new ContextMenuCommand(name, label, this._commandRouter, CellType.ColumnHeader));
@@ -118,19 +121,25 @@ export class TwineContextMenu {
 
     initialize(sender: Menu) {
         this.menu = sender;
+        this.menu.addEventListener(this.menu.listBox.hostElement, "keydown", (e: KeyboardEvent) => {
+            if(e.keyCode === Key.Space){
+                this.itemClicked(this.menu);
+                this.menu.hide();
+            }
+        })
     }
-        
+
     setupGrid(gridWrapper: FlexGridUpdatableWrapper) {
         this.gridWrapper = gridWrapper;
-        
+
         gridWrapper.grid.hostElement.addEventListener("contextmenu", (e: MouseEvent) => {
             this.hittest = gridWrapper.grid.hitTest(e); // Store it for later use
 
-            if(this.hittest.col === 0){
+            if (this.hittest.col === 0) {
                 this.menu.hide();
                 return;
             }
-            
+
             if (this.hittest.cellType & CellType.Cell) {
                 console.log(format('contextmenu: Cell {row}, {col}, Type={cellType}', this.hittest));
             }
@@ -146,9 +155,12 @@ export class TwineContextMenu {
             this.menuItems.forEach(i => i.hitTested(this.hittest));
 
             // apply a filter to show/hide items depending on the cell type
-            this.menu.collectionView.filter = (item: ContextMenuCommand) => item.visible;
+            this.menu.collectionView.filter = (item: ContextMenuCommand) => {
+                return item.visible && (this._commandRouter.filter == undefined || this._commandRouter.filter(this.hittest.col, item));
+            }
 
-            if(this.menu.collectionView.items.length === 0){
+
+            if (this.menu.collectionView.items.length === 0) {
                 this.menu.hide();
             }
         });
@@ -156,7 +168,7 @@ export class TwineContextMenu {
 
     itemClicked(sender: Menu) {
         let command = sender.selectedItem as ContextMenuCommand;
-        if (command){
+        if (command) {
             command.execute();
         }
     }
@@ -167,6 +179,8 @@ export class TwineContextMenu {
             EstimateItemsCommandNames.InsertColumnRight,
             EstimateItemsCommandNames.HideColumn,
             EstimateItemsCommandNames.RemoveColumn,
+            // EstimateItemsCommandNames.UnhideColumnLeft,
+            // EstimateItemsCommandNames.UnhideColumnRight,
             EstimateItemsCommandNames.SortColumnAZ,
             EstimateItemsCommandNames.SortColumnZA
         ];
