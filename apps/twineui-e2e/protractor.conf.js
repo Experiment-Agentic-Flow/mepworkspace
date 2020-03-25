@@ -8,7 +8,7 @@ let path = require('path');
 exports.config = {
     seleniumAddress: 'http://localhost:4444/wd/hub',
     edgeDriver: "C:/Users/Prajan/Desktop/Edge/mepworkspace/node_modules/protractor/node_modules/webdriver-manager/selenium/MicrosoftWebDriver.exe",
-    getPageTimeout: 220000,
+    getPageTimeout: 230000,
     directConnect: true,
     params: {
         username: '',
