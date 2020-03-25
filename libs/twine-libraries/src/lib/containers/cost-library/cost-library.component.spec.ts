@@ -31,6 +31,17 @@ import { CostVM } from 'apps/twineui/src/app/viewModel/cost';
 import { CostTypeVM } from 'apps/twineui/src/app/viewModel/costtype';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WbsTypeVM } from 'apps/twineui/src/app/viewModel/wbstype';
+import { ChipSelection, FilterChipConfig } from '../../components/costlibraries/chip/ChipComponent';
+import { CostLibrariesFacade, WbsItemsFacade, UnitsFacade, WbsService } from '@hcworkspace/twine-persist';
+import { of } from 'rxjs';
+import { UnitService } from 'libs/twine-persist/src/lib/units/service/units.service';
+import { WbsTypeService } from 'libs/twine-persist/src/lib/wbses/services/wbstype.service';
+import { CostLibraryService } from 'libs/twine-persist/src/lib/costlibraries/services/costlibrary.service';
+import { CosttypeService } from 'libs/twine-persist/src/lib/costtypes/services/costtypes.service';
+import { CostCenterService } from 'libs/twine-persist/src/lib/costcenters/services/costcenter.service';
+import { RowHelper } from '../../utils/row-helper/row-helper';
+import { JsonPatch } from 'libs/twine-persist/src/lib/CrudService';
 
 describe(CostLibraryComponent.name, () => {
   let component: CostLibraryComponent;
@@ -39,6 +50,48 @@ describe(CostLibraryComponent.name, () => {
   const ccpId = "panelCostCenters";
 
   beforeEach(async(() => {
+
+    const costLibrariesServiceStub = <any>{
+      getLibraryForSpreadsheet(id: string) {
+        return of({ items: undefined });
+      },
+      getById(id:string) {
+        return of({items: undefined})
+      },
+      update: (id:string, patch:JsonPatch) => { }
+    };
+
+    const wbsTypeServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      add: (value:any) => { }
+    };
+
+    const costtypeServiceStub = <any>{
+      getAllCostTypes() {
+        return of([]);
+      }
+    };
+
+    const wbsServiceStub = <any>{
+      get() {
+        return of([]);
+      },
+      add: (value:any) => { }
+    };
+
+    const unitsServiceStub = <any>{
+      get() {
+        return of([]);
+      }
+    };
+
+    const costCenterServiceStub = <any>{
+      add: (value:any) => { },
+      delete: (id:string) => { }
+    }
+    
     TestBed.configureTestingModule({
       imports: [RouterTestingModule, MatIconModule, TwineCommonModule, ScrollDispatchModule, HttpClientTestingModule, FormsModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       // Don't declare TwineCommonModule's components here
@@ -48,6 +101,14 @@ describe(CostLibraryComponent.name, () => {
         CostLibrarySettingsComponent
       ],
       providers: [
+        // { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        // { provide: CostLibraryService, useFactory: () => costLibrariesServiceStub },
+        // { provide: WbsTypeService, useFactory: () => wbsTypeServiceStub },
+        // { provide: WbsService, useFactory: () => wbsServiceStub },
+        // { provide: CosttypeService, useFactory: () => costtypeServiceStub },
+        // { provide: UnitService, useFactory: () => unitsServiceStub },
+        // { provide: CostCenterService, useFactory: () => costCenterServiceStub },
+        // { provide: TwinePersistConfigService, useValue: {} }
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
         { provide: TwinePersistConfigService, useValue:
           {
@@ -57,7 +118,7 @@ describe(CostLibraryComponent.name, () => {
           }}
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -67,6 +128,7 @@ describe(CostLibraryComponent.name, () => {
   });
 
   it('should create', () => {
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
     expect(component).toBeTruthy();
   });
 
@@ -97,7 +159,7 @@ describe(CostLibraryComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     helper.mustHaveIds([ccpId, `${ccpId}AddButton`]);
 
-    names.forEach(name =>{
+    names.forEach(name => {
       let elem = helper.getById(`${ccpId}-${name}-text`) as HTMLElement;
       expect(elem.innerText).toBe(name);
     });
@@ -144,7 +206,7 @@ describe(CostLibraryComponent.name, () => {
     let result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
     expect(result).toBeTruthy();
 
-    item.costs["code1"] = {code: "code1", costType: {id: "2"} as CostTypeVM} as CostVM;
+    item.costs["code1"] = { code: "code1", costType: { id: "2" } as CostTypeVM } as CostVM;
     result = CostLibraryComponent.filterByCostCategory(item, "costs", filterColumnValues);
     expect(result).toBeTruthy();
   });
@@ -177,6 +239,248 @@ describe(CostLibraryComponent.name, () => {
     expect(library.itemUsesCostTypeByCode("Labor")).toBeTruthy();
     expect(library.itemUsesCostTypeById("2")).toBeTruthy();
   });
+
+  // it('Should set Breadcrumbs',()=>{
+  //   let lib='';
+  //   component.library.items=[];
+  //   let item:ItemVM;
+  //   item.id='1';
+  //   item.libraryId='L1';
+  //   item.code='Labor';
+  //   component.library.items.push(item);
+
+  //   const library = new LibraryDataVM();
+  //   library.systemCostTypes = [];
+  //   library.items = [];
+
+  //   let ctVm = new CostTypeVM();
+  //   ctVm.id = "1";
+  //   ctVm.code = "Labor";
+  //   library.systemCostTypes.push(ctVm);
+
+  //   ctVm = new CostTypeVM();
+  //   ctVm.id = "2";
+  //   ctVm.code = "Other";
+  //   ctVm.isDeleted = true;
+  //   library.systemCostTypes.push(ctVm);
+
+  //   component.setBreadcrumbs(lib);
+  //   expect(component.cost)
+  // })
+
+  xit('Should Add Item', () => {
+
+    component.library = new LibraryDataVM();
+    component.library.systemCostTypes = [];
+    component.library.items = new Array();
+    component.library.id = "L1";
+
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper, null, null, null);
+    component.addItem();
+    expect(component.library.items.length).toBe(0);
+
+  });
+
+  it('it should return wbs type suggestion on add', () => {
+
+    component.library.systemWbsTypes = new Array<WbsTypeVM>();
+    let wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "wbsType 1";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.systemWbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "2";
+    wbs.name = "wbsType 2";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.systemWbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "3";
+    wbs.name = "wbsType 3";
+    wbs.isJobCostCategory = true;
+    wbs.isOnline = false;
+    component.library.systemWbsTypes.push(wbs);
+
+    component.library.wbsTypes = new Array();
+    wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "wbsType 1";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.wbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "4";
+    wbs.name = "wbsType 2";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.wbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "5";
+    wbs.name = "wbsType 3";
+    wbs.isJobCostCategory = true;
+    wbs.isOnline = false;
+    component.library.wbsTypes.push(wbs);
+
+    let value = "s";
+    let result = new Array<WbsTypeVM>();
+    result = component.getAddWbsTypeSuggestions(value);
+    expect(result.length).toBe(1);
+
+    result = [];
+    value = "xx";
+    result = new Array<WbsTypeVM>();
+    result = component.getAddWbsTypeSuggestions(value);
+    expect(result.length).toBe(1);
+  });
+
+  it('should be able to get cost centers chip details', () => {
+    component.library = new LibraryDataVM();
+    component.library.costCenters = [];
+    component.library.systemCostTypes = [];
+    component.library.items = [];
+    component.library.id = "L1";
+    const names = ["East", "West"];
+    names.forEach(name => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = ccvm.name = name;
+      component.library.costCenters.push(ccvm);
+    });
+
+    let result: CostCenterVM[];
+    result = component.getChipCostCenters();
+    expect(result.length).toBe(2);
+
+  });
+
+  it('should be able to get wbs chip details', () => {
+    component.library = new LibraryDataVM();
+    component.library.wbsTypes = [];
+    component.library.systemCostTypes = [];
+    component.library.items = [];
+    component.library.id = "L1";
+    const names = ["Wbs 1", "Wbs 2"];
+    names.forEach(name => {
+      let ccvm = new WbsTypeVM();
+      ccvm.id = ccvm.name = name;
+      component.library.wbsTypes.push(ccvm);
+    });
+
+    let result: WbsTypeVM[];
+    result = component.getChipWbsTypes();
+    expect(result.length).toBe(2);
+
+  });
+
+  it('Should Add WBS Type', () => {
+    let wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "wbsType 1";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+
+    component.selectedChipWbsTypes = [];
+    component.onWbsTypeAdd(wbs);
+    fixture.detectChanges();
+    expect(component.selectedChipWbsTypes.length).toBe(0);
+  });
+
+  it('Should be able to remove WBS Type', () => {
+    component.library = new LibraryDataVM();
+    component.library.wbsTypes = new Array();
+    let wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "wbsType 1";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.wbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "2";
+    wbs.name = "wbsType 2";
+    wbs.isJobCostCategory = false;
+    wbs.isOnline = true;
+    component.library.wbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "3";
+    wbs.name = "wbsType 3";
+    wbs.isJobCostCategory = true;
+    wbs.isOnline = false;
+    component.library.wbsTypes.push(wbs);
+
+    component.onRemoveWbsType("2");
+    expect(component.library.wbsTypes.length).toBe(2);
+
+  })
+
+  it('Should be able to select WBS Type', () => {
+    let selection: ChipSelection = new ChipSelection;
+    let wbsTypesSelected = ["panelWbsTypes-3", "panelWbsTypes-4"];
+    selection.selected = wbsTypesSelected;
+
+    component.library.systemWbsTypes = new Array<WbsTypeVM>();
+    let wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "panelWbsTypes 1";
+    component.library.systemWbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "2";
+    wbs.name = "panelWbsTypes 2";
+    component.library.systemWbsTypes.push(wbs);
+
+    wbs = new WbsTypeVM();
+    wbs.id = "3";
+    wbs.name = "panelWbsTypes 3";
+    component.library.systemWbsTypes.push(wbs);
+    component.onSelectWbsType(selection);
+    expect(component.selectedChipWbsTypes.length).toBe(1);
+  })
+
+  it('Should be able to format WBS type to string', () => {
+    let wbs = new WbsTypeVM();
+    wbs.id = "1";
+    wbs.name = "panelWbsTypes 1";
+    let result = component.wbsTypeToStringFormatter(wbs);
+    expect(result).toBe(wbs.name);
+  })
+
+  it('On Adding Cost Center', () => {
+    component.library.costCenters = new Array();
+    let selectedChip = new ChipSelection();
+    selectedChip.selected = ["East", "West"];
+    const names = ["North", "West"];
+    names.forEach(name => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = ccvm.name = name;
+      component.library.costCenters.push(ccvm);
+    });
+    component.itemsContainerComponent = new ItemsContainerComponent(new RowHelper(), null, null, null);
+    component.onSelectCostCenter(selectedChip);
+  })
+
+  it('Should be able to Delete Cost Center', () => {
+    component.library.costCenters = [];
+
+    const names = [{ 'id': '1', 'name': "East" }, { 'id': '2', 'name': "West" }];
+    names.forEach(n => {
+      let ccvm = new CostCenterVM();
+      ccvm.id = n.id;
+      ccvm.name = n.name;
+      component.library.costCenters.push(ccvm);
+    });
+
+    component.removeCostCenter('1');
+    fixture.detectChanges();
+    expect(component.library.costCenters.length).toBe(2);
+  });
+
 
   // Auto test will cover filtering w/ user interaction
 });
