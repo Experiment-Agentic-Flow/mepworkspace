@@ -85,6 +85,7 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   selectedPicklist$ = this.picklistFacade.takeoffPicklist$;
   selectedPicklistId = null;
   selectedItem$ = this.picklistFacade.selectedTakeoffItem$;
+  selectedItem = null;
   selectedSize$ = this.picklistFacade.selectedItemSize$;
   isGettingPricing$ = this.picklistFacade.isGettingPricing$;
   isLoadingParts = false;
@@ -303,6 +304,12 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
         }
         if (this.currentTarget !== null && isLoaded && parts.findIndex(x => x.fittingEntryId === this.currentTarget) !== -1) {
           this.picklistFacade.selectTakeoffItem(this.currentTarget);
+        }
+      });
+
+      this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
+        if(result != null) {
+          this.selectedItem = result;
         }
       });
   }
@@ -1082,16 +1089,24 @@ export class TakeoffTicksheetComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   loadPriceBasedOnSize(sizeId: string, rowIndex: number) {
-    this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
-      if(result != null) {
-        if (this.isUKLicense && result.catalog === Catalog.Luckins) {
-          console.log('fetching price for Luckins items..');
-          this.fetchPriceForLuckinsItems(result.fittingEntryId);
-        } else {
-          this.picklistFacade.selectItemSize(sizeId, rowIndex);
-        }
-      }
-    });
+
+    if (this.isUKLicense && this.selectedItem && this.selectedItem.catalog === Catalog.Luckins) {
+      console.log('fetching price for Luckins items..');
+      this.fetchPriceForLuckinsItems(this.selectedItem.fittingEntryId);
+    } else {
+      this.picklistFacade.selectItemSize(sizeId, rowIndex);
+    }
+
+    // this.picklistFacade.selectedTakeoffItem$.pipe(take(1)).subscribe(result => {
+    //   if(result != null) {
+    //     if (this.isUKLicense && result.catalog === Catalog.Luckins) {
+    //       console.log('fetching price for Luckins items..');
+    //       this.fetchPriceForLuckinsItems(result.fittingEntryId);
+    //     } else {
+    //       this.picklistFacade.selectItemSize(sizeId, rowIndex);
+    //     }
+    //   }
+    // });
   }
 
   isManuallyChanged(cell) {
