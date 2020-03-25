@@ -16,6 +16,7 @@ describe('ItemManagerComponent', () => {
   let component: ItemManagerComponent;
   let fixture: ComponentFixture<ItemManagerComponent>;
   let mockFolderInfo: ItemManagerObject;
+  let itemManagerFacade: ItemManagerFacade;
 
   beforeEach(async(() => {
     mockFolderInfo = <ItemManagerObject>{
@@ -89,7 +90,8 @@ describe('ItemManagerComponent', () => {
       childFolders$: of([]),
       currentFolderInfo$: of(mockFolderInfo),
       loadFolder() {},
-      saveFolder() {}
+      saveFolder() {},
+      editFolder() {}
     };
 
     TestBed.configureTestingModule({
@@ -104,6 +106,8 @@ describe('ItemManagerComponent', () => {
       ]
     })
     .compileComponents();
+
+    itemManagerFacade = TestBed.get(ItemManagerFacade);
   }));
 
   beforeEach(() => {
@@ -304,6 +308,151 @@ describe('ItemManagerComponent', () => {
   });
 
 
-  // it('should update element')
+  it('onModalHidden should null the modalParameters.input', () => {
+    component.modalParameters = {
+      input: "NOT NULL"
+    }
+
+    expect(component.modalParameters.input).not.toBeNull();
+    component.onModalHidden({});
+    expect(component.modalParameters.input).toBeNull();
+  });
+
+  it('editButtonClick should call updateElement with result from getActiveElementType()', () => {
+    spyOn(component, 'getActiveElementType').and.returnValue("folder");
+    spyOn(component, 'updateElement');
+
+    component.editButtonClick();
+
+    expect(component.getActiveElementType).toHaveBeenCalled();
+    expect(component.updateElement).toHaveBeenCalledWith("folder");
+  });
+
+  it('deleteButtonClick should set isBenignClick to true', () => {
+    component.isBenignClick = false;
+
+    component.deleteButtonClick();
+    expect(component.isBenignClick).toEqual(true);
+  });
+
+  it('newFolderButtonClick should call createNewElement with "folder"', () => {
+    spyOn(component, 'createNewElement');
+
+    component.newFolderButtonClick();
+    expect(component.createNewElement).toHaveBeenCalledWith("folder");
+  });
+
+  it('newItemListButtonClick should call createNewElement with "itemList"', () => {
+    spyOn(component, 'createNewElement');
+
+    component.newItemListButtonClick();
+    expect(component.createNewElement).toHaveBeenCalledWith("itemList");
+  });
+
+  describe('upsert', () => {
+    it('isEdit false with type "folder" should create a new object and call facade saveFolder', () => {
+      spyOn(itemManagerFacade, 'saveFolder');
+      spyOn(itemManagerFacade, 'editFolder');
+
+      component.upsert("folder", "newFolder");
+
+      expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
+      expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
+    });
+
+    it('isEdit false with type "itemList" should create a new object and call facade saveFolder', () => {
+      spyOn(itemManagerFacade, 'saveFolder');
+      spyOn(itemManagerFacade, 'editFolder');
+
+      component.upsert("itemList", "newFolder");
+
+      expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
+      expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
+    });
+
+    it('isEdit true with type "folder" should and call facade editFolder', () => {
+      spyOn(itemManagerFacade, 'saveFolder');
+      spyOn(itemManagerFacade, 'editFolder');
+
+      component.upsert("folder", "newFolderName", true);
+
+      expect(itemManagerFacade.editFolder).toHaveBeenCalled();
+      expect(itemManagerFacade.saveFolder).not.toHaveBeenCalled();
+    });
+
+    it('isEdit true with type "itemList" should call facade editFolder', () => {
+      spyOn(itemManagerFacade, 'saveFolder');
+      spyOn(itemManagerFacade, 'editFolder');
+
+      component.upsert("itemList", "newFolderName", true);
+
+      expect(itemManagerFacade.editFolder).toHaveBeenCalled();
+      expect(itemManagerFacade.saveFolder).not.toHaveBeenCalled();
+    });
+
+    it('isEdit false with type "folder" should create a new object and call facade saveFolder', () => {
+      spyOn(itemManagerFacade, 'saveFolder');
+      spyOn(itemManagerFacade, 'editFolder');
+
+      component.upsert("folder", "newFolder");
+
+      expect(itemManagerFacade.saveFolder).toHaveBeenCalled();
+      expect(itemManagerFacade.editFolder).not.toHaveBeenCalled();
+    });
+
+    it('isEdit true with activeElement should call editFolder with the activeElement as id', () => {
+      spyOn(itemManagerFacade, 'editFolder');
+      component.activeElement = "activeId";
+      component.childFolders = [ // setting up child "folder" (mocks) 
+        {
+          id: 'activeId', 
+          name: "oldFolderName",
+          sortOrder: 1,
+          parentId: null,
+          isItemList: false,
+          partList: [],
+          parentFolders: [],
+          childFolders: []
+        },
+        {
+          id: 'notActiveId', 
+          name: "otherFolder",
+          sortOrder: 2,
+          parentId: null,
+          isItemList: false,
+          partList: [],
+          parentFolders: [],
+          childFolders: []
+        }
+      ]
+
+      component.upsert("folder", "newFolderName", true);
+
+      expect(itemManagerFacade.editFolder).toHaveBeenCalledWith(jasmine.objectContaining( { id: 'activeId', name: "newFolderName"}));
+    });
+
+  });
+
+  it('submitButtonIsEnabled should return false if null or only empty/whitespace', () => {
+    var test1 = component.submitButtonIsEnabled(null);
+    var test2 = component.submitButtonIsEnabled("");
+    var test3 = component.submitButtonIsEnabled("            ");
+
+    expect(test1).toEqual(false);
+    expect(test2).toEqual(false);
+    expect(test3).toEqual(false);
+  });
+
+  it('submitButtonIsEnabled should return true if input is not null or only empty/whitespace', () => {
+    var test1 = component.submitButtonIsEnabled("null");
+    var test2 = component.submitButtonIsEnabled("____");
+    var test3 = component.submitButtonIsEnabled(" name trim front");
+    var test4 = component.submitButtonIsEnabled("name trim end     ");
+
+    expect(test1).toEqual(true);
+    expect(test2).toEqual(true);
+    expect(test3).toEqual(true);
+    expect(test4).toEqual(true);
+  });
 
 });
