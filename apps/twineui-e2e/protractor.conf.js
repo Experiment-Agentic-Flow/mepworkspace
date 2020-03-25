@@ -117,7 +117,7 @@ exports.config = {
         // './src/**/specs/spec15-item-duplicate-validations-test.e2e-spec.ts',
 
         // './src/**/specs/addEstimateItemDialog/spec1-add-estimate-item-dialog-default-setup-test.e2e-spec.ts',
-        './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
+        // './src/**/specs/addEstimateItemDialog/spec2-cl-and-wbs-dropdown-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec3-left-pane-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec4-select-CL-item-add-estimate-item-dialog-test.e2e-spec.ts',
         // './src/**/specs/addEstimateItemDialog/spec5-cl-items-contiguous-selection-deselection-add-item-dialog-test.e2e-spec.ts',
