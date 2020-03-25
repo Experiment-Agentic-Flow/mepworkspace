@@ -96,6 +96,7 @@ export const stringLocalisationData = {
   },
   "estimateValidationMessages": {
     "estimateName": "Estimate name is required",
-    "estimateID": "Estimate ID is required"
+    "estimateID": "Estimate ID is required",
+    "jobName": "Job name is required"
   }
 }
