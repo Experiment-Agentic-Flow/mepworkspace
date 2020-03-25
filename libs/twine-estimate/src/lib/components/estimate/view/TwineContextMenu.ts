@@ -81,7 +81,7 @@ export interface ITwineNomenItem {
 }
 
 export class TwineContextMenu {
-    private menuItems: Array<ContextMenuCommand>;
+    menuItems: Array<ContextMenuCommand>;
     private hittest: HitTestInfo;
     private menu: Menu;
     public gridWrapper: FlexGridUpdatableWrapper;

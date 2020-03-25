@@ -41,7 +41,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
-  private commandExecuter: EstimateItemsExecuter;
+  commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   currentSort: any = {};
 
@@ -132,11 +132,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
     if (this._commandRouter) {
       this._commandRouter.addCommandExecuter(this.commandExecuter)
     }
-    this.menuItems = this.getMenuItems();
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
   ///////////////////////////////// Context menu////////////////////////////////////////////
-  private menu: TwineContextMenu;
+  menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
@@ -222,7 +224,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateColumns[index].allowSorting = (!this.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
   }
 
-  private _gridWrapper: FlexGridUpdatableWrapper;
+  _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
@@ -535,7 +537,7 @@ class EstimateItemColumnFooterValue {
   constructor(public text: string, public style?: object) { }
 }
 
-enum Views {
+export enum Views {
   TakeOffView = 1,
   AllDetailsView = 2
 }
