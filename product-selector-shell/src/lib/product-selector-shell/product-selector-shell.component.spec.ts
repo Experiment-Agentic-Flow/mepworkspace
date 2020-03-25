@@ -26,7 +26,7 @@ import {
 } from '../+state/ps-shell.reducer';
 import { stringEmpty } from '@contentselectorworkspacenew/ps/util';
 import * as fromPSShellAction from './../+state/ps-shell.actions';
-import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
+// import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
 
 const mockedState = {
   Error: {
@@ -90,7 +90,7 @@ describe('ProductSelectorShellComponent', () => {
       ],
       providers: [
         ErrorHandlerService,
-        AptrinsicService,
+        // AptrinsicService,
         { provide: ErrorHandler, useClass: ErrorHandlerService },
         {
           provide: 'msdsApiUrl',
