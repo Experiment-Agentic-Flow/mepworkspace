@@ -10,6 +10,9 @@ import { LibraryDataVM } from "apps/twineui/src/app/viewModel/librarydata";
 import { CostLibrarySettingsComponent } from "./cost-library-settings.component"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
+import { BsSimpleModalComponent } from "../../../common/modals/bs-simple-modal.component"
+import { CostCenterVM } from 'apps/twineui/src/app/viewModel/costcenter';
 
 describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;
@@ -61,4 +64,47 @@ describe(CostLibrarySettingsComponent.name, () => {
     expect(component.validateNameBlur()).toBeTruthy();
     expect(component.name.value).toBe("Sample");
   });
+
+  it("On Changing Name",()=>{
+    component.name.value = "Sample edited";
+    component.changeName();
+    expect(component.name.value).toBe("Sample edited");
+
+  });
+
+  it('On Edit',()=>{
+
+    let event = { keyCode: Key.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+
+    component.onKeyUpEdit(event);
+    expect(component.name.focused).toBeTruthy();
+  });
+
+  it('Should be able to toggle online',()=>{
+
+    let isOnline=component.library.isOnline;
+    let event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+    const spy = spyOn(component.libraryUpdated, 'emit');
+    component.onKeyUpOnline(event);
+    fixture.detectChanges();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('Should be able to enable Pricing',()=>{
+    let event = { keyCode: Key.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
+
+    component.library=new LibraryDataVM();
+    component.library.costCenters=new Array<CostCenterVM>();
+    for (let i = 1; i < 4; i++) {
+      let cc= new CostCenterVM();
+      cc.id = '' + i;
+      cc.name = "CostCenter" + 'i';
+      cc.libraryId = "L" + "i";
+      cc.order=i;
+      component.library.costCenters.push(cc);
+    };
+    component.simpleModal=new BsSimpleModalComponent();
+    component.onKeyUpPricing(event);
+    expect(component.simpleModal.show).toBeTruthy();
+  })
 });

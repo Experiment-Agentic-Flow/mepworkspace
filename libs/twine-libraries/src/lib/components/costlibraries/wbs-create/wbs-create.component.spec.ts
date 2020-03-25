@@ -17,6 +17,7 @@ import { SystemwbsesFacade } from '@hcworkspace/twine-persist';
 import { WbsHierarchyDto } from 'apps/twineui/src/app/dto/wbshierarchy';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Key } from '@grapecity/wijmo';
 
 describe('WbsCreateComponent', () => {
   let component: WbsCreateComponent;
@@ -36,9 +37,9 @@ describe('WbsCreateComponent', () => {
         return of([]);
       },
 
-      loadAllSystemWbses() {},
+      loadAllSystemWbses() { },
 
-      createWbs(wbs:any) { return of([]);},
+      createWbs(wbs: any) { return of([]); },
 
       get error$() {
         return of([]);
@@ -57,7 +58,7 @@ describe('WbsCreateComponent', () => {
         ErrorMessagesComponent
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }]
     }).compileComponents();
   }));
@@ -201,15 +202,18 @@ describe('WbsCreateComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should add hierarchyLevel onKey', () => {
-    component.onKeyHierarchyAdd({ keyCode: Key.Space } as KeyboardEvent);
-    fixture.detectChanges();
-  });
-
+  */
   it('should remove hierarchyLevel onKey', () => {
     component.onKeyHierarchyRemove({ keyCode: Key.Space } as KeyboardEvent);
     fixture.detectChanges();
-  });*/
+    expect(component.hierarchyRemove).toBeTruthy();
+  });
+
+  it('should add hierarchyLevel onKey', () => {
+    component.onKeyHierarchyAdd({ keyCode: Key.Space } as KeyboardEvent);
+    fixture.detectChanges();
+    expect(component.hierarchyAdd).toBeTruthy();
+  });
 
   it('should validate spinner ', () => {
     component.numberOfLevelsLogic.integerValue == component.consts.maxLengths.numberOfHierarchyLevels;
@@ -239,46 +243,46 @@ it("should be focused out", () => {
   expect(component.name.errorCode).toBeTruthy();
 });
 */
-/* TODO: Add expect to cases like this
-  it('should validate hierarchy level blur', () => {
-    component.hierarchyAdd();
-    component.hierarchyLevels[0].name.setInitialValue('Level 1');
+  /* TODO: Add expect to cases like this
+    it('should validate hierarchy level blur', () => {
+      component.hierarchyAdd();
+      component.hierarchyLevels[0].name.setInitialValue('Level 1');
+  
+      component.hierarchyAdd();
+      component.hierarchyLevels[1].name.setInitialValue('Level 2');
+  
+      component.hierarchyAdd();
+      component.hierarchyLevels[2].name.setInitialValue('Level 3');
+  
+      component.hierarchyLevels[0].name.setInitialValue('Level 2');
+      component.hierarchyLevels[0].name.validateBlur();
+  
+      component.hierarchyLevels[1].name.validateBlur();
+  
+      component.hierarchyLevels[1].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
+      component.hierarchyLevels[2].name.validateBlur();
+    });
+  
+    it('should create WBS', () => {
+      component.name.setInitialValue('qwerty');
+  
+      component.hierarchyLevels[0].name.setInitialValue('Level 1');
+      component.hierarchyLevels[0].name.dirty = true;
+      component.hierarchyLevels = []
+      component.createWbs();
+    });*/
 
-    component.hierarchyAdd();
-    component.hierarchyLevels[1].name.setInitialValue('Level 2');
-
-    component.hierarchyAdd();
-    component.hierarchyLevels[2].name.setInitialValue('Level 3');
-
-    component.hierarchyLevels[0].name.setInitialValue('Level 2');
-    component.hierarchyLevels[0].name.validateBlur();
-
-    component.hierarchyLevels[1].name.validateBlur();
-
-    component.hierarchyLevels[1].name.errorCode = 'wbsHierarchyLevelAlreadyExists';
-    component.hierarchyLevels[2].name.validateBlur();
-  });
-
-  it('should create WBS', () => {
-    component.name.setInitialValue('qwerty');
-
-    component.hierarchyLevels[0].name.setInitialValue('Level 1');
-    component.hierarchyLevels[0].name.dirty = true;
-    component.hierarchyLevels = []
-    component.createWbs();
-  });*/
-
-  it('should focus out hierarchy Level', ()=> {
+  it('should focus out hierarchy Level', () => {
     component.hierarchyAdd();
     component.hierarchyLevels[0].name.setInitialValue('');
     component.hierarchyLevels[0].name.validateBlur();
-    component.hierarchyLevelFocusOut( component.hierarchyLevels[0]);
+    component.hierarchyLevelFocusOut(component.hierarchyLevels[0]);
     fixture.detectChanges();
     expect(component.validateHierarchyLevel).toBeTruthy();
   })
 
   it('should do hierarchy add', () => {
-    component.spinnerFocusOutCalled =true;
+    component.spinnerFocusOutCalled = true;
     let previous = component.hierarchyLevels.length.toString();
     component.numberOfLevelsLogic.value = previous;
     component.spinnerFocusOutCalled = false;
@@ -287,7 +291,7 @@ it("should be focused out", () => {
     expect(component.hierarchyAdd).toBeTruthy();
   })
 
-  it('should set creating single', ()=> {
+  it('should set creating single', () => {
     component.createHierarchyOfWbsTypes = false;
     component.numberOfLevelsLogic.setValueDirect(1);
     component.hierarchyLevels.length > 1;
@@ -297,14 +301,20 @@ it("should be focused out", () => {
     expect(component.setCreatingSingle).toBeTruthy();
   })
 
-  it('should find duplicate Wbs Name',()=> {
-   component.name.value = 'wbs';
-   component.createWbs();
+  it('Should set creating Hierarchy', () => {
+    component.createHierarchyOfWbsTypes = false;
+    component.setCreatingHierarchy();
+    expect(component.createHierarchyOfWbsTypes).toBeTruthy();
+  })
 
-   component.name.value = 'wbs';
-   component.name.validateBlur();
-   fixture.detectChanges();
-   expect(component.name.errorCode).toBeFalsy();
-   //expect(component.name.errorCode).toBe('wbsAlreadyExists');
+  it('should find duplicate Wbs Name', () => {
+    component.name.value = 'wbs';
+    component.createWbs();
+
+    component.name.value = 'wbs';
+    component.name.validateBlur();
+    fixture.detectChanges();
+    expect(component.name.errorCode).toBeFalsy();
+    //expect(component.name.errorCode).toBe('wbsAlreadyExists');
   })
 });
