@@ -15,6 +15,7 @@ import {
   GainsightAccount,
   GainsightUser
 } from '@contentselectorworkspacenew/shared/gainsight';
+import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 
 @Component({
   selector: 'app-element-selector-shell',
@@ -89,7 +90,7 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Loads edit component
    */
-  loadEditComponent() {
+  private loadEditComponent() {
     if (UserConfig.TrimbleIdForEdit) {
       this.storeEditComponent.dispatch(
         fromESShellAction.loadToBeEditedComponent({
@@ -106,7 +107,7 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Sets trimble id
    */
-  setTrimbleId() {
+  private setTrimbleId() {
     this.storeTrimbleId
       .pipe(select(fromESState.getTrimbleId))
       .subscribe(data => {
@@ -122,7 +123,7 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Sets number of property columns
    */
-  setNumberOfPropertyColumns() {
+  private setNumberOfPropertyColumns() {
     this.storeSelProps
       .pipe(select(fromESState.getSelectablePropertiesList))
       .subscribe(data => {
@@ -136,21 +137,26 @@ export class ElementSelectorShellComponent implements OnInit {
   /**
    * Sets error
    */
-  setError() {
+  private setError() {
     this.storeError.pipe(select(fromESState.getError)).subscribe(error => {
-      // if an error occurs, the selector will emit the error, which will be handled by error handling service
-      this.currentError = error ? JSON.stringify(error) : null;
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId,
-        error_code: this.currentError
-      });
-      const boundObjectSetErrorMethod = 'setErrorCode';
-      if (window[this.boundObjectName]) {
-        window[this.boundObjectName][boundObjectSetErrorMethod](
-          this.currentError
-        );
-      }
       this.handlerService.handleError(error);
+      if (!error || !error.status) {
+        return;
+      }
+      if (error.status === UNAUTHORIZED || error.status === FORBIDDEN) {
+        // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+        this.currentError = JSON.stringify(error);
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.foundTrimbleId,
+          error_code: this.currentError
+        });
+        const boundObjectSetErrorMethod = 'setErrorCode';
+        if (window[this.boundObjectName]) {
+          window[this.boundObjectName][boundObjectSetErrorMethod](
+            this.currentError
+          );
+        }
+      }
     });
 
     this.storeError.pipe(select(fromESState.getWarning)).subscribe(warning => {
