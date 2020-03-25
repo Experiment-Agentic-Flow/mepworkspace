@@ -403,9 +403,9 @@ describe('ItemManagerComponent', () => {
     it('isEdit true with activeElement should call editFolder with the activeElement as id', () => {
       spyOn(itemManagerFacade, 'editFolder');
       component.activeElement = "activeId";
-      component.childFolders = [ // setting up child "folder" (mocks) 
+      component.childFolders = [ // setting up child "folder" (mocks)
         {
-          id: 'activeId', 
+          id: 'activeId',
           name: "oldFolderName",
           sortOrder: 1,
           parentId: null,
@@ -415,7 +415,7 @@ describe('ItemManagerComponent', () => {
           childFolders: []
         },
         {
-          id: 'notActiveId', 
+          id: 'notActiveId',
           name: "otherFolder",
           sortOrder: 2,
           parentId: null,
