@@ -81,4 +81,17 @@ describe('RestLicenseService', () => {
     expect(restService.buildQuery).toHaveBeenCalledTimes(2);
   });
 
+  describe('requestTrial', () => {
+    it('should create trial by calling license service with the trial sku', () => {
+      const restService: RestLicenseService = TestBed.get(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+
+      restService.requestTrial().subscribe();
+
+      const testRequest = httpTestingController.expectOne(configStub.licenseURIv2 + '/license/createtrial');
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(configStub.licenseURIv2 + '/license/createtrial');
+      expect(testRequest.request.body).toEqual({trialSku: configStub.trialproductSKUs[0]});
+    });
+  });
 });
