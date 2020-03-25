@@ -13,16 +13,16 @@ const itemsPage = new ItemsPage();
 
 export class CreateNewLibraryUtil {
 
-  public async createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing(wbsName: string = WBSGlobals.wbsName): Promise<void> {
+  public async createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing(wbsName: string = WBSGlobals.wbsName): Promise<void> {
 
     await costLibraryCardsPage.costLibraryCards.count().then(async (cardsCount) => {
-      if (cardsCount <= 0) {
-        for (let i = cardsCount; i < 1; i++) {
+      if (cardsCount <= 1) {
+        for (let i = cardsCount; i < 2; i++) {
           await costLibraryCardsPage.clickAddCostLibraryButton();
           await costLibraryCreationPage.getCostLibraryName();
           await costLibraryCreationPage.selectDeselectDesiredWBSChip(wbsName);
           await costLibraryCreationPage.enableDisableMultiDimensionalPricing();
-          await costLibraryCreationPage.addNewCC("DDDD");
+          await costLibraryCreationPage.addNewCC();
           await costLibraryCreationPage.clickCostLibraryCreateButton();
           await itemsPage.clickBreadCrumb();
           await costLibraryCardsPage.clickEnableDisableLibrarySharing(0);

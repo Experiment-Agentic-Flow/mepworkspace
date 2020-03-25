@@ -15,7 +15,7 @@ describe("Cost library tile - CL Confirm Delete modal validations", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
   });
 
   afterAll(async () => {

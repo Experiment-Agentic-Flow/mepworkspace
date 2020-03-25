@@ -287,11 +287,17 @@ export class CostLibraryCardsPage {
   public async getListOfOnlineLibraries(): Promise<string[]> {
     await this.onlineCostLibraries.each(async (onlineLibrary) => {
       await onlineLibrary.getText().then(async (text) => {
-        await CLCardsGlobals.onlineLibraries.push(text.toLocaleUpperCase());
+        await CLCardsGlobals.onlineLibraries.push(text);
       });
     });
-    await CLCardsGlobals.onlineLibraries.push(CLCreationGlobals.costCenterTextInputBar.toLocaleUpperCase());
     await CLCardsGlobals.onlineLibraries.sort();
+    if (CLCreationGlobals.costCenterTextInputBar !== undefined) {
+      for (let i = 0; i <= CLCardsGlobals.onlineLibraries.length; i++) {
+        if (CLCardsGlobals.onlineLibraries[i] === CLCreationGlobals.costLibraryName) {
+          await CLCardsGlobals.onlineLibraries.splice(i + 1, 0, CLCreationGlobals.costCenterTextInputBar);
+        }
+      }
+    }
     return await CLCardsGlobals.onlineLibraries;
-  }
+  };
 }
