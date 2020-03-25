@@ -23,7 +23,7 @@ describe("Cannot take WBS System-Level Table offline", async () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithAUserDefinedWBSCostCenterAndEnableLibrarySharing();
     await systemLevelTablePage.expandWBS();
     await systemLevelTablePage.clickEnableDisableWBSTableSharing(2);
   });
