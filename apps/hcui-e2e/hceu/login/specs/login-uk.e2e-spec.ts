@@ -15,8 +15,11 @@ import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondar
 import { searchData } from "../../../test-data/search-data/search-data";
 import { stringLocalisationData } from "../../../test-data/localisation/string-localisation-data";
 import { RegionPage } from '../../region-selection/pages/region.page';
+import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
+import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
+import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
 
-describe('Verify UK Login Create Estimate,Systems and Search', () => {
+describe('Verify UK Login Create Estimate,Systems and Search,Direct Labour,Contract Management Link', () => {
   const estimatesPage = new EstimatesPage();
   const estimateName = generateUniqueName('UK login e2e');
   const drawingsPage = new DrawingsPage();
@@ -27,6 +30,9 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
   const honeycombIndexPage = new HoneycombIndexPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
+  const takeoffPage = new TakeoffPage();
+  const closeoutPage = new CloseoutPage();
+  const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
   
   beforeAll(async (done) => {
     await login();
@@ -59,37 +65,59 @@ describe('Verify UK Login Create Estimate,Systems and Search', () => {
     await searchPage.cancelButton.click();
   }); 
 
-  it('Test05 Ensure Contract Management Link is available for UK user', async () => {
+  it('Test05 Ensure burden,fringe and total column not displayed in direct labour screen - Average Crew Rate', async () => {
+    await takeoffPage.navigateToCloseoutPage();
+    await closeoutPage.clickDirectLaborStartButton();
+    expect(await closeoutDirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isFringeColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isTotalColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutDirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(0);
+  }); 
+
+  it('Test06 Ensure burden,fringe and total column not displayed in direct labour screen - Calculated Crew Rate', async () => {
+    await closeoutDirectLabourPage.clickRateTableDropdown();
+    await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
+    expect(await closeoutDirectLabourPage.isBurdenColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isFringeColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isTotalColumnTitleDisplayed()).toBe(false);
+    expect(await closeoutDirectLabourPage.isBurdenColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutDirectLabourPage.isFringeColumnTextboxesDisplayed()).toBe(0);
+    expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(0);
+  }); 
+
+  it('Test07 Ensure Contract Management Link is available for UK user', async () => {
     await honeycombIndexPage.clickUserSettingsButton();
     expect(await userSettingsPage.isContractManagementDisplayed()).toBe(true);
   });
 
-  it('Test06 Ensure TruEst Logo and browser title are removed in EULA page', async () => {
+  it('Test08 Ensure TruEst Logo and browser title are removed in EULA page', async () => {
     await navigateToEULAPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
   });
 
-  it('Test07 Ensure TruEst Logo and browser title are removed in Customer page', async () => {
+  it('Test09 Ensure TruEst Logo and browser title are removed in Customer page', async () => {
     await navigateToCustomerPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
   });
 
-  it('Test08 Ensure TruEst Logo and browser title are removed in Region page', async () => {
+  it('Test10 Ensure TruEst Logo and browser title are removed in Region page', async () => {
     await navigateToRegionPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(false);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("Trimble");
     expect(await regionPage.getRegionDescriptionTextMessage()).toEqual(stringLocalisationData.region.description);
   });
 
-  it('Test09 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {
+  it('Test11 Ensure TruEst Logo and browser title are not removed in Estimates page', async () => {
     await navigateToEstimatesPage();
     expect(await secondaryNavigationPage.isTruEstLogoDisplayed()).toBe(true);
     expect(await secondaryNavigationPage.getBrowserTitle()).toEqual("TruEst");
   });
 
-  it('Test10 Ensure Contract Management Link takes us to respective URL', async () => {
+  it('Test12 Ensure Contract Management Link takes us to respective URL', async () => {
     await honeycombIndexPage.clickUserSettingsButton();
     await userSettingsPage.clickContractManagementLink();
     expect(await userSettingsPage.verifyContractManagementLink()).toBe(true);

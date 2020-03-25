@@ -19,12 +19,12 @@ describe("Cost Library name field - Default validations", () => {
     await costLibraryCreationPage.clickEscButton();
   });
 
-  it("Test01 - By default, Cost Library name field should have the cursor focus", async () => {
+  it("Test01 - By default, cost library name field should have the cursor focus", async () => {
     browser.sleep(2000)
     expect(await costLibraryCreationPage.isNameFieldBorderBottomBlue()).toBe(true);
   });
 
-  it("Test02 - By default, Cost Library should have a name", async () => {
+  it("Test02 - By default, cost library name field should have a name ", async () => {
     expect(await costLibraryCreationPage.getCostLibraryName()).toContain(jsonCLCreationData.expectedText.defaultCLName);
   });
 

@@ -68,7 +68,7 @@
                 (keydown)="onKeyupSelectedItems($event, item, i)" (keypress)="onKeypressPreventDefault($event)">
               </hcworkspace-estimate-cl-item-row>
             </div>
-            <div *ngIf="selectedCostLibraryItems?.length <= 0" id="no-cl-items-selected" class="card h-100 mw-100">
+            <div *ngIf="selectedCostLibraryItems?.length = 0" id="no-cl-items-selected" class="card h-100 mw-100">
               <div class="row h-100" style="margin: 75px; align-items: center;">
                 <div class="col-auto" id="no-items-selected-icon">
                   <mat-icon svgIcon="common:emptystateitem" style="margin-right: 5px; width: 120px; height: 100px"
