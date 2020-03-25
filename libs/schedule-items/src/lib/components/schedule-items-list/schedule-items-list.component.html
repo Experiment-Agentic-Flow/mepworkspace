@@ -86,7 +86,7 @@
 
       <!-- Cell Templates -->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex"
-        [attr.data-test-field]="cell.column.dataField" [mepBusy]="rowSavingCount > 0" mepBusySize="small">
+        [attr.data-test-field]="cell.column.dataField">
         {{cell.text}}
       </div>
     </dx-data-grid>

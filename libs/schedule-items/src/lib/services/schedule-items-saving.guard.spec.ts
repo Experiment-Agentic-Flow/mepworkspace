@@ -1,45 +1,40 @@
-import { TestBed, inject } from '@angular/core/testing';
-import { Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.facade';
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ScheduleItemsSavingGuard } from './schedule-items-saving.guard';
+import { ScheduleItemsFacade } from '../+state/schedule-items/schedule-items.facade';
 
 describe('ScheduleItemsSavingGuard', () => {
   let guard: ScheduleItemsSavingGuard;
 
-  class RouterStub {
-    parseUrl(url: string) : Observable<UrlTree> {
-      return of(new UrlTree());
-    }
-  }
-
-  const scheduleItemsFacade = <any> {
-    loadUnassignedScheduleItems() { },
-    get unassignedScheduleItems$() {return;},
-    get unassignedScheduleItemsLoaded$() {return;}
+  const scheduleItemsFacade = <any>{
+    get anyPendingOptimisticUpdates$() { return of(); },
   }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ScheduleItemsSavingGuard,
-        {provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade},
-        {provide: Router, useClass: RouterStub }
-      ]
+      providers: [
+        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacade }
+      ],
     });
+
     guard = TestBed.get(ScheduleItemsSavingGuard);
   });
 
-  it('should inject the guard', inject([ScheduleItemsSavingGuard], (guard: ScheduleItemsSavingGuard) => {
-    expect(guard).toBeTruthy();
-  }));
+  it('should activate if there are no optimistic updates pending', async () => {
+    const testFacade = TestBed.get(ScheduleItemsFacade);
+    spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(false));
 
-  // the guard can activate (route can proceed normally)
-  it('should activate', async () => {
-    //!!! TODO
+    const emissions = [];
+    guard.canActivate().subscribe(v => emissions.push(v));
+    expect(emissions[0]).toEqual(true);
   });
 
-  // the route cannot proceed normally
-  it('should not activate', async () => {
-    //!!! TODO
+  it('should not activate if there are any optimistic updates pending', async () => {
+    const testFacade = TestBed.get(ScheduleItemsFacade);
+    spyOnProperty(testFacade, 'anyPendingOptimisticUpdates$').and.returnValue(of(true));
+
+    const emissions = [];
+    guard.canActivate().subscribe(v => emissions.push(v));
+    expect(emissions[0]).toEqual(false);
   });
 });

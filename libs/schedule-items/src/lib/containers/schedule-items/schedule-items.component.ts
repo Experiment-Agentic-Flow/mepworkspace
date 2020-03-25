@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.facade';
 import { map } from 'rxjs/operators';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ScheduleItemsNavigationService } from '../../application-services/schedule-items-navigation.service';
 import { Router } from '@angular/router';
 
@@ -16,7 +16,7 @@ export class ScheduleItemsComponent {
 
   showExportOption$: Observable<boolean>;
   nextLocation$: Observable<string[]>;
-  disableNextBtn$: BehaviorSubject<boolean>;
+  disableNextBtn$: Observable<boolean>;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, navService: ScheduleItemsNavigationService, public router: Router) {
     this.nextLocation$ = navService.menuEstimateSetupItems$.pipe(
@@ -27,14 +27,10 @@ export class ScheduleItemsComponent {
       map(si => si.length > 0)
     );
 
-    this.disableNextBtn$ = new BehaviorSubject(false);
+    this.disableNextBtn$ = this.scheduleItemsFacade.anyPendingOptimisticUpdates$;
   }
 
   exportToExcel() {
     this.scheduleItemsListComponent.exportToExcel();
-  }
-
-  private setupLinks(enable: boolean) {
-    this.disableNextBtn$.next(!enable);
   }
 }
