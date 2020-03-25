@@ -25,8 +25,8 @@
   },
   "logInNeeded": {
     "title": "Log in needed",
-    "message": "There seems to be an authorization problem. Please",
-    "linkMessage": "log in"
+    "message": "There seems to be an authorization problem. Please reopen the window.",
+    "linkMessage": " "
   },
   "noData": {
     "title": "No Data",
