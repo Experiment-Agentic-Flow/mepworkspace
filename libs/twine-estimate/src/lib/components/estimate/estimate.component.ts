@@ -448,8 +448,8 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
     }
-    else if(item.name === EstimateItemsCommandNames.HideColumn){
-      return (this.estimateColumns.length > 1);
+    else if(item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn){
+      return (this.estimateColumns.filter(column=> !column.hidden).length > 2);
     }
 
     return true;
