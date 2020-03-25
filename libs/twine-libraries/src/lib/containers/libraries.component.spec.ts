@@ -57,7 +57,7 @@ describe(LibrariesComponent.name, () => {
   });
 
 //comment for checkin
-  xit('should create', () => {
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 });
