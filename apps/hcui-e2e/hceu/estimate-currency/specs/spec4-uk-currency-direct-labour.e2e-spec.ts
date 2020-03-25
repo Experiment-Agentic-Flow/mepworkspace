@@ -30,15 +30,11 @@ describe('Verify UK currency in direct labour screen', () => {
     expect(await closeoutDirectLabourPage.getAverageOrCalculatedCrewRateCostHeader()).toContain('Cost (£)');
   });
 
-  it('Test 03 Ensure calculated crew rate total header displayed with UK currency symbol', async()=>{
-    expect(await closeoutDirectLabourPage.getCalculatedCrewRateTotalHeader()).toContain('Total (£)');
-  });
-
-  it('Test 04 Ensure total labour cost displayed in UK currency', async()=>{
+  it('Test 03 Ensure total labour cost displayed in UK currency', async()=>{
     expect(await closeoutDirectLabourPage.returnTotalLaborCost()).toContain('£0.00');
   });
 
-  it('Test 05 Ensure estimate total displayed in UK currency', async()=>{
+  it('Test 04 Ensure estimate total displayed in UK currency', async()=>{
     expect(await closeoutDirectLabourPage.getProjectTotal()).toContain('£0.00');
   });
 
