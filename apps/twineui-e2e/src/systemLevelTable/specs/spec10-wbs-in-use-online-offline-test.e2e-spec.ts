@@ -26,7 +26,7 @@ describe("WBS in use online/offline validations", () => {
   });
 
   beforeEach(async () => {
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
   });
 
   afterEach(async () => {

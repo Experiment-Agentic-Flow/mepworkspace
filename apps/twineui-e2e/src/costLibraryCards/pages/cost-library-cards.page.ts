@@ -4,6 +4,8 @@ import { waitForTextToBePresentInElement } from "../../common/utils/browser-wait
 import { CLCardsGlobals } from "../../globals/cost-library-cards-global";
 import { ItemsPage } from "../../itemsPage/pages/items-page.page";
 import { CostLibraryCreationPage } from "../../costLibraryCreationWizard/pages/cost-library-creation.page";
+import { async } from "q";
+import { CLCreationGlobals } from "../../globals/cost-library-creation-global";
 
 const costLibraryCreationPage = new CostLibraryCreationPage();
 const itemsPage = new ItemsPage();
@@ -288,6 +290,7 @@ export class CostLibraryCardsPage {
         await CLCardsGlobals.onlineLibraries.push(text.toLocaleUpperCase());
       });
     });
+    await CLCardsGlobals.onlineLibraries.push(CLCreationGlobals.costCenterTextInputBar.toLocaleUpperCase());
     await CLCardsGlobals.onlineLibraries.sort();
     return await CLCardsGlobals.onlineLibraries;
   }

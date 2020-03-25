@@ -16,14 +16,14 @@ describe("Cost library tile - Newly created CL State Validation", () => {
   beforeAll(async () => {
     await loginIfUserIsNotAlreadyLoggedIn();
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);
   });
 
   afterEach(async () => {
     await costLibraryCardsPage.clickCancelButtonConfirmDeleteCLModal();
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
     await browser.sleep(2000);
     await costLibraryCardsPage.clickCLMoreButton(0);
     await costLibraryCardsPage.clickCLMoreDeleteOption(0);

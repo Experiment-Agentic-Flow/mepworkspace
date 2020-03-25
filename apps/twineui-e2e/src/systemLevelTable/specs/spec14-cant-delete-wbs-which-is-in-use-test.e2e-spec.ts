@@ -23,7 +23,7 @@ describe("Cannot delete WBS which is in use", () => {
   });
 
   beforeEach(async () => {
-    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
+    await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndCostCenterAndEnableLibrarySharing();
   });
 
   afterEach(async () => {
