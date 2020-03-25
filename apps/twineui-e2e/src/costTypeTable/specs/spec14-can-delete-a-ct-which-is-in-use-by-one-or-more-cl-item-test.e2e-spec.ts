@@ -24,7 +24,7 @@ describe("Can delete a cost type which is in use by one or more CL items", () =>
     await systemLevelTablePage.collapseCostTypes();
   });
 
-  it("Test01 - Verify that cost category can be deleted even if it's in use by one or more CL items", async () => {
+  it("Test01 - Verify that cost category can be deleted even if it's in use by CL items", async () => {
     await costTypeTablePage.deleteNewlyAddedCostCategory();
     await costTypeTablePage.getCostCategoryNameList();
     expect(await CostTypeTableGlobals.costCategoryNameList).not.toContain(CostTypeTableGlobals.costCategoryName);
