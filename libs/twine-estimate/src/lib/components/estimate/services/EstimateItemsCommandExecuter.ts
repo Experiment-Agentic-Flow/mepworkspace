@@ -7,6 +7,8 @@ export class EstimateItemsCommandNames {
     static get InsertColumnRight(): string { return "estimateItems.InsertColumnRight"; }
     static get SortColumnAZ(): string { return "estimateItems.SortColumnAZ"; }
     static get SortColumnZA(): string { return "estimateItems.SortColumnZA"; }
+    static get UnhideColumnLeft(): string { return "estimateItems.UnhideColumnLeft";}
+    static get UnhideColumnRight(): string { return "estimateItems.UnhideColumnRight";}
 }
 
 export class EstimateItemsExecuter extends CommandExecuter {
@@ -79,4 +81,27 @@ export class EstimateItemsExecuter extends CommandExecuter {
         return true;
     }
 
+    public executeUnhideColumnLeft(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this.estimateComponent.unhideColumn(arg);
+        return true;
+    }
+
+    public queryUnhideColumnLeft(arg?: any): boolean {
+        return true;
+    }
+
+    public executeUnhideColumnRight(arg?: any): boolean {
+        if (typeof arg != "number")
+            arg = -1;
+
+        this.estimateComponent.unhideColumn(arg, 'right');
+        return true;
+    }
+
+    public queryUnhideColumnRight(arg?: any): boolean {
+        return true;
+    }
 }
