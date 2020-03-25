@@ -24,8 +24,8 @@ const navigateToAnEstimateUtil = new NavigateToAnEstimateUtil();
 const estimateGridPage = new EstimateGridPage();
 const costLibraryCardsPage = new CostLibraryCardsPage();
 
-const jsonCommon = require('../../common/testData/data.json');
-const jsonEstimateGridData = require('../testData/data.json');
+const jsonCommon = require('../../../common/testData/data.json');
+const jsonEstimateGridData = require('../../testData/data.json');
 
 describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
 
@@ -34,7 +34,6 @@ describe("Validate CL and WBS dropdown in the Add Estimate Item dialog", () => {
     await deleteAllLibrariesUtil.deleteAllExistingCostLibraries();
     await deleteAllUserDefinedWBSesUtil.deleteAllUserDefinedWBSes();
     await createNewWBSUtil.createNewWBSAndEnableTableSharing(3);
-    await browser.navigate().refresh();
     await createNewLibraryUtil.createNewLibraryWithDesiredWBSAndEnableLibrarySharing();
     await costLibraryCardsPage.getListOfOnlineLibraries();
     await leftNavigationPage.selectEstimatesFromLeftNav();

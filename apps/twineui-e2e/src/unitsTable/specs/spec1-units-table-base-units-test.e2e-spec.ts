@@ -5,9 +5,11 @@ import { UnitsTablePage } from "../pages/units-table.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { browser } from "protractor";
 import { protractor } from "protractor/built/ptor";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -23,7 +25,7 @@ describe("Validate base units", () => {
   });
 
   afterAll(async () => {
-
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
   });
 
   it("Test01 - Verify the list of base units", async () => {

@@ -5,9 +5,11 @@ import { UnitsTablePage } from "../pages/units-table.page";
 import { pageScrollTop } from "../../common/utils/page-scroll-helper.util";
 import { browser } from "protractor";
 import { UnitsTableGlobals } from "../../globals/units-table-globals";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
 
 const systemLevelTablePage = new SystemLevelTablePage();
 const unitsTablePage = new UnitsTablePage();
+const leftNavigationPage = new LeftNavigationPage();
 
 const jsonUnitsTableData = require('../testData/data.json');
 
@@ -20,7 +22,7 @@ describe("Add new unit button", () => {
     });
 
     afterAll(async () => {
-
+      await leftNavigationPage.selectCostLibrariesFromLeftNav();
     });
 
     it("Test01 - Clicking on the add button should add a new unit row", async () => {
@@ -74,6 +76,6 @@ describe("Add new unit button", () => {
     });
 
     it("Test13 - Without defining the newly added unit row user should not be allowed to add another new unit", async () => {
-      
+      expect(await unitsTablePage.isAddButtonEnabled()).toBe(false);
     });
 });

@@ -11,11 +11,11 @@ exports.config = {
     getPageTimeout: 220000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@poovin.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
-        baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
-        // baseUrl: 'https://staging.stimating.com/twine/'
+        // baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
+        baseUrl: 'https://stg-twine.trimbleplatform.ninja/'
     },
     multiCapabilities: [
         {
@@ -43,7 +43,7 @@ exports.config = {
         // './src/**/specs/spec12-wbs-level-name-allowed-characters-validations-test.e2e-spec.ts',
         // './src/**/specs/spec13-wbs-level-name-duplicate-check-test.e2e-spec.ts',
         // './src/**/specs/spec14-wbs-level-name-duplicate-check-numeric-input-test.e2e-spec.ts',
-        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts'
+        // './src/**/specs/spec15-create-button-validations-test.e2e-spec.ts',
         
         // './src/**/specs/spec1-cl-wizard-esc-button-validations-test.e2e-spec.ts',
         // './src/**/specs/spec2-cost-library-name-default-test.e2e-spec.ts',
@@ -170,8 +170,8 @@ exports.config = {
         // './src/**/specs/grid/spec2-different-views-and-its-impact-on-the-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec3-edit-text-field-in-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec4-edit-numeric-field-in-estimate-grid-test.e2e-spec.ts',
-        './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
-        './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts'
+        // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
+        // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts'
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -184,8 +184,11 @@ exports.config = {
         // "./src/**/spec9-estimate-project-size-supported-unsupported-characters-validations-test.e2e-spec.ts",
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
 
-        // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
-        // './src/**/spec2-units-table-add-button-test.e2e-spec.ts'
+        './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
+        './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
+        './src/**/spec3-units-table-blank-unit-test.e2e-spec.ts',
+        './src/**/spec4-units-table-add-new-unit-test.e2e-spec.ts',
+        './src/**/spec5-units-table-unit-min-and-max-length-test.e2e-spec.ts'
     ],
 
     suites: {
@@ -206,8 +209,8 @@ exports.config = {
         let browser = globals.browser;
         browser.ignoreSynchronization = true;
         // browser.get("http://localhost:4200/");
-        browser.get("https://dev-twine.trimbleplatform.ninja/")
-        // browser.get("https://staging.stimating.com/twine/");
+        // browser.get("https://dev-twine.trimbleplatform.ninja/")
+        browser.get("https://stg-twine.trimbleplatform.ninja/");
         jasmine.getEnv().addReporter(new SpecReporter({
             displayFailuresSummary: true,
             displayFailuredSpec: true,
