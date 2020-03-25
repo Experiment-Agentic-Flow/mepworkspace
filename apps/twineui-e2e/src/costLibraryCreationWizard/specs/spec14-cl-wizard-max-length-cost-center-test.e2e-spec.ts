@@ -34,21 +34,21 @@ describe("Max length validations - Cost center", () => {
     expect(await costLibraryCreationPage.isCostCenterFieldBorderBottomRed()).toBe(true);
   });
 
-  it("Test03 - Verify the max length error string", async () => {
+  it("Test03 - Verify the max length error string for the cost center name field", async () => {
     expect(await costLibraryCreationPage.getCostCenterErrorString()).toBe(jsonCLCreationData.errorString.maxLength30char);
   });
 
-  it("Test04 - Create button should be in the disabled state", async () => {
+  it("Test04 - Create button should be in the disabled state when there is a max length error in the cost center name field", async () => {
     expect(await costLibraryCreationPage.isCreateButtonEnabled()).toBe(false);
   });
 
-  it("Test05 - Keystroke should be stopped upon reaching the max length plus one", async () => {
+  it("Test05 - Keystroke should be stopped upon reaching the max length plus one in the cost center name field", async () => {
     await costLibraryCreationPage.clearCostCenterName();
     await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(200));
     expect(await costLibraryCreationPage.isKeystrokeStopsOnReachingMaxLengthPlusOneInCostCenter()).toBe(true);
   });
 
-  it("Test06 - On clearing the 31st character max length error message has to disappear", async () => {
+  it("Test06 - On clearing the 31st character max length error message has to disappear in the cost center name field", async () => {
     await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.BACK_SPACE);
     expect(costLibraryCreationPage.isCostCenterFieldBorderBottomBlue()).toBe(true);
   });

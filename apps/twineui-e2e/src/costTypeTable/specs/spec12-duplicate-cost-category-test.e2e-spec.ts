@@ -37,12 +37,12 @@ describe("Verify the duplicate functionality", () => {
     expect(await costTypeTablePage.getCostTypeValue(0)).toBe(await costTypeTablePage.getCostTypeValue(1));
   });
 
-  it("Test04 - Cost category name should contain the prefix Copy 'n' of upon duplicating a cost category which is already a duplicate of something else", async () => {
+  it("Test04 - Cost category name should contain the prefix Copy 'n' of upon duplicating a duplicated cost category ", async () => {
     await costTypeTablePage.duplicateExistingCostCategoryRow(0);
     expect(await costTypeTablePage.getExistingCostCategoryName(2)).toBe('Copy 1 of ' + await costTypeTablePage.getExistingCostCategoryName(0));
   });
 
-  it("Test05 - Duplicated cost category's type should be the same as the original", async () => {
+  it("Test05 - Duplication of the duplicated cost category's type should be the same as the original", async () => {
     expect(await costTypeTablePage.getCostTypeValue(0)).toBe(await costTypeTablePage.getCostTypeValue(2));
   });
 
