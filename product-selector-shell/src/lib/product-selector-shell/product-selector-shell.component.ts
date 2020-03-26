@@ -76,10 +76,7 @@ export class ProductSelectorShellComponent implements OnInit {
    * Primarys button click-used in shared buttons
    */
   primaryButtonClick() {
-    // Injected in shared buttons, don't modify
-    const aptrinsicString = 'aptrinsic';
-    window[aptrinsicString](
-      'track',
+    this.aptrinsicService.aptrinsicTrack(
       this.primaryButtonTextName === AptrinsicService.tagPlaceButtonName
         ? AptrinsicService.tagPlaceButton
         : AptrinsicService.tagEditButton,
@@ -91,9 +88,7 @@ export class ProductSelectorShellComponent implements OnInit {
    * Secondarys button click-used in shared buttons
    */
   secondaryButtonClick() {
-    // Injected in shared buttons, don't modify
-    const aptrinsicString = 'aptrinsic';
-    window[aptrinsicString]('track', AptrinsicService.tagCancelButton, {});
+    this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagCancelButton, {});
   }
 
   /**
