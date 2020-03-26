@@ -14,6 +14,7 @@ import {
   GainsightUser
 } from '@contentselectorworkspacenew/shared/gainsight';
 import { AptrinsicService } from '@contentselectorworkspacenew/ps/gainsight';
+import { UNAUTHORIZED, FORBIDDEN } from 'http-status-codes';
 
 @Component({
   selector: 'app-product-selector-shell',
@@ -114,8 +115,15 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   private setError() {
     this.storeError.pipe(select(fromPSState.getError)).subscribe(error => {
-      // if an error occurs, the selector will emit the error, which will be handled by error handling service
-      this.currentError = error ? JSON.stringify(error) : null;
+      this.handlerService.handleError(error);
+      if (!error || !error.status) {
+        return;
+      }
+      if (error.status !== UNAUTHORIZED && error.status !== FORBIDDEN) {
+        return;
+      }
+      // if an authorization error occurs, the selector will emit the error, which will be handled by error handling service
+      this.currentError = JSON.stringify(error);
       this.parsedValue = JSON.stringify({
         trimble_id: this.foundTrimbleId,
         error_code: this.currentError
@@ -126,7 +134,6 @@ export class ProductSelectorShellComponent implements OnInit {
           this.currentError
         );
       }
-      this.handlerService.handleError(error);
     });
 
     this.storeError.pipe(select(fromPSState.getWarning)).subscribe(warning => {
