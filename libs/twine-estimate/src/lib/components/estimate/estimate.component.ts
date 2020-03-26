@@ -41,13 +41,14 @@ export class EstimateComponent implements OnInit, OnDestroy {
   selectedEstimateView: Views;
   takeoffItems: EstimateItemDto[];
   takeoffLoading = false;
-  private commandExecuter: EstimateItemsExecuter;
+  commandExecuter: EstimateItemsExecuter;
   menuItems: Array<ContextMenuCommand> = [];
   currentSort: any = {};
 
   @ViewChild('flex', { static: false }) flexGrid: FlexGrid;
   @ViewChild('estimateAddItemPopup', { static: false }) estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild('estimateAddItem', { static: false }) estimateAddItem: AddEstimateItemComponent;
+  @ViewChild('ctxMenu', { static: false }) ctxMenu: Menu;
 
 
   constructor(private route: ActivatedRoute,
@@ -133,11 +134,13 @@ export class EstimateComponent implements OnInit, OnDestroy {
       this._commandRouter.addCommandExecuter(this.commandExecuter);
       this._commandRouter.filter = this.columnFilter.bind(this);
     }
-    this.menuItems = this.getMenuItems();
+    setTimeout(() => {
+      this.menuItems = this.getMenuItems();
+    }, 1);
   }
 
   ///////////////////////////////// Context menu////////////////////////////////////////////
-  private menu: TwineContextMenu;
+  menu: TwineContextMenu;
 
   getMenuItems(): Array<ContextMenuCommand> {
     return this.menu.items.filter(it => {
@@ -174,9 +177,9 @@ export class EstimateComponent implements OnInit, OnDestroy {
   }
 
   onMouseEnterColumnHeader(fieldName: string) {
-   this.estimateColumns.forEach(column => {
-     column.hovering = (column.binding === fieldName);
-   })
+    this.estimateColumns.forEach(column => {
+      column.hovering = (column.binding === fieldName);
+    })
   }
 
   onMouseLeaveColumnHeader(fieldName: string) {
@@ -224,7 +227,7 @@ export class EstimateComponent implements OnInit, OnDestroy {
     this.estimateColumns[index].allowSorting = (!this.estimateColumns[index].disableSorting && this.selectedEstimateView != Views.TakeOffView);
   }
 
-  private _gridWrapper: FlexGridUpdatableWrapper;
+  _gridWrapper: FlexGridUpdatableWrapper;
 
   showEstimateAddItemPopup() {
     if (this.estimateAddItemPopup) {
@@ -448,15 +451,11 @@ export class EstimateComponent implements OnInit, OnDestroy {
 
       return newColIndex >= 0 && newColIndex < this.estimateColumns.length && this.estimateColumns[newColIndex].hidden;
     }
-    else if(item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn){
-      return (this.estimateColumns.filter(column=> !column.hidden).length > 2);
+    else if (item.name === EstimateItemsCommandNames.HideColumn || item.name === EstimateItemsCommandNames.RemoveColumn) {
+      return (this.estimateColumns.filter(column => !column.hidden).length > 2);
     }
 
     return true;
-  }
-
-  onKeyDownMenuItem(event: any, ctxMenu: any){
-    console.log(event);
   }
 }
 
@@ -518,10 +517,10 @@ export class EstimateCostType extends CostTypeDto {
   static fromDto(costType: CostTypeDto) {
     let estimateCostType = new EstimateCostType();
     estimateCostType =
-    {
-      ...costType,
-      costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
-    }
+      {
+        ...costType,
+        costTypeTemplate: CostTypeTemplates.matchTemplate(costType)
+      }
 
     return estimateCostType;
   }
@@ -570,7 +569,7 @@ class EstimateItemColumnFooterValue {
   constructor(public text: string, public style?: object) { }
 }
 
-enum Views {
+export enum Views {
   TakeOffView = 1,
   AllDetailsView = 2
 }
