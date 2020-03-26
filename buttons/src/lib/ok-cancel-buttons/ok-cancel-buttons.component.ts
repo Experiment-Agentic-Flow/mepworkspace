@@ -1,7 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-ok-cancel-buttons',
@@ -17,8 +17,8 @@ export class OkCancelButtonsComponent implements OnInit {
   @Input() boundObjectName: string;
   @Input() boundMethodNamePrimaryButton = '';
   @Input() boundMethodNameSecondaryButton = '';
-  @Input() primaryMethod: () => {};
-  @Input() secondaryMethod: () => {};
+  @Output() primaryMethod = new EventEmitter<any>();
+  @Output() secondaryMethod = new EventEmitter<any>();
 
   constructor() {}
 
@@ -28,7 +28,7 @@ export class OkCancelButtonsComponent implements OnInit {
    * Primarys bound method
    */
   primaryBoundMethod() {
-    this.primaryMethod();
+    this.primaryMethod.emit();
     window[this.boundObjectName][this.boundMethodNamePrimaryButton](
       this.parsedValue
     );
@@ -38,7 +38,7 @@ export class OkCancelButtonsComponent implements OnInit {
    * Secondarys bound method
    */
   secondaryBoundMethod() {
-    this.secondaryMethod();
+    this.secondaryMethod.emit();
     window[this.boundObjectName][this.boundMethodNameSecondaryButton]();
   }
 }
