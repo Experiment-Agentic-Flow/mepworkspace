@@ -77,7 +77,8 @@ describe('AppComponent', () => {
     const productSetupStub: ProductSetupService = <any>{
       setFavicon() {},
       getHeaderIcon() {},
-      setGenericPage() {}
+      setGenericPage() {},
+      getProduct() {}
     };
 
     TestBed.configureTestingModule({
@@ -204,10 +205,8 @@ describe('AppComponent', () => {
     const router: Router = TestBed.get(Router);
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
-
-    const sku = 'SUB-TRUEST-12M';
-    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of(sku));
+    const product = 'TRUEST';
+    spyOn(productSetupService, 'getProduct').and.returnValue(product);
 
     fixture = TestBed.createComponent(AppComponent);
     subject = fixture.componentInstance;
@@ -215,25 +214,23 @@ describe('AppComponent', () => {
 
     router.navigate(['/takeoff']).then(() => {
       expect(subject.isLogoHidden).toBe(false);
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(sku);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product);
       done();
     });
   });
 
-  it('should call getHeaderIcon with given sku and isMenuHidden variables', () => {
-    const customerFacade: CustomerFacade = TestBed.get(CustomerFacade);
-    const sku = 'SOF-TRIMMET-BR-TRIAL';
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of(sku));
-
+  it('should call getHeaderIcon with TRIMMET product and isMenuHidden variables', () => {
     const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
+    const product = 'TRIMMET';
+    spyOn(productSetupService, 'getProduct').and.returnValue(product);
 
     fixture = TestBed.createComponent(AppComponent);
     subject = fixture.componentInstance;
     fixture.detectChanges();
 
     subject.headerIcon$.subscribe(() => {
-      expect(productSetupServiceSpy).toHaveBeenCalledWith(sku, subject.isMenuHidden);
+      expect(productSetupServiceSpy).toHaveBeenCalledWith(product, subject.isMenuHidden);
     });
   });
 });
