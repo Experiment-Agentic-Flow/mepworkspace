@@ -1,6 +1,6 @@
 <div *transloco="let tl; read: 'wbs.itemRowHeader'" id="wbs-row"
   [ngStyle]="{ 'backgroundColor': (wbs?.isRowSelected ? 'white' : backgroundColor) }"
-  class="wbs-row row align-items-center pl-2 pr-2" tabindex="-1" (focus)="wbsItemRowFocus($event, true)"
+  class="wbs-row row align-items-center pl-2 pr-2" [attr.tabindex]="!isDisabled ? -1 : null" (focus)="wbsItemRowFocus($event, true)"
   (focusout)='rowFocusOut($event)' (mousedown)="onWbsRowMouseDown($event)" #wbsRowItem>
   <div class="col-auto" style="width: calc(100% - 127px);">
     <div class="row align-items-center">

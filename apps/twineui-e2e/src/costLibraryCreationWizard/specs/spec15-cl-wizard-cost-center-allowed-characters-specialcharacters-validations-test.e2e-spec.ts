@@ -1,7 +1,6 @@
 import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
 import { CostLibraryCreationPage } from "../pages/cost-library-creation.page";
 import { browser } from "protractor";
-import { protractor } from "protractor/built/ptor";
 import { CostLibraryCardsPage } from "../../costLibraryCards/pages/cost-library-cards.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 

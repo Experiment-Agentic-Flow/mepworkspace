@@ -17,6 +17,7 @@ describe('DataGridComponent', () => {
     showItemDetails: () => {},
     showDetailsSpinner: () => {},
     showGridSpinner: () => {},
+    showNoItemDetails: () => {},
     setNoDataGridText: () => {},
     setError: () => {},
     get error$() {
@@ -96,7 +97,7 @@ describe('DataGridComponent', () => {
     expect(contentDataFacade.selectRowItem).toHaveBeenCalledWith(ID);
   });
 
-  it('should showDetailsSpinner, hide item details and details text when tsiItemCode is defined', () => {
+  it('should showDetailsSpinner, hide item details, details text and no details text when tsiItemCode is defined', () => {
     const ID = '1234myId';
 
     const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
@@ -105,6 +106,7 @@ describe('DataGridComponent', () => {
     const service = TestBed.get(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    const noItemDetailsSpy = spyOn(service, "showNoItemDetails");
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -114,6 +116,7 @@ describe('DataGridComponent', () => {
 
     expect(detailsSpinnerSpy).toHaveBeenCalledWith(true);
     expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(noItemDetailsSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set itemDetails, showItemDetails and spinner when results are defined', () => {

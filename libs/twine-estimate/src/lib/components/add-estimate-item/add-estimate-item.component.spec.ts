@@ -61,9 +61,6 @@ describe('AddEstimateItemComponent', () => {
       get allCostlibraries$() {
         return of([]);
       },
-      get costlibrariesWithCostCenters$() {
-        return of([]);
-      },
       updateCostLibrary: () => { },
       deleteCostLibrary: () => { },
       loadAll() { },
@@ -315,7 +312,7 @@ describe('AddEstimateItemComponent', () => {
     let wbs1 = new WbsTypeDto();
     wbs1.id = '2';
     wbses.push(wbs1);
-    spyOnProperty(costLibraryFacade, 'costlibrariesWithCostCenters$', 'get').and.returnValue(of(costLibraries));
+    spyOnProperty(costLibraryFacade, 'allCostlibraries$', 'get').and.returnValue(of(costLibraries));
     spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.ngOnInit();
     expect(component.costLibraries.length).toBe(2);

@@ -2,10 +2,11 @@
   <div class="col row-header h-100">
     <div class="row p-2 align-items-center" style="border: 0.5px solid #E2E2E7;">
       <div class="col-auto dropdown ml-4" style="width:200px;">
-        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews" (onItem)="comboChange($event)"
-          [selectedValue]="selctedEstimateView" height="43px" width="100%" menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'"
-          fontIcon="true" fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96"
-          iconSize="24px" isCssNoBorder="true">
+        <hcworkspace-bscomponent-combobox [id]="'allDetailsViewCombobox'" [itemsSource]="estimateviews"
+          (onItem)="changeView($event)" [selectedValue]="selectedEstimateView" height="43px" width="100%"
+          menuWidth="100%" menuHeight="auto" [keyPath]="'viewId'" [textPath]="'viewName'" fontIcon="true"
+          fontSize="12px" itemFontSize="12px" [icon]="'arrow_drop_down'" iconColor="#8C8B96" iconSize="24px"
+          isCssNoBorder="true">
         </hcworkspace-bscomponent-combobox>
       </div>
       <div id="estimate-add-item-button" class="col-auto pl-3 pr-4">
@@ -13,44 +14,61 @@
           (onButton)="showEstimateAddItemPopup()"></primary-button>
       </div>
       <div class="col-auto pl-4 pr-3" style="font-size:24px">
-        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;"></i>
+        <i ngClass="ticons ticons-delete" style="line-height: inherit !important; color: #6A6976;cursor: pointer;"></i>
       </div>
       <div class="col-auto" style="font-size:24px">
-        <i ngClass="ticons ticons-filter" style="line-height: inherit !important; color: #6A6976;"></i>
+        <i ngClass="ticons ticons-filter" style="line-height: inherit !important; color: #6A6976; cursor: pointer;"></i>
       </div>
     </div>
 
     <div class="row estimate-tab-row">
       <div class="col-2 estimate-tab rounded-top"
         style="background-color: white; height: 30px; border-top-right-radius: .5rem!important;">
-        <div id=estimate-name class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
+        <div id="estimate-name" class="h-100 w-100 text-truncate">{{estimate?.name}}</div>
       </div>
     </div>
     <div class="row" style="height: calc(100% - 106px);">
       <div class="col h-100">
 
         <!-- Context menu -->
-        <wj-menu #ctxMenu style="display:none" [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'"
+        <wj-menu #ctxMenu [hidden]="true" [itemsSource]="menuItems" [displayMemberPath]="'header'"
           (initialized)="menuInit(ctxMenu)" [dropDownCssClass]="'ctx-menu'" (itemClicked)="menuItemClicked(ctxMenu)">
         </wj-menu>
 
         <!-- Estimate grid -->
         <!-- For now, grid class sets height to 600px; may use size-to-parent directive later on -->
-        <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu" (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)">
-          <wj-flex-grid-column *ngFor="let column of estimateColumns" [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
-            [header]="column.headerName" [allowSorting]="column.allowSorting" [width]="((column.width > 0) ? (column.width + '*') : '*')" [inputType]="column?.inputType">
+        <wj-flex-grid #flex class="grid" [itemsSource]="data" [wjContextMenu]="ctxMenu"
+          (itemsSourceChanged)="itemsSourceChangedHandler()" (initialized)="initializeGrid(flex)"
+          [autoRowHeights]="true" (draggedColumn)="draggedColumn($event)" (sortedColumn)="onSortedColumn($event)">
+          <wj-flex-grid-column *ngFor="let column of estimateColumns; let i = index;" [visible]="!column.hidden"
+            [isReadOnly]="column.readonly" [binding]="column?.binding" [maxLength]="column?.maxLength"
+            [header]="column.headerName" [allowSorting]="column.allowSorting" [allowDragging]="column.allowDragging"
+            [width]="((column.width > 0) ? (column.width + '*') : '*')" [maxWidth]="300"
+            [inputType]="column?.inputType">
 
             <!-- Column headers -->
             <ng-template wjFlexGridCellTemplate [cellType]="'ColumnHeader'">
-              <div class="row" [id]="'header' + column.binding" (mouseenter)="onMouseEnterColumnHeader(column.binding)"
+              <div class="row align-items-center" [id]="'header' + column.binding"
+                (mouseenter)="onMouseEnterColumnHeader(column.binding)"
                 (mouseleave)="onMouseLeaveColumnHeader(column.binding)">
-                <div [ngClass]="['col', 'headerText', 'centerVertical']"
-                  [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign}">
-                  {{ column?.headerName }}
+                <div *ngIf="i>0 && estimateColumns[i-1]?.hidden" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  style="background-color: #0085c7; width: 8px; cursor: pointer;" (click)="unhideColumn(i)" (mouseenter)="column.allowSorting=false">
+                  <i class="ticons ticons-chevron_right" style="color: white; font-size: 8px;"></i>
                 </div>
-                <div style="width: 26px; float: right" class="centerVertical" (click)="onMoreClicked($event)">
-                  <mat-icon *ngIf="isHovering(column.binding)" style="font-size: 15px; color: #6A6976; cursor:pointer;"
+                <div [id]="'headerName' + column.binding"
+                  [ngClass]="['col', 'headerText', 'centerVertical', 'align-items-center']"
+                  [ngStyle]="{'justify-content': column?.headerTextAlign, 'text-align': column?.headerTextAlign, 'padding-left': (column?.headerTextAlign === 'left' ? '7px' : '0px')}">
+                  {{ column?.headerName }}<span *ngIf="currentSort[column.binding]!=undefined" style="left:10px;"
+                    [ngClass]="'ticons ticons-'+ (currentSort[column.binding] == true ?'arrow_upward':'arrow_downward')"></span>
+                </div>
+                <div style="width: 26px; float: right" *ngIf="isHovering(column.binding)" class="centerVertical" (click)="onMoreClicked($event);"
+                  (mouseenter)="column.allowSorting=false" (mouseleave)="onContextMenu(i)">
+                  <mat-icon  style="font-size: 15px; color: #6A6976; cursor:pointer;"
                     [svgIcon]="'common:moreicon'" class="more-icon"></mat-icon>
+                </div>
+                <div *ngIf="i>0 && estimateColumns[i+1]?.hidden" (click)="unhideColumn(i, 'right')" [ngClass]="['col-auto', 'h-100', 'align-items-center']"
+                  style="background-color: #0085c7; width: 8px;  cursor: pointer;" (mouseenter)="column.allowSorting=false">
+                  <i class="ticons ticons-chevron_left"  style="color: white; font-size: 8px;"></i>
                 </div>
               </div>
             </ng-template>
