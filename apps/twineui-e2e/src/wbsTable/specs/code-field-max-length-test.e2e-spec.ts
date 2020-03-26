@@ -44,7 +44,7 @@ describe("Code field must be no more than 30 characters long", () => {
   });
 
   it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    await wbsItemsPage.editCode(generateUniqueName(200));
+    // await wbsItemsPage.editCode(generateUniqueName(200));
     expect(await wbsItemsPage.getCodeLength()).toEqual(31);
   });
 
