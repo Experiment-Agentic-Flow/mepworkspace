@@ -16,8 +16,7 @@ export class ProductSetupService {
 
   constructor(@Inject(DOCUMENT) private document: HTMLDocument, private titleService: Title) {}
 
-  setFavicon(sku: string) {
-    const product = this.getProduct(sku);
+  setFavicon(product: string) {
     if (product === this.truEst) {
       this.titleService.setTitle('TruEst');
       this.setFaviconByProduct(this.trimbleProduct, this.truEstProduct);
@@ -28,8 +27,7 @@ export class ProductSetupService {
     }
   }
 
-  getHeaderIcon(sku: string, isMenuHidden: boolean): string {
-    const product = this.getProduct(sku);
+  getHeaderIcon(product: string, isMenuHidden: boolean): string {
     if (product === this.truEst) {
       return isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
     }

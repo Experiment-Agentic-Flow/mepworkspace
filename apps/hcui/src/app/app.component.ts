@@ -64,7 +64,8 @@ export class AppComponent implements OnInit, OnDestroy {
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.productSetup.setGenericPage();
         } else {
-          this.productSetup.setFavicon(sku);
+          const product = this.productSetup.getProduct(sku);
+          this.productSetup.setFavicon(product);
         }
       });
 
@@ -122,7 +123,10 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.headerIcon$ = this.customerFacade.sku$.pipe(
-      map(sku => this.productSetup.getHeaderIcon(sku, this.isMenuHidden))
+      map(sku => {
+        const product = this.productSetup.getProduct(sku);
+        return this.productSetup.getHeaderIcon(product, this.isMenuHidden);
+      })
     );
   }
 
