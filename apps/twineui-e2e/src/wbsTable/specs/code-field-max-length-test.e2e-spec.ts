@@ -3,6 +3,7 @@ import { WBSItemsPage } from "../pages/wbs-items.page";
 import { browser, protractor } from "protractor";
 import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
 import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
 
 const wbsItemsPage = new WBSItemsPage();
 const leftNavigationPage = new LeftNavigationPage();
@@ -21,12 +22,12 @@ describe("Code field must be no more than 30 characters long", () => {
   });
 
   it("Test01 - Code field should accept upto 30 characters", async () => {
-    wbsItemsPage.enterCode(jsonCommon.textInput.input30Characters);
+    wbsItemsPage.enterCode(generateUniqueName(30));
     expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
   });
 
   it("Test02 - Code field must be no more than 30 characters long", async () => {
-    await browser.driver.switchTo().activeElement().sendKeys(jsonCommon.textInput.singleChar);
+    await browser.driver.switchTo().activeElement().sendKeys(generateUniqueName(1));
     expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
   });
 
@@ -43,7 +44,7 @@ describe("Code field must be no more than 30 characters long", () => {
   });
 
   it("Test06 - Keystroke should be stopped upon reaching the max length plus one", async () => {
-    await wbsItemsPage.editCode(jsonCommon.textInput.input200Characters);
+    await wbsItemsPage.editCode(generateUniqueName(200));
     expect(await wbsItemsPage.getCodeLength()).toEqual(31);
   });
 
