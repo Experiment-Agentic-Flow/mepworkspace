@@ -1,0 +1,71 @@
+import { loginIfUserIsNotAlreadyLoggedIn } from "../../common/utils/login-helper.util";
+import { WBSItemsPage } from "../pages/wbs-items.page";
+import { browser, protractor } from "protractor";
+import { CreateNewWBSUtil } from "../../wbsCreationWizard/utils/create-wbs-helper.util";
+import { LeftNavigationPage } from "../../leftNavigationPanel/pages/left-navigation.page";
+import { generateUniqueName } from "../../common/utils/name-helper.util";
+import { WBSGlobals } from "../../globals/wbs-global";
+import { async } from "q";
+
+const wbsItemsPage = new WBSItemsPage();
+const leftNavigationPage = new LeftNavigationPage();
+const createNewWBSUtil = new CreateNewWBSUtil();
+const jsonCommon = require('../../common/testData/data.json');
+
+describe("Parent Level Duplicate Code field validation", () => {
+
+  beforeAll(async () => {
+    await loginIfUserIsNotAlreadyLoggedIn();
+    await createNewWBSUtil.createNewWBS(7);
+    await wbsItemsPage.addMultipleChildrenUnderAParentLevel(1, 3);
+    await wbsItemsPage.clickAddLevel1Button();
+  });
+
+  afterAll(async () => {
+    await leftNavigationPage.selectCostLibrariesFromLeftNav();
+  });
+
+  it("Test01 - For Level 1, The item code, if it exists, has to be unique among its siblings", async () => {
+    await wbsItemsPage.enterCode(WBSGlobals.wbsItemCode);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
+  });
+
+  it("Test02 - Verify the duplicate code error string", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    expect(await wbsItemsPage.getCodeErrorString()).toBe(jsonCommon.errorString.duplicateCode);
+  });
+
+  it("Test03 - User should be allowed to tab out of the code field when it has an error message associated with it", async () => {
+    browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForDescriptionField()).toBe(true);
+  });
+
+  it("Test04 - For Level 1, If the code is not blank, the description need not be unique among its siblings", async () => {
+    await wbsItemsPage.enterDescription(WBSGlobals.wbsDescription);
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForCodeField()).toBe(true);
+  });
+
+  it("Test05 - For Level 1, Item code should be case sensitive among its siblings", async () => {
+    await wbsItemsPage.editCode(WBSGlobals.wbsItemCode.toUpperCase(), 1);
+    expect(await wbsItemsPage.isWhiteBorderBottomDisplayedForCodeField()).toBe(true);
+  });
+
+  it("Test06 - Upon editing, no error message should be displayed when the user clears the code", async () => {
+    await wbsItemsPage.clearCode(1);
+    expect(await wbsItemsPage.isBlueBorderBottomDisplayedForCodeField()).toBe(true);
+  });
+
+  it("Test07 - For Level 1, If the code is blank, the description must be unique among its siblings", async () => {
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.chord(protractor.Key.SHIFT, protractor.Key.TAB));
+    await wbsItemsPage.clearCode(0);
+    await browser.driver.switchTo().activeElement().sendKeys(protractor.Key.TAB);
+    expect(await wbsItemsPage.isRedBorderBottomDisplayedForDescriptionField()).toBe(true);
+  });
+
+  it("Test08 - For Level 1, Description should be case sensitive among its siblings", async () => {
+    await wbsItemsPage.editDescription(WBSGlobals.wbsDescription.toUpperCase(), 0);
+    expect(await wbsItemsPage.isWhiteBorderBottomDisplayedForDescriptionField()).toBe(true);
+  });
+
+});

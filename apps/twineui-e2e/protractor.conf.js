@@ -11,8 +11,8 @@ exports.config = {
     getPageTimeout: 230000,
     directConnect: true,
     params: {
-        username: '',
-        password: '',
+        username: 'twine@venkatesh.mxtest.pro',
+        password: 'Welcome@123',
         // baseUrl:  'http://localhost:4200/'
         baseUrl: 'https://dev-twine.trimbleplatform.ninja/'
         // baseUrl: 'https://staging.stimating.com/twine/'
@@ -181,7 +181,7 @@ exports.config = {
         // './src/**/specs/grid/spec4-edit-numeric-field-in-estimate-grid-test.e2e-spec.ts',
         // './src/**/specs/grid/spec5-sort-est-grid-by-clicking-on-column-headers-test.e2e-spec.ts',
         // './src/**/specs/grid/spec6-sort-est-grid-from-context-menu-test.e2e-spec.ts',
-        './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts'
+        './src/**/specs/grid/spec7-sort-indicator-est-grid-test.e2e-spec.ts',
 
         // './src/**/spec1-estimate-creation-wizard-esc-button-test.e2e-spec.ts',
         // './src/**/spec2-estimate-name-default-test.e2e-spec.ts',
@@ -195,7 +195,18 @@ exports.config = {
         // "./src/**/spec10-estimate-units-combobox-validations-test.e2e-spec.ts",
 
         // './src/**/spec1-units-table-base-units-test.e2e-spec.ts',
-        // './src/**/spec2-units-table-add-button-test.e2e-spec.ts'
+        // './src/**/spec2-units-table-add-button-test.e2e-spec.ts',
+
+        // './src/**/specs/spec1-verify-wbs-items-ux-test.e2e-spec.ts',
+        // './src/**/specs/spec2-either-code-or-description-is-required-test.e2e-spec.ts',
+        // './src/**/specs/spec3-blank-code-field-test.e2e-spec.ts',
+        './src/**/specs/spec4-code-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec5-code-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/specs/spec6-blank-description-field-test.e2e-spec.ts',
+        // './src/**/specs/spec7-description-field-min&max-length-test.e2e-spec.ts',
+        // './src/**/specs/spec8-description-field-allowed-characters-validations-test.e2e-spec.ts',
+        // './src/**/spec9-parent-level-duplicate-validations-test.e2e-spec.ts',
+        // './src/**/spec10-child-level-duplicate-validations-test.e2e-spec.ts'
     ],
 
     suites: {
